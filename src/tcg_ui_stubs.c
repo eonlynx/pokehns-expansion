@@ -8,6 +8,13 @@
 #include "tcg_bench_ui.h"
 #include "tcg_cursor.h"
 #include "constants/characters.h"
+#include "constants/party_menu.h"
+#include "party_menu.h"
+#include "battle_util2.h"
+#include "battle_message.h"
+#include "pokemon_storage_system.h"
+#include "window.h"
+#include "malloc.h"
 #include "string_util.h"
 
 // Phase 3C transition layer: these entry points keep the TCG controllers
@@ -148,14 +155,18 @@ void TcgMessage_BuildOpponentEvolve(u8 slot, u8 *line)
 
 void TcgMessage_BuildOpponentSentOut(u8 *line)
 {
+    u8 sideName[POKEMON_NAME_LENGTH + 24];
     u8 nick[POKEMON_NAME_LENGTH + 1];
-    u8 *ptr;
+    u8 *ptr = line;
 
+    TcgMessage_GetSideName(B_SIDE_OPPONENT, sideName);
     // The Trainer line already identifies the side: keep the sent-out mon name
     // bare so no repeated Foe/Wild prefix appears.
     GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_NICKNAME, nick);
     StringGet_Nickname(nick);
-    ptr = StringCopy(line, nick);
+    ptr = StringCopy(ptr, sideName);
+    ptr = StringCopy(ptr, COMPOUND_STRING(" sent out\n"));
+    ptr = StringCopy(ptr, nick);
     *ptr++ = CHAR_EXCL_MARK;
     *ptr = EOS;
 }
@@ -222,6 +233,7 @@ void TcgEnergy_PlayAttachAnimation(u8 side, u8 slot, u8 energyType)
 void TcgEnergy_PlayGenerateAnimation(u8 side, u8 energyType) { (void)side; (void)energyType; }
 void TcgField_RefreshVisuals(void) {}
 bool32 TcgAnim_IsBusy(void) { return FALSE; }
+void TcgAnim_Reset(void) {}
 bool32 TcgAnim_Acquire(void) { return TRUE; }
 void TcgAnim_Release(void) {}
 bool32 TcgAnim_Request(enum BattlerId battler, u16 animId)
@@ -262,12 +274,48 @@ void TcgBenchUi_Reset(void) {}
 void TcgBenchUi_SetSelection(u8 side, u8 slot) { (void)side; (void)slot; }
 void TcgBenchUi_HideSelection(void) {}
 void TcgBenchUi_HideActionCursor(void) {}
+void TcgBench_SetGroupPriority(u8 priority) { (void)priority; }
+void TcgBench_RestoreGroupPriority(void) {}
 
 void TcgCursor_LoadPalette(void) {}
 u8 TcgCursor_GetPalette(void) { return 0; }
 
 bool32 TcgBench_IsVisible(u8 side) { (void)side; return FALSE; }
+void UpdateTcgBenchHealthboxes(void) {}
 void TcgBattle_ResetAllRuntimeState(void) {}
+
+void AllocateBattleGfxResources(void)
+{
+    if (gBattleAnimBgTileBuffer == NULL)
+        gBattleAnimBgTileBuffer = AllocZeroed(0x2000);
+    if (gBattleAnimBgTilemapBuffer == NULL)
+        gBattleAnimBgTilemapBuffer = AllocZeroed(0x1000);
+}
+
+void CloseMainBattleScreen(void)
+{
+    FreeAllWindowBuffers();
+}
+
+void ShowDeckStorageSystem(MainCallback exitCallback)
+{
+    // Phase 4 replaces this transition stub with the TCG box viewer. Return to
+    // the battle through the supplied callback so the battle flow can continue.
+    if (exitCallback != NULL)
+        SetMainCallback2(exitCallback);
+}
+
+// Phase 4 owns the full TCG hand projection into the party menu; the battle
+// party menu itself can already be opened from the controller hook.
+void OpenHandPartyMenuInBattle(void)
+{
+    OpenPartyMenuInBattle(PARTY_ACTION_CHOOSE_MON);
+}
+
+// Phase 4 ports the TCG hand-view state into party_menu.c.
+void ResetTcgPartyMenuState(void)
+{
+}
 
 bool32 IsBattleAnimScriptIdle(void)
 {

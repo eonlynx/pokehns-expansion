@@ -3,6 +3,8 @@
 
 void AllocateBattleResources(void);
 void FreeBattleResources(void);
+void AllocateBattleGfxResources(void);
+void CloseMainBattleScreen(void);
 void AdjustFriendshipOnBattleFaint(enum BattlerId battler);
 void SwitchPartyOrderInGameMulti(enum BattlerId battler, u8 arg1);
 u32 BattlePalace_TryEscapeStatus(enum BattlerId battler);

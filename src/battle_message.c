@@ -3912,6 +3912,15 @@ void ExpandBattleTextBuffPlaceholders(const u8 *src, u8 *dst)
     }
 }
 
+u8 BattleGetWindowFillValue(u8 windowId)
+{
+    const struct BattleWindowText *textInfo = sBattleTextOnWindowsInfo[gBattleScripting.windowsType];
+
+    if (windowId > B_WIN_OAK_OLD_MAN)
+        return PIXEL_FILL(0);
+    return textInfo[windowId].fillValue;
+}
+
 void BattlePutTextOnWindow(const u8 *text, u8 windowId)
 {
     const struct BattleWindowText *textInfo = sBattleTextOnWindowsInfo[gBattleScripting.windowsType];

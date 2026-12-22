@@ -19,7 +19,7 @@
 
 struct BattleVolatiles
 {
-    u8 confusionTimer;
+    u8 confusionTurns;
     u16 disabledMove;
     u8 disableTimer;
 };

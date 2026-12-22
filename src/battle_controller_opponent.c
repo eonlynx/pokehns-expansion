@@ -2311,8 +2311,86 @@ static void TcgOpponent_ArmMonitor(enum BattlerId battler)
     gTasks[task].data[1] = 0;
 }
 
-static void TcgOpponent_HandleChooseAction(enum BattlerId battler);
-static void TcgOpponent_HandleChooseMove(enum BattlerId battler);
+static void TcgOpponent_HandleChooseAction(enum BattlerId battler)
+{
+    u8 task;
+
+    TcgOpponent_LogState(10);
+
+    if (!TcgTurn_IsActiveSide(B_SIDE_OPPONENT))
+    {
+        OpponentSkipTcgTurn(battler);
+        return;
+    }
+
+    if (TcgTurn_IsBusy())
+    {
+        // The linear task and its per-field/Trainer timeouts own the turn.
+        // The progress-aware monitor owns recovery if every owner is lost.
+        TcgOpponent_LogState(11);
+        gBattlerControllerFuncs[battler] = TcgOpponent_HandleChooseAction;
+        return;
+    }
+
+    TcgTurn_SetBusy(TRUE);
+    sTcgOpponentActionFinished = FALSE;
+    sTcgOpponentActionSubmitted = FALSE;
+    sTcgOpponentForcePass = FALSE;
+    // H3.72: if the rival Active is already on the field, the banner is queued
+    // here as before. When it still has to be revealed, the task reveals it,
+    // prints the sent-out line and then queues the banner.
+    if (gTcgBattleState.opponentActiveRevealed)
+        TcgTurn_ShowBanner(B_SIDE_OPPONENT);
+    gBattlerControllerFuncs[battler] = BattleControllerDummy;
+    task = CreateTask(Task_TcgOpponentTurn, 1);
+    if (task >= NUM_TASKS || !gTasks[task].isActive || gTasks[task].func != Task_TcgOpponentTurn)
+    {
+        TcgMessage_Reset();
+        TcgTurn_SetBusy(FALSE);
+        OpponentSkipTcgTurn(battler);
+        return;
+    }
+    sTcgOpponentTurnTaskId = task;
+    gTasks[task].data[0] = battler;
+    gTasks[task].data[1] = 0;
+    gTasks[task].data[2] = STEP_DRAW;
+    gTasks[task].data[6] = 0;
+    gTasks[task].data[7] = 0;
+    gTasks[task].data[8] = 0xFF;
+    gTasks[task].data[9] = 0xFF;
+    gTasks[task].data[10] = 0;
+    gTasks[task].data[11] = gTcgBattleState.opponentActiveRevealed ? 1 : 0;
+    // Arm after the driver exists so the monitor can never take the last task
+    // slot and prevent the turn from starting.
+    TcgOpponent_ArmMonitor(battler);
+}
+
+static void TcgOpponent_HandleChooseMove(enum BattlerId battler)
+{
+    u8 moveSlot = GetTcgBestAffordableMove(B_SIDE_OPPONENT, 0, NULL);
+
+    // This command is only reached after FinishTurn() already committed to
+    // B_ACTION_USE_MOVE. Answering with B_ACTION_NOTHING_FAINTED here would
+    // desync the engine, so always return a valid move position.
+    if (moveSlot == 0xFF)
+    {
+        for (u8 i = 0; i < MAX_MON_MOVES; i++)
+        {
+            if (gBattleMons[battler].moves[i] != MOVE_NONE)
+            {
+                moveSlot = i;
+                break;
+            }
+        }
+    }
+    if (moveSlot == 0xFF)
+        moveSlot = 0;
+
+    enum BattlerId target = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+    BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT, moveSlot | (target << 8));
+    BtlController_Complete(battler);
+}
+
 static void OpponentHandleChooseAction(enum BattlerId battler)
 {
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)

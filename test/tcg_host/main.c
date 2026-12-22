@@ -18,6 +18,7 @@
 #include "random.h"
 #include "string_util.h"
 #include "sound.h"
+#include "constants/battle.h"
 #include "constants/tcg_cards.h"
 #include "constants/songs.h"
 #include "constants/species.h"
@@ -100,6 +101,12 @@ const struct TcgCardInfo *GetTcgCardInfo(u16 cardId)
     case CARD_BULBASAUR_LV12:
         info->cardType = CARD_TYPE_POKEMON_BASIC;
         info->species = SPECIES_BULBASAUR;
+        info->energyType = ENERGY_GRASS;
+        break;
+    case CARD_IVYSAUR_LV20:
+        info->cardType = CARD_TYPE_POKEMON_STAGE1;
+        info->species = SPECIES_IVYSAUR;
+        info->preEvoSpecies = SPECIES_BULBASAUR;
         info->energyType = ENERGY_GRASS;
         break;
     case CARD_DARK_GOLBAT:
@@ -287,13 +294,13 @@ void TcgStatus_Set(enum BattlerId battler, u32 status)
         gBattleMons[battler].status1 = status;
 }
 void TcgStatus_Clear(enum BattlerId battler, u32 status) { if (battler < gBattlersCount) gBattleMons[battler].status1 &= ~status; }
-void TcgStatus_ClearAll(enum BattlerId battler) { if (battler < gBattlersCount) { gBattleMons[battler].status1 = 0; gBattleMons[battler].volatiles.confusionTimer = 0; } }
+void TcgStatus_ClearAll(enum BattlerId battler) { if (battler < gBattlersCount) { gBattleMons[battler].status1 = 0; gBattleMons[battler].volatiles.confusionTurns = 0; } }
 void TcgStatus_SyncFromParty(enum BattlerId battler) { (void)battler; }
 void TcgStatus_SetConfusion(enum BattlerId battler, u8 turns)
 {
     sConfusionSetCalls++;
     if (battler < gBattlersCount)
-        gBattleMons[battler].volatiles.confusionTimer = turns;
+        gBattleMons[battler].volatiles.confusionTurns = turns;
 }
 void TcgClearBattlerEffects(enum BattlerId battler) { (void)battler; }
 void Tcg_ShowBattlerText(enum BattlerId battler, const u8 *suffix) { (void)battler; (void)suffix; }
@@ -671,6 +678,35 @@ static void TestTrainerSelectionListsAndCancel(void)
           "Pokemon Trader has two selector stages");
     Check(TcgTrainerCards_GetSelectionStageCount(CARD_NIGHTLY_GARBAGE_RUN) == 3,
           "Nightly Garbage Run has up to three selector picks");
+    {
+        static const u16 selectorFamily[] = {
+            CARD_ITEM_FINDER, CARD_COMPUTER_SEARCH, CARD_POKEMON_TRADER,
+            CARD_MASTER_BALL, CARD_RECYCLE, CARD_POKEMON_RECALL, CARD_BILLS_PC,
+            CARD_MOON_STONE, CARD_THE_BOSSS_WAY, CARD_POKE_RECEIVER,
+            CARD_FOSSIL_EXCAVATION, CARD_REVIVE, CARD_MAX_REVIVE,
+            CARD_POKEMON_FLUTE, CARD_NIGHTLY_GARBAGE_RUN,
+        };
+        u32 interactive = 0;
+
+        for (u32 i = 0; i < ARRAY_COUNT(selectorFamily); i++)
+        {
+            u16 cardId = selectorFamily[i];
+            u8 stages = TcgTrainerCards_GetSelectionStageCount(cardId);
+            bool8 expectedInteractive = cardId != CARD_POKE_RECEIVER
+                                     && cardId != CARD_RECYCLE;
+
+            if (expectedInteractive)
+                interactive++;
+            Check((stages > 0) == expectedInteractive,
+                  "Trainer selector stage count distinguishes interactive pickers from coin-first cards");
+            Check(TcgTrainerCards_SelectionRequired(cardId) == expectedInteractive,
+                  "Trainer selector requirement follows its stage count");
+        }
+        Check(ARRAY_COUNT(selectorFamily) == 15,
+              "15 search/recovery Trainer cards form the selector family");
+        Check(interactive == 13,
+              "13 Trainer pickers stay interactive; Poke Receiver and Recycle remain deterministic");
+    }
 
     count = TcgTrainerCards_BuildSelectionList(CARD_RECYCLE, B_SIDE_PLAYER, 0,
                                                NULL, 0, options, ARRAY_COUNT(options));
@@ -1374,9 +1410,14 @@ static void TestTcgOpponentControllersInHost(void)
 
     if (opponent != NULL)
     {
-        Check(strstr(opponent, "static void TcgOpponent_HandleChooseAction") != NULL
-           && strstr(opponent, "static void TcgOpponent_HandleChooseMove") != NULL,
-              "opponent TCG handlers are isolated from vanilla handlers");
+        Check(strstr(opponent, "static void TcgOpponent_HandleChooseAction(enum BattlerId battler)\n{") != NULL
+           && strstr(opponent, "static void TcgOpponent_HandleChooseMove(enum BattlerId battler)\n{") != NULL,
+              "opponent TCG handlers are isolated from vanilla handlers and have real definitions");
+        Check(strstr(opponent, "OpponentSkipTcgTurn(battler);") != NULL
+           && strstr(opponent, "task = CreateTask(Task_TcgOpponentTurn, 1);") != NULL
+           && strstr(opponent, "TcgOpponent_ArmMonitor(battler);") != NULL
+           && strstr(opponent, "u8 moveSlot = GetTcgBestAffordableMove(B_SIDE_OPPONENT, 0, NULL);") != NULL,
+              "opponent TCG choose-action/choose-move bodies drive turn tasks and submit valid moves");
         Check(strstr(opponent, "static void OpponentHandleChooseAction(enum BattlerId battler)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL,
               "OpponentHandleChooseAction enters TCG only behind the battle flag");
         Check(strstr(opponent, "static void OpponentHandleChooseMove(enum BattlerId battler)\n{\n    u32 chosenMoveIndex;") != NULL
@@ -1453,6 +1494,204 @@ static void TestTcgOpponentControllersInHost(void)
     free(text);
 }
 
+static void TestTcgFieldEvolutionPreservesEnergy(void)
+{
+    ResetTestState();
+    TcgField_Reset();
+    gBattleTypeFlags = BATTLE_TYPE_TCG;
+    gTcgBattleState.phase = TCG_PHASE_BATTLE;
+    gTcgBattleState.activeMonPlaced = TRUE;
+    gPartiesCount[B_TRAINER_PLAYER] = 1;
+    CreateTempMonFromCardId(&gParties[B_TRAINER_PLAYER][0], CARD_BULBASAUR_LV12);
+    TcgSetFieldCardStack(B_SIDE_PLAYER, 0, CARD_BULBASAUR_LV12);
+    TcgField_SyncAllFromParty();
+    gTcgBattleState.slotEnergyCount[B_SIDE_PLAYER][0] = 3;
+    gTcgBattleState.slotEnergyByType[B_SIDE_PLAYER][0][ENERGY_GRASS] = 2;
+    gTcgBattleState.slotEnergyByType[B_SIDE_PLAYER][0][ENERGY_FIRE] = 1;
+
+    Check(TcgField_CanEvolve(B_SIDE_PLAYER, 0, GetTcgCardInfo(CARD_IVYSAUR_LV20)),
+          "Bulbasaur is eligible to evolve into Ivysaur");
+    Check(TcgField_Evolve(B_SIDE_PLAYER, 0, CARD_IVYSAUR_LV20),
+          "evolution resolves through TcgField_Evolve");
+    Check(gParties[B_TRAINER_PLAYER][0].cardId == CARD_IVYSAUR_LV20,
+          "evolution replaces the field card id");
+    Check(gTcgBattleState.slotEnergyCount[B_SIDE_PLAYER][0] == 3
+       && gTcgBattleState.slotEnergyByType[B_SIDE_PLAYER][0][ENERGY_GRASS] == 2
+       && gTcgBattleState.slotEnergyByType[B_SIDE_PLAYER][0][ENERGY_FIRE] == 1,
+          "evolution preserves attached Energy and its types");
+    Check(gTcgBattleState.fieldCardDepth[B_SIDE_PLAYER][0] == 2
+       && gTcgBattleState.fieldCardStack[B_SIDE_PLAYER][0][0] == CARD_BULBASAUR_LV12
+       && gTcgBattleState.fieldCardStack[B_SIDE_PLAYER][0][1] == CARD_IVYSAUR_LV20,
+          "evolution keeps the previous card under the new top card");
+}
+
+static void TestTcgPlayerController3DInHost(void)
+{
+    char *player = ReadSourceFile("src/battle_controller_player.c");
+    char *stubs = ReadSourceFile("src/tcg_ui_stubs.c");
+    char *tcg = ReadSourceFile("src/tcg.c");
+    char *field = ReadSourceFile("src/tcg_field.c");
+    char *flowHeader = ReadSourceFile("include/tcg_flow.h");
+    char *partyHeader = ReadSourceFile("include/party_menu.h");
+    char *saveSrc = ReadSourceFile("src/save.c");
+
+    Check(player != NULL && stubs != NULL && tcg != NULL && field != NULL
+       && flowHeader != NULL && partyHeader != NULL && saveSrc != NULL,
+          "3D TCG sources are readable by the host harness");
+
+    if (player != NULL)
+    {
+        Check(strstr(player, "static EWRAM_DATA struct TcgFlowGuard sTcgPlayerFlowGuard;") != NULL
+           && strstr(player, "TcgFlowGuard_Arm(&sTcgPlayerFlowGuard, kind, battler, stage, budget);") != NULL
+           && strstr(player, "TcgFlowGuard_Update(&sTcgPlayerFlowGuard, sig, ownerProgressing)") != NULL,
+              "player flow uses the shared TcgFlowGuard deadline engine");
+        Check(strstr(player, "static void Task_TcgPlayerMonitor(u8 taskId)") != NULL
+           && strstr(player, "bool32 TcgPlayerFlow_TickWatchdog(enum BattlerId battler)") != NULL
+           && strstr(player, "TcgFlowGuard_Disarm(&sTcgPlayerFlowGuard);") != NULL
+           && strstr(player, "TcgFlowGuard_Reset(&sTcgPlayerFlowGuard);") != NULL,
+              "player monitor and recovery arm/disarm/reset the flow guard");
+        Check(strstr(player, "static void TcgPlayerFlow_Recover(enum BattlerId battler)") != NULL
+           && strstr(player, "gBattlerControllerFuncs[battler] = PlayerHandleChooseAction;") != NULL
+           && strstr(player, "TcgBench_RestoreGroupPriority();") != NULL,
+              "flow recovery restores controller ownership and UI priorities");
+        Check(strstr(player, "static void HandleInputChooseAction(enum BattlerId battler)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgHandleInputChooseAction(battler);\n    else\n        VanillaHandleInputChooseAction(battler);\n}") != NULL
+           && strstr(player, "void HandleInputChooseMove(enum BattlerId battler)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgHandleInputChooseMove(battler);\n    else\n        VanillaHandleInputChooseMove(battler);\n}") != NULL
+           && strstr(player, "static void PlayerHandleChooseAction(enum BattlerId battler)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgPlayerHandleChooseAction(battler);\n    else\n        VanillaPlayerHandleChooseAction(battler);\n}") != NULL,
+              "action and move dispatchers keep the vanilla paths behind the TCG flag");
+        Check(strstr(player, "static void TcgHandleInputChooseAction(enum BattlerId battler)") != NULL
+           && strstr(player, "static void TcgPlayerHandleChooseAction(enum BattlerId battler)") != NULL
+           && strstr(player, "static void TcgPlayer_ShowMainPrompt(enum BattlerId battler)") != NULL
+           && strstr(player, "static void TcgPlayer_ShowEndTurnConfirm(enum BattlerId battler)") != NULL
+           && strstr(player, "static void TcgPlayer_EndTurnConfirmInput(enum BattlerId battler)") != NULL,
+              "TCG action menu, prompt and end-turn confirmation are present");
+        Check(strstr(player, "void TcgHandleInputChooseMove(enum BattlerId battler)") != NULL
+           && strstr(player, "static void TcgPlayer_EmitSelectedMove(enum BattlerId battler)") != NULL
+           && strstr(player, "TcgMove_GetCardEffect(battler, moveInfo->moves[gMoveSelectionCursor[battler]],") != NULL
+           && strstr(player, "HasEnoughEnergyForAttack(B_SIDE_PLAYER, costEnergySlot, cost)") != NULL
+           && strstr(player, "TcgPlayer_StartBenchSniperSelection()") != NULL,
+              "TCG attack selection validates card effects, costs and Bench Sniper targets");
+        Check(strstr(player, "sTcgMoveSelectionLock != 0") != NULL
+           && strstr(player, "sTcgMoveSelectionLock = 2;") != NULL,
+              "move selection locks stale confirm input when the menu opens");
+        Check(strstr(player, "static bool8 TcgPlayer_StartPowerTargetSelection(enum BattlerId battler, u8 slot, u16 powerId)") != NULL
+           && strstr(player, "static bool8 TcgPlayer_TryUsePower(enum BattlerId battler, u8 slot)") != NULL
+           && strstr(player, "static void Task_TcgPlayerPowerAnimation(u8 taskId)") != NULL
+           && strstr(player, "TcgPlayer_PowerPickerLoad") != NULL
+           && strstr(player, "TcgPower_BuildSelectionList(powerId, B_SIDE_PLAYER, stage,") != NULL
+           && strstr(player, "TcgPower_CancelPendingUse(B_SIDE_PLAYER);") != NULL,
+              "Power selector, field target mode and B-cancel path are present");
+        Check(strstr(player, "if (TcgTrainerCards_SelectionRequired(cardId))") != NULL
+           && strstr(player, "TcgTrainerCards_BuildSelectionList(cardId, B_SIDE_PLAYER, stage,") != NULL
+           && strstr(player, "TcgPlayer_CancelTrainerPicker(taskId, battler);") != NULL
+           && strstr(player, "TcgTrainerCards_CancelPendingUse(B_SIDE_PLAYER);") != NULL
+           && strstr(player, "TcgTrainerCards_GetSelectionStageCount(cardId)") != NULL,
+              "Trainer picker opens only for interactive cards and B returns the pending card");
+        Check(strstr(player, "ConvertIntToDecimalStringN(ptr, cursor + 1") != NULL
+           && strstr(player, "ConvertIntToDecimalStringN(ptr, count") != NULL
+           && strstr(player, "1/6") == NULL,
+              "Trainer picker renders the live option count instead of a stale fixed counter");
+        Check(strstr(player, "bool8 TcgPlayer_StartRetreatSelection(enum BattlerId battler)") != NULL
+           && strstr(player, "static void Task_TcgPlayerRetreatPresentation(u8 taskId)") != NULL
+           && strstr(player, "TcgHandleManualRetreatTriggers(B_SIDE_PLAYER, slot)") != NULL
+           && strstr(player, "TcgBattlerVisual_ReleaseSwitch(B_SIDE_PLAYER)") != NULL
+           && strstr(player, "CanPlayerRetreatThisTurn()") != NULL,
+              "TCG retreat selector pays the cost and runs presentation/triggers");
+        Check(strstr(player, "static void TcgPlayer_AttachEnergyToActive(enum BattlerId battler)") != NULL
+           && strstr(player, "AttachTurnEnergyToSlot(B_SIDE_PLAYER, 0);") != NULL
+           && strstr(player, "TcgEnergy_PlayAttachAnimation(B_SIDE_PLAYER, 0,") != NULL
+           && strstr(player, "static void Task_TcgPlayerAttachEnergyThenFight(u8 taskId)") != NULL
+           && strstr(player, "static void TcgPlayer_ShowEnergyFightPrompt(enum BattlerId battler)") != NULL
+           && strstr(player, "static void TcgPlayer_EnergyFightPromptInput(enum BattlerId battler)") != NULL,
+              "Energy attachment and the unused-Energy FIGHT prompt are present");
+        Check(strstr(player, "PlayerOpenInitialActiveHand(enum BattlerId battler)") != NULL
+           && strstr(player, "bool32 PlayerInitialHandIsOpening(void)") != NULL
+           && strstr(player, "sPlayerInitialHandOpening") != NULL
+           && strstr(player, "sPlayerInitialFieldSelectionActive") != NULL,
+              "opening hand and opening Active selection share the corrected intro state");
+        Check(strstr(field, "bool8 TcgField_Evolve(u8 side, u8 slot, u16 cardId)") != NULL
+           && strstr(field, "TcgField_Evolve") != NULL,
+              "field evolution entry point is present for the energy-preservation path");
+    }
+
+    if (tcg != NULL)
+    {
+        Check(strstr(tcg, "bool8 TcgPower_SelectionRequired(u16 powerId)") != NULL
+           && strstr(tcg, "return powerId == 36 || powerId == 39 || powerId == 58;") != NULL
+           && strstr(tcg, "if (powerId == 39)\n        return TCG_TRAINER_MAX_SELECTIONS;") != NULL
+           && strstr(tcg, "if (powerId == 36 || powerId == 58)\n        return 1;") != NULL
+           && strstr(tcg, "u8 TcgPower_BuildSelectionList(") != NULL
+           && strstr(tcg, "void TcgPower_CancelPendingUse(u8 side)") != NULL,
+              "Matter Exchange, Reel In and Special Delivery expose bounded Power selection metadata");
+        Check(strstr(tcg, "if (TcgHasBetweenTurnEffects())\n        TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_BETWEEN_TURNS);") != NULL
+           && strstr(tcg, "status & (STATUS1_POISON | STATUS1_TOXIC_POISON | STATUS1_BURN | STATUS1_SLEEP)") != NULL
+           && strstr(tcg, "sTcgParalysisAppliedSide[battler] != gTcgBattleState.currentTurnSide") != NULL
+           && CountSubstring(tcg, "TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_BETWEEN_TURNS);") == 1,
+              "empty Between Turns checkups are suppressed and only real status effects open the page");
+        Check(strstr(tcg, "volatiles.confusionTurns") != NULL
+           && strstr(tcg, "confusionTimer") == NULL
+           && strstr(tcg, "enum Species") == NULL
+           && strstr(tcg, "POCKET_TCG_POKEMON") == NULL
+           && strstr(tcg, "TcgSave_GetCardCount(cid)") != NULL,
+              "TCG core uses destination volatile, species and isolated save APIs");
+        Check(strstr(tcg, "static struct Pokemon *TcgPowerParty(u8 side);") != NULL
+           && strstr(tcg, "static bool8 TcgPowerBenchAlive(u8 side);") != NULL
+           && strstr(tcg, "#ifndef B_ANIM_HELD_ITEM_BERRY") != NULL
+           && strstr(tcg, "#ifndef B_ANIM_PROTECTED_ITSELF") != NULL,
+              "TCG core keeps forward declarations and fallback animation ids for Phase 4");
+    }
+
+    if (stubs != NULL)
+    {
+        Check(strstr(stubs, "void ResetTcgPartyMenuState(void)") != NULL
+           && strstr(stubs, "void OpenHandPartyMenuInBattle(void)") != NULL
+           && strstr(stubs, "void AllocateBattleGfxResources(void)") != NULL
+           && strstr(stubs, "void CloseMainBattleScreen(void)") != NULL
+           && strstr(stubs, "void ShowDeckStorageSystem(MainCallback exitCallback)") != NULL
+           && strstr(stubs, "void TcgBench_SetGroupPriority(u8 priority)") != NULL
+           && strstr(stubs, "void TcgBench_RestoreGroupPriority(void)") != NULL
+           && strstr(stubs, "bool32 TcgBench_IsVisible(u8 side)") != NULL
+           && strstr(stubs, "void TcgAnim_Reset(void)") != NULL
+           && strstr(stubs, "void UpdateTcgBenchHealthboxes(void)") != NULL,
+              "Phase 4 transition stubs cover menus, storage, animation reset and bench priority hooks");
+        Check(strstr(stubs, "TcgMessage_GetSideName(B_SIDE_OPPONENT, sideName);") != NULL
+           && strstr(stubs, "ptr = StringCopy(ptr, COMPOUND_STRING(\" sent out\\n\"));") != NULL
+           && strstr(stubs, "ptr = StringCopy(ptr, nick);") != NULL
+           && strstr(stubs, "keep the sent-out mon name") != NULL,
+              "opponent sent-out line keeps the Pokemon nickname bare after the Trainer prefix");
+    }
+
+    if (flowHeader != NULL)
+    {
+        Check(strstr(flowHeader, "bool32 TcgFlowGuard_Update(struct TcgFlowGuard *guard, u32 signature, bool32 ownerProgressing);") != NULL
+           && strstr(flowHeader, "void TcgPlayerFlow_BeginWatch(u8 kind, u8 battler, u8 stage);") != NULL
+           && strstr(flowHeader, "bool32 TcgPlayerFlow_TickWatchdog(enum BattlerId battler);") != NULL,
+              "tcg_flow.h declares the player guard and watchdog contract");
+    }
+
+    if (partyHeader != NULL)
+    {
+        Check(strstr(partyHeader, "void OpenHandPartyMenuInBattle(void);") != NULL
+           && strstr(partyHeader, "void ResetTcgPartyMenuState(void);") != NULL,
+              "party menu transition hooks are declared for the TCG controller");
+    }
+
+    if (saveSrc != NULL)
+    {
+        Check(strstr(saveSrc, "TcgSaveAppendedAfterLegacyFields") != NULL
+           && strstr(saveSrc, "TcgSaveAlignmentPaddingBounded") != NULL
+           && strstr(saveSrc, "offsetof(struct SaveBlock3, tcg) >= offsetof(struct SaveBlock3, registeredItemHold)") != NULL,
+              "TCG save state is appended after legacy fields with bounded alignment padding");
+    }
+
+    free(player);
+    free(stubs);
+    free(tcg);
+    free(field);
+    free(flowHeader);
+    free(partyHeader);
+    free(saveSrc);
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -1473,6 +1712,8 @@ int main(void)
     RUN_TEST(TestAttackRuleDamageScalingInHost);
     RUN_TEST(TestTcgBattleResolutionHooksInHost);
     RUN_TEST(TestTcgOpponentControllersInHost);
+    RUN_TEST(TestTcgFieldEvolutionPreservesEnergy);
+    RUN_TEST(TestTcgPlayerController3DInHost);
     RUN_TEST(TestTcgSaveModeAndCollection);
     RUN_TEST(TestCatalogAndPowerSourceInvariants);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);

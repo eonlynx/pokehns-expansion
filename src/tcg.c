@@ -46,6 +46,20 @@
 
 EWRAM_DATA struct TcgBattleState gTcgBattleState = {0};
 
+static struct Pokemon *TcgPowerParty(u8 side);
+static bool8 TcgPowerBenchAlive(u8 side);
+static u8 TcgPowerHandCount(u8 side);
+static u8 TcgPowerDeckCount(u8 side);
+
+// Phase 4 ports the dedicated TCG Trainer/Power animations. Until then these
+// names resolve to the closest existing general animations in this tree.
+#ifndef B_ANIM_HELD_ITEM_BERRY
+#define B_ANIM_HELD_ITEM_BERRY B_ANIM_HELD_ITEM_EFFECT
+#endif
+#ifndef B_ANIM_PROTECTED_ITSELF
+#define B_ANIM_PROTECTED_ITSELF B_ANIM_STATS_CHANGE
+#endif
+
 const struct TcgCardInfo *GetTcgCardInfo(u16 cardId)
 {
     if (cardId == 0 || cardId > gTcgCardCount)
@@ -195,14 +209,14 @@ u16 GetCardQuantityInBag(u16 cardId)
     return TcgSave_GetCardCount(cardId);
 }
 
-static bool8 IsValidTcgDexSpecies(enum Species species)
+static bool8 IsValidTcgDexSpecies(u16 species)
 {
     return species != SPECIES_NONE
         && species < NUM_SPECIES
         && species != SPECIES_EGG;
 }
 
-static void TcgPokedex_MarkSpecies(enum Species species, bool8 owned)
+static void TcgPokedex_MarkSpecies(u16 species, bool8 owned)
 {
     enum NationalDexOrder dexNum;
 
@@ -851,14 +865,9 @@ void EnsureStarterDeckCardsInBag(void)
     // Auto-heal legacy saves that used the old, incorrect starter-deck mapping.
     // New saves are created with the correct mapping in GiveStarterDeck.
 
-    struct BagPocket *pokePocket = &gBagPockets[POCKET_TCG_POKEMON];
-    u16 cardCount = 0;
-    for (u32 i = 0; i < pokePocket->capacity; i++)
-    {
-        struct ItemSlot slot = BagPocket_GetSlotData(pokePocket, i);
-        if (slot.itemId != ITEM_NONE && slot.quantity > 0)
-            cardCount += slot.quantity;
-    }
+    u32 cardCount = 0;
+    for (u16 cid = 1; cid <= gTcgCardCount; cid++)
+        cardCount += TcgSave_GetCardCount(cid);
 
     if (cardCount == 0 && (FlagGet(FLAG_SYS_POKEMON_GET) || TcgSave_Get()->unlockedDefaultDecksMask != 0))
     {
@@ -893,7 +902,7 @@ void EnsureStarterDeckCardsInBag(void)
     }
 
     // TCG Pocket has no RPG party. Do not recreate a starter Pokémon here;
-    // the player's collection and deck live in the Bag and SaveBlock1 decks.
+    // the player's collection and decks live in the isolated TcgSaveData.
     SyncTcgPokedexFlags();
 }
 
@@ -1659,7 +1668,7 @@ bool8 TcgSlotHasEnergyBurn(u8 side, u8 slot)
             ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT);
 
         if (gBattleMons[active].status1 & (STATUS1_SLEEP | STATUS1_PARALYSIS)
-         || gBattleMons[active].volatiles.confusionTimer > 0)
+         || gBattleMons[active].volatiles.confusionTurns > 0)
             return FALSE;
     }
 
@@ -2912,7 +2921,7 @@ void TcgStatus_ClearAll(enum BattlerId battler)
         return;
 
     gBattleMons[battler].status1 = STATUS1_NONE;
-    gBattleMons[battler].volatiles.confusionTimer = 0;
+    gBattleMons[battler].volatiles.confusionTurns = 0;
     SetMonData(GetBattlerMon(battler), MON_DATA_STATUS, &gBattleMons[battler].status1);
     TcgStatus_RefreshIcon(battler);
 }
@@ -2939,7 +2948,7 @@ void TcgStatus_SetConfusion(enum BattlerId battler, u8 turns)
     if (!TcgSideCanReceiveStatus(GetBattlerSide(battler), 0))
         return;
 
-    gBattleMons[battler].volatiles.confusionTimer = turns;
+    gBattleMons[battler].volatiles.confusionTurns = turns;
 }
 
 void TcgClearBattlerEffects(enum BattlerId battler)
@@ -3032,7 +3041,7 @@ bool8 TcgToxicGasActive(void)
         // Muk's Toxic Gas stops while Muk is Asleep, Confused or Paralyzed.
         if (gBattleMons[battler].status1 & (STATUS1_SLEEP | STATUS1_PARALYSIS))
             continue;
-        if (gBattleMons[battler].volatiles.confusionTimer > 0)
+        if (gBattleMons[battler].volatiles.confusionTurns > 0)
             continue;
         return TRUE;
     }
@@ -3070,7 +3079,7 @@ bool8 TcgSideActiveHasPower(u8 side, u16 powerId)
     // Active Powers stop working while their owner is Asleep, Paralyzed or
     // Confused.
     if ((gBattleMons[battler].status1 & (STATUS1_SLEEP | STATUS1_PARALYSIS))
-     || gBattleMons[battler].volatiles.confusionTimer > 0)
+     || gBattleMons[battler].volatiles.confusionTurns > 0)
         return FALSE;
 
     info = GetTcgCardInfo(GetMonCardId(&party[0]));
@@ -3107,7 +3116,7 @@ bool8 TcgSideHasPowerOnField(u8 side, u16 powerId)
                 enum BattlerId b = GetBattlerAtPosition(side == B_SIDE_PLAYER
                     ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT);
                 if ((gBattleMons[b].status1 & (STATUS1_SLEEP | STATUS1_PARALYSIS))
-                 || gBattleMons[b].volatiles.confusionTimer > 0)
+                 || gBattleMons[b].volatiles.confusionTurns > 0)
                     continue;
             }
             return TRUE;
@@ -3828,9 +3837,9 @@ bool8 TcgPower_CanActivate(u8 side, u8 slot, u16 powerId)
     {
     case 2: // Solar Power: both Actives must have a condition to clear
         return gBattleMons[active].status1 != 0
-            || gBattleMons[active].volatiles.confusionTimer > 0
+            || gBattleMons[active].volatiles.confusionTurns > 0
             || gBattleMons[foeActive].status1 != 0
-            || gBattleMons[foeActive].volatiles.confusionTimer > 0;
+            || gBattleMons[foeActive].volatiles.confusionTurns > 0;
 
     case 3: // Energy Trans: needs Grass Energy on the Bench
         for (u8 s = 1; s < MAX_FIELD_POKEMON; s++)
@@ -3974,7 +3983,7 @@ bool8 TcgPower_CanActivate(u8 side, u8 slot, u16 powerId)
 
     case 52: // Helping Hand clears the user's own Active conditions
         return gBattleMons[active].status1 != 0
-            || gBattleMons[active].volatiles.confusionTimer > 0;
+            || gBattleMons[active].volatiles.confusionTurns > 0;
 
     case 56: // Evolutionary Light
         return TcgPowerDeckHasType(side, CARD_TYPE_POKEMON_STAGE1)
@@ -4197,7 +4206,7 @@ static bool8 ExecutePokemonPowerInternal(u16 cardId, u8 slot, u8 battler)
     if (slot == 0)
     {
         if ((gBattleMons[battler].status1 & (STATUS1_SLEEP | STATUS1_PARALYSIS))
-         || gBattleMons[battler].volatiles.confusionTimer > 0)
+         || gBattleMons[battler].volatiles.confusionTurns > 0)
             return FALSE;
     }
 
@@ -4221,7 +4230,7 @@ static bool8 ExecutePokemonPowerInternal(u16 cardId, u8 slot, u8 battler)
         {
             TcgStatus_Clear(b, STATUS1_SLEEP | STATUS1_PARALYSIS
                              | STATUS1_POISON | STATUS1_TOXIC_POISON);
-            gBattleMons[b].volatiles.confusionTimer = 0;
+            gBattleMons[b].volatiles.confusionTurns = 0;
             TcgStatus_RefreshIcon(b);
         }
         return TRUE;
@@ -5896,7 +5905,7 @@ void SyncBattlerStructFromPartyMon(u8 battler)
     if (mon == NULL)
         return;
 
-    enum Species species = GetMonData(mon, MON_DATA_SPECIES);
+    u16 species = GetMonData(mon, MON_DATA_SPECIES);
     gBattleMons[battler].species = species;
     gBattleMons[battler].item = GetMonData(mon, MON_DATA_HELD_ITEM);
     for (u32 i = 0; i < MAX_MON_MOVES; i++)

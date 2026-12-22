@@ -9,6 +9,15 @@
 #include "constants/battle_anim.h"
 #include "constants/tcg_cards.h"
 
+// Phase 4 ports the dedicated TCG Trainer animations. Until then map the two
+// new ids to existing general animations so the rules table compiles and plays.
+#ifndef B_ANIM_HELD_ITEM_BERRY
+#define B_ANIM_HELD_ITEM_BERRY B_ANIM_HELD_ITEM_EFFECT
+#endif
+#ifndef B_ANIM_PROTECTED_ITSELF
+#define B_ANIM_PROTECTED_ITSELF B_ANIM_STATS_CHANGE
+#endif
+
 enum RuleCardFilter
 {
     RULE_FILTER_POKEMON,
@@ -267,7 +276,7 @@ static bool8 RuleActiveHasStatus(u8 side)
         ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT);
 
     return (gBattleMons[battler].status1 != 0
-         || gBattleMons[battler].volatiles.confusionTimer > 0);
+         || gBattleMons[battler].volatiles.confusionTurns > 0);
 }
 
 static bool8 RuleHasDamagedPokemon(u8 side)
@@ -442,7 +451,7 @@ static bool8 RuleCanUseNoTarget(u16 cardId, u8 side)
         return RuleActiveAlive(side)
             && TcgSideCanReceiveStatus(side, 0)
             && gBattleMons[GetBattlerAtPosition(side == B_SIDE_PLAYER
-                ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT)].volatiles.confusionTimer == 0;
+                ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT)].volatiles.confusionTurns == 0;
 
     case CARD_SLEEP:
         return RuleActiveAlive(other)
@@ -589,7 +598,7 @@ static bool8 TcgTrainerRules_IsValidTargetForOwner(u16 cardId, u8 ownerSide, u8 
             return FALSE;
         if (GetMonData(mon, MON_DATA_STATUS) == 0
          && gBattleMons[GetBattlerAtPosition(side == B_SIDE_PLAYER
-                ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT)].volatiles.confusionTimer == 0)
+                ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT)].volatiles.confusionTurns == 0)
             return FALSE;
         break;
 
@@ -815,7 +824,7 @@ const u8 *TcgTrainerRules_GetTargetFailureText(u16 cardId, u8 ownerSide, u8 slot
     case CARD_FULL_HEAL:
         if (GetMonData(mon, MON_DATA_STATUS) == 0
          && gBattleMons[GetBattlerAtPosition(side == B_SIDE_PLAYER
-                ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT)].volatiles.confusionTimer == 0)
+                ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT)].volatiles.confusionTurns == 0)
             return TCG_TEXT_TRAINER_NO_STATUS;
         break;
     case CARD_ENERGY_REMOVAL:

@@ -398,7 +398,7 @@ static bool8 RuleApplyStatus(u8 battler, u8 kind)
 
     if (kind == TCG_ATTACK_STATUS_CONFUSION)
     {
-        if (gBattleMons[battler].volatiles.confusionTimer != 0)
+        if (gBattleMons[battler].volatiles.confusionTurns != 0)
             return FALSE;
         TcgStatus_SetConfusion(battler, 3);
         TcgEffect_ShowStatus(side, 0, TCG_TEXT_CONFUSED, TRUE);
@@ -1426,7 +1426,7 @@ static void RulePostDraw(const struct TcgAttackRule *rule, u8 atk)
         TcgEffect_ShowNoEffect(side, 0, TRUE);
         return;
     }
-    if (rule->pp[3] == 1 && gBattleMons[atk].volatiles.confusionTimer > 0)
+    if (rule->pp[3] == 1 && gBattleMons[atk].volatiles.confusionTurns > 0)
         count += rule->pp[2];
     else if (rule->pp[3] == 2 && gBattleMons[atk].hp >= gBattleMons[atk].maxHP)
         count += rule->pp[2];

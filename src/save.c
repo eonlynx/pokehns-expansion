@@ -80,7 +80,8 @@ struct
 // These will produce an error if a save struct is larger than the space
 // alloted for it in the flash.
 STATIC_ASSERT(sizeof(struct SaveBlock3) <= SAVE_BLOCK_3_CHUNK_SIZE * NUM_SECTORS_PER_SLOT, SaveBlock3FreeSpace);
-STATIC_ASSERT(offsetof(struct SaveBlock3, tcg) == offsetof(struct SaveBlock3, registeredItemHold) + sizeof(((struct SaveBlock3 *)0)->registeredItemHold), TcgSaveAppendedAfterLegacyFields);
+STATIC_ASSERT(offsetof(struct SaveBlock3, tcg) >= offsetof(struct SaveBlock3, registeredItemHold) + sizeof(((struct SaveBlock3 *)0)->registeredItemHold), TcgSaveAppendedAfterLegacyFields);
+STATIC_ASSERT(offsetof(struct SaveBlock3, tcg) - (offsetof(struct SaveBlock3, registeredItemHold) + sizeof(((struct SaveBlock3 *)0)->registeredItemHold)) < 4, TcgSaveAlignmentPaddingBounded);
 STATIC_ASSERT(sizeof(struct TcgSaveData) <= SAVE_BLOCK_3_CHUNK_SIZE * NUM_SECTORS_PER_SLOT, TcgSaveDataFreeSpace);
 STATIC_ASSERT(offsetof(struct SaveBlock3, tcg) + sizeof(struct TcgSaveData) <= SAVE_BLOCK_3_CHUNK_SIZE * NUM_SECTORS_PER_SLOT, TcgSaveCombinedFreeSpace);
 STATIC_ASSERT(offsetof(struct TcgSaveData, cardCounts) + sizeof(((struct TcgSaveData *)0)->cardCounts) <= sizeof(struct TcgSaveData), TcgSaveCardCountsInBounds);

@@ -714,7 +714,7 @@ static u8 FindOpponentHealTarget(u16 cardId)
             if (slot != 0)
                 continue;
             score = GetMonData(&party[slot], MON_DATA_STATUS) != 0;
-            if (gBattleMons[GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)].volatiles.confusionTimer > 0)
+            if (gBattleMons[GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)].volatiles.confusionTurns > 0)
                 score = 1;
         }
         else
@@ -1774,7 +1774,7 @@ bool8 ExecuteTrainerCardEffect(u16 cardId, u8 battler, u8 targetSlot)
     case CARD_FULL_HEAL:
         {
             u32 status = GetMonData(&sPlayerParty[targetSlot], MON_DATA_STATUS);
-            if (status != 0 || (targetSlot == 0 && gBattleMons[battler].volatiles.confusionTimer > 0))
+            if (status != 0 || (targetSlot == 0 && gBattleMons[battler].volatiles.confusionTurns > 0))
             {
                 if (targetSlot == 0)
                 {
