@@ -1,0 +1,654 @@
+trainer_id	trainer_const	trainer_class	deck_index	deck_name	source	score	map_referenced	substitutions
+0	TRAINER_NONE	-	48	Sky Spark	hash	0	no	-
+1	TRAINER_SAWYER_1_HNS	Hiker Hns	124	Rock Blast	thematic	10	no	-
+2	TRAINER_ROSS_HNS	Collector Hns	41	Unforgiving An	thematic	10	yes	-
+3	TRAINER_MITCH_HNS	Collector Hns	50	Overflow	thematic	10	yes	-
+4	TRAINER_JED_HNS	Collector Hns	9	Power Gen	thematic	20	yes	-
+5	TRAINER_MARC_HNS	Collector Hns	208	Cerulean Wa 2	thematic	10	yes	-
+6	TRAINER_RICH_HNS	Collector Hns	9	Power Gen	thematic	10	yes	-
+7	TRAINER_JOEY_HNS	Youngster Hns	44	Aarons Step2	thematic	10	yes	-
+8	TRAINER_MIKEY_HNS	Youngster Hns	18	Rival Pallet	thematic	17	yes	SPECIES_SENTRET->SPECIES_RATTATA
+9	TRAINER_ALBERT_HNS	Youngster Hns	17	Team Rocket	thematic	20	yes	SPECIES_SENTRET->SPECIES_RATTATA
+10	TRAINER_GORDON_HNS	Youngster Hns	4	Squirtle Deck	thematic	10	yes	SPECIES_WOOPER->SPECIES_POLIWAG
+11	TRAINER_SAMUEL_HNS	Youngster Hns	18	Rival Pallet	thematic	30	yes	SPECIES_TEDDIURSA->SPECIES_EEVEE
+12	TRAINER_IAN_HNS	Youngster Hns	11	Rock Crusher	thematic	20	yes	-
+13	TRAINER_WARREN_HNS	Youngster Hns	160	Ronalds Ultra	thematic	10	yes	-
+14	TRAINER_JIMMY_HNS	Youngster Hns	17	Team Rocket	thematic	20	yes	-
+15	TRAINER_OWEN_HNS	Youngster Hns	20	Rival Silph	thematic	10	yes	-
+16	TRAINER_JASON_HNS	Youngster Hns	155	Ronalds Uncool	thematic	13	yes	SPECIES_OCTILLERY->SPECIES_TENTACRUEL
+17	TRAINER_JACK_HNS	School Kid Hns	48	Sky Spark	thematic	10	yes	-
+18	TRAINER_KIPP_HNS	School Kid Hns	98	Great Rocket1	thematic	20	yes	-
+19	TRAINER_ALAN_HNS	School Kid Hns	101	Great Rocke II	thematic	14	yes	-
+20	TRAINER_JOHNNY_HNS	School Kid Hns	72	New Machoke II	thematic	13	yes	-
+21	TRAINER_DANNY_HNS	School Kid Hns	151	Powerful Pokem	thematic	30	yes	-
+22	TRAINER_TOMMY_HNS	School Kid Hns	31	Mythic Mewtwo	thematic	14	yes	-
+23	TRAINER_DUDLEY_HNS	School Kid Hns	110	Mad Petals II	thematic	10	yes	-
+24	TRAINER_JOE_HNS	School Kid Hns	171	Bulbasaur And 	thematic	20	yes	-
+25	TRAINER_BILLY_HNS	School Kid Hns	39	Give In Ant II	thematic	17	yes	-
+26	TRAINER_CHAD_HNS	School Kid Hns	26	Agatha Ghost	thematic	14	yes	-
+27	TRAINER_NATE_HNS	School Kid Hns	76	Max Energy	thematic	16	yes	SPECIES_LEDIAN->SPECIES_BUTTERFREE
+28	TRAINER_RICKY_HNS	School Kid Hns	196	Ghost	thematic	20	yes	SPECIES_AIPOM->SPECIES_MEOWTH
+29	TRAINER_ROD_HNS	Bird Keeper Hns	19	Rival Cerulean	thematic	14	yes	-
+30	TRAINER_ABE_HNS	Bird Keeper Hns	18	Rival Pallet	thematic	10	yes	-
+31	TRAINER_BRYAN_HNS	Bird Keeper Hns	160	Ronalds Ultra	thematic	30	yes	-
+32	TRAINER_THEO_HNS	Bird Keeper Hns	27	Dark Haunter	thematic	10	yes	SPECIES_MURKROW->SPECIES_ZUBAT
+33	TRAINER_TOBY_HNS	Bird Keeper Hns	51	Overflow II	thematic	20	yes	-
+34	TRAINER_DENIS_HNS	Bird Keeper Hns	134	Eye Of The Sto	thematic	20	yes	-
+35	TRAINER_VANCE_HNS	Bird Keeper Hns	160	Ronalds Ultra	thematic	22	yes	SPECIES_MURKROW->SPECIES_ZUBAT|SPECIES_SKARMORY->SPECIES_AERODACTYL
+36	TRAINER_HANK_HNS	Bird Keeper Hns	19	Rival Cerulean	thematic	14	yes	SPECIES_MURKROW->SPECIES_ZUBAT
+37	TRAINER_ROY_HNS	Biker Hns	18	Rival Pallet	thematic	20	yes	-
+38	TRAINER_BORIS_HNS	Bird Keeper Hns	148	Texture Tuner7	thematic	21	yes	SPECIES_MURKROW->SPECIES_ZUBAT
+39	TRAINER_BOB_HNS	Bird Keeper Hns	78	Poison Curse	hash	0	yes	-
+40	TRAINER_JOSE_HNS	Bird Keeper Hns	160	Ronalds Ultra	thematic	37	yes	-
+41	TRAINER_PETER_HNS	Bird Keeper Hns	160	Ronalds Ultra	thematic	14	yes	-
+42	TRAINER_PERRY_HNS	Bird Keeper Hns	137	Very Rare C II	thematic	10	yes	-
+43	TRAINER_BRET_HNS	Juggler Hns	160	Ronalds Ultra	thematic	14	yes	SPECIES_SKARMORY->SPECIES_AERODACTYL
+44	TRAINER_CARRIE_HNS	Lass Hns	29	Dragon Flame	thematic	10	yes	SPECIES_HAPPINY->SPECIES_CHANSEY
+45	TRAINER_BRIDGET_HNS	Lass Hns	153	Weird II	thematic	14	yes	SPECIES_AIPOM->SPECIES_MEOWTH|SPECIES_MUNCHLAX->SPECIES_SNORLAX
+46	TRAINER_ALICE_HNS	Lass Hns	194	Flower Garden	thematic	24	yes	-
+47	TRAINER_KRISE_HNS	Lass Hns	126	Running Wild	thematic	13	yes	-
+48	TRAINER_CONNIE_HNS	Lass Hns	138	Bad Guys	thematic	11	yes	-
+49	TRAINER_LINDA_HNS	Lass Hns	27	Dark Haunter	thematic	18	yes	-
+50	TRAINER_LAURA_HNS	Lass Hns	19	Rival Cerulean	thematic	16	yes	SPECIES_POLITOED->SPECIES_POLIWRATH
+51	TRAINER_SHANNON_HNS	Lass Hns	81	Steady Increas	thematic	24	yes	-
+52	TRAINER_MICHELLE_HNS	Lass Hns	194	Flower Garden	thematic	30	yes	SPECIES_JUMPLUFF->SPECIES_VICTREEBEL
+53	TRAINER_DANA_HNS	Lass Hns	88	Energy Removal	thematic	10	yes	-
+54	TRAINER_ELLEN_HNS	Lass Hns	161	Everybodys Fri	thematic	20	yes	SPECIES_GRANBULL->SPECIES_WIGGLYTUFF
+55	TRAINER_NICK_HNS	Cooltrainer Hns	138	Bad Guys	thematic	21	yes	-
+56	TRAINER_AARON_HNS	Cooltrainer Hns	138	Bad Guys	thematic	21	yes	-
+57	TRAINER_PAUL_HNS	Dragon Tamer Hns	150	Colorless E II	thematic	40	yes	-
+58	TRAINER_CODY_HNS	Dragon Tamer Hns	29	Dragon Flame	thematic	34	yes	-
+59	TRAINER_MIKE_HNS	Dragon Tamer Hns	184	Legendary Rona	thematic	24	yes	-
+60	TRAINER_GAVEN_HNS	Cooltrainer Hns	184	Legendary Rona	thematic	24	yes	SPECIES_DONPHAN->SPECIES_RHYDON
+61	TRAINER_RYAN_HNS	Cooltrainer Hns	118	Eevee Showdown	thematic	23	yes	-
+62	TRAINER_JAKE_HNS	Cooltrainer Hns	20	Rival Silph	thematic	34	yes	-
+63	TRAINER_BLAKE_HNS	Cooltrainer Hns	21	Champion Blue	thematic	18	yes	SPECIES_QUAGSIRE->SPECIES_POLIWHIRL
+64	TRAINER_BRIAN_HNS	Cooltrainer Hns	39	Give In Ant II	thematic	17	yes	SPECIES_SCIZOR->SPECIES_SCYTHER|SPECIES_SNEASEL->SPECIES_SEEL
+65	TRAINER_ERICK_HNS	Cooltrainer Hns	138	Bad Guys	thematic	21	no	-
+66	TRAINER_ANDY_HNS	Cooltrainer Hns	138	Bad Guys	thematic	21	no	-
+67	TRAINER_TYLER_HNS	Cooltrainer Hns	138	Bad Guys	thematic	21	no	-
+68	TRAINER_SEAN_HNS	Cooltrainer Hns	171	Bulbasaur And 	thematic	24	yes	-
+69	TRAINER_KEVIN_HNS	Cooltrainer Hns	21	Champion Blue	thematic	28	yes	SPECIES_ESPEON->SPECIES_KADABRA
+70	TRAINER_STEVE_HNS	Cooltrainer Hns	138	Bad Guys	thematic	21	no	-
+71	TRAINER_ALLEN_HNS	Cooltrainer Hns	118	Eevee Showdown	thematic	20	yes	-
+72	TRAINER_DARIN_HNS	Dragon Tamer Hns	142	Stop Life	thematic	40	yes	-
+73	TRAINER_GWEN_HNS	Cooltrainer Hns	184	Legendary Rona	thematic	40	yes	-
+74	TRAINER_LOIS_HNS	Cooltrainer Hns	204	Reshuffle	thematic	14	yes	-
+75	TRAINER_FRAN_HNS	Cooltrainer Hns	29	Dragon Flame	thematic	30	yes	-
+76	TRAINER_LOLA_HNS	Cooltrainer Hns	28	Lance Dragon	thematic	34	yes	SPECIES_MANTINE->SPECIES_GYARADOS
+77	TRAINER_KATE_HNS	Cooltrainer Hns	23	Arctic Freeze	thematic	20	yes	-
+78	TRAINER_IRENE_HNS	Cooltrainer Hns	123	Water Stream	thematic	20	yes	-
+79	TRAINER_KELLY_HNS	Cooltrainer Hns	144	Tsunami Starte	thematic	20	yes	SPECIES_TOGETIC->SPECIES_CLEFABLE|SPECIES_AMPHAROS->SPECIES_RAICHU
+80	TRAINER_JOYCE_HNS	Cooltrainer Hns	21	Champion Blue	thematic	21	yes	SPECIES_JUMPLUFF->SPECIES_VICTREEBEL
+81	TRAINER_BETH_HNS	Cooltrainer Hns	95	Electric Curre	thematic	24	yes	SPECIES_AMPHAROS->SPECIES_RAICHU
+82	TRAINER_REENA_HNS	Cooltrainer Hns	120	Whirlpool Show	thematic	30	yes	-
+83	TRAINER_MEGAN_HNS	Cooltrainer Hns	78	Poison Curse	thematic	31	yes	-
+84	TRAINER_CAROL_HNS	Cooltrainer Hns	120	Whirlpool Show	thematic	20	yes	-
+85	TRAINER_QUINN_HNS	Cooltrainer Hns	171	Bulbasaur And 	thematic	14	yes	-
+86	TRAINER_EMMA_HNS	Cooltrainer Hns	88	Energy Removal	thematic	10	yes	-
+87	TRAINER_CYBIL_HNS	Cooltrainer Hns	7	Flower Power	thematic	14	yes	SPECIES_QUAGSIRE->SPECIES_POLIWHIRL
+88	TRAINER_JENN_HNS	Cooltrainer Hns	188	Waterfront Pok	thematic	20	yes	-
+89	TRAINER_CARA_HNS	Cooltrainer Hns	29	Dragon Flame	thematic	30	yes	-
+90	TRAINER_VICTORIA_HNS	Beauty Hns	18	Rival Pallet	thematic	20	yes	SPECIES_TEDDIURSA->SPECIES_EEVEE|SPECIES_FURRET->SPECIES_RATICATE
+91	TRAINER_SAMANTHA_HNS	Beauty Hns	137	Very Rare C II	thematic	10	yes	-
+92	TRAINER_JULIE_HNS	Beauty Hns	2	Charmander Dec	thematic	10	no	SPECIES_SENTRET->SPECIES_RATTATA
+93	TRAINER_JACLYN_HNS	Beauty Hns	128	Direct Hit II	thematic	10	no	SPECIES_SENTRET->SPECIES_RATTATA
+94	TRAINER_BRENDA_HNS	Beauty Hns	170	Squirtle And F	thematic	10	no	SPECIES_FURRET->SPECIES_RATICATE
+95	TRAINER_CASSIE_HNS	Beauty Hns	44	Aarons Step2	thematic	16	yes	-
+96	TRAINER_CAROLINE_HNS	Beauty Hns	136	Very Rare Card	thematic	24	no	-
+97	TRAINER_CARLENE_HNS	Beauty Hns	202	Anger	thematic	10	no	SPECIES_SENTRET->SPECIES_RATTATA
+98	TRAINER_JESSICA_HNS	Beauty Hns	35	Starter II	thematic	10	no	SPECIES_SENTRET->SPECIES_RATTATA
+99	TRAINER_RACHAEL_HNS	Beauty Hns	69	You Can Do It 	thematic	10	no	SPECIES_SENTRET->SPECIES_RATTATA
+100	TRAINER_ANGELICA_HNS	Beauty Hns	170	Squirtle And F	thematic	10	no	SPECIES_SENTRET->SPECIES_RATTATA
+101	TRAINER_KENDRA_HNS	Beauty Hns	18	Rival Pallet	thematic	10	no	SPECIES_SENTRET->SPECIES_RATTATA
+102	TRAINER_VERONICA_HNS	Beauty Hns	19	Rival Cerulean	thematic	10	no	SPECIES_SENTRET->SPECIES_RATTATA
+103	TRAINER_JULIA_HNS	Beauty Hns	1	Venusaur Bloom	thematic	24	yes	-
+104	TRAINER_THERESA_HNS	Beauty Hns	19	Rival Cerulean	thematic	10	no	SPECIES_SENTRET->SPECIES_RATTATA
+105	TRAINER_VALERIE_HNS	Beauty Hns	204	Reshuffle	thematic	8	yes	-
+106	TRAINER_OLIVIA_HNS	Beauty Hns	67	Awesome Fossil	thematic	10	yes	SPECIES_CORSOLA->SPECIES_KABUTO
+107	TRAINER_LARRY_HNS	Pokemaniac Hns	64	Even3 Years On	thematic	10	yes	SPECIES_LARVITAR->SPECIES_GEODUDE
+108	TRAINER_ANDREW_HNS	Pokemaniac Hns	126	Running Wild	thematic	20	yes	-
+109	TRAINER_CALVIN_HNS	Pokemaniac Hns	126	Running Wild	thematic	10	yes	-
+110	TRAINER_SHANE_HNS	Pokemaniac Hns	200	Lovely Nidoran	thematic	20	yes	-
+111	TRAINER_BEN_HNS	Pokemaniac Hns	4	Squirtle Deck	thematic	17	yes	-
+112	TRAINER_BRENT_HNS	Pokemaniac Hns	43	Aarons Step1	thematic	14	yes	-
+113	TRAINER_RON_HNS	Pokemaniac Hns	65	Rolling Stone	thematic	13	yes	-
+114	TRAINER_ETHAN_HNS	Pokemaniac Hns	16	Giovanni Boss	thematic	14	yes	-
+115	TRAINER_ISSAC_HNS	Pokemaniac Hns	146	Test Your Luck	thematic	10	yes	-
+116	TRAINER_DONALD_HNS	Pokemaniac Hns	205	Imakuni	thematic	20	yes	-
+117	TRAINER_ZACH_HNS	Pokemaniac Hns	10	Brock Rock	thematic	20	yes	SPECIES_PUPITAR->SPECIES_GRAVELER
+118	TRAINER_MILLER_HNS	Pokemaniac Hns	200	Lovely Nidoran	thematic	20	yes	-
+119	TRAINER_GRUNT_HNS	Team Rocket Hns	139	Poison Mist	thematic	14	no	-
+120	TRAINER_GRUNT_2_HNS	Team Rocket Hns	170	Squirtle And F	thematic	30	yes	-
+121	TRAINER_GRUNT_3_HNS	Team Rocket Hns	12	Koga Ninja	thematic	20	yes	-
+122	TRAINER_GRUNT_4_HNS	Team Rocket Hns	17	Team Rocket	thematic	30	yes	SPECIES_AIPOM->SPECIES_MEOWTH
+123	TRAINER_GRUNT_5_HNS	Team Rocket Hns	153	Weird II	thematic	14	yes	SPECIES_GLIGAR->SPECIES_SANDSHREW
+124	TRAINER_GRUNT_6_HNS	Team Rocket Hns	17	Team Rocket	thematic	20	yes	SPECIES_AIPOM->SPECIES_MEOWTH|SPECIES_MURKROW->SPECIES_ZUBAT|SPECIES_FORRETRESS->SPECIES_PARASECT
+125	TRAINER_GRUNT_7_HNS	Team Rocket Hns	12	Koga Ninja	thematic	20	yes	-
+126	TRAINER_GRUNT_8_HNS	Team Rocket Hns	14	Sabrina ESP	thematic	14	yes	-
+127	TRAINER_GRUNT_9_HNS	Team Rocket Hns	52	Triple Zapdos	thematic	20	yes	-
+128	TRAINER_GRUNT_10_HNS	Team Rocket Hns	17	Team Rocket	thematic	20	yes	-
+129	TRAINER_GRUNT_11_HNS	Team Rocket Hns	27	Dark Haunter	thematic	20	yes	-
+130	TRAINER_GRUNT_12_HNS	Team Rocket Hns	27	Dark Haunter	thematic	24	yes	SPECIES_GLIGAR->SPECIES_SANDSHREW
+131	TRAINER_GRUNT_13_HNS	Team Rocket Hns	147	Protohistoric	thematic	10	yes	-
+132	TRAINER_GRUNT_14_HNS	Team Rocket Hns	13	Venom Sting	thematic	10	yes	-
+133	TRAINER_GRUNT_15_HNS	Team Rocket Hns	156	Ronalds G R X	thematic	30	yes	-
+134	TRAINER_GRUNT_16_HNS	Team Rocket Hns	12	Koga Ninja	thematic	10	yes	-
+135	TRAINER_GRUNT_17_HNS	Team Rocket Hns	18	Rival Pallet	thematic	14	yes	SPECIES_GLIGAR->SPECIES_SANDSHREW
+136	TRAINER_GRUNT_18_HNS	Team Rocket Hns	156	Ronalds G R X	thematic	24	yes	SPECIES_ARIADOS->SPECIES_VENOMOTH
+137	TRAINER_GRUNT_19_HNS	Team Rocket Hns	12	Koga Ninja	thematic	10	yes	-
+138	TRAINER_GRUNT_20_HNS	Team Rocket Hns	12	Koga Ninja	thematic	20	yes	-
+139	TRAINER_GRUNT_21_HNS	Team Rocket Hns	44	Aarons Step2	thematic	20	yes	-
+140	TRAINER_GRUNT_22_HNS	Team Rocket Hns	17	Team Rocket	thematic	20	yes	-
+141	TRAINER_GRUNT_23_HNS	Team Rocket Hns	26	Agatha Ghost	thematic	30	yes	-
+142	TRAINER_GRUNT_24_HNS	Team Rocket Hns	27	Dark Haunter	thematic	26	no	-
+143	TRAINER_GRUNT_25_HNS	Team Rocket Hns	26	Agatha Ghost	thematic	20	no	-
+144	TRAINER_GRUNT_26_HNS	Team Rocket Hns	84	Poisonous Swam	thematic	14	yes	-
+145	TRAINER_GRUNT_27_HNS	Team Rocket Hns	7	Flower Power	thematic	28	yes	SPECIES_MURKROW->SPECIES_ZUBAT
+146	TRAINER_GRUNT_28_HNS	Team Rocket Hns	7	Flower Power	thematic	34	yes	SPECIES_ARIADOS->SPECIES_VENOMOTH
+147	TRAINER_GRUNT_29_HNS	Team Rocket Hns	26	Agatha Ghost	thematic	14	yes	SPECIES_SNEASEL->SPECIES_SEEL
+148	TRAINER_GRUNT_30_HNS	Team Rocket Hns	13	Venom Sting	thematic	10	no	-
+149	TRAINER_GRUNT_31_HNS	Team Rocket Hns	12	Koga Ninja	thematic	10	yes	-
+150	TRAINER_GRUNT_32_HNS	Team Rocket Hns	27	Dark Haunter	thematic	10	no	-
+151	TRAINER_GRUNT_33_HNS	Team Rocket Hns	17	Team Rocket	thematic	10	yes	-
+152	TRAINER_ETO_HNS	Team Rocket Hns	151	Powerful Pokem	thematic	30	yes	SPECIES_ELEKID->SPECIES_ELECTABUZZ|SPECIES_MAGBY->SPECIES_MAGMAR|SPECIES_SMOOCHUM->SPECIES_JYNX
+153	TRAINER_ETO_2_HNS	Team Rocket Hns	151	Powerful Pokem	thematic	33	yes	-
+154	TRAINER_ETO_3_HNS	Team Rocket Hns	151	Powerful Pokem	thematic	33	yes	-
+155	TRAINER_PRESTON_HNS	Gentleman Hns	40	Vengeful Anti 	thematic	20	yes	-
+156	TRAINER_EDWARD_HNS	Gentleman Hns	17	Team Rocket	thematic	10	yes	-
+157	TRAINER_GREGORY_HNS	Gentleman Hns	47	Bench Trap	thematic	20	yes	SPECIES_AMPHAROS->SPECIES_RAICHU
+158	TRAINER_VIRGIL_HNS	Gentleman Hns	3	Blaine Quiz	thematic	10	no	-
+159	TRAINER_ALFRED_HNS	Gentleman Hns	177	Legendary Drag	hash	4	yes	-
+160	TRAINER_ROXANNE_HNS	Skier Hns	97	Great Rocke II	thematic	10	yes	-
+161	TRAINER_CLARISSA_HNS	Skier Hns	23	Arctic Freeze	thematic	10	yes	-
+162	TRAINER_COLETTE_HNS	Expert Hns	57	Hand Over G II	thematic	10	yes	-
+163	TRAINER_HILLARY_HNS	Lass Hns	35	Starter II	thematic	14	yes	SPECIES_AIPOM->SPECIES_MEOWTH
+164	TRAINER_SHIRLEY_HNS	Expert Hns	62	Phantom II	thematic	20	yes	-
+165	TRAINER_DON_HNS	Bug Catcher Hns	106	Bug Collecting	thematic	20	yes	SPECIES_LEDYBA->SPECIES_CATERPIE|SPECIES_SPINARAK->SPECIES_VENONAT
+166	TRAINER_ROB_HNS	Bug Catcher Hns	106	Bug Collecting	thematic	20	yes	-
+167	TRAINER_ED_HNS	Bug Catcher Hns	13	Venom Sting	thematic	30	yes	-
+168	TRAINER_WADE_HNS	Bug Catcher Hns	78	Poison Curse	thematic	14	yes	-
+169	TRAINER_BENNY_HNS	Bug Catcher Hns	13	Venom Sting	thematic	20	yes	-
+170	TRAINER_AL_HNS	Bug Catcher Hns	7	Flower Power	thematic	20	yes	-
+171	TRAINER_JOSH_HNS	Bug Catcher Hns	178	First Strike	hash	0	yes	-
+172	TRAINER_ARNIE_HNS	Bug Catcher Hns	148	Texture Tuner7	thematic	17	yes	-
+173	TRAINER_KEN_HNS	Bug Catcher Hns	7	Flower Power	thematic	20	yes	SPECIES_ARIADOS->SPECIES_VENOMOTH
+174	TRAINER_DOUG_HNS	Bug Catcher Hns	148	Texture Tuner7	thematic	10	yes	SPECIES_ARIADOS->SPECIES_VENOMOTH
+175	TRAINER_WAYNE_HNS	Bug Catcher Hns	7	Flower Power	thematic	20	yes	-
+176	TRAINER_JUSTIN_HNS	Fisherman Hns	5	Misty Crush	thematic	10	yes	-
+177	TRAINER_RALPH_HNS	Fisherman Hns	172	Water And Figh	thematic	10	yes	-
+178	TRAINER_ARNOLD_HNS	Fisherman Hns	4	Squirtle Deck	thematic	14	yes	SPECIES_QUAGSIRE->SPECIES_POLIWHIRL
+179	TRAINER_KYLE_HNS	Fisherman Hns	4	Squirtle Deck	thematic	30	yes	-
+180	TRAINER_HENRY_HNS	Fisherman Hns	136	Very Rare Card	thematic	14	yes	-
+181	TRAINER_MARVIN_HNS	Fisherman Hns	122	Bench Call	thematic	20	yes	-
+182	TRAINER_TULLY_HNS	Fisherman Hns	192	Power Generato	hash	0	yes	-
+183	TRAINER_ANDRE_HNS	Fisherman Hns	104	Water Legend	thematic	10	yes	-
+184	TRAINER_RAYMOND_HNS	Fisherman Hns	120	Whirlpool Show	thematic	10	yes	-
+185	TRAINER_WILTON_HNS	Fisherman Hns	190	Soundofthe Wav	thematic	21	yes	SPECIES_OCTILLERY->SPECIES_TENTACRUEL
+186	TRAINER_EDGAR_HNS	Fisherman Hns	172	Water And Figh	thematic	18	yes	SPECIES_OCTILLERY->SPECIES_TENTACRUEL
+187	TRAINER_JONAH_HNS	Fisherman Hns	190	Soundofthe Wav	thematic	34	yes	SPECIES_OCTILLERY->SPECIES_TENTACRUEL|SPECIES_REMORAID->SPECIES_GOLDEEN
+188	TRAINER_MARTIN_HNS	Fisherman Hns	188	Waterfront Pok	thematic	14	yes	SPECIES_REMORAID->SPECIES_GOLDEEN|SPECIES_OCTILLERY->SPECIES_TENTACRUEL
+189	TRAINER_STEPHEN_HNS	Fisherman Hns	20	Rival Silph	thematic	28	yes	-
+190	TRAINER_BARNEY_HNS	Fisherman Hns	177	Legendary Drag	thematic	30	yes	-
+191	TRAINER_SCOTT_HNS	Fisherman Hns	4	Squirtle Deck	thematic	28	yes	SPECIES_QUAGSIRE->SPECIES_POLIWHIRL
+192	TRAINER_HAROLD_HNS	Swimmer M Hns	5	Misty Crush	thematic	20	yes	SPECIES_OCTILLERY->SPECIES_TENTACRUEL
+193	TRAINER_SIMON_HNS	Swimmer M Hns	162	Immortal Pokem	thematic	20	yes	-
+194	TRAINER_RANDALL_HNS	Swimmer M Hns	23	Arctic Freeze	thematic	14	yes	-
+195	TRAINER_CHARLIE_HNS	Swimmer M Hns	190	Soundofthe Wav	thematic	20	yes	-
+196	TRAINER_GEORGE_HNS	Swimmer M Hns	170	Squirtle And F	thematic	24	yes	SPECIES_REMORAID->SPECIES_GOLDEEN
+197	TRAINER_BERKE_HNS	Swimmer M Hns	32	Unknown Poison	hash	4	yes	-
+198	TRAINER_KIRK_HNS	Swimmer M Hns	29	Dragon Flame	thematic	20	yes	-
+199	TRAINER_MATHEW_HNS	Swimmer M Hns	90	Beach	thematic	17	yes	-
+200	TRAINER_HAL_HNS	Swimmer M Hns	122	Bench Call	thematic	30	no	-
+201	TRAINER_PATON_HNS	Swimmer M Hns	16	Giovanni Boss	thematic	8	no	-
+202	TRAINER_DARYL_HNS	Swimmer M Hns	186	Excavation	thematic	30	no	-
+203	TRAINER_WALTER_HNS	Swimmer M Hns	5	Misty Crush	thematic	30	no	-
+204	TRAINER_TONY_HNS	Swimmer M Hns	5	Misty Crush	thematic	30	no	-
+205	TRAINER_JEROME_HNS	Swimmer M Hns	5	Misty Crush	thematic	24	yes	-
+206	TRAINER_TUCKER_HNS	Swimmer M Hns	155	Ronalds Uncool	thematic	17	yes	-
+207	TRAINER_RICK_HNS	Swimmer M Hns	5	Misty Crush	thematic	30	no	-
+208	TRAINER_CAMERON_HNS	Swimmer M Hns	136	Very Rare Card	thematic	10	yes	SPECIES_AZUMARILL->SPECIES_MARILL
+209	TRAINER_SETH_HNS	Swimmer M Hns	121	Paralyzed Para	thematic	24	yes	SPECIES_QUAGSIRE->SPECIES_POLIWHIRL|SPECIES_OCTILLERY->SPECIES_TENTACRUEL
+210	TRAINER_JAMES_HNS	Swimmer M Hns	5	Misty Crush	thematic	30	no	-
+211	TRAINER_LEWIS_HNS	Swimmer M Hns	5	Misty Crush	thematic	30	no	-
+212	TRAINER_PARKER_HNS	Swimmer M Hns	29	Dragon Flame	thematic	30	yes	-
+213	TRAINER_ELAINE_HNS	Swimmer F Hns	87	Conserving Wat	thematic	10	yes	-
+214	TRAINER_PAULA_HNS	Swimmer F Hns	23	Arctic Freeze	thematic	14	yes	-
+215	TRAINER_KAYLEE_HNS	Swimmer F Hns	4	Squirtle Deck	thematic	24	yes	SPECIES_QUAGSIRE->SPECIES_POLIWHIRL
+216	TRAINER_SUSIE_HNS	Swimmer F Hns	5	Misty Crush	thematic	14	yes	-
+217	TRAINER_DENISE_HNS	Swimmer F Hns	23	Arctic Freeze	thematic	10	yes	-
+218	TRAINER_KARA_HNS	Swimmer F Hns	5	Misty Crush	thematic	20	yes	-
+219	TRAINER_WENDY_HNS	Swimmer F Hns	96	Great Rocket4	thematic	20	yes	-
+220	TRAINER_LISA_HNS	Swimmer F Hns	44	Aarons Step2	thematic	10	no	-
+221	TRAINER_JILL_HNS	Swimmer F Hns	86	Rain Dance Con	thematic	10	no	-
+222	TRAINER_MARY_HNS	Swimmer F Hns	188	Waterfront Pok	thematic	10	no	-
+223	TRAINER_KATIE_HNS	Swimmer F Hns	23	Arctic Freeze	thematic	10	no	-
+224	TRAINER_DAWN_HNS	Swimmer F Hns	39	Give In Ant II	thematic	10	yes	-
+225	TRAINER_TARA_HNS	Swimmer F Hns	171	Bulbasaur And 	thematic	10	no	-
+226	TRAINER_NICOLE_HNS	Swimmer F Hns	104	Water Legend	thematic	20	yes	SPECIES_MANTINE->SPECIES_GYARADOS
+227	TRAINER_LORI_HNS	Swimmer F Hns	172	Water And Figh	thematic	20	yes	-
+228	TRAINER_JODY_HNS	Swimmer F Hns	39	Give In Ant II	thematic	10	no	-
+229	TRAINER_NIKKI_HNS	Swimmer F Hns	22	Lorelei Ice	thematic	30	yes	-
+230	TRAINER_DIANA_HNS	Swimmer F Hns	186	Excavation	thematic	24	yes	SPECIES_CORSOLA->SPECIES_KABUTO
+231	TRAINER_BRIANA_HNS	Swimmer F Hns	188	Waterfront Pok	thematic	24	yes	SPECIES_AZUMARILL->SPECIES_MARILL
+232	TRAINER_EUGENE_HNS	Sailor Hns	29	Dragon Flame	thematic	14	yes	-
+233	TRAINER_HUEY_HNS	Sailor Hns	11	Rock Crusher	thematic	14	yes	-
+234	TRAINER_TERRELL_HNS	Sailor Hns	121	Paralyzed Para	thematic	10	yes	-
+235	TRAINER_KENT_HNS	Sailor Hns	155	Ronalds Uncool	thematic	14	yes	-
+236	TRAINER_ERNEST_HNS	Sailor Hns	4	Squirtle Deck	thematic	23	yes	SPECIES_QUAGSIRE->SPECIES_POLIWHIRL
+237	TRAINER_JEFF_HNS	Sailor Hns	128	Direct Hit II	thematic	20	yes	SPECIES_FURRET->SPECIES_RATICATE
+238	TRAINER_GARRETT_HNS	Sailor Hns	104	Water Legend	thematic	10	yes	-
+239	TRAINER_KENNETH_HNS	Sailor Hns	74	I Love To Figh	thematic	34	yes	-
+240	TRAINER_STANLY_HNS	Sailor Hns	11	Rock Crusher	thematic	18	yes	-
+241	TRAINER_HARRY_HNS	Sailor Hns	88	Energy Removal	thematic	10	yes	SPECIES_QUAGSIRE->SPECIES_POLIWHIRL
+242	TRAINER_STAN_HNS	Super Nerd Hns	139	Poison Mist	thematic	10	yes	-
+243	TRAINER_ERIC_HNS	Super Nerd Hns	200	Lovely Nidoran	thematic	13	yes	-
+244	TRAINER_GREGG_HNS	Super Nerd Hns	98	Great Rocket1	thematic	30	no	-
+245	TRAINER_JAY_HNS	Super Nerd Hns	108	Sticky Poison 	thematic	20	no	-
+246	TRAINER_DAVE_HNS	Super Nerd Hns	167	Big Thunder	thematic	10	no	-
+247	TRAINER_SAM_HNS	Super Nerd Hns	137	Very Rare C II	thematic	10	yes	SPECIES_PORYGON2->SPECIES_PORYGON
+248	TRAINER_TOM_HNS	Super Nerd Hns	192	Power Generato	thematic	20	yes	-
+249	TRAINER_PAT_HNS	Super Nerd Hns	9	Power Gen	thematic	30	yes	SPECIES_PORYGON2->SPECIES_PORYGON
+250	TRAINER_SHAWN_HNS	Super Nerd Hns	169	Charmander And	thematic	20	no	-
+251	TRAINER_TERU_HNS	Super Nerd Hns	9	Power Gen	thematic	30	yes	-
+252	TRAINER_RUSS_HNS	Super Nerd Hns	114	This Is The Po	thematic	30	no	-
+253	TRAINER_NORTON_HNS	Super Nerd Hns	213	Normal Safa 2	thematic	10	no	-
+254	TRAINER_HUGH_HNS	Super Nerd Hns	89	Splashing Abou	thematic	10	yes	-
+255	TRAINER_MARKUS_HNS	Super Nerd Hns	205	Imakuni	thematic	10	yes	-
+256	TRAINER_CLYDE_HNS	Guitarist Hns	103	Legendary Foss	thematic	10	yes	-
+257	TRAINER_VINCENT_HNS	Guitarist Hns	9	Power Gen	thematic	40	yes	-
+258	TRAINER_ANTHONY_HNS	Hiker Hns	24	Bruno Might	thematic	17	yes	-
+259	TRAINER_RUSSELL_HNS	Hiker Hns	64	Even3 Years On	thematic	20	yes	-
+260	TRAINER_PHILLIP_HNS	Hiker Hns	66	Great Earthqua	thematic	30	yes	-
+261	TRAINER_LEONARD_HNS	Hiker Hns	73	Skilled Warrio	thematic	17	yes	-
+262	TRAINER_BENJAMIN_HNS	Hiker Hns	124	Rock Blast	thematic	20	yes	-
+263	TRAINER_ERIK_HNS	Hiker Hns	25	Muscles Fight	thematic	23	yes	-
+264	TRAINER_MICHAEL_HNS	Hiker Hns	10	Brock Rock	thematic	30	yes	SPECIES_DONPHAN->SPECIES_RHYDON
+265	TRAINER_PARRY_HNS	Hiker Hns	16	Giovanni Boss	thematic	18	yes	-
+266	TRAINER_TIMOTHY_HNS	Hiker Hns	66	Great Earthqua	thematic	40	yes	SPECIES_GLIGAR->SPECIES_SANDSHREW
+267	TRAINER_BAILEY_HNS	Hiker Hns	124	Rock Blast	thematic	50	yes	-
+268	TRAINER_TIM_HNS	Hiker Hns	67	Awesome Fossil	thematic	20	yes	SPECIES_QUAGSIRE->SPECIES_POLIWHIRL
+269	TRAINER_NOLAND_HNS	Hiker Hns	10	Brock Rock	thematic	20	yes	-
+270	TRAINER_SIDNEY_HNS	Hiker Hns	11	Rock Crusher	thematic	14	yes	-
+271	TRAINER_KENNY_HNS	Hiker Hns	10	Brock Rock	thematic	40	yes	-
+272	TRAINER_JIM_HNS	Hiker Hns	25	Muscles Fight	thematic	10	yes	-
+273	TRAINER_DEVIN_HNS	Hiker Hns	19	Rival Cerulean	thematic	30	yes	SPECIES_DUNSPARCE->SPECIES_RATTATA|SPECIES_DUDUNSPARCE->SPECIES_RATICATE
+274	TRAINER_DANIEL_HNS	Hiker Hns	24	Bruno Might	thematic	10	yes	-
+275	TRAINER_KAZU_HNS	Biker Hns	108	Sticky Poison 	thematic	30	no	-
+276	TRAINER_DWAYNE_HNS	Biker Hns	139	Poison Mist	thematic	40	yes	-
+277	TRAINER_HARRIS_HNS	Biker Hns	171	Bulbasaur And 	thematic	10	yes	-
+278	TRAINER_ZEKE_HNS	Biker Hns	27	Dark Haunter	thematic	16	yes	-
+279	TRAINER_CHARLES_HNS	Biker Hns	82	Dark Science	thematic	13	yes	-
+280	TRAINER_RILEY_HNS	Biker Hns	27	Dark Haunter	thematic	10	yes	-
+281	TRAINER_JOEL_HNS	Biker Hns	118	Eevee Showdown	thematic	20	yes	-
+282	TRAINER_GLENN_HNS	Biker Hns	12	Koga Ninja	thematic	20	yes	-
+283	TRAINER_DUNCAN_HNS	Burglar Hns	32	Unknown Poison	thematic	14	yes	SPECIES_DELIBIRD->SPECIES_ARTICUNO
+284	TRAINER_EDDIE_HNS	Burglar Hns	27	Dark Haunter	thematic	10	yes	-
+285	TRAINER_RICHARDO_HNS	Burglar Hns	203	Flamethrower	thematic	10	yes	-
+286	TRAINER_NARD_HNS	Firebreather Hns	147	Protohistoric	thematic	10	yes	-
+287	TRAINER_COREY_HNS	Firebreather Hns	17	Team Rocket	thematic	30	yes	-
+288	TRAINER_OTIS_HNS	Firebreather Hns	193	Etcetera	thematic	23	yes	-
+289	TRAINER_DICK_HNS	Firebreather Hns	117	Fireball	thematic	10	no	-
+290	TRAINER_NED_HNS	Firebreather Hns	82	Dark Science	thematic	20	no	-
+291	TRAINER_BURT_HNS	Firebreather Hns	124	Rock Blast	thematic	10	yes	SPECIES_MAGCARGO->SPECIES_GRAVELER
+292	TRAINER_BILL_HNS	Firebreather Hns	3	Blaine Quiz	thematic	10	yes	-
+293	TRAINER_WALT_HNS	Firebreather Hns	193	Etcetera	thematic	20	yes	-
+294	TRAINER_RAY_HNS	Firebreather Hns	40	Vengeful Anti 	thematic	10	yes	-
+295	TRAINER_LYLE_HNS	Firebreather Hns	3	Blaine Quiz	thematic	20	yes	-
+296	TRAINER_IRWIN_HNS	Juggler Hns	115	Quick Attack	thematic	20	yes	-
+297	TRAINER_FRITZ_HNS	Juggler Hns	151	Powerful Pokem	thematic	17	yes	-
+298	TRAINER_HORTON_HNS	Juggler Hns	47	Bench Trap	thematic	40	yes	-
+299	TRAINER_KENJI_HNS	Black Belt Hns	24	Bruno Might	thematic	33	yes	-
+300	TRAINER_YOSHI_HNS	Black Belt Hns	157	Ronalds Power	thematic	10	yes	-
+301	TRAINER_LAO_HNS	Black Belt Hns	11	Rock Crusher	thematic	10	yes	-
+302	TRAINER_NOB_HNS	Black Belt Hns	75	I Love To F II	thematic	20	yes	-
+303	TRAINER_KIYO_HNS	Black Belt Hns	73	Skilled Warrio	thematic	20	yes	-
+304	TRAINER_LUNG_HNS	Black Belt Hns	24	Bruno Might	thematic	30	yes	-
+305	TRAINER_WAI_HNS	Black Belt Hns	71	New Machoke	thematic	30	yes	-
+306	TRAINER_NATHAN_HNS	Psychic M Hns	9	Power Gen	hash	4	yes	-
+307	TRAINER_FRANKLIN_HNS	Psychic M Hns	58	Psychic Elite	thematic	10	yes	-
+308	TRAINER_HERMAN_HNS	Psychic M Hns	172	Water And Figh	thematic	18	yes	-
+309	TRAINER_FIDEL_HNS	Psychic M Hns	179	Flower Power	hash	4	yes	-
+310	TRAINER_GREG_HNS	Psychic M Hns	134	Eye Of The Sto	thematic	10	yes	SPECIES_STANTLER->SPECIES_TAUROS
+311	TRAINER_NORMAN_HNS	Psychic M Hns	152	Weird	thematic	20	yes	-
+312	TRAINER_MARK_HNS	Psychic M Hns	21	Champion Blue	thematic	30	yes	-
+313	TRAINER_PHIL_HNS	Psychic M Hns	20	Rival Silph	thematic	18	yes	-
+314	TRAINER_RICHARD_HNS	Psychic M Hns	56	Hand Over G R	thematic	30	yes	SPECIES_ESPEON->SPECIES_KADABRA|SPECIES_SLOWKING->SPECIES_SLOWBRO
+315	TRAINER_GILBERT_HNS	Psychic M Hns	1	Venusaur Bloom	thematic	18	yes	-
+316	TRAINER_JARED_HNS	Psychic M Hns	58	Psychic Elite	thematic	24	yes	SPECIES_UNOWN->SPECIES_ABRA
+317	TRAINER_RODNEY_HNS	Psychic M Hns	27	Dark Haunter	thematic	20	no	-
+318	TRAINER_LIZ_HNS	Picnicker Hns	206	Kanto Fores 1	thematic	10	yes	-
+319	TRAINER_GINA_HNS	Picnicker Hns	206	Kanto Fores 1	thematic	14	yes	-
+320	TRAINER_BROOKE_HNS	Picnicker Hns	41	Unforgiving An	thematic	10	yes	-
+321	TRAINER_KIM_HNS	Picnicker Hns	102	Grand Fire	thematic	10	yes	-
+322	TRAINER_CINDY_HNS	Picnicker Hns	85	Gathering Nido	thematic	14	yes	-
+323	TRAINER_HOPE_HNS	Picnicker Hns	112	Chain Lightnin	thematic	10	yes	SPECIES_AMPHAROS->SPECIES_RAICHU
+324	TRAINER_SHARON_HNS	Picnicker Hns	202	Anger	thematic	14	yes	SPECIES_FURRET->SPECIES_RATICATE
+325	TRAINER_DEBRA_HNS	Picnicker Hns	170	Squirtle And F	thematic	10	yes	-
+326	TRAINER_ERIN_HNS	Picnicker Hns	95	Electric Curre	thematic	30	yes	-
+327	TRAINER_HEIDI_HNS	Picnicker Hns	29	Dragon Flame	thematic	14	yes	SPECIES_JUMPLUFF->SPECIES_VICTREEBEL
+328	TRAINER_EDNA_HNS	Picnicker Hns	112	Chain Lightnin	thematic	13	yes	-
+329	TRAINER_TIFFANY_HNS	Picnicker Hns	57	Hand Over G II	thematic	20	yes	-
+330	-	-	2	Charmander Dec	hash	0	no	-
+331	TRAINER_ROLAND_HNS	Camper Hns	16	Giovanni Boss	thematic	10	yes	-
+332	TRAINER_TODD_HNS	Camper Hns	136	Very Rare Card	thematic	10	yes	SPECIES_AZUMARILL->SPECIES_MARILL
+333	TRAINER_IVAN_HNS	Camper Hns	16	Giovanni Boss	thematic	14	yes	-
+334	TRAINER_ELLIOT_HNS	Camper Hns	141	Psychic Battle	thematic	14	yes	-
+335	TRAINER_BARRY_HNS	Camper Hns	16	Giovanni Boss	thematic	14	yes	-
+336	TRAINER_LLOYD_HNS	Camper Hns	13	Venom Sting	thematic	10	yes	-
+337	TRAINER_DEAN_HNS	Camper Hns	25	Muscles Fight	thematic	14	yes	-
+338	TRAINER_SID_HNS	Camper Hns	11	Rock Crusher	thematic	24	yes	-
+339	TRAINER_HARVEY_HNS	Camper Hns	36	Sweat Anti G R	thematic	10	no	-
+340	TRAINER_DALE_HNS	Camper Hns	16	Giovanni Boss	thematic	10	no	-
+341	TRAINER_TED_HNS	Camper Hns	126	Running Wild	thematic	16	yes	-
+342	TRAINER_THOMAS_HNS	Camper Hns	21	Champion Blue	thematic	22	no	-
+343	TRAINER_LEROY_HNS	Camper Hns	21	Champion Blue	thematic	22	no	-
+344	TRAINER_DAVID_HNS	Camper Hns	21	Champion Blue	thematic	22	no	-
+345	TRAINER_JOHN_HNS	Camper Hns	21	Champion Blue	thematic	22	no	-
+346	TRAINER_JERRY_HNS	Camper Hns	16	Giovanni Boss	thematic	24	yes	SPECIES_DONPHAN->SPECIES_RHYDON
+347	TRAINER_GRANT_HNS	Camper Hns	136	Very Rare Card	thematic	14	yes	-
+348	TRAINER_SPENCER_HNS	Camper Hns	19	Rival Cerulean	thematic	14	yes	-
+349	TRAINER_QUENTIN_HNS	Camper Hns	8	Surge Shock	thematic	24	yes	-
+350	TRAINER_CHOW_HNS	Sage Hns	194	Flower Garden	thematic	24	yes	-
+351	TRAINER_NICO_HNS	Sage Hns	78	Poison Curse	thematic	24	yes	-
+352	TRAINER_JIN_HNS	Sage Hns	6	Erika Perfume	thematic	10	yes	-
+353	TRAINER_TROY_HNS	Sage Hns	46	Brick Walk	thematic	14	yes	-
+354	TRAINER_JEFFREY_HNS	Sage Hns	26	Agatha Ghost	thematic	30	yes	SPECIES_MURKROW->SPECIES_ZUBAT
+355	TRAINER_PING_HNS	Sage Hns	83	Natural Scienc	hash	0	yes	-
+356	TRAINER_EDMOND_HNS	Sage Hns	79	Poison Curs II	thematic	30	yes	-
+357	TRAINER_NEAL_HNS	Sage Hns	79	Poison Curs II	thematic	10	yes	-
+358	TRAINER_LI_HNS	Sage Hns	81	Steady Increas	thematic	24	yes	-
+359	TRAINER_GAKU_HNS	Sage Hns	171	Bulbasaur And 	thematic	20	no	-
+360	TRAINER_MASA_HNS	Sage Hns	149	Colorless Ener	thematic	17	no	-
+361	TRAINER_KOJI_HNS	Hex Maniac Hns	171	Bulbasaur And 	thematic	20	no	-
+362	TRAINER_MARTHA_HNS	Hex Maniac Hns	60	Psychokinesis	thematic	10	yes	-
+363	TRAINER_GRACE_HNS	Hex Maniac Hns	26	Agatha Ghost	thematic	20	yes	SPECIES_MURKROW->SPECIES_ZUBAT
+364	TRAINER_BETHANY_HNS	Hex Maniac Hns	26	Agatha Ghost	thematic	10	no	-
+365	TRAINER_MARGRET_HNS	Hex Maniac Hns	158	Ronalds Psychi	thematic	10	no	-
+366	TRAINER_ETHEL_HNS	Hex Maniac Hns	27	Dark Haunter	thematic	10	no	-
+367	TRAINER_REBECCA_HNS	Hex Maniac Hns	153	Weird II	thematic	30	yes	-
+368	TRAINER_DORIS_HNS	Psychic Hns	131	Pokemon Power	thematic	17	yes	-
+369	TRAINER_RONALD_HNS	Skier Hns	23	Arctic Freeze	thematic	20	yes	SPECIES_DELIBIRD->SPECIES_ARTICUNO
+370	TRAINER_BRAD_HNS	Skier Hns	87	Conserving Wat	thematic	20	yes	SPECIES_SWINUB->SPECIES_SEEL|SPECIES_SNEASEL->SPECIES_SEEL
+371	TRAINER_DOUGLAS_HNS	Skier Hns	22	Lorelei Ice	thematic	30	yes	-
+372	TRAINER_WILLIAM_HNS	Pokefan Hns	115	Quick Attack	thematic	10	yes	-
+373	TRAINER_DEREK_HNS	Pokefan Hns	95	Electric Curre	thematic	20	yes	-
+374	TRAINER_ROBERT_HNS	Pokefan Hns	158	Ronalds Psychi	thematic	10	yes	-
+375	TRAINER_JOSHUA_HNS	Pokefan Hns	193	Etcetera	thematic	30	yes	-
+376	TRAINER_CARTER_HNS	Pokefan Hns	117	Fireball	thematic	20	yes	SPECIES_CHIKORITA->SPECIES_BULBASAUR|SPECIES_CYNDAQUIL->SPECIES_CHARMANDER|SPECIES_TOTODILE->SPECIES_SQUIRTLE
+377	TRAINER_TREVOR_HNS	Juggler Hns	142	Stop Life	thematic	10	yes	SPECIES_SCIZOR->SPECIES_SCYTHER
+378	TRAINER_BRANDON_HNS	Pokefan Hns	178	First Strike	hash	0	yes	-
+379	TRAINER_JEREMY_HNS	Pokefan Hns	137	Very Rare C II	thematic	30	no	-
+380	TRAINER_COLIN_HNS	Pokefan Hns	123	Water Stream	thematic	10	yes	SPECIES_DELIBIRD->SPECIES_ARTICUNO
+381	TRAINER_ALEX_HNS	Battle Girl Hns	172	Water And Figh	thematic	20	yes	SPECIES_SLOWKING->SPECIES_SLOWBRO
+382	TRAINER_REX_HNS	Pokefan Hns	72	New Machoke II	thematic	10	yes	SPECIES_STANTLER->SPECIES_TAUROS
+383	TRAINER_ALLAN_HNS	Camper HnS	212	Normal Safa 1	curated	10	yes	SPECIES_GRANBULL->SPECIES_WIGGLYTUFF
+384	TRAINER_NAOKO_HNS	Kimono Girl Hns	42	Unforgiving II	thematic	10	yes	SPECIES_ESPEON->SPECIES_KADABRA
+385	TRAINER_SAYO_HNS	Kimono Girl Hns	113	Chain Light II	thematic	10	yes	-
+386	TRAINER_ZUKI_HNS	Kimono Girl Hns	137	Very Rare C II	thematic	10	yes	SPECIES_UMBREON->SPECIES_PERSIAN
+387	TRAINER_KUNI_HNS	Kimono Girl Hns	195	Kaleidoscope	thematic	10	yes	-
+388	TRAINER_MIKI_HNS	Kimono Girl Hns	149	Colorless Ener	thematic	10	yes	-
+389	TRAINER_AMY_AND_MAY_HNS	Twins Hns	7	Flower Power	thematic	20	yes	SPECIES_LEDYBA->SPECIES_CATERPIE|SPECIES_SPINARAK->SPECIES_VENONAT
+390	TRAINER_ANN_AND_ANNE_HNS	Twins Hns	212	Normal Safa 1	thematic	14	yes	SPECIES_FURRET->SPECIES_RATICATE
+391	TRAINER_JO_AND_ZOE_HNS	Twins Hns	6	Erika Perfume	thematic	20	yes	-
+392	TRAINER_MEG_AND_PEG_HNS	Twins Hns	16	Giovanni Boss	thematic	14	yes	SPECIES_DONPHAN->SPECIES_RHYDON
+393	TRAINER_LEA_AND_PIA_HNS	Twins Hns	177	Legendary Drag	thematic	40	yes	-
+394	TRAINER_BEVERLY_HNS	Parasol Lady Hns	129	Superdestructi	hash	0	yes	-
+395	TRAINER_RUTH_HNS	Parasol Lady Hns	111	Dangerous Benc	thematic	10	yes	-
+396	TRAINER_GEORGIA_HNS	Parasol Lady Hns	70	You Can Do  II	thematic	50	no	SPECIES_SENTRET->SPECIES_RATTATA|SPECIES_FURRET->SPECIES_RATICATE
+397	TRAINER_JAMIE_HNS	Parasol Lady Hns	16	Giovanni Boss	thematic	10	yes	SPECIES_UMBREON->SPECIES_PERSIAN
+398	TRAINER_KEITH_HNS	Officer Hns	20	Rival Silph	thematic	10	yes	-
+399	TRAINER_DIRK_HNS	Officer Hns	91	Go Arcanine	thematic	14	yes	-
+400	TRAINER_THOM_AND_KAE_HNS	Young Couple Hns	151	Powerful Pokem	thematic	20	yes	-
+401	TRAINER_DUFF_AND_EDA_HNS	Young Couple Hns	186	Excavation	thematic	14	yes	-
+402	TRAINER_FALKNER_1_HNS	Leader Hns	199	Flyin Pokemon	curated	17	yes	-
+403	TRAINER_FALKNER_2_HNS	Leader Hns	30	Legend Birds	curated	25	yes	SPECIES_SKARMORY->SPECIES_AERODACTYL|SPECIES_SWELLOW->SPECIES_FEAROW|SPECIES_HONCHKROW->SPECIES_GOLBAT|SPECIES_PELIPPER->SPECIES_GYARADOS
+404	TRAINER_BUGSY_1_HNS	Leader Hns	106	Bug Collecting	curated	20	yes	SPECIES_LEDIAN->SPECIES_BUTTERFREE
+405	TRAINER_BUGSY_2_HNS	Leader Hns	148	Texture Tuner7	curated	44	yes	SPECIES_LEDIAN->SPECIES_BUTTERFREE|SPECIES_FORRETRESS->SPECIES_PARASECT|SPECIES_YANMEGA->SPECIES_SCYTHER|SPECIES_SCIZOR->SPECIES_SCYTHER|SPECIES_SHEDINJA->SPECIES_PARASECT
+406	TRAINER_WHITNEY_1_HNS	Leader Hns	212	Normal Safa 1	curated	18	yes	SPECIES_TEDDIURSA->SPECIES_EEVEE
+407	TRAINER_WHITNEY_2_HNS	Leader Hns	133	Snorlax Guard	curated	31	yes	SPECIES_DELCATTY->SPECIES_PERSIAN|SPECIES_BLISSEY->SPECIES_CHANSEY|SPECIES_LICKILICKY->SPECIES_LICKITUNG
+408	TRAINER_MORTY_1_HNS	Leader Hns	26	Agatha Ghost	curated	24	yes	SPECIES_STANTLER->SPECIES_TAUROS
+409	TRAINER_MORTY_2_HNS	Leader Hns	130	Bad Dream	curated	60	yes	SPECIES_SABLEYE->SPECIES_GASTLY|SPECIES_WYRDEER->SPECIES_HYPNO|SPECIES_MISMAGIUS->SPECIES_HAUNTER|SPECIES_DUSKNOIR->SPECIES_GENGAR
+410	TRAINER_PRYCE_1_HNS	Leader Hns	22	Lorelei Ice	curated	34	yes	SPECIES_SNEASEL->SPECIES_SEEL
+411	TRAINER_PRYCE_2_HNS	Leader Hns	23	Arctic Freeze	curated	54	yes	SPECIES_WEAVILE->SPECIES_DEWGONG|SPECIES_FROSLASS->SPECIES_CLOYSTER|SPECIES_MAMOSWINE->SPECIES_DEWGONG|SPECIES_GLALIE->SPECIES_DEWGONG
+412	TRAINER_PRYCE_1_2_HNS	Leader Hns	22	Lorelei Ice	curated	44	yes	SPECIES_SNEASEL->SPECIES_SEEL
+413	TRAINER_PRYCE_1_3_HNS	Leader Hns	23	Arctic Freeze	curated	44	yes	SPECIES_SNEASEL->SPECIES_SEEL|SPECIES_MAMOSWINE->SPECIES_DEWGONG
+414	TRAINER_JASMINE_1_HNS	Leader Hns	10	Brock Rock	curated	8	yes	SPECIES_SKARMORY->SPECIES_AERODACTYL|SPECIES_CORSOLA->SPECIES_KABUTO|SPECIES_SCIZOR->SPECIES_SCYTHER
+415	TRAINER_JASMINE_2_HNS	Leader Hns	11	Rock Crusher	curated	17	yes	SPECIES_SKARMORY->SPECIES_AERODACTYL|SPECIES_MAWILE->SPECIES_MAGNETON|SPECIES_CORSOLA->SPECIES_KABUTO|SPECIES_MAGNEZONE->SPECIES_MAGNETON|SPECIES_AGGRON->SPECIES_GOLEM
+416	TRAINER_JASMINE_1_2_HNS	Leader Hns	10	Brock Rock	curated	8	yes	SPECIES_SKARMORY->SPECIES_AERODACTYL|SPECIES_CORSOLA->SPECIES_KABUTO|SPECIES_SCIZOR->SPECIES_SCYTHER
+417	TRAINER_JASMINE_1_3_HNS	Leader Hns	11	Rock Crusher	curated	14	yes	SPECIES_SKARMORY->SPECIES_AERODACTYL|SPECIES_CORSOLA->SPECIES_KABUTO|SPECIES_MAGNEZONE->SPECIES_MAGNETON|SPECIES_SCIZOR->SPECIES_SCYTHER
+418	TRAINER_CHUCK_1_HNS	Leader Hns	25	Muscles Fight	curated	18	yes	-
+419	TRAINER_CHUCK_2_HNS	Leader Hns	24	Bruno Might	curated	48	yes	SPECIES_MEDICHAM->SPECIES_PRIMEAPE|SPECIES_ANNIHILAPE->SPECIES_MACHAMP|SPECIES_BRELOOM->SPECIES_WEEPINBELL
+420	TRAINER_CHUCK_1_2_HNS	Leader Hns	25	Muscles Fight	curated	18	yes	-
+421	TRAINER_CHUCK_1_3_HNS	Leader Hns	24	Bruno Might	curated	22	yes	SPECIES_ANNIHILAPE->SPECIES_MACHAMP
+422	TRAINER_CLAIR_1_HNS	Leader Hns	29	Dragon Flame	curated	31	yes	SPECIES_DUDUNSPARCE->SPECIES_RATICATE
+423	TRAINER_CLAIR_2_HNS	Leader Hns	28	Lance Dragon	curated	47	yes	SPECIES_DUDUNSPARCE->SPECIES_RATICATE|SPECIES_SHELGON->SPECIES_DRAGONAIR
+424	TRAINER_BROCK_HNS	Leader Kanto Hns	10	Brock Rock	curated	30	yes	SPECIES_RELICANTH->SPECIES_OMANYTE|SPECIES_KLEAVOR->SPECIES_SCYTHER
+425	TRAINER_MISTY_HNS	Leader Kanto Hns	5	Misty Crush	curated	48	yes	SPECIES_QUAGSIRE->SPECIES_POLIWHIRL|SPECIES_MILOTIC->SPECIES_SEAKING
+426	TRAINER_LTSURGE_HNS	Leader Kanto Hns	8	Surge Shock	curated	54	yes	SPECIES_MAGNEZONE->SPECIES_MAGNETON|SPECIES_MANECTRIC->SPECIES_ELECTRODE|SPECIES_ELECTIVIRE->SPECIES_ELECTABUZZ
+427	TRAINER_ERIKA_HNS	Leader Kanto Hns	6	Erika Perfume	curated	51	yes	SPECIES_JUMPLUFF->SPECIES_VICTREEBEL|SPECIES_ROSERADE->SPECIES_VILEPLUME|SPECIES_TANGROWTH->SPECIES_TANGELA
+428	TRAINER_SABRINA_HNS	Leader Kanto Hns	14	Sabrina ESP	curated	60	yes	SPECIES_WOBBUFFET->SPECIES_HYPNO|SPECIES_ESPEON->SPECIES_KADABRA
+429	TRAINER_JANINE_HNS	Leader Kanto Hns	13	Venom Sting	curated	35	yes	SPECIES_SWALOT->SPECIES_MUK
+430	TRAINER_BLAINE_HNS	Leader Kanto Hns	3	Blaine Quiz	curated	42	yes	SPECIES_MAGMORTAR->SPECIES_MAGMAR|SPECIES_MAGCARGO->SPECIES_GRAVELER|SPECIES_TORKOAL->SPECIES_PONYTA|SPECIES_CAMERUPT->SPECIES_RHYDON
+431	TRAINER_BLUE_HNS	Leader Kanto Hns	21	Champion Blue	curated	29	yes	SPECIES_RHYPERIOR->SPECIES_GOLEM
+432	TRAINER_BLUE_2_HNS	Leader Kanto Hns	20	Rival Silph	curated	44	no	-
+433	TRAINER_WILL_1_HNS	Elite Four Hns	58	Psychic Elite	curated	26	yes	SPECIES_SLOWKING->SPECIES_SLOWBRO|SPECIES_ESPEON->SPECIES_KADABRA
+434	TRAINER_WILL_2_HNS	Elite Four Hns	15	Strange Psy	curated	30	yes	SPECIES_GARDEVOIR->SPECIES_ALAKAZAM|SPECIES_GRUMPIG->SPECIES_SLOWBRO
+435	TRAINER_BRUNO_1_HNS	Elite Four Hns	24	Bruno Might	curated	37	yes	-
+436	TRAINER_BRUNO_2_HNS	Elite Four Hns	25	Muscles Fight	curated	36	yes	SPECIES_HARIYAMA->SPECIES_MACHOKE
+437	TRAINER_KAREN_1_HNS	Elite Four Hns	17	Team Rocket	curated	26	yes	SPECIES_UMBREON->SPECIES_PERSIAN|SPECIES_HONCHKROW->SPECIES_GOLBAT
+438	TRAINER_KAREN_2_HNS	Elite Four Hns	137	Very Rare C II	curated	33	yes	SPECIES_UMBREON->SPECIES_PERSIAN|SPECIES_WEAVILE->SPECIES_DEWGONG|SPECIES_HONCHKROW->SPECIES_GOLBAT|SPECIES_ABSOL->SPECIES_PERSIAN
+439	TRAINER_KOGA_1_HNS	Elite Four Hns	12	Koga Ninja	curated	40	yes	SPECIES_ARIADOS->SPECIES_VENOMOTH
+440	TRAINER_KOGA_2_HNS	Elite Four Hns	13	Venom Sting	curated	35	yes	SPECIES_SWALOT->SPECIES_MUK
+441	TRAINER_LANCE_1_HNS	Champion Hns	28	Lance Dragon	curated	60	yes	-
+442	TRAINER_LANCE_2_HNS	Champion Hns	29	Dragon Flame	curated	47	yes	SPECIES_SALAMENCE->SPECIES_DRAGONITE|SPECIES_ALTARIA->SPECIES_DRAGONAIR
+443	TRAINER_RIVAL_CHIKORITA_1_HNS	Rival Hns	0	Bulbasaur Deck	curated	10	yes	SPECIES_CHIKORITA->SPECIES_BULBASAUR
+444	TRAINER_RIVAL_CHIKORITA_2_HNS	Rival Hns	0	Bulbasaur Deck	curated	14	yes	SPECIES_LARVITAR->SPECIES_GEODUDE|SPECIES_BAYLEEF->SPECIES_IVYSAUR
+445	TRAINER_RIVAL_CHIKORITA_3_HNS	Rival Hns	1	Venusaur Bloom	curated	14	yes	SPECIES_LARVITAR->SPECIES_GEODUDE|SPECIES_REMORAID->SPECIES_GOLDEEN|SPECIES_BAYLEEF->SPECIES_IVYSAUR
+446	TRAINER_RIVAL_CHIKORITA_4_HNS	Rival Hns	1	Venusaur Bloom	curated	14	yes	SPECIES_PUPITAR->SPECIES_GRAVELER|SPECIES_OCTILLERY->SPECIES_TENTACRUEL|SPECIES_MEGANIUM->SPECIES_VENUSAUR
+447	TRAINER_RIVAL_CHIKORITA_5_HNS	Rival Hns	1	Venusaur Bloom	curated	14	yes	SPECIES_OCTILLERY->SPECIES_TENTACRUEL|SPECIES_MEGANIUM->SPECIES_VENUSAUR
+448	TRAINER_RIVAL_CHIKORITA_6_HNS	Rival Hns	179	Flower Power	curated	14	yes	SPECIES_URSALUNA_BLOODMOON->SPECIES_SNORLAX|SPECIES_OCTILLERY->SPECIES_TENTACRUEL|SPECIES_MEGANIUM->SPECIES_VENUSAUR
+449	TRAINER_RIVAL_CHIKORITA_7_HNS	Rival Hns	194	Flower Garden	curated	14	yes	SPECIES_URSALUNA_BLOODMOON->SPECIES_SNORLAX|SPECIES_OCTILLERY->SPECIES_TENTACRUEL|SPECIES_MEGANIUM->SPECIES_VENUSAUR
+450	TRAINER_RIVAL_CYNDAQUIL_1_HNS	Rival Hns	2	Charmander Dec	curated	10	yes	SPECIES_CYNDAQUIL->SPECIES_CHARMANDER
+451	TRAINER_RIVAL_CYNDAQUIL_2_HNS	Rival Hns	2	Charmander Dec	curated	13	yes	SPECIES_LARVITAR->SPECIES_GEODUDE|SPECIES_QUILAVA->SPECIES_CHARMELEON
+452	TRAINER_RIVAL_CYNDAQUIL_3_HNS	Rival Hns	3	Blaine Quiz	curated	13	yes	SPECIES_LARVITAR->SPECIES_GEODUDE|SPECIES_QUILAVA->SPECIES_CHARMELEON
+453	TRAINER_RIVAL_CYNDAQUIL_4_HNS	Rival Hns	3	Blaine Quiz	curated	13	yes	SPECIES_PUPITAR->SPECIES_GRAVELER|SPECIES_OCTILLERY->SPECIES_TENTACRUEL|SPECIES_TYPHLOSION->SPECIES_CHARIZARD
+454	TRAINER_RIVAL_CYNDAQUIL_5_HNS	Rival Hns	3	Blaine Quiz	curated	16	yes	SPECIES_OCTILLERY->SPECIES_TENTACRUEL|SPECIES_TYPHLOSION->SPECIES_CHARIZARD
+455	TRAINER_RIVAL_CYNDAQUIL_6_HNS	Rival Hns	2	Charmander Dec	curated	18	yes	SPECIES_URSALUNA_BLOODMOON->SPECIES_SNORLAX|SPECIES_OCTILLERY->SPECIES_TENTACRUEL|SPECIES_TYPHLOSION->SPECIES_CHARIZARD
+456	TRAINER_RIVAL_CYNDAQUIL_7_HNS	Rival Hns	2	Charmander Dec	curated	18	yes	SPECIES_URSALUNA_BLOODMOON->SPECIES_SNORLAX|SPECIES_OCTILLERY->SPECIES_TENTACRUEL|SPECIES_TYPHLOSION->SPECIES_CHARIZARD
+457	TRAINER_RIVAL_TOTODILE_1_HNS	Rival Hns	4	Squirtle Deck	curated	10	yes	SPECIES_TOTODILE->SPECIES_SQUIRTLE
+458	TRAINER_RIVAL_TOTODILE_2_HNS	Rival Hns	4	Squirtle Deck	curated	10	yes	SPECIES_LARVITAR->SPECIES_GEODUDE|SPECIES_CROCONAW->SPECIES_WARTORTLE
+459	TRAINER_RIVAL_TOTODILE_3_HNS	Rival Hns	144	Tsunami Starte	curated	13	yes	SPECIES_LARVITAR->SPECIES_GEODUDE|SPECIES_CROCONAW->SPECIES_WARTORTLE
+460	TRAINER_RIVAL_TOTODILE_4_HNS	Rival Hns	144	Tsunami Starte	curated	13	yes	SPECIES_PUPITAR->SPECIES_GRAVELER|SPECIES_FERALIGATR->SPECIES_BLASTOISE
+461	TRAINER_RIVAL_TOTODILE_5_HNS	Rival Hns	163	Torrential Flo	curated	13	yes	SPECIES_FERALIGATR->SPECIES_BLASTOISE
+462	TRAINER_RIVAL_TOTODILE_6_HNS	Rival Hns	163	Torrential Flo	curated	13	yes	SPECIES_URSALUNA_BLOODMOON->SPECIES_SNORLAX|SPECIES_FERALIGATR->SPECIES_BLASTOISE
+463	TRAINER_RIVAL_TOTODILE_7_HNS	Rival Hns	163	Torrential Flo	curated	13	yes	SPECIES_URSALUNA_BLOODMOON->SPECIES_SNORLAX|SPECIES_FERALIGATR->SPECIES_BLASTOISE
+464	TRAINER_RED_HNS	Pkmn Trainer 1 Hns	55	Ten Thousand V	curated	17	yes	SPECIES_PIKACHU_STARTER->SPECIES_PIKACHU|SPECIES_ESPEON->SPECIES_KADABRA
+465	TRAINER_EUSINE_HNS	Mystery Man Hns	120	Whirlpool Show	thematic	17	yes	SPECIES_POLITOED->SPECIES_POLIWRATH
+466	TRAINER_GIOVANNI_HNS	Rocket Admin Hns	16	Giovanni Boss	curated	41	yes	SPECIES_HONCHKROW->SPECIES_GOLBAT|SPECIES_URSALUNA->SPECIES_GOLEM
+467	TRAINER_PROTON_1_HNS	Rocket Admin Hns	17	Team Rocket	curated	10	yes	-
+468	TRAINER_PROTON_2_HNS	Rocket Admin Hns	200	Lovely Nidoran	curated	37	yes	-
+469	TRAINER_ARCHER_HNS	Rocket Admin Hns	17	Team Rocket	curated	12	yes	SPECIES_PORYGON_Z->SPECIES_PORYGON
+470	TRAINER_ARCHER_1_HNS	Rocket Admin Hns	17	Team Rocket	curated	14	no	-
+471	TRAINER_ARCHER_4_HNS	Rocket Admin Hns	137	Very Rare C II	curated	17	no	SPECIES_PORYGON_Z->SPECIES_PORYGON
+472	TRAINER_ARCHER_5_HNS	Rocket Admin Hns	137	Very Rare C II	curated	17	no	SPECIES_PORYGON_Z->SPECIES_PORYGON
+473	TRAINER_PETREL_1_HNS	Rocket Admin Hns	10	Brock Rock	curated	20	yes	SPECIES_LARVITAR->SPECIES_GEODUDE|SPECIES_MAGCARGO->SPECIES_GRAVELER
+474	TRAINER_PETREL_2_HNS	Rocket Admin Hns	11	Rock Crusher	curated	12	yes	SPECIES_FORRETRESS->SPECIES_PARASECT|SPECIES_PUPITAR->SPECIES_GRAVELER|SPECIES_MAGCARGO->SPECIES_GRAVELER
+475	TRAINER_ARIANA_1_HNS	Rocket Admin Hns	17	Team Rocket	curated	23	yes	-
+476	TRAINER_ARIANA_2_HNS	Rocket Admin Hns	200	Lovely Nidoran	curated	11	yes	SPECIES_MURKROW->SPECIES_ZUBAT
+477	TRAINER_ANABEL_BF_BRAIN_HNS	Salon Maiden Hns	58	Psychic Elite	curated	10	no	SPECIES_BELDUM->SPECIES_ABRA
+478	TRAINER_TUCKER_BF_BRAIN_HNS	Dome Ace Hns	90	Beach	curated	17	no	-
+479	TRAINER_SPENSER_BF_BRAIN_HNS	Palace Maven Hns	15	Strange Psy	curated	10	no	SPECIES_BELDUM->SPECIES_ABRA
+480	TRAINER_GRETA_BF_BRAIN_HNS	Arena Tycoon Hns	31	Mythic Mewtwo	curated	10	no	SPECIES_BELDUM->SPECIES_ABRA
+481	TRAINER_NOLAND_BF_BRAIN_HNS	Factory Head Hns	66	Great Earthqua	curated	16	no	-
+482	TRAINER_LUCY_BF_BRAIN_HNS	Pike Queen Hns	60	Psychokinesis	curated	10	no	SPECIES_BELDUM->SPECIES_ABRA
+483	TRAINER_JOEY_2_HNS	Youngster Hns	128	Direct Hit II	thematic	10	no	-
+484	TRAINER_JOEY_3_HNS	Youngster Hns	128	Direct Hit II	thematic	10	no	-
+485	TRAINER_JOEY_4_HNS	Youngster Hns	2	Charmander Dec	thematic	10	no	-
+486	TRAINER_JOEY_5_HNS	Youngster Hns	128	Direct Hit II	thematic	10	no	-
+487	TRAINER_WADE_2_HNS	Bug Catcher Hns	201	Poison	thematic	14	no	-
+488	TRAINER_WADE_3_HNS	Bug Catcher Hns	106	Bug Collecting	thematic	24	no	-
+489	TRAINER_WADE_4_HNS	Bug Catcher Hns	7	Flower Power	thematic	36	no	SPECIES_FORRETRESS->SPECIES_PARASECT|SPECIES_ARIADOS->SPECIES_VENOMOTH
+490	TRAINER_WADE_5_HNS	Bug Catcher Hns	7	Flower Power	thematic	46	no	SPECIES_LEDIAN->SPECIES_BUTTERFREE|SPECIES_FORRETRESS->SPECIES_PARASECT|SPECIES_ARIADOS->SPECIES_VENOMOTH
+491	TRAINER_RALPH_2_HNS	Fisherman Hns	39	Give In Ant II	thematic	10	no	-
+492	TRAINER_RALPH_3_HNS	Fisherman Hns	171	Bulbasaur And 	thematic	14	no	-
+493	TRAINER_RALPH_4_HNS	Fisherman Hns	190	Soundofthe Wav	thematic	21	no	-
+494	TRAINER_RALPH_5_HNS	Fisherman Hns	90	Beach	thematic	21	no	-
+495	TRAINER_LIZ_2_HNS	Picnicker Hns	206	Kanto Fores 1	thematic	17	no	-
+496	TRAINER_LIZ_3_HNS	Picnicker Hns	85	Gathering Nido	thematic	24	no	-
+497	TRAINER_LIZ_4_HNS	Picnicker Hns	13	Venom Sting	thematic	24	no	-
+498	TRAINER_LIZ_5_HNS	Picnicker Hns	13	Venom Sting	thematic	24	no	-
+499	TRAINER_ANTHONY_2_HNS	Hiker Hns	73	Skilled Warrio	thematic	17	no	-
+500	TRAINER_ANTHONY_3_HNS	Hiker Hns	24	Bruno Might	thematic	22	no	-
+501	TRAINER_ANTHONY_4_HNS	Hiker Hns	125	Full Strength	thematic	22	no	-
+502	TRAINER_ANTHONY_5_HNS	Hiker Hns	125	Full Strength	thematic	22	no	-
+503	TRAINER_TODD_2_HNS	Camper Hns	207	Cerulean Wa 1	thematic	18	no	SPECIES_AZUMARILL->SPECIES_MARILL
+504	TRAINER_TODD_3_HNS	Camper Hns	207	Cerulean Wa 1	thematic	17	no	SPECIES_AZUMARILL->SPECIES_MARILL
+505	TRAINER_TODD_4_HNS	Camper Hns	124	Rock Blast	thematic	20	no	SPECIES_AZUMARILL->SPECIES_MARILL|SPECIES_MAGCARGO->SPECIES_GRAVELER
+506	TRAINER_TODD_5_HNS	Camper Hns	10	Brock Rock	thematic	20	no	SPECIES_AZUMARILL->SPECIES_MARILL|SPECIES_MAGCARGO->SPECIES_GRAVELER
+507	TRAINER_GINA_2_HNS	Picnicker Hns	38	Give In Anti G	thematic	18	no	-
+508	TRAINER_GINA_3_HNS	Picnicker Hns	194	Flower Garden	thematic	30	no	SPECIES_JUMPLUFF->SPECIES_VICTREEBEL
+509	TRAINER_GINA_4_HNS	Picnicker Hns	107	Demonic Forest	thematic	18	no	-
+510	TRAINER_GINA_5_HNS	Picnicker Hns	194	Flower Garden	thematic	30	no	SPECIES_JUMPLUFF->SPECIES_VICTREEBEL
+511	TRAINER_ARNIE_2_HNS	Bug Catcher Hns	148	Texture Tuner7	thematic	17	no	-
+512	TRAINER_ARNIE_3_HNS	Bug Catcher Hns	80	Glittering Sca	thematic	27	no	-
+513	TRAINER_ARNIE_4_HNS	Bug Catcher Hns	7	Flower Power	thematic	37	no	SPECIES_SCIZOR->SPECIES_SCYTHER
+514	TRAINER_ARNIE_5_HNS	Bug Catcher Hns	7	Flower Power	thematic	37	no	SPECIES_SCIZOR->SPECIES_SCYTHER
+515	TRAINER_ALAN_2_HNS	School Kid Hns	20	Rival Silph	thematic	14	no	-
+516	TRAINER_ALAN_3_HNS	School Kid Hns	20	Rival Silph	thematic	22	no	SPECIES_QUAGSIRE->SPECIES_POLIWHIRL
+517	TRAINER_ALAN_4_HNS	School Kid Hns	79	Poison Curs II	thematic	21	no	SPECIES_QUAGSIRE->SPECIES_POLIWHIRL
+518	TRAINER_ALAN_5_HNS	School Kid Hns	20	Rival Silph	thematic	22	no	SPECIES_QUAGSIRE->SPECIES_POLIWHIRL
+519	TRAINER_DANA_2_HNS	Lass Hns	154	Strange	thematic	10	no	-
+520	TRAINER_DANA_3_HNS	Lass Hns	152	Weird	thematic	10	no	SPECIES_AMPHAROS->SPECIES_RAICHU
+521	TRAINER_DANA_4_HNS	Lass Hns	154	Strange	thematic	10	no	SPECIES_AMPHAROS->SPECIES_RAICHU
+522	TRAINER_DANA_5_HNS	Lass Hns	41	Unforgiving An	thematic	10	no	SPECIES_AMPHAROS->SPECIES_RAICHU
+523	TRAINER_CHAD_2_HNS	School Kid Hns	169	Charmander And	thematic	14	no	-
+524	TRAINER_CHAD_3_HNS	School Kid Hns	169	Charmander And	thematic	14	no	-
+525	TRAINER_CHAD_4_HNS	School Kid Hns	169	Charmander And	thematic	14	no	-
+526	TRAINER_CHAD_5_HNS	School Kid Hns	49	Electric Selfd	thematic	14	no	-
+527	TRAINER_TULLY_2_HNS	Fisherman Hns	198	Strange Power	hash	4	no	-
+528	TRAINER_TULLY_3_HNS	Fisherman Hns	39	Give In Ant II	thematic	24	no	-
+529	TRAINER_TULLY_4_HNS	Fisherman Hns	171	Bulbasaur And 	thematic	24	no	-
+530	TRAINER_BRENT_2_HNS	Pokemaniac Hns	30	Legend Birds	thematic	10	no	-
+531	TRAINER_BRENT_3_HNS	Pokemaniac Hns	213	Normal Safa 2	thematic	10	no	-
+532	TRAINER_BRENT_4_HNS	Pokemaniac Hns	33	G B1 Strange P	thematic	10	no	-
+533	TRAINER_TIFFANY_2_HNS	Picnicker Hns	135	Sudden Growth	thematic	10	no	-
+534	TRAINER_TIFFANY_3_HNS	Picnicker Hns	168	Power Of Darkn	thematic	10	no	-
+535	TRAINER_TIFFANY_4_HNS	Picnicker Hns	212	Normal Safa 1	thematic	20	no	-
+536	TRAINER_VANCE_2_HNS	Bird Keeper Hns	134	Eye Of The Sto	thematic	22	no	SPECIES_MURKROW->SPECIES_ZUBAT|SPECIES_SKARMORY->SPECIES_AERODACTYL
+537	TRAINER_VANCE_3_HNS	Bird Keeper Hns	20	Rival Silph	thematic	22	no	SPECIES_MURKROW->SPECIES_ZUBAT|SPECIES_SKARMORY->SPECIES_AERODACTYL
+538	TRAINER_WILTON_2_HNS	Fisherman Hns	90	Beach	thematic	21	no	SPECIES_OCTILLERY->SPECIES_TENTACRUEL
+539	TRAINER_WILTON_3_HNS	Fisherman Hns	90	Beach	thematic	21	no	SPECIES_OCTILLERY->SPECIES_TENTACRUEL
+540	TRAINER_KENJI_2_HNS	Black Belt Hns	24	Bruno Might	thematic	33	no	-
+541	TRAINER_PARRY_2_HNS	Hiker Hns	11	Rock Crusher	thematic	18	no	-
+542	TRAINER_PARRY_3_HNS	Hiker Hns	65	Rolling Stone	thematic	18	no	-
+543	TRAINER_ERIN_2_HNS	Picnicker Hns	95	Electric Curre	thematic	30	no	-
+544	TRAINER_ERIN_3_HNS	Picnicker Hns	95	Electric Curre	thematic	30	no	-
+545	TRAINER_JACK_2_HNS	School Kid Hns	115	Quick Attack	thematic	10	no	-
+546	TRAINER_JACK_3_HNS	School Kid Hns	44	Aarons Step2	thematic	10	no	-
+547	TRAINER_JACK_4_HNS	School Kid Hns	169	Charmander And	thematic	14	no	-
+548	TRAINER_JACK_5_HNS	School Kid Hns	169	Charmander And	thematic	14	no	-
+549	TRAINER_HUEY_2_HNS	Sailor Hns	121	Paralyzed Para	thematic	20	no	-
+550	TRAINER_HUEY_3_HNS	Sailor Hns	4	Squirtle Deck	thematic	20	no	-
+551	TRAINER_HUEY_4_HNS	Sailor Hns	4	Squirtle Deck	thematic	20	no	SPECIES_POLITOED->SPECIES_POLIWRATH
+552	TRAINER_GAVEN_2_HNS	Cooltrainer Hns	184	Legendary Rona	thematic	24	no	SPECIES_DONPHAN->SPECIES_RHYDON
+553	TRAINER_GAVEN_3_HNS	Cooltrainer Hns	184	Legendary Rona	thematic	28	no	SPECIES_PORYGON2->SPECIES_PORYGON
+554	TRAINER_BETH_2_HNS	Cooltrainer Hns	95	Electric Curre	thematic	24	no	SPECIES_AMPHAROS->SPECIES_RAICHU
+555	TRAINER_BETH_3_HNS	Cooltrainer Hns	95	Electric Curre	thematic	24	no	SPECIES_AMPHAROS->SPECIES_RAICHU
+556	TRAINER_JOSE_2_HNS	Bird Keeper Hns	160	Ronalds Ultra	thematic	34	no	SPECIES_SKARMORY->SPECIES_AERODACTYL
+557	TRAINER_JOSE_3_HNS	Bird Keeper Hns	160	Ronalds Ultra	thematic	41	no	SPECIES_SKARMORY->SPECIES_AERODACTYL
+558	TRAINER_REENA_2_HNS	Cooltrainer Hns	120	Whirlpool Show	thematic	30	no	-
+559	TRAINER_REENA_3_HNS	Cooltrainer Hns	120	Whirlpool Show	thematic	30	no	-
+560	TRAINER_LANCE_3_HNS	Champion Hns	105	Great Dragon	curated	17	yes	-
+561	TRAINER_CLAIR_3_HNS	Leader Hns	29	Dragon Flame	curated	24	yes	-
+562	TRAINER_ALEX_2_HNS	Battle Girl Hns	172	Water And Figh	thematic	23	yes	SPECIES_SLOWKING->SPECIES_SLOWBRO
+563	TRAINER_ALEX_3_HNS	Battle Girl Hns	14	Sabrina ESP	thematic	27	no	SPECIES_GALLADE->SPECIES_ALAKAZAM|SPECIES_SLOWKING->SPECIES_SLOWBRO
+564	TRAINER_RILEY_2_HNS	Biker Hns	12	Koga Ninja	thematic	20	yes	-
+565	TRAINER_RILEY_3_HNS	Biker Hns	108	Sticky Poison 	thematic	30	no	SPECIES_SEVIPER->SPECIES_EKANS
+566	TRAINER_RILEY_4_HNS	Biker Hns	108	Sticky Poison 	thematic	30	no	SPECIES_SEVIPER->SPECIES_EKANS
+567	TRAINER_TREVOR_2_HNS	Juggler Hns	125	Full Strength	thematic	14	yes	SPECIES_SCIZOR->SPECIES_SCYTHER|SPECIES_AIPOM->SPECIES_MEOWTH
+568	TRAINER_TREVOR_3_HNS	Juggler Hns	32	Unknown Poison	thematic	13	no	SPECIES_SCIZOR->SPECIES_SCYTHER|SPECIES_AMBIPOM->SPECIES_PERSIAN
+569	TRAINER_KYLE_2_HNS	Fisherman Hns	4	Squirtle Deck	thematic	34	yes	-
+570	TRAINER_KYLE_3_HNS	Fisherman Hns	4	Squirtle Deck	thematic	34	no	-
+571	TRAINER_CARTER_2_HNS	Pokefan Hns	138	Bad Guys	thematic	21	yes	-
+572	TRAINER_CARTER_3_HNS	Pokefan Hns	117	Fireball	thematic	20	no	SPECIES_TREECKO->SPECIES_BULBASAUR|SPECIES_TORCHIC->SPECIES_CHARMANDER|SPECIES_MUDKIP->SPECIES_SQUIRTLE
+573	TRAINER_HILLARY_2_HNS	Lass Hns	35	Starter II	thematic	14	yes	SPECIES_AIPOM->SPECIES_MEOWTH
+574	TRAINER_HILLARY_3_HNS	Lass Hns	25	Muscles Fight	thematic	14	no	SPECIES_AIPOM->SPECIES_MEOWTH
+575	TRAINER_ROB_2_HNS	Bug Catcher Hns	106	Bug Collecting	thematic	30	yes	SPECIES_BEAUTIFLY->SPECIES_BUTTERFREE
+576	TRAINER_ROB_3_HNS	Bug Catcher Hns	106	Bug Collecting	thematic	40	no	SPECIES_BEAUTIFLY->SPECIES_BUTTERFREE|SPECIES_DUSTOX->SPECIES_BEEDRILL
+577	TRAINER_NICOLE_2_HNS	Swimmer F Hns	123	Water Stream	thematic	24	yes	SPECIES_MANTINE->SPECIES_GYARADOS|SPECIES_LUVDISC->SPECIES_GOLDEEN
+578	TRAINER_NICOLE_3_HNS	Swimmer F Hns	123	Water Stream	thematic	24	no	SPECIES_MANTINE->SPECIES_GYARADOS|SPECIES_LUVDISC->SPECIES_GOLDEEN
+579	TRAINER_BILLY_2_HNS	School Kid Hns	31	Mythic Mewtwo	thematic	20	yes	-
+580	TRAINER_BILLY_3_HNS	School Kid Hns	31	Mythic Mewtwo	thematic	30	no	SPECIES_KECLEON->SPECIES_DITTO
+581	TRAINER_KENNY_2_HNS	Hiker Hns	10	Brock Rock	thematic	40	yes	SPECIES_AGGRON->SPECIES_GOLEM
+582	TRAINER_KENNY_3_HNS	Hiker Hns	10	Brock Rock	thematic	40	no	SPECIES_AGGRON->SPECIES_GOLEM
+583	TRAINER_JOEL_2_HNS	Biker Hns	193	Etcetera	thematic	30	yes	SPECIES_TOGETIC->SPECIES_CLEFABLE|SPECIES_ROSELIA->SPECIES_GLOOM
+584	TRAINER_JOEL_3_HNS	Biker Hns	193	Etcetera	thematic	30	no	SPECIES_MAGMORTAR->SPECIES_MAGMAR|SPECIES_ELECTIVIRE->SPECIES_ELECTABUZZ|SPECIES_TANGROWTH->SPECIES_TANGELA|SPECIES_TOGEKISS->SPECIES_PIDGEOT|SPECIES_ROSERADE->SPECIES_VILEPLUME
+585	TRAINER_CHARLES_2_HNS	Biker Hns	17	Team Rocket	thematic	23	yes	SPECIES_MIGHTYENA->SPECIES_PERSIAN
+586	TRAINER_CHARLES_3_HNS	Biker Hns	17	Team Rocket	thematic	27	no	SPECIES_SLAKING->SPECIES_SNORLAX|SPECIES_MIGHTYENA->SPECIES_PERSIAN
+587	TRAINER_SAMSON_OAK_HNS	Professor Hns	6	Erika Perfume	curated	28	yes	SPECIES_RAICHU_ALOLA->SPECIES_RAICHU|SPECIES_EXEGGUTOR_ALOLA->SPECIES_EXEGGUTOR|SPECIES_NINETALES_ALOLA->SPECIES_NINETALES|SPECIES_GOLEM_ALOLA->SPECIES_GOLEM|SPECIES_MUK_ALOLA->SPECIES_MUK|SPECIES_TROPIUS->SPECIES_TANGELA
+588	TRAINER_PHANTONOMY_UNUSED_HNS	Developer Hns	28	Lance Dragon	thematic	43	no	SPECIES_FLYGON->SPECIES_DRAGONITE|SPECIES_TYPHLOSION_HISUI->SPECIES_CHARIZARD|SPECIES_AGGRON->SPECIES_GOLEM|SPECIES_SHARPEDO->SPECIES_GYARADOS|SPECIES_NOIVERN->SPECIES_DRAGONAIR
+589	TRAINER_MELEMELE_SWIMMER_1_HNS	Swimmer F Hns	4	Squirtle Deck	thematic	24	yes	SPECIES_POLITOED->SPECIES_POLIWRATH|SPECIES_MANTINE->SPECIES_GYARADOS|SPECIES_LUVDISC->SPECIES_GOLDEEN
+590	TRAINER_MELEMELE_SWIMMER_2_HNS	Swimmer M Hns	4	Squirtle Deck	thematic	24	yes	SPECIES_PELIPPER->SPECIES_GYARADOS|SPECIES_HUNTAIL->SPECIES_SEAKING
+591	TRAINER_AKALA_SWIMMER_1_HNS	Swimmer F Hns	188	Waterfront Pok	thematic	24	yes	-
+592	TRAINER_AKALA_SWIMMER_2_HNS	Swimmer F Hns	67	Awesome Fossil	thematic	18	yes	SPECIES_CORSOLA->SPECIES_KABUTO|SPECIES_OCTILLERY->SPECIES_TENTACRUEL|SPECIES_MANTINE->SPECIES_GYARADOS
+593	TRAINER_PONI_SWIMMER_1_HNS	Swimmer F Hns	188	Waterfront Pok	thematic	30	yes	SPECIES_GOREBYSS->SPECIES_STARMIE|SPECIES_LUVDISC->SPECIES_GOLDEEN|SPECIES_MILOTIC->SPECIES_SEAKING
+594	TRAINER_PONI_SWIMMER_2_HNS	Tuber M	23	Arctic Freeze	thematic	24	yes	SPECIES_WAILORD->SPECIES_LAPRAS
+595	TRAINER_AKALA_HIKER_HNS	Hiker Hns	64	Even3 Years On	thematic	20	yes	SPECIES_LUNATONE->SPECIES_GEODUDE|SPECIES_SOLROCK->SPECIES_ONIX
+596	TRAINER_AKALA_PICNICKER_HNS	Picnicker Hns	7	Flower Power	thematic	26	yes	SPECIES_DUSTOX->SPECIES_BEEDRILL|SPECIES_LUDICOLO->SPECIES_VILEPLUME
+597	TRAINER_AKALA_CAMPER_HNS	Camper Hns	13	Venom Sting	thematic	24	yes	SPECIES_SWELLOW->SPECIES_FEAROW|SPECIES_DUSTOX->SPECIES_BEEDRILL
+598	TRAINER_AKALA_FOREST_BUGCATCHER_1_HNS	Bug Catcher Hns	79	Poison Curs II	thematic	20	yes	-
+599	TRAINER_AKALA_FOREST_BUGCATCHER_2_HNS	Bug Catcher Hns	106	Bug Collecting	thematic	14	yes	-
+600	TRAINER_AKALA_CAVE_PICNICKER_HNS	Picnicker Hns	80	Glittering Sca	thematic	20	yes	SPECIES_TANGROWTH->SPECIES_TANGELA|SPECIES_TROPIUS->SPECIES_TANGELA
+601	TRAINER_AKALA_CAVE_CAMPER_HNS	Camper Hns	74	I Love To Figh	thematic	30	yes	SPECIES_HARIYAMA->SPECIES_MACHOKE
+602	TRAINER_AKALA_CAVE_HIKER_HNS	Hiker Hns	64	Even3 Years On	thematic	20	yes	SPECIES_SOLROCK->SPECIES_ONIX|SPECIES_LUNATONE->SPECIES_GEODUDE
+603	TRAINER_ULAULA_PICNICKER_HNS	Picnicker Hns	0	Bulbasaur Deck	thematic	21	yes	SPECIES_SWELLOW->SPECIES_FEAROW
+604	TRAINER_ULAULA_YOUNGSTER_HNS	Youngster Hns	142	Stop Life	thematic	20	yes	SPECIES_RATICATE_ALOLA->SPECIES_RATICATE|SPECIES_SCIZOR->SPECIES_SCYTHER|SPECIES_LEAFEON->SPECIES_IVYSAUR
+605	TRAINER_ULAULA_HIKER_HNS	Hiker Hns	169	Charmander And	thematic	24	yes	SPECIES_MAWILE->SPECIES_MAGNETON|SPECIES_ELECTIVIRE->SPECIES_ELECTABUZZ
+606	TRAINER_ULAULA_COOLTRAINER_HNS	Cooltrainer Hns	126	Running Wild	thematic	18	yes	SPECIES_SKARMORY->SPECIES_AERODACTYL
+607	TRAINER_AKALA_SWIMMER_3_HNS	Swimmer M Hns	177	Legendary Drag	thematic	18	yes	-
+608	TRAINER_MILKMAN_HNS	Officer Hns	133	Snorlax Guard	curated	24	yes	-
+609	TRAINER_MIHARU_HNS	Kimono Girl Hns	0	Bulbasaur Deck	thematic	10	yes	SPECIES_LEAFEON->SPECIES_IVYSAUR
+610	TRAINER_YOUKO_HNS	Kimono Girl Hns	87	Conserving Wat	thematic	10	yes	SPECIES_GLACEON->SPECIES_DEWGONG
+611	TRAINER_SHIZUKO_HNS	Kimono Girl Hns	143	Scorcher	thematic	10	yes	SPECIES_SYLVEON->SPECIES_CLEFABLE
+612	TRAINER_STEVEN_HNS	Pkmn Trainer 1 Hns	67	Awesome Fossil	curated	28	yes	SPECIES_SKARMORY->SPECIES_AERODACTYL|SPECIES_CLAYDOL->SPECIES_DUGTRIO|SPECIES_AGGRON->SPECIES_GOLEM|SPECIES_KLEAVOR->SPECIES_SCYTHER|SPECIES_METAGROSS->SPECIES_ALAKAZAM
+613	TRAINER_FINLEY_HNS	Sage Hns	150	Colorless E II	thematic	28	yes	SPECIES_FLYGON->SPECIES_DRAGONITE|SPECIES_SALAMENCE->SPECIES_DRAGONITE|SPECIES_EXEGGUTOR_ALOLA->SPECIES_EXEGGUTOR
+614	TRAINER_MUALANI_HNS	Swimmer F Hns	4	Squirtle Deck	thematic	48	yes	SPECIES_POLITOED->SPECIES_POLIWRATH|SPECIES_WHISCASH->SPECIES_SEAKING|SPECIES_HUNTAIL->SPECIES_SEAKING|SPECIES_PELIPPER->SPECIES_GYARADOS
+615	TRAINER_WESSEL_HNS	Super Nerd Hns	124	Rock Blast	thematic	24	yes	SPECIES_DUGTRIO_ALOLA->SPECIES_DUGTRIO|SPECIES_SCIZOR->SPECIES_SCYTHER|SPECIES_AGGRON->SPECIES_GOLEM|SPECIES_PERRSERKER->SPECIES_MAGNETON
+616	TRAINER_SKYLAR_HNS	Skier Hns	160	Ronalds Ultra	thematic	32	yes	SPECIES_GLISCOR->SPECIES_SANDSLASH|SPECIES_SWELLOW->SPECIES_FEAROW
+617	TRAINER_BRANDON_BF_BRAIN_HNS	Pyramid King Hns	14	Sabrina ESP	curated	10	no	SPECIES_BELDUM->SPECIES_ABRA
+618	TRAINER_TANYA_HNS	Picnicker Hns	194	Flower Garden	curated	12	yes	-
+619	TRAINER_IRWIN_2_HNS	Juggler Hns	47	Bench Trap	thematic	20	no	-
+620	TRAINER_IRWIN_3_HNS	Juggler Hns	192	Power Generato	thematic	20	no	SPECIES_FORRETRESS->SPECIES_PARASECT
+621	TRAINER_IRWIN_4_HNS	Juggler Hns	103	Legendary Foss	thematic	20	no	SPECIES_FORRETRESS->SPECIES_PARASECT
+622	TRAINER_IRWIN_5_HNS	Juggler Hns	50	Overflow	thematic	20	no	SPECIES_FORRETRESS->SPECIES_PARASECT
+623	TRAINER_DEREK_2_HNS	Pokefan Hns	95	Electric Curre	thematic	20	no	-
+624	TRAINER_DEREK_3_HNS	Pokefan Hns	95	Electric Curre	thematic	20	no	-
+625	TRAINER_DEREK_4_HNS	Pokefan Hns	95	Electric Curre	thematic	20	no	-
+626	TRAINER_DEREK_5_HNS	Pokefan Hns	95	Electric Curre	thematic	20	no	-
+627	TRAINER_BEVERLY_2_HNS	Parasol Lady Hns	32	Unknown Poison	hash	0	no	-
+628	TRAINER_BEVERLY_3_HNS	Parasol Lady Hns	62	Phantom II	thematic	10	no	SPECIES_GRANBULL->SPECIES_WIGGLYTUFF
+629	TRAINER_BEVERLY_4_HNS	Parasol Lady Hns	62	Phantom II	thematic	10	no	SPECIES_GRANBULL->SPECIES_WIGGLYTUFF
+630	TRAINER_BEVERLY_5_HNS	Parasol Lady Hns	161	Everybodys Fri	thematic	10	no	SPECIES_GRANBULL->SPECIES_WIGGLYTUFF
+631	TRAINER_FALKNER_POSTOBC_HNS	Leader Hns	134	Eye Of The Sto	curated	39	yes	SPECIES_SKARMORY->SPECIES_AERODACTYL|SPECIES_SWELLOW->SPECIES_FEAROW|SPECIES_HONCHKROW->SPECIES_GOLBAT|SPECIES_PELIPPER->SPECIES_GYARADOS
+632	TRAINER_BUGSY_POSTOBC_HNS	Leader Hns	77	Remaining Gree	curated	24	yes	SPECIES_FORRETRESS->SPECIES_PARASECT|SPECIES_LEDIAN->SPECIES_BUTTERFREE|SPECIES_MASQUERAIN->SPECIES_BUTTERFREE|SPECIES_YANMEGA->SPECIES_SCYTHER|SPECIES_SHEDINJA->SPECIES_PARASECT|SPECIES_SCIZOR->SPECIES_SCYTHER
+633	TRAINER_WHITNEY_POSTOBC_HNS	Leader Hns	133	Snorlax Guard	curated	23	yes	SPECIES_DELCATTY->SPECIES_PERSIAN|SPECIES_AMBIPOM->SPECIES_PERSIAN|SPECIES_URSALUNA_BLOODMOON->SPECIES_SNORLAX|SPECIES_OBSTAGOON->SPECIES_RATICATE
+634	TRAINER_MORTY_POSTOBC_HNS	Leader Hns	61	Phantom	curated	54	yes	SPECIES_SABLEYE->SPECIES_GASTLY|SPECIES_WYRDEER->SPECIES_HYPNO|SPECIES_DUSKNOIR->SPECIES_GENGAR|SPECIES_TYPHLOSION_HISUI->SPECIES_CHARIZARD|SPECIES_MISMAGIUS->SPECIES_HAUNTER
+635	TRAINER_CHUCK_POSTOBC_HNS	Leader Hns	74	I Love To Figh	curated	48	yes	SPECIES_MEDICHAM->SPECIES_PRIMEAPE|SPECIES_ANNIHILAPE->SPECIES_MACHAMP|SPECIES_SIRFETCHD->SPECIES_PRIMEAPE|SPECIES_SNEASLER->SPECIES_PRIMEAPE
+636	TRAINER_JASMINE_POSTOBC_HNS	Leader Hns	67	Awesome Fossil	curated	24	yes	SPECIES_SKARMORY->SPECIES_AERODACTYL|SPECIES_SANDSLASH_ALOLA->SPECIES_SANDSLASH|SPECIES_CORSOLA->SPECIES_KABUTO|SPECIES_MAGNEZONE->SPECIES_MAGNETON|SPECIES_PERRSERKER->SPECIES_MAGNETON
+637	TRAINER_PRYCE_POSTOBC_HNS	Leader Hns	23	Arctic Freeze	curated	42	yes	SPECIES_WEAVILE->SPECIES_DEWGONG|SPECIES_MR_RIME->SPECIES_JYNX|SPECIES_NINETALES_ALOLA->SPECIES_NINETALES|SPECIES_SLOWKING->SPECIES_SLOWBRO|SPECIES_MAMOSWINE->SPECIES_DEWGONG|SPECIES_FROSLASS->SPECIES_CLOYSTER
+638	TRAINER_CLAIR_POSTOBC_HNS	Leader Hns	28	Lance Dragon	curated	41	yes	SPECIES_DUDUNSPARCE->SPECIES_RATICATE|SPECIES_EXEGGUTOR_ALOLA->SPECIES_EXEGGUTOR|SPECIES_SALAMENCE->SPECIES_DRAGONITE
+639	TRAINER_BROCK_POSTOBC_HNS	Leader Kanto Hns	67	Awesome Fossil	curated	38	yes	SPECIES_KLEAVOR->SPECIES_SCYTHER|SPECIES_GLISCOR->SPECIES_SANDSLASH|SPECIES_RELICANTH->SPECIES_OMANYTE|SPECIES_GOLEM_ALOLA->SPECIES_GOLEM
+640	TRAINER_LTSURGE_POSTOBC_HNS	Leader Kanto Hns	192	Power Generato	curated	48	yes	SPECIES_MANECTRIC->SPECIES_ELECTRODE|SPECIES_ELECTIVIRE->SPECIES_ELECTABUZZ|SPECIES_RAICHU_ALOLA->SPECIES_RAICHU
+641	TRAINER_JANINE_POSTOBC_HNS	Leader Kanto Hns	82	Dark Science	curated	32	yes	SPECIES_SWALOT->SPECIES_MUK|SPECIES_WEEZING_GALAR->SPECIES_WEEZING|SPECIES_MUK_ALOLA->SPECIES_MUK|SPECIES_SNEASLER->SPECIES_PRIMEAPE
+642	TRAINER_SABRINA_POSTOBC_HNS	Leader Kanto Hns	58	Psychic Elite	curated	44	yes	SPECIES_MR_MIME_GALAR->SPECIES_MR_MIME|SPECIES_SLOWBRO_GALAR->SPECIES_SLOWBRO|SPECIES_ESPEON->SPECIES_KADABRA|SPECIES_RAPIDASH_GALAR->SPECIES_RAPIDASH|SPECIES_WOBBUFFET->SPECIES_HYPNO
+643	TRAINER_BLAINE_POSTOBC_HNS	Leader Kanto Hns	102	Grand Fire	curated	29	yes	SPECIES_TORKOAL->SPECIES_PONYTA|SPECIES_MAGMORTAR->SPECIES_MAGMAR|SPECIES_BLAZIKEN->SPECIES_CHARIZARD|SPECIES_MAGCARGO->SPECIES_GRAVELER|SPECIES_ARCANINE_HISUI->SPECIES_ARCANINE|SPECIES_CAMERUPT->SPECIES_RHYDON
+644	TRAINER_BLUE_POSTOBC_HNS	Leader Kanto Hns	21	Champion Blue	curated	22	yes	SPECIES_RHYPERIOR->SPECIES_GOLEM|SPECIES_MAROWAK_ALOLA->SPECIES_MAROWAK
+645	TRAINER_WILL_POSTOBC_HNS	Elite Four Hns	60	Psychokinesis	curated	36	yes	SPECIES_GARDEVOIR->SPECIES_ALAKAZAM|SPECIES_SLOWKING_GALAR->SPECIES_SLOWBRO|SPECIES_GRUMPIG->SPECIES_SLOWBRO
+646	TRAINER_KOGA_POSTOBC_HNS	Elite Four Hns	139	Poison Mist	curated	22	yes	SPECIES_CLODSIRE->SPECIES_NIDORINO|SPECIES_OVERQWIL->SPECIES_ARBOK|SPECIES_ARIADOS->SPECIES_VENOMOTH
+647	TRAINER_BRUNO_POSTOBC_HNS	Elite Four Hns	74	I Love To Figh	curated	32	yes	SPECIES_TAUROS_PALDEA_BLAZE->SPECIES_TAUROS|SPECIES_HARIYAMA->SPECIES_MACHOKE
+648	TRAINER_KAREN_POSTOBC_HNS	Elite Four Hns	17	Team Rocket	curated	40	yes	SPECIES_UMBREON->SPECIES_PERSIAN|SPECIES_WEAVILE->SPECIES_DEWGONG|SPECIES_PERSIAN_ALOLA->SPECIES_PERSIAN|SPECIES_HONCHKROW->SPECIES_GOLBAT|SPECIES_OBSTAGOON->SPECIES_RATICATE
+649	TRAINER_LANCE_POSTOBC_HNS	Champion Hns	177	Legendary Drag	curated	47	yes	SPECIES_SALAMENCE->SPECIES_DRAGONITE|SPECIES_NOIVERN->SPECIES_DRAGONAIR
+650	TRAINER_RED_POSTOBC_HNS	Pkmn Trainer 1 Hns	30	Legend Birds	curated	20	yes	SPECIES_PIKACHU_STARTER->SPECIES_PIKACHU|SPECIES_TAUROS_PALDEA_COMBAT->SPECIES_TAUROS
+651	TRAINER_MISTY_POSTOBC_HNS	Leader Kanto Hns	123	Water Stream	curated	40	yes	SPECIES_POLITOED->SPECIES_POLIWRATH|SPECIES_SWAMPERT->SPECIES_BLASTOISE|SPECIES_MILOTIC->SPECIES_SEAKING
+652	TRAINER_ERIKA_POSTOBC_HNS	Leader Kanto Hns	194	Flower Garden	curated	42	yes	SPECIES_ROSERADE->SPECIES_VILEPLUME|SPECIES_TANGROWTH->SPECIES_TANGELA|SPECIES_ELECTRODE_HISUI->SPECIES_ELECTRODE|SPECIES_LUDICOLO->SPECIES_VILEPLUME

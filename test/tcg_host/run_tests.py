@@ -35,7 +35,7 @@ HOST_SOURCES = [
     "src/tcg_text.c",
 ]
 
-MIN_CHECKS = 1226
+MIN_CHECKS = 1252
 
 
 def find_compiler():
@@ -128,6 +128,48 @@ def run():
     return 0
 
 
+def verify_hns_map_coverage():
+    """Independently confirm every map/script-referenced HnS trainer has a deck."""
+    manifest_path = ROOT / "tools/hns_deck_assignment.tsv"
+    lines = manifest_path.read_text(encoding="utf-8").splitlines()
+    rows = {}
+    for line in lines[1:]:
+        fields = line.split("\t")
+        if len(fields) != 9:
+            raise SystemExit(f"ERROR: malformed HnS manifest row: {line!r}")
+        rows[fields[1]] = fields
+
+    token = re.compile(r"\b(TRAINER_[A-Z0-9_]+_HNS)\b")
+    refs = set()
+    for folder in ("data/maps", "data/scripts", "data"):
+        base = ROOT / folder
+        if not base.is_dir():
+            continue
+        for path in base.rglob("*"):
+            if not path.is_file() or path.suffix not in (".inc", ".s", ".json"):
+                continue
+            try:
+                text = path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            refs.update(token.findall(text))
+
+    if not refs:
+        raise SystemExit("ERROR: no HnS trainer references found in maps/scripts")
+    missing = []
+    for const in sorted(refs):
+        row = rows.get(const)
+        if row is None or row[7] != "yes" or not row[3].isdigit() or not (0 <= int(row[3]) < 215):
+            missing.append(const)
+    marked = {const for const, row in rows.items() if len(row) > 7 and row[7] == "yes"}
+    if missing or marked != refs:
+        raise SystemExit(
+            f"ERROR: HnS map-referenced trainers without legal decks: missing={missing[:10]} "
+            f"extra_marked={sorted(marked - refs)[:10]}"
+        )
+    print(f"[HNS MAP PASS] {len(refs)} referenced trainers, all with legal non-empty decks")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clean", action="store_true", help="remove build output before building")
@@ -135,7 +177,11 @@ def main():
     if args.clean and EXE.exists():
         EXE.unlink()
     build()
-    return run()
+    result = run()
+    if result != 0:
+        return result
+    verify_hns_map_coverage()
+    return 0
 
 
 if __name__ == "__main__":

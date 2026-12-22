@@ -20,6 +20,13 @@ def load_species_map(root=None):
         const = match.group(1)
         key = re.sub(r"[^a-z0-9]", "", const[len("SPECIES_"):].lower())
         species[key] = const
+    # Form/base aliases such as SPECIES_DUDUNSPARCE -> SPECIES_DUDUNSPARCE_TWO_SEGMENT
+    # are numeric defines indirectly; parties use the short name, so expose the
+    # alias key as well without overriding canonical numeric spellings.
+    for match in re.finditer(r"^\s*#define\s+(SPECIES_[A-Z0-9_]+)\s+(SPECIES_[A-Z0-9_]+)\b", text, re.M):
+        const = match.group(1)
+        key = re.sub(r"[^a-z0-9]", "", const[len("SPECIES_"):].lower())
+        species.setdefault(key, const)
     return species
 
 

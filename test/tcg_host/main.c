@@ -23,6 +23,21 @@
 #include "constants/songs.h"
 #include "constants/species.h"
 
+// Phase 5 host compile of the HnS-only generated trainer -> deck table.
+// The production header is guarded by #if IS_HNS; the native stub global.h
+// does not define IS_HNS, so define it only around this include to verify the
+// real generated table compiles and has complete/legal contents.
+#ifndef IS_HNS
+#define IS_HNS 1
+#define HOST_DEFINED_IS_HNS 1
+#endif
+#include "constants/opponents_hns.h"
+#include "../../src/data/trainer_tcg_decks_hns.h"
+#ifdef HOST_DEFINED_IS_HNS
+#undef IS_HNS
+#undef HOST_DEFINED_IS_HNS
+#endif
+
 /* ------------------------------------------------------------------------- */
 /* Host stubs for the real TCG modules.                                      */
 /* ------------------------------------------------------------------------- */
@@ -3014,6 +3029,649 @@ static void TestTcgPhase4CBattleAnimationsInHost(void)
     free(gfxSfxUtil);
 }
 
+#define HNS_THEMATIC_DECK_COUNT 215
+#define HNS_BASE_CARD_MAX 431
+
+struct HnsHostCard
+{
+    u16 cardId;
+    u8 cardType;
+    char species[48];
+    char preEvo[48];
+};
+
+struct HnsHostDeck
+{
+    char name[32];
+    u16 cards[DECK_SIZE];
+};
+
+static struct HnsHostCard sHnsHostCards[NUM_TCG_CARDS + 1];
+static struct HnsHostDeck sHnsHostDecks[HNS_THEMATIC_DECK_COUNT];
+static char sHnsSeenMissing[220][48];
+
+static bool HnsCopyField(const char *start, const char *end, const char *key, char *out, size_t outSize)
+{
+    const char *pos = strstr(start, key);
+    size_t len = 0;
+
+    if (pos == NULL || pos >= end)
+        return FALSE;
+    pos += strlen(key);
+    while (pos < end && (*pos == ' ' || *pos == '\t'))
+        pos++;
+    while (pos < end && *pos != ',' && *pos != '\n' && *pos != '\r' && *pos != '}'
+        && len + 1 < outSize)
+    {
+        out[len++] = *pos++;
+    }
+    while (len > 0 && (out[len - 1] == ' ' || out[len - 1] == '\t'))
+        len--;
+    out[len] = '\0';
+    return len > 0;
+}
+
+static u8 HnsCardTypeFromName(const char *name)
+{
+    if (strcmp(name, "CARD_TYPE_POKEMON_BASIC") == 0)
+        return CARD_TYPE_POKEMON_BASIC;
+    if (strcmp(name, "CARD_TYPE_POKEMON_STAGE1") == 0)
+        return CARD_TYPE_POKEMON_STAGE1;
+    if (strcmp(name, "CARD_TYPE_POKEMON_STAGE2") == 0)
+        return CARD_TYPE_POKEMON_STAGE2;
+    if (strcmp(name, "CARD_TYPE_TRAINER_ITEM") == 0)
+        return CARD_TYPE_TRAINER_ITEM;
+    if (strcmp(name, "CARD_TYPE_TRAINER_SUPPORTER") == 0)
+        return CARD_TYPE_TRAINER_SUPPORTER;
+    return 0xFF;
+}
+
+static int HnsParseCards(const char *text)
+{
+    const char *p = text;
+    int count = 0;
+
+    memset(sHnsHostCards, 0, sizeof(sHnsHostCards));
+    while ((p = strstr(p, "\n    [")) != NULL)
+    {
+        const char *q = p + 6;
+        const char *limit;
+        char *endp;
+        long cardId;
+
+        if (*q < '0' || *q > '9')
+        {
+            p = q;
+            continue;
+        }
+        cardId = strtol(q, &endp, 10);
+        if (strncmp(endp, "] = {\n", 6) != 0)
+        {
+            p = q;
+            continue;
+        }
+        limit = strstr(endp + 6, "\n    },");
+        if (limit == NULL)
+            break;
+        if (cardId >= 1 && cardId <= NUM_TCG_CARDS)
+        {
+            struct HnsHostCard *card = &sHnsHostCards[cardId];
+            char typeName[48];
+
+            card->cardId = (u16)cardId;
+            if (!HnsCopyField(endp + 6, limit, ".species = ", card->species, sizeof(card->species))
+             || !HnsCopyField(endp + 6, limit, ".cardType = ", typeName, sizeof(typeName))
+             || !HnsCopyField(endp + 6, limit, ".preEvoSpecies = ", card->preEvo, sizeof(card->preEvo)))
+                return -1;
+            card->cardType = HnsCardTypeFromName(typeName);
+            if (card->cardType == 0xFF)
+                return -1;
+            count++;
+        }
+        p = limit + 6;
+    }
+    return count;
+}
+
+static int HnsParseThematicDecks(const char *text)
+{
+    const char *section = strstr(text, "const struct TcgDeck gThematicDecks");
+    const char *p;
+    int count = 0;
+
+    memset(sHnsHostDecks, 0, sizeof(sHnsHostDecks));
+    if (section == NULL)
+        return 0;
+    p = section;
+    while (count < HNS_THEMATIC_DECK_COUNT && (p = strstr(p, ".name = _(\"")) != NULL)
+    {
+        const char *nameStart = p + strlen(".name = _(\"");
+        const char *nameEnd = strstr(nameStart, "\")");
+        const char *cardsKey;
+        const char *cardsStart;
+        const char *cardsEnd;
+        const char *cursor;
+        size_t nameLen;
+        int cardCount = 0;
+
+        if (nameEnd == NULL)
+            return -1;
+        nameLen = (size_t)(nameEnd - nameStart);
+        if (nameLen >= sizeof(sHnsHostDecks[count].name))
+            nameLen = sizeof(sHnsHostDecks[count].name) - 1;
+        memcpy(sHnsHostDecks[count].name, nameStart, nameLen);
+        sHnsHostDecks[count].name[nameLen] = '\0';
+
+        cardsKey = strstr(nameEnd, ".cards = {");
+        if (cardsKey == NULL)
+            return -1;
+        cardsStart = strchr(cardsKey, '{');
+        if (cardsStart == NULL)
+            return -1;
+        cardsStart++;
+        cardsEnd = strchr(cardsStart, '}');
+        if (cardsEnd == NULL)
+            return -1;
+
+        cursor = cardsStart;
+        while (cursor < cardsEnd && cardCount < DECK_SIZE)
+        {
+            char *endp;
+            long value;
+
+            while (cursor < cardsEnd
+                && (*cursor == ' ' || *cursor == '\t' || *cursor == ',' || *cursor == '\n' || *cursor == '\r'))
+                cursor++;
+            if (cursor >= cardsEnd)
+                break;
+            value = strtol(cursor, &endp, 10);
+            if (endp == cursor)
+                return -1;
+            sHnsHostDecks[count].cards[cardCount++] = (u16)value;
+            cursor = endp;
+        }
+        if (cardCount != DECK_SIZE)
+            return -1;
+        count++;
+        p = cardsEnd + 1;
+    }
+    return count;
+}
+
+static bool HnsDeckHasSpeciesType(const struct HnsHostDeck *deck, u8 cardType, const char *species)
+{
+    for (u32 i = 0; i < DECK_SIZE; i++)
+    {
+        u16 cardId = deck->cards[i];
+        const struct HnsHostCard *card;
+
+        if (cardId == 0 || cardId > HNS_BASE_CARD_MAX)
+            continue;
+        card = &sHnsHostCards[cardId];
+        if (card->cardType == cardType && strcmp(card->species, species) == 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static bool HnsValidateThematicDeck(const struct HnsHostDeck *deck)
+{
+    u32 total = 0;
+    bool hasBasic = FALSE;
+
+    for (u32 i = 0; i < DECK_SIZE; i++)
+    {
+        u16 cardId = deck->cards[i];
+        const struct HnsHostCard *card;
+        u32 sameCard = 0;
+        u32 sameSpecies = 0;
+        bool hasSpecies;
+
+        if (cardId == 0 || cardId > HNS_BASE_CARD_MAX)
+            return FALSE;
+        card = &sHnsHostCards[cardId];
+        hasSpecies = strcmp(card->species, "SPECIES_NONE") != 0;
+        total++;
+        if (card->cardType == CARD_TYPE_POKEMON_BASIC && hasSpecies
+            && cardId != CARD_MYSTERIOUS_FOSSIL)
+            hasBasic = TRUE;
+        for (u32 j = 0; j < DECK_SIZE; j++)
+        {
+            u16 otherId = deck->cards[j];
+
+            if (otherId == cardId)
+                sameCard++;
+            if (otherId >= 1 && otherId <= HNS_BASE_CARD_MAX && hasSpecies
+                && strcmp(sHnsHostCards[otherId].species, card->species) == 0)
+                sameSpecies++;
+        }
+        if (sameCard > 2 || (hasSpecies && sameSpecies > 2))
+            return FALSE;
+    }
+    if (total != DECK_SIZE || !hasBasic)
+        return FALSE;
+
+    for (u32 i = 0; i < DECK_SIZE; i++)
+    {
+        const struct HnsHostCard *card = &sHnsHostCards[deck->cards[i]];
+
+        if (card->cardType == CARD_TYPE_POKEMON_STAGE1)
+        {
+            if (!HnsDeckHasSpeciesType(deck, CARD_TYPE_POKEMON_BASIC, card->preEvo))
+                return FALSE;
+        }
+        else if (card->cardType == CARD_TYPE_POKEMON_STAGE2)
+        {
+            bool hasStage1 = FALSE;
+            bool hasStage1Basic = FALSE;
+
+            for (u32 j = 0; j < DECK_SIZE && !hasStage1; j++)
+            {
+                const struct HnsHostCard *stage1 = &sHnsHostCards[deck->cards[j]];
+
+                if (stage1->cardType == CARD_TYPE_POKEMON_STAGE1
+                    && strcmp(stage1->species, card->preEvo) == 0)
+                {
+                    hasStage1 = TRUE;
+                    hasStage1Basic = HnsDeckHasSpeciesType(
+                        deck, CARD_TYPE_POKEMON_BASIC, stage1->preEvo);
+                }
+            }
+            if (!hasStage1 || !hasStage1Basic)
+                return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+static bool HnsCardSpeciesExists(const char *species, bool baseOnly)
+{
+    int maxId = baseOnly ? HNS_BASE_CARD_MAX : NUM_TCG_CARDS;
+
+    for (int id = 1; id <= maxId; id++)
+    {
+        if (strcmp(sHnsHostCards[id].species, species) == 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static bool HnsIsRequiredCuratedClass(const char *className)
+{
+    static const char *const classes[] = {
+        "Leader Hns",
+        "Leader Kanto Hns",
+        "Elite Four Hns",
+        "Champion Hns",
+        "Rival Hns",
+        "Rocket Admin Hns",
+        "Pkmn Trainer 1 Hns",
+        "Professor Hns",
+    };
+
+    for (size_t i = 0; i < sizeof(classes) / sizeof(classes[0]); i++)
+    {
+        if (strcmp(className, classes[i]) == 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static void TestTcgPhase5HnsTrainerDecksInHost(void)
+{
+    char *header = ReadSourceFile("src/data/trainer_tcg_decks_hns.h");
+    char *cardsText = ReadSourceFile("src/data/tcg_cards.h");
+    char *decksText = ReadSourceFile("src/data/tcg_decks.h");
+    char *manifest = ReadSourceFile("tools/hns_deck_assignment.tsv");
+    char *tcg = ReadSourceFile("src/tcg.c");
+    char *frlgMap = ReadSourceFile("src/data/trainer_tcg_decks.h");
+    char *frlgVariants = ReadSourceFile("src/data/trainer_variant_decks.h");
+    int curatedCount = 0;
+    int thematicCount = 0;
+    int hashCount = 0;
+    int mapReferencedCount = 0;
+    int specialCuratedRows = 0;
+    int substitutionPairs = 0;
+    int distinctMissing = 0;
+    int manifestRows = 0;
+    int legalDecks = 0;
+    int usedDeckCount = 0;
+    bool usedDecks[HNS_THEMATIC_DECK_COUNT] = {0};
+
+    Check(header != NULL && cardsText != NULL && decksText != NULL && manifest != NULL && tcg != NULL
+       && frlgMap != NULL && frlgVariants != NULL,
+          "Phase 5 HnS deck sources and generated table are readable by the host harness");
+    if (header == NULL || cardsText == NULL || decksText == NULL || manifest == NULL || tcg == NULL
+     || frlgMap == NULL || frlgVariants == NULL)
+    {
+        free(header); free(cardsText); free(decksText); free(manifest); free(tcg);
+        free(frlgMap); free(frlgVariants);
+        return;
+    }
+
+    Check(CountSubstring(header, "#if IS_HNS\n") == 1
+       && CountSubstring(header, "#endif // IS_HNS\n") == 1
+       && strstr(header, "#include \"constants/opponents_hns.h\"") != NULL
+       && strstr(header, "const u16 gTrainerToDeckMapHns[TRAINERS_COUNT_HNS] = {") != NULL,
+          "HnS deck table is generated and isolated under #if IS_HNS");
+    Check(CountSubstring(header, "#if IS_HNS\n") == 1
+       && strstr(header, "#ifndef GUARD_DATA_TRAINER_TCG_DECKS_HNS_H") != NULL
+       && strstr(header, "#endif // GUARD_DATA_TRAINER_TCG_DECKS_HNS_H") != NULL,
+          "HnS deck table has its own include guard");
+    Check(CountSubstring(frlgMap, "const u16 gTrainerToDeckMap[624] = {") == 1
+       && CountSubstring(frlgVariants, "const struct TcgDeck gTrainerVariantDecks[624] = {") == 1,
+          "FRLG trainer deck tables remain 624-entry files untouched by the HnS generator");
+
+    Check(sizeof(gTrainerToDeckMapHns) / sizeof(gTrainerToDeckMapHns[0]) == TRAINERS_COUNT_HNS
+       && TRAINERS_COUNT_HNS == 653,
+          "HnS table compiles in host with exactly 653 trainer entries");
+    Check(gTrainerToDeckMapHns[TRAINER_NONE] < HNS_THEMATIC_DECK_COUNT
+       && gTrainerToDeckMapHns[330] < HNS_THEMATIC_DECK_COUNT,
+          "TRAINER_NONE and retired slot 330 still map to legal decks");
+    for (u32 id = 0; id < TRAINERS_COUNT_HNS; id++)
+    {
+        if (gTrainerToDeckMapHns[id] >= HNS_THEMATIC_DECK_COUNT)
+        {
+            Check(FALSE, "every HnS trainer ID maps to a thematic deck index in range");
+            break;
+        }
+        if (!usedDecks[gTrainerToDeckMapHns[id]])
+        {
+            usedDecks[gTrainerToDeckMapHns[id]] = TRUE;
+            usedDeckCount++;
+        }
+    }
+    Check(usedDeckCount > 0, "HnS assignments use the thematic deck pool");
+    Check(gTrainerToDeckMapHns[TRAINER_SAWYER_1_HNS] == 124
+       && gTrainerToDeckMapHns[TRAINER_ROSS_HNS] == 41
+       && gTrainerToDeckMapHns[TRAINER_MITCH_HNS] == 50,
+          "generic HnS trainer assignments match the deterministic manifest pool");
+    Check(gTrainerToDeckMapHns[TRAINER_FALKNER_1_HNS] == 199
+       && gTrainerToDeckMapHns[TRAINER_FALKNER_2_HNS] == 30
+       && gTrainerToDeckMapHns[TRAINER_BUGSY_1_HNS] == 106
+       && gTrainerToDeckMapHns[TRAINER_WHITNEY_1_HNS] == 212
+       && gTrainerToDeckMapHns[TRAINER_MORTY_1_HNS] == 26
+       && gTrainerToDeckMapHns[TRAINER_PRYCE_1_HNS] == 22
+       && gTrainerToDeckMapHns[TRAINER_JASMINE_1_HNS] == 10
+       && gTrainerToDeckMapHns[TRAINER_CHUCK_1_HNS] == 25
+       && gTrainerToDeckMapHns[TRAINER_CLAIR_1_HNS] == 29,
+          "Johto Gym Leaders receive curated thematic decks");
+    Check(gTrainerToDeckMapHns[TRAINER_BROCK_HNS] == 10
+       && gTrainerToDeckMapHns[TRAINER_MISTY_HNS] == 5
+       && gTrainerToDeckMapHns[TRAINER_LTSURGE_HNS] == 8
+       && gTrainerToDeckMapHns[TRAINER_ERIKA_HNS] == 6
+       && gTrainerToDeckMapHns[TRAINER_SABRINA_HNS] == 14
+       && gTrainerToDeckMapHns[TRAINER_JANINE_HNS] == 13
+       && gTrainerToDeckMapHns[TRAINER_BLAINE_HNS] == 3
+       && gTrainerToDeckMapHns[TRAINER_BLUE_HNS] == 21,
+          "Kanto Gym Leaders receive curated thematic decks");
+    Check(gTrainerToDeckMapHns[TRAINER_WILL_1_HNS] == 58
+       && gTrainerToDeckMapHns[TRAINER_BRUNO_1_HNS] == 24
+       && gTrainerToDeckMapHns[TRAINER_KAREN_1_HNS] == 17
+       && gTrainerToDeckMapHns[TRAINER_KOGA_1_HNS] == 12
+       && gTrainerToDeckMapHns[TRAINER_LANCE_1_HNS] == 28
+       && gTrainerToDeckMapHns[TRAINER_LANCE_2_HNS] == 29
+       && gTrainerToDeckMapHns[TRAINER_LANCE_POSTOBC_HNS] == 177,
+          "Elite Four and Champion receive curated signature decks");
+    Check(gTrainerToDeckMapHns[TRAINER_RIVAL_CHIKORITA_1_HNS] == 0
+       && gTrainerToDeckMapHns[TRAINER_RIVAL_CYNDAQUIL_1_HNS] == 2
+       && gTrainerToDeckMapHns[TRAINER_RIVAL_TOTODILE_1_HNS] == 4
+       && gTrainerToDeckMapHns[TRAINER_RIVAL_TOTODILE_7_HNS] == 163
+       && gTrainerToDeckMapHns[TRAINER_GIOVANNI_HNS] == 16
+       && gTrainerToDeckMapHns[TRAINER_RED_HNS] == 55
+       && gTrainerToDeckMapHns[TRAINER_SAMSON_OAK_HNS] == 6
+       && gTrainerToDeckMapHns[TRAINER_BROCK_POSTOBC_HNS] == 67
+       && gTrainerToDeckMapHns[TRAINER_BLUE_POSTOBC_HNS] == 21
+       && gTrainerToDeckMapHns[TRAINER_RED_POSTOBC_HNS] == 30,
+          "Rivals, Rocket Admins, special trainers and post-OBC IDs are curated");
+
+    {
+        int parsedCards = HnsParseCards(cardsText);
+        int parsedDecks = HnsParseThematicDecks(decksText);
+
+        Check(parsedCards == NUM_TCG_CARDS, "Phase 5 host parser reads all 463 catalog cards");
+        Check(parsedDecks == HNS_THEMATIC_DECK_COUNT,
+              "Phase 5 host parser reads all 215 legal thematic decks");
+        if (parsedCards == NUM_TCG_CARDS && parsedDecks == HNS_THEMATIC_DECK_COUNT)
+        {
+            bool allDecksLegal = TRUE;
+
+            for (int i = 0; i < HNS_THEMATIC_DECK_COUNT; i++)
+            {
+                if (!HnsValidateThematicDeck(&sHnsHostDecks[i]))
+                {
+                    allDecksLegal = FALSE;
+                    break;
+                }
+                legalDecks++;
+            }
+            Check(allDecksLegal && legalDecks == HNS_THEMATIC_DECK_COUNT,
+                  "100% of thematic/HnS decks are legal (20 cards, copy/species limits, Basic, evolution chain, base IDs)");
+            Check(sHnsHostDecks[gTrainerToDeckMapHns[TRAINER_BROCK_HNS]].cards[0] != 0
+               && strstr(sHnsHostDecks[gTrainerToDeckMapHns[TRAINER_BROCK_HNS]].name, "Brock Rock") != NULL
+               && strstr(sHnsHostDecks[gTrainerToDeckMapHns[TRAINER_LANCE_1_HNS]].name, "Lance Dragon") != NULL
+               && strstr(sHnsHostDecks[gTrainerToDeckMapHns[TRAINER_SAMSON_OAK_HNS]].name, "Erika Perfume") != NULL,
+                  "curated HnS deck indices resolve to the expected named decks");
+        }
+    }
+
+    {
+        const char *expectedHeader =
+            "trainer_id\ttrainer_const\ttrainer_class\tdeck_index\tdeck_name\tsource\tscore\tmap_referenced\tsubstitutions\n";
+        const char *line;
+        size_t headerLen = strlen(expectedHeader);
+
+        Check(strncmp(manifest, expectedHeader, headerLen) == 0
+           && manifest[headerLen - 1] == '\n',
+              "HnS manifest has the audited TSV schema");
+        line = strchr(manifest, '\n');
+        line = line ? line + 1 : NULL;
+        while (line != NULL && *line != '\0')
+        {
+            const char *newline = strchr(line, '\n');
+            size_t length = newline ? (size_t)(newline - line) : strlen(line);
+            char buffer[2048];
+            char *fields[10];
+            int fieldCount = 0;
+            char *cursor;
+
+            if (length == 0)
+                break;
+            if (length >= sizeof(buffer))
+            {
+                Check(FALSE, "HnS manifest line fits host audit buffer");
+                break;
+            }
+            memcpy(buffer, line, length);
+            buffer[length] = '\0';
+            if (length > 0 && buffer[length - 1] == '\r')
+                buffer[length - 1] = '\0';
+
+            fields[fieldCount++] = buffer;
+            cursor = buffer;
+            while (fieldCount < 10)
+            {
+                char *tab = strchr(cursor, '\t');
+
+                if (tab == NULL)
+                    break;
+                *tab = '\0';
+                cursor = tab + 1;
+                fields[fieldCount++] = cursor;
+            }
+            if (fieldCount != 9)
+            {
+                Check(FALSE, "every HnS manifest row has 9 tab-separated fields");
+                break;
+            }
+
+            {
+                long rowId = strtol(fields[0], NULL, 10);
+                long deckIndex = strtol(fields[3], NULL, 10);
+                long score = strtol(fields[6], NULL, 10);
+                bool specialClass = HnsIsRequiredCuratedClass(fields[2]);
+                const char *source = fields[5];
+
+                if (rowId != manifestRows || rowId < 0 || rowId >= TRAINERS_COUNT_HNS)
+                    Check(FALSE, "HnS manifest trainer IDs are complete and sorted 0..652");
+                if (deckIndex != gTrainerToDeckMapHns[rowId]
+                    || deckIndex < 0 || deckIndex >= HNS_THEMATIC_DECK_COUNT
+                    || strcmp(fields[4], sHnsHostDecks[deckIndex].name) != 0)
+                    Check(FALSE, "manifest deck index/name matches the generated HnS table");
+                if (strcmp(source, "curated") == 0)
+                {
+                    curatedCount++;
+                    if (score <= 0)
+                        Check(FALSE, "curated HnS decks have positive thematic affinity");
+                }
+                else if (strcmp(source, "thematic") == 0)
+                {
+                    thematicCount++;
+                    if (score <= 0)
+                        Check(FALSE, "thematic HnS decks have positive affinity score");
+                }
+                else if (strcmp(source, "hash") == 0)
+                {
+                    hashCount++;
+                }
+                else
+                {
+                    Check(FALSE, "HnS deck selection source is curated/thematic/hash");
+                }
+
+                if (strcmp(fields[7], "yes") == 0)
+                    mapReferencedCount++;
+                else if (strcmp(fields[7], "no") != 0)
+                    Check(FALSE, "manifest map_referenced is yes/no");
+
+                if (rowId == 0)
+                {
+                    if (strcmp(fields[1], "TRAINER_NONE") != 0 || strcmp(fields[2], "-") != 0)
+                        Check(FALSE, "TRAINER_NONE manifest row is labelled as the debug fallback");
+                }
+                else if (rowId == 330)
+                {
+                    if (strcmp(fields[1], "-") != 0 || strcmp(fields[2], "-") != 0)
+                        Check(FALSE, "retired HnS slot 330 manifest row has no trainer constant/class");
+                }
+                else
+                {
+                    size_t constLen = strlen(fields[1]);
+
+                    if (strncmp(fields[1], "TRAINER_", 8) != 0
+                        || constLen < 12
+                        || strcmp(fields[1] + constLen - 4, "_HNS") != 0
+                        || strcmp(fields[2], "-") == 0)
+                        Check(FALSE, "every real HnS manifest row names its HNS trainer constant and class");
+                }
+
+                if (specialClass)
+                {
+                    specialCuratedRows++;
+                    if (strcmp(source, "curated") != 0)
+                        Check(FALSE, "all required boss/rival/leader/E4/champion classes are curated");
+                }
+
+                if (strcmp(fields[8], "-") != 0)
+                {
+                    char subBuffer[768];
+                    char *token;
+
+                    if (strlen(fields[8]) >= sizeof(subBuffer))
+                    {
+                        Check(FALSE, "HnS manifest substitution list fits audit buffer");
+                    }
+                    else
+                    {
+                        strcpy(subBuffer, fields[8]);
+                        token = subBuffer;
+                        while (token != NULL && *token != '\0')
+                        {
+                            char *bar = strchr(token, '|');
+                            char *arrow;
+                            const char *missing;
+                            const char *fallback;
+
+                            if (bar != NULL)
+                                *bar = '\0';
+                            arrow = strstr(token, "->");
+                            if (arrow == NULL)
+                            {
+                                Check(FALSE, "HnS manifest substitutions use MISSING->FALLBACK");
+                                break;
+                            }
+                            *arrow = '\0';
+                            missing = token;
+                            fallback = arrow + 2;
+                            if (strcmp(missing, fallback) == 0
+                                || HnsCardSpeciesExists(missing, FALSE)
+                                || !HnsCardSpeciesExists(fallback, TRUE))
+                            {
+                                Check(FALSE, "HnS substitution maps a cardless species to a base Gen 1 card species");
+                            }
+                            substitutionPairs++;
+                            {
+                                int seenIndex = -1;
+
+                                for (int i = 0; i < distinctMissing; i++)
+                                {
+                                    if (strcmp(sHnsSeenMissing[i], missing) == 0)
+                                    {
+                                        seenIndex = i;
+                                        break;
+                                    }
+                                }
+                                if (seenIndex < 0 && distinctMissing < 220)
+                                    strcpy(sHnsSeenMissing[distinctMissing++], missing);
+                            }
+                            token = bar ? bar + 1 : NULL;
+                        }
+                    }
+                }
+            }
+            manifestRows++;
+            line = newline ? newline + 1 : NULL;
+        }
+        Check(manifestRows == TRAINERS_COUNT_HNS,
+              "HnS manifest contains one audited row for each of the 653 trainer IDs");
+        Check(curatedCount == 110 && thematicCount == 529 && hashCount == 14,
+              "HnS assignment source counts are curated=110, thematic=529, hash=14");
+        Check(specialCuratedRows == 100,
+              "all 100 boss/rival/Gym Leader/Elite Four/Champion trainer rows use curated decks");
+        Check(mapReferencedCount == 477,
+              "all 477 map/script-referenced HnS trainers are covered by legal non-empty decks");
+        Check(substitutionPairs == 492 && distinctMissing == 162,
+              "all 162 cardless HnS species substitutions (492 trainer rows) are audited in the manifest");
+        Check(strstr(manifest, "SPECIES_CHIKORITA->SPECIES_BULBASAUR") != NULL
+           && strstr(manifest, "SPECIES_DUNSPARCE->SPECIES_RATTATA") != NULL
+           && strstr(manifest, "SPECIES_DUDUNSPARCE->SPECIES_RATICATE") != NULL
+           && strstr(manifest, "SPECIES_UMBREON->SPECIES_PERSIAN") != NULL,
+              "manifest records representative Gen 2+/alternate-form species substitutions");
+    }
+
+    Check(strstr(tcg, "#if IS_HNS\n#include \"data/trainer_tcg_decks_hns.h\"\n#endif") != NULL,
+          "src/tcg.c includes the HnS table only under #if IS_HNS");
+    Check(strstr(tcg, "if (trainerId < TRAINERS_COUNT_HNS)\n        thematicIndex = gTrainerToDeckMapHns[trainerId];") != NULL
+       && strstr(tcg, "if (thematicIndex >= gThematicDeckCount)\n        thematicIndex = 0;\n    chosen = &gThematicDecks[thematicIndex];") != NULL
+       && strstr(tcg, "#else\n    // Every FRLG trainer has its own unique 20-card variant deck.") != NULL
+       && strstr(tcg, "if (trainerId < 624)\n        chosen = &gTrainerVariantDecks[gTrainerToDeckMap[trainerId]];") != NULL,
+          "BuildTemporaryTrainerDeck uses the HnS map only under IS_HNS and preserves the FRLG variant path");
+    Check(strstr(tcg, "#if IS_HNS\n    switch (trainerId)\n    {\n    case TRAINER_FALKNER_1_HNS:") != NULL
+       && strstr(tcg, "case TRAINER_BROCK_HNS:\n    case TRAINER_BROCK_POSTOBC_HNS:\n        deckIndex = 10;") != NULL
+       && strstr(tcg, "case TRAINER_RIVAL_TOTODILE_6_HNS:\n    case TRAINER_RIVAL_TOTODILE_7_HNS:\n        deckIndex = 20;") != NULL
+       && strstr(tcg, "#else\n    switch (trainerId)\n    {\n    case TRAINER_LEADER_BROCK:") != NULL
+       && strstr(tcg, "#endif // IS_HNS\n\n    if (deckIndex < MAX_DEFAULT_DECKS)") != NULL,
+          "UnlockGymLeaderDeck unlocks HnS leader decks under IS_HNS without altering the FRLG switch");
+
+    free(header);
+    free(cardsText);
+    free(decksText);
+    free(manifest);
+    free(tcg);
+    free(frlgMap);
+    free(frlgVariants);
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -3045,6 +3703,7 @@ int main(void)
     RUN_TEST(TestTcgPhase4BStorageDeckPcInHost);
     RUN_TEST(TestTcgPhase4CMusicInHost);
     RUN_TEST(TestTcgPhase4CBattleAnimationsInHost);
+    RUN_TEST(TestTcgPhase5HnsTrainerDecksInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

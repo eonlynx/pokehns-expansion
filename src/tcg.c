@@ -43,6 +43,9 @@
 #include "data/tcg_decks.h"
 #include "data/trainer_tcg_decks.h"
 #include "data/trainer_variant_decks.h"
+#if IS_HNS
+#include "data/trainer_tcg_decks_hns.h"
+#endif
 
 EWRAM_DATA struct TcgBattleState gTcgBattleState = {0};
 
@@ -5782,13 +5785,25 @@ void BuildTemporaryTrainerDeck(u16 trainerId, struct TcgDeck *destDeck)
     if (!destDeck)
         return;
 
+    const struct TcgDeck *chosen;
+#if IS_HNS
+    // HnS uses the generated trainer -> Gen 1 thematic deck table. All 653 IDs
+    // (including TRAINER_NONE and the retired 330 slot) map to a validated
+    // gThematicDecks entry; never fall back to the FRLG variant tables here.
+    u16 thematicIndex = 0;
+    if (trainerId < TRAINERS_COUNT_HNS)
+        thematicIndex = gTrainerToDeckMapHns[trainerId];
+    if (thematicIndex >= gThematicDeckCount)
+        thematicIndex = 0;
+    chosen = &gThematicDecks[thematicIndex];
+#else
     // Every FRLG trainer has its own unique 20-card variant deck. Keep the
     // thematic pool as a fallback for out-of-range/debug trainers.
-    const struct TcgDeck *chosen;
     if (trainerId < 624)
         chosen = &gTrainerVariantDecks[gTrainerToDeckMap[trainerId]];
     else
         chosen = &gThematicDecks[0];
+#endif
     for (u32 i = 0; i < DECK_SIZE; i++)
         destDeck->cards[i] = chosen->cards[i];
     for (u32 i = 0; i < 16; i++)
@@ -5799,6 +5814,144 @@ void BuildTemporaryTrainerDeck(u16 trainerId, struct TcgDeck *destDeck)
 void UnlockGymLeaderDeck(u16 trainerId)
 {
     u8 deckIndex = 0xFF;
+#if IS_HNS
+    switch (trainerId)
+    {
+    case TRAINER_FALKNER_1_HNS:
+    case TRAINER_FALKNER_2_HNS:
+    case TRAINER_FALKNER_POSTOBC_HNS:
+        deckIndex = 30; // Legendary Birds
+        break;
+    case TRAINER_BUGSY_1_HNS:
+    case TRAINER_BUGSY_2_HNS:
+    case TRAINER_BUGSY_POSTOBC_HNS:
+        deckIndex = 1;  // Jungle Deck
+        break;
+    case TRAINER_WHITNEY_1_HNS:
+    case TRAINER_WHITNEY_2_HNS:
+    case TRAINER_WHITNEY_POSTOBC_HNS:
+        deckIndex = 30; // Legendary Birds
+        break;
+    case TRAINER_MORTY_1_HNS:
+    case TRAINER_MORTY_2_HNS:
+    case TRAINER_MORTY_POSTOBC_HNS:
+        deckIndex = 26; // Ghost Deck
+        break;
+    case TRAINER_PRYCE_1_HNS:
+    case TRAINER_PRYCE_2_HNS:
+    case TRAINER_PRYCE_1_2_HNS:
+    case TRAINER_PRYCE_1_3_HNS:
+    case TRAINER_PRYCE_POSTOBC_HNS:
+        deckIndex = 22; // Antarctic Deck
+        break;
+    case TRAINER_JASMINE_1_HNS:
+    case TRAINER_JASMINE_2_HNS:
+    case TRAINER_JASMINE_1_2_HNS:
+    case TRAINER_JASMINE_1_3_HNS:
+    case TRAINER_JASMINE_POSTOBC_HNS:
+        deckIndex = 10; // Rock Crusher
+        break;
+    case TRAINER_CHUCK_1_HNS:
+    case TRAINER_CHUCK_2_HNS:
+    case TRAINER_CHUCK_1_2_HNS:
+    case TRAINER_CHUCK_1_3_HNS:
+    case TRAINER_CHUCK_POSTOBC_HNS:
+        deckIndex = 11; // All Fighting
+        break;
+    case TRAINER_CLAIR_1_HNS:
+    case TRAINER_CLAIR_2_HNS:
+    case TRAINER_CLAIR_3_HNS:
+    case TRAINER_CLAIR_POSTOBC_HNS:
+    case TRAINER_LANCE_1_HNS:
+    case TRAINER_LANCE_2_HNS:
+    case TRAINER_LANCE_3_HNS:
+    case TRAINER_LANCE_POSTOBC_HNS:
+        deckIndex = 28; // Legendary Dragon
+        break;
+    case TRAINER_BROCK_HNS:
+    case TRAINER_BROCK_POSTOBC_HNS:
+        deckIndex = 10; // Rock Crusher
+        break;
+    case TRAINER_MISTY_HNS:
+    case TRAINER_MISTY_POSTOBC_HNS:
+        deckIndex = 5;  // Blue Water
+        break;
+    case TRAINER_LTSURGE_HNS:
+    case TRAINER_LTSURGE_POSTOBC_HNS:
+        deckIndex = 8;  // Yellow Flash
+        break;
+    case TRAINER_ERIKA_HNS:
+    case TRAINER_ERIKA_POSTOBC_HNS:
+        deckIndex = 6;  // Flower Garden
+        break;
+    case TRAINER_SABRINA_HNS:
+    case TRAINER_SABRINA_POSTOBC_HNS:
+    case TRAINER_WILL_1_HNS:
+    case TRAINER_WILL_2_HNS:
+    case TRAINER_WILL_POSTOBC_HNS:
+        deckIndex = 14; // Psychic Power
+        break;
+    case TRAINER_JANINE_HNS:
+    case TRAINER_JANINE_POSTOBC_HNS:
+    case TRAINER_KOGA_1_HNS:
+    case TRAINER_KOGA_2_HNS:
+    case TRAINER_KOGA_POSTOBC_HNS:
+        deckIndex = 12; // Poison Deck
+        break;
+    case TRAINER_BLAINE_HNS:
+    case TRAINER_BLAINE_POSTOBC_HNS:
+        deckIndex = 3;  // Fire Charge
+        break;
+    case TRAINER_BLUE_HNS:
+    case TRAINER_BLUE_2_HNS:
+    case TRAINER_BLUE_POSTOBC_HNS:
+        deckIndex = 21; // Champion Blue
+        break;
+    case TRAINER_BRUNO_1_HNS:
+    case TRAINER_BRUNO_2_HNS:
+    case TRAINER_BRUNO_POSTOBC_HNS:
+        deckIndex = 25; // Full Strength
+        break;
+    case TRAINER_KAREN_1_HNS:
+    case TRAINER_KAREN_2_HNS:
+    case TRAINER_KAREN_POSTOBC_HNS:
+        deckIndex = 17; // Bad Guys
+        break;
+    case TRAINER_RED_HNS:
+    case TRAINER_RED_POSTOBC_HNS:
+        deckIndex = 21; // Champion Blue
+        break;
+    case TRAINER_RIVAL_CHIKORITA_1_HNS:
+    case TRAINER_RIVAL_CHIKORITA_2_HNS:
+    case TRAINER_RIVAL_CHIKORITA_3_HNS:
+    case TRAINER_RIVAL_CYNDAQUIL_1_HNS:
+    case TRAINER_RIVAL_CYNDAQUIL_2_HNS:
+    case TRAINER_RIVAL_CYNDAQUIL_3_HNS:
+    case TRAINER_RIVAL_TOTODILE_1_HNS:
+    case TRAINER_RIVAL_TOTODILE_2_HNS:
+    case TRAINER_RIVAL_TOTODILE_3_HNS:
+        deckIndex = 18; // Rival's Pallet
+        break;
+    case TRAINER_RIVAL_CHIKORITA_4_HNS:
+    case TRAINER_RIVAL_CHIKORITA_5_HNS:
+    case TRAINER_RIVAL_CYNDAQUIL_4_HNS:
+    case TRAINER_RIVAL_CYNDAQUIL_5_HNS:
+    case TRAINER_RIVAL_TOTODILE_4_HNS:
+    case TRAINER_RIVAL_TOTODILE_5_HNS:
+        deckIndex = 19; // Rival's Cerulean
+        break;
+    case TRAINER_RIVAL_CHIKORITA_6_HNS:
+    case TRAINER_RIVAL_CHIKORITA_7_HNS:
+    case TRAINER_RIVAL_CYNDAQUIL_6_HNS:
+    case TRAINER_RIVAL_CYNDAQUIL_7_HNS:
+    case TRAINER_RIVAL_TOTODILE_6_HNS:
+    case TRAINER_RIVAL_TOTODILE_7_HNS:
+        deckIndex = 20; // Rival at Silph
+        break;
+    default:
+        break;
+    }
+#else
     switch (trainerId)
     {
     case TRAINER_LEADER_BROCK:
@@ -5881,6 +6034,7 @@ void UnlockGymLeaderDeck(u16 trainerId)
     default:
         return;
     }
+#endif // IS_HNS
 
     if (deckIndex < MAX_DEFAULT_DECKS)
         TcgSave_Get()->unlockedDefaultDecksMask |= (1u << deckIndex);
