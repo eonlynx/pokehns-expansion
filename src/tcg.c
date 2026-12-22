@@ -46,13 +46,6 @@
 
 EWRAM_DATA struct TcgBattleState gTcgBattleState = {0};
 
-static struct Pokemon *TcgPowerParty(u8 side);
-static bool8 TcgPowerBenchAlive(u8 side);
-static u8 TcgPowerHandCount(u8 side);
-static u8 TcgPowerDeckCount(u8 side);
-
-void Tcg_ShowBattlerText(enum BattlerId battler, const u8 *suffix);
-
 const struct TcgCardInfo *GetTcgCardInfo(u16 cardId)
 {
     if (cardId == 0 || cardId > gTcgCardCount)
@@ -199,25 +192,7 @@ u16 GetCardIdFromItemId(u16 itemId)
 
 u16 GetCardQuantityInBag(u16 cardId)
 {
-    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-    if (!info)
-        return 0;
-
-    u8 pocketId = POCKET_TCG_POKEMON;
-    if (info->cardType == CARD_TYPE_TRAINER_ITEM)
-        pocketId = POCKET_TCG_ITEMS;
-    else if (info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
-        pocketId = POCKET_TCG_SUPPORTERS;
-
-    struct BagPocket *pocket = &gBagPockets[pocketId];
-    u16 total = 0;
-    for (u32 i = 0; i < pocket->capacity; i++)
-    {
-        struct ItemSlot slot = BagPocket_GetSlotData(pocket, i);
-        if (slot.itemId == (enum Item)cardId)
-            total += slot.quantity;
-    }
-    return total;
+    return TcgSave_GetCardCount(cardId);
 }
 
 static bool8 IsValidTcgDexSpecies(enum Species species)
@@ -268,20 +243,16 @@ void TcgPokedex_MarkOwnedCard(u16 cardId)
 // false caught flags left by older sync paths, while preserving SEEN.
 void SyncTcgPokedexFlags(void)
 {
-    struct BagPocket *pocket;
-
-    if (gSaveBlock1Ptr == NULL)
+    if (!Tcg_IsModeEnabled() || gSaveBlock1Ptr == NULL)
         return;
 
     for (u32 i = 0; i < ARRAY_COUNT(gSaveBlock1Ptr->dexCaught); i++)
         gSaveBlock1Ptr->dexCaught[i] = 0;
 
-    pocket = &gBagPockets[POCKET_TCG_POKEMON];
-    for (u32 i = 0; i < pocket->capacity; i++)
+    for (u32 cid = 1; cid <= gTcgCardCount && cid < TCG_SAVE_CARD_CAPACITY; cid++)
     {
-        struct ItemSlot slot = BagPocket_GetSlotData(pocket, i);
-        if (slot.itemId != ITEM_NONE && slot.quantity > 0)
-            TcgPokedex_MarkOwnedCard((u16)slot.itemId);
+        if (TcgSave_GetCardCount((u16)cid) > 0)
+            TcgPokedex_MarkOwnedCard((u16)cid);
     }
 }
 
@@ -439,33 +410,20 @@ bool8 ValidateDefaultDeck(const struct TcgDefaultDeck *deck)
 
 void InitTcgSaveData(void)
 {
-    gSaveBlock1Ptr->isCurrentDeckDefault = TRUE;
-    gSaveBlock1Ptr->currentDeckIndex = 0;
-    gSaveBlock1Ptr->unlockedDefaultDecksMask = 0; // unlocked when the starter deck is received
-    gSaveBlock1Ptr->tcgFollowerSpecies = SPECIES_NONE;
+    struct TcgSaveData *save = TcgSave_Get();
+    if (save == NULL)
+        return;
 
-    for (u32 i = 0; i < MAX_CUSTOM_DECKS; i++)
-    {
-        gSaveBlock1Ptr->customDecks[i].name[0] = CHAR_D;
-        gSaveBlock1Ptr->customDecks[i].name[1] = CHAR_E;
-        gSaveBlock1Ptr->customDecks[i].name[2] = CHAR_C;
-        gSaveBlock1Ptr->customDecks[i].name[3] = CHAR_K;
-        gSaveBlock1Ptr->customDecks[i].name[4] = CHAR_SPACE;
-        if (i < 9)
-        {
-            gSaveBlock1Ptr->customDecks[i].name[5] = CHAR_1 + i;
-            gSaveBlock1Ptr->customDecks[i].name[6] = EOS;
-        }
-        else
-        {
-            gSaveBlock1Ptr->customDecks[i].name[5] = CHAR_1;
-            gSaveBlock1Ptr->customDecks[i].name[6] = CHAR_0 + (i - 9);
-            gSaveBlock1Ptr->customDecks[i].name[7] = EOS;
-        }
-        gSaveBlock1Ptr->customDecks[i].wallpaper = 0;
-        for (u32 j = 0; j < DECK_SIZE; j++)
-            gSaveBlock1Ptr->customDecks[i].cards[j] = 0;
-    }
+    save->magic = 0;
+    Tcg_EnsureSaveData();
+    save = TcgSave_Get();
+    save->modeEnabled = FALSE;
+    save->isCurrentDeckDefault = TRUE;
+    save->currentDeckIndex = 0;
+    save->unlockedDefaultDecksMask = 0;
+    save->progressFlags = 0;
+    save->tcgFollowerSpecies = SPECIES_NONE;
+    memset(save->cardCounts, 0, sizeof(save->cardCounts));
 }
 
 u16 GetCardIdFromSpecies(u16 species)
@@ -560,7 +518,7 @@ static u16 GetStarterSpeciesForDeck(u8 deckIndex)
 // party, so the overworld follower reads this saved value instead.
 u16 GetTcgFollowerSpecies(void)
 {
-    u16 species = gSaveBlock1Ptr->tcgFollowerSpecies;
+    u16 species = TcgSave_Get()->tcgFollowerSpecies;
 
     // Reject empty slots and invalid species IDs.
     if (species != SPECIES_NONE && species < NUM_SPECIES)
@@ -573,7 +531,7 @@ void SetTcgFollowerSpecies(u16 species)
 {
     if (species >= NUM_SPECIES)
         species = SPECIES_NONE;
-    gSaveBlock1Ptr->tcgFollowerSpecies = species;
+    TcgSave_Get()->tcgFollowerSpecies = species;
 }
 
 // Build a valid temporary party mon for the persistent TCG follower. TCG mode
@@ -607,9 +565,9 @@ void GiveStarterDeck(u8 starterNum)
     else
         deckIndex = DEFAULT_DECK_CHARMANDER;
 
-    gSaveBlock1Ptr->isCurrentDeckDefault = TRUE;
-    gSaveBlock1Ptr->currentDeckIndex = deckIndex;
-    gSaveBlock1Ptr->unlockedDefaultDecksMask |= (1 << deckIndex);
+    TcgSave_Get()->isCurrentDeckDefault = TRUE;
+    TcgSave_Get()->currentDeckIndex = deckIndex;
+    TcgSave_Get()->unlockedDefaultDecksMask |= (1 << deckIndex);
     // Register the chosen starter as the persistent overworld follower for
     // the rest of the save.
     SetTcgFollowerSpecies(GetStarterSpeciesForDeck(deckIndex));
@@ -737,17 +695,17 @@ void SyncCurrentDeckToBox0(void)
     if (gPokemonStoragePtr == NULL)
         return;
 
-    if (gSaveBlock1Ptr->isCurrentDeckDefault)
+    if (TcgSave_Get()->isCurrentDeckDefault)
     {
-        if (gSaveBlock1Ptr->currentDeckIndex >= MAX_DEFAULT_DECKS)
-            gSaveBlock1Ptr->currentDeckIndex = 0;
-        PopulateBoxWithDefaultDeck(0, &gDefaultDecks[gSaveBlock1Ptr->currentDeckIndex]);
+        if (TcgSave_Get()->currentDeckIndex >= MAX_DEFAULT_DECKS)
+            TcgSave_Get()->currentDeckIndex = 0;
+        PopulateBoxWithDefaultDeck(0, &gDefaultDecks[TcgSave_Get()->currentDeckIndex]);
     }
     else
     {
-        if (gSaveBlock1Ptr->currentDeckIndex >= MAX_CUSTOM_DECKS)
-            gSaveBlock1Ptr->currentDeckIndex = 0;
-        PopulateBoxWithDeck(0, &gSaveBlock1Ptr->customDecks[gSaveBlock1Ptr->currentDeckIndex]);
+        if (TcgSave_Get()->currentDeckIndex >= MAX_CUSTOM_DECKS)
+            TcgSave_Get()->currentDeckIndex = 0;
+        PopulateBoxWithDeck(0, &TcgSave_Get()->customDecks[TcgSave_Get()->currentDeckIndex]);
     }
 }
 
@@ -759,7 +717,7 @@ u8 GetUnlockedDefaultDeckIndexForBox(u8 boxId)
     u8 found = 0;
     for (u8 idx = 0; idx < MAX_DEFAULT_DECKS; idx++)
     {
-        if (gSaveBlock1Ptr->unlockedDefaultDecksMask & (1u << idx))
+        if (TcgSave_Get()->unlockedDefaultDecksMask & (1u << idx))
         {
             if (found == boxId)
                 return idx;
@@ -793,7 +751,7 @@ void SyncCustomDecksToBoxes(void)
     for (u8 boxId = 0; boxId < TOTAL_BOXES_COUNT; boxId++)
     {
         if (boxId < MAX_CUSTOM_DECKS)
-            PopulateBoxWithDeck(boxId, &gSaveBlock1Ptr->customDecks[boxId]);
+            PopulateBoxWithDeck(boxId, &TcgSave_Get()->customDecks[boxId]);
         else
             PopulateBoxWithDeck(boxId, NULL);
     }
@@ -806,7 +764,7 @@ void SaveBoxesToCustomDecks(void)
 
     for (u8 boxId = 0; boxId < MAX_CUSTOM_DECKS && boxId < TOTAL_BOXES_COUNT; boxId++)
     {
-        struct TcgDeck *deck = &gSaveBlock1Ptr->customDecks[boxId];
+        struct TcgDeck *deck = &TcgSave_Get()->customDecks[boxId];
         StringCopyN(deck->name, gPokemonStoragePtr->boxNames[boxId], BOX_NAME_LENGTH);
         deck->name[BOX_NAME_LENGTH] = EOS;
         deck->wallpaper = gPokemonStoragePtr->boxWallpapers[boxId];
@@ -846,7 +804,7 @@ bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)
         return FALSE;
 
     SaveBoxesToCustomDecks();
-    struct TcgDeck *deck = &gSaveBlock1Ptr->customDecks[boxId];
+    struct TcgDeck *deck = &TcgSave_Get()->customDecks[boxId];
 
     // Check total cards in deck < 20
     u32 count = 0;
@@ -902,7 +860,7 @@ void EnsureStarterDeckCardsInBag(void)
             cardCount += slot.quantity;
     }
 
-    if (cardCount == 0 && (FlagGet(FLAG_SYS_POKEMON_GET) || gSaveBlock1Ptr->unlockedDefaultDecksMask != 0))
+    if (cardCount == 0 && (FlagGet(FLAG_SYS_POKEMON_GET) || TcgSave_Get()->unlockedDefaultDecksMask != 0))
     {
         // Legacy heal: only seed the actual starter deck. Never copy an
         // arbitrary custom-deck index or an unlocked gym/rival recipe into
@@ -916,11 +874,11 @@ void EnsureStarterDeckCardsInBag(void)
             deckIndex = DEFAULT_DECK_SQUIRTLE;
         else if (follower == SPECIES_CHARMANDER)
             deckIndex = DEFAULT_DECK_CHARMANDER;
-        else if (gSaveBlock1Ptr->isCurrentDeckDefault
-              && (gSaveBlock1Ptr->currentDeckIndex == DEFAULT_DECK_BULBASAUR
-               || gSaveBlock1Ptr->currentDeckIndex == DEFAULT_DECK_SQUIRTLE
-               || gSaveBlock1Ptr->currentDeckIndex == DEFAULT_DECK_CHARMANDER))
-            deckIndex = gSaveBlock1Ptr->currentDeckIndex;
+        else if (TcgSave_Get()->isCurrentDeckDefault
+              && (TcgSave_Get()->currentDeckIndex == DEFAULT_DECK_BULBASAUR
+               || TcgSave_Get()->currentDeckIndex == DEFAULT_DECK_SQUIRTLE
+               || TcgSave_Get()->currentDeckIndex == DEFAULT_DECK_CHARMANDER))
+            deckIndex = TcgSave_Get()->currentDeckIndex;
 
         if (deckIndex < MAX_DEFAULT_DECKS)
         {
@@ -945,6 +903,11 @@ void EnsureStarterDeckCardsInBag(void)
 // use the vanilla protocol and are outside the TCG format.
 void TcgBattle_NormalizeFormat(void)
 {
+    // Leave vanilla Emerald/FRLG/HnS battles completely untouched unless the
+    // runtime TCG mode is explicitly enabled in the save.
+    if (!Tcg_IsModeEnabled())
+        return;
+
     if (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_RECORDED))
         return;
 
@@ -1003,17 +966,17 @@ void InitTcgBattleState(void)
     }
 
     const u16 *playerCards;
-    if (gSaveBlock1Ptr->isCurrentDeckDefault)
+    if (TcgSave_Get()->isCurrentDeckDefault)
     {
-        if (gSaveBlock1Ptr->currentDeckIndex >= MAX_DEFAULT_DECKS)
-            gSaveBlock1Ptr->currentDeckIndex = 0;
-        playerCards = gDefaultDecks[gSaveBlock1Ptr->currentDeckIndex].cards;
+        if (TcgSave_Get()->currentDeckIndex >= MAX_DEFAULT_DECKS)
+            TcgSave_Get()->currentDeckIndex = 0;
+        playerCards = gDefaultDecks[TcgSave_Get()->currentDeckIndex].cards;
     }
     else
     {
-        if (gSaveBlock1Ptr->currentDeckIndex >= MAX_CUSTOM_DECKS)
-            gSaveBlock1Ptr->currentDeckIndex = 0;
-        struct TcgDeck *custom = &gSaveBlock1Ptr->customDecks[gSaveBlock1Ptr->currentDeckIndex];
+        if (TcgSave_Get()->currentDeckIndex >= MAX_CUSTOM_DECKS)
+            TcgSave_Get()->currentDeckIndex = 0;
+        struct TcgDeck *custom = &TcgSave_Get()->customDecks[TcgSave_Get()->currentDeckIndex];
         // Use only the selected deck's cards. Never substitute another default
         // deck on invalid data: the duel deck must never gain foreign cards.
         playerCards = custom->cards;
@@ -5911,7 +5874,7 @@ void UnlockGymLeaderDeck(u16 trainerId)
     }
 
     if (deckIndex < MAX_DEFAULT_DECKS)
-        gSaveBlock1Ptr->unlockedDefaultDecksMask |= (1u << deckIndex);
+        TcgSave_Get()->unlockedDefaultDecksMask |= (1u << deckIndex);
 }
 
 void SyncBattlerStructFromPartyMon(u8 battler)

@@ -53,6 +53,13 @@ enum __attribute__((packed)) BattleTrainer
     MAX_BATTLE_TRAINERS,
 };
 
+// Named aliases used by the TCG engine. The enum values are unchanged so
+// existing HnS/Emerald/FRLG code and save data keep their trainer IDs.
+#define B_TRAINER_PLAYER     B_TRAINER_0
+#define B_TRAINER_OPPONENT_A B_TRAINER_1
+#define B_TRAINER_PARTNER    B_TRAINER_2
+#define B_TRAINER_OPPONENT_B B_TRAINER_3
+
 // These macros can be used with either battler ID or positions to get the partner or the opposite mon
 #define BATTLE_OPPOSITE(id) ((id) ^ BIT_SIDE)
 #define BATTLE_PARTNER(id) ((id) ^ BIT_FLANK)
@@ -90,7 +97,8 @@ enum BattleSide
 #define BATTLE_TYPE_EREADER_TRAINER    (1 << 11)
 #define BATTLE_TYPE_RAID               (1 << 12)
 #define BATTLE_TYPE_LEGENDARY          (1 << 13)
-#define BATTLE_TYPE_14                 (1 << 14)
+#define BATTLE_TYPE_TCG                (1 << 14)
+#define BATTLE_TYPE_14                 BATTLE_TYPE_TCG
 #define BATTLE_TYPE_TWO_OPPONENTS      (1 << 15)
 #define BATTLE_TYPE_DOME               (1 << 16)
 #define BATTLE_TYPE_PALACE             (1 << 17)

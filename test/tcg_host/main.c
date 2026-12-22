@@ -49,6 +49,9 @@ static void Check(bool condition, const char *message)
     } while (0)
 
 static struct TcgBattleState sStateStorage;
+static struct SaveBlock3 sSaveBlock3;
+struct SaveBlock3 *gSaveBlock3Ptr = &sSaveBlock3;
+const u16 gTcgCardCount = NUM_TCG_CARDS;
 struct TcgBattleState gTcgBattleState;
 struct Pokemon gParties[4][PARTY_SIZE];
 u8 gPartiesCount[4];
@@ -1120,6 +1123,29 @@ static int FunctionCaseCount(const char *text, const char *signature, bool seen[
     return count;
 }
 
+static void TestTcgSaveModeAndCollection(void)
+{
+    memset(&sSaveBlock3, 0, sizeof(sSaveBlock3));
+    Check(!Tcg_IsModeEnabled(), "TCG mode is disabled before the save section is initialized");
+    Tcg_EnsureSaveData();
+    Check(TcgSave_Get() != NULL && TcgSave_Get()->magic == TCG_SAVE_MAGIC,
+          "TCG save section initializes with a stable magic");
+    Check(!Tcg_IsModeEnabled(), "fresh TCG save data keeps the mode disabled for vanilla battles");
+    TcgMode_SetEnabled(TRUE);
+    Check(Tcg_IsModeEnabled(), "TCG mode can be enabled explicitly");
+    TcgMode_SetEnabled(FALSE);
+    Check(!Tcg_IsModeEnabled(), "TCG mode can be disabled again without touching vanilla state");
+
+    Check(TcgSave_AddCard(CARD_BULBASAUR_LV12, 1), "card collection accepts a valid card");
+    Check(TcgSave_AddCard(CARD_BULBASAUR_LV12, 1), "card collection accumulates copies");
+    Check(TcgSave_GetCardCount(CARD_BULBASAUR_LV12) == 2, "card count stores two copies");
+    Check(TcgSave_SetCardCount(CARD_BULBASAUR_LV12, 1), "card count can be set directly");
+    Check(TcgSave_GetCardCount(CARD_BULBASAUR_LV12) == 1, "set card count updates the same slot");
+    Check(!TcgSave_AddCard(0, 1), "card zero is rejected");
+    Check(!TcgSave_AddCard(NUM_TCG_CARDS + 1, 1), "unknown card IDs are rejected by the collection");
+    Check(!TcgSave_AddCard(TCG_SAVE_CARD_CAPACITY, 1), "out-of-capacity card IDs are rejected");
+}
+
 static void TestCatalogAndPowerSourceInvariants(void)
 {
     char *cards = ReadSourceFile("src/data/tcg_cards.h");
@@ -1258,6 +1284,7 @@ int main(void)
     RUN_TEST(TestTrainerRulesSleepPrecondition);
     RUN_TEST(TestAttackRuleTableMetadata);
     RUN_TEST(TestAttackRuleDamageScalingInHost);
+    RUN_TEST(TestTcgSaveModeAndCollection);
     RUN_TEST(TestCatalogAndPowerSourceInvariants);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;

@@ -28,6 +28,7 @@
 #include "overworld.h"
 #include "mail.h"
 #include "battle_records.h"
+#include "tcg.h"
 #include "item.h"
 #include "pokedex.h"
 #include "apprentice.h"
@@ -237,6 +238,7 @@ void NewGameInitData(void)
     gSaveBlock1Ptr->saveVersion = SAVE_VERSION;
     SetDefaultChallengeSettings();
     gSaveBlock3Ptr->challengeSettings = savedChallenge;
+    InitTcgSaveData();
     ClearAllMail();
     gSaveBlock2Ptr->specialSaveWarpFlags = 0;
     gSaveBlock2Ptr->gcnLinkFlags = 0;

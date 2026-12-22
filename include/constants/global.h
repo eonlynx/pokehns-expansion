@@ -118,6 +118,10 @@ enum Language
 #endif
 
 // Bag constants
+#define TCG_DECK_SIZE 20
+#define MAX_CUSTOM_DECKS 14
+#define MAX_DEFAULT_DECKS 32
+#define TCG_SAVE_CARD_CAPACITY 512
 #if I_COMBINE_BAG_POCKETS == TRUE
 #define BAG_ITEMS_COUNT (200 + 36)
 #define BAG_KEYITEMS_COUNT 60

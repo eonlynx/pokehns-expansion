@@ -340,6 +340,32 @@ struct ChallengeSettings
     u8 tx_Features_ShinyChance:4;
 };
 
+// TCG Portable save state. Kept in SaveBlock3 (appended after the existing
+// HnS fields) so vanilla Emerald/FRLG/HnS field offsets remain unchanged.
+#define TCG_SAVE_MAGIC 0x54434731 /* 'TCG1' */
+
+struct TcgDeck
+{
+    u8 name[16];
+    u8 wallpaper;
+    u16 cards[TCG_DECK_SIZE];
+};
+
+struct TcgSaveData
+{
+    u32 magic;
+    u8 modeEnabled;            // runtime mode selector; default FALSE
+    u8 isCurrentDeckDefault;
+    u8 currentDeckIndex;
+    u8 reserved0;
+    u32 unlockedDefaultDecksMask;
+    u32 progressFlags;         // TCG-only story/progress bits, separate from HnS flags
+    u16 tcgFollowerSpecies;
+    u16 reserved1;
+    struct TcgDeck customDecks[MAX_CUSTOM_DECKS];
+    u8 cardCounts[TCG_SAVE_CARD_CAPACITY];
+};
+
 struct SaveBlock3
 {
     struct SiiRtcInfo fakeRTC;
@@ -358,6 +384,7 @@ struct SaveBlock3
 #endif
     struct ChallengeSettings challengeSettings;
     u16 registeredItemHold;
+    struct TcgSaveData tcg;
 }; /* max size 1624 bytes */
 
 extern struct SaveBlock3 *gSaveBlock3Ptr;

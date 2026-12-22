@@ -57,6 +57,8 @@
 #include "text.h"
 #include "trainer_hill.h"
 #include "util.h"
+#include "tcg.h"
+#include "tcg_mon.h"
 #include "constants/abilities.h"
 #include "constants/battle_frontier.h"
 #include "constants/battle_move_effects.h"
@@ -111,11 +113,9 @@ static void Task_PlayMapChosenOrBattleBGM(u8 taskId);
 void TrySpecialOverworldEvo();
 
 EWRAM_DATA static u8 sLearningMoveTableID = 0;
-EWRAM_DATA u8 gPlayerPartyCount = 0;
-EWRAM_DATA u8 gEnemyPartyCount = 0;
-EWRAM_DATA struct Pokemon gPlayerParty[PARTY_SIZE] = {0};
+EWRAM_DATA u8 gPartiesCount[MAX_BATTLE_TRAINERS] = {0};
+EWRAM_DATA struct Pokemon gParties[MAX_BATTLE_TRAINERS][PARTY_SIZE] = {0};
 EWRAM_DATA struct Pokemon gPlayerPartyBackup[PARTY_SIZE] = {0};
-EWRAM_DATA struct Pokemon gEnemyParty[PARTY_SIZE] = {0};
 EWRAM_DATA struct SpriteTemplate gMultiuseSpriteTemplate = {0};
 EWRAM_DATA static struct MonSpritesGfxManager *sMonSpritesGfxManagers[MON_SPR_GFX_MANAGERS_COUNT] = {NULL};
 EWRAM_DATA static u8 sTriedEvolving = 0;
@@ -3739,6 +3739,11 @@ static u16 CalculateBoxMonChecksumReencrypt(struct BoxPokemon *boxMon)
 
 void CalculateMonStats(struct Pokemon *mon)
 {
+    // TCG cards carry fixed card HP and must never be projected through the
+    // level-based RPG stat formula. Vanilla battles keep the original path.
+    if (Tcg_IsModeEnabled() && TcgMon_IsCardMon(mon))
+        return;
+
     s32 oldMaxHP = GetMonData(mon, MON_DATA_MAX_HP);
     s32 currentHP = GetMonData(mon, MON_DATA_HP);
     u16 species = GetMonData(mon, MON_DATA_SPECIES);
@@ -3823,6 +3828,10 @@ void CalculateMonStats(struct Pokemon *mon)
 void BoxMonToMon(const struct BoxPokemon *src, struct Pokemon *dest)
 {
     u32 value = 0;
+
+    if (Tcg_IsModeEnabled() && TcgMon_ProjectBoxMon(src, dest))
+        return;
+
     dest->box = *src;
     dest->status = GetBoxMonData(&dest->box, MON_DATA_STATUS);
     dest->hp = 0;
@@ -5988,6 +5997,11 @@ void PokemonToBattleMon(struct Pokemon *src, struct BattlePokemon *dst)
     dst->types[2] = TYPE_MYSTERY;
     dst->isShiny = IsMonShiny(src);
     dst->ability = GetAbilityBySpecies(dst->species, dst->abilityNum);
+    if (Tcg_IsModeEnabled() && TcgMon_IsCardMon(src))
+    {
+        dst->ability = ABILITY_NONE;
+        dst->item = ITEM_NONE;
+    }
     GetMonData(src, MON_DATA_NICKNAME, nickname);
     StringCopy_Nickname(dst->nickname, nickname);
     GetMonData(src, MON_DATA_OT_NAME, dst->otName);
@@ -9391,6 +9405,9 @@ bool32 TryBoxMonFormChange(struct BoxPokemon *boxMon, enum FormChanges method)
 
 u16 SanitizeSpeciesId(u16 species)
 {
+    if (Tcg_IsModeEnabled())
+        species &= 0x3FFF; // TCG card/icon paths may carry female/egg icon flags
+
     assertf(species <= NUM_SPECIES, "invalid species: %d", species)
     {
         return SPECIES_NONE;
@@ -9723,6 +9740,20 @@ u32 GiveScriptedMonToPlayer(struct Pokemon *mon, u8 slot)
 {
     u32 sentToPc;
     u32 i = 0;
+
+    if (Tcg_IsModeEnabled())
+    {
+        u16 species = GetMonData(mon, MON_DATA_SPECIES);
+        u16 cardId = GetCardIdFromSpecies(species);
+        if (cardId != 0)
+        {
+            AddCardToBag(cardId, 1);
+            HandleSetPokedexFlagFromMon(mon, FLAG_SET_SEEN);
+            HandleSetPokedexFlagFromMon(mon, FLAG_SET_CAUGHT);
+        }
+        return MON_GIVEN_TO_PARTY;
+    }
+
     if (slot < PARTY_SIZE)
     {
         CopyMon(&gPlayerParty[slot], mon, sizeof(struct Pokemon));

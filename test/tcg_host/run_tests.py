@@ -31,6 +31,7 @@ HOST_SOURCES = [
     "src/tcg_trainer_cards.c",
     "src/tcg_flow.c",
     "src/tcg_attack_rules.c",
+    "src/tcg_save.c",
 ]
 
 MIN_CHECKS = 542

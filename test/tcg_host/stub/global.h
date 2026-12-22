@@ -46,4 +46,29 @@ struct TcgDeck
     u16 cards[DECK_SIZE];
 };
 
+#define TCG_SAVE_MAGIC 0x54434731
+#define TCG_SAVE_CARD_CAPACITY 512
+
+struct TcgSaveData
+{
+    u32 magic;
+    u8 modeEnabled;
+    u8 isCurrentDeckDefault;
+    u8 currentDeckIndex;
+    u8 reserved0;
+    u32 unlockedDefaultDecksMask;
+    u32 progressFlags;
+    u16 tcgFollowerSpecies;
+    u16 reserved1;
+    struct TcgDeck customDecks[MAX_CUSTOM_DECKS];
+    u8 cardCounts[TCG_SAVE_CARD_CAPACITY];
+};
+
+struct SaveBlock3
+{
+    struct TcgSaveData tcg;
+};
+
+extern struct SaveBlock3 *gSaveBlock3Ptr;
+
 #endif // GUARD_GLOBAL_H
