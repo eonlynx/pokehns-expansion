@@ -27,6 +27,7 @@
 #include "task.h"
 #include "text_window.h"
 #include "trainer_pokemon_sprites.h"
+#include "tcg.h"
 #include "trig.h"
 #include "window.h"
 #include "constants/rgb.h"
@@ -160,6 +161,28 @@ struct SearchMenuItem
     u8 selectionBgY;
     u8 selectionBgWidth;
 };
+
+// TCG Pocket: the Pokédex tracks card ownership in addition to the real
+// engine seen/caught flags. Isolated behind Tcg_IsModeEnabled so vanilla/HnS
+// Pokédex behavior stays untouched.
+static bool32 PlayerOwnsSpeciesCard(u16 dexNum)
+{
+    u16 species;
+    u16 cardId;
+
+    if (!Tcg_IsModeEnabled())
+        return FALSE;
+    species = NationalPokedexNumToSpecies(dexNum);
+    if (species == SPECIES_NONE)
+        return FALSE;
+
+    for (cardId = 1; cardId <= gTcgCardCount; cardId++)
+    {
+        if (gTcgCards[cardId].species == species && GetCardQuantityInBag(cardId) > 0)
+            return TRUE;
+    }
+    return FALSE;
+}
 
 struct PokedexListItem
 {
@@ -1618,6 +1641,8 @@ void CB2_OpenPokedex(void)
         sPokedexView = AllocZeroed(sizeof(struct PokedexView));
         ResetPokedexView(sPokedexView);
         CreateTask(Task_OpenPokedexMainPage, 0);
+        if (Tcg_IsModeEnabled())
+            SyncTcgPokedexFlags();
         sPokedexView->dexMode = gSaveBlock2Ptr->pokedex.mode;
         if (!IsNationalPokedexEnabled())
             sPokedexView->dexMode = DEX_MODE_HOENN;
@@ -2215,10 +2240,12 @@ static void CreatePokedexList(u8 dexMode, u8 order)
         {
             for (i = 0; i < temp_dexCount; i++)
             {
+                bool32 ownsCard;
                 temp_dexNum = RegionalToNationalOrder(i + 1);
+                ownsCard = PlayerOwnsSpeciesCard(temp_dexNum);
                 sPokedexView->pokedexList[i].dexNum = temp_dexNum;
-                sPokedexView->pokedexList[i].seen = GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN);
-                sPokedexView->pokedexList[i].owned = GetSetPokedexFlag(temp_dexNum, FLAG_GET_CAUGHT);
+                sPokedexView->pokedexList[i].seen = GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN) || ownsCard;
+                sPokedexView->pokedexList[i].owned = GetSetPokedexFlag(temp_dexNum, FLAG_GET_CAUGHT) || ownsCard;
                 if (sPokedexView->pokedexList[i].seen)
                     sPokedexView->pokemonListCount = i + 1;
             }
@@ -2228,14 +2255,16 @@ static void CreatePokedexList(u8 dexMode, u8 order)
             s16 r5, r10;
             for (i = 0, r5 = 0, r10 = 0; i < temp_dexCount; i++)
             {
+                bool32 ownsCard;
                 temp_dexNum = i + 1;
-                if (GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN))
+                ownsCard = PlayerOwnsSpeciesCard(temp_dexNum);
+                if (GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN) || ownsCard)
                     r10 = 1;
                 if (r10)
                 {
                     sPokedexView->pokedexList[r5].dexNum = temp_dexNum;
-                    sPokedexView->pokedexList[r5].seen = GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN);
-                    sPokedexView->pokedexList[r5].owned = GetSetPokedexFlag(temp_dexNum, FLAG_GET_CAUGHT);
+                    sPokedexView->pokedexList[r5].seen = GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN) || ownsCard;
+                    sPokedexView->pokedexList[r5].owned = GetSetPokedexFlag(temp_dexNum, FLAG_GET_CAUGHT) || ownsCard;
                     if (sPokedexView->pokedexList[r5].seen)
                         sPokedexView->pokemonListCount = r5 + 1;
                     r5++;
@@ -2248,12 +2277,17 @@ static void CreatePokedexList(u8 dexMode, u8 order)
         {
             temp_dexNum = gPokedexOrder_Alphabetical[i];
 
-            if (temp_dexNum <= NATIONAL_DEX_COUNT && (!temp_isHoennDex || NationalToRegionalOrder(temp_dexNum) != 0) && GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN))
             {
-                sPokedexView->pokedexList[sPokedexView->pokemonListCount].dexNum = temp_dexNum;
-                sPokedexView->pokedexList[sPokedexView->pokemonListCount].seen = TRUE;
-                sPokedexView->pokedexList[sPokedexView->pokemonListCount].owned = GetSetPokedexFlag(temp_dexNum, FLAG_GET_CAUGHT);
-                sPokedexView->pokemonListCount++;
+                bool32 ownsCard = PlayerOwnsSpeciesCard(temp_dexNum);
+                if (temp_dexNum <= NATIONAL_DEX_COUNT
+                 && (!temp_isHoennDex || NationalToRegionalOrder(temp_dexNum) != 0)
+                 && (GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN) || ownsCard))
+                {
+                    sPokedexView->pokedexList[sPokedexView->pokemonListCount].dexNum = temp_dexNum;
+                    sPokedexView->pokedexList[sPokedexView->pokemonListCount].seen = TRUE;
+                    sPokedexView->pokedexList[sPokedexView->pokemonListCount].owned = GetSetPokedexFlag(temp_dexNum, FLAG_GET_CAUGHT) || ownsCard;
+                    sPokedexView->pokemonListCount++;
+                }
             }
         }
         break;

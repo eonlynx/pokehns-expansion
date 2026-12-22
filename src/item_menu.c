@@ -1,4 +1,5 @@
 #include "global.h"
+#include "tcg.h"
 #include "item_menu.h"
 #include "battle.h"
 #include "challenge_menu.h"
@@ -57,13 +58,28 @@
 
 // The buffer for the bag item list needs to be large enough to hold the maximum
 // number of item slots that could fit in a single pocket, + 1 for Cancel.
-// This constant picks the max of the existing pocket sizes.
-// By default, the largest pocket is BAG_TMHM_COUNT at 64.
-#define MAX_POCKET_ITEMS  ((max(BAG_TMHM_COUNT,              \
-                            max(BAG_BERRIES_COUNT,           \
-                            max(BAG_ITEMS_COUNT,             \
-                            max(BAG_KEYITEMS_COUNT,          \
-                                BAG_POKEBALLS_COUNT))))) + 1)
+// The TCG pockets are larger than the vanilla pockets, so they must be included
+// here or the list buffers overflow.
+#define MAX_POCKET_ITEMS  ((max(BAG_TCG_POKEMON_COUNT,        \
+                            max(BAG_TCG_ITEMS_COUNT,          \
+                            max(BAG_TCG_SUPPORTERS_COUNT,     \
+                            max(BAG_TMHM_COUNT,               \
+                            max(BAG_BERRIES_COUNT,            \
+                            max(BAG_ITEMS_COUNT,              \
+                            max(BAG_KEYITEMS_COUNT,           \
+                                BAG_POKEBALLS_COUNT)))))))) + 1)
+
+static bool8 IsTcgPocketId(u8 pocketId)
+{
+    return pocketId == POCKET_TCG_POKEMON
+        || pocketId == POCKET_TCG_ITEMS
+        || pocketId == POCKET_TCG_SUPPORTERS;
+}
+
+static u8 FirstBagPocketForMode(void)
+{
+    return Tcg_IsModeEnabled() ? POCKET_TCG_POKEMON : POCKET_ITEMS;
+}
 
 // Up to 8 item slots can be visible at a time
 #define MAX_ITEMS_SHOWN 8
@@ -93,6 +109,8 @@ enum {
     ACTION_BY_TYPE,
     ACTION_BY_AMOUNT,
     ACTION_BY_INDEX,
+    ACTION_SUMMARY,
+    ACTION_ADD_CARD,
     ACTION_REGISTER_TAP,
     ACTION_REGISTER_HOLD,
     ACTION_DUMMY,
@@ -121,6 +139,7 @@ struct ListBuffer2 {
 struct TempWallyBag {
     struct ItemSlot bagPocket_Medicine[BAG_MEDICINE_COUNT];
     struct ItemSlot bagPocket_PokeBalls[BAG_POKEBALLS_COUNT];
+    u8 bagPocket_TcgCounts[TCG_SAVE_CARD_CAPACITY];
     u16 cursorPosition[POCKETS_COUNT];
     u16 scrollPosition[POCKETS_COUNT];
     u16 unused;
@@ -216,6 +235,9 @@ static void Task_ItemContext_GiveToParty(u8);
 static void Task_ItemContext_Sell(u8);
 static void Task_ItemContext_Deposit(u8);
 static void Task_ItemContext_GiveToPC(u8);
+static void ItemMenu_Summary(u8);
+static void ItemMenu_AddCard(u8);
+static void CB2_ShowBagCardSummary(void);
 static void ConfirmToss(u8);
 static void CancelToss(u8);
 static void ConfirmSell(u8);
@@ -314,6 +336,8 @@ static const struct MenuAction sItemMenuActions[] = {
     [ACTION_BY_TYPE]           = {COMPOUND_STRING("TYPE"),      {ItemMenu_SortByType}},
     [ACTION_BY_AMOUNT]         = {COMPOUND_STRING("AMOUNT"),    {ItemMenu_SortByAmount}},
     [ACTION_BY_INDEX]          = {COMPOUND_STRING("INDEX"),     {ItemMenu_SortByIndex}},
+    [ACTION_SUMMARY]           = {COMPOUND_STRING("SUMMARY"),   {ItemMenu_Summary}},
+    [ACTION_ADD_CARD]          = {COMPOUND_STRING("ADD"),       {ItemMenu_AddCard}},
     [ACTION_REGISTER_TAP]      = {COMPOUND_STRING("TAP"),      {ItemMenu_Register}},
     [ACTION_REGISTER_HOLD]     = {COMPOUND_STRING("HOLD"),     {ItemMenu_RegisterHold}},
     [ACTION_DUMMY]             = {gText_EmptyString2, {NULL}}
@@ -376,6 +400,22 @@ static const u8 sContextMenuItems_BattleUse[] = {
 
 static const u8 sContextMenuItems_Give[] = {
     ACTION_GIVE,        ACTION_CANCEL
+};
+
+static const u8 sContextMenuItems_TcgCardsPocket[] = {
+    ACTION_SUMMARY,     ACTION_TOSS,
+    ACTION_CANCEL,      ACTION_DUMMY
+};
+
+// In battle the Bag only displays card summaries for TCG pockets; cards are
+// played from HAND, never as vanilla items.
+static const u8 sContextMenuItems_TcgCardsBattle[] = {
+    ACTION_SUMMARY,     ACTION_CANCEL
+};
+
+static const u8 sContextMenuItems_TcgCardsPcBox[] = {
+    ACTION_ADD_CARD,    ACTION_SUMMARY,
+    ACTION_CANCEL,      ACTION_DUMMY
 };
 
 static const u8 sContextMenuItems_Cancel[] = {
@@ -615,14 +655,17 @@ static EWRAM_DATA struct TempWallyBag *sTempWallyBag = 0;
 
 void ResetBagScrollPositions(void)
 {
-    gBagPosition.pocket = POCKET_ITEMS;
+    gBagPosition.pocket = Tcg_IsModeEnabled() ? POCKET_TCG_POKEMON : POCKET_ITEMS;
     memset(gBagPosition.cursorPosition, 0, sizeof(gBagPosition.cursorPosition));
     memset(gBagPosition.scrollPosition, 0, sizeof(gBagPosition.scrollPosition));
 }
 
 void CB2_BagMenuFromStartMenu(void)
 {
-    GoToBagMenu(ITEMMENULOCATION_FIELD, POCKETS_COUNT, CB2_ReturnToFieldWithOpenMenu);
+    if (Tcg_IsModeEnabled())
+        GoToBagMenu(ITEMMENULOCATION_FIELD, POCKET_TCG_POKEMON, CB2_ReturnToFieldWithOpenMenu);
+    else
+        GoToBagMenu(ITEMMENULOCATION_FIELD, POCKETS_COUNT, CB2_ReturnToFieldWithOpenMenu);
 }
 
 void CB2_BagMenuFromBattle(void)
@@ -682,6 +725,9 @@ void QuizLadyOpenBagMenu(void)
 
 void GoToBagMenu(u8 location, u8 pocket, MainCallback exitCallback)
 {
+    if (Tcg_IsModeEnabled())
+        EnsureStarterDeckCardsInBag();
+
     gBagMenu = AllocZeroed(sizeof(*gBagMenu));
     if (gBagMenu == NULL)
     {
@@ -696,6 +742,10 @@ void GoToBagMenu(u8 location, u8 pocket, MainCallback exitCallback)
             gBagPosition.exitCallback = exitCallback;
         if (pocket < POCKETS_COUNT)
             gBagPosition.pocket = pocket;
+        if (gBagPosition.pocket >= POCKETS_COUNT)
+            gBagPosition.pocket = FirstBagPocketForMode();
+        else if (!Tcg_IsModeEnabled() && IsTcgPocketId(gBagPosition.pocket))
+            gBagPosition.pocket = POCKET_ITEMS;
         if (gBagPosition.location == ITEMMENULOCATION_BERRY_TREE ||
             gBagPosition.location == ITEMMENULOCATION_BERRY_BLENDER_CRUSH ||
             gBagPosition.location == ITEMMENULOCATION_BERRY_TREE_MULCH)
@@ -933,6 +983,9 @@ static void LoadBagItemListBuffers(u8 pocketId)
     u16 i;
     struct ListMenuItem *subBuffer;
 
+    if (gBagMenu->numItemStacks[pocketId] == 0)
+        return;
+
     if (!gBagMenu->hideCloseBagText)
     {
         for (i = 0; i < gBagMenu->numItemStacks[pocketId] - 1; i++)
@@ -968,6 +1021,26 @@ static void GetItemNameFromPocket(u8 *dest, enum Item itemId)
     u8 *end;
     switch (gBagPosition.pocket)
     {
+    case POCKET_TCG_POKEMON:
+    case POCKET_TCG_ITEMS:
+    case POCKET_TCG_SUPPORTERS:
+        {
+            const struct TcgCardInfo *cardInfo = GetTcgCardInfo(itemId);
+            if (cardInfo != NULL && cardInfo->name != NULL)
+            {
+                end = StringCopy(dest, cardInfo->name);
+                *end++ = CHAR_SPACE;
+                *end++ = CHAR_EXTRA_SYMBOL;
+                *end++ = CHAR_NO;
+                end = TcgFormatCardNumber(cardInfo->cardId, end);
+                *end = EOS;
+                PrependFontIdToFit(dest, end, FONT_NARROW, 88);
+                break;
+            }
+        }
+        end = CopyItemName(itemId, dest);
+        PrependFontIdToFit(dest, end, FONT_NARROW, 88);
+        break;
     case POCKET_TM_HM:
         end = StringCopy(gStringVar2, GetMoveName(ItemIdToBattleMoveId(itemId)));
         PrependFontIdToFit(gStringVar2, end, FONT_NARROW, NUM_TECHNICAL_MACHINES >= 100 ? 60 : 65);
@@ -1038,7 +1111,8 @@ static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
         if (gBagPosition.pocket == POCKET_TM_HM && GetItemTMHMIndex(itemSlot.itemId) > NUM_TECHNICAL_MACHINES)
             BlitBitmapToWindow(windowId, gBagMenuHMIcon_Gfx, 8, y - 1, 16, 16);
 
-        if (gBagPosition.pocket != POCKET_KEY_ITEMS && GetItemImportance(itemSlot.itemId) == FALSE)
+        if (IsTcgPocketId(gBagPosition.pocket)
+         || (gBagPosition.pocket != POCKET_KEY_ITEMS && GetItemImportance(itemSlot.itemId) == FALSE))
         {
             // Print item quantity
             ConvertIntToDecimalStringN(gStringVar1, itemSlot.quantity, STR_CONV_MODE_RIGHT_ALIGN, MAX_ITEM_DIGITS);
@@ -1062,7 +1136,19 @@ static void PrintItemDescription(int itemIndex)
     const u8 *str;
     if (itemIndex != LIST_CANCEL)
     {
-        str = GetItemDescription(GetBagItemId(gBagPosition.pocket, itemIndex));
+        u16 itemId = GetBagItemId(gBagPosition.pocket, itemIndex);
+        if (IsTcgPocketId(gBagPosition.pocket))
+        {
+            const struct TcgCardInfo *cardInfo = GetTcgCardInfo(itemId);
+            if (cardInfo != NULL && cardInfo->description != NULL)
+                str = cardInfo->description;
+            else
+                str = GetItemDescription(itemId);
+        }
+        else
+        {
+            str = GetItemDescription(itemId);
+        }
     }
     else
     {
@@ -1415,12 +1501,22 @@ static u8 GetSwitchBagPocketDirection(void)
 
 static void ChangeBagPocketId(u8 *bagPocketId, s8 deltaBagPocketId)
 {
-    if (deltaBagPocketId == MENU_CURSOR_DELTA_RIGHT && *bagPocketId == POCKETS_COUNT - 1)
-        *bagPocketId = 0;
-    else if (deltaBagPocketId == MENU_CURSOR_DELTA_LEFT && *bagPocketId == 0)
+    u8 firstPocket = FirstBagPocketForMode();
+
+    if (*bagPocketId < firstPocket || *bagPocketId >= POCKETS_COUNT)
+        *bagPocketId = firstPocket;
+
+    if (deltaBagPocketId == MENU_CURSOR_DELTA_RIGHT && *bagPocketId >= POCKETS_COUNT - 1)
+        *bagPocketId = firstPocket;
+    else if (deltaBagPocketId == MENU_CURSOR_DELTA_LEFT && *bagPocketId <= firstPocket)
         *bagPocketId = POCKETS_COUNT - 1;
-    else
+    else if (deltaBagPocketId > 0)
         *bagPocketId += deltaBagPocketId;
+    else if (deltaBagPocketId < 0)
+        *bagPocketId += deltaBagPocketId;
+
+    if (*bagPocketId < firstPocket || *bagPocketId >= POCKETS_COUNT)
+        *bagPocketId = firstPocket;
 }
 
 static void SwitchBagPocket(u8 taskId, s16 deltaBagPocketId, bool16 skipEraseList)
@@ -1648,6 +1744,27 @@ static void CancelItemSwap(u8 taskId)
 
 static void OpenContextMenu(u8 taskId)
 {
+    if (IsTcgPocketId(gBagPosition.pocket))
+    {
+        if (gBagPosition.location == ITEMMENULOCATION_BATTLE
+         || gBagPosition.location == ITEMMENULOCATION_WALLY)
+        {
+            gBagMenu->contextMenuItemsPtr = sContextMenuItems_TcgCardsBattle;
+            gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_TcgCardsBattle);
+        }
+        else if (gBagPosition.location == ITEMMENULOCATION_PCBOX)
+        {
+            gBagMenu->contextMenuItemsPtr = sContextMenuItems_TcgCardsPcBox;
+            gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_TcgCardsPcBox);
+        }
+        else
+        {
+            gBagMenu->contextMenuItemsPtr = sContextMenuItems_TcgCardsPocket;
+            gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_TcgCardsPocket);
+        }
+        goto tcg_context_description;
+    }
+
     switch (gBagPosition.location)
     {
     case ITEMMENULOCATION_BATTLE:
@@ -1784,7 +1901,17 @@ static void OpenContextMenu(u8 taskId)
     }
     else
     {
-        u8 *end = CopyItemName(gSpecialVar_ItemId, gStringVar1);
+        u8 *end;
+tcg_context_description:
+        if (IsTcgPocketId(gBagPosition.pocket))
+        {
+            GetItemNameFromPocket(gStringVar1, gSpecialVar_ItemId);
+            end = gStringVar1 + StringLength(gStringVar1);
+        }
+        else
+        {
+            end = CopyItemName(gSpecialVar_ItemId, gStringVar1);
+        }
         WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
         StringExpandPlaceholders(gStringVar4, gText_Var1IsSelected);
         FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
@@ -1951,7 +2078,16 @@ static void ItemMenu_Toss(u8 taskId)
     }
     else
     {
-        u8 *end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, 2);
+        u8 *end;
+        if (IsTcgPocketId(gBagPosition.pocket))
+        {
+            GetItemNameFromPocket(gStringVar1, gSpecialVar_ItemId);
+            end = gStringVar1 + StringLength(gStringVar1);
+        }
+        else
+        {
+            end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, 2);
+        }
         WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
         StringExpandPlaceholders(gStringVar4, gText_TossHowManyVar1s);
         FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
@@ -1964,8 +2100,17 @@ static void ItemMenu_Toss(u8 taskId)
 static void AskTossItems(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
+    u8 *end;
 
-    u8 *end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, tItemCount);
+    if (IsTcgPocketId(gBagPosition.pocket))
+    {
+        GetItemNameFromPocket(gStringVar1, gSpecialVar_ItemId);
+        end = gStringVar1 + StringLength(gStringVar1);
+    }
+    else
+    {
+        end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, tItemCount);
+    }
     WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
     ConvertIntToDecimalStringN(gStringVar2, tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
     StringExpandPlaceholders(gStringVar4, gText_ConfirmTossItems);
@@ -2008,8 +2153,17 @@ static void Task_ChooseHowManyToToss(u8 taskId)
 static void ConfirmToss(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
+    u8 *end;
 
-    u8 *end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, tItemCount);
+    if (IsTcgPocketId(gBagPosition.pocket))
+    {
+        GetItemNameFromPocket(gStringVar1, gSpecialVar_ItemId);
+        end = gStringVar1 + StringLength(gStringVar1);
+    }
+    else
+    {
+        end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, tItemCount);
+    }
     WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
     ConvertIntToDecimalStringN(gStringVar2, tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
     StringExpandPlaceholders(gStringVar4, gText_ThrewAwayVar2Var1s);
@@ -2242,8 +2396,35 @@ static void Task_ItemContext_GiveToParty(u8 taskId)
 }
 
 // Selected item to give to a Pokémon in PC storage
+static EWRAM_DATA struct Pokemon sBagSummaryMon = {0};
+
+static void CB2_ShowBagCardSummary(void)
+{
+    ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, &sBagSummaryMon, 0, 0, CB2_ReturnToBagMenuPocket);
+}
+
+static void ItemMenu_Summary(u8 taskId)
+{
+    RemoveContextWindow();
+    CreateTempMonFromCardId(&sBagSummaryMon, gSpecialVar_ItemId);
+    gBagMenu->newScreenCallback = CB2_ShowBagCardSummary;
+    Task_FadeAndCloseBagMenu(taskId);
+}
+
+static void ItemMenu_AddCard(u8 taskId)
+{
+    RemoveContextWindow();
+    Task_FadeAndCloseBagMenu(taskId);
+}
+
 static void Task_ItemContext_GiveToPC(u8 taskId)
 {
+    if (IsTcgPocketId(gBagPosition.pocket))
+    {
+        Task_ItemContext_Normal(taskId);
+        return;
+    }
+
     if (ItemIsMail(gSpecialVar_ItemId) == TRUE)
         DisplayItemMessage(taskId, FONT_NORMAL, gText_CantWriteMail, HandleErrorMessage);
     else if (gBagPosition.pocket != POCKET_KEY_ITEMS && !GetItemImportance(gSpecialVar_ItemId))
@@ -2524,6 +2705,8 @@ static void PrepareBagForWallyTutorial(void)
     sTempWallyBag = AllocZeroed(sizeof(*sTempWallyBag));
     memcpy(sTempWallyBag->bagPocket_Medicine, gSaveBlock1Ptr->bag.medicine, sizeof(gSaveBlock1Ptr->bag.medicine));
     memcpy(sTempWallyBag->bagPocket_PokeBalls, gSaveBlock1Ptr->bag.pokeBalls, sizeof(gSaveBlock1Ptr->bag.pokeBalls));
+    if (Tcg_IsModeEnabled() && TcgSave_Get() != NULL)
+        memcpy(sTempWallyBag->bagPocket_TcgCounts, TcgSave_Get()->cardCounts, sizeof(sTempWallyBag->bagPocket_TcgCounts));
     sTempWallyBag->pocket = gBagPosition.pocket;
     for (i = 0; i < POCKETS_COUNT; i++)
     {
@@ -2541,6 +2724,8 @@ static void RestoreBagAfterWallyTutorial(void)
 
     memcpy(gSaveBlock1Ptr->bag.medicine, sTempWallyBag->bagPocket_Medicine, sizeof(sTempWallyBag->bagPocket_Medicine));
     memcpy(gSaveBlock1Ptr->bag.pokeBalls, sTempWallyBag->bagPocket_PokeBalls, sizeof(sTempWallyBag->bagPocket_PokeBalls));
+    if (Tcg_IsModeEnabled() && TcgSave_Get() != NULL)
+        memcpy(TcgSave_Get()->cardCounts, sTempWallyBag->bagPocket_TcgCounts, sizeof(sTempWallyBag->bagPocket_TcgCounts));
     gBagPosition.pocket = sTempWallyBag->pocket;
     for (i = 0; i < POCKETS_COUNT; i++)
     {
@@ -2555,7 +2740,9 @@ void DoWallyTutorialBagMenu(void)
     PrepareBagForWallyTutorial();
     AddBagItem(ITEM_POTION, 1);
     AddBagItem(ITEM_POKE_BALL, 1);
-    GoToBagMenu(ITEMMENULOCATION_WALLY, POCKET_MEDICINE, CB2_SetUpReshowBattleScreenAfterMenu2);
+    GoToBagMenu(ITEMMENULOCATION_WALLY,
+        Tcg_IsModeEnabled() ? POCKET_TCG_ITEMS : POCKET_MEDICINE,
+        CB2_SetUpReshowBattleScreenAfterMenu2);
 }
 
 void InitOldManBag(void)
@@ -2563,7 +2750,9 @@ void InitOldManBag(void)
     PrepareBagForWallyTutorial();
     AddBagItem(ITEM_POTION, 1);
     AddBagItem(ITEM_POKE_BALL, 1);
-    GoToBagMenu(ITEMMENULOCATION_WALLY, POCKET_MEDICINE, CB2_SetUpReshowBattleScreenAfterMenu2);
+    GoToBagMenu(ITEMMENULOCATION_WALLY,
+        Tcg_IsModeEnabled() ? POCKET_TCG_ITEMS : POCKET_MEDICINE,
+        CB2_SetUpReshowBattleScreenAfterMenu2);
 }
 
 #define tTimer data[8]

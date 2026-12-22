@@ -1,4 +1,5 @@
 #include "global.h"
+#include "tcg.h"
 #include "berry.h"
 #include "decompress.h"
 #include "graphics.h"
@@ -9,6 +10,8 @@
 #include "malloc.h"
 #include "menu_helpers.h"
 #include "menu.h"
+#include "pokemon.h"
+#include "pokemon_icon.h"
 #include "sprite.h"
 #include "window.h"
 #include "util.h"
@@ -22,6 +25,8 @@ enum {
 };
 #define TAG_BERRY_CHECK_CIRCLE_GFX 10000
 #define TAG_BERRY_PIC_PAL 30020
+
+static EWRAM_DATA struct SpriteTemplate sBagIconTemplates[MAX_SPRITES];
 
 struct TilesPal
 {
@@ -158,6 +163,9 @@ static const union AnimCmd sSpriteAnim_Bag_Treasures[] =
 
 static const union AnimCmd *const sBagSpriteAnimTable[] =
 {
+    [POCKET_TCG_POKEMON]    = sSpriteAnim_Bag_Items,
+    [POCKET_TCG_ITEMS]      = sSpriteAnim_Bag_Items,
+    [POCKET_TCG_SUPPORTERS] = sSpriteAnim_Bag_Items,
     [POCKET_ITEMS]        = sSpriteAnim_Bag_Items,
     [POCKET_POKE_BALLS]   = sSpriteAnim_Bag_Pokeballs,
     [POCKET_TM_HM]        = sSpriteAnim_Bag_TMsHMs,
@@ -616,17 +624,92 @@ void AddBagItemIconSprite(enum Item itemId, u8 id)
     u8 *spriteId = &gBagMenu->spriteIds[id + ITEMMENUSPRITE_ITEM];
     if (*spriteId == SPRITE_NONE)
     {
-        u8 iconSpriteId;
+        u8 iconSpriteId = MAX_SPRITES;
+        enum Item iconItem = itemId;
+        bool32 isMonIcon = FALSE;
 
         // Either TAG_ITEM_ICON or TAG_ITEM_ICON_ALT
         FreeSpriteTilesByTag(id + TAG_ITEM_ICON);
         FreeSpritePaletteByTag(id + TAG_ITEM_ICON);
-        iconSpriteId = AddItemIconSprite(id + TAG_ITEM_ICON, id + TAG_ITEM_ICON, itemId);
+
+        if (Tcg_IsModeEnabled() && itemId != ITEM_LIST_END && gBagPosition.pocket == POCKET_TCG_POKEMON)
+        {
+            const struct TcgCardInfo *cardInfo = GetTcgCardInfo(itemId);
+            if (cardInfo != NULL && cardInfo->species != SPECIES_NONE)
+            {
+                isMonIcon = TRUE;
+                {
+                    struct SpriteSheet spriteSheet = {
+                        .data = GetMonIconTiles(cardInfo->species, FALSE),
+                        .size = 0x200,
+                        .tag = id + TAG_ITEM_ICON,
+                    };
+                    struct SpritePalette spritePalette = {
+                        .data = gMonIconPaletteTable[gSpeciesInfo[cardInfo->species].iconPalIndex].data,
+                        .tag = id + TAG_ITEM_ICON,
+                    };
+                    struct SpriteTemplate spriteTemplate = gItemIconSpriteTemplate;
+                    spriteTemplate.tileTag = id + TAG_ITEM_ICON;
+                    spriteTemplate.paletteTag = id + TAG_ITEM_ICON;
+                    LoadSpriteSheet(&spriteSheet);
+                    if (IndexOfSpriteTileTag(id + TAG_ITEM_ICON) == 0xFF)
+                    {
+                        // sheet allocation failed
+                    }
+                    else if (LoadSpritePalette(&spritePalette) == 0xFF)
+                    {
+                        FreeSpriteTilesByTag(id + TAG_ITEM_ICON);
+                    }
+                    else
+                    {
+                        iconSpriteId = CreateSpriteUnchecked(&spriteTemplate, 0, 0, 0);
+                        if (iconSpriteId < MAX_SPRITES)
+                        {
+                            sBagIconTemplates[iconSpriteId] = spriteTemplate;
+                            gSprites[iconSpriteId].template = &sBagIconTemplates[iconSpriteId];
+                        }
+                        else
+                        {
+                            FreeSpriteTilesByTag(id + TAG_ITEM_ICON);
+                            FreeSpritePaletteByTag(id + TAG_ITEM_ICON);
+                        }
+                    }
+                }
+            }
+            else if (cardInfo != NULL && cardInfo->equivItemId != ITEM_NONE)
+            {
+                iconItem = cardInfo->equivItemId;
+                iconSpriteId = AddItemIconSprite(id + TAG_ITEM_ICON, id + TAG_ITEM_ICON, iconItem);
+            }
+            else
+            {
+                iconSpriteId = AddItemIconSprite(id + TAG_ITEM_ICON, id + TAG_ITEM_ICON, ITEM_POKE_BALL);
+            }
+        }
+        else if (Tcg_IsModeEnabled()
+              && itemId != ITEM_LIST_END
+              && (gBagPosition.pocket == POCKET_TCG_ITEMS || gBagPosition.pocket == POCKET_TCG_SUPPORTERS))
+        {
+            const struct TcgCardInfo *cardInfo = GetTcgCardInfo(itemId);
+            if (cardInfo != NULL && cardInfo->equivItemId != ITEM_NONE)
+                iconItem = cardInfo->equivItemId;
+            else if (cardInfo != NULL)
+                iconItem = ITEM_POKE_BALL;
+            iconSpriteId = AddItemIconSprite(id + TAG_ITEM_ICON, id + TAG_ITEM_ICON, iconItem);
+        }
+        else
+        {
+            iconSpriteId = AddItemIconSprite(id + TAG_ITEM_ICON, id + TAG_ITEM_ICON, iconItem);
+        }
+
         if (iconSpriteId != MAX_SPRITES)
         {
             *spriteId = iconSpriteId;
-            gSprites[iconSpriteId].x2 = 24;
-            gSprites[iconSpriteId].y2 = 88;
+            // The bag preview cell is sized for 24x24 item art, which sits at
+            // the top-left of the 32x32 sprite. Center the full 32x32 Pokémon
+            // icon on that same 24x24 area.
+            gSprites[iconSpriteId].x2 = isMonIcon ? 20 : 24;
+            gSprites[iconSpriteId].y2 = isMonIcon ? 82 : 88;
         }
     }
 }

@@ -20,6 +20,7 @@
 #include "constants/moves.h"
 #include "constants/item_effects.h"
 #include "constants/hold_effects.h"
+#include "tcg.h"
 
 #define DUMMY_PC_BAG_POCKET                 \
 {                                           \
@@ -60,6 +61,94 @@ const struct TmHmIndexKey gTMHMItemMoveIds[NUM_ALL_MACHINES + 1] =
 #undef UNPACK_TM_ITEM_ID
 #undef UNPACK_HM_ITEM_ID
 
+static bool8 IsTcgBagPocket(enum Pocket pocketId)
+{
+    return pocketId == POCKET_TCG_POKEMON
+        || pocketId == POCKET_TCG_ITEMS
+        || pocketId == POCKET_TCG_SUPPORTERS;
+}
+
+static bool8 TcgCardMatchesBagPocket(u16 cardId, enum Pocket pocketId)
+{
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+
+    if (info == NULL)
+        return FALSE;
+    if (pocketId == POCKET_TCG_POKEMON)
+        return info->cardType == CARD_TYPE_POKEMON_BASIC
+            || info->cardType == CARD_TYPE_POKEMON_STAGE1
+            || info->cardType == CARD_TYPE_POKEMON_STAGE2;
+    if (pocketId == POCKET_TCG_ITEMS)
+        return info->cardType == CARD_TYPE_TRAINER_ITEM;
+    if (pocketId == POCKET_TCG_SUPPORTERS)
+        return info->cardType == CARD_TYPE_TRAINER_SUPPORTER;
+    return FALSE;
+}
+
+static enum Pocket TcgCardBagPocket(u16 cardId)
+{
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+
+    if (info == NULL)
+        return POCKETS_COUNT;
+    if (info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+        return POCKET_TCG_SUPPORTERS;
+    if (info->cardType == CARD_TYPE_TRAINER_ITEM)
+        return POCKET_TCG_ITEMS;
+    return POCKET_TCG_POKEMON;
+}
+
+static struct ItemSlot BagPocket_GetTcgSlotData(enum Pocket pocketId, u32 pocketPos)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u32 seen = 0;
+    u16 cardId;
+
+    if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return (struct ItemSlot){ ITEM_NONE, 0 };
+
+    for (cardId = 1; cardId <= gTcgCardCount && cardId < TCG_SAVE_CARD_CAPACITY; cardId++)
+    {
+        if (save->cardCounts[cardId] == 0 || !TcgCardMatchesBagPocket(cardId, pocketId))
+            continue;
+        if (seen == pocketPos)
+            return (struct ItemSlot){ .itemId = (enum Item)cardId, .quantity = save->cardCounts[cardId] };
+        seen++;
+    }
+    return (struct ItemSlot){ ITEM_NONE, 0 };
+}
+
+static void BagPocket_SetTcgSlotData(enum Pocket pocketId, u32 pocketPos, struct ItemSlot newSlot)
+{
+    struct ItemSlot oldSlot = BagPocket_GetTcgSlotData(pocketId, pocketPos);
+    struct TcgSaveData *save = TcgSave_Get();
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return;
+    if (newSlot.itemId == ITEM_NONE || newSlot.quantity == 0)
+    {
+        newSlot.itemId = ITEM_NONE;
+        newSlot.quantity = 0;
+    }
+
+    if (oldSlot.itemId != ITEM_NONE
+     && (newSlot.itemId == ITEM_NONE || newSlot.itemId == oldSlot.itemId))
+    {
+        TcgSave_SetCardCount((u16)oldSlot.itemId, (newSlot.itemId == ITEM_NONE) ? 0 : newSlot.quantity);
+        return;
+    }
+
+    if (oldSlot.itemId != ITEM_NONE)
+        TcgSave_SetCardCount((u16)oldSlot.itemId, 0);
+
+    if (newSlot.itemId != ITEM_NONE
+     && TcgCardMatchesBagPocket((u16)newSlot.itemId, pocketId))
+    {
+        TcgSave_SetCardCount((u16)newSlot.itemId, newSlot.quantity);
+        TcgPokedex_MarkOwnedCard((u16)newSlot.itemId);
+    }
+}
+
 static inline struct ItemSlot NONNULL BagPocket_GetSlotDataGeneric(struct BagPocket *pocket, u32 pocketPos)
 {
     return (struct ItemSlot) {
@@ -90,6 +179,10 @@ static inline void NONNULL BagPocket_SetSlotDataPC(struct BagPocket *pocket, u32
 
 struct ItemSlot NONNULL BagPocket_GetSlotData(struct BagPocket *pocket, u32 pocketPos)
 {
+    if (IsTcgBagPocket(pocket->id))
+        return (pocketPos < pocket->capacity)
+            ? BagPocket_GetTcgSlotData(pocket->id, pocketPos)
+            : (struct ItemSlot){ ITEM_NONE, 0 };
     switch (pocket->id)
     {
     case POCKET_ITEMS:
@@ -118,6 +211,13 @@ void NONNULL BagPocket_SetSlotData(struct BagPocket *pocket, u32 pocketPos, stru
         newSlot.quantity = 0;
     }
 
+    if (IsTcgBagPocket(pocket->id))
+    {
+        if (pocketPos < pocket->capacity)
+            BagPocket_SetTcgSlotData(pocket->id, pocketPos, newSlot);
+        return;
+    }
+
     switch (pocket->id)
     {
     case POCKET_ITEMS:
@@ -144,6 +244,8 @@ void ApplyNewEncryptionKeyToBagItems(u32 newKey)
     enum Item item;
     for (pocketId = 0; pocketId < POCKETS_COUNT; pocketId++)
     {
+        if (IsTcgBagPocket(pocketId) || gBagPockets[pocketId].itemSlots == NULL)
+            continue;
         for (item = 0; item < gBagPockets[pocketId].capacity; item++)
             ApplyNewEncryptionKeyToHword(&(gBagPockets[pocketId].itemSlots[item].quantity), newKey);
     }
@@ -151,6 +253,20 @@ void ApplyNewEncryptionKeyToBagItems(u32 newKey)
 
 void SetBagItemsPointers(void)
 {
+    // TCG pockets are virtual views over TcgSaveData.cardCounts; their
+    // itemSlots stay NULL and BagPocket_*Data route through the TCG helpers.
+    gBagPockets[POCKET_TCG_POKEMON].itemSlots = NULL;
+    gBagPockets[POCKET_TCG_POKEMON].capacity = BAG_TCG_POKEMON_COUNT;
+    gBagPockets[POCKET_TCG_POKEMON].id = POCKET_TCG_POKEMON;
+
+    gBagPockets[POCKET_TCG_ITEMS].itemSlots = NULL;
+    gBagPockets[POCKET_TCG_ITEMS].capacity = BAG_TCG_ITEMS_COUNT;
+    gBagPockets[POCKET_TCG_ITEMS].id = POCKET_TCG_ITEMS;
+
+    gBagPockets[POCKET_TCG_SUPPORTERS].itemSlots = NULL;
+    gBagPockets[POCKET_TCG_SUPPORTERS].capacity = BAG_TCG_SUPPORTERS_COUNT;
+    gBagPockets[POCKET_TCG_SUPPORTERS].id = POCKET_TCG_SUPPORTERS;
+
     gBagPockets[POCKET_ITEMS].itemSlots = gSaveBlock1Ptr->bag.items;
     gBagPockets[POCKET_ITEMS].capacity = BAG_ITEMS_COUNT;
     gBagPockets[POCKET_ITEMS].id = POCKET_ITEMS;
@@ -243,6 +359,13 @@ bool32 CheckBagHasItem(enum Item itemId, u16 count)
         return FALSE;
     if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || FlagGet(FLAG_STORING_ITEMS_IN_PYRAMID_BAG) == TRUE)
         return CheckPyramidBagHasItem(itemId, count);
+
+    if (Tcg_IsModeEnabled())
+    {
+        u16 cardId = GetCardIdFromItemId(itemId);
+        if (cardId != 0)
+            return TcgSave_GetCardCount(cardId) >= count;
+    }
 
     return BagPocket_CheckHasItem(&gBagPockets[GetItemPocket(itemId)], itemId, count);
 }
@@ -376,6 +499,33 @@ bool32 AddBagItem(enum Item itemId, u16 count)
     if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || FlagGet(FLAG_STORING_ITEMS_IN_PYRAMID_BAG) == TRUE)
         return AddPyramidBagItem(itemId, count);
 
+    if (Tcg_IsModeEnabled())
+    {
+        enum Pocket itemPocket = GetItemPocket(itemId);
+        const struct TcgCardInfo *cardInfo;
+        u16 tcgCardId;
+
+        // Keep Key Items, real Poké Balls and TMs/HMs untouched: they are still
+        // required for overworld progression and catching.
+        if (itemPocket == POCKET_KEY_ITEMS || itemPocket == POCKET_POKE_BALLS || itemPocket == POCKET_TM_HM)
+            return BagPocket_AddItem(&gBagPockets[itemPocket], itemId, count);
+
+        // TCG Pocket auto-conversion of map items to Trainer cards.
+        tcgCardId = GetCardIdFromItemId(itemId);
+        if (tcgCardId != 0)
+        {
+            cardInfo = GetTcgCardInfo(tcgCardId);
+            if (cardInfo != NULL)
+            {
+                enum Pocket tcgPocket = TcgCardBagPocket(tcgCardId);
+                bool32 added = BagPocket_AddItem(&gBagPockets[tcgPocket], (enum Item)tcgCardId, count);
+                if (added)
+                    TcgPokedex_MarkOwnedCard(tcgCardId);
+                return added;
+            }
+        }
+    }
+
     return BagPocket_AddItem(&gBagPockets[GetItemPocket(itemId)], itemId, count);
 }
 
@@ -431,6 +581,25 @@ bool32 RemoveBagItem(enum Item itemId, u16 count)
     // check Battle Pyramid Bag
     if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || FlagGet(FLAG_STORING_ITEMS_IN_PYRAMID_BAG) == TRUE)
         return RemovePyramidBagItem(itemId, count);
+
+    if (Tcg_IsModeEnabled())
+    {
+        u16 cardId = GetCardIdFromItemId(itemId);
+        if (cardId != 0)
+        {
+            enum Pocket tcgPocket = TcgCardBagPocket(cardId);
+            if (tcgPocket < POCKETS_COUNT)
+                return BagPocket_RemoveItem(&gBagPockets[tcgPocket], (enum Item)cardId, count);
+        }
+        // TCG bag menus pass the raw card ID (which can numerically overlap a
+        // regular item ID), so resolve it as a card when no item map exists.
+        if (GetTcgCardInfo(itemId) != NULL)
+        {
+            enum Pocket tcgPocket = TcgCardBagPocket(itemId);
+            if (tcgPocket < POCKETS_COUNT)
+                return BagPocket_RemoveItem(&gBagPockets[tcgPocket], itemId, count);
+        }
+    }
 
     return BagPocket_RemoveItem(&gBagPockets[GetItemPocket(itemId)], itemId, count);
 }
@@ -550,6 +719,8 @@ void SwapRegisteredBike(void)
 
 void CompactItemsInBagPocket(enum Pocket pocketId)
 {
+    if (Tcg_IsModeEnabled() && IsTcgBagPocket(pocketId))
+        return; // virtual pocket views compact automatically
     BagPocket_CompactItems(&gBagPockets[pocketId]);
 }
 
@@ -575,6 +746,8 @@ static inline void NONNULL BagPocket_MoveItemSlot(struct BagPocket *pocket, u32 
 
 void MoveItemSlotInPocket(enum Pocket pocketId, u32 from, u32 to)
 {
+    if (Tcg_IsModeEnabled() && IsTcgBagPocket(pocketId))
+        return; // TCG pockets have no manual swap/sort ordering
     BagPocket_MoveItemSlot(&gBagPockets[pocketId], from, to);
 }
 
@@ -587,6 +760,12 @@ void MoveItemSlotInPC(struct ItemSlot *itemSlots, u32 from, u32 to)
 void ClearBag(void)
 {
     CpuFastFill(0, &gSaveBlock1Ptr->bag, sizeof(struct Bag));
+    if (Tcg_IsModeEnabled())
+    {
+        struct TcgSaveData *save = TcgSave_Get();
+        if (save != NULL && save->magic == TCG_SAVE_MAGIC)
+            memset(save->cardCounts, 0, sizeof(save->cardCounts));
+    }
 }
 
 static inline u16 NONNULL BagPocket_CountTotalItemQuantity(struct BagPocket *pocket, enum Item itemId)
@@ -606,6 +785,12 @@ static inline u16 NONNULL BagPocket_CountTotalItemQuantity(struct BagPocket *poc
 
 u16 CountTotalItemQuantityInBag(enum Item itemId)
 {
+    if (Tcg_IsModeEnabled())
+    {
+        u16 cardId = GetCardIdFromItemId(itemId);
+        if (cardId != 0)
+            return TcgSave_GetCardCount(cardId);
+    }
     return BagPocket_CountTotalItemQuantity(&gBagPockets[GetItemPocket(itemId)], itemId);
 }
 

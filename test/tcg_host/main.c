@@ -1952,6 +1952,140 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
     free(gfxSfx);
 }
 
+
+static void TestTcgPhase4BBagAndPokedexInHost(void)
+{
+    char *itemConst = ReadSourceFile("include/constants/item.h");
+    char *globalConst = ReadSourceFile("include/constants/global.h");
+    char *itemSrc = ReadSourceFile("src/item.c");
+    char *itemMenu = ReadSourceFile("src/item_menu.c");
+    char *itemMenuIcons = ReadSourceFile("src/item_menu_icons.c");
+    char *itemIcon = ReadSourceFile("src/item_icon.c");
+    char *pokedex = ReadSourceFile("src/pokedex.c");
+    char *strings = ReadSourceFile("src/strings.c");
+    char *tcgSave = ReadSourceFile("src/tcg_save.c");
+
+    Check(itemConst != NULL && globalConst != NULL && itemSrc != NULL && itemMenu != NULL
+       && itemMenuIcons != NULL && itemIcon != NULL && pokedex != NULL && strings != NULL
+       && tcgSave != NULL,
+          "Phase 4B bag/Pokedex sources are readable by the host harness");
+
+    if (itemConst != NULL && globalConst != NULL)
+    {
+        Check(strstr(itemConst, "POCKET_TCG_POKEMON,") != NULL
+           && strstr(itemConst, "POCKET_TCG_ITEMS,") != NULL
+           && strstr(itemConst, "POCKET_TCG_SUPPORTERS,") != NULL
+           && strstr(itemConst, "#define POCKET_ITEMS_LEG POCKET_ITEMS") != NULL,
+              "bag pocket enum exposes TCG pockets without removing HnS pockets");
+        Check(strstr(globalConst, "#define BAG_TCG_POKEMON_COUNT 100") != NULL
+           && strstr(globalConst, "#define BAG_TCG_ITEMS_COUNT 50") != NULL
+           && strstr(globalConst, "#define BAG_TCG_SUPPORTERS_COUNT 50") != NULL,
+              "TCG bag pocket capacities are defined");
+    }
+
+    if (itemSrc != NULL)
+    {
+        Check(strstr(itemSrc, "static bool8 IsTcgBagPocket(enum Pocket pocketId)") != NULL
+           && strstr(itemSrc, "static struct ItemSlot BagPocket_GetTcgSlotData(enum Pocket pocketId, u32 pocketPos)") != NULL
+           && strstr(itemSrc, "static void BagPocket_SetTcgSlotData(enum Pocket pocketId, u32 pocketPos, struct ItemSlot newSlot)") != NULL
+           && strstr(itemSrc, "save->cardCounts[cardId]") != NULL
+           && strstr(itemSrc, "TcgSave_SetCardCount((u16)newSlot.itemId, newSlot.quantity);") != NULL
+           && strstr(itemSrc, "TcgPokedex_MarkOwnedCard((u16)newSlot.itemId);") != NULL,
+              "TCG pockets are virtual views over isolated TcgSaveData card counts");
+        Check(strstr(itemSrc, "gBagPockets[POCKET_TCG_POKEMON].itemSlots = NULL;") != NULL
+           && strstr(itemSrc, "if (IsTcgBagPocket(pocketId) || gBagPockets[pocketId].itemSlots == NULL)") != NULL
+           && strstr(itemSrc, "if (Tcg_IsModeEnabled() && IsTcgBagPocket(pocketId))") != NULL,
+              "encryption/compaction skip virtual TCG pockets instead of dereferencing NULL slots");
+        Check(strstr(itemSrc, "if (Tcg_IsModeEnabled())\n    {\n        enum Pocket itemPocket = GetItemPocket(itemId);") != NULL
+           && strstr(itemSrc, "tcgCardId = GetCardIdFromItemId(itemId);") != NULL
+           && strstr(itemSrc, "return TcgSave_GetCardCount(cardId) >= count;") != NULL
+           && strstr(itemSrc, "if (Tcg_IsModeEnabled() && IsTcgBagPocket(pocketId))") != NULL
+           && strstr(itemSrc, "memset(save->cardCounts, 0, sizeof(save->cardCounts));") != NULL,
+              "AddBagItem conversion, checks and ClearBag are isolated behind Tcg_IsModeEnabled");
+    }
+
+    if (itemMenu != NULL)
+    {
+        Check(strstr(itemMenu, "max(BAG_TCG_POKEMON_COUNT,") != NULL
+           && strstr(itemMenu, "max(BAG_TCG_SUPPORTERS_COUNT,") != NULL
+           && strstr(itemMenu, "struct ItemSlot bagPocket_Medicine[BAG_MEDICINE_COUNT];") != NULL
+           && strstr(itemMenu, "u8 bagPocket_TcgCounts[TCG_SAVE_CARD_CAPACITY];") != NULL,
+              "item list buffers account for larger TCG pockets and preserve Wally backup");
+        Check(strstr(itemMenu, "static bool8 IsTcgPocketId(u8 pocketId)") != NULL
+           && strstr(itemMenu, "return Tcg_IsModeEnabled() ? POCKET_TCG_POKEMON : POCKET_ITEMS;") != NULL
+           && strstr(itemMenu, "gBagPosition.pocket = Tcg_IsModeEnabled() ? POCKET_TCG_POKEMON : POCKET_ITEMS;") != NULL
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n        EnsureStarterDeckCardsInBag();") != NULL
+           && strstr(itemMenu, "else if (!Tcg_IsModeEnabled() && IsTcgPocketId(gBagPosition.pocket))\n            gBagPosition.pocket = POCKET_ITEMS;") != NULL,
+              "TCG bag entry and pocket cycling are gated by Tcg_IsModeEnabled");
+        Check(strstr(itemMenu, "[ACTION_SUMMARY]           = {COMPOUND_STRING(\"SUMMARY\"),   {ItemMenu_Summary}},") != NULL
+           && strstr(itemMenu, "[ACTION_ADD_CARD]          = {COMPOUND_STRING(\"ADD\"),       {ItemMenu_AddCard}},") != NULL
+           && strstr(itemMenu, "static const u8 sContextMenuItems_TcgCardsPocket[] = {") != NULL
+           && strstr(itemMenu, "static const u8 sContextMenuItems_TcgCardsBattle[] = {") != NULL
+           && strstr(itemMenu, "static const u8 sContextMenuItems_TcgCardsPcBox[] = {") != NULL,
+              "TCG pocket summary/toss/battle/PC context menus are present");
+        Check(strstr(itemMenu, "case POCKET_TCG_POKEMON:\n    case POCKET_TCG_ITEMS:\n    case POCKET_TCG_SUPPORTERS:") != NULL
+           && strstr(itemMenu, "end = TcgFormatCardNumber(cardInfo->cardId, end);") != NULL
+           && strstr(itemMenu, "cardInfo->description") != NULL
+           && strstr(itemMenu, "CreateTempMonFromCardId(&sBagSummaryMon, gSpecialVar_ItemId);") != NULL
+           && strstr(itemMenu, "ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, &sBagSummaryMon, 0, 0, CB2_ReturnToBagMenuPocket);") != NULL,
+              "TCG card names include set numbers, descriptions and summary screen entry");
+        Check(strstr(itemMenu, "if (IsTcgPocketId(gBagPosition.pocket))\n    {\n        if (gBagPosition.location == ITEMMENULOCATION_BATTLE") != NULL
+           && strstr(itemMenu, "static void Task_ItemContext_GiveToPC(u8 taskId)\n{\n    if (IsTcgPocketId(gBagPosition.pocket))") != NULL
+           && strstr(itemMenu, "GetItemNameFromPocket(gStringVar1, gSpecialVar_ItemId);") != NULL,
+              "TCG cards never route through vanilla battle-use or item-give item logic");
+    }
+
+    if (itemMenuIcons != NULL && itemIcon != NULL)
+    {
+        Check(strstr(itemMenuIcons, "static EWRAM_DATA struct SpriteTemplate sBagIconTemplates[MAX_SPRITES];") != NULL
+           && strstr(itemMenuIcons, "if (Tcg_IsModeEnabled() && itemId != ITEM_LIST_END && gBagPosition.pocket == POCKET_TCG_POKEMON)") != NULL
+           && strstr(itemMenuIcons, "GetMonIconTiles(cardInfo->species, FALSE)") != NULL
+           && strstr(itemMenuIcons, "gSprites[iconSpriteId].template = &sBagIconTemplates[iconSpriteId];") != NULL
+           && strstr(itemMenuIcons, "gSprites[iconSpriteId].x2 = isMonIcon ? 20 : 24;") != NULL,
+              "bag previews draw real Pokémon card icons and shared item icons for TCG cards");
+        Check(strstr(itemIcon, "memset(dest, 0, 0x200);") != NULL
+           && strstr(itemIcon, "EWRAM_DATA static struct SpriteTemplate sItemIconTemplates[MAX_SPRITES];") != NULL
+           && strstr(itemIcon, "if (IndexOfSpriteTileTag(tilesTag) == 0xFF)") != NULL
+           && strstr(itemIcon, "if (LoadSpritePalette(&spritePalette) == 0xFF)") != NULL
+           && strstr(itemIcon, "Free(spriteTemplate);") == NULL,
+              "item icon creation clears padding, fails closed and keeps template storage alive");
+    }
+
+    if (pokedex != NULL)
+    {
+        Check(strstr(pokedex, "static bool32 PlayerOwnsSpeciesCard(u16 dexNum)") != NULL
+           && strstr(pokedex, "if (!Tcg_IsModeEnabled())\n        return FALSE;") != NULL
+           && strstr(pokedex, "if (Tcg_IsModeEnabled())\n            SyncTcgPokedexFlags();") != NULL
+           && strstr(pokedex, "GetCardQuantityInBag(cardId) > 0") != NULL,
+              "Pokedex card ownership helper and sync are isolated behind Tcg_IsModeEnabled");
+        Check(strstr(pokedex, "GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN) || ownsCard") != NULL
+           && strstr(pokedex, "GetSetPokedexFlag(temp_dexNum, FLAG_GET_CAUGHT) || ownsCard") != NULL
+           && CountSubstring(pokedex, "PlayerOwnsSpeciesCard(temp_dexNum)") >= 3,
+              "Pokedex list and seen/owned views merge TCG card ownership");
+    }
+
+    if (strings != NULL && tcgSave != NULL)
+    {
+        Check(strstr(strings, "[POCKET_TCG_POKEMON] =    COMPOUND_STRING(\"POKéMON\"),") != NULL
+           && strstr(strings, "[POCKET_TCG_ITEMS] =      COMPOUND_STRING(\"ITEMS\"),") != NULL
+           && strstr(strings, "[POCKET_TCG_SUPPORTERS] = COMPOUND_STRING(\"SUPPORTERS\"),") != NULL,
+              "bag pocket labels include TCG Pokémon, Items and Supporters pockets");
+        Check(strstr(tcgSave, "bool32 AddCardToBag(u16 cardId, u16 count)") != NULL
+           && strstr(tcgSave, "TcgPokedex_MarkOwnedCard(cardId);") != NULL,
+              "AddCardToBag marks owned species in the Pokedex");
+    }
+
+    free(itemConst);
+    free(globalConst);
+    free(itemSrc);
+    free(itemMenu);
+    free(itemMenuIcons);
+    free(itemIcon);
+    free(pokedex);
+    free(strings);
+    free(tcgSave);
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -1977,6 +2111,7 @@ int main(void)
     RUN_TEST(TestTcgSaveModeAndCollection);
     RUN_TEST(TestCatalogAndPowerSourceInvariants);
     RUN_TEST(TestTcgPhase4AUiInvariantsInHost);
+    RUN_TEST(TestTcgPhase4BBagAndPokedexInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

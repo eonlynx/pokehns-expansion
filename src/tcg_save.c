@@ -93,5 +93,8 @@ bool32 TcgSave_AddCard(u16 cardId, u16 count)
 
 bool32 AddCardToBag(u16 cardId, u16 count)
 {
-    return TcgSave_AddCard(cardId, count);
+    bool32 added = TcgSave_AddCard(cardId, count);
+    if (added)
+        TcgPokedex_MarkOwnedCard(cardId);
+    return added;
 }

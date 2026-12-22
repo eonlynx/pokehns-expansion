@@ -216,6 +216,9 @@ const u8 gText_ReturnToVar1[] = _("Return to\n{STR_VAR_1}.");
 
 const u8 *const gPocketNamesStringsTable[] =
 {
+    [POCKET_TCG_POKEMON] =    COMPOUND_STRING("POKéMON"),
+    [POCKET_TCG_ITEMS] =      COMPOUND_STRING("ITEMS"),
+    [POCKET_TCG_SUPPORTERS] = COMPOUND_STRING("SUPPORTERS"),
     [POCKET_ITEMS] =        COMPOUND_STRING("ITEMS"),
     [POCKET_POKE_BALLS] =   COMPOUND_STRING("POKé BALLS"),
     [POCKET_TM_HM]  =       COMPOUND_STRING("TMs & HMs"),
