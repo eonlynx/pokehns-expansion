@@ -7,6 +7,8 @@ CeruleanCity_PokemonCenter_OnTransition::
 	end
 
 CeruleanCity_PokemonCenter_EventScript_Nerd::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, CeruleanCity_PokemonCenter_EventScript_Nerd_Tcg
 	msgbox CeruleanCity_PokemonCenter1F_Text_SuperNerd, MSGBOX_NPC
 	end
 
@@ -25,3 +27,6 @@ CeruleanCity_PokemonCenter1F_Text_GymGuide:
 	.string "340 mph. It goes between KANTO and\l"
 	.string "JOHTO in almost no time at all.\p"
 	.string "It really makes JOHTO accessible.$"
+
+CeruleanCity_PokemonCenter_EventScript_Nerd_Tcg::
+	goto TcgHns_EventScript_OpenDeckPc

@@ -7,6 +7,8 @@ PewterCity_PokemonCenter_OnTransition::
 	end
 
 PewterCity_PokemonCenter_EventScript_Teacher::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, PewterCity_PokemonCenter_EventScript_Teacher_Tcg
 	msgbox PewterCity_PokemonCenter1F_Text_Teacher, MSGBOX_NPC
 	end
 
@@ -74,3 +76,7 @@ PewterCity_PokemonCenter1F_Text_BugCatcher:
 	.string "JIGGLYPUFF singing.\p"
 	.string "There are several moves that can be\n"
 	.string "used only while a POKéMON is asleep.$"
+
+PewterCity_PokemonCenter_EventScript_Teacher_Tcg::
+	setvar VAR_0x8004, 4
+	goto TcgHns_EventScript_PackVendor

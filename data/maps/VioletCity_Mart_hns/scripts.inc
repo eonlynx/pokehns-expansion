@@ -20,6 +20,8 @@ VioletCity_Mart_EventScript_Granny::
 	end
 
 VioletCity_Mart_EventScript_Rocker::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, VioletCity_Mart_EventScript_Rocker_Tcg
 	lock
 	faceplayer
 	msgbox VioletCity_Mart_Text_CooltrainerM, MSGBOX_DEFAULT
@@ -40,3 +42,7 @@ VioletCity_Mart_Text_CooltrainerM:
 	.string "POTION and ANTIDOTE.\p"
 	.string "But they don't appear to know\n"
 	.string "how to use man-made items.$"
+
+VioletCity_Mart_EventScript_Rocker_Tcg::
+	setvar VAR_0x8004, 0
+	goto TcgHns_EventScript_PackVendor

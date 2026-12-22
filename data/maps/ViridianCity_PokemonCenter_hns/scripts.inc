@@ -20,6 +20,8 @@ ViridianCity_PokemonCenter_EventScript_CooltrainerF::
 	end
 
 ViridianCity_PokemonCenter_EventScript_BugCatcher::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, ViridianCity_PokemonCenter_EventScript_BugCatcher_Tcg
 	msgbox ViridianCity_PokemonCenter_Text_1FBugCatcher, MSGBOX_NPC
 	end
 
@@ -41,3 +43,6 @@ ViridianCity_PokemonCenter_Text_1FCooltrainerF:
 
 ViridianCity_PokemonCenter_Text_1FBugCatcher:
 	.string "My dream is to become a GYM LEADER.$"
+
+ViridianCity_PokemonCenter_EventScript_BugCatcher_Tcg::
+	goto TcgHns_EventScript_OpenDeckPc

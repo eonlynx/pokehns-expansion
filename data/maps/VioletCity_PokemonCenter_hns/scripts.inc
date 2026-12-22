@@ -77,6 +77,8 @@ VioletCity_PokemonCenter_EventScript_Aide_Received::
 	end
 
 VioletCity_PokemonCenter_EventScript_Gentleman::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, VioletCity_PokemonCenter_EventScript_Gentleman_Tcg
 	lock
 	faceplayer
 	msgbox VioletCity_PokeCenter_Text_Gentleman, MSGBOX_DEFAULT
@@ -176,3 +178,6 @@ VioletCity_PokeCenter_Text_Youngster:
 	.string "obey a trainer they don't respect.\p"
 	.string "Without the right GYM BADGES,\n"
 	.string "they will just do as they please.$"
+
+VioletCity_PokemonCenter_EventScript_Gentleman_Tcg::
+	goto TcgHns_EventScript_OpenDeckPc

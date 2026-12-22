@@ -15,6 +15,8 @@ AzaleaPokeCenter_EventScript_Gentleman::
 	end
 
 AzaleaPokeCenter_EventScript_Fisher::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, AzaleaPokeCenter_EventScript_Fisher_Tcg
 	lock
 	faceplayer
 	msgbox AzaleaPokecenter_Text_FishingGuru, MSGBOX_DEFAULT
@@ -52,3 +54,7 @@ AzaleaPokecenter_Text_PokefanF:
 	.string "Then you can catch POKéMON with it.\p"
 	.string "Before POKé BALLS were invented,\n"
 	.string "everyone used BERRIES.$"
+
+AzaleaPokeCenter_EventScript_Fisher_Tcg::
+	setvar VAR_0x8004, 1
+	goto TcgHns_EventScript_PackVendor

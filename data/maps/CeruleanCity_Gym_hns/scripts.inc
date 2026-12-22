@@ -189,6 +189,9 @@ CeruleanCity_Gym_EventScript_Misty::
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
 	setflag FLAG_BADGE10_GET
+	setvar VAR_0x8004, 9
+	callnative TcgHns_Script_OnGymVictory
+	call_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_GymReward
 	setflag FLAG_DEFEATED_CERULEAN_GYM
 	addvar VAR_NUM_BADGES, 1
 	setvar VAR_0x8008, 10

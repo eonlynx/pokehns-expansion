@@ -44,6 +44,9 @@ SaffronCity_Gym_EventScript_Sabrina::
 	giveitem ITEM_TM_SKILL_SWAP
 	msgbox SaffronCity_Gym_Text_Sabrina_ExplainTM, MSGBOX_DEFAULT
 	setflag FLAG_BADGE13_GET
+	setvar VAR_0x8004, 13
+	callnative TcgHns_Script_OnGymVictory
+	call_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_GymReward
 	setflag FLAG_DEFEATED_SAFFRON_GYM
 	addvar VAR_NUM_BADGES, 1
 	setvar VAR_0x8008, 13

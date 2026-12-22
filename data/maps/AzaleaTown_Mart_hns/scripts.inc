@@ -10,6 +10,8 @@ AzaleaTown_Mart_EventScriptCooltrainerM::
 	end
 
 AzaleaTown_Mart_EventScriptBugCatcher::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, AzaleaTown_Mart_EventScriptBugCatcher_Tcg
 	lock
 	faceplayer
 	msgbox AzaleaMart_Text_BugCatcher, MSGBOX_DEFAULT
@@ -32,3 +34,7 @@ AzaleaMart_Text_BugCatcher:
 	.string "But KURT's might be better some-\n"
 	.string "times.$"
 
+
+AzaleaTown_Mart_EventScriptBugCatcher_Tcg::
+	setvar VAR_0x8004, 1
+	goto TcgHns_EventScript_PackVendor

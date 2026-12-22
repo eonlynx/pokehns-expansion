@@ -207,6 +207,9 @@ BlackthornGym_EventScript_Clair::
 	trainerbattle_no_intro TRAINER_CLAIR_1_HNS, BlackthornGym_Text_ClairWinText
 	msgbox BlackthornGym_Text_ClairText_GoToDragonsDen, MSGBOX_DEFAULT
 	setflag FLAG_DEFEATED_BLACKTHORN_GYM
+	setvar VAR_0x8004, 7
+	callnative TcgHns_Script_OnGymVictory
+	call_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_GymReward
 	setvar VAR_0x8008, 8
 	call Common_EventScript_SetGymTrainers_hns
 	setvar VAR_BLACKTHORN_CITY_STATE, 2

@@ -8,6 +8,8 @@ BlackthornCity_PokemonCenter_OnTransition::
 	end
 
 BlackthornCity_PokemonCenter_EventScript_Gent::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, BlackthornCity_PokemonCenter_EventScript_Gent_Tcg
 	msgbox BlackthornCity_PokemonCenter1FGentlemanText, MSGBOX_NPC
 	end
 
@@ -26,3 +28,7 @@ BlackthornCity_PokemonCenter1FTwinText:
 	.string "to teach my POKéMON.\p"
 	.string "So I got the MOVE DELETER to make\n"
 	.string "it forget an HM move.$"
+
+BlackthornCity_PokemonCenter_EventScript_Gent_Tcg::
+	setvar VAR_0x8004, 3
+	goto TcgHns_EventScript_PackVendor

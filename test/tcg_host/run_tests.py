@@ -32,10 +32,11 @@ HOST_SOURCES = [
     "src/tcg_flow.c",
     "src/tcg_attack_rules.c",
     "src/tcg_save.c",
+    "src/tcg_world.c",
     "src/tcg_text.c",
 ]
 
-MIN_CHECKS = 1252
+MIN_CHECKS = 2031
 
 
 def find_compiler():
@@ -170,6 +171,118 @@ def verify_hns_map_coverage():
     print(f"[HNS MAP PASS] {len(refs)} referenced trainers, all with legal non-empty decks")
 
 
+def verify_hns_tcg_world():
+    """Audit Phase 6 shop/pack tables against the real base card catalog."""
+    cards_text = (ROOT / "src/data/tcg_cards.h").read_text(encoding="utf-8", errors="replace")
+    cards = {}
+    for match in re.finditer(r"\[(\d+)\] = \{\n(.*?)\n    \},", cards_text, re.S):
+        cid = int(match.group(1))
+        body = match.group(2)
+        if cid <= 0 or cid > 431:
+            continue
+        set_match = re.search(r"\.setCode = '(.)'", body)
+        id_match = re.search(r"\.cardId = (\d+),", body)
+        if id_match is None or int(id_match.group(1)) != cid or set_match is None:
+            raise SystemExit(f"ERROR: malformed base catalog card row {cid}")
+        cards[cid] = set_match.group(1)
+    if len(cards) != 431:
+        raise SystemExit(f"ERROR: expected 431 base Gen 1 cards, found {len(cards)}")
+    base_sets = "ABFLMPRS"
+    for cid, set_code in cards.items():
+        if set_code not in base_sets:
+            raise SystemExit(f"ERROR: base card {cid} has non-Gen-1 set {set_code!r}")
+
+    world_text = (ROOT / "src/data/tcg_hns_world.h").read_text(encoding="utf-8", errors="replace")
+    shop_arrays = re.findall(
+        r"static const u16 sTcgShopInventory_(\d+)\[\] = \{([^}]*)\};", world_text, re.S
+    )
+    if len(shop_arrays) != 6:
+        raise SystemExit(f"ERROR: expected 6 TCG shop inventories, found {len(shop_arrays)}")
+    for tier, raw in shop_arrays:
+        nums = [int(x) for x in re.findall(r"\d+", raw)]
+        if len(nums) < 2 or nums[-1] != 0 or 0 in nums[:-1]:
+            raise SystemExit(f"ERROR: shop tier {tier} is not zero-terminated or is empty")
+        for cid in nums[:-1]:
+            if cid not in cards:
+                raise SystemExit(f"ERROR: shop tier {tier} references non-Gen-1 card {cid}")
+
+    pack_sets_match = re.search(
+        r"sTcgPackSetCodes\[TCG_WORLD_PACK_COUNT\] = \{([^}]*)\};", world_text
+    )
+    if pack_sets_match is None:
+        raise SystemExit("ERROR: pack set code table missing")
+    pack_sets = re.findall(r"'(.)'", pack_sets_match.group(1))
+    if sorted(pack_sets) != sorted(base_sets):
+        raise SystemExit(f"ERROR: pack sets do not cover the 8 base Gen 1 sets: {pack_sets}")
+
+    pool_counts_match = re.search(
+        r"sTcgPackPoolCounts\[TCG_WORLD_PACK_COUNT\] = \{([^}]*)\};", world_text
+    )
+    if pool_counts_match is None:
+        raise SystemExit("ERROR: pack pool count table missing")
+    pool_counts = [int(x) for x in re.findall(r"\d+", pool_counts_match.group(1))]
+
+    seen_cards = set()
+    for idx, set_code in enumerate(pack_sets):
+        pool_match = re.search(
+            rf"static const u16 sTcgPackPool_{idx}\[\] = \{{(.*?)\}};", world_text, re.S
+        )
+        if pool_match is None:
+            raise SystemExit(f"ERROR: pack pool {idx} missing")
+        nums = [int(x) for x in re.findall(r"\d+", pool_match.group(1))]
+        if len(nums) != pool_counts[idx] or not nums:
+            raise SystemExit(f"ERROR: pack pool {idx} count mismatch")
+        expected = {cid for cid, sc in cards.items() if sc == set_code}
+        if set(nums) != expected:
+            raise SystemExit(
+                f"ERROR: pack pool {idx} does not exactly cover base set {set_code}"
+            )
+        seen_cards.update(nums)
+    if seen_cards != set(cards):
+        raise SystemExit("ERROR: booster pools must cover all 431 base Gen 1 cards")
+
+    names = re.findall(r'static const u8 sTcgPackName_\d+\[\] = _\("([^"]+)"\);', world_text)
+    if len(names) != 8 or any(not name.strip() for name in names):
+        raise SystemExit("ERROR: eight non-empty booster pack names are required")
+
+    # HnS-only script isolation: our new TCG script/native hooks must never
+    # appear in FRLG/Emerald map scripts.
+    for path in (ROOT / "data/maps").glob("*/scripts.inc"):
+        if path.parent.name.endswith("_hns"):
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if "TcgHns_" in text or "TcgWorld_" in text:
+            raise SystemExit(f"ERROR: HnS TCG hook leaked into non-HnS map {path}")
+
+    event_scripts = (ROOT / "data/event_scripts.s").read_text(encoding="utf-8", errors="replace")
+    if (
+        '#if IS_HNS\n\t.include "data/scripts/field_move_scripts_hns.inc"\n'
+        '\t.include "data/scripts/tcg_hns.inc"\n#else'
+    ) not in event_scripts:
+        raise SystemExit("ERROR: data/scripts/tcg_hns.inc is not inside the IS_HNS block")
+
+    story_src = (ROOT / "src/tcg_hns_story.c").read_text(encoding="utf-8", errors="replace")
+    if "#if IS_HNS" not in story_src or "FlagSet" in story_src or "FlagClear" in story_src:
+        raise SystemExit("ERROR: HnS TCG story module must be IS_HNS-gated and use progressFlags")
+
+    defined_natives = set(re.findall(r"void\s+(TcgHns_Script_\w+)\s*\(", story_src))
+    referenced_natives = set()
+    for path in list((ROOT / "data/maps").glob("*_hns/scripts.inc")) + [
+        ROOT / "data/scripts/tcg_hns.inc"
+    ]:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        referenced_natives.update(re.findall(r"callnative\s+(TcgHns_Script_\w+)", text))
+    missing = sorted(referenced_natives - defined_natives)
+    if missing:
+        raise SystemExit(f"ERROR: HnS TCG scripts call undefined natives: {missing}")
+
+    print(
+        f"[HNS TCG WORLD PASS] {len(shop_arrays)} Gen 1 shop tiers, "
+        f"{len(pack_sets)} booster sets covering 431 base cards, "
+        f"{len(referenced_natives)} gated HnS natives"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clean", action="store_true", help="remove build output before building")
@@ -181,6 +294,7 @@ def main():
     if result != 0:
         return result
     verify_hns_map_coverage()
+    verify_hns_tcg_world()
     return 0
 
 

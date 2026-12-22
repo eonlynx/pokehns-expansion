@@ -7,6 +7,8 @@ SaffronCity_PokemonCenter_OnTransition::
 	end
 
 SaffronCity_PokemonCenter_EventScript_Teacher::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, SaffronCity_PokemonCenter_EventScript_Teacher_Tcg
 	msgbox SaffronCity_PokemonCenter1F_Text_Teacher, MSGBOX_NPC	
 	end
 
@@ -45,3 +47,6 @@ SaffronCity_PokemonCenter1F_Text_Youngster:
 	.string "SILPH CO.'s HEAD OFFICE and the\n"
 	.string "MAGNET TRAIN STATION--they're the\l"
 	.string "places to see in SAFFRON.$"
+
+SaffronCity_PokemonCenter_EventScript_Teacher_Tcg::
+	goto TcgHns_EventScript_OpenDeckPc

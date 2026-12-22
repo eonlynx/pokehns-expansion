@@ -1,0 +1,239 @@
+#include "global.h"
+#include "tcg.h"
+#include "tcg_world.h"
+#include "event_data.h"
+#include "item.h"
+#include "money.h"
+#include "overworld.h"
+#include "pokemon_storage_system.h"
+#include "random.h"
+#include "script.h"
+#include "string_util.h"
+#include "constants/characters.h"
+#include "constants/vars.h"
+
+#if IS_HNS
+
+static void TcgHns_SetStringToCardName(u8 *dest, u16 cardId)
+{
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+
+    if (info != NULL && info->name != NULL)
+        StringCopy(dest, info->name);
+    else
+        StringCopy(dest, COMPOUND_STRING("Card"));
+}
+
+static void TcgHns_SetStringToDeckName(u8 *dest, u8 deckIndex)
+{
+    if (deckIndex < MAX_DEFAULT_DECKS && gDefaultDecks[deckIndex].name[0] != EOS)
+        StringCopy(dest, gDefaultDecks[deckIndex].name);
+    else
+        StringCopy(dest, COMPOUND_STRING("Default Deck"));
+}
+
+static u32 TcgHns_RandomSeed(void)
+{
+    u32 seed = ((u32)Random() << 16) | Random();
+
+    if (seed == 0)
+        seed = 0x54434731;
+    return seed;
+}
+
+static u8 TcgHns_AddOpenedPackToCollection(u8 packId, u16 *outCards, u8 outCapacity)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u32 seed = TcgHns_RandomSeed();
+    u8 count = TcgWorld_OpenPack(packId, &seed, outCards, outCapacity);
+
+    for (u8 i = 0; i < count; i++)
+    {
+        if (outCards[i] != 0)
+            AddCardToBag(outCards[i], 1);
+    }
+
+    if (save != NULL && save->magic == TCG_SAVE_MAGIC && count > 0)
+    {
+        // Opening packs is tracked in TCG progress only; never in HnS flags.
+        save->progressFlags |= TCG_PROGRESS_PACK_OPENED;
+    }
+    return count;
+}
+
+void TcgHns_Script_IsModeActive(struct ScriptContext *ctx)
+{
+    (void)ctx;
+    gSpecialVar_Result = Tcg_IsModeEnabled() ? TRUE : FALSE;
+}
+
+// Called by the NewBarkTown lab starter choice. Keep VAR_STARTER_MON intact:
+// the HnS translation maps 0/1/2 to the Bulbasaur/Charmander/Squirtle decks.
+void TcgHns_Script_StartAdventure(struct ScriptContext *ctx)
+{
+    struct TcgSaveData *save;
+
+    (void)ctx;
+    gSpecialVar_Result = FALSE;
+    Tcg_EnsureSaveData();
+    save = TcgSave_Get();
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return;
+
+    TcgMode_SetEnabled(TRUE);
+    GiveStarterDeck(VarGet(VAR_STARTER_MON));
+    save = TcgSave_Get();
+    if (save == NULL)
+        return;
+
+    save->progressFlags |= TCG_PROGRESS_INTRO_DONE | TCG_PROGRESS_MODE_CHOSEN;
+    save->progressFlags = TcgWorld_UpdateDerivedProgress(save->progressFlags);
+    TcgHns_SetStringToDeckName(gStringVar1, save->currentDeckIndex);
+    gSpecialVar_Result = TRUE;
+}
+
+void TcgHns_Script_OpenDeckPc(struct ScriptContext *ctx)
+{
+    (void)ctx;
+    if (!Tcg_IsModeEnabled())
+        return;
+
+    ScriptContext_Stop();
+    ShowPokemonStorageSystemPC();
+}
+
+void TcgHns_Script_DescribePack(struct ScriptContext *ctx)
+{
+    u8 packId = gSpecialVar_0x8004;
+
+    (void)ctx;
+    if (!Tcg_IsModeEnabled() || packId >= TcgWorld_GetPackCount())
+    {
+        StringCopy(gStringVar1, COMPOUND_STRING("Booster Pack"));
+        StringCopy(gStringVar2, COMPOUND_STRING("---"));
+        return;
+    }
+
+    StringCopy(gStringVar1, TcgWorld_GetPackName(packId));
+    ConvertIntToDecimalStringN(gStringVar2, TcgWorld_GetPackPrice(packId), STR_CONV_MODE_LEFT_ALIGN, 6);
+}
+
+void TcgHns_Script_BuyPack(struct ScriptContext *ctx)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u16 cards[TCG_WORLD_PACK_SIZE] = {0};
+    u8 packId = gSpecialVar_0x8004;
+    u16 price;
+    u8 count;
+
+    (void)ctx;
+    gSpecialVar_Result = FALSE;
+    if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return;
+    if (packId >= TcgWorld_GetPackCount()
+     || !TcgWorld_IsPackUnlocked(packId, save->progressFlags))
+        return;
+
+    price = TcgWorld_GetPackPrice(packId);
+    if (!IsEnoughMoney(&gSaveBlock1Ptr->money, price))
+        return;
+
+    RemoveMoney(&gSaveBlock1Ptr->money, price);
+    count = TcgHns_AddOpenedPackToCollection(packId, cards, ARRAY_COUNT(cards));
+    if (count == 0)
+        return;
+
+    StringCopy(gStringVar1, TcgWorld_GetPackName(packId));
+    TcgHns_SetStringToCardName(gStringVar2, cards[0]);
+    TcgHns_SetStringToCardName(gStringVar3, count > 1 ? cards[1] : cards[0]);
+    gSpecialVar_Result = TRUE;
+}
+
+void TcgHns_Script_ClaimStarterPack(struct ScriptContext *ctx)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u16 cards[TCG_WORLD_PACK_SIZE] = {0};
+    u8 count;
+
+    (void)ctx;
+    gSpecialVar_Result = FALSE;
+    if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return;
+    if (save->progressFlags & TCG_PROGRESS_STARTER_PACK)
+        return;
+
+    save->progressFlags |= TCG_PROGRESS_STARTER_PACK;
+    count = TcgHns_AddOpenedPackToCollection(0, cards, ARRAY_COUNT(cards));
+    if (count == 0)
+        return;
+
+    StringCopy(gStringVar1, TcgWorld_GetPackName(0));
+    TcgHns_SetStringToCardName(gStringVar2, cards[0]);
+    TcgHns_SetStringToCardName(gStringVar3, count > 1 ? cards[1] : cards[0]);
+    gSpecialVar_Result = TRUE;
+}
+
+void TcgHns_Script_OnRivalEncounter(struct ScriptContext *ctx)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u16 cards[TCG_WORLD_PACK_SIZE] = {0};
+    const u8 rivalDeck = 18; // Rival's Pallet
+    u8 count;
+
+    (void)ctx;
+    gSpecialVar_Result = FALSE;
+    if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return;
+    if (save->progressFlags & TCG_PROGRESS_RIVAL_REWARD)
+        return;
+
+    save->progressFlags |= TCG_PROGRESS_RIVAL_REWARD;
+    save->unlockedDefaultDecksMask |= (u32)1u << rivalDeck;
+    count = TcgHns_AddOpenedPackToCollection(0, cards, ARRAY_COUNT(cards));
+    if (count == 0)
+        return;
+
+    TcgHns_SetStringToDeckName(gStringVar1, rivalDeck);
+    TcgHns_SetStringToCardName(gStringVar2, cards[0]);
+    TcgHns_SetStringToCardName(gStringVar3, count > 1 ? cards[1] : cards[0]);
+    gSpecialVar_Result = TRUE;
+}
+
+// gymId 0..7: Johto gyms (Violet..Blackthorn); 8..15: Kanto gyms
+// (Pewter..Viridian). Each first clear unlocks the leader deck and one pack.
+void TcgHns_Script_OnGymVictory(struct ScriptContext *ctx)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u16 cards[TCG_WORLD_PACK_SIZE] = {0};
+    u8 gymId = gSpecialVar_0x8004;
+    u32 gymBit = TcgWorld_GymProgressBit(gymId);
+    u8 deckIndex;
+    u8 packId;
+    u8 count;
+
+    (void)ctx;
+    gSpecialVar_Result = FALSE;
+    if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return;
+    if (gymBit == 0 || (save->progressFlags & gymBit))
+        return;
+
+    deckIndex = TcgWorld_GetGymDeckIndex(gymId);
+    packId = TcgWorld_GetGymRewardPack(gymId);
+    if (deckIndex >= MAX_DEFAULT_DECKS || packId >= TcgWorld_GetPackCount())
+        return;
+
+    save->progressFlags |= gymBit;
+    save->progressFlags = TcgWorld_UpdateDerivedProgress(save->progressFlags);
+    save->unlockedDefaultDecksMask |= (u32)1u << deckIndex;
+    count = TcgHns_AddOpenedPackToCollection(packId, cards, ARRAY_COUNT(cards));
+    if (count == 0)
+        return;
+
+    TcgHns_SetStringToDeckName(gStringVar1, deckIndex);
+    TcgHns_SetStringToCardName(gStringVar2, cards[0]);
+    TcgHns_SetStringToCardName(gStringVar3, count > 1 ? cards[1] : cards[0]);
+    gSpecialVar_Result = TRUE;
+}
+
+#endif // IS_HNS

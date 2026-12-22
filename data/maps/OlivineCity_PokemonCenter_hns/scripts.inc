@@ -15,6 +15,8 @@ OlivineCity_EventScript_Fisher::
 	end
 
 OlivineCity_EventScript_Teacher::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, OlivineCity_EventScript_Teacher_Tcg
 	lock
 	faceplayer
 	msgbox OlivineCity_Text_PokecenterTeacher, MSGBOX_DEFAULT
@@ -34,3 +36,7 @@ OlivineCity_Text_PokecenterTeacher:
 	.string "CITY across the sea.\p"
 	.string "I heard him bragging about his\n"
 	.string "rare POKéMON all the time.$"
+
+OlivineCity_EventScript_Teacher_Tcg::
+	setvar VAR_0x8004, 2
+	goto TcgHns_EventScript_PackVendor

@@ -15,6 +15,8 @@ CherryGrove_Pokecenter_EventScript_Fisher::
 	end
 
 CherryGrove_Pokecenter_EventScript_Gentleman::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, CherryGrove_Pokecenter_EventScript_Gentleman_Tcg
 	lock
 	faceplayer
 	msgbox CherryGrove_Pokecenter_Text_Gentleman, MSGBOX_DEFAULT
@@ -55,3 +57,7 @@ CherryGrove_Pokecenter_Text_Lass:
 
 CherryGrove_Pokecenter_Text_Chansey:
 	.string "CHANSEY: Chaan! Sii!$"
+
+CherryGrove_Pokecenter_EventScript_Gentleman_Tcg::
+	setvar VAR_0x8004, 0
+	goto TcgHns_EventScript_PackVendor

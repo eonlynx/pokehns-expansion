@@ -60,6 +60,8 @@ EcruteakCity_PokemonCenter_EventScript_Woman::
 	end
 
 EcruteakCity_PokemonCenter_EventScript_Nerd::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, EcruteakCity_PokemonCenter_EventScript_Nerd_Tcg
 	lock
 	faceplayer
 	msgbox EcruteakCity_PokemonCenter1F_Text_GymGuide, MSGBOX_DEFAULT
@@ -140,3 +142,6 @@ EcruteakCity_PokemonCenter1F_Text_GymGuide:
 	.string "swarm…\p"
 	.string "I smell a conspiracy. I know it!$"
 
+
+EcruteakCity_PokemonCenter_EventScript_Nerd_Tcg::
+	goto TcgHns_EventScript_OpenDeckPc

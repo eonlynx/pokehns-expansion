@@ -14,6 +14,7 @@
 #include "tcg_flow.h"
 #include "tcg_attack_rules.h"
 #include "tcg_turn.h"
+#include "tcg_world.h"
 #include "pokemon.h"
 #include "random.h"
 #include "string_util.h"
@@ -3672,6 +3673,294 @@ static void TestTcgPhase5HnsTrainerDecksInHost(void)
     free(frlgVariants);
 }
 
+static void TestTcgPhase6HnsStarterAndWorldInHost(void)
+{
+    char *worldSrc = ReadSourceFile("src/tcg_world.c");
+    char *worldHeader = ReadSourceFile("src/data/tcg_hns_world.h");
+    char *storySrc = ReadSourceFile("src/tcg_hns_story.c");
+    char *tcgSrc = ReadSourceFile("src/tcg.c");
+    char *labSrc = ReadSourceFile("data/maps/NewBarkTown_Lab_hns/scripts.inc");
+    char *sharedSrc = ReadSourceFile("data/scripts/tcg_hns.inc");
+    char *eventScripts = ReadSourceFile("data/event_scripts.s");
+    char *globalH = ReadSourceFile("include/global.h");
+    char *shopSrc = ReadSourceFile("src/shop.c");
+    u32 progress;
+    u16 cardsA[5], cardsB[5], cardsTiny[2];
+    u32 seedA = 12345, seedB = 12345, seedTiny = 777;
+    u8 countA, countB, countTiny;
+    int packCards = 0;
+    int shopCards = 0;
+    bool uniqueGymDecks[MAX_DEFAULT_DECKS] = {0};
+    static const char *const packSets = "ABFLMPRS";
+    static const char *const gymFiles[] = {
+        "data/maps/VioletCity_Gym_hns/scripts.inc",
+        "data/maps/AzaleaTown_Gym_hns/scripts.inc",
+        "data/maps/GoldenrodCity_Gym_hns/scripts.inc",
+        "data/maps/EcruteakCity_Gym_hns/scripts.inc",
+        "data/maps/CianwoodGym_hns/scripts.inc",
+        "data/maps/OlivineCity_Gym_hns/scripts.inc",
+        "data/maps/MahoganyTown_Gym_hns/scripts.inc",
+        "data/maps/BlackthornCity_Gym_hns/scripts.inc",
+        "data/maps/PewterCity_Gym_hns/scripts.inc",
+        "data/maps/CeruleanCity_Gym_hns/scripts.inc",
+        "data/maps/VermilionCity_Gym_hns/scripts.inc",
+        "data/maps/CeladonCity_Gym_hns/scripts.inc",
+        "data/maps/FuchsiaCity_Gym_hns/scripts.inc",
+        "data/maps/SaffronCity_Gym_hns/scripts.inc",
+        "data/maps/SeafoamIslands_Gym_hns/scripts.inc",
+        "data/maps/ViridianCity_Gym_hns/scripts.inc",
+    };
+    static const char *const npcFiles[] = {
+        "data/maps/CherrygroveCity_PokemonCenter_hns/scripts.inc",
+        "data/maps/VioletCity_PokemonCenter_hns/scripts.inc",
+        "data/maps/AzaleaTown_PokemonCenter_hns/scripts.inc",
+        "data/maps/GoldenrodCity_DepartmentStore_1F_hns/scripts.inc",
+        "data/maps/EcruteakCity_PokemonCenter_hns/scripts.inc",
+        "data/maps/OlivineCity_PokemonCenter_hns/scripts.inc",
+        "data/maps/CianwoodPokecenter_hns/scripts.inc",
+        "data/maps/MahoganyTown_PokemonCenter_hns/scripts.inc",
+        "data/maps/BlackthornCity_PokemonCenter_hns/scripts.inc",
+        "data/maps/PalletTown_Lab_hns/scripts.inc",
+        "data/maps/PewterCity_PokemonCenter_hns/scripts.inc",
+        "data/maps/CeruleanCity_PokemonCenter_hns/scripts.inc",
+        "data/maps/VermilionCity_PokemonCenter_hns/scripts.inc",
+        "data/maps/CeladonCity_PokemonCenter_hns/scripts.inc",
+        "data/maps/FuchsiaCity_PokemonCenter_hns/scripts.inc",
+        "data/maps/SaffronCity_PokemonCenter_hns/scripts.inc",
+        "data/maps/LavenderTown_PokemonCenter_hns/scripts.inc",
+        "data/maps/CinnabarIsland_PokemonCenter_hns/scripts.inc",
+        "data/maps/ViridianCity_PokemonCenter_hns/scripts.inc",
+        "data/maps/IndigoPlateau_PokemonCenter_hns/scripts.inc",
+        "data/maps/VioletCity_Mart_hns/scripts.inc",
+        "data/maps/AzaleaTown_Mart_hns/scripts.inc",
+        "data/maps/PewterCity_Mart_hns/scripts.inc",
+        "data/maps/CeruleanCity_Mart_hns/scripts.inc",
+    };
+    static const char *const untouchedScripts[] = {
+        "data/maps/PalletTown_ProfessorOaksLab_Frlg/scripts.inc",
+        "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+        "data/scripts/pkmn_center_nurse.inc",
+        "data/scripts/pc.inc",
+    };
+
+    Check(worldSrc != NULL && worldHeader != NULL && storySrc != NULL && tcgSrc != NULL
+       && labSrc != NULL && sharedSrc != NULL && eventScripts != NULL && globalH != NULL
+       && shopSrc != NULL,
+          "Phase 6 HnS TCG sources and scripts are readable by the host harness");
+    if (worldSrc == NULL || worldHeader == NULL || storySrc == NULL || tcgSrc == NULL
+     || labSrc == NULL || sharedSrc == NULL || eventScripts == NULL || globalH == NULL
+     || shopSrc == NULL)
+    {
+        free(worldSrc); free(worldHeader); free(storySrc); free(tcgSrc); free(labSrc);
+        free(sharedSrc); free(eventScripts); free(globalH); free(shopSrc);
+        return;
+    }
+
+    // Explicit HnS starter translation without mutating VAR_STARTER_MON.
+    Check(TcgWorld_HnsStarterDeckIndex(0) == DEFAULT_DECK_BULBASAUR,
+          "HnS VAR_STARTER_MON 0 (Chikorita) maps to the Bulbasaur/Grass deck");
+    Check(TcgWorld_HnsStarterDeckIndex(1) == DEFAULT_DECK_CHARMANDER,
+          "HnS VAR_STARTER_MON 1 (Cyndaquil) maps to the Charmander/Fire deck");
+    Check(TcgWorld_HnsStarterDeckIndex(2) == DEFAULT_DECK_SQUIRTLE,
+          "HnS VAR_STARTER_MON 2 (Totodile) maps to the Squirtle/Water deck");
+    Check(TcgWorld_StarterDeckMask(0) == 1u && TcgWorld_StarterDeckMask(1) == (1u << 2)
+       && TcgWorld_StarterDeckMask(2) == (1u << 4),
+          "HnS starter masks unlock the matching default deck indices");
+    Check(strstr(tcgSrc, "#if IS_HNS\n    // HnS: 0 Chikorita -> Bulbasaur/Grass") != NULL
+       && strstr(tcgSrc, "deckIndex = TcgWorld_HnsStarterDeckIndex(starterNum);") != NULL
+       && strstr(tcgSrc, "deckIndex = DEFAULT_DECK_SQUIRTLE;") != NULL
+       && strstr(tcgSrc, "deckIndex = DEFAULT_DECK_CHARMANDER;") != NULL,
+          "GiveStarterDeck translates HnS starters under IS_HNS and preserves FRLG mapping");
+    Check(CountSubstring(labSrc, "setvar VAR_STARTER_MON, 0") == 1
+       && CountSubstring(labSrc, "setvar VAR_STARTER_MON, 1") == 1
+       && CountSubstring(labSrc, "setvar VAR_STARTER_MON, 2") == 1
+       && strstr(labSrc, "givemon PLAYER_STARTER_SPECIES") != NULL,
+          "HnS lab keeps VAR_STARTER_MON 0/1/2 assignment and the vanilla givemon path");
+    Check(strstr(labSrc, "call TcgHns_EventScript_OfferStarterDeck") != NULL
+       && strstr(labSrc, "goto_if_eq VAR_RESULT, TRUE, NewBarkTown_Lab_EventScript_ChoseStarter_Tcg") != NULL
+       && strstr(labSrc, "callnative TcgHns_Script_IsModeActive") != NULL
+       && strstr(labSrc, "TcgHns_EventScript_LabAidePack") != NULL,
+          "HnS lab hooks the TCG starter offer, mode gate and starter pack aide");
+    Check(strstr(storySrc, "void TcgHns_Script_StartAdventure") != NULL
+       && strstr(storySrc, "TcgMode_SetEnabled(TRUE);") != NULL
+       && strstr(storySrc, "GiveStarterDeck(VarGet(VAR_STARTER_MON));") != NULL
+       && strstr(storySrc, "TCG_PROGRESS_INTRO_DONE | TCG_PROGRESS_MODE_CHOSEN") != NULL,
+          "StartAdventure enables TCG mode and translates VAR_STARTER_MON into the starter deck");
+    Check(strstr(worldSrc, "VarGet") == NULL && strstr(worldSrc, "VarSet") == NULL
+       && strstr(sharedSrc, "TcgHns_Text_StarterDeckOffer") != NULL
+       && strstr(sharedSrc, "TcgHns_Text_ReceivedStarterDeck") != NULL,
+          "TCG starter translation leaves VAR_STARTER_MON storage untouched");
+
+    // Shops and packs: every tier/pool is non-empty and within base Gen 1 IDs.
+    Check(TcgWorld_GetPackCount() == 8, "eight Gen 1 set booster packs are defined");
+    Check(TcgWorld_GetShopTier(0) == 0, "fresh progress starts at shop tier 0");
+    for (u8 tier = 0; tier < 6; tier++)
+    {
+        u8 n = TcgWorld_GetShopCardCount(tier);
+        const u16 *items = TcgWorld_GetShopInventory(tier);
+
+        Check(n >= 12, "each TCG card shop tier has a useful stock list");
+        for (u8 i = 0; i < n; i++)
+        {
+            u16 cid = items[i];
+            Check(cid >= 1 && cid <= TCG_WORLD_GEN1_CARD_MAX,
+                  "shop entries stay inside the base Gen 1 card catalog");
+            Check(TcgWorld_GetCardPrice(cid) > 0, "every shop card has a positive money price");
+            shopCards++;
+        }
+    }
+    for (u8 pack = 0; pack < TcgWorld_GetPackCount(); pack++)
+    {
+        char setCode = (char)TcgWorld_GetPackSetCode(pack);
+        u8 poolCount = TcgWorld_GetPackPoolCount(pack);
+
+        Check(poolCount > 0 && strchr(packSets, setCode) != NULL,
+              "each booster pack maps to a base Gen 1 catalog set");
+        Check(TcgWorld_GetPackPrice(pack) > 0 && TcgWorld_GetPackName(pack) != NULL,
+              "each booster pack has a name and positive price");
+        Check(TcgWorld_IsPackUnlocked(pack, 0) == FALSE,
+              "no booster pack is available before TCG mode intro");
+        for (u8 i = 0; i < poolCount; i++)
+        {
+            u16 cid = TcgWorld_GetPackPoolCard(pack, i);
+            Check(cid >= 1 && cid <= TCG_WORLD_GEN1_CARD_MAX,
+                  "booster pools reference only existing base catalog card IDs");
+            packCards++;
+        }
+        Check(TcgWorld_GetPackPoolCard(pack, poolCount) == 0,
+              "booster pool lookups are bounds checked");
+    }
+    Check(shopCards > 0 && packCards == 431,
+          "booster pools cover the 431-card base Gen 1 catalog without surrogates");
+
+    // Progress gating across Johto and Kanto gyms.
+    progress = TCG_PROGRESS_INTRO_DONE;
+    Check(TcgWorld_IsPackUnlocked(0, progress) == TRUE
+       && TcgWorld_IsPackUnlocked(1, progress) == FALSE,
+          "intro unlocks the Base pack only");
+    progress |= TCG_WORLD_GYM_BIT(0) | TCG_WORLD_GYM_BIT(1);
+    Check(TcgWorld_GetShopTier(progress) == 1 && TcgWorld_IsPackUnlocked(1, progress) == TRUE,
+          "two Johto gyms unlock shop tier 1 and the second booster pack");
+    progress |= TCG_WORLD_GYM_BIT(2) | TCG_WORLD_GYM_BIT(3);
+    Check(TcgWorld_GetShopTier(progress) == 2 && TcgWorld_IsPackUnlocked(2, progress) == TRUE,
+          "four Johto gyms unlock shop tier 2 and the third booster pack");
+    progress |= TCG_WORLD_GYM_BIT(4) | TCG_WORLD_GYM_BIT(5);
+    Check(TcgWorld_GetShopTier(progress) == 3 && TcgWorld_IsPackUnlocked(3, progress) == TRUE,
+          "six Johto gyms unlock shop tier 3 and the fourth booster pack");
+    progress |= TCG_WORLD_GYM_BIT(6) | TCG_WORLD_GYM_BIT(7);
+    progress = TcgWorld_UpdateDerivedProgress(progress);
+    Check(TcgWorld_GetShopTier(progress) == 4 && TcgWorld_IsPackUnlocked(4, progress) == TRUE
+       && (progress & TCG_PROGRESS_JOHTO_CLEARED) != 0,
+          "all eight Johto gyms unlock tier 4, the fifth pack and Johto completion");
+    progress |= TCG_WORLD_GYM_BIT(8) | TCG_WORLD_GYM_BIT(9);
+    progress = TcgWorld_UpdateDerivedProgress(progress);
+    Check(TcgWorld_IsPackUnlocked(5, progress) == TRUE && TcgWorld_IsPackUnlocked(6, progress) == FALSE,
+          "two Kanto gyms unlock the sixth booster pack");
+    progress |= TCG_WORLD_GYM_BIT(10) | TCG_WORLD_GYM_BIT(11);
+    progress = TcgWorld_UpdateDerivedProgress(progress);
+    Check(TcgWorld_GetShopTier(progress) == 5 && TcgWorld_IsPackUnlocked(6, progress) == TRUE,
+          "four Kanto gyms unlock shop tier 5 and the seventh booster pack");
+    progress |= TCG_WORLD_GYM_BIT(12) | TCG_WORLD_GYM_BIT(13);
+    progress = TcgWorld_UpdateDerivedProgress(progress);
+    Check(TcgWorld_IsPackUnlocked(7, progress) == TRUE, "six Kanto gyms unlock the final booster pack");
+    progress |= TCG_WORLD_GYM_BIT(14) | TCG_WORLD_GYM_BIT(15);
+    progress = TcgWorld_UpdateDerivedProgress(progress);
+    Check((progress & TCG_PROGRESS_KANTO_CLEARED) != 0
+       && TcgWorld_CountGymBits(progress, 0, 8) == 8
+       && TcgWorld_CountGymBits(progress, 8, 8) == 8,
+          "all sixteen Johto/Kanto gym bits set completion");
+
+    for (u8 gym = 0; gym < TCG_WORLD_GYM_COUNT; gym++)
+    {
+        u8 deck = TcgWorld_GetGymDeckIndex(gym);
+        u8 pack = TcgWorld_GetGymRewardPack(gym);
+
+        Check(deck < MAX_DEFAULT_DECKS && uniqueGymDecks[deck] == FALSE,
+              "every Johto/Kanto gym maps to a unique unlockable default deck");
+        Check(pack < TcgWorld_GetPackCount() && TcgWorld_GymProgressBit(gym) != 0,
+              "every gym has a valid reward pack and distinct progress bit");
+        if (deck < MAX_DEFAULT_DECKS)
+            uniqueGymDecks[deck] = TRUE;
+    }
+
+    countA = TcgWorld_OpenPack(1, &seedA, cardsA, 5);
+    countB = TcgWorld_OpenPack(1, &seedB, cardsB, 5);
+    Check(countA == 5 && countB == 5 && memcmp(cardsA, cardsB, sizeof(cardsA)) == 0
+       && seedA == seedB,
+          "booster opening is deterministic for a given seed");
+    for (u8 i = 0; i < countA; i++)
+    {
+        bool found = FALSE;
+        for (u8 j = 0; j < TcgWorld_GetPackPoolCount(1); j++)
+        {
+            if (TcgWorld_GetPackPoolCard(1, j) == cardsA[i])
+                found = TRUE;
+        }
+        Check(found, "opened pack cards come from that pack's catalog set");
+    }
+    countTiny = TcgWorld_OpenPack(0, &seedTiny, cardsTiny, 2);
+    Check(countTiny == 2, "booster opening respects the caller's output capacity");
+    Check(TcgWorld_OpenPack(99, &seedTiny, cardsTiny, 2) == 0,
+          "invalid booster pack IDs open nothing");
+
+    // HnS-only script/flag isolation.
+    Check(strstr(eventScripts, "#if IS_HNS\n\t.include \"data/scripts/field_move_scripts_hns.inc\"\n\t.include \"data/scripts/tcg_hns.inc\"\n#else") != NULL,
+          "shared TCG scripts are included only in the IS_HNS event script block");
+    Check(strstr(sharedSrc, "TcgHns_EventScript_PackVendor::") != NULL
+       && strstr(sharedSrc, "TcgHns_EventScript_OpenDeckPc::") != NULL
+       && strstr(sharedSrc, "TcgHns_EventScript_GymReward::") != NULL
+       && strstr(sharedSrc, "TcgHns_EventScript_RivalReward::") != NULL
+       && strstr(sharedSrc, "callnative TcgHns_Script_IsModeActive") == NULL,
+          "shared TCG script helpers cover packs, deck PC, gyms and rival rewards");
+    for (u32 i = 0; i < ARRAY_COUNT(gymFiles); i++)
+    {
+        char *gym = ReadSourceFile(gymFiles[i]);
+        Check(gym != NULL && strstr(gym, "callnative TcgHns_Script_OnGymVictory") != NULL
+           && strstr(gym, "call_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_GymReward") != NULL,
+              "every Johto/Kanto HnS gym script has a TCG victory reward hook");
+        free(gym);
+    }
+    for (u32 i = 0; i < ARRAY_COUNT(npcFiles); i++)
+    {
+        char *npc = ReadSourceFile(npcFiles[i]);
+        Check(npc != NULL && strstr(npc, "callnative TcgHns_Script_IsModeActive") != NULL
+           && (strstr(npc, "TcgHns_EventScript_PackVendor") != NULL
+            || strstr(npc, "TcgHns_EventScript_OpenDeckPc") != NULL),
+              "Johto/Kanto HnS center/mart/lab NPCs gate TCG pack or deck-PC service on mode");
+        free(npc);
+    }
+    for (u32 i = 0; i < ARRAY_COUNT(untouchedScripts); i++)
+    {
+        char *other = ReadSourceFile(untouchedScripts[i]);
+        Check(other != NULL && strstr(other, "TcgHns_") == NULL && strstr(other, "TcgWorld_") == NULL,
+              "FRLG/Emerald/shared vanilla scripts stay free of HnS TCG hooks");
+        free(other);
+    }
+    Check(strstr(storySrc, "#if IS_HNS\n") != NULL
+       && strstr(storySrc, "FlagSet") == NULL && strstr(storySrc, "FlagClear") == NULL
+       && strstr(storySrc, "progressFlags") != NULL
+       && strstr(storySrc, "ShowPokemonStorageSystemPC()") != NULL,
+          "HnS TCG story state uses SaveBlock3 progressFlags, not HnS flags, and opens the deck PC menu");
+    Check(strstr(globalH, "u32 progressFlags;         // TCG-only story/progress bits, separate from HnS flags") != NULL
+       && strstr(globalH, "struct TcgSaveData tcg;") != NULL
+       && strstr(worldSrc, "FlagSet") == NULL && strstr(worldSrc, "FlagClear") == NULL,
+          "TCG progress remains isolated in SaveBlock3->tcg.progressFlags");
+    Check(strstr(shopSrc, "#if IS_HNS\n#include \"constants/flags.h\"") != NULL
+       && strstr(shopSrc, "if (Tcg_IsModeEnabled())\n    {\n        CreateShopMenu(MART_TYPE_TCG);") != NULL
+       && strstr(shopSrc, "SetTcgCardShopInventory();") != NULL
+       && strstr(shopSrc, "TcgWorld_GetShopTier") != NULL
+       && strstr(shopSrc, "AddCardToBag(tItemId, tItemCount)") != NULL,
+          "HnS marts switch to the audited Gen 1 TCG card shop only when TCG mode is enabled");
+    Check(strstr(storySrc, "TcgHns_Script_OnGymVictory") != NULL
+       && strstr(storySrc, "TcgHns_Script_OnRivalEncounter") != NULL
+       && strstr(storySrc, "TcgHns_Script_ClaimStarterPack") != NULL
+       && strstr(storySrc, "TcgHns_AddOpenedPackToCollection") != NULL,
+          "HnS story, rival and gym natives are wired to the TCG collection");
+
+    free(worldSrc); free(worldHeader); free(storySrc); free(tcgSrc); free(labSrc);
+    free(sharedSrc); free(eventScripts); free(globalH); free(shopSrc);
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -3704,6 +3993,7 @@ int main(void)
     RUN_TEST(TestTcgPhase4CMusicInHost);
     RUN_TEST(TestTcgPhase4CBattleAnimationsInHost);
     RUN_TEST(TestTcgPhase5HnsTrainerDecksInHost);
+    RUN_TEST(TestTcgPhase6HnsStarterAndWorldInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

@@ -20,7 +20,8 @@ HOST_SOURCES := \
 	$(ROOT)/src/tcg_trainer_cards.c \
 	$(ROOT)/src/tcg_flow.c \
 	$(ROOT)/src/tcg_attack_rules.c \
-	$(ROOT)/src/tcg_save.c
+	$(ROOT)/src/tcg_save.c \
+	$(ROOT)/src/tcg_world.c
 HOST_HEADERS := $(wildcard $(STUB_DIR)/*.h $(STUB_DIR)/constants/*.h) \
 	$(wildcard $(ROOT)/include/tcg*.h $(ROOT)/include/constants/tcg_cards.h)
 

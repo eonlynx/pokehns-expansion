@@ -42,6 +42,8 @@ NewBarkTown_Lab_EventScript_TriggerStartLab::
 	end
 
 NewBarkTown_EventScript_Aide1::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_LabAidePack
 	lock
 	faceplayer
 	msgbox NewBarkTown_Lab_Text_AideAlwaysBusy, MSGBOX_DEFAULT
@@ -238,6 +240,8 @@ NewBarkTown_Lab_EventScript_ChoseStarter::
 	hidemonpic
 	removeobject VAR_LAST_TALKED
 	msgbox NewBarkTown_Lab_Text_ChoseStarter, MSGBOX_DEFAULT
+	call TcgHns_EventScript_OfferStarterDeck
+	goto_if_eq VAR_RESULT, TRUE, NewBarkTown_Lab_EventScript_ChoseStarter_Tcg
 	call_if_eq VAR_STARTER_MON, 0, NewBarkTown_Lab_EventScript_GiveStarter_Chikorita
 	call_if_eq VAR_STARTER_MON, 1, NewBarkTown_Lab_EventScript_GiveStarter_Cyndaquil
 	call_if_eq VAR_STARTER_MON, 2, NewBarkTown_Lab_EventScript_GiveStarter_Totodile
@@ -250,6 +254,14 @@ NewBarkTown_Lab_EventScript_ChoseStarter::
 	goto_if_eq VAR_RESULT, TRUE, NewBarkTown_Lab_EventScript_ChoseStarter_NicknameStarter_Nuzlocke
 	msgbox NewBarkTown_Lab_Text_Nickname, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, NewBarkTown_Lab_EventScript_NicknameStarter
+	callnative UpdateFollowingPokemon
+	release
+	end
+
+NewBarkTown_Lab_EventScript_ChoseStarter_Tcg::
+	playfanfare MUS_OBTAIN_ITEM
+	message TcgHns_Text_ReceivedStarterDeck
+	waitfanfare
 	callnative UpdateFollowingPokemon
 	release
 	end

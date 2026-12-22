@@ -58,6 +58,9 @@ CianwoodGym_EventScript_ChuckVictory::
 	call Common_EventScript_PlayGymBadgeFanfare
 	msgbox CianwoodGym_Text_ChuckBadgeSpeech, MSGBOX_DEFAULT
 	setflag FLAG_BADGE05_GET
+	setvar VAR_0x8004, 4
+	callnative TcgHns_Script_OnGymVictory
+	call_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_GymReward
 	setflag FLAG_DEFEATED_CIANWOOD_GYM
 	addvar VAR_NUM_BADGES, 1
 	setvar VAR_0x8008, 5

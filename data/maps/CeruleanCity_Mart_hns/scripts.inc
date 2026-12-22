@@ -6,6 +6,8 @@ CeruleanCity_Mart_EventScript_Juggler::
 	end
 
 CeruleanCity_Mart_EventScript_CooltrainerF::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, CeruleanCity_Mart_EventScript_CooltrainerF_Tcg
 	msgbox CeruleanMart_Text_CooltrainerF, MSGBOX_NPC
 	end
 
@@ -19,3 +21,7 @@ CeruleanMart_Text_CooltrainerF:
 	.string "MISTY is about the only person in\n"
 	.string "town who can beat the trainers at\l"
 	.string "CERULEAN's CAPE.$"
+
+CeruleanCity_Mart_EventScript_CooltrainerF_Tcg::
+	setvar VAR_0x8004, 4
+	goto TcgHns_EventScript_PackVendor

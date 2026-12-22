@@ -93,6 +93,8 @@ CianwoodCity_Text_GymGuideWin:
 	.string "I could tell by looking at you!$"
 
 CianwoodPokecenter_EventScript_Nerd::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, CianwoodPokecenter_EventScript_Nerd_Tcg
 	lock
 	faceplayer
 	msgbox CianwoodCity_Text_PokecenterSuperNerd, MSGBOX_DEFAULT
@@ -106,3 +108,6 @@ CianwoodCity_Text_PokecenterSuperNerd:
 	.string "Don't you?\p"
 	.string "I'm going to get into a bunch of\n"
 	.string "battles, and show off my POKéMON!$"
+
+CianwoodPokecenter_EventScript_Nerd_Tcg::
+	goto TcgHns_EventScript_OpenDeckPc

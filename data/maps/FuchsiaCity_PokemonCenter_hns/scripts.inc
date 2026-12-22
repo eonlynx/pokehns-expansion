@@ -8,6 +8,8 @@ FuchsiaCity_PokemonCenter_OnTransition::
 	end
 
 FuchsiaCity_PokemonCenter_EventScript_CooltrainerM::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, FuchsiaCity_PokemonCenter_EventScript_CooltrainerM_Tcg
 	msgbox FuchsiaCity_PokemonCenter1F_Text_CooltrainerM, MSGBOX_NPC
 	end
 
@@ -56,3 +58,7 @@ FuchsiaCity_PokemonCenter1F_Text_JanineImpersonator1:
 FuchsiaCity_PokemonCenter1F_Text_JanineImpersonator2:
 	.string "See? I look just like her now!$"
 
+
+FuchsiaCity_PokemonCenter_EventScript_CooltrainerM_Tcg::
+	setvar VAR_0x8004, 5
+	goto TcgHns_EventScript_PackVendor

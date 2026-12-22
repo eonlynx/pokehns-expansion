@@ -6,6 +6,8 @@ PewterCity_Mart_EventScript_Youngster::
 	end
 
 PewterCity_Mart_EventScript_Nerd::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, PewterCity_Mart_EventScript_Nerd_Tcg
 	msgbox PewterCity_Mart_Text_SuperNerd, MSGBOX_NPC
 	end
 
@@ -20,3 +22,7 @@ PewterCity_Mart_Text_SuperNerd:
 	.string "He was saying the MAGIKARP from the\n"
 	.string "LAKE OF RAGE were excellent.$"
 
+
+PewterCity_Mart_EventScript_Nerd_Tcg::
+	setvar VAR_0x8004, 4
+	goto TcgHns_EventScript_PackVendor

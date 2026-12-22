@@ -11,6 +11,8 @@ MahoganyTown_PokemonCenter_EventScript_Hiker::
 	end
 	
 MahoganyTown_PokemonCenter_EventScript_Boy::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, MahoganyTown_PokemonCenter_EventScript_Boy_Tcg
 	msgbox MahoganyTown_PokemonCenter_Text_Youngster, MSGBOX_NPC
 	end
 
@@ -35,3 +37,7 @@ MahoganyTown_PokemonCenter_Text_CooltrainerF:
     .string "evolve,\p"
     .string "but they also learn moves more\n"
     .string "slowly.$"
+
+MahoganyTown_PokemonCenter_EventScript_Boy_Tcg::
+	setvar VAR_0x8004, 3
+	goto TcgHns_EventScript_PackVendor

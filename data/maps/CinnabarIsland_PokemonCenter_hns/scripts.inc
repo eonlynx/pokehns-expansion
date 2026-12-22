@@ -7,6 +7,8 @@ CinnabarIsland_PokemonCenter_OnTransition::
 	end
 
 CinnabarIsland_PokemonCenter_EventScript_Cooltrainer::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, CinnabarIsland_PokemonCenter_EventScript_Cooltrainer_Tcg
 	msgbox CinnabarIsland_PokemonCenter1F_Text_CooltrainerF, MSGBOX_NPC
 	end
 
@@ -22,3 +24,7 @@ CinnabarIsland_PokemonCenter1F_Text_CooltrainerF:
 CinnabarIsland_PokemonCenter1F_Text_Fisher:
 	.string "It's been a year since the volcano\n"
 	.string "erupted.$"
+
+CinnabarIsland_PokemonCenter_EventScript_Cooltrainer_Tcg::
+	setvar VAR_0x8004, 5
+	goto TcgHns_EventScript_PackVendor

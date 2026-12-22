@@ -1,0 +1,131 @@
+@ Phase 6 HnS-only TCG story, shop, pack and deck helpers.
+@ Included from data/event_scripts.s only under #if IS_HNS.
+
+TcgHns_EventScript_OfferStarterDeck::
+	msgbox TcgHns_Text_StarterDeckOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TcgHns_EventScript_OfferStarterDeck_No
+	callnative TcgHns_Script_StartAdventure
+	goto_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_OfferStarterDeck_Yes
+	return
+
+TcgHns_EventScript_OfferStarterDeck_No::
+	setvar VAR_RESULT, FALSE
+	return
+
+TcgHns_EventScript_OfferStarterDeck_Yes::
+	setvar VAR_RESULT, TRUE
+	return
+
+TcgHns_EventScript_OpenDeckPc::
+	lock
+	faceplayer
+	msgbox TcgHns_Text_DeckPcIntro, MSGBOX_DEFAULT
+	closemessage
+	callnative TcgHns_Script_OpenDeckPc
+	waitstate
+	release
+	end
+
+TcgHns_EventScript_PackVendor::
+	lock
+	faceplayer
+	callnative TcgHns_Script_DescribePack
+	msgbox TcgHns_Text_PackVendorOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TcgHns_EventScript_PackVendor_Decline
+	callnative TcgHns_Script_BuyPack
+	goto_if_eq VAR_RESULT, FALSE, TcgHns_EventScript_PackVendor_Fail
+	playfanfare MUS_OBTAIN_ITEM
+	waitfanfare
+	msgbox TcgHns_Text_PackVendorResult, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+TcgHns_EventScript_PackVendor_Decline::
+	msgbox TcgHns_Text_PackVendorDecline, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+TcgHns_EventScript_PackVendor_Fail::
+	msgbox TcgHns_Text_PackVendorFail, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+TcgHns_EventScript_LabAidePack::
+	lock
+	faceplayer
+	callnative TcgHns_Script_ClaimStarterPack
+	goto_if_eq VAR_RESULT, FALSE, TcgHns_EventScript_LabAidePack_Already
+	playfanfare MUS_OBTAIN_ITEM
+	waitfanfare
+	msgbox TcgHns_Text_PackVendorResult, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+TcgHns_EventScript_LabAidePack_Already::
+	msgbox TcgHns_Text_LabAideAlready, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+TcgHns_EventScript_GymReward::
+	msgbox TcgHns_Text_GymReward, MSGBOX_DEFAULT
+	closemessage
+	return
+
+TcgHns_EventScript_RivalReward::
+	msgbox TcgHns_Text_RivalReward, MSGBOX_DEFAULT
+	closemessage
+	return
+
+TcgHns_Text_StarterDeckOffer:
+	.string "A new way to battle is spreading:\n"
+	.string "the POKéMON TRADING CARD GAME!\p"
+	.string "Would you like to start your\n"
+	.string "adventure as a TCG duelist?$"
+
+TcgHns_Text_ReceivedStarterDeck:
+	.string "{PLAYER} received the {STR_VAR_1}\n"
+	.string "thematic starter deck!$"
+
+TcgHns_Text_DeckPcIntro:
+	.string "This PC manages your TCG decks.\p"
+	.string "You can edit custom decks, check the\l"
+	.string "current deck, and swap unlocked\l"
+	.string "default decks here.$"
+
+TcgHns_Text_PackVendorOffer:
+	.string "The {STR_VAR_1} costs ¥{STR_VAR_2}.\p"
+	.string "Would you like to buy one?$"
+
+TcgHns_Text_PackVendorResult:
+	.string "You opened the {STR_VAR_1}!\p"
+	.string "You got {STR_VAR_2}, {STR_VAR_3},\l"
+	.string "and more cards for your collection!$"
+
+TcgHns_Text_PackVendorDecline:
+	.string "Come back whenever you want to\n"
+	.string "open more booster packs!$"
+
+TcgHns_Text_PackVendorFail:
+	.string "You don't have enough money, or\n"
+	.string "that pack isn't available yet.$"
+
+TcgHns_Text_LabAideAlready:
+	.string "Your TCG collection is growing.\p"
+	.string "Win more GYM BADGES to unlock\n"
+	.string "more booster packs and decks!$"
+
+TcgHns_Text_GymReward:
+	.string "Your TCG GYM victory unlocked the\n"
+	.string "{STR_VAR_1} deck!\p"
+	.string "You also opened a booster pack and\l"
+	.string "got {STR_VAR_2} and {STR_VAR_3}!$"
+
+TcgHns_Text_RivalReward:
+	.string "Your rival sparked your TCG spirit!\p"
+	.string "You unlocked the {STR_VAR_1} deck and\l"
+	.string "got {STR_VAR_2} and {STR_VAR_3}!$"

@@ -7,6 +7,8 @@ CeladonCity_PokemonCenter_OnTransition::
 	end
 
 CeladonCity_PokemonCenter_EventScript_CooltrainerF::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, CeladonCity_PokemonCenter_EventScript_CooltrainerF_Tcg
 	msgbox CeladonCity_PokemonCenter1F_Text_CooltrainerF, MSGBOX_NPC
 	end
 
@@ -53,3 +55,7 @@ Celadon_Text_NoBeasts:
 	.string "If you catch even one, I hope\n"
 	.string "that you'll inform me.\p"
 	.string "I'm counting on you, {PLAYER}!$"
+
+CeladonCity_PokemonCenter_EventScript_CooltrainerF_Tcg::
+	setvar VAR_0x8004, 5
+	goto TcgHns_EventScript_PackVendor

@@ -10,6 +10,8 @@ GoldenrodDeptStore1_EventScript_Receptionist::
 	release
 	end
 GoldenrodDeptStore1_EventScript_Gentleman::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, GoldenrodDeptStore1_EventScript_Gentleman_Tcg
 	lock
 	faceplayer
 	msgbox GoldenrodDeptStore1_Text_Gentleman, MSGBOX_DEFAULT
@@ -64,3 +66,7 @@ GoldenrodDeptStore1_Text_Directory:
     .string "5F TM CORNER\p"
     .string "6F TRANQUIL SQUARE\p"
     .string "ROOFTOP LOOKOUT$"
+
+GoldenrodDeptStore1_EventScript_Gentleman_Tcg::
+	setvar VAR_0x8004, 1
+	goto TcgHns_EventScript_PackVendor

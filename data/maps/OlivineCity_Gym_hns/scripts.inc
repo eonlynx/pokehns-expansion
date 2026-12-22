@@ -233,6 +233,9 @@ OlivineCity_Gym_EventScript_JasmineVictory::
 	call Common_EventScript_PlayGymBadgeFanfare
 	msgbox OlivineCity_Gym_Text_JasmineBadgeSpeech, MSGBOX_DEFAULT
 	setflag FLAG_BADGE06_GET
+	setvar VAR_0x8004, 5
+	callnative TcgHns_Script_OnGymVictory
+	call_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_GymReward
 	setflag FLAG_DEFEATED_OLIVINE_CITY_GYM
 	addvar VAR_NUM_BADGES, 1
 	setvar VAR_0x8008, 6

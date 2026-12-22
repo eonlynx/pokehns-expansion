@@ -7,6 +7,8 @@ LavenderTown_PokemonCenter_OnTransition::
 	end
 
 LavenderTown_PokemonCenter_EventScript_Gent::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, LavenderTown_PokemonCenter_EventScript_Gent_Tcg
 	msgbox LavenderTown_PokemonCenter1F_Text_Gentleman, MSGBOX_NPC
 	end
 
@@ -48,3 +50,7 @@ LavenderTown_PokemonCenter1F_Text_Youngster_ReturnedMachinePart:
 	.string "He said they're back on the air\n"
 	.string "because the POWER PLANT is running\l"
 	.string "smoothly again.$"
+
+LavenderTown_PokemonCenter_EventScript_Gent_Tcg::
+	setvar VAR_0x8004, 4
+	goto TcgHns_EventScript_PackVendor

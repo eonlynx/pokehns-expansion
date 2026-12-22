@@ -16,6 +16,8 @@ VermilionPokeCenter_EventScript_FishingGuru2::
 	end
 
 VermilionPokeCenter_EventScript_Sailor::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, VermilionPokeCenter_EventScript_Sailor_Tcg
 	msgbox VermilionCity_PokemonCenter1F_Text_Sailor, MSGBOX_NPC
 	end
 
@@ -44,3 +46,7 @@ VermilionCity_PokemonCenter1F_Text_BugCatcher:
 	.string "never seen before.\p"
 	.string "Oh, I get it. You got them in\n"
 	.string "JOHTO.$"
+
+VermilionPokeCenter_EventScript_Sailor_Tcg::
+	setvar VAR_0x8004, 4
+	goto TcgHns_EventScript_PackVendor

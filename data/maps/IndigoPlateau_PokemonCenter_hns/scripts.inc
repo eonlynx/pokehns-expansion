@@ -23,6 +23,8 @@ IndigoPlateau_Pokecenter_OnTransition::
 
 
 IndigoPlateau_EventScript_Cooltrainer::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, IndigoPlateau_EventScript_Cooltrainer_Tcg
 	msgbox IndigoPlateau_Text_CooltrainerM, MSGBOX_NPC
 	end
 
@@ -162,3 +164,6 @@ IndigoPlateau_Text_TeleportGuyNo:
 
 IndigoPlateau_Text_Abra:
     .string "ABRA: Aabra…$"
+
+IndigoPlateau_EventScript_Cooltrainer_Tcg::
+	goto TcgHns_EventScript_OpenDeckPc

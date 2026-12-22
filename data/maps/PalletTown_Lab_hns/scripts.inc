@@ -56,10 +56,14 @@ PalletTown_Lab_EventScript_OakDex::
 	end
 
 PalletTown_Lab_EventScript_Assistant1::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, PalletTown_Lab_EventScript_Assistant1_Tcg
 	msgbox PalletTown_Lab_Text_OaksAssistant1, MSGBOX_NPC
 	end
 
 PalletTown_Lab_EventScript_Assistant2::
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, PalletTown_Lab_EventScript_Assistant2_Tcg
 	msgbox PalletTown_Lab_Text_OaksAssistant2, MSGBOX_NPC
 	end
 
@@ -154,3 +158,10 @@ PalletTown_Lab_Text_OaksLabPC:
 	.string "getting quite a reputation.\p"
 	.string "I'm delighted to hear that.\p"
 	.string "ELM in NEW BARK TOWN 8-)$"
+
+PalletTown_Lab_EventScript_Assistant1_Tcg::
+	setvar VAR_0x8004, 4
+	goto TcgHns_EventScript_PackVendor
+
+PalletTown_Lab_EventScript_Assistant2_Tcg::
+	goto TcgHns_EventScript_OpenDeckPc

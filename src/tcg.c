@@ -1,5 +1,6 @@
 #include "global.h"
 #include "tcg.h"
+#include "tcg_world.h"
 #include "tcg_mon.h"
 #include "tcg_hand.h"
 #include "tcg_field.h"
@@ -573,6 +574,11 @@ bool8 GetTcgFollowerMon(struct Pokemon *mon)
 void GiveStarterDeck(u8 starterNum)
 {
     u8 deckIndex;
+#if IS_HNS
+    // HnS: 0 Chikorita -> Bulbasaur/Grass, 1 Cyndaquil -> Charmander/Fire,
+    // 2 Totodile -> Squirtle/Water. VAR_STARTER_MON is left untouched.
+    deckIndex = TcgWorld_HnsStarterDeckIndex(starterNum);
+#else
     // FireRed PLAYER_STARTER_NUM / VAR_STARTER_MON:
     // 0 = Bulbasaur, 1 = Squirtle, 2 = Charmander.
     if (starterNum == 0)
@@ -581,6 +587,7 @@ void GiveStarterDeck(u8 starterNum)
         deckIndex = DEFAULT_DECK_SQUIRTLE;
     else
         deckIndex = DEFAULT_DECK_CHARMANDER;
+#endif
 
     TcgSave_Get()->isCurrentDeckDefault = TRUE;
     TcgSave_Get()->currentDeckIndex = deckIndex;

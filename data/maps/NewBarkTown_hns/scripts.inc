@@ -163,6 +163,8 @@ NewBarkTown_EventScript_Silver::
 	applymovement LOCALID_SILVER, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	waitmovement 0
+	callnative TcgHns_Script_OnRivalEncounter
+	call_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_RivalReward
 	release
 	end
 
