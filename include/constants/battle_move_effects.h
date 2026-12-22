@@ -335,7 +335,45 @@ enum __attribute__((packed)) BattleMoveEffects
     EFFECT_STONE_AXE, // Not to be confused with MOVE_EFFECT_STEALTH_ROCK. They have two different activation timings.
     EFFECT_CEASELESS_EDGE, // Same applies to spikes
     EFFECT_SPECIES_POWER_OVERRIDE, // Uses argument field to for the species, power and (number of hits, used only for multi hit moves)
+
+    // TCG-only move effects. Keep these unique enum values and additive at
+    // the end so existing vanilla/HnS effect IDs never shift.
+    EFFECT_TCG_COIN_DAMAGE_BONUS,
+    EFFECT_TCG_SELF_DAMAGE_COIN,
+    EFFECT_TCG_DISCARD_USER_ENERGY,
+    EFFECT_TCG_DISCARD_TARGET_ENERGY,
+    EFFECT_TCG_BENCH_SNIPER,
+    EFFECT_TCG_HEAL_USER,
+    EFFECT_TCG_DISABLE_MOVE,
+    EFFECT_TCG_BLIND_TARGET,
+    EFFECT_TCG_DAMAGE_MULTI_COIN,
+    EFFECT_TCG_SELF_DAMAGE_FIXED,
+    EFFECT_TCG_SCALING_ENERGY,
+    EFFECT_TCG_SCALING_DAMAGE_SELF,
+    EFFECT_TCG_INFLICT_POISON,
+    EFFECT_TCG_INFLICT_SLEEP,
+    EFFECT_TCG_INFLICT_PARALYSIS,
+    EFFECT_TCG_INFLICT_CONFUSION,
+    // H4.4 data-driven rules (parameters live in TcgAttackRule table).
+    EFFECT_TCG_RULE_DAMAGE,
+    EFFECT_TCG_RULE_POST,
+
     NUM_BATTLE_MOVE_EFFECTS,
 };
+
+// Compatibility aliases used by catalog/move metadata. Kept here so the
+// Phase-1 data layer compiles before include/tcg.h is integrated in Phase 2.
+#ifndef EFFECT_TCG_MULTI_COIN_HIT
+#define EFFECT_TCG_MULTI_COIN_HIT        EFFECT_TCG_DAMAGE_MULTI_COIN
+#endif
+#ifndef EFFECT_TCG_SELFDESTRUCT
+#define EFFECT_TCG_SELFDESTRUCT          EFFECT_TCG_SELF_DAMAGE_FIXED
+#endif
+#ifndef EFFECT_TCG_ENERGY_BOOST
+#define EFFECT_TCG_ENERGY_BOOST          EFFECT_TCG_SCALING_ENERGY
+#endif
+#ifndef EFFECT_TCG_RAGE_DAMAGE_BOOST
+#define EFFECT_TCG_RAGE_DAMAGE_BOOST     EFFECT_TCG_SCALING_DAMAGE_SELF
+#endif
 
 #endif  // GUARD_CONSTANTS_BATTLE_MOVE_EFFECTS_H

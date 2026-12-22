@@ -1,0 +1,1597 @@
+# TCG POCKET MOVES MECHANICS AUDIT REPORT
+# Total active TCG moves: 398
+
+MOVE_CONSTANT              | VISIBLE_NAME     | POWER | EFFECT_CONSTANT                    | RESOLVING_MECHANIC / FUNCTION
+-----------------------------------------------------------------------------------------------------------------------------
+MOVE_ABSORB                | Absorb           | 40    | EFFECT_TCG_HEAL_USER               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_HEAL_USER)
+  Line 1: "Heals 20 HP of damage from\n"
+  Line 2: "this Pokémon."
+
+MOVE_ACID                  | Acid             | 20    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_AEROBLAST             | Aeroblast        | 20    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_AGILITY               | Agility          | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_ALLY_SWITCH           | Dark Amplifi     | 20    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_AMNESIA               | Amnesia          | 0     | EFFECT_TCG_DISABLE_MOVE            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISABLE_MOVE)
+  Line 1: "Disables 1 of the foe's\n"
+  Line 2: "attacks on their next turn."
+
+MOVE_APPLE_ACID            | Gas Explosio     | 40    | EFFECT_TCG_SELF_DAMAGE_COIN        | ApplyModifiersAfterDmgRoll (EFFECT_TCG_SELF_DAMAGE_COIN)
+  Line 1: "Powerful strike; user also\n"
+  Line 2: "takes 20 HP recoil damage."
+
+MOVE_AQUA_JET              | Irongrip         | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_AQUA_RING             | Aurora Wave      | 30    | EFFECT_TCG_INFLICT_CONFUSION       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_CONFUSION)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Confused."
+
+MOVE_AQUA_TAIL             | Hide in Shel     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_ARM_THRUST            | Drag Off         | 20    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_AROMATHERAPY          | Spit Poison      | 0     | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Poisoned."
+
+MOVE_ATTRACT               | Do the Wave      | 10    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_AURA_SPHERE           | Call for Fri     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_AURORA_BEAM           | Aurora Beam      | 50    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 50 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_AVALANCHE             | Avalanche        | 60    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 60 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_BARRAGE               | Rolling Tack     | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_BARRIER               | Barrier          | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Discard 1 Energy attached\n"
+  Line 2: "to this Pokémon to attack."
+
+MOVE_BATON_PASS            | Tongue Wrap      | 10    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_BELLY_DRUM            | Gale             | 20    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_BIDE                  | Kick Away        | 20    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_BIND                  | Bind             | 20    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_BITE                  | Bite             | 40    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_BLAST_BURN            | Nine Tails       | 10    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_BLAZE_KICK            | Perplex          | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_BLIZZARD              | Blizzard         | 50    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_BLUE_FLARE            | Fire Wing        | 50    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 50 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_BODY_SLAM             | Body Slam        | 30    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_BOLT_STRIKE           | Speed Ball       | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_BONEMERANG            | Bonemerang       | 30    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 30 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_BOUNCY_BUBBLE         | Tentacle Gri     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_BRANCH_POKE           | Confusion Ga     | 20    | EFFECT_TCG_INFLICT_CONFUSION       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_CONFUSION)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Confused."
+
+MOVE_BRICK_BREAK           | Steady Punch     | 30    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_BRINE                 | Jellyfish St     | 10    | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Poisoned (10 HP/turn)."
+
+MOVE_BUBBLE                | Bubble           | 10    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_BUBBLE_BEAM           | Bubblebeam       | 40    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_BULK_UP               | Seething Ang     | 20    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Deals +10 extra damage per\n"
+  Line 2: "10 HP damage on this mon."
+
+MOVE_BULLET_SEED           | Deadly Poiso     | 30    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_CALM_MIND             | Big Snore        | 30    | EFFECT_TCG_INFLICT_SLEEP           | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_SLEEP)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Asleep."
+
+MOVE_CHARGE                | Recharge         | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_CHARGE_BEAM           | Magnetic Sto     | 0     | EFFECT_TCG_HEAL_USER               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_HEAL_USER)
+  Line 1: "Heals 20 HP of damage from\n"
+  Line 2: "this Pokémon."
+
+MOVE_CHLOROBLAST           | Slashing Str     | 40    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 40 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_CIRCLE_THROW          | Special Punc     | 40    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 40 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_CLAMP                 | Clamp            | 30    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_CLOSE_COMBAT          | Rock Seal        | 20    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_COMET_PUNCH           | Comet Punch      | 20    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 20 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_CONFUSE_RAY           | Confuse Ray      | 10    | EFFECT_TCG_INFLICT_CONFUSION       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_CONFUSION)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Confused."
+
+MOVE_CONFUSION             | Headache         | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_CONSTRICT             | Shell Attack     | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_CONVERSION            | Sharp Claws      | 10    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_CONVERSION_2          | Conversion 2     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_COSMIC_POWER          | Scavenge         | 0     | EFFECT_TCG_DISCARD_USER_ENERGY     | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_USER_ENERGY)
+  Line 1: "Discard 1 Energy attached\n"
+  Line 2: "to this Pokémon to attack."
+
+MOVE_COTTON_GUARD          | Scatter Spor     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_COTTON_SPORE          | Poison Seed      | 0     | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Poisoned (10 HP/turn)."
+
+MOVE_COUNTER               | Rolling Need     | 40    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_CRABHAMMER            | Crabhammer       | 40    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 40 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_CROSS_CHOP            | Tantrum          | 50    | EFFECT_TCG_INFLICT_CONFUSION       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_CONFUSION)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Confused."
+
+MOVE_CUT                   | Tail Wag         | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_DEFENSE_CURL          | Smash Kick       | 10    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_DESTINY_BOND          | Destiny Bond     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_DETECT                | Earth Wave       | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_DIG                   | Dig              | 10    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_DISABLE               | Disable          | 0     | EFFECT_TCG_DISABLE_MOVE            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISABLE_MOVE)
+  Line 1: "Disables 1 of the foe's\n"
+  Line 2: "attacks on their next turn."
+
+MOVE_DISCHARGE             | Magnetism        | 10    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_DIVE                  | Rocket Tackl     | 40    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Flip a coin. If tails, this\n"
+  Line 2: "Pokémon takes 20 HP recoil."
+
+MOVE_DIZZY_PUNCH           | Dizzy Punch      | 10    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_DOUBLE_EDGE           | Double-edge      | 80    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Powerful strike; user also\n"
+  Line 2: "takes 20 HP recoil damage."
+
+MOVE_DOUBLE_KICK           | Double Kick      | 30    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 30 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_DOUBLE_SLAP           | Doubleslap       | 10    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_DOUBLE_TEAM           | Errand-Runni     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_DRAGON_RAGE           | Dragon Rage      | 50    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Deals 50 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_DRAIN_PUNCH           | Bone Attack      | 10    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_DREAM_EATER           | Dream Eater      | 50    | EFFECT_TCG_INFLICT_SLEEP           | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_SLEEP)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Asleep."
+
+MOVE_DRILL_PECK            | Drill Peck       | 40    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 40 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_DRUM_BEATING          | Foul Gas         | 10    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Poisoned."
+
+MOVE_DYNAMIC_PUNCH         | Knock Down       | 20    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_EARTHQUAKE            | Earthquake       | 70    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_EERIE_IMPULSE         | Thunder Atta     | 30    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_EGG_BOMB              | Rear Kick        | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_ELECTRIC_TERRAIN      | Thunder Cras     | 50    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_ELECTRIFY             | Lightning Fl     | 20    | EFFECT_TCG_BLIND_TARGET            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_BLIND_TARGET)
+  Line 1: "Foe must flip a coin to hit\n"
+  Line 2: "during their next turn."
+
+MOVE_ELECTROWEB            | Magnetic Lin     | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_ELECTRO_BALL          | Superconduct     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_EMBER                 | Ember            | 30    | EFFECT_TCG_DISCARD_USER_ENERGY     | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_USER_ENERGY)
+  Line 1: "Discard 1 Energy attached\n"
+  Line 2: "to this Pokémon to attack."
+
+MOVE_ENCORE                | Scrunch          | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_ENDURE                | Shining Fing     | 10    | EFFECT_TCG_INFLICT_SLEEP           | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_SLEEP)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Asleep."
+
+MOVE_ENERGY_BALL           | Horn Hazard      | 30    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_ERUPTION              | Dancing Embe     | 10    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_EXPLOSION             | Punch            | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_EXTRASENSORY          | Big Yawn         | 0     | EFFECT_TCG_INFLICT_SLEEP           | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_SLEEP)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Asleep."
+
+MOVE_EXTREME_SPEED         | Conversion 1     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_FACADE                | Rollout          | 20    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_FALSE_SWIPE           | Dark Song        | 20    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_FINAL_GAMBIT          | Mountain Bre     | 10    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_FIRE_BLAST            | Fire Blast       | 80    | EFFECT_TCG_DISCARD_USER_ENERGY     | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_USER_ENERGY)
+  Line 1: "Discard 1 Energy attached\n"
+  Line 2: "to this Pokémon to attack."
+
+MOVE_FIRE_FANG             | Fireworks        | 20    | EFFECT_TCG_DISCARD_USER_ENERGY     | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_USER_ENERGY)
+  Line 1: "Discard 1 Energy attached\n"
+  Line 2: "to this Pokémon to attack."
+
+MOVE_FIRE_PLEDGE           | Wildfire         | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_FIRE_PUNCH            | Fire Punch       | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_FIRE_SPIN             | Fire Spin        | 100   | EFFECT_TCG_DISCARD_USER_ENERGY     | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_USER_ENERGY)
+  Line 1: "Discard 1 Energy attached\n"
+  Line 2: "to this Pokémon to attack."
+
+MOVE_FISHIOUS_REND         | Ice Breath       | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_FLAIL                 | Flail            | 10    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_FLAMETHROWER          | Flamethrower     | 50    | EFFECT_TCG_DISCARD_USER_ENERGY     | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_USER_ENERGY)
+  Line 1: "Discard 1 Energy attached\n"
+  Line 2: "to this Pokémon to attack."
+
+MOVE_FLAME_BURST           | Flame Pillar     | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_FLAME_CHARGE          | Burning Fire     | 10    | EFFECT_TCG_ENERGY_BOOST            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_ENERGY_BOOST)
+  Line 1: "Deals +10 extra damage for\n"
+  Line 2: "each extra Energy attached."
+
+MOVE_FLAME_WHEEL           | Fire Tail        | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_FLARE_BLITZ           | Flames of Ra     | 40    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Deals +10 extra damage for\n"
+  Line 2: "each extra Energy attached."
+
+MOVE_FLASH                 | Mischief         | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_FLING                 | Fling            | 50    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_FLOWER_TRICK          | Irongrip         | 20    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_FLY                   | Fly              | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_FOCUS_BLAST           | Focus Blast      | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_FOCUS_ENERGY          | Focus Energy     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_FOCUS_PUNCH           | Corkscrew Pu     | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_FOLLOW_ME             | Follow Me        | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_FORCE_PALM            | Bone Toss        | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_FORESIGHT             | Drill Descen     | 50    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_FORESTS_CURSE         | Toxic Spore      | 10    | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Poisoned (10 HP/turn)."
+
+MOVE_FREEZE_DRY            | Freeze Dry       | 30    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_FRENZY_PLANT          | Stare            | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_FRUSTRATION           | Poison Claws     | 10    | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Poisoned."
+
+MOVE_FURY_ATTACK           | Fury Attack      | 10    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_FURY_SWIPES           | Fury Swipes      | 10    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_FUSION_BOLT           | Energy Spike     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_FUTURE_SIGHT          | Psychic Beam     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_GIGA_DRAIN            | Fury Strikes     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_GLARE                 | Flop             | 10    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_GRASSY_GLIDE          | Stun Gas         | 20    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Poisoned."
+
+MOVE_GRASSY_TERRAIN        | Rainbow Powd     | 20    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Poisoned."
+
+MOVE_GRASS_KNOT            | Suspicious S     | 10    | EFFECT_TCG_INFLICT_CONFUSION       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_CONFUSION)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Confused."
+
+MOVE_GRASS_PLEDGE          | Sprout           | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_GRASS_WHISTLE         | Terror Strik     | 10    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_GRAVITY               | Sleeping Gas     | 0     | EFFECT_TCG_INFLICT_SLEEP           | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_SLEEP)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Asleep."
+
+MOVE_GRAV_APPLE            | Mass Explosi     | 20    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Flip coins: deals 20 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_GROWL                 | Growl            | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_GRUDGE                | Grudge           | 20    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_GUARD_SPLIT           | Energy Spike     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_GUARD_SWAP            | Psy Horror       | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Asleep."
+
+MOVE_GUILLOTINE            | Guillotine       | 50    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 50 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_GUST                  | Gust             | 10    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_HAMMER_ARM            | Boulder Smas     | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_HARDEN                | Harden           | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_HEADBUTT              | Headbutt         | 10    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_HEALING_WISH          | Energy Conve     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_HEAL_BELL             | Cat Punch        | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_HEAL_BLOCK            | Bad Dreams       | 20    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Asleep."
+
+MOVE_HEAL_PULSE            | Mystery Atta     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_HEART_STAMP           | Devolution B     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_HEART_SWAP            | Push Aside       | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_HEAT_CRASH            | Dive Bomb        | 80    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_HEAT_WAVE             | Foxfire          | 10    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_HELPING_HAND          | Giant Tail       | 70    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_HIDDEN_POWER          | Kicking and      | 20    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_HIGH_JUMP_KICK        | High Jump Ki     | 50    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 50 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_HORN_ATTACK           | Horn Attack      | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_HORN_DRILL            | Horn Drill       | 50    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 50 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_HORN_LEECH            | Foul Odor        | 20    | EFFECT_TCG_INFLICT_CONFUSION       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_CONFUSION)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Confused."
+
+MOVE_HURRICANE             | Hurricane        | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_HYDRO_CANNON          | Hydrocannon      | 30    | EFFECT_TCG_ENERGY_BOOST            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_ENERGY_BOOST)
+  Line 1: "Deals +10 extra damage for\n"
+  Line 2: "each extra Energy attached."
+
+MOVE_HYDRO_PUMP            | Hydro Pump       | 40    | EFFECT_TCG_ENERGY_BOOST            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_ENERGY_BOOST)
+  Line 1: "Deals +10 extra damage for\n"
+  Line 2: "each extra Energy attached."
+
+MOVE_HYPER_BEAM            | Hyper Beam       | 20    | EFFECT_TCG_DISCARD_TARGET_ENERGY   | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_TARGET_ENERGY)
+  Line 1: "Discards 1 Energy attached\n"
+  Line 2: "to the Defending Pokémon."
+
+MOVE_HYPER_FANG            | Hyper Fang       | 50    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_HYPNOSIS              | Hypnosis         | 0     | EFFECT_TCG_INFLICT_SLEEP           | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_SLEEP)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Asleep."
+
+MOVE_ICE_BEAM              | Ice Beam         | 20    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_ICE_PUNCH             | Ice Punch        | 10    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_IMPRISON              | Trans Damage     | 0     | EFFECT_TCG_DISCARD_TARGET_ENERGY   | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_TARGET_ENERGY)
+  Line 1: "Discards 1 Energy attached\n"
+  Line 2: "to the Defending Pokémon."
+
+MOVE_INCINERATE            | Magma Punch      | 40    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 40 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_INFERNO               | Playing with     | 30    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Deals +10 extra damage for\n"
+  Line 2: "each extra Energy attached."
+
+MOVE_INGRAIN               | Mysterious P     | 20    | EFFECT_TCG_INFLICT_CONFUSION       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_CONFUSION)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Confused."
+
+MOVE_ION_DELUGE            | Chain Lightn     | 20    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_JUMP_KICK             | Sand Veil        | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Foe must flip a coin to hit\n"
+  Line 2: "during their next turn."
+
+MOVE_JUNGLE_HEALING        | Poison Whip      | 10    | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Poisoned (10 HP/turn)."
+
+MOVE_KARATE_CHOP           | Karate Chop      | 50    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 50 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_KINESIS               | Third Eye        | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_LAVA_PLUME            | Flame Tail       | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_LEAFAGE               | Lure             | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_LEAF_BLADE            | Call for Fam     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_LEAF_STORM            | Horn Rush        | 40    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_LEAF_TORNADO          | Petal Whirlw     | 30    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 30 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_LEECH_LIFE            | Leech Life       | 10    | EFFECT_TCG_HEAL_USER               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_HEAL_USER)
+  Line 1: "Heals 20 HP of damage from\n"
+  Line 2: "this Pokémon."
+
+MOVE_LEECH_SEED            | Leech Seed       | 20    | EFFECT_TCG_HEAL_USER               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_HEAL_USER)
+  Line 1: "Heals 20 HP of damage from\n"
+  Line 2: "this Pokémon."
+
+MOVE_LEER                  | Leer             | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_LICK                  | Lick             | 10    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_LIFE_DEW              | Cold Breath      | 20    | EFFECT_TCG_INFLICT_SLEEP           | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_SLEEP)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Asleep."
+
+MOVE_LIGHT_SCREEN          | Light Screen     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_LIQUIDATION           | Rapid Evolut     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_LOCK_ON               | Drill Dive       | 40    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 40 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_LOVELY_KISS           | Gnaw             | 10    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_LOW_KICK              | Low Kick         | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_LOW_SWEEP             | Stretch Kick     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_LUNAR_DANCE           | Juggling         | 10    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_LUNGE                 | Lunge            | 20    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_LUSTER_PURGE          | Teleport Bla     | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_MACH_PUNCH            | Mach Punch       | 20    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_MAGICAL_LEAF          | Poison Vapor     | 10    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_MAGIC_COAT            | Blink            | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_MAGIC_ROOM            | Psyburn          | 40    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 40 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_MAGMA_STORM           | Flame Infern     | 10    | EFFECT_TCG_ENERGY_BOOST            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_ENERGY_BOOST)
+  Line 1: "Deals +10 extra damage for\n"
+  Line 2: "each extra Energy attached."
+
+MOVE_MAGNETIC_FLUX         | Raging Thund     | 50    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_MAGNET_RISE           | Gigashock        | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_MAT_BLOCK             | Sharp Sickle     | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_MEAN_LOOK             | Lullaby          | 0     | EFFECT_TCG_INFLICT_SLEEP           | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_SLEEP)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Asleep."
+
+MOVE_MEDITATE              | Meditate         | 10    | EFFECT_TCG_RAGE_DAMAGE_BOOST       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RAGE_DAMAGE_BOOST)
+  Line 1: "Deals +10 extra damage per\n"
+  Line 2: "10 HP damage on this mon."
+
+MOVE_MEGA_DRAIN            | Mega Drain       | 40    | EFFECT_TCG_HEAL_USER               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_HEAL_USER)
+  Line 1: "Heals 20 HP of damage from\n"
+  Line 2: "this Pokémon."
+
+MOVE_MEGA_KICK             | Mega Kick        | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_MEGA_PUNCH            | Mega Punch       | 50    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 50 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_MEMENTO               | Sharp Sickle     | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_METRONOME             | Metronome        | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_MILK_DRINK            | Expand           | 10    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_MIMIC                 | Big Eggsplos     | 20    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Flip coins: deals 20 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_MIND_READER           | Afternoon Na     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_MINIMIZE              | Minimize         | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_MIRACLE_EYE           | Fade to Blac     | 10    | EFFECT_TCG_INFLICT_CONFUSION       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_CONFUSION)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Confused."
+
+MOVE_MIRROR_COAT           | Super Psy        | 50    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 50 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_MIRROR_MOVE           | Mirror Move      | 0     | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_MIST_BALL             | Amnesia          | 0     | EFFECT_TCG_DISABLE_MOVE            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISABLE_MOVE)
+  Line 1: "Disables 1 of the foe's\n"
+  Line 2: "attacks on their next turn."
+
+MOVE_MORNING_SUN           | Rampage          | 20    | EFFECT_TCG_RAGE_DAMAGE_BOOST       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RAGE_DAMAGE_BOOST)
+  Line 1: "Deals +10 extra damage per\n"
+  Line 2: "10 HP damage on this mon."
+
+MOVE_MUDDY_WATER           | Wave Splash      | 40    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 40 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_MUD_SLAP              | Mud Slap         | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_NATURE_POWER          | Supersonic F     | 60    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_NEEDLE_ARM            | Poison Horn      | 0     | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Poisoned (10 HP/turn)."
+
+MOVE_NIGHTMARE             | Nightmare        | 10    | EFFECT_TCG_INFLICT_SLEEP           | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_SLEEP)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Asleep."
+
+MOVE_NIGHT_SLASH           | Fling            | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_NUZZLE                | Thunderstorm     | 40    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Flip a coin. If tails, this\n"
+  Line 2: "Pokémon takes 20 HP recoil."
+
+MOVE_OCTAZOOKA             | Water Power      | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_ORIGIN_PULSE          | Star Freeze      | 20    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_OVERHEAT              | Flare            | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_PAIN_SPLIT            | Pot Smash        | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_PARABOLIC_CHARGE      | Energy Bomb      | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_PAY_DAY               | Pay Day          | 10    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_PECK                  | Peck             | 10    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_PERISH_SONG           | Fly High         | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_PETAL_BLIZZARD        | Stir Up Twis     | 20    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_PETAL_DANCE           | Petal Dance      | 40    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 40 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_PIN_MISSILE           | Pin Missile      | 20    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 20 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_PLASMA_FISTS          | Big Thunder      | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_POISON_FANG           | Poison Fang      | 20    | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Poisoned (10 HP/turn)."
+
+MOVE_POISON_GAS            | Poison Gas       | 20    | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Poisoned (10 HP/turn)."
+
+MOVE_POISON_POWDER         | Poisonpowder     | 20    | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Poisoned (10 HP/turn)."
+
+MOVE_POISON_STING          | Poison Sting     | 40    | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Poisoned."
+
+MOVE_POLTERGEIST           | Poltergeist      | 10    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_POUNCE                | Pounce           | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_POUND                 | Pound            | 10    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_POWER_SPLIT           | Psycrush         | 10    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_POWER_SWAP            | Dark Mind        | 30    | EFFECT_TCG_BENCH_SNIPER            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_BENCH_SNIPER)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_POWER_TRICK           | Bother           | 30    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_POWER_WHIP            | Swift Lunge      | 60    | EFFECT_TCG_SELF_DAMAGE_COIN        | ApplyModifiersAfterDmgRoll (EFFECT_TCG_SELF_DAMAGE_COIN)
+  Line 1: "Flip a coin. If tails, this\n"
+  Line 2: "Pokémon takes 20 HP recoil."
+
+MOVE_PRESENT               | Fascinate        | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_PROTECT               | Spookify         | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_PSYBEAM               | Psybeam          | 20    | EFFECT_TCG_INFLICT_CONFUSION       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_CONFUSION)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Confused."
+
+MOVE_PSYCHIC               | Psychic          | 10    | EFFECT_TCG_ENERGY_BOOST            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_ENERGY_BOOST)
+  Line 1: "Deals +10 extra damage for\n"
+  Line 2: "each extra Energy attached."
+
+MOVE_PSYCHO_BOOST          | Fickle Attac     | 40    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_PSYCHO_CUT            | Prophecy         | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_PSYCHO_SHIFT          | Eerie Light      | 0     | EFFECT_TCG_INFLICT_CONFUSION       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_CONFUSION)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Confused."
+
+MOVE_PSYCH_UP              | Morph            | 0     | EFFECT_TCG_HEAL_USER               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_HEAL_USER)
+  Line 1: "Heals 20 HP of damage from\n"
+  Line 2: "this Pokémon."
+
+MOVE_PSYSHOCK              | Psyshock         | 10    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_PSYWAVE               | Psywave          | 10    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_QUICK_ATTACK          | Quick Attack     | 10    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_QUICK_GUARD           | Jab              | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_RAGE                  | Rage             | 10    | EFFECT_TCG_RAGE_DAMAGE_BOOST       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RAGE_DAMAGE_BOOST)
+  Line 1: "Deals +10 extra damage per\n"
+  Line 2: "10 HP damage on this mon."
+
+MOVE_RAIN_DANCE            | Mirror Shell     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_RAPID_SPIN            | Tail Drop        | 80    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Deals 80 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_RAZOR_LEAF            | Razor Leaf       | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_RAZOR_SHELL           | Slap             | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_RAZOR_WIND            | Stiffen          | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_RECOVER               | Recover          | 0     | EFFECT_TCG_DISCARD_USER_ENERGY     | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_USER_ENERGY)
+  Line 1: "Discard 1 Energy attached\n"
+  Line 2: "to this Pokémon to attack."
+
+MOVE_REFLECT               | Dizziness        | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_REST                  | Rest             | 0     | EFFECT_TCG_HEAL_USER               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_HEAL_USER)
+  Line 1: "Heals 20 HP of damage from\n"
+  Line 2: "this Pokémon."
+
+MOVE_RETURN                | Clear Profit     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_REVENGE               | Wicked Jab       | 20    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_REVERSAL              | Trip Over        | 20    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_ROAR                  | Sway             | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_ROCK_BLAST            | Rock Blast       | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_ROCK_SMASH            | Frenzied Att     | 40    | EFFECT_TCG_INFLICT_CONFUSION       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_CONFUSION)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Confused."
+
+MOVE_ROCK_THROW            | Rock Throw       | 40    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 40 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_ROLE_PLAY             | Psycho Panic     | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_ROLLING_KICK          | Rolling Kick     | 30    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_ROLLOUT               | Rollout          | 10    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_SACRED_FIRE           | Fireball         | 70    | EFFECT_TCG_DISCARD_USER_ENERGY     | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_USER_ENERGY)
+  Line 1: "Discard 1 Energy attached\n"
+  Line 2: "to this Pokémon to attack."
+
+MOVE_SACRED_SWORD          | One-Two Stri     | 30    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_SAFEGUARD             | Leek Slap        | 30    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_SAND_ATTACK           | Sand-attack      | 10    | EFFECT_TCG_BLIND_TARGET            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_BLIND_TARGET)
+  Line 1: "Foe must flip a coin to hit\n"
+  Line 2: "during their next turn."
+
+MOVE_SAPPY_SEED            | Sludge Punch     | 20    | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Poisoned (10 HP/turn)."
+
+MOVE_SCALD                 | Double-Edged     | 80    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 80 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_SCARY_FACE            | Slicing Wind     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_SCRATCH               | Scratch          | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_SCREECH               | Nail Flick       | 10    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_SEARING_SHOT          | Dry Up           | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_SECRET_SWORD          | Ram              | 50    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Powerful strike; user also\n"
+  Line 2: "takes 20 HP recoil damage."
+
+MOVE_SEED_BOMB             | Boyfriends       | 20    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_SEED_FLARE            | Flitter          | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_SEISMIC_TOSS          | Seismic Toss     | 60    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 60 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_SELF_DESTRUCT         | Selfdestruct     | 100   | EFFECT_TCG_SELFDESTRUCT            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_SELFDESTRUCT)
+  Line 1: "Deals massive damage; this\n"
+  Line 2: "Pokémon also takes recoil."
+
+MOVE_SHARPEN               | Snivel           | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_SHOCK_WAVE            | Sparking Kic     | 30    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_SING                  | Sing             | 0     | EFFECT_TCG_INFLICT_SLEEP           | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_SLEEP)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Asleep."
+
+MOVE_SKILL_SWAP            | Mind Shock       | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_SKULL_BASH            | Skull Bash       | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_SKY_UPPERCUT          | Knock Back       | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_SLAM                  | Slam             | 30    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 30 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_SLASH                 | Slash            | 40    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_SLEEP_POWDER          | Sleep Powder     | 0     | EFFECT_TCG_INFLICT_SLEEP           | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_SLEEP)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Asleep."
+
+MOVE_SLEEP_TALK            | Coin Hurl        | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_SLUDGE                | Sludge           | 30    | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Poisoned."
+
+MOVE_SMELLING_SALTS        | Tail Strike      | 20    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_SMOG                  | Smog             | 20    | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Poisoned."
+
+MOVE_SMOKESCREEN           | Smokescreen      | 10    | EFFECT_TCG_BLIND_TARGET            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_BLIND_TARGET)
+  Line 1: "Foe must flip a coin to hit\n"
+  Line 2: "during their next turn."
+
+MOVE_SNIPE_SHOT            | Corrosive Li     | 40    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_SNORE                 | Spacing Out      | 0     | EFFECT_TCG_HEAL_USER               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_HEAL_USER)
+  Line 1: "Heals 20 HP of damage from\n"
+  Line 2: "this Pokémon."
+
+MOVE_SOAK                  | Salt Water       | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_SOFT_BOILED           | Hide             | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_SOLAR_BEAM            | Solarbeam        | 60    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 60 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_SOLAR_BLADE           | Dissolve         | 20    | EFFECT_TCG_DISCARD_TARGET_ENERGY   | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_TARGET_ENERGY)
+  Line 1: "Discards 1 Energy attached\n"
+  Line 2: "to the Defending Pokémon."
+
+MOVE_SONIC_BOOM            | Sonicboom        | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_SPARK                 | Spark            | 20    | EFFECT_TCG_BENCH_SNIPER            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_BENCH_SNIPER)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_SPARKLING_ARIA        | Spinning Sho     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_SPICY_EXTRACT         | Slicing Thro     | 10    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_SPIKE_CANNON          | Spike Cannon     | 30    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 30 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_SPIKY_SHIELD          | Venom Powder     | 10    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Poisoned."
+
+MOVE_SPIT_UP               | Roll Over        | 30    | EFFECT_TCG_INFLICT_SLEEP           | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_SLEEP)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Asleep."
+
+MOVE_SPLASH                | Focused One      | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_SPLISHY_SPLASH        | Trickle          | 10    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_SPORE                 | Spore            | 0     | EFFECT_TCG_INFLICT_SLEEP           | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_SLEEP)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Asleep."
+
+MOVE_STEAM_ERUPTION        | Strange Beam     | 10    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_STOCKPILE             | Texture Magi     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_STOMP                 | Stomp            | 20    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_STORED_POWER          | Psycho Blast     | 30    | EFFECT_TCG_DISCARD_TARGET_ENERGY   | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_TARGET_ENERGY)
+  Line 1: "Discards 1 Energy attached\n"
+  Line 2: "to the Defending Pokémon."
+
+MOVE_STORM_THROW           | Bone Headbut     | 20    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_STRENGTH              | Nasty Goo        | 10    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_STRENGTH_SAP          | Regeneration     | 0     | EFFECT_TCG_HEAL_USER               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_HEAL_USER)
+  Line 1: "Heals 20 HP of damage from\n"
+  Line 2: "this Pokémon."
+
+MOVE_STRING_SHOT           | String Shot      | 10    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_STUN_SPORE            | Stun Spore       | 20    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_SUBMISSION            | Submission       | 60    | EFFECT_TCG_SELF_DAMAGE_COIN        | ApplyModifiersAfterDmgRoll (EFFECT_TCG_SELF_DAMAGE_COIN)
+  Line 1: "Powerful strike; user also\n"
+  Line 2: "takes 20 HP recoil damage."
+
+MOVE_SUBSTITUTE            | Tailspin Att     | 40    | EFFECT_TCG_SELF_DAMAGE_COIN        | ApplyModifiersAfterDmgRoll (EFFECT_TCG_SELF_DAMAGE_COIN)
+  Line 1: "Powerful strike; user also\n"
+  Line 2: "takes 20 HP recoil damage."
+
+MOVE_SUNNY_DAY             | Continuous F     | 50    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 50 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_SUPERPOWER            | Kick             | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_SUPERSONIC            | Supersonic       | 0     | EFFECT_TCG_INFLICT_CONFUSION       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_CONFUSION)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Confused."
+
+MOVE_SUPER_FANG            | Super Fang       | 0     | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_SURF                  | Surf             | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_SWAGGER               | Friendship S     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_SWALLOW               | Eat              | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_SWEET_SCENT           | Fetch            | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Draws 1 card from your deck\n"
+  Line 2: "after attacking."
+
+MOVE_SWIFT                 | Swift            | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_SWORDS_DANCE          | Swords Dance     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_SYNCHRONOISE          | Complete Rec     | 0     | EFFECT_TCG_HEAL_USER               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_HEAL_USER)
+  Line 1: "Heals 20 HP of damage from\n"
+  Line 2: "this Pokémon."
+
+MOVE_SYNTHESIS             | Horrid Polle     | 30    | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Poisoned (10 HP/turn)."
+
+MOVE_TACKLE                | Tackle           | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_TAIL_SLAP             | Tail Slap        | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_TAIL_WHIP             | Ram              | 10    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_TAKE_DOWN             | Take Down        | 50    | EFFECT_TCG_SELF_DAMAGE_COIN        | ApplyModifiersAfterDmgRoll (EFFECT_TCG_SELF_DAMAGE_COIN)
+  Line 1: "Powerful strike; user also\n"
+  Line 2: "takes 20 HP recoil damage."
+
+MOVE_TEARFUL_LOOK          | Sonicboom        | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_TELEKINESIS           | Telekinesis      | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_TELEPORT              | Teleport         | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_THRASH                | Thrash           | 30    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_THUNDER               | Thunder          | 60    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_THUNDERBOLT           | Thunderbolt      | 50    | EFFECT_TCG_DISCARD_USER_ENERGY     | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_USER_ENERGY)
+  Line 1: "Discard 1 Energy attached\n"
+  Line 2: "to this Pokémon to attack."
+
+MOVE_THUNDEROUS_KICK       | Double Kick      | 30    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 20 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_THUNDER_FANG          | Surprise Thu     | 30    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_THUNDER_PUNCH         | Thunderpunch     | 30    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_THUNDER_SHOCK         | Thundershock     | 10    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_THUNDER_WAVE          | Thunder Wave     | 10    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_TOXIC                 | Toxic            | 20    | EFFECT_TCG_INFLICT_POISON          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_POISON)
+  Line 1: "The Defending Pokémon is\n"
+  Line 2: "now Poisoned (10 HP/turn)."
+
+MOVE_TRANSFORM             | Stun Needle      | 30    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_TRICK                 | Vanish           | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_TRICK_ROOM            | Bench Manipu     | 20    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 20 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_TRIPLE_KICK           | Dig Under        | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_TRI_ATTACK            | Tri Attack       | 20    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 20 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_TROP_KICK             | Sticky Hands     | 10    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_TWINEEDLE             | Twineedle        | 30    | EFFECT_TCG_RULE_DAMAGE             | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_DAMAGE)
+  Line 1: "Flip coins: deals 30 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_TWISTER               | Twister          | 20    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_UPROAR                | 3-D Attack       | 10    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_VACUUM_WAVE           | Wail             | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_VINE_WHIP             | Vine Whip        | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_VISE_GRIP             | First Aid        | 0     | EFFECT_TCG_HEAL_USER               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_HEAL_USER)
+  Line 1: "Heals 20 HP of damage from\n"
+  Line 2: "this Pokémon."
+
+MOVE_VITAL_THROW           | Anger            | 20    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_VOLT_SWITCH           | Microwave        | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_VOLT_TACKLE           | Short Circui     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_WAKE_UP_SLAP          | Stone Barrag     | 20    | EFFECT_TCG_MULTI_COIN_HIT          | ApplyModifiersAfterDmgRoll (EFFECT_TCG_MULTI_COIN_HIT)
+  Line 1: "Flip coins: deals 10 damage\n"
+  Line 2: "times number of heads."
+
+MOVE_WATERFALL             | Waterfall        | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_WATER_GUN             | Water Gun        | 20    | EFFECT_TCG_ENERGY_BOOST            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_ENERGY_BOOST)
+  Line 1: "Deals +10 extra damage for\n"
+  Line 2: "each extra Energy attached."
+
+MOVE_WATER_PLEDGE          | Water Bomb       | 20    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_WATER_PULSE           | Acid             | 10    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 10 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_WATER_SHURIKEN        | Spinning Att     | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_WATER_SPORT           | Twiddle          | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Asleep."
+
+MOVE_WATER_SPOUT           | Water Spout      | 20    | EFFECT_TCG_ENERGY_BOOST            | ApplyModifiersAfterDmgRoll (EFFECT_TCG_ENERGY_BOOST)
+  Line 1: "Deals +10 extra damage for\n"
+  Line 2: "each extra Energy attached."
+
+MOVE_WHIRLPOOL             | Whirlpool        | 40    | EFFECT_TCG_DISCARD_TARGET_ENERGY   | ApplyModifiersAfterDmgRoll (EFFECT_TCG_DISCARD_TARGET_ENERGY)
+  Line 1: "Discards 1 Energy attached\n"
+  Line 2: "to the Defending Pokémon."
+
+MOVE_WHIRLWIND             | Whirlwind        | 20    | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Deals 10 HP damage to 1 of\n"
+  Line 2: "opponent's Benched Pokémon."
+
+MOVE_WILD_CHARGE           | Group Spark      | 20    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_WILL_O_WISP           | Mix-Up           | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_WING_ATTACK           | Wing Attack      | 30    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 30 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_WISH                  | Mini-Metrono     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_WITHDRAW              | Withdraw         | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Reduces damage taken during\n"
+  Line 2: "opponent's next turn."
+
+MOVE_WONDER_ROOM           | Energy Absor     | 0     | EFFECT_TCG_RULE_POST               | ApplyModifiersAfterDmgRoll (EFFECT_TCG_RULE_POST)
+  Line 1: "Bolsters defense and guards\n"
+  Line 2: "against the next attack."
+
+MOVE_WOOD_HAMMER           | Nosedive         | 60    | EFFECT_TCG_SELF_DAMAGE_COIN        | ApplyModifiersAfterDmgRoll (EFFECT_TCG_SELF_DAMAGE_COIN)
+  Line 1: "Flip a coin. If tails, this\n"
+  Line 2: "Pokémon takes 20 HP recoil."
+
+MOVE_WORRY_SEED            | Strength in      | 10    | EFFECT_TCG_COIN_DAMAGE_BONUS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_COIN_DAMAGE_BONUS)
+  Line 1: "Flip a coin. If heads, this\n"
+  Line 2: "attack deals +20 damage."
+
+MOVE_WRAP                  | Wrap             | 20    | EFFECT_TCG_INFLICT_PARALYSIS       | ApplyModifiersAfterDmgRoll (EFFECT_TCG_INFLICT_PARALYSIS)
+  Line 1: "Flip a coin. If heads, the\n"
+  Line 2: "Defending mon is Paralyzed."
+
+MOVE_ZAP_CANNON            | Thunder Jolt     | 30    | EFFECT_TCG_SELF_DAMAGE_COIN        | ApplyModifiersAfterDmgRoll (EFFECT_TCG_SELF_DAMAGE_COIN)
+  Line 1: "Flip a coin. If tails, this\n"
+  Line 2: "Pokémon takes 20 HP recoil."
+
+MOVE_ZEN_HEADBUTT          | Psypunch         | 20    | EFFECT_HIT                         | ApplyModifiersAfterDmgRoll (EFFECT_HIT)
+  Line 1: "Deals 20 HP damage to the\n"
+  Line 2: "Defending Pokémon."
+
+MOVE_ZING_ZAP              | Thunder          | 60    | EFFECT_TCG_SELF_DAMAGE_COIN        | ApplyModifiersAfterDmgRoll (EFFECT_TCG_SELF_DAMAGE_COIN)
+  Line 1: "Flip a coin. If tails, this\n"
+  Line 2: "Pokémon takes 20 HP recoil."
+
