@@ -76,6 +76,9 @@
 #include "follower_npc.h"
 #include "load_save.h"
 #include "nuzlocke.h"
+#include "tcg.h"
+#include "tcg_cursor.h"
+#include "tcg_message.h"
 #include "test/test_runner_battle.h"
 
 // Helper for accessing command arguments and advancing gBattlescriptCurrInstr.
@@ -1882,6 +1885,12 @@ static void Cmd_critmessage(void)
 {
     CMD_ARGS();
 
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
+
     if (gBattleControllerExecFlags == 0)
     {
         if (gSpecialStatuses[gBattlerTarget].criticalHit && !IsBattlerUnaffectedByMove(gBattlerTarget))
@@ -1980,6 +1989,9 @@ static inline bool32 ShouldRelyOnTwoFoesMessage(u32 moveResult)
 static void Cmd_resultmessage(void)
 {
     CMD_ARGS();
+
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())
+        return;
 
     enum StringID stringId = 0;
     u16 *moveResultFlags = &gBattleStruct->moveResultFlags[gBattlerTarget];
@@ -2134,6 +2146,9 @@ static void Cmd_printstring(void)
 {
     CMD_ARGS(u16 id);
 
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())
+        return;
+
     if (gBattleControllerExecFlags == 0)
     {
         u16 id = (cmd->id == 0 ? gBattleScripting.savedStringId : cmd->id);
@@ -2186,6 +2201,9 @@ static void Cmd_waitmessage(void)
 static void Cmd_printfromtable(void)
 {
     CMD_ARGS(const u16 *ptr);
+
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())
+        return;
 
     if (gBattleControllerExecFlags == 0)
     {
@@ -3753,6 +3771,15 @@ static void Cmd_setadditionaleffects(void)
 {
     CMD_ARGS();
 
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && TcgMove_IsCardMove(gBattlerAttacker, gCurrentMove))
+    {
+        gBattleStruct->additionalEffectsCounter = 0;
+        gBattleScripting.moveEffect = 0;
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
+
     if (!IsBattlerUnaffectedByMove(gBattlerTarget))
     {
         u32 numAdditionalEffects = GetMoveAdditionalEffectCount(gCurrentMove);
@@ -4131,6 +4158,12 @@ static void Cmd_getexp(void)
     s32 i; // also used as stringId
     u8 *expMonId = &gBattleStruct->expGetterMonId;
     u32 currLvl;
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
 
     gBattlerFainted = GetBattlerForBattleScript(cmd->battler);
 
@@ -5267,7 +5300,36 @@ static void Cmd_getswitchedmondata(void)
         gBattleStruct->monToSwitchIntoId[battler] = GetArbitraryValidSwitchIn(side);
     }
 
-    gBattlerPartyIndexes[battler] = gBattleStruct->monToSwitchIntoId[battler];
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        u8 targetSlot = gBattleStruct->monToSwitchIntoId[battler];
+        if (targetSlot > 0 && targetSlot < PARTY_SIZE)
+        {
+            struct Pokemon *party = gParties[GetBattlerTrainer(battler)];
+            if (GetMonData(&party[0], MON_DATA_HP) > 0)
+            {
+                u32 zeroStatus = 0;
+                SetMonData(&party[0], MON_DATA_STATUS, &zeroStatus);
+            }
+            struct Pokemon temp = party[0];
+            party[0] = party[targetSlot];
+            party[targetSlot] = temp;
+            u32 zeroStatus = 0;
+            SetMonData(&party[0], MON_DATA_STATUS, &zeroStatus);
+            SetMonData(&party[targetSlot], MON_DATA_STATUS, &zeroStatus);
+            gBattleMons[battler].status1 = 0;
+            gBattleMons[battler].volatiles.confusionTimer = 0;
+            SwapSlotEnergies(GetBattlerSide(battler), 0, targetSlot);
+            if (GetMonData(&party[targetSlot], MON_DATA_HP) == 0)
+                ZeroMonData(&party[targetSlot]);
+        }
+        gBattleStruct->monToSwitchIntoId[battler] = 0;
+        gBattlerPartyIndexes[battler] = 0;
+    }
+    else
+    {
+        gBattlerPartyIndexes[battler] = gBattleStruct->monToSwitchIntoId[battler];
+    }
 
     BtlController_EmitGetMonData(battler, B_COMM_TO_CONTROLLER, REQUEST_ALL_BATTLE, 1u << gBattlerPartyIndexes[battler]);
     MarkBattlerForControllerExec(battler);
@@ -5306,6 +5368,11 @@ static void Cmd_switchindataupdate(void)
     gBattleMons[battler].types[1] = GetSpeciesType(gBattleMons[battler].species, 1);
     gBattleMons[battler].types[2] = TYPE_MYSTERY;
     gBattleMons[battler].ability = GetAbilityBySpecies(gBattleMons[battler].species, gBattleMons[battler].abilityNum);
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && GetTcgCardInfo(GetMonCardId(GetBattlerMon(battler))) != NULL)
+    {
+        gBattleMons[battler].ability = ABILITY_NONE;
+        gBattleMons[battler].item = ITEM_NONE;
+    }
     #if TESTING
     if (gTestRunnerEnabled)
     {
@@ -5517,6 +5584,12 @@ bool32 CanBattlerSwitch(enum BattlerId battler)
 static void Cmd_jumpifcantswitch(void)
 {
     CMD_ARGS(u8 battler:7, u8 ignoreEscapePrevention:1, const u8 *jumpInstr);
+
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && cmd->battler == BS_PLAYER1)
+    {
+        gBattlescriptCurrInstr = cmd->jumpInstr;
+        return;
+    }
 
     enum BattlerId battler = GetBattlerForBattleScript(cmd->battler);
     if (!cmd->ignoreEscapePrevention && !CanBattlerEscape(battler) && GetBattlerHoldEffect(battler) != HOLD_EFFECT_SHED_SHELL)
@@ -5852,6 +5925,8 @@ static void Cmd_switchineffects(void)
     enum BattlerId battler = GetBattlerForBattleScript(cmd->battler);
 
     UpdateSentMonFlags(battler);
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgApplyPendingSwitchDamage();
 
     if (cmd->battler == BS_FAINTED_MULTIPLE_1)
     {
@@ -6408,7 +6483,9 @@ static void Cmd_jumptocalledmove(void)
 
     ResetValuesForCalledMove();
 
-    gBattlescriptCurrInstr = GetMoveBattleScript(gCurrentMove);
+    gBattlescriptCurrInstr = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        ? TcgMove_GetBattleScript(gBattlerAttacker, gCurrentMove)
+        : GetMoveBattleScript(gCurrentMove);
 }
 
 static void Cmd_statusanimation(void)
@@ -11225,6 +11302,34 @@ static void Cmd_givecaughtmon(void)
         gBattleResults.caughtMonSpecies = GetMonData(caughtMon, MON_DATA_SPECIES);
         GetMonData(caughtMon, MON_DATA_NICKNAME, gBattleResults.caughtMonNick);
         gBattleResults.caughtMonBall = GetMonData(caughtMon, MON_DATA_POKEBALL);
+
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        {
+            u16 cardId = GetMonCardId(caughtMon);
+            if (cardId == 0)
+            {
+                for (u16 c = 1; c <= gTcgCardCount; c++)
+                {
+                    if (gTcgCards[c].species == gBattleResults.caughtMonSpecies)
+                    {
+                        cardId = c;
+                        break;
+                    }
+                }
+            }
+            if (cardId != 0)
+                AddCardToBag(cardId, 1);
+
+            enum Item heldItem = GetMonData(caughtMon, MON_DATA_HELD_ITEM);
+            if (heldItem != ITEM_NONE)
+            {
+                u16 zeroItem = ITEM_NONE;
+                SetMonData(caughtMon, MON_DATA_HELD_ITEM, &zeroItem);
+                AddBagItem(heldItem, 1);
+                CopyItemName(heldItem, gStringVar1);
+                PrepareStringBattle(STRINGID_TCG_FOUND_HELD_ITEM, GetCatchingBattler());
+            }
+        }
 
         gSelectedMonPartyId = PARTY_SIZE;
         gBattleCommunication[MULTIUSE_STATE] = 0;
