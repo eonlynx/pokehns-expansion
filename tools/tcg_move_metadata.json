@@ -1,0 +1,3979 @@
+{
+  "MOVE_ABSORB": {
+    "battleAnimScript": "gBattleAnimMove_Absorb",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Heals 20 HP of damage from\\n\"\n            \"this Pokémon.\")",
+    "effect": "EFFECT_TCG_HEAL_USER",
+    "name": "COMPOUND_STRING(\"Absorb\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_ACID": {
+    "battleAnimScript": "gBattleAnimMove_Acid",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Acid\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_AEROBLAST": {
+    "battleAnimScript": "gBattleAnimMove_Aeroblast",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Aeroblast\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_AGILITY": {
+    "battleAnimScript": "gBattleAnimMove_Agility",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Agility\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_ALLY_SWITCH": {
+    "battleAnimScript": "gBattleAnimMove_AllySwitch",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Dark Amplification\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_AMNESIA": {
+    "battleAnimScript": "gBattleAnimMove_Amnesia",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Disables 1 of the foe's\\n\"\n            \"attacks on their next turn.\")",
+    "effect": "EFFECT_TCG_DISABLE_MOVE",
+    "name": "COMPOUND_STRING(\"Amnesia\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_APPLE_ACID": {
+    "battleAnimScript": "gBattleAnimMove_AppleAcid",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Powerful strike; user also\\n\"\n            \"takes 20 HP recoil damage.\")",
+    "effect": "EFFECT_TCG_SELF_DAMAGE_COIN",
+    "name": "COMPOUND_STRING(\"Gas Explosio\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_AQUA_JET": {
+    "battleAnimScript": "gBattleAnimMove_AquaJet",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Irongrip\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_AQUA_RING": {
+    "battleAnimScript": "gBattleAnimMove_AquaRing",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Confused.\")",
+    "effect": "EFFECT_TCG_INFLICT_CONFUSION",
+    "name": "COMPOUND_STRING(\"Aurora Wave\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_AQUA_TAIL": {
+    "battleAnimScript": "gBattleAnimMove_AquaTail",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Hide in Shel\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_ARM_THRUST": {
+    "battleAnimScript": "gBattleAnimMove_ArmThrust",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Drag Off\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_AROMATHERAPY": {
+    "battleAnimScript": "gBattleAnimMove_Aromatherapy",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Poisoned.\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Spit Poison\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_ATTRACT": {
+    "battleAnimScript": "gBattleAnimMove_Attract",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Do the Wave\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_AURA_SPHERE": {
+    "battleAnimScript": "gBattleAnimMove_AuraSphere",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Call for Fri\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_AURORA_BEAM": {
+    "battleAnimScript": "gBattleAnimMove_AuroraBeam",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 50 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Aurora Beam\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_AVALANCHE": {
+    "battleAnimScript": "gBattleAnimMove_Avalanche",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 60 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Avalanche\")",
+    "power": "60",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_BARRAGE": {
+    "battleAnimScript": "gBattleAnimMove_Barrage",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Rolling Tack\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_BARRIER": {
+    "battleAnimScript": "gBattleAnimMove_Barrier",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Discard 1 Energy attached\\n\"\n            \"to this Pokémon to attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Barrier\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_BATON_PASS": {
+    "battleAnimScript": "gBattleAnimMove_BatonPass",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Tongue Wrap\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_BELLY_DRUM": {
+    "battleAnimScript": "gBattleAnimMove_BellyDrum",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Gale\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_BIDE": {
+    "battleAnimScript": "gBattleAnimMove_Bide",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Kick Away\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_BIND": {
+    "battleAnimScript": "gBattleAnimMove_Bind",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Bind\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_BITE": {
+    "battleAnimScript": "gBattleAnimMove_Bite",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Bite\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_BLAST_BURN": {
+    "battleAnimScript": "gBattleAnimMove_BlastBurn",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Nine Tails\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_BLAZE_KICK": {
+    "battleAnimScript": "gBattleAnimMove_BlazeKick",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Perplex\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_BLIZZARD": {
+    "battleAnimScript": "gBattleAnimMove_Blizzard",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Blizzard\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_BLUE_FLARE": {
+    "battleAnimScript": "gBattleAnimMove_BlueFlare",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 50 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Fire Wing\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_BODY_SLAM": {
+    "battleAnimScript": "gBattleAnimMove_BodySlam",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Body Slam\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_BOLT_STRIKE": {
+    "battleAnimScript": "gBattleAnimMove_BoltStrike",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Speed Ball\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_BONEMERANG": {
+    "battleAnimScript": "gBattleAnimMove_Bonemerang",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 30 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Bonemerang\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_BOUNCY_BUBBLE": {
+    "battleAnimScript": "gBattleAnimMove_BouncyBubble",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Tentacle Grip\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_BRANCH_POKE": {
+    "battleAnimScript": "gBattleAnimMove_BranchPoke",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Confused.\")",
+    "effect": "EFFECT_TCG_INFLICT_CONFUSION",
+    "name": "COMPOUND_STRING(\"Confusion Ga\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_BRICK_BREAK": {
+    "battleAnimScript": "gBattleAnimMove_BrickBreak",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Steady Punch\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_BRINE": {
+    "battleAnimScript": "gBattleAnimMove_Brine",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Poisoned (10 HP/turn).\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Jellyfish St\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_BUBBLE": {
+    "battleAnimScript": "gBattleAnimMove_Bubble",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Bubble\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_BUBBLE_BEAM": {
+    "battleAnimScript": "gBattleAnimMove_BubbleBeam",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Bubblebeam\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_BULK_UP": {
+    "battleAnimScript": "gBattleAnimMove_BulkUp",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals +10 extra damage per\\n\"\n            \"10 HP damage on this mon.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Seething Anger\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_BULLET_SEED": {
+    "battleAnimScript": "gBattleAnimMove_BulletSeed",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Deadly Poison\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_CALM_MIND": {
+    "battleAnimScript": "gBattleAnimMove_CalmMind",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Asleep.\")",
+    "effect": "EFFECT_TCG_INFLICT_SLEEP",
+    "name": "COMPOUND_STRING(\"Big Snore\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_CHARGE": {
+    "battleAnimScript": "gBattleAnimMove_Charge",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Recharge\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_CHARGE_BEAM": {
+    "battleAnimScript": "gBattleAnimMove_ChargeBeam",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Heals 20 HP of damage from\\n\"\n            \"this Pokémon.\")",
+    "effect": "EFFECT_TCG_HEAL_USER",
+    "name": "COMPOUND_STRING(\"Magnetic Sto\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_CHLOROBLAST": {
+    "battleAnimScript": "gBattleAnimMove_Chloroblast",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 40 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Slashing Str\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_CIRCLE_THROW": {
+    "battleAnimScript": "gBattleAnimMove_CircleThrow",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 40 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Special Punc\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_CLAMP": {
+    "battleAnimScript": "gBattleAnimMove_Clamp",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Clamp\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_CLOSE_COMBAT": {
+    "battleAnimScript": "gBattleAnimMove_CloseCombat",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Rock Seal\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_COMET_PUNCH": {
+    "battleAnimScript": "gBattleAnimMove_CometPunch",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 20 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Comet Punch\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_CONFUSE_RAY": {
+    "battleAnimScript": "gBattleAnimMove_ConfuseRay",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Confused.\")",
+    "effect": "EFFECT_TCG_INFLICT_CONFUSION",
+    "name": "COMPOUND_STRING(\"Confuse Ray\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_CONFUSION": {
+    "battleAnimScript": "gBattleAnimMove_Confusion",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Headache\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_CONSTRICT": {
+    "battleAnimScript": "gBattleAnimMove_Constrict",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Shell Attack\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_CONVERSION": {
+    "battleAnimScript": "gBattleAnimMove_Conversion",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Sharp Claws\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_CONVERSION_2": {
+    "battleAnimScript": "gBattleAnimMove_Conversion2",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Conversion 2\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_COSMIC_POWER": {
+    "battleAnimScript": "gBattleAnimMove_CosmicPower",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Discard 1 Energy attached\\n\"\n            \"to this Pokémon to attack.\")",
+    "effect": "EFFECT_TCG_DISCARD_USER_ENERGY",
+    "name": "COMPOUND_STRING(\"Scavenge\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_COTTON_GUARD": {
+    "battleAnimScript": "gBattleAnimMove_CottonGuard",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Scatter Spor\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_COTTON_SPORE": {
+    "battleAnimScript": "gBattleAnimMove_CottonSpore",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Poisoned (10 HP/turn).\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Poison Seed\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_COUNTER": {
+    "battleAnimScript": "gBattleAnimMove_Counter",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Rolling Needle\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_CRABHAMMER": {
+    "battleAnimScript": "gBattleAnimMove_Crabhammer",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 40 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Crabhammer\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_CROSS_CHOP": {
+    "battleAnimScript": "gBattleAnimMove_CrossChop",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Confused.\")",
+    "effect": "EFFECT_TCG_INFLICT_CONFUSION",
+    "name": "COMPOUND_STRING(\"Tantrum\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_CUT": {
+    "battleAnimScript": "gBattleAnimMove_Cut",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Tail Wag\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_DEFENSE_CURL": {
+    "battleAnimScript": "gBattleAnimMove_DefenseCurl",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Smash Kick\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_DESTINY_BOND": {
+    "battleAnimScript": "gBattleAnimMove_DestinyBond",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Destiny Bond\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_DETECT": {
+    "battleAnimScript": "gBattleAnimMove_Detect",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Earth Wave\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_DIG": {
+    "battleAnimScript": "gBattleAnimMove_Dig",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Dig\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_DISABLE": {
+    "battleAnimScript": "gBattleAnimMove_Disable",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Disables 1 of the foe's\\n\"\n            \"attacks on their next turn.\")",
+    "effect": "EFFECT_TCG_DISABLE_MOVE",
+    "name": "COMPOUND_STRING(\"Disable\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_DISCHARGE": {
+    "battleAnimScript": "gBattleAnimMove_Discharge",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Magnetism\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_DIVE": {
+    "battleAnimScript": "gBattleAnimMove_Dive",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If tails, this\\n\"\n            \"Pokémon takes 20 HP recoil.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Rocket Tackle\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_DIZZY_PUNCH": {
+    "battleAnimScript": "gBattleAnimMove_DizzyPunch",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Dizzy Punch\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_DOUBLE_EDGE": {
+    "battleAnimScript": "gBattleAnimMove_DoubleEdge",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Powerful strike; user also\\n\"\n            \"takes 20 HP recoil damage.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Double-edge\")",
+    "power": "80",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_DOUBLE_KICK": {
+    "battleAnimScript": "gBattleAnimMove_DoubleKick",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 30 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Double Kick\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_DOUBLE_SLAP": {
+    "battleAnimScript": "gBattleAnimMove_DoubleSlap",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Doubleslap\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_DOUBLE_TEAM": {
+    "battleAnimScript": "gBattleAnimMove_DoubleTeam",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Errand-Runni\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_DRAGON_RAGE": {
+    "battleAnimScript": "gBattleAnimMove_DragonRage",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 50 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Dragon Rage\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_DRAIN_PUNCH": {
+    "battleAnimScript": "gBattleAnimMove_DrainPunch",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Bone Attack\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_DREAM_EATER": {
+    "battleAnimScript": "gBattleAnimMove_DreamEater",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Asleep.\")",
+    "effect": "EFFECT_TCG_INFLICT_SLEEP",
+    "name": "COMPOUND_STRING(\"Dream Eater\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_DRILL_PECK": {
+    "battleAnimScript": "gBattleAnimMove_DrillPeck",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 40 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Drill Peck\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_DRUM_BEATING": {
+    "battleAnimScript": "gBattleAnimMove_DrumBeating",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Poisoned.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Foul Gas\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_DYNAMIC_PUNCH": {
+    "battleAnimScript": "gBattleAnimMove_DynamicPunch",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Knock Down\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_EARTHQUAKE": {
+    "battleAnimScript": "gBattleAnimMove_Earthquake",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Earthquake\")",
+    "power": "70",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_EERIE_IMPULSE": {
+    "battleAnimScript": "gBattleAnimMove_EerieImpulse",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Thunder Atta\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_EGG_BOMB": {
+    "battleAnimScript": "gBattleAnimMove_EggBomb",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Rear Kick\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_ELECTRIC_TERRAIN": {
+    "battleAnimScript": "gBattleAnimMove_ElectricTerrain",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Thunder Cras\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_ELECTRIFY": {
+    "battleAnimScript": "gBattleAnimMove_Electrify",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Foe must flip a coin to hit\\n\"\n            \"during their next turn.\")",
+    "effect": "EFFECT_TCG_BLIND_TARGET",
+    "name": "COMPOUND_STRING(\"Lightning Fl\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_ELECTROWEB": {
+    "battleAnimScript": "gBattleAnimMove_Electroweb",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Magnetic Lines\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_ELECTRO_BALL": {
+    "battleAnimScript": "gBattleAnimMove_ElectroBall",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Superconduct\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_EMBER": {
+    "battleAnimScript": "gBattleAnimMove_Ember",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Discard 1 Energy attached\\n\"\n            \"to this Pokémon to attack.\")",
+    "effect": "EFFECT_TCG_DISCARD_USER_ENERGY",
+    "name": "COMPOUND_STRING(\"Ember\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_ENCORE": {
+    "battleAnimScript": "gBattleAnimMove_Encore",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Scrunch\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_ENDURE": {
+    "battleAnimScript": "gBattleAnimMove_Endure",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Asleep.\")",
+    "effect": "EFFECT_TCG_INFLICT_SLEEP",
+    "name": "COMPOUND_STRING(\"Shining Fing\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_ENERGY_BALL": {
+    "battleAnimScript": "gBattleAnimMove_EnergyBall",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Horn Hazard\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_ERUPTION": {
+    "battleAnimScript": "gBattleAnimMove_Eruption",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Dancing Embe\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_EXPLOSION": {
+    "battleAnimScript": "gBattleAnimMove_Explosion",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Punch\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_EXTRASENSORY": {
+    "battleAnimScript": "gBattleAnimMove_Extrasensory",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Asleep.\")",
+    "effect": "EFFECT_TCG_INFLICT_SLEEP",
+    "name": "COMPOUND_STRING(\"Big Yawn\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_EXTREME_SPEED": {
+    "battleAnimScript": "gBattleAnimMove_ExtremeSpeed",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Conversion 1\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_FACADE": {
+    "battleAnimScript": "gBattleAnimMove_Facade",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Rollout\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_FALSE_SWIPE": {
+    "battleAnimScript": "gBattleAnimMove_FalseSwipe",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Dark Song\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_FINAL_GAMBIT": {
+    "battleAnimScript": "gBattleAnimMove_FinalGambit",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Mountain Breaker\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_FIRE_BLAST": {
+    "battleAnimScript": "gBattleAnimMove_FireBlast",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Discard 1 Energy attached\\n\"\n            \"to this Pokémon to attack.\")",
+    "effect": "EFFECT_TCG_DISCARD_USER_ENERGY",
+    "name": "COMPOUND_STRING(\"Fire Blast\")",
+    "power": "80",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_FIRE_FANG": {
+    "battleAnimScript": "gBattleAnimMove_FireFang",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Discard 1 Energy attached\\n\"\n            \"to this Pokémon to attack.\")",
+    "effect": "EFFECT_TCG_DISCARD_USER_ENERGY",
+    "name": "COMPOUND_STRING(\"Fireworks\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_FIRE_PLEDGE": {
+    "battleAnimScript": "gBattleAnimMove_FirePledge",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Wildfire\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_FIRE_PUNCH": {
+    "battleAnimScript": "gBattleAnimMove_FirePunch",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Fire Punch\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_FIRE_SPIN": {
+    "battleAnimScript": "gBattleAnimMove_FireSpin",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Discard 1 Energy attached\\n\"\n            \"to this Pokémon to attack.\")",
+    "effect": "EFFECT_TCG_DISCARD_USER_ENERGY",
+    "name": "COMPOUND_STRING(\"Fire Spin\")",
+    "power": "100",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_FISHIOUS_REND": {
+    "battleAnimScript": "gBattleAnimMove_FishiousRend",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Ice Breath\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_FLAIL": {
+    "battleAnimScript": "gBattleAnimMove_Flail",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Flail\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_FLAMETHROWER": {
+    "battleAnimScript": "gBattleAnimMove_Flamethrower",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Discard 1 Energy attached\\n\"\n            \"to this Pokémon to attack.\")",
+    "effect": "EFFECT_TCG_DISCARD_USER_ENERGY",
+    "name": "COMPOUND_STRING(\"Flamethrower\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_FLAME_BURST": {
+    "battleAnimScript": "gBattleAnimMove_FlameBurst",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Flame Pillar\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_FLAME_CHARGE": {
+    "battleAnimScript": "gBattleAnimMove_FlameCharge",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals +10 extra damage for\\n\"\n            \"each extra Energy attached.\")",
+    "effect": "EFFECT_TCG_ENERGY_BOOST",
+    "name": "COMPOUND_STRING(\"Burning Fire\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_FLAME_WHEEL": {
+    "battleAnimScript": "gBattleAnimMove_FlameWheel",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Fire Tail\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_FLARE_BLITZ": {
+    "battleAnimScript": "gBattleAnimMove_FlareBlitz",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals +10 extra damage for\\n\"\n            \"each extra Energy attached.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Flames of Rage\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_FLASH": {
+    "battleAnimScript": "gBattleAnimMove_Flash",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Mischief\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_FLING": {
+    "battleAnimScript": "gBattleAnimMove_Fling",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Fling\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_FLOWER_TRICK": {
+    "battleAnimScript": "gBattleAnimMove_FlowerTrick",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Irongrip\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_FLY": {
+    "battleAnimScript": "gBattleAnimMove_Fly",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Fly\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_FOCUS_BLAST": {
+    "battleAnimScript": "gBattleAnimMove_FocusBlast",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Focus Blast\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_FOCUS_ENERGY": {
+    "battleAnimScript": "gBattleAnimMove_FocusEnergy",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Focus Energy\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_FOCUS_PUNCH": {
+    "battleAnimScript": "gBattleAnimMove_FocusPunch",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Corkscrew Pu\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_FOLLOW_ME": {
+    "battleAnimScript": "gBattleAnimMove_FollowMe",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Follow Me\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_FORCE_PALM": {
+    "battleAnimScript": "gBattleAnimMove_ForcePalm",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Bone Toss\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_FORESIGHT": {
+    "battleAnimScript": "gBattleAnimMove_Foresight",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Drill Descen\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_FORESTS_CURSE": {
+    "battleAnimScript": "gBattleAnimMove_ForestsCurse",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Poisoned (10 HP/turn).\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Toxic Spore\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_FREEZE_DRY": {
+    "battleAnimScript": "gBattleAnimMove_FreezeDry",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Freeze Dry\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_FRENZY_PLANT": {
+    "battleAnimScript": "gBattleAnimMove_FrenzyPlant",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Stare\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_FRUSTRATION": {
+    "battleAnimScript": "gBattleAnimMove_Frustration",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Poisoned.\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Poison Claws\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_FURY_ATTACK": {
+    "battleAnimScript": "gBattleAnimMove_FuryAttack",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Fury Attack\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_FURY_SWIPES": {
+    "battleAnimScript": "gBattleAnimMove_FurySwipes",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Fury Swipes\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_FUSION_BOLT": {
+    "battleAnimScript": "gBattleAnimMove_FusionBolt",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Energy Spike\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_FUTURE_SIGHT": {
+    "battleAnimScript": "gBattleAnimMove_FutureSight",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Psychic Beam\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_GIGA_DRAIN": {
+    "battleAnimScript": "gBattleAnimMove_GigaDrain",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Fury Strikes\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_GLARE": {
+    "battleAnimScript": "gBattleAnimMove_Glare",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Flop\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_GRASSY_GLIDE": {
+    "battleAnimScript": "gBattleAnimMove_GrassyGlide",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Poisoned.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Stun Gas\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_GRASSY_TERRAIN": {
+    "battleAnimScript": "gBattleAnimMove_GrassyTerrain",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Poisoned.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Rainbow Powder\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_GRASS_KNOT": {
+    "battleAnimScript": "gBattleAnimMove_GrassKnot",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Confused.\")",
+    "effect": "EFFECT_TCG_INFLICT_CONFUSION",
+    "name": "COMPOUND_STRING(\"Suspicious S\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_GRASS_PLEDGE": {
+    "battleAnimScript": "gBattleAnimMove_GrassPledge",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Sprout\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_GRASS_WHISTLE": {
+    "battleAnimScript": "gBattleAnimMove_GrassWhistle",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Terror Strike\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_GRAVITY": {
+    "battleAnimScript": "gBattleAnimMove_Gravity",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Asleep.\")",
+    "effect": "EFFECT_TCG_INFLICT_SLEEP",
+    "name": "COMPOUND_STRING(\"Sleeping Gas\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_GRAV_APPLE": {
+    "battleAnimScript": "gBattleAnimMove_GravApple",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 20 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Mass Explosion\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_GROWL": {
+    "battleAnimScript": "gBattleAnimMove_Growl",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Growl\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_GRUDGE": {
+    "battleAnimScript": "gBattleAnimMove_Grudge",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Grudge\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_GUARD_SPLIT": {
+    "battleAnimScript": "gBattleAnimMove_GuardSplit",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Energy Spike\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_GUARD_SWAP": {
+    "battleAnimScript": "gBattleAnimMove_GuardSwap",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Asleep.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Psy Horror\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_GUILLOTINE": {
+    "battleAnimScript": "gBattleAnimMove_Guillotine",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 50 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Guillotine\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_GUST": {
+    "battleAnimScript": "gBattleAnimMove_Gust",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Gust\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_HAMMER_ARM": {
+    "battleAnimScript": "gBattleAnimMove_HammerArm",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Boulder Smash\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_HARDEN": {
+    "battleAnimScript": "gBattleAnimMove_Harden",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Harden\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_HEADBUTT": {
+    "battleAnimScript": "gBattleAnimMove_Headbutt",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Headbutt\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_HEALING_WISH": {
+    "battleAnimScript": "gBattleAnimMove_HealingWish",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Energy Conve\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_HEAL_BELL": {
+    "battleAnimScript": "gBattleAnimMove_HealBell",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Cat Punch\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_HEAL_BLOCK": {
+    "battleAnimScript": "gBattleAnimMove_HealBlock",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Asleep.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Bad Dreams\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_HEAL_PULSE": {
+    "battleAnimScript": "gBattleAnimMove_HealPulse",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Mystery Atta\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_HEART_STAMP": {
+    "battleAnimScript": "gBattleAnimMove_HeartStamp",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Devolution B\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_HEART_SWAP": {
+    "battleAnimScript": "gBattleAnimMove_HeartSwap",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Push Aside\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_HEAT_CRASH": {
+    "battleAnimScript": "gBattleAnimMove_HeatCrash",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Dive Bomb\")",
+    "power": "80",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_HEAT_WAVE": {
+    "battleAnimScript": "gBattleAnimMove_HeatWave",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Foxfire\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_HELPING_HAND": {
+    "battleAnimScript": "gBattleAnimMove_HelpingHand",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Giant Tail\")",
+    "power": "70",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_HIDDEN_POWER": {
+    "battleAnimScript": "gBattleAnimMove_HiddenPower",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Kicking and Stamping\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_HIGH_JUMP_KICK": {
+    "battleAnimScript": "gBattleAnimMove_HighJumpKick",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 50 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"High Jump Ki\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_HORN_ATTACK": {
+    "battleAnimScript": "gBattleAnimMove_HornAttack",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Horn Attack\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_HORN_DRILL": {
+    "battleAnimScript": "gBattleAnimMove_HornDrill",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 50 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Horn Drill\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_HORN_LEECH": {
+    "battleAnimScript": "gBattleAnimMove_HornLeech",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Confused.\")",
+    "effect": "EFFECT_TCG_INFLICT_CONFUSION",
+    "name": "COMPOUND_STRING(\"Foul Odor\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_HURRICANE": {
+    "battleAnimScript": "gBattleAnimMove_Hurricane",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Hurricane\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_HYDRO_CANNON": {
+    "battleAnimScript": "gBattleAnimMove_HydroCannon",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals +10 extra damage for\\n\"\n            \"each extra Energy attached.\")",
+    "effect": "EFFECT_TCG_ENERGY_BOOST",
+    "name": "COMPOUND_STRING(\"Hydrocannon\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_HYDRO_PUMP": {
+    "battleAnimScript": "gBattleAnimMove_HydroPump",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals +10 extra damage for\\n\"\n            \"each extra Energy attached.\")",
+    "effect": "EFFECT_TCG_ENERGY_BOOST",
+    "name": "COMPOUND_STRING(\"Hydro Pump\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_HYPER_BEAM": {
+    "battleAnimScript": "gBattleAnimMove_HyperBeam",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Discards 1 Energy attached\\n\"\n            \"to the Defending Pokémon.\")",
+    "effect": "EFFECT_TCG_DISCARD_TARGET_ENERGY",
+    "name": "COMPOUND_STRING(\"Hyper Beam\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_HYPER_FANG": {
+    "battleAnimScript": "gBattleAnimMove_HyperFang",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Hyper Fang\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_HYPNOSIS": {
+    "battleAnimScript": "gBattleAnimMove_Hypnosis",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Asleep.\")",
+    "effect": "EFFECT_TCG_INFLICT_SLEEP",
+    "name": "COMPOUND_STRING(\"Hypnosis\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_ICE_BEAM": {
+    "battleAnimScript": "gBattleAnimMove_IceBeam",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Ice Beam\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_ICE_PUNCH": {
+    "battleAnimScript": "gBattleAnimMove_IcePunch",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Ice Punch\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_IMPRISON": {
+    "battleAnimScript": "gBattleAnimMove_Imprison",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Discards 1 Energy attached\\n\"\n            \"to the Defending Pokémon.\")",
+    "effect": "EFFECT_TCG_DISCARD_TARGET_ENERGY",
+    "name": "COMPOUND_STRING(\"Trans Damage\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_INCINERATE": {
+    "battleAnimScript": "gBattleAnimMove_Incinerate",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 40 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Magma Punch\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_INFERNO": {
+    "battleAnimScript": "gBattleAnimMove_Inferno",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals +10 extra damage for\\n\"\n            \"each extra Energy attached.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Playing with Fire\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_INGRAIN": {
+    "battleAnimScript": "gBattleAnimMove_Ingrain",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Confused.\")",
+    "effect": "EFFECT_TCG_INFLICT_CONFUSION",
+    "name": "COMPOUND_STRING(\"Mysterious P\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_ION_DELUGE": {
+    "battleAnimScript": "gBattleAnimMove_IonDeluge",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Chain Lightning\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_JUMP_KICK": {
+    "battleAnimScript": "gBattleAnimMove_JumpKick",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Foe must flip a coin to hit\\n\"\n            \"during their next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Sand Veil\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_JUNGLE_HEALING": {
+    "battleAnimScript": "gBattleAnimMove_JungleHealing",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Poisoned (10 HP/turn).\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Poison Whip\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_KARATE_CHOP": {
+    "battleAnimScript": "gBattleAnimMove_KarateChop",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 50 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Karate Chop\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_KINESIS": {
+    "battleAnimScript": "gBattleAnimMove_Kinesis",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Third Eye\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_LAVA_PLUME": {
+    "battleAnimScript": "gBattleAnimMove_LavaPlume",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Flame Tail\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_LEAFAGE": {
+    "battleAnimScript": "gBattleAnimMove_Leafage",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Lure\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_LEAF_BLADE": {
+    "battleAnimScript": "gBattleAnimMove_LeafBlade",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Call for Fam\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_LEAF_STORM": {
+    "battleAnimScript": "gBattleAnimMove_LeafStorm",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Horn Rush\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_LEAF_TORNADO": {
+    "battleAnimScript": "gBattleAnimMove_LeafTornado",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 30 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Petal Whirlw\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_LEECH_LIFE": {
+    "battleAnimScript": "gBattleAnimMove_LeechLife",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Heals 20 HP of damage from\\n\"\n            \"this Pokémon.\")",
+    "effect": "EFFECT_TCG_HEAL_USER",
+    "name": "COMPOUND_STRING(\"Leech Life\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_LEECH_SEED": {
+    "battleAnimScript": "gBattleAnimMove_LeechSeed",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Heals 20 HP of damage from\\n\"\n            \"this Pokémon.\")",
+    "effect": "EFFECT_TCG_HEAL_USER",
+    "name": "COMPOUND_STRING(\"Leech Seed\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_LEER": {
+    "battleAnimScript": "gBattleAnimMove_Leer",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Leer\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_LICK": {
+    "battleAnimScript": "gBattleAnimMove_Lick",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Lick\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_LIFE_DEW": {
+    "battleAnimScript": "gBattleAnimMove_LifeDew",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Asleep.\")",
+    "effect": "EFFECT_TCG_INFLICT_SLEEP",
+    "name": "COMPOUND_STRING(\"Cold Breath\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_LIGHT_SCREEN": {
+    "battleAnimScript": "gBattleAnimMove_LightScreen",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Light Screen\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_LIQUIDATION": {
+    "battleAnimScript": "gBattleAnimMove_Liquidation",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Rapid Evolut\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_LOCK_ON": {
+    "battleAnimScript": "gBattleAnimMove_LockOn",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 40 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Drill Dive\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_LOVELY_KISS": {
+    "battleAnimScript": "gBattleAnimMove_LovelyKiss",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Gnaw\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_LOW_KICK": {
+    "battleAnimScript": "gBattleAnimMove_LowKick",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Low Kick\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_LOW_SWEEP": {
+    "battleAnimScript": "gBattleAnimMove_LowSweep",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Stretch Kick\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_LUNAR_DANCE": {
+    "battleAnimScript": "gBattleAnimMove_LunarDance",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Juggling\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_LUNGE": {
+    "battleAnimScript": "gBattleAnimMove_Lunge",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Lunge\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_LUSTER_PURGE": {
+    "battleAnimScript": "gBattleAnimMove_LusterPurge",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Teleport Bla\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_MACH_PUNCH": {
+    "battleAnimScript": "gBattleAnimMove_MachPunch",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Mach Punch\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_MAGICAL_LEAF": {
+    "battleAnimScript": "gBattleAnimMove_MagicalLeaf",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Poison Vapor\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_MAGIC_COAT": {
+    "battleAnimScript": "gBattleAnimMove_MagicCoat",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Blink\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_MAGIC_ROOM": {
+    "battleAnimScript": "gBattleAnimMove_MagicRoom",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 40 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Psyburn\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_MAGMA_STORM": {
+    "battleAnimScript": "gBattleAnimMove_MagmaStorm",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals +10 extra damage for\\n\"\n            \"each extra Energy attached.\")",
+    "effect": "EFFECT_TCG_ENERGY_BOOST",
+    "name": "COMPOUND_STRING(\"Flame Inferno\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_MAGNETIC_FLUX": {
+    "battleAnimScript": "gBattleAnimMove_MagneticFlux",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Raging Thund\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_MAGNET_RISE": {
+    "battleAnimScript": "gBattleAnimMove_MagnetRise",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Gigashock\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_MAT_BLOCK": {
+    "battleAnimScript": "gBattleAnimMove_MatBlock",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Sharp Sickle\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_MEAN_LOOK": {
+    "battleAnimScript": "gBattleAnimMove_MeanLook",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Asleep.\")",
+    "effect": "EFFECT_TCG_INFLICT_SLEEP",
+    "name": "COMPOUND_STRING(\"Lullaby\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_MEDITATE": {
+    "battleAnimScript": "gBattleAnimMove_Meditate",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals +10 extra damage per\\n\"\n            \"10 HP damage on this mon.\")",
+    "effect": "EFFECT_TCG_RAGE_DAMAGE_BOOST",
+    "name": "COMPOUND_STRING(\"Meditate\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_MEGA_DRAIN": {
+    "battleAnimScript": "gBattleAnimMove_MegaDrain",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Heals 20 HP of damage from\\n\"\n            \"this Pokémon.\")",
+    "effect": "EFFECT_TCG_HEAL_USER",
+    "name": "COMPOUND_STRING(\"Mega Drain\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_MEGA_KICK": {
+    "battleAnimScript": "gBattleAnimMove_MegaKick",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Mega Kick\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_MEGA_PUNCH": {
+    "battleAnimScript": "gBattleAnimMove_MegaPunch",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 50 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Mega Punch\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_MEMENTO": {
+    "battleAnimScript": "gBattleAnimMove_TearfulLook",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Sharp Sickle\")",
+    "power": "30",
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_METRONOME": {
+    "battleAnimScript": "gBattleAnimMove_Metronome",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Metronome\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_MILK_DRINK": {
+    "battleAnimScript": "gBattleAnimMove_MilkDrink",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Expand\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_MIMIC": {
+    "battleAnimScript": "gBattleAnimMove_Mimic",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 20 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Big Eggsplosion\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_MIND_READER": {
+    "battleAnimScript": "gBattleAnimMove_MindReader",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Afternoon Na\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_MINIMIZE": {
+    "battleAnimScript": "gBattleAnimMove_Minimize",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Minimize\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_MIRACLE_EYE": {
+    "battleAnimScript": "gBattleAnimMove_MiracleEye",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Confused.\")",
+    "effect": "EFFECT_TCG_INFLICT_CONFUSION",
+    "name": "COMPOUND_STRING(\"Fade to Blac\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_MIRROR_COAT": {
+    "battleAnimScript": "gBattleAnimMove_MirrorCoat",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 50 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Super Psy\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_MIRROR_MOVE": {
+    "battleAnimScript": "gBattleAnimMove_MirrorMove",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Mirror Move\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_MIST_BALL": {
+    "battleAnimScript": "gBattleAnimMove_MistBall",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Disables 1 of the foe's\\n\"\n            \"attacks on their next turn.\")",
+    "effect": "EFFECT_TCG_DISABLE_MOVE",
+    "name": "COMPOUND_STRING(\"Amnesia\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_MORNING_SUN": {
+    "battleAnimScript": "gBattleAnimMove_MorningSun",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals +10 extra damage per\\n\"\n            \"10 HP damage on this mon.\")",
+    "effect": "EFFECT_TCG_RAGE_DAMAGE_BOOST",
+    "name": "COMPOUND_STRING(\"Rampage\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_MUDDY_WATER": {
+    "battleAnimScript": "gBattleAnimMove_MuddyWater",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 40 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Wave Splash\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_MUD_SLAP": {
+    "battleAnimScript": "gBattleAnimMove_MudSlap",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Mud Slap\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_NATURE_POWER": {
+    "battleAnimScript": "gBattleAnimMove_NaturePower",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Supersonic F\")",
+    "power": "60",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_NEEDLE_ARM": {
+    "battleAnimScript": "gBattleAnimMove_NeedleArm",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Poisoned (10 HP/turn).\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Poison Horn\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_NIGHTMARE": {
+    "battleAnimScript": "gBattleAnimMove_Nightmare",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Asleep.\")",
+    "effect": "EFFECT_TCG_INFLICT_SLEEP",
+    "name": "COMPOUND_STRING(\"Nightmare\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_NIGHT_SLASH": {
+    "battleAnimScript": "gBattleAnimMove_Fling",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Fling\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_NUZZLE": {
+    "battleAnimScript": "gBattleAnimMove_Nuzzle",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If tails, this\\n\"\n            \"Pokémon takes 20 HP recoil.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Thunderstorm\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_OCTAZOOKA": {
+    "battleAnimScript": "gBattleAnimMove_Octazooka",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Water Power\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_ORIGIN_PULSE": {
+    "battleAnimScript": "gBattleAnimMove_OriginPulse",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Star Freeze\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_OVERHEAT": {
+    "battleAnimScript": "gBattleAnimMove_Overheat",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Flare\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_PAIN_SPLIT": {
+    "battleAnimScript": "gBattleAnimMove_PainSplit",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Pot Smash\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_PARABOLIC_CHARGE": {
+    "battleAnimScript": "gBattleAnimMove_ParabolicCharge",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Energy Bomb\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_PAY_DAY": {
+    "battleAnimScript": "gBattleAnimMove_PayDay",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Pay Day\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_PECK": {
+    "battleAnimScript": "gBattleAnimMove_Peck",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Peck\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_PERISH_SONG": {
+    "battleAnimScript": "gBattleAnimMove_PerishSong",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Fly High\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_PETAL_BLIZZARD": {
+    "battleAnimScript": "gBattleAnimMove_PetalBlizzard",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Stir Up Twister\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_PETAL_DANCE": {
+    "battleAnimScript": "gBattleAnimMove_PetalDance",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 40 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Petal Dance\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_PIN_MISSILE": {
+    "battleAnimScript": "gBattleAnimMove_PinMissile",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 20 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Pin Missile\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_PLASMA_FISTS": {
+    "battleAnimScript": "gBattleAnimMove_PlasmaFists",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Big Thunder\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_POISON_FANG": {
+    "battleAnimScript": "gBattleAnimMove_PoisonFang",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Poisoned (10 HP/turn).\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Poison Fang\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_POISON_GAS": {
+    "battleAnimScript": "gBattleAnimMove_PoisonGas",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Poisoned (10 HP/turn).\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Poison Gas\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_POISON_POWDER": {
+    "battleAnimScript": "gBattleAnimMove_PoisonPowder",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Poisoned (10 HP/turn).\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Poisonpowder\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_POISON_STING": {
+    "battleAnimScript": "gBattleAnimMove_PoisonSting",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Poisoned.\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Poison Sting\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_POLTERGEIST": {
+    "battleAnimScript": "gBattleAnimMove_Poltergeist",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Poltergeist\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_POUNCE": {
+    "battleAnimScript": "gBattleAnimMove_Pounce",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Pounce\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_POUND": {
+    "battleAnimScript": "gBattleAnimMove_Pound",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Pound\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_POWER_SPLIT": {
+    "battleAnimScript": "gBattleAnimMove_PowerSplit",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Psycrush\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_POWER_SWAP": {
+    "battleAnimScript": "gBattleAnimMove_PowerSwap",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_BENCH_SNIPER",
+    "name": "COMPOUND_STRING(\"Dark Mind\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_POWER_TRICK": {
+    "battleAnimScript": "gBattleAnimMove_PowerTrick",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Bother\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_POWER_WHIP": {
+    "battleAnimScript": "gBattleAnimMove_PowerWhip",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If tails, this\\n\"\n            \"Pokémon takes 20 HP recoil.\")",
+    "effect": "EFFECT_TCG_SELF_DAMAGE_COIN",
+    "name": "COMPOUND_STRING(\"Swift Lunge\")",
+    "power": "60",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_PRESENT": {
+    "battleAnimScript": "gBattleAnimMove_Present",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Fascinate\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_PROTECT": {
+    "battleAnimScript": "gBattleAnimMove_Protect",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Spookify\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_PSYBEAM": {
+    "battleAnimScript": "gBattleAnimMove_Psybeam",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Confused.\")",
+    "effect": "EFFECT_TCG_INFLICT_CONFUSION",
+    "name": "COMPOUND_STRING(\"Psybeam\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_PSYCHIC": {
+    "battleAnimScript": "gBattleAnimMove_Psychic",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals +10 extra damage for\\n\"\n            \"each extra Energy attached.\")",
+    "effect": "EFFECT_TCG_ENERGY_BOOST",
+    "name": "COMPOUND_STRING(\"Psychic\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_PSYCHO_BOOST": {
+    "battleAnimScript": "gBattleAnimMove_PsychoBoost",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Fickle Attac\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_PSYCHO_CUT": {
+    "battleAnimScript": "gBattleAnimMove_PsychoCut",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Prophecy\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_PSYCHO_SHIFT": {
+    "battleAnimScript": "gBattleAnimMove_PsychoShift",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Confused.\")",
+    "effect": "EFFECT_TCG_INFLICT_CONFUSION",
+    "name": "COMPOUND_STRING(\"Eerie Light\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_PSYCH_UP": {
+    "battleAnimScript": "gBattleAnimMove_PsychUp",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Heals 20 HP of damage from\\n\"\n            \"this Pokémon.\")",
+    "effect": "EFFECT_TCG_HEAL_USER",
+    "name": "COMPOUND_STRING(\"Morph\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_PSYSHOCK": {
+    "battleAnimScript": "gBattleAnimMove_Psyshock",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Psyshock\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_PSYWAVE": {
+    "battleAnimScript": "gBattleAnimMove_Psywave",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Psywave\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_QUICK_ATTACK": {
+    "battleAnimScript": "gBattleAnimMove_QuickAttack",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Quick Attack\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_QUICK_GUARD": {
+    "battleAnimScript": "gBattleAnimMove_QuickGuard",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Jab\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_RAGE": {
+    "battleAnimScript": "gBattleAnimMove_Rage",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals +10 extra damage per\\n\"\n            \"10 HP damage on this mon.\")",
+    "effect": "EFFECT_TCG_RAGE_DAMAGE_BOOST",
+    "name": "COMPOUND_STRING(\"Rage\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_RAIN_DANCE": {
+    "battleAnimScript": "gBattleAnimMove_RainDance",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Mirror Shell\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_RAPID_SPIN": {
+    "battleAnimScript": "gBattleAnimMove_RapidSpin",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 80 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Tail Drop\")",
+    "power": "80",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_RAZOR_LEAF": {
+    "battleAnimScript": "gBattleAnimMove_RazorLeaf",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Razor Leaf\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_RAZOR_SHELL": {
+    "battleAnimScript": "gBattleAnimMove_RazorShell",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Slap\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_RAZOR_WIND": {
+    "battleAnimScript": "gBattleAnimMove_RazorWind",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Stiffen\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_RECOVER": {
+    "battleAnimScript": "gBattleAnimMove_Recover",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Discard 1 Energy attached\\n\"\n            \"to this Pokémon to attack.\")",
+    "effect": "EFFECT_TCG_DISCARD_USER_ENERGY",
+    "name": "COMPOUND_STRING(\"Recover\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_REFLECT": {
+    "battleAnimScript": "gBattleAnimMove_Reflect",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Dizziness\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_REST": {
+    "battleAnimScript": "gBattleAnimMove_Rest",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Heals 20 HP of damage from\\n\"\n            \"this Pokémon.\")",
+    "effect": "EFFECT_TCG_HEAL_USER",
+    "name": "COMPOUND_STRING(\"Rest\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_RETURN": {
+    "battleAnimScript": "gBattleAnimMove_Return",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Clear Profit\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_REVENGE": {
+    "battleAnimScript": "gBattleAnimMove_Revenge",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Wicked Jab\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_REVERSAL": {
+    "battleAnimScript": "gBattleAnimMove_Reversal",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Trip Over\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_ROAR": {
+    "battleAnimScript": "gBattleAnimMove_Roar",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Sway\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_ROCK_BLAST": {
+    "battleAnimScript": "gBattleAnimMove_RockBlast",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Rock Blast\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_ROCK_SMASH": {
+    "battleAnimScript": "gBattleAnimMove_RockSmash",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Confused.\")",
+    "effect": "EFFECT_TCG_INFLICT_CONFUSION",
+    "name": "COMPOUND_STRING(\"Frenzied Att\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_ROCK_THROW": {
+    "battleAnimScript": "gBattleAnimMove_RockThrow",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 40 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Rock Throw\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_ROLE_PLAY": {
+    "battleAnimScript": "gBattleAnimMove_RolePlay",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Psycho Panic\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_ROLLING_KICK": {
+    "battleAnimScript": "gBattleAnimMove_RollingKick",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Rolling Kick\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_ROLLOUT": {
+    "battleAnimScript": "gBattleAnimMove_Rollout",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Rollout\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SACRED_FIRE": {
+    "battleAnimScript": "gBattleAnimMove_SacredFire",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Discard 1 Energy attached\\n\"\n            \"to this Pokémon to attack.\")",
+    "effect": "EFFECT_TCG_DISCARD_USER_ENERGY",
+    "name": "COMPOUND_STRING(\"Fireball\")",
+    "power": "70",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_SACRED_SWORD": {
+    "battleAnimScript": "gBattleAnimMove_SacredSword",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"One-Two Strike\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_SAFEGUARD": {
+    "battleAnimScript": "gBattleAnimMove_Safeguard",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Leek Slap\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SAND_ATTACK": {
+    "battleAnimScript": "gBattleAnimMove_SandAttack",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Foe must flip a coin to hit\\n\"\n            \"during their next turn.\")",
+    "effect": "EFFECT_TCG_BLIND_TARGET",
+    "name": "COMPOUND_STRING(\"Sand-attack\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_SAPPY_SEED": {
+    "battleAnimScript": "gBattleAnimMove_SappySeed",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Poisoned (10 HP/turn).\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Sludge Punch\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_SCALD": {
+    "battleAnimScript": "gBattleAnimMove_Scald",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 80 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Double-Edged\")",
+    "power": "80",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_SCARY_FACE": {
+    "battleAnimScript": "gBattleAnimMove_ScaryFace",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Slicing Wind\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SCRATCH": {
+    "battleAnimScript": "gBattleAnimMove_Scratch",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Scratch\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_SCREECH": {
+    "battleAnimScript": "gBattleAnimMove_Screech",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Nail Flick\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SEARING_SHOT": {
+    "battleAnimScript": "gBattleAnimMove_SearingShot",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Dry Up\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_SECRET_SWORD": {
+    "battleAnimScript": "gBattleAnimMove_SecretSword",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Powerful strike; user also\\n\"\n            \"takes 20 HP recoil damage.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Ram\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_SEED_BOMB": {
+    "battleAnimScript": "gBattleAnimMove_SeedBomb",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Boyfriends\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_SEED_FLARE": {
+    "battleAnimScript": "gBattleAnimMove_SeedFlare",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Flitter\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_SEISMIC_TOSS": {
+    "battleAnimScript": "gBattleAnimMove_SeismicToss",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 60 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Seismic Toss\")",
+    "power": "60",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_SELF_DESTRUCT": {
+    "battleAnimScript": "gBattleAnimMove_SelfDestruct",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals massive damage; this\\n\"\n            \"Pokémon also takes recoil.\")",
+    "effect": "EFFECT_TCG_SELFDESTRUCT",
+    "name": "COMPOUND_STRING(\"Selfdestruct\")",
+    "power": "100",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_SHARPEN": {
+    "battleAnimScript": "gBattleAnimMove_Sharpen",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Snivel\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SHOCK_WAVE": {
+    "battleAnimScript": "gBattleAnimMove_ShockWave",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Sparking Kic\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_SING": {
+    "battleAnimScript": "gBattleAnimMove_Sing",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Asleep.\")",
+    "effect": "EFFECT_TCG_INFLICT_SLEEP",
+    "name": "COMPOUND_STRING(\"Sing\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SKILL_SWAP": {
+    "battleAnimScript": "gBattleAnimMove_SkillSwap",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Mind Shock\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_SKULL_BASH": {
+    "battleAnimScript": "gBattleAnimMove_SkullBash",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Skull Bash\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_SKY_UPPERCUT": {
+    "battleAnimScript": "gBattleAnimMove_SkyUppercut",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Knock Back\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_SLAM": {
+    "battleAnimScript": "gBattleAnimMove_Slam",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 30 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Slam\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SLASH": {
+    "battleAnimScript": "gBattleAnimMove_Slash",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Slash\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_SLEEP_POWDER": {
+    "battleAnimScript": "gBattleAnimMove_SleepPowder",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Asleep.\")",
+    "effect": "EFFECT_TCG_INFLICT_SLEEP",
+    "name": "COMPOUND_STRING(\"Sleep Powder\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_SLEEP_TALK": {
+    "battleAnimScript": "gBattleAnimMove_SleepTalk",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Coin Hurl\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SLUDGE": {
+    "battleAnimScript": "gBattleAnimMove_Sludge",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Poisoned.\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Sludge\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_SMELLING_SALTS": {
+    "battleAnimScript": "gBattleAnimMove_SmellingSalts",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Tail Strike\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SMOG": {
+    "battleAnimScript": "gBattleAnimMove_Smog",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Poisoned.\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Smog\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_SMOKESCREEN": {
+    "battleAnimScript": "gBattleAnimMove_Smokescreen",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Foe must flip a coin to hit\\n\"\n            \"during their next turn.\")",
+    "effect": "EFFECT_TCG_BLIND_TARGET",
+    "name": "COMPOUND_STRING(\"Smokescreen\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_SNIPE_SHOT": {
+    "battleAnimScript": "gBattleAnimMove_SnipeShot",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Corrosive Liquid\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_SNORE": {
+    "battleAnimScript": "gBattleAnimMove_Snore",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Heals 20 HP of damage from\\n\"\n            \"this Pokémon.\")",
+    "effect": "EFFECT_TCG_HEAL_USER",
+    "name": "COMPOUND_STRING(\"Spacing Out\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SOAK": {
+    "battleAnimScript": "gBattleAnimMove_Soak",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Salt Water\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_SOFT_BOILED": {
+    "battleAnimScript": "gBattleAnimMove_SoftBoiled",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Hide\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SOLAR_BEAM": {
+    "battleAnimScript": "gBattleAnimMove_SolarBeam",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 60 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Solarbeam\")",
+    "power": "60",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_SOLAR_BLADE": {
+    "battleAnimScript": "gBattleAnimMove_SolarBlade",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Discards 1 Energy attached\\n\"\n            \"to the Defending Pokémon.\")",
+    "effect": "EFFECT_TCG_DISCARD_TARGET_ENERGY",
+    "name": "COMPOUND_STRING(\"Dissolve\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_SONIC_BOOM": {
+    "battleAnimScript": "gBattleAnimMove_SonicBoom",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Sonicboom\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_SPARK": {
+    "battleAnimScript": "gBattleAnimMove_Spark",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_BENCH_SNIPER",
+    "name": "COMPOUND_STRING(\"Spark\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_SPARKLING_ARIA": {
+    "battleAnimScript": "gBattleAnimMove_SparklingAria",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Spinning Shower\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_SPICY_EXTRACT": {
+    "battleAnimScript": "gBattleAnimMove_SpicyExtract",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Slicing Thro\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_SPIKE_CANNON": {
+    "battleAnimScript": "gBattleAnimMove_SpikeCannon",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 30 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Spike Cannon\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_SPIKY_SHIELD": {
+    "battleAnimScript": "gBattleAnimMove_SpikyShield",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Poisoned.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Venom Powder\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_SPIT_UP": {
+    "battleAnimScript": "gBattleAnimMove_SpitUp",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Asleep.\")",
+    "effect": "EFFECT_TCG_INFLICT_SLEEP",
+    "name": "COMPOUND_STRING(\"Roll Over\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SPLASH": {
+    "battleAnimScript": "gBattleAnimMove_Splash",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Focused One \")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SPLISHY_SPLASH": {
+    "battleAnimScript": "gBattleAnimMove_SplishySplash",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Trickle\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_SPORE": {
+    "battleAnimScript": "gBattleAnimMove_Spore",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Asleep.\")",
+    "effect": "EFFECT_TCG_INFLICT_SLEEP",
+    "name": "COMPOUND_STRING(\"Spore\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_STEAM_ERUPTION": {
+    "battleAnimScript": "gBattleAnimMove_SteamEruption",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Strange Beam\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_STOCKPILE": {
+    "battleAnimScript": "gBattleAnimMove_Stockpile",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Texture Magi\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_STOMP": {
+    "battleAnimScript": "gBattleAnimMove_Stomp",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Stomp\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_STORED_POWER": {
+    "battleAnimScript": "gBattleAnimMove_StoredPower",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Discards 1 Energy attached\\n\"\n            \"to the Defending Pokémon.\")",
+    "effect": "EFFECT_TCG_DISCARD_TARGET_ENERGY",
+    "name": "COMPOUND_STRING(\"Psycho Blast\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_STORM_THROW": {
+    "battleAnimScript": "gBattleAnimMove_StormThrow",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Bone Headbutt\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_STRENGTH": {
+    "battleAnimScript": "gBattleAnimMove_Strength",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Nasty Goo\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_STRENGTH_SAP": {
+    "battleAnimScript": "gBattleAnimMove_StrengthSap",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Heals 20 HP of damage from\\n\"\n            \"this Pokémon.\")",
+    "effect": "EFFECT_TCG_HEAL_USER",
+    "name": "COMPOUND_STRING(\"Regeneration\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_STRING_SHOT": {
+    "battleAnimScript": "gBattleAnimMove_StringShot",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"String Shot\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_STUN_SPORE": {
+    "battleAnimScript": "gBattleAnimMove_StunSpore",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Stun Spore\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_SUBMISSION": {
+    "battleAnimScript": "gBattleAnimMove_Submission",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Powerful strike; user also\\n\"\n            \"takes 20 HP recoil damage.\")",
+    "effect": "EFFECT_TCG_SELF_DAMAGE_COIN",
+    "name": "COMPOUND_STRING(\"Submission\")",
+    "power": "60",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_SUBSTITUTE": {
+    "battleAnimScript": "gBattleAnimMove_Substitute",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Powerful strike; user also\\n\"\n            \"takes 20 HP recoil damage.\")",
+    "effect": "EFFECT_TCG_SELF_DAMAGE_COIN",
+    "name": "COMPOUND_STRING(\"Tailspin Att\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SUNNY_DAY": {
+    "battleAnimScript": "gBattleAnimMove_SunnyDay",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 50 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Continuous F\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_SUPERPOWER": {
+    "battleAnimScript": "gBattleAnimMove_Superpower",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Kick\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_SUPERSONIC": {
+    "battleAnimScript": "gBattleAnimMove_Supersonic",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Confused.\")",
+    "effect": "EFFECT_TCG_INFLICT_CONFUSION",
+    "name": "COMPOUND_STRING(\"Supersonic\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_SUPER_FANG": {
+    "battleAnimScript": "gBattleAnimMove_SuperFang",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Super Fang\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SURF": {
+    "battleAnimScript": "gBattleAnimMove_Surf",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Surf\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_SWAGGER": {
+    "battleAnimScript": "gBattleAnimMove_Swagger",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Friendship S\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SWALLOW": {
+    "battleAnimScript": "gBattleAnimMove_Swallow",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Eat\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SWEET_SCENT": {
+    "battleAnimScript": "gBattleAnimMove_SweetScent",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Draws 1 card from your deck\\n\"\n            \"after attacking.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Fetch\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_SWIFT": {
+    "battleAnimScript": "gBattleAnimMove_Swift",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Swift\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_SWORDS_DANCE": {
+    "battleAnimScript": "gBattleAnimMove_SwordsDance",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Swords Dance\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_SYNCHRONOISE": {
+    "battleAnimScript": "gBattleAnimMove_Synchronoise",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Heals 20 HP of damage from\\n\"\n            \"this Pokémon.\")",
+    "effect": "EFFECT_TCG_HEAL_USER",
+    "name": "COMPOUND_STRING(\"Complete Rec\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_SYNTHESIS": {
+    "battleAnimScript": "gBattleAnimMove_Synthesis",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Poisoned (10 HP/turn).\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Horrid Polle\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_TACKLE": {
+    "battleAnimScript": "gBattleAnimMove_Tackle",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Tackle\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_TAIL_SLAP": {
+    "battleAnimScript": "gBattleAnimMove_TailSlap",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Tail Slap\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_TAIL_WHIP": {
+    "battleAnimScript": "gBattleAnimMove_TailWhip",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Ram\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_TAKE_DOWN": {
+    "battleAnimScript": "gBattleAnimMove_TakeDown",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Powerful strike; user also\\n\"\n            \"takes 20 HP recoil damage.\")",
+    "effect": "EFFECT_TCG_SELF_DAMAGE_COIN",
+    "name": "COMPOUND_STRING(\"Take Down\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_TEARFUL_LOOK": {
+    "battleAnimScript": "gBattleAnimMove_TearfulLook",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Sonicboom\")",
+    "power": "30",
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_TELEKINESIS": {
+    "battleAnimScript": "gBattleAnimMove_Telekinesis",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Telekinesis\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_TELEPORT": {
+    "battleAnimScript": "gBattleAnimMove_Teleport",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Teleport\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_THRASH": {
+    "battleAnimScript": "gBattleAnimMove_Thrash",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Thrash\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_THUNDER": {
+    "battleAnimScript": "gBattleAnimMove_Thunder",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Thunder\")",
+    "power": "60",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_THUNDERBOLT": {
+    "battleAnimScript": "gBattleAnimMove_Thunderbolt",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Discard 1 Energy attached\\n\"\n            \"to this Pokémon to attack.\")",
+    "effect": "EFFECT_TCG_DISCARD_USER_ENERGY",
+    "name": "COMPOUND_STRING(\"Thunderbolt\")",
+    "power": "50",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_THUNDEROUS_KICK": {
+    "battleAnimScript": "gBattleAnimMove_LowSweep",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 20 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Double Kick\")",
+    "power": "30",
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_THUNDER_FANG": {
+    "battleAnimScript": "gBattleAnimMove_ThunderFang",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Surprise Thunder\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_THUNDER_PUNCH": {
+    "battleAnimScript": "gBattleAnimMove_ThunderPunch",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Thunderpunch\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_THUNDER_SHOCK": {
+    "battleAnimScript": "gBattleAnimMove_ThunderShock",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Thundershock\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_THUNDER_WAVE": {
+    "battleAnimScript": "gBattleAnimMove_ThunderWave",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Thunder Wave\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_TOXIC": {
+    "battleAnimScript": "gBattleAnimMove_Toxic",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"The Defending Pokémon is\\n\"\n            \"now Poisoned (10 HP/turn).\")",
+    "effect": "EFFECT_TCG_INFLICT_POISON",
+    "name": "COMPOUND_STRING(\"Toxic\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_TRANSFORM": {
+    "battleAnimScript": "gBattleAnimMove_Transform",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Stun Needle\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_TRICK": {
+    "battleAnimScript": "gBattleAnimMove_Trick",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Vanish\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_TRICK_ROOM": {
+    "battleAnimScript": "gBattleAnimMove_TrickRoom",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 20 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Bench Manipu\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_TRIPLE_KICK": {
+    "battleAnimScript": "gBattleAnimMove_TripleKick",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Dig Under\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_TRI_ATTACK": {
+    "battleAnimScript": "gBattleAnimMove_TriAttack",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 20 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Tri Attack\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_TROP_KICK": {
+    "battleAnimScript": "gBattleAnimMove_TropKick",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Sticky Hands\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_TWINEEDLE": {
+    "battleAnimScript": "gBattleAnimMove_Twineedle",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 30 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_RULE_DAMAGE",
+    "name": "COMPOUND_STRING(\"Twineedle\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_TWISTER": {
+    "battleAnimScript": "gBattleAnimMove_Twister",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Twister\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_UPROAR": {
+    "battleAnimScript": "gBattleAnimMove_Uproar",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"3-D Attack\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_VACUUM_WAVE": {
+    "battleAnimScript": "gBattleAnimMove_VacuumWave",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Wail\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_VINE_WHIP": {
+    "battleAnimScript": "gBattleAnimMove_VineWhip",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Vine Whip\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_VISE_GRIP": {
+    "battleAnimScript": "gBattleAnimMove_ViseGrip",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Heals 20 HP of damage from\\n\"\n            \"this Pokémon.\")",
+    "effect": "EFFECT_TCG_HEAL_USER",
+    "name": "COMPOUND_STRING(\"First Aid\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_VITAL_THROW": {
+    "battleAnimScript": "gBattleAnimMove_VitalThrow",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Anger\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_VOLT_SWITCH": {
+    "battleAnimScript": "gBattleAnimMove_VoltSwitch",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Microwave\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_VOLT_TACKLE": {
+    "battleAnimScript": "gBattleAnimMove_VoltTackle",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Short Circui\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_WAKE_UP_SLAP": {
+    "battleAnimScript": "gBattleAnimMove_WakeUpSlap",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip coins: deals 10 damage\\n\"\n            \"times number of heads.\")",
+    "effect": "EFFECT_TCG_MULTI_COIN_HIT",
+    "name": "COMPOUND_STRING(\"Stone Barrage\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIGHTING"
+  },
+  "MOVE_WATERFALL": {
+    "battleAnimScript": "gBattleAnimMove_Waterfall",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Waterfall\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_WATER_GUN": {
+    "battleAnimScript": "gBattleAnimMove_WaterGun",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals +10 extra damage for\\n\"\n            \"each extra Energy attached.\")",
+    "effect": "EFFECT_TCG_ENERGY_BOOST",
+    "name": "COMPOUND_STRING(\"Water Gun\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_WATER_PLEDGE": {
+    "battleAnimScript": "gBattleAnimMove_WaterPledge",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Water Bomb\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_WATER_PULSE": {
+    "battleAnimScript": "gBattleAnimMove_WaterPulse",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Acid\")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_WATER_SHURIKEN": {
+    "battleAnimScript": "gBattleAnimMove_WaterShuriken",
+    "category": "B_UPDATED_MOVE_DATA >= GEN_7 ? DAMAGE_CATEGORY_SPECIAL : DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Spinning Att\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_WATER_SPORT": {
+    "battleAnimScript": "gBattleAnimMove_WaterSport",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Asleep.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Twiddle\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_WATER_SPOUT": {
+    "battleAnimScript": "gBattleAnimMove_WaterSpout",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Deals +10 extra damage for\\n\"\n            \"each extra Energy attached.\")",
+    "effect": "EFFECT_TCG_ENERGY_BOOST",
+    "name": "COMPOUND_STRING(\"Water Spout\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_WHIRLPOOL": {
+    "battleAnimScript": "gBattleAnimMove_Whirlpool",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Discards 1 Energy attached\\n\"\n            \"to the Defending Pokémon.\")",
+    "effect": "EFFECT_TCG_DISCARD_TARGET_ENERGY",
+    "name": "COMPOUND_STRING(\"Whirlpool\")",
+    "power": "40",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_WHIRLWIND": {
+    "battleAnimScript": "gBattleAnimMove_Whirlwind",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Deals 10 HP damage to 1 of\\n\"\n            \"opponent's Benched Pokémon.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Whirlwind\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_WILD_CHARGE": {
+    "battleAnimScript": "gBattleAnimMove_WildCharge",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Group Spark\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_WILL_O_WISP": {
+    "battleAnimScript": "gBattleAnimMove_WillOWisp",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Mix-Up\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_FIRE"
+  },
+  "MOVE_WING_ATTACK": {
+    "battleAnimScript": "gBattleAnimMove_WingAttack",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 30 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Wing Attack\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_WISH": {
+    "battleAnimScript": "gBattleAnimMove_Wish",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Mini-Metrono\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_NORMAL"
+  },
+  "MOVE_WITHDRAW": {
+    "battleAnimScript": "gBattleAnimMove_Withdraw",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Reduces damage taken during\\n\"\n            \"opponent's next turn.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Withdraw\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_WATER"
+  },
+  "MOVE_WONDER_ROOM": {
+    "battleAnimScript": "gBattleAnimMove_WonderRoom",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Bolsters defense and guards\\n\"\n            \"against the next attack.\")",
+    "effect": "EFFECT_TCG_RULE_POST",
+    "name": "COMPOUND_STRING(\"Energy Absor\")",
+    "power": "0",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_WOOD_HAMMER": {
+    "battleAnimScript": "gBattleAnimMove_WoodHammer",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If tails, this\\n\"\n            \"Pokémon takes 20 HP recoil.\")",
+    "effect": "EFFECT_TCG_SELF_DAMAGE_COIN",
+    "name": "COMPOUND_STRING(\"Nosedive\")",
+    "power": "60",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_WORRY_SEED": {
+    "battleAnimScript": "gBattleAnimMove_WorrySeed",
+    "category": "DAMAGE_CATEGORY_STATUS",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, this\\n\"\n            \"attack deals +20 damage.\")",
+    "effect": "EFFECT_TCG_COIN_DAMAGE_BONUS",
+    "name": "COMPOUND_STRING(\"Strength in \")",
+    "power": "10",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_WRAP": {
+    "battleAnimScript": "gBattleAnimMove_Wrap",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If heads, the\\n\"\n            \"Defending mon is Paralyzed.\")",
+    "effect": "EFFECT_TCG_INFLICT_PARALYSIS",
+    "name": "COMPOUND_STRING(\"Wrap\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_GRASS"
+  },
+  "MOVE_ZAP_CANNON": {
+    "battleAnimScript": "gBattleAnimMove_ZapCannon",
+    "category": "DAMAGE_CATEGORY_SPECIAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If tails, this\\n\"\n            \"Pokémon takes 20 HP recoil.\")",
+    "effect": "EFFECT_TCG_SELF_DAMAGE_COIN",
+    "name": "COMPOUND_STRING(\"Thunder Jolt\")",
+    "power": "30",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  },
+  "MOVE_ZEN_HEADBUTT": {
+    "battleAnimScript": "gBattleAnimMove_ZenHeadbutt",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Deals 20 HP damage to the\\n\"\n            \"Defending Pokémon.\")",
+    "effect": "EFFECT_HIT",
+    "name": "COMPOUND_STRING(\"Psypunch\")",
+    "power": "20",
+    "remove_additionalEffects": true,
+    "type": "TYPE_PSYCHIC"
+  },
+  "MOVE_ZING_ZAP": {
+    "battleAnimScript": "gBattleAnimMove_ZingZap",
+    "category": "DAMAGE_CATEGORY_PHYSICAL",
+    "description": "COMPOUND_STRING(\n            \"Flip a coin. If tails, this\\n\"\n            \"Pokémon takes 20 HP recoil.\")",
+    "effect": "EFFECT_TCG_SELF_DAMAGE_COIN",
+    "name": "COMPOUND_STRING(\"Thunder\")",
+    "power": "60",
+    "remove_additionalEffects": true,
+    "type": "TYPE_ELECTRIC"
+  }
+}
