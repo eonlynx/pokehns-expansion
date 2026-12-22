@@ -12,6 +12,9 @@
 #include "constants/abilities.h"
 #include "constants/items.h"
 #include "constants/moves.h"
+#include "tcg.h"
+#include "tcg_message.h"
+#include "tcg_turn.h"
 
 static u32 GetBattlerSideForMessage(enum BattleSide side)
 {
@@ -32,6 +35,18 @@ static bool32 HandleEndTurnOrder(enum BattlerId battler)
 
     gBattleTurnCounter++;
     gBattleStruct->eventState.endTurn++;
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        // TCG Pocket: 30-turn/50-turn draw limit, periodic Pokémon Checkup,
+        // and one active side per engine round.
+        u32 maxTurns = (gBattleTypeFlags & BATTLE_TYPE_LINK) ? 30 : 50;
+        if (gBattleTurnCounter >= maxTurns && gBattleOutcome == 0)
+            gBattleOutcome |= B_OUTCOME_DREW;
+
+        RunPokemonCheckup();
+        TcgTurn_End();
+    }
 
     for (enum BattlerId i = 0; i < gBattlersCount; i++)
         gBattlerByTurnOrder[i] = i;
@@ -477,6 +492,26 @@ static bool32 HandleEndTurnPoison(enum BattlerId battler)
 
     gBattleStruct->eventState.endTurnBattler++;
 
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        if (IsBattlerAlive(battler)
+         && (gBattleMons[battler].status1 & (STATUS1_POISON | STATUS1_TOXIC_POISON)))
+        {
+            // TCG Pocket Checkup: Poison deals a flat 10 HP damage between turns.
+            // Weezing's Poison Mist raises it to 20 HP for this and the next checkup.
+            u16 damage = 10;
+            if (gTcgBattleState.poisonMistTurns > 0)
+                damage = 20;
+            SetPassiveDamageAmount(battler, damage);
+            BattleScriptExecute(BattleScript_PoisonTurnDmg);
+            effect = TRUE;
+        }
+
+        if (battler == gBattlersCount - 1 && gTcgBattleState.poisonMistTurns > 0)
+            gTcgBattleState.poisonMistTurns--;
+        return effect;
+    }
+
     if ((gBattleMons[battler].status1 & STATUS1_POISON || gBattleMons[battler].status1 & STATUS1_TOXIC_POISON)
      && IsBattlerAlive(battler)
      && !IsAbilityAndRecord(battler, ability, ABILITY_MAGIC_GUARD))
@@ -518,6 +553,18 @@ static bool32 HandleEndTurnBurn(enum BattlerId battler)
 
     gBattleStruct->eventState.endTurnBattler++;
 
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        if (IsBattlerAlive(battler) && (gBattleMons[battler].status1 & STATUS1_BURN))
+        {
+            // TCG Pocket Checkup: Burn deals a flat 20 HP damage between turns.
+            SetPassiveDamageAmount(battler, 20);
+            BattleScriptExecute(BattleScript_BurnTurnDmg);
+            effect = TRUE;
+        }
+        return effect;
+    }
+
     if (gBattleMons[battler].status1 & STATUS1_BURN
      && IsBattlerAlive(battler)
      && !IsAbilityAndRecord(battler, ability, ABILITY_MAGIC_GUARD))
@@ -535,6 +582,24 @@ static bool32 HandleEndTurnBurn(enum BattlerId battler)
     }
 
     return effect;
+}
+
+static bool32 HandleEndTurnTcgBurnCure(enum BattlerId battler)
+{
+    gBattleStruct->eventState.endTurnBattler++;
+
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && IsBattlerAlive(battler)
+     && (gBattleMons[battler].status1 & STATUS1_BURN))
+    {
+        if (TcgCoinFlip())
+        {
+            TcgStatus_Clear(battler, STATUS1_BURN);
+            Tcg_ShowBattlerText(battler, TCG_TEXT_CURED_BURN);
+        }
+    }
+
+    return FALSE;
 }
 
 static bool32 HandleEndTurnFrostbite(enum BattlerId battler)
@@ -1460,6 +1525,7 @@ static bool32 (*const sEndTurnEffectHandlers[])(enum BattlerId battler) =
     [ENDTURN_LEECH_SEED] = HandleEndTurnLeechSeed,
     [ENDTURN_POISON] = HandleEndTurnPoison,
     [ENDTURN_BURN] = HandleEndTurnBurn,
+    [ENDTURN_TCG_BURN_CURE] = HandleEndTurnTcgBurnCure,
     [ENDTURN_FROSTBITE] = HandleEndTurnFrostbite,
     [ENDTURN_NIGHTMARE] = HandleEndTurnNightmare,
     [ENDTURN_CURSE] = HandleEndTurnCurse,

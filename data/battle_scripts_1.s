@@ -4025,6 +4025,10 @@ BattleScript_GiveExp::
 	getexp BS_TARGET
 	end2
 
+BattleScript_TcgFaintedMon::
+	setbyte sSHIFT_SWITCHED, 0
+	goto BattleScript_FaintedMonSendOutNew
+
 BattleScript_HandleFaintedMon::
 	setbyte sSHIFT_SWITCHED, 0
 	checkteamslost BattleScript_HandleFaintedMonMultiple
@@ -4191,6 +4195,7 @@ BattleScript_RivalBattleLostSkipMonRecall::
 
 BattleScript_LocalBattleLost::
 	jumpifbattletype BATTLE_TYPE_DOME, BattleScript_CheckDomeDrew
+	jumpifbyte CMP_EQUAL, gBattleOutcome, B_OUTCOME_DREW, BattleScript_TcgBattleDrew
 	jumpifbattletype BATTLE_TYPE_FRONTIER, BattleScript_LocalBattleLostPrintTrainersWinText
 	jumpifbattletype BATTLE_TYPE_TRAINER_HILL, BattleScript_LocalBattleLostPrintTrainersWinText
 	jumpifbattletype BATTLE_TYPE_EREADER_TRAINER, BattleScript_LocalBattleLostEnd
@@ -4242,6 +4247,11 @@ BattleScript_LocalBattleLostDoTrainer2WinText::
 	waitstate
 	printstring STRINGID_TRAINER2WINTEXT
 BattleScript_LocalBattleLostEnd_::
+	end2
+
+BattleScript_TcgBattleDrew::
+	printstring STRINGID_TCG_BATTLE_DRAW
+	waitmessage B_WAIT_TIME_LONG
 	end2
 
 BattleScript_FrontierLinkBattleLost::

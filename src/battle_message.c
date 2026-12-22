@@ -14,6 +14,8 @@
 #include "international_string_util.h"
 #include "item.h"
 #include "link.h"
+#include "tcg_message.h"
+#include "tcg.h"
 #include "load_save.h"
 #include "menu.h"
 #include "palette.h"
@@ -887,6 +889,14 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_ZENMODEENDED]                         = COMPOUND_STRING("{B_SCR_ABILITY} ended!"),
     [STRINGID_WILDPKMNDROPPEDITEM]                  = COMPOUND_STRING("The wild Pokémon dropped\nits {B_LAST_ITEM}!\p"),
     [STRINGID_DROPPEDITEMBAGFULL]                   = COMPOUND_STRING("The wild Pokémon dropped an item,\nbut your Bag is full!\p"),
+    [STRINGID_TCG_FOUND_HELD_ITEM]                  = COMPOUND_STRING("Also obtained a {STR_VAR_1}!\p"),
+    [STRINGID_TCG_DREW_CARDS_TRAINER]               = TCG_TEXT_INTRO_DRAW_TRAINER,
+    [STRINGID_TCG_DREW_CARDS_WILD]                  = TCG_TEXT_INTRO_DRAW_WILD,
+    [STRINGID_TCG_FIRST_TURN_PLAYER]                = TCG_TEXT_INTRO_FIRST_PLAYER,
+    [STRINGID_TCG_FIRST_TURN_OPPONENT]              = TCG_TEXT_INTRO_FIRST_OPPONENT,
+    [STRINGID_TCG_FIRST_TURN_WILD]                  = TCG_TEXT_INTRO_FIRST_WILD,
+    [STRINGID_TCG_CHOOSE_INITIAL]                   = TCG_TEXT_INTRO_CHOOSE_BASIC,
+    [STRINGID_TCG_BATTLE_DRAW]                      = TCG_TEXT_BATTLE_DRAW,
 };
 
 const u16 gTrainerUsedItemStringIds[] =
@@ -2766,14 +2776,22 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
             }
         }*/
         break;
-    case STRINGID_USEDMOVE: // Pokémon used a move msg
-        if (gBattleMsgDataPtr->currentMove >= MOVES_COUNT
+    case STRINGID_USEDMOVE: // Pok�mon used a move msg
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+         && TcgMove_IsCardMove(battler, gBattleMsgDataPtr->currentMove))
+        {
+            const u8 *cardMoveName = TcgMove_GetCardMoveName(battler, gBattleMsgDataPtr->currentMove);
+            if (cardMoveName != NULL)
+                StringCopy(gBattleTextBuff3, cardMoveName);
+            else
+                StringCopy(gBattleTextBuff3, GetMoveName(gBattleMsgDataPtr->currentMove));
+        }
+        else if (gBattleMsgDataPtr->currentMove >= MOVES_COUNT
          && !IsZMove(gBattleMsgDataPtr->currentMove)
          && !IsMaxMove(gBattleMsgDataPtr->currentMove))
             StringCopy(gBattleTextBuff3, gTypesInfo[*(&gBattleStruct->stringMoveType)].generic);
         else
-            StringCopy(gBattleTextBuff3, GetMoveName(gBattleMsgDataPtr->currentMove));
-        stringPtr = sText_AttackerUsedX;
+            StringCopy(gBattleTextBuff3, GetMoveName(gBattleMsgDataPtr->currentMove));        stringPtr = sText_AttackerUsedX;
         break;
     case STRINGID_BATTLEEND: // battle end
         if (gBattleTextBuff1[0] & B_OUTCOME_LINK_BATTLE_RAN)
