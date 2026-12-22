@@ -3,6 +3,7 @@
 #include "battle_controllers.h"
 #include "battle_ai_main.h"
 #include "battle_anim.h"
+#include "tcg.h"
 #include "constants/battle_anim.h"
 #include "battle_interface.h"
 #include "main.h"
@@ -44,6 +45,7 @@ static void SpriteCB_TrainerSlideVertical(struct Sprite *sprite);
 static bool8 ShouldAnimBeDoneRegardlessOfSubstitute(u8 animId);
 static void Task_ClearBitWhenBattleTableAnimDone(u8 taskId);
 static void Task_ClearBitWhenSpecialAnimDone(u8 taskId);
+static void BattleAnim_NoOpCallback(void);
 static void ClearSpritesBattlerHealthboxAnimData(void);
 
 // Getter functions for battle UI style switching
@@ -575,15 +577,42 @@ bool8 TryHandleLaunchBattleTableAnimation(u8 activeBattler, u8 atkBattler, u8 de
     gBattleSpritesDataPtr->animationData->animArg = argument;
     LaunchBattleAnimation(ANIM_TYPE_GENERAL, tableId);
     taskId = CreateTask(Task_ClearBitWhenBattleTableAnimDone, 10);
+    if (taskId >= NUM_TASKS || !gTasks[taskId].isActive || gTasks[taskId].func != Task_ClearBitWhenBattleTableAnimDone)
+    {
+        // No task slot to advance/end the script: fail open instead of
+        // leaving gAnimScriptActive stuck forever.
+        gAnimScriptActive = FALSE;
+        return TRUE;
+    }
     gTasks[taskId].tBattlerId = activeBattler;
     gBattleSpritesDataPtr->healthBoxesData[gTasks[taskId].tBattlerId].animFromTableActive = 1;
 
     return FALSE;
 }
 
+static void BattleAnim_NoOpCallback(void)
+{
+}
+
+// The completion callbacks drive the shared animation script themselves. Once
+// a reset has cleared that script they must not keep calling it. Cancel every
+// pending completion task before BattleAnim_ResetAll() clears the script state.
+void BattleAnim_CancelCompletionTasks(void)
+{
+    for (u8 t = 0; t < NUM_TASKS; t++)
+    {
+        if (!gTasks[t].isActive)
+            continue;
+        if (gTasks[t].func == Task_ClearBitWhenBattleTableAnimDone
+         || gTasks[t].func == Task_ClearBitWhenSpecialAnimDone)
+            DestroyTask(t);
+    }
+}
+
 static void Task_ClearBitWhenBattleTableAnimDone(u8 taskId)
 {
-    gAnimScriptCallback();
+    if (gAnimScriptActive)
+        gAnimScriptCallback();
     if (!gAnimScriptActive)
     {
         gBattleSpritesDataPtr->healthBoxesData[gTasks[taskId].tBattlerId].animFromTableActive = 0;
@@ -626,13 +655,24 @@ void InitAndLaunchSpecialAnimation(enum BattlerId activeBattler, enum BattlerId 
     gBattleAnimTarget = defBattler;
     LaunchBattleAnimation(ANIM_TYPE_SPECIAL, tableId);
     taskId = CreateTask(Task_ClearBitWhenSpecialAnimDone, 10);
+    if (taskId >= NUM_TASKS || !gTasks[taskId].isActive
+     || gTasks[taskId].func != Task_ClearBitWhenSpecialAnimDone)
+    {
+        // Task table exhausted: fail open instead of writing a stale task id
+        // and leaving specialAnimActive stuck forever.
+        gAnimScriptActive = FALSE;
+        gAnimScriptCallback = BattleAnim_NoOpCallback;
+        gBattleSpritesDataPtr->healthBoxesData[activeBattler].specialAnimActive = 0;
+        return;
+    }
     gTasks[taskId].tBattlerId = activeBattler;
     gBattleSpritesDataPtr->healthBoxesData[gTasks[taskId].tBattlerId].specialAnimActive = 1;
 }
 
 static void Task_ClearBitWhenSpecialAnimDone(u8 taskId)
 {
-    gAnimScriptCallback();
+    if (gAnimScriptActive)
+        gAnimScriptCallback();
     if (!gAnimScriptActive)
     {
         gBattleSpritesDataPtr->healthBoxesData[gTasks[taskId].tBattlerId].specialAnimActive = 0;
@@ -697,6 +737,16 @@ void BattleLoadMonSpriteGfx(struct Pokemon *mon, enum BattlerId battler)
     }
 
     position = GetBattlerPosition(battler);
+    // Never DMA into/from a missing battler gfx slot or species palette. A
+    // null source here is the invalid-DMA reset seen at send-out.
+    if (gMonSpritesGfxPtr == NULL || gMonSpritesGfxPtr->spritesGfx[position] == NULL
+     || species >= NUM_SPECIES)
+    {
+        TCG_LOG("[TCG-INTRO] loadmon-gfx-skip battler=%d species=%d ptr=%08X gfx=%08X",
+                battler, species, gMonSpritesGfxPtr,
+                gMonSpritesGfxPtr != NULL ? gMonSpritesGfxPtr->spritesGfx[position] : NULL);
+        return;
+    }
     HandleLoadSpecialPokePic(!IsOnPlayerSide(battler),
                              gMonSpritesGfxPtr->spritesGfx[position],
                              species, personalityValue);
@@ -708,6 +758,11 @@ void BattleLoadMonSpriteGfx(struct Pokemon *mon, enum BattlerId battler)
     else
         paletteData = GetMonSpritePalFromSpeciesAndPersonality(species, isShiny, personalityValue);
 
+    if (paletteData == NULL)
+    {
+        TCG_LOG("[TCG-INTRO] loadmon-pal-skip battler=%d species=%d", battler, species);
+        return;
+    }
     LoadPalette(paletteData, paletteOffset, PLTT_SIZE_4BPP);
     LoadPalette(paletteData, BG_PLTT_ID(8) + BG_PLTT_ID(battler), PLTT_SIZE_4BPP);
 

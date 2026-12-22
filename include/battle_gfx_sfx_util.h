@@ -24,6 +24,7 @@ void GetHealthBoxHealthBarPalettes(struct SpritePalette out[2]);
 void LoadBattleBarGfx(u8 unused);
 bool8 BattleInitAllSprites(u8 *state1, u8 *battler);
 void ClearSpritesHealthboxAnimData(void);
+void BattleAnim_CancelCompletionTasks(void);
 void CopyAllBattleSpritesInvisibilities(void);
 void CopyBattleSpriteInvisibility(enum BattlerId battler);
 void HandleSpeciesGfxDataChange(enum BattlerId battlerAtk, enum BattlerId battlerDef, u8 changeType);

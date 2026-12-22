@@ -80,8 +80,11 @@ extern u8 gAnimCustomPanning;
 extern u16 gAnimMoveIndex;
 
 void ClearBattleAnimationVars(void);
+void BattleAnim_ResetAll(void);
 void BattleAnim_AbortAll(void);
 bool32 IsBattleAnimScriptIdle(void);
+void BattleAnim_ClearMonBgTasks(void);
+void BattleAnim_CancelCompletionTasks(void);
 void DoMoveAnim(enum Move move);
 void LaunchBattleAnimation(u32 animType, u32 animId);
 void DestroyAnimSprite(struct Sprite *sprite);

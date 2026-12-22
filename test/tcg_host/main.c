@@ -1401,11 +1401,13 @@ static void TestTcgOpponentControllersInHost(void)
     char *opponent = ReadSourceFile("src/battle_controller_opponent.c");
     char *controllers = ReadSourceFile("src/battle_controllers.c");
     char *player = ReadSourceFile("src/battle_controller_player.c");
-    char *stubs = ReadSourceFile("src/tcg_ui_stubs.c");
+    char *message = ReadSourceFile("src/tcg_message.c");
+    char *visual = ReadSourceFile("src/tcg_visual.c");
+    char *battleInterface = ReadSourceFile("src/battle_interface.c");
     char *text = ReadSourceFile("src/text.c");
 
     Check(opponent != NULL && controllers != NULL && player != NULL
-       && stubs != NULL && text != NULL,
+       && message != NULL && visual != NULL && battleInterface != NULL && text != NULL,
           "TCG controller sources are readable by the host harness");
 
     if (opponent != NULL)
@@ -1466,19 +1468,44 @@ static void TestTcgOpponentControllersInHost(void)
               "player controller exposes the TCG resume hook for the rival controller");
     }
 
-    if (stubs != NULL)
+    if (message != NULL)
     {
-        Check(strstr(stubs, "Phase 3C transition layer") != NULL,
-              "UI/message/visual transitions are explicit stubs for Phase 4");
-        Check(strstr(stubs, "void TcgMessage_BuildOpponentEvolve(u8 slot, u8 *line)") != NULL
-           && strstr(stubs, "TcgMessage_GetSlotName(B_SIDE_OPPONENT, slot, name)") != NULL
-           && strstr(stubs, "\\nevolved!") != NULL,
+        Check(strstr(message, "void TcgMessage_Print(u8 windowId, const u8 *text)") != NULL
+           && strstr(message, "bool32 TcgMessage_IsBusy(void)") != NULL
+           && strstr(message, "bool32 TcgUi_IsSuspended(void)") != NULL
+           && strstr(message, "Phase 3C transition layer") == NULL,
+              "real TCG message module replaces the Phase 3C transition stubs");
+        Check(strstr(message, "void TcgMessage_BuildOpponentEvolve(u8 slot, u8 *line)") != NULL
+           && strstr(message, "TcgMessage_GetSlotName(B_SIDE_OPPONENT, slot, name)") != NULL
+           && strstr(message, "COMPOUND_STRING(\" evolved!\")") != NULL
+           && strstr(message, "COMPOUND_STRING(\" on\\nthe Bench evolved!\")") != NULL,
               "opponent evolve line is built once with a single Foe/Wild prefix");
-        Check(strstr(stubs, "void TcgMessage_BuildOpponentSentOut(u8 *line)") != NULL
-           && strstr(stubs, "keep the sent-out mon name") != NULL,
-              "opponent sent-out line keeps the monster name bare");
-        Check(strstr(stubs, "void TcgBattle_ResetAllRuntimeState(void)") != NULL,
-              "battle interface runtime reset has a transition stub");
+        Check(strstr(message, "void TcgMessage_BuildOpponentSentOut(u8 *line)") != NULL
+           && strstr(message, "COMPOUND_STRING(\" sent out\\n\"));") != NULL
+           && strstr(message, "ptr = StringCopy(ptr, nick);") != NULL,
+              "opponent sent-out line keeps the monster nickname bare");
+    }
+
+    if (visual != NULL)
+    {
+        Check(strstr(visual, "void TcgAnim_Reset(void)") != NULL
+           && strstr(visual, "BattleAnim_ResetAll();") != NULL
+           && strstr(visual, "TcgRestoreAllActiveSprites();") != NULL
+           && strstr(visual, "UpdateTcgBenchHealthboxes();") != NULL
+           && strstr(visual, "TcgBattle_EnsureHealthboxPriority();") != NULL,
+              "TcgAnim_Reset restores Active sprites, bench boxes and priorities");
+        Check(strstr(visual, "void TcgAnim_RestoreBattleVisuals(void)") != NULL
+           && strstr(visual, "BattleAnim_AbortAll();") != NULL
+           && strstr(visual, "TcgAnim_ResetForTimeout") != NULL,
+              "full battle visual restoration and timeout abort path are present");
+    }
+
+    if (battleInterface != NULL)
+    {
+        Check(strstr(battleInterface, "void TcgBattle_ResetAllRuntimeState(void)") != NULL
+           && strstr(battleInterface, "void TcgBattle_EnsureHealthboxPriority(void)") != NULL
+           && strstr(battleInterface, "void UpdateTcgBenchHealthboxes(void)") != NULL,
+              "battle interface implements TCG runtime reset, bench refresh and priority hooks");
     }
 
     if (text != NULL)
@@ -1490,7 +1517,9 @@ static void TestTcgOpponentControllersInHost(void)
     free(opponent);
     free(controllers);
     free(player);
-    free(stubs);
+    free(message);
+    free(visual);
+    free(battleInterface);
     free(text);
 }
 
@@ -1534,9 +1563,16 @@ static void TestTcgPlayerController3DInHost(void)
     char *flowHeader = ReadSourceFile("include/tcg_flow.h");
     char *partyHeader = ReadSourceFile("include/party_menu.h");
     char *saveSrc = ReadSourceFile("src/save.c");
+    char *tcgMessage = ReadSourceFile("src/tcg_message.c");
+    char *tcgVisual = ReadSourceFile("src/tcg_visual.c");
+    char *tcgBenchUi = ReadSourceFile("src/tcg_bench_ui.c");
+    char *battleInterface = ReadSourceFile("src/battle_interface.c");
+    char *battleUtil2 = ReadSourceFile("src/battle_util2.c");
 
     Check(player != NULL && stubs != NULL && tcg != NULL && field != NULL
-       && flowHeader != NULL && partyHeader != NULL && saveSrc != NULL,
+       && flowHeader != NULL && partyHeader != NULL && saveSrc != NULL
+       && tcgMessage != NULL && tcgVisual != NULL && tcgBenchUi != NULL
+       && battleInterface != NULL && battleUtil2 != NULL,
           "3D TCG sources are readable by the host harness");
 
     if (player != NULL)
@@ -1644,19 +1680,46 @@ static void TestTcgPlayerController3DInHost(void)
     {
         Check(strstr(stubs, "void ResetTcgPartyMenuState(void)") != NULL
            && strstr(stubs, "void OpenHandPartyMenuInBattle(void)") != NULL
-           && strstr(stubs, "void AllocateBattleGfxResources(void)") != NULL
-           && strstr(stubs, "void CloseMainBattleScreen(void)") != NULL
            && strstr(stubs, "void ShowDeckStorageSystem(MainCallback exitCallback)") != NULL
-           && strstr(stubs, "void TcgBench_SetGroupPriority(u8 priority)") != NULL
-           && strstr(stubs, "void TcgBench_RestoreGroupPriority(void)") != NULL
-           && strstr(stubs, "bool32 TcgBench_IsVisible(u8 side)") != NULL
-           && strstr(stubs, "void TcgAnim_Reset(void)") != NULL
-           && strstr(stubs, "void UpdateTcgBenchHealthboxes(void)") != NULL,
-              "Phase 4 transition stubs cover menus, storage, animation reset and bench priority hooks");
-        Check(strstr(stubs, "TcgMessage_GetSideName(B_SIDE_OPPONENT, sideName);") != NULL
-           && strstr(stubs, "ptr = StringCopy(ptr, COMPOUND_STRING(\" sent out\\n\"));") != NULL
-           && strstr(stubs, "ptr = StringCopy(ptr, nick);") != NULL
-           && strstr(stubs, "keep the sent-out mon name") != NULL,
+           && strstr(stubs, "void TcgAnim_Reset(void)") == NULL
+           && strstr(stubs, "void TcgBench_SetGroupPriority(u8 priority)") == NULL
+           && strstr(stubs, "void UpdateTcgBenchHealthboxes(void)") == NULL,
+              "Phase 4A leaves only the shared-menu transition stubs for Phase 4B");
+    }
+    if (tcgBenchUi != NULL)
+    {
+        Check(strstr(tcgBenchUi, "void TcgBenchUi_SetSelection(u8 side, u8 slot)") != NULL
+           && strstr(tcgBenchUi, "gSprites[sTcgBenchArrowSpriteId].oam.paletteNum = palNum;") != NULL
+           && strstr(tcgBenchUi, "if (tileStart == TAG_NONE || palNum == 0xFF)") != NULL,
+              "bench cursor arrows fail closed on palette exhaustion and bind live palettes");
+    }
+    if (tcgVisual != NULL)
+    {
+        Check(strstr(tcgVisual, "void TcgAnim_Reset(void)") != NULL
+           && strstr(tcgVisual, "void TcgAnim_RestoreBattleVisuals(void)") != NULL
+           && strstr(tcgVisual, "void TcgBattlerVisual_ReleaseSwitch(u8 side)") != NULL,
+              "real TCG visual module provides reset, release and battle visual restoration");
+    }
+    if (battleInterface != NULL)
+    {
+        Check(strstr(battleInterface, "void TcgBench_SetGroupPriority(u8 priority)") != NULL
+           && strstr(battleInterface, "void TcgBench_RestoreGroupPriority(void)") != NULL
+           && strstr(battleInterface, "bool32 TcgBench_IsVisible(u8 side)") != NULL
+           && strstr(battleInterface, "void UpdateTcgBenchHealthboxes(void)") != NULL,
+              "battle interface implements the bench priority, visibility and healthbox hooks");
+    }
+    if (battleUtil2 != NULL)
+    {
+        Check(strstr(battleUtil2, "void AllocateBattleGfxResources(void)") != NULL
+           && strstr(battleUtil2, "void CloseMainBattleScreen(void)") != NULL
+           && strstr(battleUtil2, "ResetTcgBenchIcons();") != NULL,
+              "battle graphics resource lifecycle is implemented outside the transition stubs");
+    }
+    if (tcgMessage != NULL)
+    {
+        Check(strstr(tcgMessage, "TcgMessage_GetSideName(B_SIDE_OPPONENT, sideName);") != NULL
+           && strstr(tcgMessage, "ptr = StringCopy(ptr, COMPOUND_STRING(\" sent out\\n\"));") != NULL
+           && strstr(tcgMessage, "ptr = StringCopy(ptr, nick);") != NULL,
               "opponent sent-out line keeps the Pokemon nickname bare after the Trainer prefix");
     }
 
@@ -1690,6 +1753,203 @@ static void TestTcgPlayerController3DInHost(void)
     free(flowHeader);
     free(partyHeader);
     free(saveSrc);
+    free(tcgMessage);
+    free(tcgVisual);
+    free(tcgBenchUi);
+    free(battleInterface);
+    free(battleUtil2);
+}
+
+
+static void TestTcgPhase4AUiInvariantsInHost(void)
+{
+    char *message = ReadSourceFile("src/tcg_message.c");
+    char *visual = ReadSourceFile("src/tcg_visual.c");
+    char *benchUi = ReadSourceFile("src/tcg_bench_ui.c");
+    char *cardIcons = ReadSourceFile("src/tcg_card_icons.c");
+    char *cursor = ReadSourceFile("src/tcg_cursor.c");
+    char *battleInterface = ReadSourceFile("src/battle_interface.c");
+    char *battleBg = ReadSourceFile("src/battle_bg.c");
+    char *battleAnim = ReadSourceFile("src/battle_anim.c");
+    char *gfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
+
+    Check(message != NULL && visual != NULL && benchUi != NULL && cardIcons != NULL
+       && cursor != NULL && battleInterface != NULL && battleBg != NULL
+       && battleAnim != NULL && gfxSfx != NULL,
+          "Phase 4A real UI/render/icon modules are readable by the host harness");
+
+    if (message != NULL && visual != NULL && benchUi != NULL && cardIcons != NULL && cursor != NULL)
+    {
+        Check(strstr(message, "void TcgMessage_Print(u8 windowId, const u8 *text)") != NULL
+           && strstr(message, "static void Task_TcgMessage(u8 taskId)") != NULL
+           && strstr(visual, "void TcgAnim_Reset(void)") != NULL
+           && strstr(visual, "void TcgAnim_RestoreBattleVisuals(void)") != NULL
+           && strstr(benchUi, "void TcgBenchUi_SetSelection(u8 side, u8 slot)") != NULL
+           && strstr(cardIcons, "u8 TcgCardIcon_CreateSprite(u16 cardId, s16 x, s16 y, u8 priority)") != NULL
+           && strstr(cursor, "void TcgCursor_LoadPalette(void)") != NULL,
+              "real message, visual, bench, card-icon and cursor modules replace the 3C/3D stubs");
+        Check(strstr(message, "Phase 3C transition layer") == NULL
+           && strstr(cardIcons, "TcgCardIcon_CreateSprite(u16 cardId, s16 x, s16 y, u8 priority)\n{\n    return MAX_SPRITES;") == NULL,
+              "Phase 4A modules no longer carry transition-stub bodies");
+    }
+
+    if (visual != NULL)
+    {
+        Check(strstr(visual, "void TcgAnim_Reset(void)") != NULL
+           && strstr(visual, "BattleAnim_ResetAll();") != NULL
+           && strstr(visual, "TcgRestoreAllActiveSprites();") != NULL
+           && strstr(visual, "UpdateTcgBenchHealthboxes();") != NULL
+           && strstr(visual, "TcgBattle_EnsureHealthboxPriority();") != NULL
+           && strstr(visual, "TcgUi_RestoreBattlePalettes();") != NULL,
+              "TcgAnim_Reset restores Active sprites, bench healthboxes, priorities and palettes");
+        Check(strstr(visual, "void TcgAnim_RestoreBattleVisuals(void)") != NULL
+           && strstr(visual, "gBattle_BG0_X = 0;") != NULL
+           && strstr(visual, "gBattle_BG0_Y = 0;") != NULL
+           && strstr(visual, "TcgRestoreAllActiveSprites();") != NULL
+           && strstr(visual, "UpdateTcgBenchHealthboxes();") != NULL
+           && strstr(visual, "TcgBattle_EnsureHealthboxPriority();") != NULL,
+              "TcgAnim_RestoreBattleVisuals restores BG offsets, Active sprites, bench and palettes");
+        Check(strstr(visual, "static void TcgAnim_ResetForTimeout(void)") != NULL
+           && strstr(visual, "BattleAnim_AbortAll();") != NULL
+           && strstr(visual, "TcgAnim_Reset();") != NULL,
+              "timeout recovery aborts leaked animation tiles/palettes before restoring UI");
+    }
+
+    if (battleAnim != NULL && gfxSfx != NULL)
+    {
+        Check(strstr(battleAnim, "void BattleAnim_ResetAll(void)") != NULL
+           && strstr(battleAnim, "void BattleAnim_AbortAll(void)") != NULL
+           && strstr(battleAnim, "bool32 IsBattleAnimScriptIdle(void)") != NULL
+           && strstr(battleAnim, "BattleAnim_ClearMonBgTasks();") != NULL
+           && strstr(battleAnim, "BattleAnim_CancelCompletionTasks();") != NULL
+           && strstr(battleAnim, "sBattleAnimScriptRetAddr = NULL;") != NULL
+           && strstr(battleAnim, "sAnimSpriteIndexArray[i] = 0xFFFF;") != NULL,
+              "animation reset/abort and idle checks clean scripts, monbg tasks and tracked tags");
+        Check(strstr(gfxSfx, "void BattleAnim_CancelCompletionTasks(void)") != NULL
+           && strstr(gfxSfx, "if (paletteData == NULL)") != NULL
+           && strstr(gfxSfx, "if (gMonSpritesGfxPtr == NULL || gMonSpritesGfxPtr->spritesGfx[position] == NULL") != NULL,
+              "battle gfx/sfx completion cancellation and sprite/palette guards are present");
+    }
+
+    if (battleInterface != NULL)
+    {
+        Check(strstr(battleInterface, "static u16 TcgBenchIconPaletteTag(u16 species, u32 personality)") != NULL
+           && strstr(battleInterface, "if (palNum == 0xFF)") != NULL
+           && strstr(battleInterface, "gSprites[iconId].oam.paletteNum = palNum;") != NULL
+           && strstr(battleInterface, "never write the failed 0xFF sentinel") != NULL,
+              "bench icon palette assignment fails closed and never writes 0xFF into OBJ paletteNum");
+        Check(strstr(battleInterface, "static void EnsureTcgBenchHealthboxSheet(bool8 isPlayer)") != NULL
+           && strstr(battleInterface, "UseGen4BattleUI() ? gHealthboxDoublesPlayerGfxGen4 : gHealthboxDoublesPlayerGfxGen3") != NULL
+           && strstr(battleInterface, "UseGen4BattleUI() ? gHealthboxDoublesOpponentGfxGen4 : gHealthboxDoublesOpponentGfxGen3") != NULL,
+              "bench healthbox sheets use destination HnS Gen3/Gen4 assets");
+        Check(strstr(battleInterface, "void UpdateTcgBenchHealthboxes(void)") != NULL
+           && strstr(battleInterface, "void TcgBench_SetGroupPriority(u8 priority)") != NULL
+           && strstr(battleInterface, "void TcgBench_RestoreGroupPriority(void)") != NULL
+           && strstr(battleInterface, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || !sTcgBenchIconsInitialized)") != NULL
+           && strstr(battleInterface, "sTcgBenchPriorityOverrideActive = FALSE;") != NULL,
+              "bench priority override is TCG-only and restores the canonical group priority");
+        Check(strstr(battleInterface, "void TcgBattle_EnsureHealthboxPriority(void)") != NULL
+           && strstr(battleInterface, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))\n        return;") != NULL
+           && strstr(battleInterface, "gSprites[id].oam.priority = 1;") != NULL
+           && strstr(battleInterface, "gSprites[rightId].oam.priority = 1;") != NULL
+           && strstr(battleInterface, "gSprites[barId].oam.priority = 1;") != NULL
+           && strstr(battleInterface, "sTcgBenchGroupPriority = 1;") != NULL,
+              "TCG healthboxes and bench force canonical priority 1 against BG0 dialogue windows");
+        Check(strstr(battleInterface, "u16 cardId = GetMonCardId(mon);") != NULL
+           && strstr(battleInterface, "TcgFormatCardNumber(cardId, text + 2);") != NULL
+           && strstr(battleInterface, "sTcgHealthboxCardCache") != NULL
+           && strstr(battleInterface, "bool8 tcgCardText = FALSE;") != NULL
+           && strstr(battleInterface, "if (UseGen4BattleUI())") != NULL
+           && strstr(battleInterface, "FillSpriteRectColor(spriteId, 8, 5, 24, 11, HEALTHBOX_BG_INDEX);") != NULL,
+              "UpdateLvlInHealthbox draws the TCG card number with caching and keeps Gen4/Gen3 paths");
+        Check(strstr(battleInterface, "struct TcgHealthboxNickCache *cache = NULL;") != NULL
+           && strstr(battleInterface, "StringCopy(ptr, gText_HealthboxGender_None);") != NULL
+           && strstr(battleInterface, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        struct TcgHealthboxNickCache") != NULL,
+              "UpdateNickInHealthbox caches nicknames and omits gender symbols only in TCG");
+        Check(strstr(battleInterface, "static void SetTcgPartyStatusBalls(struct HpAndStatus *partyInfo, bool8 isOpponent)") != NULL
+           && strstr(battleInterface, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        SetTcgPartyStatusBalls(partyInfo, isOpponent);") != NULL
+           && strstr(battleInterface, "gTcgBattleState.playerPrizeTarget") != NULL
+           && strstr(battleInterface, "gTcgBattleState.opponentPrizeTarget") != NULL,
+              "party status summary displays TCG prize targets only behind the TCG flag");
+        Check(strstr(battleInterface, "taskId = CreateTask(TaskDummy, 5);\n    if (taskId >= NUM_TASKS || gTasks[taskId].func != TaskDummy)") != NULL
+           && strstr(battleInterface, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !PartyStatusSummary_IsActive())\n            UpdateTcgBenchHealthboxes();") != NULL
+           && strstr(battleInterface, "static void Task_HidePartyStatusSummary_BattleStart_2(u8 taskId)") != NULL
+           && strstr(battleInterface, "static void Task_HidePartyStatusSummary_DuringBattle(u8 taskId)") != NULL,
+              "task creation fails closed and TCG bench reveals only after the party tray fully exits");
+        Check(strstr(battleInterface, "(!(gBattleTypeFlags & BATTLE_TYPE_TCG) || !TcgStatus_IsIconRefreshPending(battler))") != NULL
+           && strstr(battleInterface, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        UpdateTcgBenchHealthboxes();") != NULL,
+              "status icon refresh honors pending TCG icons and healthbox updates refresh the bench");
+        Check(strstr(battleInterface, "static u32 EnsureAbilityPopUpPalette(void)") != NULL
+           && strstr(battleInterface, "FreeSpritePaletteByTag(TAG_MEGA_INDICATOR_PAL);") != NULL
+           && strstr(battleInterface, "FreeSpritePaletteByTag(TAG_MISC_INDICATOR_PAL);") != NULL
+           && strstr(battleInterface, "FreeSpritePaletteByTag(TAG_TERA_INDICATOR_PAL);") != NULL
+           && strstr(battleInterface, "if (paletteIndex == 0xFF)") != NULL
+           && strstr(battleInterface, "gSprites[gBattleStruct->ballSpriteIds[1]].oam.paletteNum = paletteIndex;") != NULL
+           && strstr(battleInterface, "gSprites[gBattleStruct->moveInfoSpriteId].oam.paletteNum = paletteIndex;") != NULL,
+              "shared window palettes reclaim TCG indicator banks and fail closed before palette assignment");
+        Check(strstr(battleInterface, "if (gBattleStruct->ballSpriteIds[0] >= MAX_SPRITES\n     || !gSprites[gBattleStruct->ballSpriteIds[0]].inUse)") != NULL
+           && strstr(battleInterface, "if (gBattleStruct->ballSpriteIds[1] >= MAX_SPRITES\n         || !gSprites[gBattleStruct->ballSpriteIds[1]].inUse)") != NULL
+           && strstr(battleInterface, "if (gBattleStruct->moveInfoSpriteId >= MAX_SPRITES\n     || !gSprites[gBattleStruct->moveInfoSpriteId].inUse)") != NULL
+           && strstr(battleInterface, "if (gBattleStruct == NULL\n     || gBattleStruct->moveInfoSpriteId >= MAX_SPRITES\n     || !gSprites[gBattleStruct->moveInfoSpriteId].inUse)") != NULL
+           && strstr(battleInterface, "taskId = CreateTask(Task_BounceBall, 10);\n    if (taskId >= NUM_TASKS || gTasks[taskId].func != Task_BounceBall)") != NULL,
+              "ball/move-info sprite updates guard stale ids and task creation fails closed");
+        Check(strstr(battleInterface, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        if (healthboxSpriteId >= MAX_SPRITES || !gSprites[healthboxSpriteId].inUse)") != NULL
+           && strstr(battleInterface, "bool32 invisible = FALSE;\n\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL
+           && strstr(battleInterface, "void UpdateOamPriorityInAllHealthboxes(u8 priority, bool32 hideHPBoxes)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL,
+              "healthbox visibility and OAM priority hooks preserve vanilla paths outside TCG");
+    }
+
+    if (benchUi != NULL && cardIcons != NULL && cursor != NULL)
+    {
+        Check(TCG_BENCH_SUBPRIO_ARROW < TCG_BENCH_SUBPRIO_HP
+           && TCG_BENCH_SUBPRIO_ARROW < TCG_BENCH_SUBPRIO_ICON
+           && TCG_BENCH_SUBPRIO_ARROW < TCG_BENCH_SUBPRIO_FRAME,
+              "selection arrows sort in front of bench HP labels, icons and frames");
+        Check(strstr(benchUi, "gSprites[sTcgBenchArrowSpriteId].subpriority = TCG_BENCH_SUBPRIO_ARROW;") != NULL
+           && strstr(benchUi, "if (boxId < MAX_SPRITES && gSprites[boxId].inUse)") != NULL
+           && strstr(benchUi, "TcgBenchUi_GetSlotLayout(side, slot, baseX, baseY, &layout);") != NULL
+           && strstr(benchUi, "TcgBenchUi_SetPriority(priority);") != NULL,
+              "bench arrow tracks live healthbox priority and keeps fixed fallback anchors");
+        Check(strstr(cardIcons, "palNum = LoadSpritePalette(&spritePalette);\n        if (palNum == 0xFF)\n            return 0xFF;") != NULL
+           && strstr(cardIcons, "palNum = TcgCardIcon_GetSharedItemPalette();\n        if (palNum == 0xFF)\n        {\n            DestroySprite(&gSprites[spriteId]);\n            return MAX_SPRITES;\n        }") != NULL
+           && strstr(cardIcons, "if (IndexOfSpritePaletteTag(POKE_ICON_BASE_PAL_TAG + gSpeciesInfo[species].iconPalIndex) == 0xFF)\n        {\n            FreeAndDestroyMonIconSprite(&gSprites[spriteId]);\n            return MAX_SPRITES;\n        }") != NULL,
+              "card icon sprites fail closed on palette and icon-palette exhaustion");
+        Check(strstr(cursor, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        LoadPalette(sTcgCursorPalette, BG_PLTT_ID(TCG_CURSOR_PALETTE), PLTT_SIZE_4BPP);") != NULL
+           && strstr(cursor, "return TCG_CURSOR_PALETTE;") != NULL
+           && strstr(cursor, "return 0x11;") != NULL,
+              "TCG cursor palette is loaded and selected only behind the TCG battle flag");
+    }
+
+    if (battleBg != NULL)
+    {
+        const char *standard = strstr(battleBg, "static const struct WindowTemplate sStandardBattleWindowTemplates[] =");
+        const char *pp;
+
+        Check(strstr(battleBg, "static EWRAM_DATA struct WindowTemplate sTcgBattleWindowTemplates[B_WIN_OAK_OLD_MAN + 2];") != NULL
+           && strstr(battleBg, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL
+           && strstr(battleBg, "sTcgBattleWindowTemplates[B_WIN_PP].width = 8;") != NULL
+           && strstr(battleBg, "sTcgBattleWindowTemplates[B_WIN_DUMMY].baseBlock = 0x02a0;") != NULL
+           && strstr(battleBg, "sTcgBattleWindowTemplates[B_WIN_PP_REMAINING].baseBlock = 0x02a0;") != NULL
+           && strstr(battleBg, "sTcgBattleWindowTemplates[B_WIN_PP_REMAINING].width = 0;") != NULL
+           && strstr(battleBg, "sTcgBattleWindowTemplates[B_WIN_PP_REMAINING].height = 0;") != NULL
+           && strstr(battleBg, "windowTemplates = sTcgBattleWindowTemplates;") != NULL
+           && strstr(battleBg, "InitWindows(windowTemplates);") != NULL,
+              "TCG window patches run on a private runtime copy instead of mutating vanilla templates");
+        pp = standard != NULL ? strstr(standard, "[B_WIN_PP] = {") : NULL;
+        Check(pp != NULL && strstr(pp, ".width = 4,") != NULL
+           && strstr(pp, "sStandardBattleWindowTemplates[B_WIN_PP]") == NULL,
+              "standard vanilla battle window template keeps its original PP width");
+    }
+
+    free(message);
+    free(visual);
+    free(benchUi);
+    free(cardIcons);
+    free(cursor);
+    free(battleInterface);
+    free(battleBg);
+    free(battleAnim);
+    free(gfxSfx);
 }
 
 int main(void)
@@ -1716,6 +1976,7 @@ int main(void)
     RUN_TEST(TestTcgPlayerController3DInHost);
     RUN_TEST(TestTcgSaveModeAndCollection);
     RUN_TEST(TestCatalogAndPowerSourceInvariants);
+    RUN_TEST(TestTcgPhase4AUiInvariantsInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

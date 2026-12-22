@@ -851,6 +851,10 @@ const struct WindowTemplate *const gBattleWindowTemplates[] =
     [B_WIN_TYPE_KANTO_TUTORIAL] = sKantoTutorialBattleWindowTemplates,
 };
 
+// Runtime-only copy used by TCG battles so the const vanilla/HnS templates
+// above are never modified.
+static EWRAM_DATA struct WindowTemplate sTcgBattleWindowTemplates[B_WIN_OAK_OLD_MAN + 2];
+
 // If current map scene equals any of the values in sMapBattleSceneMapping,
 // use its battle environment value. Otherwise, use the default.
 static u8 GetBattleEnvironmentByMapScene(u8 mapBattleScene)
@@ -1002,6 +1006,9 @@ static u8 GetBattleEnvironmentOverride(void)
 
 void BattleInitBgsAndWindows(void)
 {
+    const struct WindowTemplate *windowTemplates;
+    u32 i;
+
     ResetBgsAndClearDma3BusyFlags(0);
     InitBgsFromTemplates(0, gBattleBgTemplates, ARRAY_COUNT(gBattleBgTemplates));
 
@@ -1020,7 +1027,26 @@ void BattleInitBgsAndWindows(void)
         gBattleScripting.windowsType = B_WIN_TYPE_NORMAL;
     }
 
-    InitWindows(gBattleWindowTemplates[gBattleScripting.windowsType]);
+    windowTemplates = gBattleWindowTemplates[gBattleScripting.windowsType];
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        // TCG uses the PP window as a wider card-info panel. Patch a private
+        // copy at runtime so the vanilla/HnS window templates stay untouched.
+        for (i = 0; i < ARRAY_COUNT(sTcgBattleWindowTemplates); i++)
+        {
+            sTcgBattleWindowTemplates[i] = windowTemplates[i];
+            if (windowTemplates[i].bg == 0xFF)
+                break;
+        }
+        sTcgBattleWindowTemplates[B_WIN_PP].width = 8;
+        sTcgBattleWindowTemplates[B_WIN_DUMMY].baseBlock = 0x02a0;
+        sTcgBattleWindowTemplates[B_WIN_PP_REMAINING].baseBlock = 0x02a0;
+        sTcgBattleWindowTemplates[B_WIN_PP_REMAINING].width = 0;
+        sTcgBattleWindowTemplates[B_WIN_PP_REMAINING].height = 0;
+        windowTemplates = sTcgBattleWindowTemplates;
+    }
+
+    InitWindows(windowTemplates);
     DeactivateAllTextPrinters();
 }
 

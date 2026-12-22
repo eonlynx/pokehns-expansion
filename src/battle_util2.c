@@ -7,11 +7,39 @@
 #include "trainer_hill.h"
 #include "trainer_tower.h"
 #include "party_menu.h"
+#include "tcg.h"
+#include "window.h"
 #include "event_data.h"
 #include "constants/abilities.h"
 #include "random.h"
 #include "battle_scripts.h"
 #include "constants/battle_string_ids.h"
+
+void AllocateBattleGfxResources(void)
+{
+    // Re-entering the battle screen after the PC or the summary screen must not
+    // allocate these buffers twice. Keeping them allocated also avoids a large
+    // 8 KiB allocation from a fragmented heap.
+    if (gBattleAnimBgTileBuffer != NULL && gBattleAnimBgTilemapBuffer != NULL)
+        return;
+
+    if (gBattleAnimBgTileBuffer == NULL)
+        gBattleAnimBgTileBuffer = AllocZeroed(0x2000);
+    if (gBattleAnimBgTilemapBuffer == NULL)
+        gBattleAnimBgTilemapBuffer = AllocZeroed(0x1000);
+}
+
+void CloseMainBattleScreen(void)
+{
+    // Keep the battle animation tile/tilemap buffers allocated while a menu
+    // (hand, summary or PC) temporarily replaces the battle screen. They are
+    // released once by FreeBattleResources when the battle actually ends.
+    // Re-allocating this 8 KiB block from a fragmented heap caused the
+    // "out of memory trying to allocate 8192 bytes" crash when returning from
+    // the PC summary screen.
+    ResetTcgBenchIcons();
+    FreeAllWindowBuffers();
+}
 
 void AllocateBattleResources(void)
 {
@@ -40,8 +68,7 @@ void AllocateBattleResources(void)
     gLinkBattleSendBuffer = AllocZeroed(BATTLE_BUFFER_LINK_SIZE);
     gLinkBattleRecvBuffer = AllocZeroed(BATTLE_BUFFER_LINK_SIZE);
 
-    gBattleAnimBgTileBuffer = AllocZeroed(0x2000);
-    gBattleAnimBgTilemapBuffer = AllocZeroed(0x1000);
+    AllocateBattleGfxResources();
 
     if (gBattleTypeFlags & BATTLE_TYPE_SECRET_BASE)
     {

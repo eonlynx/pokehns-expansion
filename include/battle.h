@@ -1135,7 +1135,13 @@ static inline enum BattlerId GetOpposingSideBattler(enum BattlerId battler)
 
 static inline struct Pokemon* GetBattlerMon(enum BattlerId battler)
 {
+    static struct Pokemon sEmptyBattlerMon;
     u32 index = gBattlerPartyIndexes[battler];
+
+    // PARTY_SIZE is the TCG promotion sentinel ("no party slot yet"). Returning
+    // &party[PARTY_SIZE] read unrelated EWRAM as an invalid species.
+    if (index >= PARTY_SIZE)
+        return &sEmptyBattlerMon;
     return !IsOnPlayerSide(battler) ? &gEnemyParty[index] : &gPlayerParty[index];
 }
 

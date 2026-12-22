@@ -21,6 +21,9 @@
 #include "international_string_util.h"
 #include "safari_zone.h"
 #include "battle_anim.h"
+#include "pokemon_icon.h"
+#include "tcg.h"
+#include "tcg_bench_ui.h"
 #include "data.h"
 #include "pokemon_summary_screen.h"
 #include "strings.h"
@@ -35,6 +38,7 @@
 #include "constants/rgb.h"
 #include "constants/songs.h"
 #include "constants/items.h"
+#include "constants/pokemon_icon.h"
 #include "caps.h"
 #include "battle_gfx_sfx_util.h"
 
@@ -200,6 +204,7 @@ static void SpriteCB_StatusSummaryBar_Exit(struct Sprite *);
 static void SpriteCB_StatusSummaryBalls_Enter(struct Sprite *);
 static void SpriteCB_StatusSummaryBalls_Exit(struct Sprite *);
 static void SpriteCB_StatusSummaryBalls_OnSwitchout(struct Sprite *);
+static void SetTcgPartyStatusBalls(struct HpAndStatus *partyInfo, bool8 isOpponent);
 
 static u8 GetStatusIconForBattlerId(u8, enum BattlerId);
 static s32 CalcNewBarValue(s32, s32, s32, s32 *, u8, u16);
@@ -209,6 +214,7 @@ static u8 CalcBarFilledPixels(s32, s32, s32, s32 *, u8 *, u8);
 
 static void SpriteCb_AbilityPopUp(struct Sprite *);
 static void Task_FreeAbilityPopUpGfx(u8);
+static u32 EnsureAbilityPopUpPalette(void);
 
 static void SpriteCB_LastUsedBall(struct Sprite *);
 static void SpriteCB_LastUsedBallWin(struct Sprite *);
@@ -630,12 +636,906 @@ enum BattleCoordTypes GetBattlerCoordsIndex(enum BattlerId battler)
         return BATTLE_COORDS_SINGLES;
 }
 
+// oam.affineParam is only 5 bits; bench sprites are created late and their IDs
+// can exceed 31. Store the right-half IDs in normal EWRAM so visibility and
+// the fill/HP pair logic never truncate them.
+static EWRAM_DATA u8 sTcgBenchRightSpriteIds[2];
+
+// The battle gfx loader only loads the healthbox sheets for the battlers that
+// exist. TCG singles has two battlers, so the doubles [1] sheets are never
+// loaded. Load the matching one explicitly before creating the bench pair;
+// otherwise the sprites point at uninitialized VRAM and show fragments such as
+// the HP bar end.
+static void EnsureTcgBenchHealthboxSheet(bool8 isPlayer)
+{
+    u16 tag = isPlayer ? TAG_HEALTHBOX_PLAYER2_TILE : TAG_HEALTHBOX_OPPONENT2_TILE;
+    struct CompressedSpriteSheet sheet;
+
+    // Reload unconditionally: a stale [1] tag from the singles gfx loader can
+    // point at tiles that were later reused by healthbars/other sprites, which
+    // is exactly how HP-bar fragments ended up inside the bench frame.
+    FreeSpriteTilesByTag(tag);
+
+    sheet.data = isPlayer
+        ? (UseGen4BattleUI() ? gHealthboxDoublesPlayerGfxGen4 : gHealthboxDoublesPlayerGfxGen3)
+        : (UseGen4BattleUI() ? gHealthboxDoublesOpponentGfxGen4 : gHealthboxDoublesOpponentGfxGen3);
+    sheet.size = 0x800;
+    sheet.tag = tag;
+    LoadCompressedSpriteSheet(&sheet);
+}
+
+static void CreateTcgBenchHealthboxPair(u8 benchIdx, bool8 isPlayer)
+{
+    const struct SpriteTemplate *tpl = isPlayer ? &sHealthboxPlayerSpriteTemplates[1] : &sHealthboxOpponentSpriteTemplates[1];
+    u8 leftId;
+    u8 rightId;
+
+    EnsureTcgBenchHealthboxSheet(isPlayer);
+
+    if (gHealthboxSpriteIds[benchIdx] < MAX_SPRITES && gSprites[gHealthboxSpriteIds[benchIdx]].inUse)
+        return;
+
+    sTcgBenchRightSpriteIds[benchIdx - 2] = MAX_SPRITES;
+
+    // Match master's doubles healthbox creation: both halves start off-screen,
+    // are linked, and only the left half is positioned. SpriteCB_HealthBoxOther
+    // then places the right half at leftX + 64 every frame.
+    leftId = CreateSprite(tpl, DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
+
+    gHealthboxSpriteIds[benchIdx] = MAX_SPRITES;
+    if (leftId == MAX_SPRITES)
+        return;
+
+    rightId = CreateSpriteAtEnd(tpl, DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
+    if (rightId == MAX_SPRITES)
+    {
+        DestroySprite(&gSprites[leftId]);
+        return;
+    }
+
+    sTcgBenchRightSpriteIds[benchIdx - 2] = rightId;
+    gSprites[leftId].oam.affineParam = rightId;
+    gSprites[leftId].hMain_HealthBarSpriteId = SPRITE_NONE;
+    gSprites[leftId].hMain_Battler = benchIdx;
+    gSprites[leftId].invisible = TRUE;
+
+    gSprites[rightId].hOther_HealthBoxSpriteId = leftId;
+    gSprites[rightId].oam.tileNum += 32;
+    gSprites[rightId].callback = SpriteCB_HealthBoxOther;
+    gSprites[rightId].invisible = TRUE;
+
+    gSprites[leftId].x = isPlayer ? 171 : 32;
+    gSprites[leftId].y = isPlayer ? 101 : 44;
+
+    gHealthboxSpriteIds[benchIdx] = leftId;
+}
+
+static EWRAM_DATA u8 sTcgBenchIconSpriteIds[NUM_BATTLE_SIDES][3];
+static EWRAM_DATA u16 sTcgBenchIconSpecies[NUM_BATTLE_SIDES][3] = {0};
+static EWRAM_DATA u32 sTcgBenchIconPersonality[NUM_BATTLE_SIDES][3] = {0};
+static EWRAM_DATA bool8 sTcgBenchIconsInitialized = FALSE;
+static EWRAM_DATA bool8 sTcgBenchPriorityOverrideActive = FALSE;
+static EWRAM_DATA u8 sTcgBenchPriorityOverrideValue;
+
+#define TAG_TCG_WILD_BERRY_ICON   55250
+#define TAG_TCG_WILD_ESCAPE_ICON  55251
+static EWRAM_DATA u8 sTcgWildShortcutSpriteIds[2] = {0, 0};
+static EWRAM_DATA bool8 sTcgWildShortcutInitialized = FALSE;
+static EWRAM_DATA u8 sTcgBenchGroupPriority;
+
+static u8 TcgBench_GetEffectivePriority(void)
+{
+    return sTcgBenchPriorityOverrideActive
+        ? sTcgBenchPriorityOverrideValue
+        : sTcgBenchGroupPriority;
+}
+
+static void DestroyTcgWildShortcutIcons(void)
+{
+    if (!sTcgWildShortcutInitialized)
+    {
+        sTcgWildShortcutSpriteIds[0] = MAX_SPRITES;
+        sTcgWildShortcutSpriteIds[1] = MAX_SPRITES;
+        sTcgWildShortcutInitialized = TRUE;
+        return;
+    }
+
+    if (sTcgWildShortcutSpriteIds[0] >= MAX_SPRITES
+     && sTcgWildShortcutSpriteIds[1] >= MAX_SPRITES)
+        return;
+
+    for (u8 i = 0; i < 2; i++)
+    {
+        if (sTcgWildShortcutSpriteIds[i] < MAX_SPRITES
+         && gSprites[sTcgWildShortcutSpriteIds[i]].inUse)
+            DestroySprite(&gSprites[sTcgWildShortcutSpriteIds[i]]);
+        sTcgWildShortcutSpriteIds[i] = MAX_SPRITES;
+    }
+    FreeSpriteTilesByTag(TAG_TCG_WILD_BERRY_ICON);
+    FreeSpriteTilesByTag(TAG_TCG_WILD_ESCAPE_ICON);
+    FreeSpritePaletteByTag(TAG_TCG_WILD_BERRY_ICON);
+    FreeSpritePaletteByTag(TAG_TCG_WILD_ESCAPE_ICON);
+}
+
+static void UpdateTcgWildShortcutIcons(bool8 visible, s16 boxX, s16 boxY)
+{
+    static const u16 items[2] = {ITEM_BERRY_POUCH, ITEM_ESCAPE_ROPE};
+    static const u16 tags[2] = {TAG_TCG_WILD_BERRY_ICON, TAG_TCG_WILD_ESCAPE_ICON};
+    struct TcgBenchSlotLayout layout;
+
+    if (!sTcgWildShortcutInitialized)
+        DestroyTcgWildShortcutIcons();
+    if (!Tcg_IsWildBattle())
+    {
+        DestroyTcgWildShortcutIcons();
+        return;
+    }
+
+    for (u8 i = 0; i < 2; i++)
+    {
+        u8 spriteId = sTcgWildShortcutSpriteIds[i];
+
+        if (spriteId >= MAX_SPRITES || !gSprites[spriteId].inUse)
+        {
+            // CloseMainBattleScreen() can free the sprite without clearing
+            // our cached id. Release any stale tag before loading it again.
+            FreeSpriteTilesByTag(tags[i]);
+            FreeSpritePaletteByTag(tags[i]);
+            spriteId = AddItemIconSprite(tags[i], tags[i], items[i]);
+            sTcgWildShortcutSpriteIds[i] = spriteId;
+            if (spriteId >= MAX_SPRITES)
+                continue;
+        }
+
+        TcgBenchUi_GetSlotLayout(B_SIDE_OPPONENT, i + 1, boxX, boxY, &layout);
+        // The selection arrow is drawn from the slot anchor, but the 32x32
+        // item art sits lower and slightly to the right of the monster-icon
+        // anchor. Nudge only the wild item sprites; the trainer bench and the
+        // arrow positions keep their existing layout.
+        gSprites[spriteId].x = layout.iconX + 6;
+        gSprites[spriteId].y = layout.iconY + 8;
+        gSprites[spriteId].x2 = 0;
+        gSprites[spriteId].y2 = 0;
+        gSprites[spriteId].oam.priority = TcgBench_GetEffectivePriority();
+        gSprites[spriteId].subpriority = TCG_BENCH_SUBPRIO_ICON;
+        gSprites[spriteId].invisible = !visible;
+    }
+}
+
+#define TAG_TCG_BENCH_HP_TILE_BASE 0xD7C8
+#define TCG_BENCH_HP_TILE_TAG(side, slot) (TAG_TCG_BENCH_HP_TILE_BASE + (side) * 3 + ((slot) - 1))
+
+static const u8 sTcgBenchHpBlankGfx[8 * 32] = {0};
+
+static const struct OamData sTcgBenchHpOam =
+{
+    .y = 0,
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .mosaic = FALSE,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(32x16),
+    .x = 0,
+    .matrixNum = 0,
+    .size = SPRITE_SIZE(32x16),
+    .tileNum = 0,
+    .priority = 0,
+    .paletteNum = 0,
+    .affineParam = 0,
+};
+
+static EWRAM_DATA u8 sTcgBenchHpSpriteIds[NUM_BATTLE_SIDES][3];
+static EWRAM_DATA bool8 sTcgBenchHpSheetLoaded[NUM_BATTLE_SIDES][3];
+static EWRAM_DATA bool8 sTcgBenchHpInitialized = FALSE;
+
+// H4.5: one owner for the complete Bench layer. Icon and HP used to update
+// their OAM priorities independently, so frame/HP priority changes could put
+// the icon in front on one refresh and the HP digits in front on the next
+// (visible as Lapras' icon/HP flipping every frame). Apply the same OAM
+// priority to the whole group and encode the fixed front-to-back order in
+// subpriority: arrow (0) > HP (1) > icon (2) > frame (3).
+static void TcgBench_ApplyGroupPriority(u8 priority)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || !sTcgBenchIconsInitialized)
+        return;
+
+    for (u8 side = 0; side < 2; side++)
+    {
+        u8 leftId = gHealthboxSpriteIds[2 + side];
+        u8 rightId = sTcgBenchRightSpriteIds[side];
+
+        if (leftId < MAX_SPRITES && gSprites[leftId].inUse)
+        {
+            gSprites[leftId].oam.priority = priority;
+            gSprites[leftId].subpriority = TCG_BENCH_SUBPRIO_FRAME;
+        }
+        if (rightId < MAX_SPRITES && gSprites[rightId].inUse)
+        {
+            gSprites[rightId].oam.priority = priority;
+            gSprites[rightId].subpriority = TCG_BENCH_SUBPRIO_FRAME;
+        }
+
+        for (u8 slot = 0; slot < 3; slot++)
+        {
+            u8 hpId = sTcgBenchHpSpriteIds[side][slot];
+            u8 iconId = sTcgBenchIconSpriteIds[side][slot];
+
+            if (hpId < MAX_SPRITES && gSprites[hpId].inUse)
+            {
+                gSprites[hpId].oam.priority = priority;
+                gSprites[hpId].subpriority = TCG_BENCH_SUBPRIO_HP;
+            }
+            if (iconId < MAX_SPRITES && gSprites[iconId].inUse)
+            {
+                gSprites[iconId].oam.priority = priority;
+                gSprites[iconId].subpriority = TCG_BENCH_SUBPRIO_ICON;
+            }
+        }
+    }
+
+    if (sTcgWildShortcutInitialized)
+    {
+        for (u8 i = 0; i < 2; i++)
+        {
+            u8 spriteId = sTcgWildShortcutSpriteIds[i];
+
+            if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse)
+            {
+                gSprites[spriteId].oam.priority = priority;
+                gSprites[spriteId].subpriority = TCG_BENCH_SUBPRIO_ICON;
+            }
+        }
+    }
+
+    TcgBenchUi_SetPriority(priority);
+}
+
+// Every healthbox is two linked OAM sprites: the left half in
+// gHealthboxSpriteIds[] and the right half in its oam.affineParam. Destroy both
+// before invalidating the id so a battle boundary can never leave half a box
+// alive over the Bench or the enemy sprite.
+static void DestroyTcgHealthboxPair(u8 *spriteIdPtr)
+{
+    u8 leftId = *spriteIdPtr;
+
+    if (leftId < MAX_SPRITES && gSprites[leftId].inUse)
+    {
+        u8 rightId = gSprites[leftId].oam.affineParam;
+
+        if (rightId < MAX_SPRITES && gSprites[rightId].inUse)
+            DestroySprite(&gSprites[rightId]);
+        DestroySprite(&gSprites[leftId]);
+    }
+    *spriteIdPtr = MAX_SPRITES;
+}
+
+// H4.1/H4.7: TCG settle/refresh paths can call UpdateNickInHealthbox multiple
+// times per frame (explicit call plus HEALTHBOX_ALL, plus delayed animation
+// settle). FillSpriteRectColor clears the nickname before reprinting it, so
+// redundant redraws produced a visible one-frame blink. Cache the rendered
+// nickname per active healthbox and skip identical updates.
+struct TcgHealthboxNickCache
+{
+    u8 valid;
+    u8 spriteId;
+    u16 tileNum;
+    u8 nickname[POKEMON_NAME_LENGTH + 1];
+};
+
+static EWRAM_DATA struct TcgHealthboxNickCache sTcgHealthboxNickCache[MAX_BATTLERS_COUNT];
+static EWRAM_DATA bool8 sTcgHealthboxNickCacheInitialized;
+
+static void TcgHealthboxNickCache_Reset(void)
+{
+    memset(sTcgHealthboxNickCache, 0, sizeof(sTcgHealthboxNickCache));
+    sTcgHealthboxNickCacheInitialized = TRUE;
+}
+
+// The card number on the right healthbox half goes through the same
+// FillSpriteRectColor + synchronous text redraw on every HEALTHBOX_LEVEL/ALL
+// refresh. Cache the exact rendered label so animation settle refreshes do not
+// clear and reprint the card number pixels.
+struct TcgHealthboxCardCache
+{
+    u8 valid;
+    u8 healthboxSpriteId;
+    u8 spriteId;
+    u16 tileNum;
+    u8 text[16];
+};
+
+static EWRAM_DATA struct TcgHealthboxCardCache sTcgHealthboxCardCache[MAX_BATTLERS_COUNT];
+static EWRAM_DATA bool8 sTcgHealthboxCardCacheInitialized;
+
+static void TcgHealthboxCardCache_Reset(void)
+{
+    memset(sTcgHealthboxCardCache, 0, sizeof(sTcgHealthboxCardCache));
+    sTcgHealthboxCardCacheInitialized = TRUE;
+}
+
+// Same flicker class as the healthbox nickname: the bench HP label sprite is
+// cleared and redrawn on every UpdateTcgBenchHealthboxes() call. During
+// animations that function runs repeatedly, so mid-frame VRAM clears can tear
+// pixels out of the digits. Skip the redraw when the exact label is unchanged.
+struct TcgBenchHpTextCache
+{
+    u8 valid;
+    u8 spriteId;
+    u16 tileNum;
+    u8 text[16];
+};
+
+static EWRAM_DATA struct TcgBenchHpTextCache sTcgBenchHpTextCache[NUM_BATTLE_SIDES][3];
+
+static void TcgBenchHpTextCache_Reset(void)
+{
+    memset(sTcgBenchHpTextCache, 0, sizeof(sTcgBenchHpTextCache));
+}
+
+// H3.78b/H3.80: battle-boundary cleanup for every TCG-owned healthbox/bench
+// sprite id. ResetTcgBenchIcons() intentionally preserves the bench pair while
+// a menu temporarily closes the battle screen; this function is the one that
+// runs at battle start (CB2_InitBattle, before BattleInitAllSprites creates the
+// Active healthboxes) and at battle exit.
+void TcgBattle_ResetAllRuntimeState(void)
+{
+    bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0;
+
+    TcgHealthboxNickCache_Reset();
+    TcgHealthboxCardCache_Reset();
+    TcgBenchHpTextCache_Reset();
+    for (u8 b = 0; b < MAX_BATTLERS_COUNT; b++)
+    {
+        if (tcg)
+            DestroyTcgHealthboxPair(&gHealthboxSpriteIds[b]);
+        else
+            gHealthboxSpriteIds[b] = MAX_SPRITES;
+        gBattlerSpriteIds[b] = MAX_SPRITES;
+    }
+
+    for (u8 side = 0; side < NUM_BATTLE_SIDES; side++)
+    {
+        if (tcg && sTcgBenchRightSpriteIds[side] < MAX_SPRITES
+         && gSprites[sTcgBenchRightSpriteIds[side]].inUse)
+            DestroySprite(&gSprites[sTcgBenchRightSpriteIds[side]]);
+        sTcgBenchRightSpriteIds[side] = MAX_SPRITES;
+        sTcgWildShortcutSpriteIds[side] = MAX_SPRITES;
+        for (u8 slot = 0; slot < 3; slot++)
+        {
+            sTcgBenchIconSpriteIds[side][slot] = MAX_SPRITES;
+            sTcgBenchIconSpecies[side][slot] = 0;
+            sTcgBenchIconPersonality[side][slot] = 0;
+            sTcgBenchHpSpriteIds[side][slot] = MAX_SPRITES;
+            sTcgBenchHpSheetLoaded[side][slot] = FALSE;
+        }
+    }
+
+    sTcgBenchIconsInitialized = FALSE;
+    sTcgBenchHpInitialized = FALSE;
+    sTcgWildShortcutInitialized = FALSE;
+    sTcgBenchPriorityOverrideActive = FALSE;
+    sTcgBenchPriorityOverrideValue = 0;
+    sTcgBenchGroupPriority = 1;
+
+    gTcgBattleState.pendingPowerId = 0;
+    gTcgBattleState.pendingPowerSourceSlot = 0xFF;
+    gTcgBattleState.pendingPowerTargetSlot = 0xFF;
+    gTcgBattleState.pendingBenchSniperSide = 0xFF;
+    gTcgBattleState.pendingBenchSniperDamage = 0;
+    gTcgBattleState.pendingBenchSniperTarget = 0xFF;
+    gTcgBattleState.pendingBenchSniperConfirmed = FALSE;
+    gTcgBattleState.poisonMistTurns = 0;
+}
+// CreateSprite keeps a pointer to the template, so these must outlive the call.
+static struct SpriteTemplate sTcgBenchHpSpriteTemplates[NUM_BATTLE_SIDES][3];
+
+static u8 CreateTcgBenchHpSprite(u8 side, u8 slot)
+{
+    u16 tag = TCG_BENCH_HP_TILE_TAG(side, slot);
+    struct SpriteSheet sheet;
+    struct SpriteTemplate *spriteTemplate = &sTcgBenchHpSpriteTemplates[side][slot - 1];
+    u8 spriteId;
+
+    if (!sTcgBenchHpSheetLoaded[side][slot - 1])
+    {
+        sheet.data = sTcgBenchHpBlankGfx;
+        sheet.size = sizeof(sTcgBenchHpBlankGfx);
+        sheet.tag = tag;
+        LoadSpriteSheet(&sheet);
+        sTcgBenchHpSheetLoaded[side][slot - 1] = TRUE;
+    }
+
+    spriteTemplate->tileTag = tag;
+    spriteTemplate->paletteTag = TAG_HEALTHBOX_PAL;
+    spriteTemplate->oam = &sTcgBenchHpOam;
+    spriteTemplate->anims = NULL;
+    spriteTemplate->images = NULL;
+    spriteTemplate->affineAnims = NULL;
+    spriteTemplate->callback = SpriteCallbackDummy;
+
+    spriteId = CreateSprite(spriteTemplate, 0, 0, 0);
+    if (spriteId < MAX_SPRITES)
+    {
+        gSprites[spriteId].oam.priority = TcgBench_GetEffectivePriority();
+        gSprites[spriteId].subpriority = TCG_BENCH_SUBPRIO_HP;
+    }
+    return spriteId;
+}
+
+static void HideTcgBenchHp(u8 side, u8 slot)
+{
+    u8 spriteId = sTcgBenchHpSpriteIds[side][slot - 1];
+
+    sTcgBenchHpTextCache[side][slot - 1].valid = FALSE;
+    if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse)
+        gSprites[spriteId].invisible = TRUE;
+}
+
+static void DrawTcgBenchHp(u8 side, u8 slot, const u8 *text, s16 x, s16 y, bool32 visible)
+{
+    u8 spriteId = sTcgBenchHpSpriteIds[side][slot - 1];
+    struct TcgBenchHpTextCache *cache = &sTcgBenchHpTextCache[side][slot - 1];
+
+    if (spriteId >= MAX_SPRITES || !gSprites[spriteId].inUse)
+    {
+        spriteId = CreateTcgBenchHpSprite(side, slot);
+        sTcgBenchHpSpriteIds[side][slot - 1] = spriteId;
+        cache->valid = FALSE;
+    }
+    if (spriteId >= MAX_SPRITES)
+        return;
+
+    gSprites[spriteId].x = x;
+    gSprites[spriteId].y = y;
+    gSprites[spriteId].invisible = !visible;
+    // Keep the HP label on the same Bench layer as its icon/frame; the fixed
+    // subpriority order puts the digits in front of the icon at all times.
+    gSprites[spriteId].oam.priority = TcgBench_GetEffectivePriority();
+    gSprites[spriteId].subpriority = TCG_BENCH_SUBPRIO_HP;
+    if (!visible)
+    {
+        cache->valid = FALSE;
+        return;
+    }
+
+    u16 tileNum = gSprites[spriteId].oam.tileNum;
+    if (cache->valid
+     && cache->spriteId == spriteId
+     && cache->tileNum == tileNum
+     && StringCompare(cache->text, text) == 0)
+        return;
+
+    CpuFill32(0, (void *)(OBJ_VRAM0 + tileNum * TILE_SIZE_4BPP), 8 * TILE_SIZE_4BPP);
+    AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL_NARROW, 0, 1, 0, 0, sHealthBoxTextColor, 0, text);
+    cache->valid = TRUE;
+    cache->spriteId = spriteId;
+    cache->tileNum = tileNum;
+    StringCopy(cache->text, text);
+}
+
+static void DestroyTcgBenchHpSprite(u8 side, u8 slot)
+{
+    u8 spriteId = sTcgBenchHpSpriteIds[side][slot - 1];
+
+    sTcgBenchHpTextCache[side][slot - 1].valid = FALSE;
+    if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse)
+        DestroySprite(&gSprites[spriteId]);
+    sTcgBenchHpSpriteIds[side][slot - 1] = MAX_SPRITES;
+
+    if (sTcgBenchHpSheetLoaded[side][slot - 1])
+    {
+        FreeSpriteTilesByTag(TCG_BENCH_HP_TILE_TAG(side, slot));
+        sTcgBenchHpSheetLoaded[side][slot - 1] = FALSE;
+    }
+}
+
+void ResetTcgBenchIcons(void)
+{
+    // Restore the normal OAM priority before tearing the group down. A Yes/No
+    // prompt may have pushed it behind BG0 and the battle may end without the
+    // normal close path.
+    TcgBench_RestoreGroupPriority();
+
+    // Also initializes the shared action-menu arrow sprite ID and releases the
+    // temporary TcgBenchUi resources from the previous battle. Do not clear
+    // sTcgBenchRightSpriteIds here: CloseMainBattleScreen() calls this while
+    // the healthbox pair is still alive when opening HAND/DECK/PC. Clearing the
+    // IDs made the right half invisible after returning from those menus.
+    TcgBenchUi_Reset();
+
+    for (u8 side = 0; side < NUM_BATTLE_SIDES; side++)
+    {
+        for (u8 slot = 0; slot < 3; slot++)
+        {
+            u8 iconId = sTcgBenchIconSpriteIds[side][slot];
+            // The first call runs before any bench icon exists; the zeroed
+            // EWRAM array must not be interpreted as sprite ID 0.
+            if (sTcgBenchIconsInitialized && iconId < MAX_SPRITES && gSprites[iconId].inUse)
+                FreeAndDestroyMonIconSprite(&gSprites[iconId]);
+            sTcgBenchIconSpriteIds[side][slot] = MAX_SPRITES;
+            sTcgBenchIconSpecies[side][slot] = 0;
+            sTcgBenchIconPersonality[side][slot] = 0;
+
+            if (sTcgBenchHpInitialized)
+                DestroyTcgBenchHpSprite(side, slot + 1);
+            else
+                sTcgBenchHpSpriteIds[side][slot] = MAX_SPRITES;
+        }
+    }
+    sTcgBenchHpInitialized = TRUE;
+    DestroyTcgWildShortcutIcons();
+    // The hand/party menu reloads only the icon palettes it actually needs.
+    // Releasing the battle icon palettes here prevents the hand's Trainer item
+    // icons from running out of OBJ palette slots.
+    FreeMonIconPalettes();
+    sTcgBenchIconsInitialized = TRUE;
+    sTcgBenchPriorityOverrideActive = FALSE;
+    sTcgBenchPriorityOverrideValue = 0;
+    sTcgBenchGroupPriority = 1;
+}
+
+// Every bench icon uses the same 32x32 OAM cell and the exact slot anchor.
+// The icon callback is SpriteCallbackDummy (no bounce frames), and x2/y2 are
+// forced to zero so no species-specific animation can displace the sprite.
+static void TcgBenchUi_PlaceIcon(struct Sprite *sprite, s16 x, s16 y)
+{
+    sprite->x = x;
+    sprite->y = y;
+    sprite->x2 = 0;
+    sprite->y2 = 0;
+    sprite->subpriority = TCG_BENCH_SUBPRIO_ICON;
+    CalcCenterToCornerVec(sprite, sprite->oam.shape, sprite->oam.size, sprite->oam.affineMode);
+}
+
+static u16 TcgBenchIconPaletteTag(u16 species, u32 personality)
+{
+    u8 palIndex;
+
+    species = SanitizeSpeciesId(species);
+    palIndex = gSpeciesInfo[species].iconPalIndex;
+#if P_GENDER_DIFFERENCES
+    if (gSpeciesInfo[species].iconSpriteFemale != NULL
+     && IsPersonalityFemale(species, personality))
+        palIndex = gSpeciesInfo[species].iconPalIndexFemale;
+#endif
+    return POKE_ICON_BASE_PAL_TAG + palIndex;
+}
+
+static void UpdateTcgBenchIcon(u8 side, u8 slot, struct Pokemon *mon, u8 healthboxId, bool32 visible)
+{
+    u16 species = GetMonData(mon, MON_DATA_SPECIES);
+    u16 hp = GetMonData(mon, MON_DATA_HP);
+    u32 personality = GetMonData(mon, MON_DATA_PERSONALITY);
+    u8 iconId = sTcgBenchIconSpriteIds[side][slot - 1];
+    struct TcgBenchSlotLayout layout;
+
+    TcgBenchUi_GetSlotLayout(side, slot, gSprites[healthboxId].x, gSprites[healthboxId].y, &layout);
+
+    if (species == SPECIES_NONE || hp == 0)
+    {
+        if (iconId < MAX_SPRITES && gSprites[iconId].inUse)
+            FreeAndDestroyMonIconSprite(&gSprites[iconId]);
+        sTcgBenchIconSpriteIds[side][slot - 1] = MAX_SPRITES;
+        sTcgBenchIconSpecies[side][slot - 1] = 0;
+        sTcgBenchIconPersonality[side][slot - 1] = 0;
+        return;
+    }
+
+    if (iconId < MAX_SPRITES && gSprites[iconId].inUse
+     && sTcgBenchIconSpecies[side][slot - 1] == species
+     && sTcgBenchIconPersonality[side][slot - 1] == personality
+     && gSprites[iconId].images == (const struct SpriteFrameImage *)GetMonIconPtr(species, personality)
+     && gSprites[iconId].callback == SpriteCallbackDummy)
+    {
+        // Full-screen animations can free every OBJ palette or recycle the
+        // sprite slot without clearing our cached species/personality. Reload
+        // the species icon palette and rebind the OAM bank only when the bank
+        // exists; never write the failed 0xFF sentinel (it truncates to bank 15).
+        u8 palNum;
+
+        LoadMonIconPalettePersonality(species, personality);
+        palNum = IndexOfSpritePaletteTag(TcgBenchIconPaletteTag(species, personality));
+
+        // The slot anchor is fixed, so a species change can never move the
+        // icon or the independent HP label.
+        TcgBenchUi_PlaceIcon(&gSprites[iconId], layout.iconX, layout.iconY);
+        if (palNum == 0xFF)
+        {
+            // Fail closed: keep the previous binding untouched and hide until
+            // an OBJ palette slot becomes available on a later refresh.
+            gSprites[iconId].invisible = TRUE;
+            return;
+        }
+        gSprites[iconId].oam.paletteNum = palNum;
+        gSprites[iconId].invisible = !visible;
+        return;
+    }
+
+    if (iconId < MAX_SPRITES && gSprites[iconId].inUse)
+        FreeAndDestroyMonIconSprite(&gSprites[iconId]);
+
+    LoadMonIconPalettePersonality(species, personality);
+    if (IndexOfSpritePaletteTag(TcgBenchIconPaletteTag(species, personality)) == 0xFF)
+    {
+        sTcgBenchIconSpriteIds[side][slot - 1] = MAX_SPRITES;
+        sTcgBenchIconSpecies[side][slot - 1] = 0;
+        sTcgBenchIconPersonality[side][slot - 1] = 0;
+        return;
+    }
+    iconId = CreateMonIcon(species, SpriteCallbackDummy, layout.iconX, layout.iconY, 1, personality);
+    sTcgBenchIconSpriteIds[side][slot - 1] = iconId;
+    sTcgBenchIconSpecies[side][slot - 1] = species;
+    sTcgBenchIconPersonality[side][slot - 1] = personality;
+    if (iconId < MAX_SPRITES)
+    {
+        TcgBenchUi_PlaceIcon(&gSprites[iconId], layout.iconX, layout.iconY);
+        gSprites[iconId].invisible = !visible;
+    }
+}
+
+void TcgBench_SetGroupPriority(u8 priority)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || !sTcgBenchIconsInitialized)
+        return;
+
+    sTcgBenchPriorityOverrideActive = TRUE;
+    sTcgBenchPriorityOverrideValue = priority;
+    TcgBench_ApplyGroupPriority(priority);
+}
+
+void TcgBench_RestoreGroupPriority(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || !sTcgBenchIconsInitialized)
+        return;
+
+    sTcgBenchPriorityOverrideActive = FALSE;
+    sTcgBenchGroupPriority = 1;
+    TcgBench_ApplyGroupPriority(1);
+}
+
+bool32 PartyStatusSummary_IsActive(void)
+{
+    if (gBattleSpritesDataPtr == NULL)
+        return FALSE;
+
+    for (u8 battler = 0; battler < gBattlersCount; battler++)
+    {
+        if (gBattleSpritesDataPtr->healthBoxesData[battler].partyStatusSummaryShown)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+bool32 TcgBench_IsVisible(u8 side)
+{
+    (void)side;
+
+    // H3.74: the vanilla party-ball tray slides out at battle start. Do not
+    // reveal the TCG Bench containers until both trays have fully finished
+    // their exit, otherwise a strip of the tray remains behind the Bench.
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && PartyStatusSummary_IsActive())
+        return FALSE;
+
+    return gTcgBattleState.phase == TCG_PHASE_CHOOSE_ACTIVE
+        || gTcgBattleState.phase == TCG_PHASE_BATTLE
+        || (gTcgBattleState.phase == TCG_PHASE_INTRO
+         && (gTcgBattleState.opponentOpeningTurnActive
+          || gTcgBattleState.opponentActiveRevealed));
+}
+
+void UpdateTcgBenchHealthboxes(void)
+{
+    // ResetTcgBenchIcons() runs before the battle screen/sprite pool is ready.
+    // Never interpret the zeroed EWRAM sprite ids as live sprites in between.
+    if (!sTcgBenchIconsInitialized)
+        return;
+    if (IsDoubleBattle() || (gBattleTypeFlags & BATTLE_TYPE_SAFARI))
+        return;
+
+    if (!Tcg_IsWildBattle())
+        DestroyTcgWildShortcutIcons();
+
+    for (u8 side = 0; side < 2; side++)
+    {
+        u8 benchIdx = 2 + side;
+        enum BattleTrainer trainer = (side == B_SIDE_PLAYER) ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A;
+        enum BattlerId activeBattler = (side == B_SIDE_PLAYER) ? B_BATTLER_0 : B_BATTLER_1;
+        enum BattlerId activeHealthboxId = gHealthboxSpriteIds[activeBattler];
+        // The lower healthbox is the master of the bench group. It must be
+        // visible during the opening Active choice too, not only after the
+        // Active healthbox appears. The active healthbox visibility belongs to
+        // the move/animation layer and must never destroy or hide the bench.
+        bool32 showBench = TcgBench_IsVisible(side);
+        u8 leftId = gHealthboxSpriteIds[benchIdx];
+
+        (void)activeHealthboxId;
+
+        if (!showBench)
+        {
+            // Hide the lower healthbox and every bench icon/HP label as one
+            // block. Do not destroy the icons: the next show/reconstruct pass
+            // must be able to reuse them.
+            if (leftId < MAX_SPRITES && gSprites[leftId].inUse)
+            {
+                u8 rightId = sTcgBenchRightSpriteIds[side];
+
+                gSprites[leftId].invisible = TRUE;
+                if (rightId < MAX_SPRITES && gSprites[rightId].inUse)
+                    gSprites[rightId].invisible = TRUE;
+
+                for (u8 slot = 1; slot <= 3; slot++)
+                {
+                    UpdateTcgBenchIcon(side, slot, &gParties[trainer][slot], leftId, FALSE);
+                    HideTcgBenchHp(side, slot);
+                }
+            }
+            else
+            {
+                for (u8 slot = 1; slot <= 3; slot++)
+                {
+                    u8 iconId = sTcgBenchIconSpriteIds[side][slot - 1];
+
+                    if (iconId < MAX_SPRITES && gSprites[iconId].inUse)
+                        gSprites[iconId].invisible = TRUE;
+                    HideTcgBenchHp(side, slot);
+                }
+            }
+            if (side == B_SIDE_OPPONENT)
+                UpdateTcgWildShortcutIcons(FALSE, 0, 0);
+            continue;
+        }
+
+        // Create the pair lazily, once the battle phase has started and the
+        // healthbox sheets are fully loaded. Creating it during the intro left
+        // it with a partially loaded frame (only the right border arc).
+        if (leftId >= MAX_SPRITES || !gSprites[leftId].inUse)
+        {
+            CreateTcgBenchHealthboxPair(benchIdx, side == B_SIDE_PLAYER);
+            leftId = gHealthboxSpriteIds[benchIdx];
+            if (leftId >= MAX_SPRITES || !gSprites[leftId].inUse)
+                continue;
+        }
+
+        u8 rightId = sTcgBenchRightSpriteIds[side];
+        if (rightId >= MAX_SPRITES || !gSprites[rightId].inUse)
+            continue;
+
+        gSprites[leftId].invisible = FALSE;
+        gSprites[rightId].invisible = FALSE;
+        gSprites[leftId].subpriority = TCG_BENCH_SUBPRIO_FRAME;
+        gSprites[rightId].subpriority = TCG_BENCH_SUBPRIO_FRAME;
+
+        if (side == B_SIDE_OPPONENT && Tcg_IsWildBattle())
+        {
+            // Wild Pokémon have no bench. The rival bench frame instead hosts
+            // the two shortcut icons, selectable exactly like bench Pokémon.
+            UpdateTcgWildShortcutIcons(TRUE, gSprites[leftId].x, gSprites[leftId].y);
+            for (u8 slot = 1; slot <= 3; slot++)
+            {
+                UpdateTcgBenchIcon(side, slot, &gParties[trainer][slot], leftId, TRUE);
+                HideTcgBenchHp(side, slot);
+            }
+            continue;
+        }
+
+        bool8 showMaxHp = (gBattleSpritesDataPtr != NULL)
+            ? gBattleSpritesDataPtr->battlerData[activeBattler].hpNumbersNoBars
+            : FALSE;
+        for (u8 slot = 1; slot <= 3; slot++)
+        {
+                struct Pokemon *mon = &gParties[trainer][slot];
+                u16 species = GetMonData(mon, MON_DATA_SPECIES);
+                u16 hp = GetMonData(mon, MON_DATA_HP);
+                u16 maxHp = GetMonData(mon, MON_DATA_MAX_HP);
+                if (species == SPECIES_NONE || hp == 0)
+                {
+                    UpdateTcgBenchIcon(side, slot, mon, leftId, TRUE);
+                    HideTcgBenchHp(side, slot);
+                    continue;
+                }
+                bool8 blinkTarget = gTcgBattleState.fieldTargetBlinkState
+                                 && gTcgBattleState.selectedFieldSide == side
+                                 && gTcgBattleState.selectedFieldSlot == slot;
+
+                UpdateTcgBenchIcon(side, slot, mon, leftId, !blinkTarget);
+                if (blinkTarget)
+                {
+                    HideTcgBenchHp(side, slot);
+                    continue;
+                }
+
+                u8 lineBuf[16];
+                u8 *ptr = ConvertIntToDecimalStringN(lineBuf, hp, STR_CONV_MODE_LEFT_ALIGN, 3);
+                if (showMaxHp)
+                {
+                    *ptr++ = CHAR_SLASH;
+                    ptr = ConvertIntToDecimalStringN(ptr, maxHp, STR_CONV_MODE_LEFT_ALIGN, 3);
+                }
+                *ptr = EOS;
+
+                // The HP label is its own OBJ sprite so it stays readable over
+                // the 32x32 bench icon and never leaves the healthbox.
+                struct TcgBenchSlotLayout layout;
+
+                TcgBenchUi_GetSlotLayout(side, slot, gSprites[leftId].x, gSprites[leftId].y, &layout);
+                DrawTcgBenchHp(side, slot, lineBuf, layout.hpX, layout.hpY, !gSprites[leftId].invisible);
+            }
+    }
+
+    // A newly created icon/HP sprite starts at its default priority, and a
+    // move animation may have changed only the Bench frame. Re-apply one
+    // common OAM priority + fixed subpriority order to the whole Bench group
+    // on every refresh so icons, HP labels and the selection arrow never swap.
+    if (sTcgBenchPriorityOverrideActive)
+    {
+        TcgBench_ApplyGroupPriority(sTcgBenchPriorityOverrideValue);
+    }
+    else
+    {
+        u8 priority = sTcgBenchGroupPriority;
+
+        for (u8 side = 0; side < 2; side++)
+        {
+            u8 frameId = gHealthboxSpriteIds[2 + side];
+
+            if (frameId < MAX_SPRITES && gSprites[frameId].inUse)
+            {
+                priority = gSprites[frameId].oam.priority;
+                break;
+            }
+        }
+        sTcgBenchGroupPriority = priority;
+        TcgBench_ApplyGroupPriority(priority);
+    }
+}
+
+
+// H3.86: canonical priority for every TCG healthbox/bench OAM sprite. All
+// dialogue windows live on BG0 (priority 0), so the box group is always 1.
+void TcgBattle_EnsureHealthboxPriority(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+
+    for (u8 b = 0; b < MAX_BATTLERS_COUNT; b++)
+    {
+        u8 id = gHealthboxSpriteIds[b];
+        u8 rightId;
+        u8 barId;
+
+        if (id >= MAX_SPRITES || !gSprites[id].inUse)
+            continue;
+
+        gSprites[id].oam.priority = 1;
+        gSprites[id].subpriority = 1;
+        rightId = gSprites[id].oam.affineParam;
+        if (rightId < MAX_SPRITES && gSprites[rightId].inUse)
+        {
+            gSprites[rightId].oam.priority = 1;
+            gSprites[rightId].subpriority = 1;
+        }
+        barId = gSprites[id].hMain_HealthBarSpriteId;
+        if (barId < MAX_SPRITES && gSprites[barId].inUse)
+            gSprites[barId].oam.priority = 1;
+        UpdateIndicatorOamPriority(id, 1);
+    }
+
+    sTcgBenchGroupPriority = 1;
+    TcgBench_ApplyGroupPriority(TcgBench_GetEffectivePriority());
+}
+
 u8 CreateBattlerHealthboxSprites(enum BattlerId battler)
 {
     s16 data6 = 0;
     u8 healthboxLeftSpriteId, healthboxRightSpriteId;
     u8 healthbarSpriteId;
     struct Sprite *healthBarSpritePtr;
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        TcgHealthboxNickCache_Reset();
+        TcgHealthboxCardCache_Reset();
+    }
 
     switch (GetBattlerCoordsIndex(battler))
     {
@@ -709,6 +1609,16 @@ u8 CreateBattlerHealthboxSprites(enum BattlerId battler)
     healthBarSpritePtr->invisible = TRUE;
 
     CreateIndicatorSprite(battler);
+
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !IsDoubleBattle() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))
+    {
+        // The bench pair is created lazily in UpdateTcgBenchHealthboxes() once
+        // TCG_PHASE_BATTLE starts, after the healthbox sheets are loaded.
+        if (IsOnPlayerSide(battler))
+            gHealthboxSpriteIds[2] = MAX_SPRITES;
+        else
+            gHealthboxSpriteIds[3] = MAX_SPRITES;
+    }
 
     gBattleStruct->ballSpriteIds[0] = MAX_SPRITES;
     gBattleStruct->ballSpriteIds[1] = MAX_SPRITES;
@@ -793,6 +1703,25 @@ void SetBattleBarStruct(enum BattlerId battler, u8 healthboxSpriteId, s32 maxVal
 
 void SetHealthboxSpriteInvisible(u8 healthboxSpriteId)
 {
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        if (healthboxSpriteId >= MAX_SPRITES || !gSprites[healthboxSpriteId].inUse)
+            return;
+
+        gSprites[healthboxSpriteId].invisible = TRUE;
+        if (gSprites[healthboxSpriteId].hMain_HealthBarSpriteId != SPRITE_NONE
+         && gSprites[healthboxSpriteId].hMain_HealthBarSpriteId < MAX_SPRITES
+         && gSprites[gSprites[healthboxSpriteId].hMain_HealthBarSpriteId].inUse)
+            gSprites[gSprites[healthboxSpriteId].hMain_HealthBarSpriteId].invisible = TRUE;
+        if (gSprites[healthboxSpriteId].oam.affineParam < MAX_SPRITES
+         && gSprites[gSprites[healthboxSpriteId].oam.affineParam].inUse)
+            gSprites[gSprites[healthboxSpriteId].oam.affineParam].invisible = TRUE;
+        UpdateIndicatorVisibilityAndType(healthboxSpriteId, TRUE);
+        if (!IsDoubleBattle())
+            UpdateTcgBenchHealthboxes();
+        return;
+    }
+
     gSprites[healthboxSpriteId].invisible = TRUE;
     gSprites[gSprites[healthboxSpriteId].hMain_HealthBarSpriteId].invisible = TRUE;
     gSprites[gSprites[healthboxSpriteId].oam.affineParam].invisible = TRUE;
@@ -801,6 +1730,46 @@ void SetHealthboxSpriteInvisible(u8 healthboxSpriteId)
 
 void SetHealthboxSpriteVisible(u8 healthboxSpriteId)
 {
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        u8 rightId;
+        u8 barId;
+
+        if (healthboxSpriteId >= MAX_SPRITES || !gSprites[healthboxSpriteId].inUse)
+            return;
+
+        gSprites[healthboxSpriteId].invisible = FALSE;
+        rightId = gSprites[healthboxSpriteId].oam.affineParam;
+        barId = gSprites[healthboxSpriteId].hMain_HealthBarSpriteId;
+        if (barId < MAX_SPRITES && gSprites[barId].inUse)
+            gSprites[barId].invisible = FALSE;
+        if (rightId < MAX_SPRITES && gSprites[rightId].inUse)
+            gSprites[rightId].invisible = FALSE;
+        TcgBattle_EnsureHealthboxPriority();
+        UpdateIndicatorVisibilityAndType(healthboxSpriteId, TRUE);
+
+        if (!IsDoubleBattle() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))
+        {
+            u8 battler = gSprites[healthboxSpriteId].hMain_Battler;
+            if (battler < 2)
+            {
+                u8 side = GetBattlerSide(battler);
+                u8 benchId = gHealthboxSpriteIds[2 + side];
+                bool32 showBench = TcgBench_IsVisible(side);
+
+                if (benchId < MAX_SPRITES && gSprites[benchId].inUse)
+                {
+                    u8 benchRightId = sTcgBenchRightSpriteIds[side];
+                    gSprites[benchId].invisible = !showBench;
+                    if (benchRightId < MAX_SPRITES && gSprites[benchRightId].inUse)
+                        gSprites[benchRightId].invisible = !showBench;
+                }
+            }
+        }
+        UpdateTcgBenchHealthboxes();
+        return;
+    }
+
     gSprites[healthboxSpriteId].invisible = FALSE;
     gSprites[gSprites[healthboxSpriteId].hMain_HealthBarSpriteId].invisible = FALSE;
     gSprites[gSprites[healthboxSpriteId].oam.affineParam].invisible = FALSE;
@@ -822,6 +1791,23 @@ static void TryToggleHealboxVisibility(u32 priority, u32 healthboxLeftSpriteId, 
 {
     bool32 invisible = FALSE;
 
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        if (healthboxLeftSpriteId >= MAX_SPRITES || !gSprites[healthboxLeftSpriteId].inUse)
+            return;
+        if (priority == 0)
+            invisible = TRUE;
+        else if (priority == 1)
+            invisible = FALSE;
+        gSprites[healthboxLeftSpriteId].invisible = invisible;
+        if (healthboxRightSpriteId < MAX_SPRITES && gSprites[healthboxRightSpriteId].inUse)
+            gSprites[healthboxRightSpriteId].invisible = invisible;
+        if (healthbarSpriteId < MAX_SPRITES && gSprites[healthbarSpriteId].inUse)
+            gSprites[healthbarSpriteId].invisible = invisible;
+        UpdateIndicatorVisibilityAndType(healthboxLeftSpriteId, invisible);
+        return;
+    }
+
     if (priority == 0)  // start of anim -> make invisible
         invisible = TRUE;
     else if (priority == 1) // end of anim -> make visible
@@ -836,6 +1822,58 @@ static void TryToggleHealboxVisibility(u32 priority, u32 healthboxLeftSpriteId, 
 
 void UpdateOamPriorityInAllHealthboxes(u8 priority, bool32 hideHPBoxes)
 {
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        for (enum BattlerId i = 0; i < gBattlersCount; i++)
+        {
+            u8 healthboxLeftSpriteId = gHealthboxSpriteIds[i];
+            u8 healthboxRightSpriteId;
+            u8 healthbarSpriteId;
+
+            if (healthboxLeftSpriteId >= MAX_SPRITES || !gSprites[healthboxLeftSpriteId].inUse)
+                continue;
+            healthboxRightSpriteId = gSprites[healthboxLeftSpriteId].oam.affineParam;
+            healthbarSpriteId = gSprites[healthboxLeftSpriteId].hMain_HealthBarSpriteId;
+
+            gSprites[healthboxLeftSpriteId].oam.priority = priority;
+            if (healthboxRightSpriteId < MAX_SPRITES && gSprites[healthboxRightSpriteId].inUse)
+                gSprites[healthboxRightSpriteId].oam.priority = priority;
+            if (healthbarSpriteId < MAX_SPRITES && gSprites[healthbarSpriteId].inUse)
+                gSprites[healthbarSpriteId].oam.priority = priority;
+
+            UpdateIndicatorOamPriority(healthboxLeftSpriteId, priority);
+
+            if (B_HIDE_HEALTHBOX_IN_ANIMS == TRUE && hideHPBoxes && IsBattlerAlive(i))
+                TryToggleHealboxVisibility(priority, healthboxLeftSpriteId, healthboxRightSpriteId, healthbarSpriteId);
+        }
+
+        if (!IsDoubleBattle())
+        {
+            for (u8 b = 2; b < 4; b++)
+            {
+                u8 bLeft = gHealthboxSpriteIds[b];
+                if (bLeft < MAX_SPRITES && gSprites[bLeft].inUse)
+                {
+                    u8 bRight = gSprites[bLeft].oam.affineParam;
+                    gSprites[bLeft].oam.priority = priority;
+                    gSprites[bLeft].subpriority = TCG_BENCH_SUBPRIO_FRAME;
+                    if (bRight < MAX_SPRITES && gSprites[bRight].inUse)
+                    {
+                        gSprites[bRight].oam.priority = priority;
+                        gSprites[bRight].subpriority = TCG_BENCH_SUBPRIO_FRAME;
+                    }
+                }
+            }
+            if (!sTcgBenchPriorityOverrideActive)
+                sTcgBenchGroupPriority = priority;
+            UpdateTcgBenchHealthboxes();
+        }
+
+        if (priority != 0)
+            TcgBattle_EnsureHealthboxPriority();
+        return;
+    }
+
     for (enum BattlerId i = 0; i < gBattlersCount; i++)
     {
         u8 healthboxLeftSpriteId = gHealthboxSpriteIds[i];
@@ -889,23 +1927,97 @@ void InitBattlerHealthboxCoords(enum BattlerId battler)
 static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
 {
     u8 text[16];
+    struct TcgHealthboxCardCache *cache = NULL;
     enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
     u32 spriteId = gSprites[healthboxSpriteId].oam.affineParam;
+    bool8 tcgCardText = FALSE;
 
-    // Don't print Lv char if mon has a gimmick with an indicator active.
-    if (GetIndicatorPalTag(battler) != TAG_NONE)
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
     {
-        ConvertIntToDecimalStringN(text, lvl, STR_CONV_MODE_LEFT_ALIGN, 3);
-        UpdateIndicatorLevelData(healthboxSpriteId, lvl);
-        UpdateIndicatorVisibilityAndType(healthboxSpriteId, FALSE);
+        struct Pokemon *mon = GetBattlerMon(battler);
+        u16 cardId = GetMonCardId(mon);
+
+        if (cardId == 0)
+        {
+            u16 species = GetMonData(mon, MON_DATA_SPECIES);
+
+            for (u16 c = 1; c <= gTcgCardCount; c++)
+            {
+                if (gTcgCards[c].species == species)
+                {
+                    cardId = c;
+                    break;
+                }
+            }
+        }
+
+        if (cardId != 0)
+        {
+            text[0] = CHAR_EXTRA_SYMBOL;
+            text[1] = CHAR_NO;
+            TcgFormatCardNumber(cardId, text + 2);
+            tcgCardText = TRUE;
+            UpdateIndicatorVisibilityAndType(healthboxSpriteId, TRUE);
+        }
     }
-    else
-    {
-        text[0] = CHAR_EXTRA_SYMBOL;
-        text[1] = CHAR_LV_2;
 
-        ConvertIntToDecimalStringN(text + 2, lvl, STR_CONV_MODE_LEFT_ALIGN, 3);
-        UpdateIndicatorVisibilityAndType(healthboxSpriteId, TRUE);
+    if (!tcgCardText)
+    {
+        // Don't print Lv char if mon has a gimmick with an indicator active.
+        if (GetIndicatorPalTag(battler) != TAG_NONE)
+        {
+            ConvertIntToDecimalStringN(text, lvl, STR_CONV_MODE_LEFT_ALIGN, 3);
+            UpdateIndicatorLevelData(healthboxSpriteId, lvl);
+            UpdateIndicatorVisibilityAndType(healthboxSpriteId, FALSE);
+        }
+        else
+        {
+            text[0] = CHAR_EXTRA_SYMBOL;
+            text[1] = CHAR_LV_2;
+
+            ConvertIntToDecimalStringN(text + 2, lvl, STR_CONV_MODE_LEFT_ALIGN, 3);
+            UpdateIndicatorVisibilityAndType(healthboxSpriteId, TRUE);
+        }
+    }
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        u16 tileNum = gSprites[spriteId].oam.tileNum;
+
+        if (!sTcgHealthboxCardCacheInitialized)
+            TcgHealthboxCardCache_Reset();
+        for (u8 i = 0; i < MAX_BATTLERS_COUNT; i++)
+        {
+            if (sTcgHealthboxCardCache[i].valid
+             && sTcgHealthboxCardCache[i].healthboxSpriteId == healthboxSpriteId)
+            {
+                cache = &sTcgHealthboxCardCache[i];
+                break;
+            }
+        }
+        if (cache != NULL
+         && cache->spriteId == spriteId
+         && cache->tileNum == tileNum
+         && StringCompare(cache->text, text) == 0)
+            return;
+        if (cache == NULL)
+        {
+            for (u8 i = 0; i < MAX_BATTLERS_COUNT; i++)
+            {
+                if (!sTcgHealthboxCardCache[i].valid)
+                {
+                    cache = &sTcgHealthboxCardCache[i];
+                    break;
+                }
+            }
+        }
+        if (cache == NULL)
+            cache = &sTcgHealthboxCardCache[0];
+        cache->valid = TRUE;
+        cache->healthboxSpriteId = healthboxSpriteId;
+        cache->spriteId = spriteId;
+        cache->tileNum = tileNum;
+        StringCopy(cache->text, text);
     }
 
     if (UseGen4BattleUI())
@@ -913,9 +2025,21 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
         u32 windowId, spriteTileNum;
         u8 *windowTileData;
         u8 *objVram;
-        u8 *endPtr = ConvertIntToDecimalStringN(text + 2, lvl, STR_CONV_MODE_LEFT_ALIGN, 3);
-        u32 xPos = 5 * (3 - (endPtr - (text + 2)));
-        if (GetIndicatorPalTag(battler) != TAG_NONE)
+        u8 *endPtr;
+        u32 xPos;
+
+        if (tcgCardText)
+        {
+            endPtr = text + 2;
+            while (*endPtr != EOS)
+                endPtr++;
+        }
+        else
+        {
+            endPtr = ConvertIntToDecimalStringN(text + 2, lvl, STR_CONV_MODE_LEFT_ALIGN, 3);
+        }
+        xPos = 5 * (3 - (endPtr - (text + 2)));
+        if (!tcgCardText && GetIndicatorPalTag(battler) != TAG_NONE)
             xPos -= 5;
 
         windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(text, xPos, 3, 2, &windowId, FALSE);
@@ -1289,6 +2413,37 @@ void SwapHpBarsWithHpText(void)
 #define tIsBattleStart          data[10]
 #define tBlend                  data[15]
 
+static void SetTcgPartyStatusBalls(struct HpAndStatus *partyInfo, bool8 isOpponent)
+{
+    u8 target = isOpponent ? gTcgBattleState.playerPrizeTarget : gTcgBattleState.opponentPrizeTarget;
+    u8 points = isOpponent ? gTcgBattleState.playerPrizePoints : gTcgBattleState.opponentPrizePoints;
+    u8 remaining;
+    s32 i;
+
+    if (target > PARTY_SIZE)
+        target = PARTY_SIZE;
+    remaining = (points < target) ? target - points : 0;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (i < remaining)
+        {
+            partyInfo[i].hp = 1;
+            partyInfo[i].status = 0;
+        }
+        else if (i < target)
+        {
+            partyInfo[i].hp = 0;
+            partyInfo[i].status = 0;
+        }
+        else
+        {
+            partyInfo[i].hp = HP_EMPTY_SLOT;
+            partyInfo[i].status = 0;
+        }
+    }
+}
+
 u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *partyInfo, bool8 skipPlayer, bool8 isBattleStart)
 {
     bool8 isOpponent;
@@ -1327,6 +2482,9 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
         bar_pos2_X = -100;
         bar_data0 = 5;
     }
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        SetTcgPartyStatusBalls(partyInfo, isOpponent);
 
     {
         struct CompressedSpriteSheet barSheet = GetStatusSummaryBarSpriteSheet();
@@ -1498,6 +2656,8 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
     }
 
     taskId = CreateTask(TaskDummy, 5);
+    if (taskId >= NUM_TASKS || gTasks[taskId].func != TaskDummy)
+        return taskId;
     gTasks[taskId].tBattler = battler;
     gTasks[taskId].tSummaryBarSpriteId = summaryBarSpriteId;
 
@@ -1621,6 +2781,10 @@ static void Task_HidePartyStatusSummary_BattleStart_2(u8 taskId)
         SetGpuReg(REG_OFFSET_BLDCNT, 0);
         SetGpuReg(REG_OFFSET_BLDALPHA, 0);
         DestroyTask(taskId);
+        // H3.74: reveal the TCG Bench on the exact frame the last vanilla
+        // party-ball tray has finished leaving.
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !PartyStatusSummary_IsActive())
+            UpdateTcgBenchHealthboxes();
     }
 }
 
@@ -1653,6 +2817,8 @@ static void Task_HidePartyStatusSummary_DuringBattle(u8 taskId)
         SetGpuReg(REG_OFFSET_BLDCNT, 0);
         SetGpuReg(REG_OFFSET_BLDALPHA, 0);
         DestroyTask(taskId);
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !PartyStatusSummary_IsActive())
+            UpdateTcgBenchHealthboxes();
     }
 }
 
@@ -1770,28 +2936,74 @@ void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon)
 
     GetMonData(mon, MON_DATA_NICKNAME, nickname);
     StringGet_Nickname(nickname);
-    ptr = StringCopy(gDisplayedStringBattle, nickname);
 
-    gender = GetMonGender(mon);
-    species = GetMonData(mon, MON_DATA_SPECIES);
-
-    if ((species == SPECIES_NIDORAN_F || species == SPECIES_NIDORAN_M) && StringCompare(nickname, GetSpeciesName(species)) == 0)
-        gender = 100;
-
-    if (GetBattlerSide(gSprites[healthboxSpriteId].hMain_Battler) == B_SIDE_OPPONENT && IsGhostBattleWithoutScope())
-        gender = 100;
-
-    switch (gender)
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
     {
-    default:
+        struct TcgHealthboxNickCache *cache = NULL;
+        u16 tileNum = gSprites[healthboxSpriteId].oam.tileNum;
+
+        if (!sTcgHealthboxNickCacheInitialized)
+            TcgHealthboxNickCache_Reset();
+        for (u8 i = 0; i < MAX_BATTLERS_COUNT; i++)
+        {
+            if (sTcgHealthboxNickCache[i].valid
+             && sTcgHealthboxNickCache[i].spriteId == healthboxSpriteId)
+            {
+                cache = &sTcgHealthboxNickCache[i];
+                break;
+            }
+        }
+        if (cache != NULL
+         && cache->tileNum == tileNum
+         && StringCompare(cache->nickname, nickname) == 0)
+            return;
+        if (cache == NULL)
+        {
+            for (u8 i = 0; i < MAX_BATTLERS_COUNT; i++)
+            {
+                if (!sTcgHealthboxNickCache[i].valid)
+                {
+                    cache = &sTcgHealthboxNickCache[i];
+                    break;
+                }
+            }
+        }
+        if (cache == NULL)
+            cache = &sTcgHealthboxNickCache[0];
+        cache->valid = TRUE;
+        cache->spriteId = healthboxSpriteId;
+        cache->tileNum = tileNum;
+        StringCopy(cache->nickname, nickname);
+
+        ptr = StringCopy(gDisplayedStringBattle, nickname);
+        // TCG Pocket: cards have no gender symbols.
         StringCopy(ptr, gText_HealthboxGender_None);
-        break;
-    case MON_MALE:
-        StringCopy(ptr, gText_HealthboxGender_Male);
-        break;
-    case MON_FEMALE:
-        StringCopy(ptr, gText_HealthboxGender_Female);
-        break;
+    }
+    else
+    {
+        ptr = StringCopy(gDisplayedStringBattle, nickname);
+
+        gender = GetMonGender(mon);
+        species = GetMonData(mon, MON_DATA_SPECIES);
+
+        if ((species == SPECIES_NIDORAN_F || species == SPECIES_NIDORAN_M) && StringCompare(nickname, GetSpeciesName(species)) == 0)
+            gender = 100;
+
+        if (GetBattlerSide(gSprites[healthboxSpriteId].hMain_Battler) == B_SIDE_OPPONENT && IsGhostBattleWithoutScope())
+            gender = 100;
+
+        switch (gender)
+        {
+        default:
+            StringCopy(ptr, gText_HealthboxGender_None);
+            break;
+        case MON_MALE:
+            StringCopy(ptr, gText_HealthboxGender_Male);
+            break;
+        case MON_FEMALE:
+            StringCopy(ptr, gText_HealthboxGender_Female);
+            break;
+        }
     }
 
     if (UseGen4BattleUI())
@@ -2183,7 +3395,8 @@ void UpdateHealthboxAttribute(u8 healthboxSpriteId, struct Pokemon *mon, u8 elem
         }
         if (elementId == HEALTHBOX_NICK || elementId == HEALTHBOX_ALL)
             UpdateNickInHealthbox(healthboxSpriteId, mon);
-        if (elementId == HEALTHBOX_STATUS_ICON || elementId == HEALTHBOX_ALL)
+        if ((elementId == HEALTHBOX_STATUS_ICON || elementId == HEALTHBOX_ALL)
+         && (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || !TcgStatus_IsIconRefreshPending(battler)))
             UpdateStatusIconInHealthbox(healthboxSpriteId);
         if (elementId == HEALTHBOX_SAFARI_ALL_TEXT)
             UpdateSafariBallsTextOnHealthbox(healthboxSpriteId);
@@ -2211,9 +3424,12 @@ void UpdateHealthboxAttribute(u8 healthboxSpriteId, struct Pokemon *mon, u8 elem
         }
         if (elementId == HEALTHBOX_NICK || elementId == HEALTHBOX_ALL)
             UpdateNickInHealthbox(healthboxSpriteId, mon);
-        if (elementId == HEALTHBOX_STATUS_ICON || elementId == HEALTHBOX_ALL)
+        if ((elementId == HEALTHBOX_STATUS_ICON || elementId == HEALTHBOX_ALL)
+         && (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || !TcgStatus_IsIconRefreshPending(battler)))
             UpdateStatusIconInHealthbox(healthboxSpriteId);
     }
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        UpdateTcgBenchHealthboxes();
 }
 
 #define B_EXPBAR_PIXELS 64
@@ -3106,9 +4322,37 @@ bool32 CanThrowLastUsedBall(void)
     return TRUE;
 }
 
+static u32 EnsureAbilityPopUpPalette(void)
+{
+    struct SpritePalette pal = GetAbilityPopUpSpritePal();
+    u32 index = IndexOfSpritePaletteTag(TAG_ABILITY_POP_UP);
+
+    if (index != 0xFF)
+        return index;
+
+    index = LoadSpritePalette(&pal);
+    if (index != 0xFF)
+        return index;
+
+    // TCG keeps three gimmick-indicator palettes resident even though the
+    // indicators are hidden in TCG battles. Reclaim them before failing closed
+    // on the shared Move Info / Last Ball window palette.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        FreeSpritePaletteByTag(TAG_MEGA_INDICATOR_PAL);
+        FreeSpritePaletteByTag(TAG_MISC_INDICATOR_PAL);
+        FreeSpritePaletteByTag(TAG_TERA_INDICATOR_PAL);
+        index = LoadSpritePalette(&pal);
+    }
+
+    return index;
+}
+
 void TryAddLastUsedBallItemSprites(void)
 {
     if (B_LAST_USED_BALL == FALSE)
+        return;
+    if (gBattleStruct == NULL)
         return;
     if (gSaveblock3.challengeSettings.ballPrompt)
         return;
@@ -3130,32 +4374,55 @@ void TryAddLastUsedBallItemSprites(void)
         return;
 
     // ball
-    if (gBattleStruct->ballSpriteIds[0] == MAX_SPRITES)
+    if (gBattleStruct->ballSpriteIds[0] >= MAX_SPRITES
+     || !gSprites[gBattleStruct->ballSpriteIds[0]].inUse)
     {
+        gBattleStruct->ballSpriteIds[0] = MAX_SPRITES;
         gBattleStruct->ballSpriteIds[0] = AddItemIconSprite(102, 102, gBallToDisplay);
-        gSprites[gBattleStruct->ballSpriteIds[0]].x = LAST_USED_BALL_X_0;
-        gSprites[gBattleStruct->ballSpriteIds[0]].y = LAST_USED_BALL_Y;
-        gSprites[gBattleStruct->ballSpriteIds[0]].sHide = FALSE;
-        gLastUsedBallMenuPresent = TRUE;
-        gSprites[gBattleStruct->ballSpriteIds[0]].callback = SpriteCB_LastUsedBall;
+        if (gBattleStruct->ballSpriteIds[0] != MAX_SPRITES
+         && gSprites[gBattleStruct->ballSpriteIds[0]].inUse)
+        {
+            gSprites[gBattleStruct->ballSpriteIds[0]].x = LAST_USED_BALL_X_0;
+            gSprites[gBattleStruct->ballSpriteIds[0]].y = LAST_USED_BALL_Y;
+            gSprites[gBattleStruct->ballSpriteIds[0]].sHide = FALSE;
+            gLastUsedBallMenuPresent = TRUE;
+            gSprites[gBattleStruct->ballSpriteIds[0]].callback = SpriteCB_LastUsedBall;
+        }
     }
 
     // window
-    { struct SpritePalette pal = GetAbilityPopUpSpritePal(); LoadSpritePalette(&pal); }
-    if (GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) == 0xFFFF)
     {
-        struct SpriteSheet ballSheet = GetLastUsedBallWindowSpriteSheet();
-        LoadSpriteSheet(&ballSheet);
-    }
+        u32 paletteIndex = EnsureAbilityPopUpPalette();
 
-    if (gBattleStruct->ballSpriteIds[1] == MAX_SPRITES)
-    {
-        gBattleStruct->ballSpriteIds[1] = CreateSprite(&sSpriteTemplate_LastUsedBallWindow,
-                                                       LAST_BALL_WIN_X_0,
-                                                       LAST_USED_WIN_Y, 5);
-        gSprites[gBattleStruct->ballSpriteIds[1]].sHide = FALSE;
-        gSprites[gBattleStruct->moveInfoSpriteId].sHide = TRUE;
-        gLastUsedBallMenuPresent = TRUE;
+        if (paletteIndex == 0xFF)
+            return;
+
+        if (GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) == 0xFFFF)
+        {
+            struct SpriteSheet ballSheet = GetLastUsedBallWindowSpriteSheet();
+            LoadSpriteSheet(&ballSheet);
+        }
+
+        if (gBattleStruct->ballSpriteIds[1] >= MAX_SPRITES
+         || !gSprites[gBattleStruct->ballSpriteIds[1]].inUse)
+        {
+            gBattleStruct->ballSpriteIds[1] = MAX_SPRITES;
+            gBattleStruct->ballSpriteIds[1] = CreateSprite(&sSpriteTemplate_LastUsedBallWindow,
+                                                           LAST_BALL_WIN_X_0,
+                                                           LAST_USED_WIN_Y, 5);
+            if (gBattleStruct->ballSpriteIds[1] >= MAX_SPRITES
+             || !gSprites[gBattleStruct->ballSpriteIds[1]].inUse)
+            {
+                gBattleStruct->ballSpriteIds[1] = MAX_SPRITES;
+                return;
+            }
+            gSprites[gBattleStruct->ballSpriteIds[1]].sHide = FALSE;
+            TryToHideMoveInfoWindow();
+            gLastUsedBallMenuPresent = TRUE;
+        }
+        if (gBattleStruct->ballSpriteIds[1] < MAX_SPRITES
+         && gSprites[gBattleStruct->ballSpriteIds[1]].inUse)
+            gSprites[gBattleStruct->ballSpriteIds[1]].oam.paletteNum = paletteIndex;
     }
     if (B_LAST_USED_BALL_CYCLE == TRUE)
         ArrowsChangeColorLastBallCycle(0); //Default the arrows to be invisible
@@ -3179,25 +4446,41 @@ static void DestroyLastUsedBallGfx(struct Sprite *sprite)
 
 void TryToAddMoveInfoWindow(void)
 {
-    if (!B_SHOW_MOVE_DESCRIPTION)
+    u32 paletteIndex;
+    u8 spriteId;
+
+    if (!B_SHOW_MOVE_DESCRIPTION || gBattleStruct == NULL)
         return;
 
     if (B_MOVE_DESCRIPTION_BUTTON == L_BUTTON && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
         return;
 
-    { struct SpritePalette pal = GetAbilityPopUpSpritePal(); LoadSpritePalette(&pal); }
+    paletteIndex = EnsureAbilityPopUpPalette();
+    if (paletteIndex == 0xFF)
+        return;
+
     if (GetSpriteTileStartByTag(MOVE_INFO_WINDOW_TAG) == 0xFFFF)
         LoadSpriteSheet(&sSpriteSheet_MoveInfoWindow);
 
-    if (gBattleStruct->moveInfoSpriteId == MAX_SPRITES)
+    if (gBattleStruct->moveInfoSpriteId >= MAX_SPRITES
+     || !gSprites[gBattleStruct->moveInfoSpriteId].inUse)
     {
-        gBattleStruct->moveInfoSpriteId = CreateSprite(&sSpriteTemplate_MoveInfoWindow, LAST_BALL_WIN_X_0, LAST_USED_WIN_Y + 32, 6);
-        gSprites[gBattleStruct->moveInfoSpriteId].sHide = FALSE;
+        spriteId = CreateSprite(&sSpriteTemplate_MoveInfoWindow, LAST_BALL_WIN_X_0, LAST_USED_WIN_Y + 32, 6);
+        if (spriteId >= MAX_SPRITES)
+            return;
+        gBattleStruct->moveInfoSpriteId = spriteId;
     }
+    gSprites[gBattleStruct->moveInfoSpriteId].sHide = FALSE;
+    gSprites[gBattleStruct->moveInfoSpriteId].oam.paletteNum = paletteIndex;
 }
 
 void TryToHideMoveInfoWindow(void)
 {
+    if (gBattleStruct == NULL
+     || gBattleStruct->moveInfoSpriteId >= MAX_SPRITES
+     || !gSprites[gBattleStruct->moveInfoSpriteId].inUse)
+        return;
+
     gSprites[gBattleStruct->moveInfoSpriteId].sHide = TRUE;
 }
 
@@ -3394,6 +4677,8 @@ void SwapBallToDisplay(bool32 sameBall)
 {
     u8 taskId;
     taskId = CreateTask(Task_BounceBall, 10);
+    if (taskId >= NUM_TASKS || gTasks[taskId].func != Task_BounceBall)
+        return;
     gTasks[taskId].sSameBall = sameBall;
 }
 
