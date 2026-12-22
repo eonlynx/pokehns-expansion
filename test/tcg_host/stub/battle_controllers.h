@@ -1,0 +1,6 @@
+#ifndef GUARD_BATTLE_CONTROLLERS_H
+#define GUARD_BATTLE_CONTROLLERS_H
+
+#include "global.h"
+
+#endif // GUARD_BATTLE_CONTROLLERS_H

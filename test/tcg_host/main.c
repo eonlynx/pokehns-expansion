@@ -1,0 +1,1264 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "global.h"
+#include "battle.h"
+#include "tcg.h"
+#include "tcg_bench_ui.h"
+#include "tcg_hand.h"
+#include "tcg_field.h"
+#include "tcg_trainer_rules.h"
+#include "tcg_visual.h"
+#include "tcg_message.h"
+#include "tcg_flow.h"
+#include "tcg_attack_rules.h"
+#include "tcg_turn.h"
+#include "pokemon.h"
+#include "random.h"
+#include "string_util.h"
+#include "sound.h"
+#include "constants/tcg_cards.h"
+#include "constants/songs.h"
+#include "constants/species.h"
+
+/* ------------------------------------------------------------------------- */
+/* Host stubs for the real TCG modules.                                      */
+/* ------------------------------------------------------------------------- */
+
+static int sFailures;
+static int sChecks;
+
+static void Check(bool condition, const char *message)
+{
+    sChecks++;
+    if (!condition)
+    {
+        printf("  FAIL: %s\n", message);
+        sFailures++;
+    }
+}
+
+#define RUN_TEST(fn) \
+    do \
+    { \
+        int before = sFailures; \
+        printf("[ RUN  ] %s\n", #fn); \
+        fn(); \
+        printf("%s %s\n", (sFailures == before) ? "[ PASS ]" : "[ FAIL ]", #fn); \
+    } while (0)
+
+static struct TcgBattleState sStateStorage;
+struct TcgBattleState gTcgBattleState;
+struct Pokemon gParties[4][PARTY_SIZE];
+u8 gPartiesCount[4];
+u8 gBattlersCount;
+u32 gBattleTypeFlags;
+u32 gBattleTurnCounter;
+struct BattlePokemon gBattleMons[MAX_BATTLERS_COUNT];
+
+static bool sCoinFlip = TRUE;
+static bool sCanReceiveStatus = TRUE;
+static int sStatusSetCalls;
+static int sConfusionSetCalls;
+static int sCoinFlipCalls;
+
+static struct TcgCardInfo sCardInfoStorage;
+const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {{0}};
+
+void UpdateTcgBenchHealthboxes(void) {}
+const struct TcgCardInfo *GetTcgCardInfo(u16 cardId)
+{
+    struct TcgCardInfo *info = &sCardInfoStorage;
+
+    memset(info, 0, sizeof(*info));
+    info->cardId = cardId;
+    info->cardType = CARD_TYPE_TRAINER_ITEM;
+    info->species = SPECIES_NONE;
+    info->energyType = ENERGY_COLORLESS;
+    info->name = (const u8 *)"Stub";
+
+    switch (cardId)
+    {
+    case CARD_BILLS_TELEPORTER:
+        info->cardType = CARD_TYPE_TRAINER_SUPPORTER;
+        break;
+    case CARD_SLEEP:
+        info->cardType = CARD_TYPE_TRAINER_ITEM;
+        break;
+    case CARD_IMAKUNI_CARD:
+        info->cardType = CARD_TYPE_TRAINER_SUPPORTER;
+        break;
+    case CARD_SNORLAX_LV20:
+        info->cardType = CARD_TYPE_POKEMON_BASIC;
+        info->species = SPECIES_SNORLAX;
+        info->energyType = ENERGY_COLORLESS;
+        break;
+    case CARD_BULBASAUR_LV12:
+        info->cardType = CARD_TYPE_POKEMON_BASIC;
+        info->species = SPECIES_BULBASAUR;
+        info->energyType = ENERGY_GRASS;
+        break;
+    case CARD_DARK_GOLBAT:
+        info->cardType = CARD_TYPE_POKEMON_STAGE1;
+        info->species = SPECIES_GOLBAT;
+        info->energyType = ENERGY_GRASS;
+        break;
+    case CARD_DUGTRIO_LV36:
+        info->cardType = CARD_TYPE_POKEMON_STAGE1;
+        info->species = SPECIES_DUGTRIO;
+        info->energyType = ENERGY_FIGHTING;
+        break;
+    case CARD_DARK_ARBOK:
+        info->cardType = CARD_TYPE_POKEMON_STAGE1;
+        info->species = SPECIES_ARBOK;
+        info->energyType = ENERGY_GRASS;
+        break;
+    case CARD_DARK_WEEZING:
+        info->cardType = CARD_TYPE_POKEMON_STAGE1;
+        info->species = SPECIES_WEEZING;
+        info->energyType = ENERGY_GRASS;
+        break;
+    case CARD_WEEZING_LV26:
+        info->cardType = CARD_TYPE_POKEMON_STAGE1;
+        info->species = SPECIES_WEEZING;
+        info->energyType = ENERGY_GRASS;
+        break;
+    case CARD_KOFFING_LV13:
+        info->cardType = CARD_TYPE_POKEMON_BASIC;
+        info->species = SPECIES_KOFFING;
+        info->energyType = ENERGY_GRASS;
+        break;
+    default:
+        break;
+    }
+    return info;
+}
+
+bool8 Tcg_IsWildBattle(void) { return FALSE; }
+void CreateTempMonFromCardId(struct Pokemon *mon, u16 cardId)
+{
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+
+    if (mon != NULL)
+    {
+        memset(mon, 0, sizeof(*mon));
+        mon->cardId = cardId;
+        mon->species = info->species;
+        mon->hp = 50;
+        mon->maxHp = 50;
+    }
+}
+u16 GetMonCardId(const struct Pokemon *mon) { return mon != NULL ? mon->cardId : 0; }
+void SetMonCardId(struct Pokemon *mon, u16 cardId) { if (mon != NULL) mon->cardId = cardId; }
+void TcgCard_SetHp(struct Pokemon *mon, u16 hp) { if (mon != NULL) mon->hp = hp; }
+void TcgCard_Heal(struct Pokemon *mon, u16 amount) { (void)mon; (void)amount; }
+void TcgCard_Damage(struct Pokemon *mon, u16 amount) { (void)mon; (void)amount; }
+u16 GetCardIdFromSpecies(u16 species) { (void)species; return 0; }
+u16 GetRandomCardIdFromSpecies(u16 species) { (void)species; return 0; }
+u16 GetCardIdFromItemId(u16 itemId) { (void)itemId; return 0; }
+u8 *TcgFormatCardNumber(u16 cardId, u8 *dest) { (void)cardId; return dest; }
+u16 GetCardQuantityInBag(u16 cardId) { (void)cardId; return 0; }
+u16 CountCardIdInDeck(const struct TcgDeck *deck, u16 cardId) { (void)deck; (void)cardId; return 0; }
+bool8 ValidateDeck(const struct TcgDeck *deck) { (void)deck; return FALSE; }
+bool8 ValidateDefaultDeck(const struct TcgDefaultDeck *deck) { (void)deck; return FALSE; }
+void InitTcgSaveData(void) {}
+u16 GetTcgFollowerSpecies(void) { return 0; }
+void SetTcgFollowerSpecies(u16 species) { (void)species; }
+bool8 GetTcgFollowerMon(struct Pokemon *mon) { (void)mon; return FALSE; }
+void TcgPokedex_MarkSeenCard(u16 cardId) { (void)cardId; }
+void TcgPokedex_MarkOwnedCard(u16 cardId) { (void)cardId; }
+void SyncTcgPokedexFlags(void) {}
+void TcgBattle_NormalizeFormat(void) {}
+void InitTcgBattleState(void) { memset(&gTcgBattleState, 0, sizeof(gTcgBattleState)); }
+void BeginTcgTurn(u8 side) { if (side < NUM_BATTLE_SIDES) gTcgBattleState.turnStarted = TRUE; }
+void GenerateTurnEnergy(u8 side) { (void)side; }
+void RunPokemonCheckup(void) {}
+bool8 CanMonEvolveThisTurn(u8 side, u8 slot) { (void)side; (void)slot; return TRUE; }
+void MarkMonEvolved(u8 side, u8 slot) { (void)side; (void)slot; }
+void MarkMonPlaced(u8 side, u8 slot) { (void)side; (void)slot; }
+bool8 CanSideRetreatThisTurn(u8 side) { (void)side; return TRUE; }
+bool8 CanPlayerRetreatThisTurn(void) { return TRUE; }
+u8 GetTcgRetreatCost(u8 side) { (void)side; return 0; }
+bool8 TcgSideHasPowerOnField(u8 side, u16 powerId) { (void)side; (void)powerId; return FALSE; }
+bool8 TcgToxicGasActive(void) { return FALSE; }
+bool8 TcgSideCanReceiveStatus(u8 side, u8 slot) { (void)side; (void)slot; return sCanReceiveStatus; }
+bool32 TcgCoinFlip(void)
+{
+    sCoinFlipCalls++;
+    return sCoinFlip;
+}
+void BuildTemporaryTrainerDeck(u16 trainerId, struct TcgDeck *destDeck) { (void)trainerId; (void)destDeck; }
+void UnlockGymLeaderDeck(u16 trainerId) { (void)trainerId; }
+void GiveStarterDeck(u8 starterNum) { (void)starterNum; }
+void Script_GiveStarterDeck(void) {}
+bool8 ExecuteTrainerCardEffect(u16 cardId, u8 battler, u8 targetSlot);
+bool8 ExecuteOpponentTrainerCardEffect(u16 cardId);
+bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler) { (void)cardId; (void)slot; (void)battler; return FALSE; }
+bool8 TcgPower_CanActivate(u8 side, u8 slot, u16 powerId) { (void)side; (void)slot; (void)powerId; return FALSE; }
+const u8 *TcgPower_GetBlockText(u16 powerId) { (void)powerId; return NULL; }
+u8 TcgPowerAnimation(u16 powerId) { (void)powerId; return 0; }
+void TcgTriggerOnPlayPower(u8 side, u8 slot, u16 cardId) { (void)side; (void)slot; (void)cardId; }
+bool8 TcgPowerIsManuallyActivatable(u16 powerId) { (void)powerId; return FALSE; }
+bool8 TcgPower_NeedsFieldTarget(u16 powerId) { (void)powerId; return FALSE; }
+bool8 TcgPower_IsValidTarget(u8 side, u8 slot, u16 powerId) { (void)side; (void)slot; (void)powerId; return FALSE; }
+bool8 TcgSideActiveHasPower(u8 side, u16 powerId) { (void)side; (void)powerId; return FALSE; }
+const struct TcgAttackCost *GetTcgMoveCost(const struct TcgCardInfo *info, u8 moveSlot) { (void)info; (void)moveSlot; return NULL; }
+bool8 TcgMove_CanUse(u8 side, const struct TcgCardInfo *info, u8 moveSlot) { (void)side; (void)info; (void)moveSlot; return FALSE; }
+u8 GetTcgBestAffordableMove(u8 side, u8 slot, u16 *outDamage) { (void)side; (void)slot; (void)outDamage; return 0; }
+void AttachTurnEnergyToSlot(u8 side, u8 slot) { (void)side; (void)slot; }
+void DiscardEnergyFromSlot(u8 side, u8 slot, u8 count) { (void)side; (void)slot; (void)count; }
+void SwapSlotEnergies(u8 side, u8 slotA, u8 slotB) { (void)side; (void)slotA; (void)slotB; }
+void RecordDiscardedCard(u8 side, u16 cardId)
+{
+    if (side == B_SIDE_PLAYER)
+    {
+        if (gTcgBattleState.playerDiscardCount < DECK_SIZE)
+            gTcgBattleState.playerDiscardPile[gTcgBattleState.playerDiscardCount++] = cardId;
+    }
+    else
+    {
+        if (gTcgBattleState.opponentDiscardCount < DECK_SIZE)
+            gTcgBattleState.opponentDiscardPile[gTcgBattleState.opponentDiscardCount++] = cardId;
+    }
+}
+void TcgHandleDirectFaints(void) {}
+bool8 Tcg_ResolveFaints(bool8 queueAnimation) { (void)queueAnimation; return FALSE; }
+bool32 Tcg_HandleFaintedMonActions(void) { return FALSE; }
+bool8 TcgPromotion_IsPending(void) { return FALSE; }
+bool8 TcgPromotion_SelectBenchSlot(u8 slot) { (void)slot; return FALSE; }
+bool8 TcgPromotion_ContinueFaint(void) { return FALSE; }
+bool8 TcgPlayer_StartFaintPromotionSelection(void) { return FALSE; }
+void TcgApplyPendingSwitchDamage(void) {}
+void TcgHandleManualRetreatTriggers(u8 side, u8 retreatedSlot) { (void)side; (void)retreatedSlot; }
+bool8 TcgForceSwitchSide(u8 side, u8 benchSlot) { (void)side; (void)benchSlot; return FALSE; }
+void TcgPlayer_ResumeController(enum BattlerId battler) { (void)battler; }
+void TcgOpponent_StartOpeningTurn(enum BattlerId battler) { (void)battler; }
+bool32 TcgOpponent_OpeningTurnDone(void) { return FALSE; }
+void TcgOpponent_CancelPendingTasks(void) {}
+void TcgOpponent_EngineActionConsumed(void) {}
+bool8 TcgReturnSlotToHand(u8 side, u8 slot) { (void)side; (void)slot; return FALSE; }
+void TcgField_CompleteSwitch(u8 side) { (void)side; }
+s8 GetTcgPuppetMasterHypnoSlot(u8 side) { (void)side; return -1; }
+const struct TcgCardInfo *GetTcgEffectiveBattleCard(u8 battler) { (void)battler; return NULL; }
+bool8 TcgMove_IsDamaging(enum BattlerId battler, enum Move move) { (void)battler; (void)move; return FALSE; }
+bool8 TcgMove_HasTcgEffect(enum BattlerId battler, enum Move move) { (void)battler; (void)move; return FALSE; }
+bool8 TcgMove_IsCardMove(enum BattlerId battler, enum Move move) { (void)battler; (void)move; return FALSE; }
+bool8 TcgMove_UsesCardEffect(enum BattlerId battler, enum Move move) { (void)battler; (void)move; return FALSE; }
+u8 TcgMove_GetCardMoveSlot(enum BattlerId battler, enum Move move) { (void)battler; (void)move; return 0; }
+const u8 *TcgMove_GetCardMoveName(enum BattlerId battler, enum Move move) { (void)battler; (void)move; return NULL; }
+bool8 TcgMove_GetCardEffect(enum BattlerId battler, enum Move move, u16 *effect, u16 *damage) { (void)battler; (void)move; (void)effect; (void)damage; return FALSE; }
+u8 TcgSlotEnergyCountOfType(u8 side, u8 slot, u8 energyType) { (void)side; (void)slot; (void)energyType; return 0; }
+bool8 TcgSlotHasEnergyBurn(u8 side, u8 slot) { (void)side; (void)slot; return FALSE; }
+u8 TcgSlotEffectiveType(u8 side, u8 slot)
+{
+    u8 trainer = (side == B_SIDE_PLAYER) ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A;
+    u16 cardId;
+
+    if (slot >= MAX_FIELD_POKEMON)
+        return ENERGY_COLORLESS;
+    cardId = GetMonCardId(&gParties[trainer][slot]);
+    if (cardId == 0)
+        return ENERGY_COLORLESS;
+    return GetTcgCardInfo(cardId)->energyType;
+}
+bool8 TcgBenchSniper_IsPending(void) { return FALSE; }
+void TcgBenchSniper_Begin(u8 attackerSide, u8 damage) { (void)attackerSide; (void)damage; }
+void TcgBenchSniper_SetTarget(u8 slot) { (void)slot; }
+bool8 TcgBenchSniper_IsConfirmed(void) { return FALSE; }
+u8 TcgBenchSniper_GetTarget(void) { return 0xFF; }
+bool8 TcgBenchSniper_HasLegalTarget(u8 side) { (void)side; return FALSE; }
+u8 TcgBenchSniper_FindFirstTarget(u8 side) { (void)side; return 0xFF; }
+bool8 TcgBenchSniper_IsValidTarget(u8 side, u8 slot) { (void)side; (void)slot; return FALSE; }
+void TcgBenchSniper_Apply(u8 side, u8 slot) { (void)side; (void)slot; }
+void TcgBenchSniper_Clear(void) {}
+bool8 TcgPlayer_StartBenchSniperSelection(void) { return FALSE; }
+void TcgAnim_EnsureActiveVisible(void) {}
+bool8 DiscardEnergyTypeFromSlot(u8 side, u8 slot, u8 energyType, u8 count) { (void)side; (void)slot; (void)energyType; (void)count; return FALSE; }
+const u8 *TcgMove_GetBattleScript(enum BattlerId battler, enum Move move) { (void)battler; (void)move; return NULL; }
+void TcgStatus_Reset(void) {}
+void TcgStatus_Set(enum BattlerId battler, u32 status)
+{
+    sStatusSetCalls++;
+    if (battler < gBattlersCount)
+        gBattleMons[battler].status1 = status;
+}
+void TcgStatus_Clear(enum BattlerId battler, u32 status) { if (battler < gBattlersCount) gBattleMons[battler].status1 &= ~status; }
+void TcgStatus_ClearAll(enum BattlerId battler) { if (battler < gBattlersCount) { gBattleMons[battler].status1 = 0; gBattleMons[battler].volatiles.confusionTimer = 0; } }
+void TcgStatus_SyncFromParty(enum BattlerId battler) { (void)battler; }
+void TcgStatus_SetConfusion(enum BattlerId battler, u8 turns)
+{
+    sConfusionSetCalls++;
+    if (battler < gBattlersCount)
+        gBattleMons[battler].volatiles.confusionTimer = turns;
+}
+void TcgClearBattlerEffects(enum BattlerId battler) { (void)battler; }
+void Tcg_ShowBattlerText(enum BattlerId battler, const u8 *suffix) { (void)battler; (void)suffix; }
+bool32 TcgCoinFlipDeferred(void) { return sCoinFlip; }
+void TcgEffect_ShowText(const u8 *text, bool8 deferred) { (void)text; (void)deferred; }
+void TcgEffect_ShowDraw(u8 side, u8 count, bool8 deferred) { (void)side; (void)count; (void)deferred; }
+void TcgEffect_ShowHeal(u8 side, u8 slot, u16 amount, bool8 deferred) { (void)side; (void)slot; (void)amount; (void)deferred; }
+void TcgEffect_ShowEnergyDiscard(u8 side, u8 slot, u8 count, bool8 deferred) { (void)side; (void)slot; (void)count; (void)deferred; }
+void TcgEffect_ShowEnergyAttach(u8 side, u8 slot, u8 count, bool8 deferred) { (void)side; (void)slot; (void)count; (void)deferred; }
+void TcgEffect_ShowBenchDamage(u8 side, u8 slot, u16 amount, bool8 deferred) { (void)side; (void)slot; (void)amount; (void)deferred; }
+void TcgEffect_ShowSwitch(u8 side, u8 slot, bool8 deferred) { (void)side; (void)slot; (void)deferred; }
+void TcgEffect_ShowProtection(u8 side, u8 slot, bool8 deferred) { (void)side; (void)slot; (void)deferred; }
+void TcgEffect_ShowDisable(u8 side, u8 slot, bool8 deferred) { (void)side; (void)slot; (void)deferred; }
+void TcgEffect_ShowBlind(u8 side, u8 slot, bool8 deferred) { (void)side; (void)slot; (void)deferred; }
+void TcgEffect_ShowSelfDamage(u8 side, u8 slot, u16 amount, bool8 deferred) { (void)side; (void)slot; (void)amount; (void)deferred; }
+void TcgEffect_ShowBoost(u8 side, u8 slot, u16 amount, bool8 deferred) { (void)side; (void)slot; (void)amount; (void)deferred; }
+void TcgEffect_ShowStatus(u8 side, u8 slot, const u8 *suffix, bool8 deferred) { (void)side; (void)slot; (void)suffix; (void)deferred; }
+void TcgEffect_ShowNoEffect(u8 side, u8 slot, bool8 deferred) { (void)side; (void)slot; (void)deferred; }
+void TcgRefreshPuppetMasterMoves(void) {}
+void TcgSetFieldCardStack(u8 side, u8 slot, u16 cardId) { gTcgBattleState.fieldCardStack[side][slot][0] = cardId; gTcgBattleState.fieldCardDepth[side][slot] = 1; }
+void TcgPushFieldCard(u8 side, u8 slot, u16 cardId) { gTcgBattleState.fieldCardStack[side][slot][gTcgBattleState.fieldCardDepth[side][slot]++] = cardId; }
+u16 TcgPopFieldCard(u8 side, u8 slot) { if (gTcgBattleState.fieldCardDepth[side][slot] > 1) return gTcgBattleState.fieldCardStack[side][slot][--gTcgBattleState.fieldCardDepth[side][slot]]; return 0; }
+u16 TcgPeekFieldUnderCard(u8 side, u8 slot) { u8 d = gTcgBattleState.fieldCardDepth[side][slot]; return d > 1 ? gTcgBattleState.fieldCardStack[side][slot][d - 2] : 0; }
+void TcgClearFieldCardStack(u8 side, u8 slot) { memset(gTcgBattleState.fieldCardStack[side][slot], 0, sizeof(gTcgBattleState.fieldCardStack[side][slot])); gTcgBattleState.fieldCardDepth[side][slot] = 0; }
+bool8 DrawCardForPlayer(void) { return FALSE; }
+bool8 DrawCardForOpponent(void) { return FALSE; }
+bool8 TcgOpponentHandAdd(u16 cardId) { (void)cardId; return FALSE; }
+void TcgClampHandState(void) {}
+void TcgSanitizeBattleSpecies(void) {}
+void SyncBattlerStructFromPartyMon(u8 battler) { (void)battler; }
+void EnsureStarterDeckCardsInBag(void) {}
+void SyncCurrentDeckToBox0(void) {}
+void SyncDefaultDecksToBoxes(void) {}
+void SyncCustomDecksToBoxes(void) {}
+void TcgBattlerVisual_Refresh(u8 side, u8 mode) { (void)side; (void)mode; }
+void TcgBattlerVisual_SwitchChange(u8 side) { (void)side; }
+void TcgBattlerVisual_PlaySwitchTransition(u8 side) { (void)side; }
+void TcgBattlerVisual_HoldSwitchAfterReturn(u8 side) { (void)side; }
+void TcgBattlerVisual_ReleaseSwitch(u8 side) { (void)side; }
+bool32 TcgBattlerVisual_IsSwitchHeld(u8 side) { (void)side; return FALSE; }
+void TcgBattlerVisual_Settle(u8 side) { (void)side; }
+u8 TcgEnergy_GetAnimation(u8 energyType) { (void)energyType; return 0; }
+void TcgEnergy_PlayAttachAnimation(u8 side, u8 slot, u8 energyType) { (void)side; (void)slot; (void)energyType; }
+void TcgEnergy_PlayGenerateAnimation(u8 side, u8 energyType) { (void)side; (void)energyType; }
+void TcgField_RefreshVisuals(void) {}
+bool32 TcgAnim_IsBusy(void) { return FALSE; }
+bool32 TcgAnim_Acquire(void) { return TRUE; }
+void TcgAnim_Release(void) {}
+bool32 TcgAnim_Request(enum BattlerId battler, u16 animId) { (void)battler; (void)animId; return FALSE; }
+bool32 TcgAnim_RequestPairWithArg(enum BattlerId attacker, enum BattlerId target, u16 animId, u16 argument) { (void)attacker; (void)target; (void)animId; (void)argument; return FALSE; }
+void TcgAnim_StartTablePair(enum BattlerId attacker, enum BattlerId target, u16 animationId) { (void)attacker; (void)target; (void)animationId; }
+bool32 TcgAnim_ChangesBackground(u16 animId) { (void)animId; return FALSE; }
+void TcgAnim_Reset(void) {}
+void TcgAnim_RestoreBattleVisuals(void) {}
+void TcgAnim_RestoreBattleLayer(void) {}
+void TcgBenchUi_GetSlotLayout(u8 side, u8 slot, s16 boxX, s16 boxY, struct TcgBenchSlotLayout *layout) { (void)side; (void)slot; (void)boxX; (void)boxY; (void)layout; }
+void TcgBenchUi_Reset(void) {}
+void TcgBenchUi_SetSelection(u8 side, u8 slot) { (void)side; (void)slot; }
+void TcgBenchUi_HideSelection(void) {}
+void TcgBenchUi_HideActionCursor(void) {}
+void TcgUi_ShowMessage(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
+void TcgUi_ShowMessageEx(u8 windowId, const u8 *text, u16 autoDelay) { (void)windowId; (void)text; (void)autoDelay; }
+bool32 TcgUi_IsSuspended(void) { return FALSE; }
+void TcgUi_ClearWindowWithBattleFill(u8 windowId) { (void)windowId; }
+void TcgMessage_GetSideName(u8 side, u8 *out) { (void)side; out[0] = 0; }
+void TcgMessage_GetSlotName(u8 side, u8 slot, u8 *out) { (void)side; (void)slot; out[0] = 0; }
+void TcgMessage_GetSlotNameMid(u8 side, u8 slot, u8 *out) { (void)side; (void)slot; out[0] = 0; }
+void TcgMessage_GetSlotNameEx(u8 side, u8 slot, u8 *out, bool8 capitalizePrefix) { (void)side; (void)slot; (void)capitalizePrefix; out[0] = 0; }
+void TcgMessage_LowercaseSidePrefix(u8 *name) { (void)name; }
+void TcgMessage_GetBattlerName(u8 battler, u8 *out) { (void)battler; out[0] = 0; }
+void TcgMessage_BuildPlayerRetreat(u8 benchSlot, u8 *comeBack, u8 *go) { (void)benchSlot; comeBack[0] = 0; go[0] = 0; }
+void TcgMessage_BuildOpponentRetreat(u8 benchSlot, u8 *withdrew, u8 *sentOut) { (void)benchSlot; withdrew[0] = 0; sentOut[0] = 0; }
+void TcgMessage_BuildPlayerTrainerResult(u16 cardId, u8 target, const u8 *targetNick, u8 *line) { (void)cardId; (void)target; (void)targetNick; line[0] = 0; }
+void TcgMessage_BuildOpponentTrainerResult(u16 cardId, u8 *line) { (void)cardId; line[0] = 0; }
+void TcgMessage_BuildOpponentPlay(u16 cardId, u8 *line) { (void)cardId; line[0] = 0; }
+void TcgMessage_BuildOpponentSentOut(u8 *line) { line[0] = 0; }
+void TcgMessage_BuildOpponentPlace(u16 cardId, u8 *line) { (void)cardId; line[0] = 0; }
+void TcgMessage_BuildPlayerPlay(u16 cardId, u8 *line) { (void)cardId; line[0] = 0; }
+void TcgMessage_BuildPlayerPlace(u16 cardId, u8 slot, u8 *line) { (void)cardId; (void)slot; line[0] = 0; }
+void TcgMessage_Reset(void) {}
+bool32 TcgMessage_Cancel(u8 owner) { (void)owner; return FALSE; }
+void TcgMessage_Show(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
+bool32 TcgMessage_Queue(u8 windowId, const u8 *text, u16 autoDelay) { (void)windowId; (void)text; (void)autoDelay; return TRUE; }
+bool32 TcgMessage_IsBusy(void) { return FALSE; }
+bool32 TcgMessage_IsPrinting(u8 windowId) { (void)windowId; return FALSE; }
+void TcgMessage_PrepareWindow(u8 windowId) { (void)windowId; }
+void TcgMessage_Print(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
+u32 TcgMessage_GetProgressAge(void) { return 0; }
+bool32 TcgMessage_IsBusyRaw(void) { return FALSE; }
+void TcgEffect_ResetMessages(void) {}
+void TcgEffect_QueueMessage(const u8 *text) { (void)text; }
+void TcgEffect_FlushMessages(void) {}
+void PlaySE(u16 songId) { (void)songId; }
+u16 Random(void) { return 0; }
+u32 Random32(void) { return 0; }
+u32 RandomUniform(u32 tag, u32 lo, u32 hi) { (void)tag; return lo; }
+u8 *StringCopy(u8 *dst, const u8 *src) { while (*src) *dst++ = *src++; *dst = 0; return dst; }
+u8 *StringAppend(u8 *dst, const u8 *src) { return StringCopy(dst + strlen((const char *)dst), src); }
+u32 StringLength(const u8 *str) { return (u32)strlen((const char *)str); }
+void StringGet_Nickname(u8 *str) { (void)str; }
+void *memset_stub_unused;
+struct Pokemon *GetBattlerMon(int battler) { return &gParties[battler == B_BATTLER_0 ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A][0]; }
+enum BattlerId GetBattlerAtPosition(enum BattlerPosition position)
+{
+    switch (position)
+    {
+    case B_POSITION_PLAYER_LEFT: return B_BATTLER_0;
+    case B_POSITION_OPPONENT_LEFT: return B_BATTLER_1;
+    case B_POSITION_PLAYER_RIGHT: return B_BATTLER_2;
+    default: return B_BATTLER_3;
+    }
+}
+u32 GetMonData(const struct Pokemon *mon, u8 field, ...)
+{
+    if (mon == NULL)
+        return 0;
+    switch (field)
+    {
+    case MON_DATA_SPECIES: return mon->species;
+    case MON_DATA_HP: return mon->hp;
+    case MON_DATA_MAX_HP: return mon->maxHp;
+    case MON_DATA_STATUS: return mon->status;
+    case MON_DATA_PERSONALITY: return mon->personality;
+    default: return 0;
+    }
+}
+void SetMonData(struct Pokemon *mon, u8 field, const void *value)
+{
+    if (mon == NULL || value == NULL)
+        return;
+    switch (field)
+    {
+    case MON_DATA_STATUS: mon->status = *(const u32 *)value; break;
+    case MON_DATA_HP: mon->hp = *(const u16 *)value; break;
+    case MON_DATA_NICKNAME: memcpy(mon->personality ? (void *)mon : (void *)mon, value, 0); break;
+    default: break;
+    }
+}
+void ZeroMonData(struct Pokemon *mon) { if (mon != NULL) memset(mon, 0, sizeof(*mon)); }
+
+/* ------------------------------------------------------------------------- */
+/* Baseline tests                                                            */
+/* ------------------------------------------------------------------------- */
+
+static void ResetTestState(void)
+{
+    memset(&gTcgBattleState, 0, sizeof(gTcgBattleState));
+    memset(&gTcgHand, 0, sizeof(gTcgHand));
+    memset(gParties, 0, sizeof(gParties));
+    memset(gPartiesCount, 0, sizeof(gPartiesCount));
+    memset(gBattleMons, 0, sizeof(gBattleMons));
+    gBattlersCount = 2;
+    gBattleTypeFlags = 0;
+    gBattleTurnCounter = 1;
+    sCoinFlip = TRUE;
+    sCanReceiveStatus = TRUE;
+    sStatusSetCalls = 0;
+    sConfusionSetCalls = 0;
+    sCoinFlipCalls = 0;
+}
+
+static void TestHandBounds(void)
+{
+    ResetTestState();
+    TcgHand_Reset();
+    for (u8 i = 0; i < TCG_HAND_MAX; i++)
+        Check(TcgHand_AddCard(CARD_BULBASAUR_LV12 + i), "hand accepts up to TCG_HAND_MAX cards");
+    Check(!TcgHand_AddCard(CARD_BULBASAUR_LV12), "hand rejects the 11th card");
+    Check(TcgHand_RemoveAt(4), "middle card can be removed");
+    Check(TcgHand_GetCount() == TCG_HAND_MAX - 1, "remove shifts count by one");
+    Check(TcgHand_GetCard(4) == CARD_BULBASAUR_LV12 + 5, "remove shifts following cards left");
+}
+
+static void TestHandCardConservationAtLimit(void)
+{
+    ResetTestState();
+    TcgHand_Reset();
+    for (u8 i = 0; i < TCG_HAND_MAX; i++)
+        Check(TcgHand_AddCard(CARD_BULBASAUR_LV12 + i), "hand fills to TCG_HAND_MAX");
+    Check(!TcgHand_ReturnCard(CARD_POTION), "full hand rejects a returned card");
+    Check(TcgHand_GetCount() == TCG_HAND_MAX, "rejected return leaves the hand count unchanged");
+    Check(TcgHand_RemoveAt(9), "edge slot can be removed");
+    Check(TcgHand_ReturnCard(CARD_POTION), "return succeeds after freeing a slot");
+    Check(TcgHand_GetCount() == TCG_HAND_MAX, "returned card restores the hand count");
+    Check(TcgHand_GetCard(TCG_HAND_MAX - 1) == CARD_POTION, "returned card stays at the tail");
+}
+
+static void TestTurnOwnershipContract(void)
+{
+    ResetTestState();
+    TcgTurn_Reset();
+    Check(TcgTurn_StartSide(B_SIDE_PLAYER), "turn starts for the active side");
+    Check(gTcgBattleState.currentTurnSide == B_SIDE_PLAYER, "turn side records the player");
+    Check(!TcgTurn_StartSide(B_SIDE_OPPONENT), "duplicate turn start is rejected");
+    Check(TcgTurn_IsActiveSide(B_SIDE_PLAYER), "active side predicate is true");
+    Check(!TcgTurn_IsActiveSide(B_SIDE_OPPONENT), "inactive side predicate is false");
+    TcgTurn_SetBusyOwner(TCG_BUSY_MESSAGE, TRUE);
+    Check(TcgTurn_IsBusy(), "busy owner marks the turn busy");
+    Check(gTcgBattleState.busyOwner == TCG_BUSY_MESSAGE, "busy owner is recorded");
+    TcgTurn_EndSide();
+    Check(!TcgTurn_IsBusy(), "turn end clears the busy lock");
+    TcgTurn_Supervise();
+    Check(gTcgBattleState.busyOwner == TCG_BUSY_NONE, "turn supervision clears the stale busy owner");
+    Check(gTcgBattleState.currentTurnSide == B_SIDE_OPPONENT, "turn end hands control to the rival");
+    Check(TcgTurn_StartSide(B_SIDE_OPPONENT), "the next side can start after turn end");
+    Check(TcgTurn_IsActiveSide(B_SIDE_OPPONENT), "the next side owns the new turn");
+}
+
+static void TestFlowGuardDeadlineAndProgress(void)
+{
+    struct TcgFlowGuard guard;
+
+    TcgFlowGuard_Reset(&guard);
+    Check(!guard.active, "fresh flow guard is inactive");
+    TcgFlowGuard_Arm(&guard, TCG_FLOW_WAIT_POWER, B_BATTLER_0, TCG_FLOW_STAGE_RUNNING, 4);
+    Check(guard.active && guard.kind == TCG_FLOW_WAIT_POWER, "flow guard records its wait kind");
+    Check(!TcgFlowGuard_Update(&guard, 0x100, FALSE), "first no-progress frame is accepted");
+    Check(!TcgFlowGuard_Update(&guard, 0x100, FALSE), "second no-progress frame is accepted");
+    Check(TcgFlowGuard_Update(&guard, 0x100, FALSE) == FALSE, "third no-progress frame is accepted");
+    Check(TcgFlowGuard_Update(&guard, 0x100, FALSE), "flow guard expires at the frame budget");
+    Check(TcgFlowGuard_IsStalled(&guard), "stalled predicate mirrors the budget");
+
+    TcgFlowGuard_Arm(&guard, TCG_FLOW_WAIT_TRAINER, B_BATTLER_0, TCG_FLOW_STAGE_MESSAGE, 3);
+    Check(!TcgFlowGuard_Update(&guard, 0x100, FALSE), "new wait restarts the deadline");
+    Check(!TcgFlowGuard_Update(&guard, 0x200, FALSE), "signature progress resets the deadline");
+    Check(!TcgFlowGuard_Update(&guard, 0x200, TRUE), "message/animation ownership resets the deadline");
+    Check(!TcgFlowGuard_Update(&guard, 0x200, FALSE), "stall count restarts after owner progress");
+    Check(!TcgFlowGuard_Update(&guard, 0x200, FALSE), "second frame after restart stays within budget");
+    Check(TcgFlowGuard_Update(&guard, 0x200, FALSE), "third frame after restart reaches budget");
+    TcgFlowGuard_Disarm(&guard);
+    Check(!guard.active && !TcgFlowGuard_Update(&guard, 0x200, FALSE), "disarmed guard never expires");
+}
+
+static void TestRivalFirstIntroTurnContract(void)
+{
+    ResetTestState();
+    TcgTurn_Reset();
+    Check(TcgTurn_Begin(B_SIDE_OPPONENT), "rival-first opening starts with no player Active");
+    Check(TcgTurn_IsActiveSide(B_SIDE_OPPONENT), "rival owns the opening turn");
+    TcgTurn_SetBusy(TRUE);
+    Check(TcgTurn_IsBusy(), "opening rival turn marks busy");
+    TcgTurn_End();
+    Check(!TcgTurn_IsBusy(), "turn end clears busy during rival-first opening");
+    Check(!TcgTurn_IsActiveSide(B_SIDE_OPPONENT), "rival-first opening hands over to the player");
+    Check(TcgTurn_Begin(B_SIDE_PLAYER), "player turn starts after the rival opening");
+    Check(TcgTurn_IsActiveSide(B_SIDE_PLAYER), "player owns the next turn");
+    TcgTurn_End();
+    Check(!TcgTurn_IsBusy() && gTcgBattleState.busyOwner == TCG_BUSY_NONE,
+          "turn end clears both busy flags");
+    Check(gTcgBattleState.currentTurnSide == B_SIDE_OPPONENT, "turn end alternates back to the rival");
+}
+
+static void TestDiggerIsBoundedAndDeterministic(void)
+{
+    ResetTestState();
+    TcgHand_Reset();
+    CreateTempMonFromCardId(&gParties[B_TRAINER_PLAYER][0], CARD_BULBASAUR_LV12);
+    CreateTempMonFromCardId(&gParties[B_TRAINER_OPPONENT_A][0], CARD_SNORLAX_LV20);
+    gBattleMons[B_BATTLER_0].hp = 50;
+    gBattleMons[B_BATTLER_1].hp = 50;
+    gPartiesCount[B_TRAINER_PLAYER] = 1;
+    gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
+    sCoinFlip = FALSE;
+    TcgHand_AddCard(CARD_DIGGER);
+    gTcgBattleState.pendingTrainerCard = CARD_DIGGER;
+    TcgHand_RemoveAt(0);
+    ExecuteTrainerCardEffect(CARD_DIGGER, B_BATTLER_0, 0);
+    Check(sCoinFlipCalls == TCG_FLOW_DIGGER_MAX_FLIPS,
+          "Digger coin loop stops at the configured flip cap");
+    Check(gParties[B_TRAINER_PLAYER][0].hp == 40,
+          "Digger fallback deterministically damages the first flipper");
+    gTcgBattleState.pendingTrainerCard = 0;
+
+    ResetTestState();
+    TcgHand_Reset();
+    CreateTempMonFromCardId(&gParties[B_TRAINER_PLAYER][0], CARD_BULBASAUR_LV12);
+    CreateTempMonFromCardId(&gParties[B_TRAINER_OPPONENT_A][0], CARD_SNORLAX_LV20);
+    gPartiesCount[B_TRAINER_PLAYER] = 1;
+    gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
+    sCoinFlip = TRUE;
+    TcgHand_AddCard(CARD_DIGGER);
+    gTcgBattleState.pendingTrainerCard = CARD_DIGGER;
+    TcgHand_RemoveAt(0);
+    ExecuteTrainerCardEffect(CARD_DIGGER, B_BATTLER_0, 0);
+    Check(sCoinFlipCalls == 1, "Digger resolves on the first heads without extra flips");
+    Check(gParties[B_TRAINER_PLAYER][0].hp == 40,
+          "Digger heads damages the current flipper once");
+    gTcgBattleState.pendingTrainerCard = 0;
+}
+
+static void TestFieldActionIdsAreUnique(void)
+{
+    static const u8 actions[] = {
+        TCG_FIELD_ACTION_PLACE_BASIC,
+        TCG_FIELD_ACTION_EVOLVE,
+        TCG_FIELD_ACTION_SETUP_ACTIVE,
+        TCG_FIELD_ACTION_TRAINER_TARGET,
+        TCG_FIELD_ACTION_PROMOTE_ACTIVE,
+        TCG_FIELD_ACTION_RETREAT,
+        TCG_FIELD_ACTION_POWER_TARGET,
+        TCG_FIELD_ACTION_BENCH_SNIPER,
+    };
+    for (u32 i = 0; i < ARRAY_COUNT(actions); i++)
+        for (u32 j = i + 1; j < ARRAY_COUNT(actions); j++)
+            Check(actions[i] != actions[j], "every field-action id is unique");
+}
+
+static bool CardInPlayerZones(u16 cardId)
+{
+    for (u8 i = 0; i < TcgHand_GetCount(); i++)
+        if (TcgHand_GetCard(i) == cardId)
+            return TRUE;
+    for (u8 i = 0; i < gTcgBattleState.playerDiscardCount; i++)
+        if (gTcgBattleState.playerDiscardPile[i] == cardId)
+            return TRUE;
+    return FALSE;
+}
+
+static void TestTrainerCardConservationOnFailure(void)
+{
+    static const u16 cards[] = { CARD_BILLS_TELEPORTER, CARD_SLEEP };
+    for (u32 c = 0; c < ARRAY_COUNT(cards); c++)
+    {
+        u16 cardId = cards[c];
+        ResetTestState();
+        TcgHand_Reset();
+        TcgHand_AddCard(cardId);
+        gTcgBattleState.pendingTrainerCard = cardId;
+        TcgHand_RemoveAt(0);
+        sCoinFlip = FALSE; /* deterministic Tails: effect returns FALSE */
+        bool8 success = ExecuteTrainerCardEffect(cardId, B_BATTLER_0, 0);
+        if (!TcgTrainerRules_ShouldConsume(cardId, success))
+            TcgHand_ReturnCard(cardId);
+        gTcgBattleState.pendingTrainerCard = 0;
+        Check(CardInPlayerZones(cardId),
+              "failed consumed Trainer card must remain in hand or discard (baseline H4.3)");
+    }
+}
+
+static void TestTrainerSelectionListsAndCancel(void)
+{
+    u16 options[20];
+    u16 chosen;
+    u8 count;
+
+    ResetTestState();
+    TcgHand_Reset();
+    TcgHand_AddCard(CARD_POTION);
+    TcgHand_AddCard(CARD_BULBASAUR_LV12);
+    TcgHand_AddCard(CARD_BILL);
+    gTcgBattleState.playerDeckRemaining[0] = CARD_BULBASAUR_LV12;
+    gTcgBattleState.playerDeckRemaining[1] = CARD_POTION;
+    gTcgBattleState.playerDeckRemainingCount = 2;
+    gTcgBattleState.playerDiscardPile[0] = CARD_POTION;
+    gTcgBattleState.playerDiscardPile[1] = CARD_BULBASAUR_LV12;
+    gTcgBattleState.playerDiscardPile[2] = CARD_POTION;
+    gTcgBattleState.playerDiscardCount = 3;
+
+    Check(TcgTrainerRules_GetCount() == 48, "48 Trainer rules are indexed");
+    Check(TcgTrainerRules_GetByIndex(0) != NULL && TcgTrainerRules_GetByIndex(48) == NULL,
+          "rule iteration stops at the table end");
+    Check(TcgTrainerRules_IsDarkEvolution(CARD_DARK_GOLBAT),
+          "dark evolution lookup uses the card ID table");
+    Check(!TcgTrainerRules_IsDarkEvolution(CARD_BULBASAUR_LV12),
+          "non-evolution card is not a dark evolution");
+    Check(!TcgTrainerCards_SelectionRequired(CARD_BILL),
+          "ordinary draw Trainer has no selector");
+    Check(!TcgTrainerCards_SelectionRequired(CARD_POKE_RECEIVER),
+          "Poke Receiver flips its coin before any card choice");
+    Check(!TcgTrainerCards_SelectionRequired(CARD_RECYCLE),
+          "Recycle flips its coin before any discard choice");
+    Check(TcgTrainerCards_SelectionRequired(CARD_ITEM_FINDER),
+          "Item Finder has an interactive selector");
+    Check(TcgTrainerCards_GetSelectionStageCount(CARD_POKEMON_TRADER) == 2,
+          "Pokemon Trader has two selector stages");
+    Check(TcgTrainerCards_GetSelectionStageCount(CARD_NIGHTLY_GARBAGE_RUN) == 3,
+          "Nightly Garbage Run has up to three selector picks");
+
+    count = TcgTrainerCards_BuildSelectionList(CARD_RECYCLE, B_SIDE_PLAYER, 0,
+                                               NULL, 0, options, ARRAY_COUNT(options));
+    Check(count == 3, "Recycle lists every discard card");
+    chosen = CARD_POTION;
+    count = TcgTrainerCards_BuildSelectionList(CARD_RECYCLE, B_SIDE_PLAYER, 0,
+                                               &chosen, 1, options, ARRAY_COUNT(options));
+    Check(count == 2, "Recycle excludes only one chosen occurrence");
+
+    count = TcgTrainerCards_BuildSelectionList(CARD_ITEM_FINDER, B_SIDE_PLAYER, 0,
+                                               NULL, 0, options, ARRAY_COUNT(options));
+    Check(count == 2, "Item Finder lists only Item cards from discard");
+    count = TcgTrainerCards_BuildSelectionList(CARD_REVIVE, B_SIDE_PLAYER, 0,
+                                               NULL, 0, options, ARRAY_COUNT(options));
+    Check(count == 1 && options[0] == CARD_BULBASAUR_LV12,
+          "Revive lists only non-special Basic Pokemon from discard");
+    count = TcgTrainerCards_BuildSelectionList(CARD_POKEMON_TRADER, B_SIDE_PLAYER, 0,
+                                               NULL, 0, options, ARRAY_COUNT(options));
+    Check(count == 1 && options[0] == CARD_BULBASAUR_LV12,
+          "Pokemon Trader stage 0 lists hand Pokemon");
+    count = TcgTrainerCards_BuildSelectionList(CARD_POKEMON_TRADER, B_SIDE_PLAYER, 1,
+                                               NULL, 0, options, ARRAY_COUNT(options));
+    Check(count == 1 && options[0] == CARD_BULBASAUR_LV12,
+          "Pokemon Trader stage 1 lists deck Pokemon");
+    count = TcgTrainerCards_BuildSelectionList(CARD_MASTER_BALL, B_SIDE_PLAYER, 0,
+                                               NULL, 0, options, ARRAY_COUNT(options));
+    Check(count == 1 && options[0] == CARD_BULBASAUR_LV12,
+          "Master Ball lists Pokemon in the top seven cards");
+    count = TcgTrainerCards_BuildSelectionList(CARD_MOON_STONE, B_SIDE_PLAYER, 0,
+                                               NULL, 0, options, ARRAY_COUNT(options));
+    Check(count == 0, "Moon Stone skips cards that are not Colorless evolutions");
+
+    ResetTestState();
+    TcgHand_Reset();
+    TcgHand_AddCard(CARD_BILL);
+    gTcgBattleState.pendingTrainerCard = CARD_POTION;
+    gTcgBattleState.pendingTrainerTarget = 2;
+    gTcgBattleState.pendingFieldCard = CARD_POTION;
+    gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_TRAINER_TARGET;
+    gTcgBattleState.pendingTrainerSelections[0] = CARD_POTION;
+    gTcgBattleState.pendingTrainerSelectionCount = 1;
+    TcgTurn_SetBusy(TRUE);
+    TcgTrainerCards_CancelPendingUse(B_SIDE_PLAYER);
+    Check(TcgHand_GetCount() == 2 && TcgHand_GetCard(1) == CARD_POTION,
+          "cancelling a pending Trainer returns it to hand");
+    Check(gTcgBattleState.pendingTrainerCard == 0
+       && gTcgBattleState.pendingTrainerTarget == 0
+       && gTcgBattleState.pendingFieldCard == 0
+       && gTcgBattleState.pendingFieldAction == TCG_FIELD_ACTION_NONE
+       && gTcgBattleState.pendingTrainerSelectionCount == 0
+       && gTcgBattleState.pendingTrainerSelections[0] == 0,
+          "cancelling clears pending Trainer and field state");
+    Check(!TcgTurn_IsBusy(), "cancelling releases the busy flag");
+
+    gTcgBattleState.pendingTrainerTarget = 2;
+    gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_TRAINER_TARGET;
+    gTcgBattleState.pendingTrainerSelectionCount = 1;
+    TcgTurn_SetBusy(TRUE);
+    TcgTrainerCards_CancelPendingUse(B_SIDE_OPPONENT);
+    Check(gTcgBattleState.pendingTrainerCard == 0
+       && gTcgBattleState.pendingTrainerTarget == 0
+       && gTcgBattleState.pendingFieldAction == TCG_FIELD_ACTION_NONE
+       && gTcgBattleState.pendingTrainerSelectionCount == 0
+       && !TcgTurn_IsBusy(),
+          "rival cancellation clears pending state and busy flag");
+}
+
+static void TestSleepRespectsStatusImmunity(void)
+{
+    ResetTestState();
+    gParties[B_TRAINER_PLAYER][0].cardId = CARD_BULBASAUR_LV12;
+    gParties[B_TRAINER_PLAYER][0].species = SPECIES_BULBASAUR;
+    gParties[B_TRAINER_PLAYER][0].hp = 50;
+    gParties[B_TRAINER_PLAYER][0].maxHp = 50;
+    gParties[B_TRAINER_OPPONENT_A][0].cardId = CARD_SNORLAX_LV20;
+    gParties[B_TRAINER_OPPONENT_A][0].species = SPECIES_SNORLAX;
+    gParties[B_TRAINER_OPPONENT_A][0].hp = 50;
+    gParties[B_TRAINER_OPPONENT_A][0].maxHp = 50;
+    gPartiesCount[B_TRAINER_PLAYER] = 1;
+    gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
+    gBattleMons[B_BATTLER_0].species = SPECIES_BULBASAUR;
+    gBattleMons[B_BATTLER_0].hp = 50;
+    gBattleMons[B_BATTLER_0].maxHP = 50;
+    gBattleMons[B_BATTLER_1].species = SPECIES_SNORLAX;
+    gBattleMons[B_BATTLER_1].hp = 50;
+    gBattleMons[B_BATTLER_1].maxHP = 50;
+    sCanReceiveStatus = FALSE;
+    sCoinFlip = TRUE;
+    ExecuteTrainerCardEffect(CARD_SLEEP, B_BATTLER_0, 0);
+    Check(sStatusSetCalls == 0, "Sleep must not ignore status immunity (baseline H4.4)");
+}
+
+static void TestImakuniRespectsStatusImmunity(void)
+{
+    ResetTestState();
+    gParties[B_TRAINER_PLAYER][0].cardId = CARD_SNORLAX_LV20;
+    gParties[B_TRAINER_PLAYER][0].species = SPECIES_SNORLAX;
+    gParties[B_TRAINER_PLAYER][0].hp = 50;
+    gParties[B_TRAINER_PLAYER][0].maxHp = 50;
+    gBattleMons[B_BATTLER_0].species = SPECIES_SNORLAX;
+    gBattleMons[B_BATTLER_0].hp = 50;
+    gBattleMons[B_BATTLER_0].maxHP = 50;
+    gPartiesCount[B_TRAINER_PLAYER] = 1;
+    sCanReceiveStatus = FALSE;
+    ExecuteTrainerCardEffect(CARD_IMAKUNI_CARD, B_BATTLER_0, 0);
+    Check(sConfusionSetCalls == 0, "Imakuni? must not ignore status immunity (baseline H4.4)");
+}
+
+static void TestTrainerRulesSleepPrecondition(void)
+{
+    ResetTestState();
+    gParties[B_TRAINER_OPPONENT_A][0].cardId = CARD_SNORLAX_LV20;
+    gParties[B_TRAINER_OPPONENT_A][0].species = SPECIES_SNORLAX;
+    gParties[B_TRAINER_OPPONENT_A][0].hp = 50;
+    gParties[B_TRAINER_OPPONENT_A][0].maxHp = 50;
+    gBattleMons[B_BATTLER_1].species = SPECIES_SNORLAX;
+    gBattleMons[B_BATTLER_1].hp = 50;
+    gBattleMons[B_BATTLER_1].maxHP = 50;
+    gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
+    sCanReceiveStatus = FALSE;
+    Check(!TcgTrainerRules_CanUse(CARD_SLEEP, B_SIDE_PLAYER),
+          "Sleep precondition must reject a status-immune Active (baseline H4.4)");
+}
+
+static void SetHostSlot(u8 side, u8 slot, u16 cardId)
+{
+    u8 trainer = (side == B_SIDE_PLAYER) ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A;
+
+    CreateTempMonFromCardId(&gParties[trainer][slot], cardId);
+    gParties[trainer][slot].hp = 50;
+    gParties[trainer][slot].maxHp = 50;
+}
+
+static s32 ModifyHostRule(u16 cardId, u8 slot, s32 base)
+{
+    const struct TcgAttackRule *rule = TcgAttackRules_Get(cardId, slot);
+
+    return TcgAttackRules_ModifyDamage(rule, B_BATTLER_0, B_BATTLER_1, base, FALSE);
+}
+
+static void TestAttackRuleTableMetadata(void)
+{
+    static const u16 benchCards[] = {
+        CARD_BUTTERFREE, CARD_ARBOK_LV27, CARD_DARK_ARBOK, CARD_VENOMOTH_LV22,
+        CARD_RAPIDASH_LV30, CARD_DARK_STARMIE, CARD_ARTICUNO_LV35, CARD_RAICHU_LV45,
+        CARD_DARK_RAICHU, CARD_ELECTRODE_LV42, CARD_DUGTRIO_LV36, CARD_DUGTRIO_LV40,
+        CARD_DARK_MACHOKE, CARD_MACHAMP_LV54, CARD_GRAVELER_LV27, CARD_GRAVELER_LV28,
+        CARD_DARK_MAROWAK, CARD_PIDGEY_LV8, CARD_PIDGEOTTO_LV36, CARD_PIDGEOT_LV38,
+        CARD_DARK_CLEFABLE,
+    };
+    static const u8 benchSlots[] = {
+        0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 1, 0,
+    };
+
+    ResetTestState();
+    Check(TcgAttackRules_Count() == 195, "attack rule table holds 195 slots (H4.4 + H4.5 redesigns)");
+    for (u16 i = 0; i < TcgAttackRules_Count(); i++)
+    {
+        const struct TcgAttackRule *rule = TcgAttackRules_GetByIndex(i);
+
+        Check(rule != NULL, "rule index resolves inside the table");
+        if (rule == NULL)
+            continue;
+        Check(TcgAttackRules_Get(rule->cardId, rule->moveSlot) == rule,
+              "cardId/moveSlot lookup finds the indexed rule");
+        Check((rule->damageKind != TCG_DMG_NONE) || (rule->postKind != TCG_POST_NONE),
+              "every rule has a damage or post phase");
+    }
+    Check(TcgAttackRules_GetByIndex(TcgAttackRules_Count()) == NULL,
+          "rule iteration stops at the table end");
+    Check(TcgAttackRules_Get(CARD_BULBASAUR_LV12, 0) == NULL,
+          "plain attacks have no custom rule");
+
+    Check(ARRAY_COUNT(benchCards) == 21, "21 frozen Bench/switch families are covered");
+    for (u32 i = 0; i < ARRAY_COUNT(benchCards); i++)
+    {
+        const struct TcgAttackRule *rule = TcgAttackRules_Get(benchCards[i], benchSlots[i]);
+
+        Check(rule != NULL, "21 Bench/switch families each have a rule entry");
+        if (rule != NULL)
+            Check(rule->postKind != TCG_POST_NONE, "Bench/switch rule resolves in the post phase");
+    }
+
+    // Representative discrepancy phases.
+    Check(TcgAttackRules_Get(CARD_BEEDRILL, 0)->damageKind == TCG_DMG_MULTI_COIN, "Twineedle uses 2-coin scaling");
+    Check(TcgAttackRules_Get(CARD_ARBOK_LV30, 1)->damageKind == TCG_DMG_POISON_BONUS, "Deadly Poison adds poison bonus");
+    Check(TcgAttackRules_Get(CARD_MAGIKARP_LV10, 1)->damageKind == TCG_DMG_ALL_OR_NOTHING, "Dragon Rage is all-or-nothing");
+    Check(TcgAttackRules_Get(CARD_SANDSLASH_LV35, 0)->postKind == TCG_POST_SAND_VEIL, "Sand Veil is a damage shield");
+    Check(TcgAttackRules_Get(CARD_MEWTWO_LV53, 1)->postKind == TCG_POST_BARRIER, "Barrier is a full effect shield");
+    Check(TcgAttackRules_Get(CARD_DARK_WEEZING, 0)->damageKind == TCG_DMG_MASS_EXPLOSION, "Mass Explosion counts Koffing/Weezing");
+    Check(TcgAttackRules_Get(CARD_HAUNTER_LV26, 0)->damageKind == TCG_DMG_POLTERGEIST, "Poltergeist counts foe Trainer cards");
+    Check(TcgAttackRules_IsBenchOnly(CARD_DARK_STARMIE, 0), "Spinning Shower resolves as a Bench-only attack");
+    Check(!TcgAttackRules_IsBenchOnly(CARD_BULBASAUR_LV12, 0), "plain attacks are not Bench-only");
+    Check(TcgAttackRules_Get(CARD_GYARADOS, 0) != NULL, "Gyarados surrogate inherits Dragon Rage");
+    Check(TcgAttackRules_Get(CARD_TYRANITAR, 0) != NULL, "Tyranitar surrogate inherits Mountain Breaker");
+    Check(TcgAttackRules_Get(CARD_JIGGLYPUFF_LV12, 1) != NULL, "Jigglypuff surrogate owns Double-edge");
+    Check(TcgAttackRules_Get(CARD_BUTTERFREE, 0)->postKind == TCG_POST_SWITCH_OPP, "Whirlwind still forces a switch");
+    Check(TcgAttackRules_Get(CARD_MEWTWO_LV53, 1)->postKind == TCG_POST_BARRIER, "Barrier shield is preserved");
+    Check(TcgAttackRules_Get(CARD_DARK_IVYSAUR, 0) != NULL
+       && TcgAttackRules_Get(CARD_DARK_IVYSAUR, 0)->postKind == TCG_POST_SNIPE_RANDOM
+       && TcgAttackRules_Get(CARD_DARK_IVYSAUR, 0)->pp[0] == 10
+       && TcgAttackRules_Get(CARD_DARK_IVYSAUR, 0)->pp[1] == 3,
+          "Dark Ivysaur Fury Strikes keeps its 3-target random 10-damage rule");
+    Check(TcgAttackRules_Get(CARD_IVYSAUR_LV20, 0) == NULL
+       && TcgAttackRules_Get(CARD_IVYSAUR_LV26, 0) == NULL,
+          "starter Ivysaur attacks use the generic card-effect pipeline");
+
+    // Preconditions enforced by TcgAttackRules_CanUse.
+    ResetTestState();
+    Check(!TcgAttackRules_CanUse(TcgAttackRules_Get(CARD_MEWTWO_LV53, 1), B_SIDE_PLAYER, 0),
+          "Barrier requires a Psychic Energy");
+    gTcgBattleState.slotEnergyByType[B_SIDE_PLAYER][0][ENERGY_PSYCHIC] = 1;
+    Check(TcgAttackRules_CanUse(TcgAttackRules_Get(CARD_MEWTWO_LV53, 1), B_SIDE_PLAYER, 0),
+          "Barrier is usable with Psychic Energy");
+    Check(!TcgAttackRules_CanUse(TcgAttackRules_Get(CARD_ARCANINE_LV34, 1), B_SIDE_PLAYER, 0),
+          "Flames of Rage requires 2 Fire Energy");
+    gTcgBattleState.slotEnergyByType[B_SIDE_PLAYER][0][ENERGY_FIRE] = 2;
+    Check(TcgAttackRules_CanUse(TcgAttackRules_Get(CARD_ARCANINE_LV34, 1), B_SIDE_PLAYER, 0),
+          "Flames of Rage is usable with 2 Fire Energy");
+}
+
+static void TestAttackRuleDamageScalingInHost(void)
+{
+    ResetTestState();
+    gBattleMons[B_BATTLER_0].maxHP = 100;
+    gBattleMons[B_BATTLER_0].hp = 100;
+
+    // Twineedle: 2 coins, 30 damage per head, no base damage.
+    sCoinFlip = TRUE;
+    Check(ModifyHostRule(CARD_BEEDRILL, 0, 30) == 60, "Twineedle heads/heads deals 60");
+    Check(TcgAttackRules_GetSavedHeads() == 2 && TcgAttackRules_GetSavedTails() == 0,
+          "Twineedle saves both heads");
+    sCoinFlip = FALSE;
+    Check(ModifyHostRule(CARD_BEEDRILL, 0, 30) == 0, "Twineedle tails deals 0");
+    Check(TcgAttackRules_GetSavedHeads() == 0 && TcgAttackRules_GetSavedTails() == 2,
+          "Twineedle saves both tails");
+    TcgAttackRules_ResetSaved();
+    Check(TcgAttackRules_GetSavedHeads() == 0 && TcgAttackRules_GetSavedTails() == 0,
+          "ResetSaved clears coin results");
+
+    // Deadly Poison: +10 only when the defender is already Poisoned.
+    gBattleMons[B_BATTLER_1].status1 = 0;
+    Check(ModifyHostRule(CARD_ARBOK_LV30, 1, 30) == 30, "Deadly Poison base 30 without poison");
+    gBattleMons[B_BATTLER_1].status1 = STATUS1_POISON;
+    Check(ModifyHostRule(CARD_ARBOK_LV30, 1, 30) == 40, "Deadly Poison adds 10 when already poisoned");
+
+    // All-or-nothing flips.
+    gBattleMons[B_BATTLER_1].status1 = 0;
+    sCoinFlip = TRUE;
+    Check(ModifyHostRule(CARD_MAGIKARP_LV10, 1, 50) == 50, "Dragon Rage keeps 50 on two heads");
+    Check(ModifyHostRule(CARD_KANGASKHAN_LV36, 1, 80) == 80, "Tail Drop keeps 80 on two heads");
+    sCoinFlip = FALSE;
+    Check(ModifyHostRule(CARD_MAGIKARP_LV10, 1, 50) == 0, "Dragon Rage is 0 on any tails");
+    Check(ModifyHostRule(CARD_KANGASKHAN_LV36, 1, 80) == 0, "Tail Drop is 0 on any tails");
+
+    // +N per head attacks.
+    sCoinFlip = TRUE;
+    Check(ModifyHostRule(CARD_LUGIA, 0, 20) == 60, "Aeroblast adds 20 per head");
+    Check(ModifyHostRule(CARD_DARK_FLAREON, 1, 30) == 50, "Playing with Fire adds 20 on heads");
+    Check(ModifyHostRule(CARD_GRIMER_LV10, 1, 10) == 30, "Sticky Hands adds 20 on heads");
+    Check(ModifyHostRule(CARD_TAUROS_LV35, 0, 20) == 30, "Kicking and Stamping adds 10 on heads");
+    sCoinFlip = FALSE;
+    Check(ModifyHostRule(CARD_DARK_FLAREON, 1, 30) == 30, "Playing with Fire keeps 30 on tails");
+    Check(ModifyHostRule(CARD_GRIMER_LV10, 1, 10) == 10, "Sticky Hands keeps 10 on tails");
+    Check(ModifyHostRule(CARD_TAUROS_LV35, 0, 20) == 20, "Kicking and Stamping keeps 20 on tails");
+
+    // Big Eggsplosion flips once per attached Energy.
+    ResetTestState();
+    gTcgBattleState.slotEnergyCount[B_SIDE_PLAYER][0] = 3;
+    sCoinFlip = TRUE;
+    Check(ModifyHostRule(CARD_EXEGGUTOR, 1, 20) == 60, "Big Eggsplosion flips 3 coins for 60");
+
+    // Rolling Needle flips 3 coins and adds 10 per head; saves heads for self-damage.
+    ResetTestState();
+    gBattleMons[B_BATTLER_0].maxHP = 100;
+    gBattleMons[B_BATTLER_0].hp = 100;
+    sCoinFlip = TRUE;
+    Check(ModifyHostRule(CARD_SANDSLASH_LV35, 1, 40) == 70, "Rolling Needle adds 10 per head");
+    Check(TcgAttackRules_GetSavedHeads() == 3, "Rolling Needle records heads for self-damage");
+
+    // Seething Anger flips once per damage counter on Machamp.
+    ResetTestState();
+    gBattleMons[B_BATTLER_0].maxHP = 100;
+    gBattleMons[B_BATTLER_0].hp = 70;
+    sCoinFlip = TRUE;
+    Check(ModifyHostRule(CARD_MACHAMP_LV54, 0, 20) == 50, "Seething Anger flips one coin per damage counter");
+
+    // Dark Amplification flips once per Dark Pokemon on the attacker's Bench.
+    ResetTestState();
+    SetHostSlot(B_SIDE_PLAYER, 1, CARD_DARK_ARBOK);
+    SetHostSlot(B_SIDE_PLAYER, 2, CARD_DARK_GOLBAT);
+    sCoinFlip = TRUE;
+    Check(ModifyHostRule(CARD_G_RS_MEWTWO, 0, 20) == 60, "Dark Amplification flips for each Dark Bench Pokemon");
+
+    // Poltergeist counts Trainer cards in the opponent's hand.
+    ResetTestState();
+    gTcgBattleState.opponentHand[0] = CARD_BILLS_TELEPORTER;
+    gTcgBattleState.opponentHand[1] = CARD_SLEEP;
+    gTcgBattleState.opponentHand[2] = CARD_BULBASAUR_LV12;
+    gTcgBattleState.opponentHandCount = 3;
+    Check(ModifyHostRule(CARD_HAUNTER_LV26, 0, 10) == 20, "Poltergeist deals 10 per Trainer in the foe hand");
+
+    // Mass Explosion counts every Koffing/Weezing/Dark Weezing in play.
+    ResetTestState();
+    SetHostSlot(B_SIDE_PLAYER, 0, CARD_DARK_WEEZING);
+    SetHostSlot(B_SIDE_PLAYER, 1, CARD_KOFFING_LV13);
+    SetHostSlot(B_SIDE_OPPONENT, 1, CARD_KOFFING_LV13);
+    Check(ModifyHostRule(CARD_DARK_WEEZING, 0, 20) == 60, "Mass Explosion scales with Koffing/Weezing in play");
+}
+
+static char *ReadSourceFile(const char *path)
+{
+    FILE *handle = NULL;
+    char candidate[1024];
+    static const char *const prefixes[] = { "", "../", "../../" };
+    long size;
+    char *buffer;
+
+    for (size_t i = 0; i < sizeof(prefixes) / sizeof(prefixes[0]) && handle == NULL; i++)
+    {
+        snprintf(candidate, sizeof(candidate), "%s%s", prefixes[i], path);
+        handle = fopen(candidate, "rb");
+    }
+    if (handle == NULL)
+        return NULL;
+    fseek(handle, 0, SEEK_END);
+    size = ftell(handle);
+    fseek(handle, 0, SEEK_SET);
+    buffer = (char *)malloc((size_t)size + 1);
+    if (buffer == NULL)
+    {
+        fclose(handle);
+        return NULL;
+    }
+    if (fread(buffer, 1, (size_t)size, handle) != (size_t)size)
+    {
+        free(buffer);
+        fclose(handle);
+        return NULL;
+    }
+    buffer[size] = '\0';
+    fclose(handle);
+    return buffer;
+}
+
+static int CountSubstring(const char *text, const char *needle)
+{
+    int count = 0;
+    size_t length = strlen(needle);
+    const char *cursor = text;
+
+    while ((cursor = strstr(cursor, needle)) != NULL)
+    {
+        count++;
+        cursor += length;
+    }
+    return count;
+}
+
+static int CountCardField(const char *text, const char *field, int value, bool seen[61])
+{
+    int count = 0;
+    const char *cursor = text;
+    char needle[64];
+
+    snprintf(needle, sizeof(needle), ".%s = ", field);
+    while ((cursor = strstr(cursor, needle)) != NULL)
+    {
+        int parsed = -1;
+
+        if (sscanf(cursor + strlen(needle), "%d", &parsed) == 1)
+        {
+            if (parsed == value)
+                count++;
+            if (seen != NULL && parsed >= 0 && parsed <= 60 && parsed != value)
+                seen[parsed] = TRUE;
+            if (seen != NULL && parsed >= 0 && parsed <= 60 && parsed == value)
+                seen[parsed] = TRUE;
+        }
+        cursor += strlen(needle);
+    }
+    return count;
+}
+
+static int CountEffectSlots(const char *text, const char *effect)
+{
+    int count = 0;
+    char needle1[96], needle2[96];
+
+    snprintf(needle1, sizeof(needle1), ".move1Effect = %s,", effect);
+    snprintf(needle2, sizeof(needle2), ".move2Effect = %s,", effect);
+    count += CountSubstring(text, needle1);
+    count += CountSubstring(text, needle2);
+    return count;
+}
+
+static int FunctionCaseCount(const char *text, const char *signature, bool seen[61])
+{
+    const char *start = strstr(text, signature);
+    const char *cursor;
+    int depth = 0;
+    int count = 0;
+    bool entered = FALSE;
+
+    if (start == NULL)
+        return -1;
+    cursor = strchr(start, '{');
+    if (cursor == NULL)
+        return -1;
+    for (; *cursor != '\0'; cursor++)
+    {
+        if (*cursor == '{')
+        {
+            depth++;
+            entered = TRUE;
+        }
+        else if (*cursor == '}')
+        {
+            depth--;
+            if (entered && depth == 0)
+            {
+                char *body = (char *)malloc((size_t)(cursor - start) + 1);
+                char *scan;
+                bool localSeen[61] = {0};
+                if (body == NULL)
+                    return -1;
+                memcpy(body, start, (size_t)(cursor - start));
+                body[cursor - start] = '\0';
+                scan = body;
+                while ((scan = strstr(scan, "case ")) != NULL)
+                {
+                    int value = -1;
+                    if (sscanf(scan + 5, "%d", &value) == 1 && value >= 1 && value <= 60)
+                    {
+                        if (!localSeen[value])
+                        {
+                            localSeen[value] = TRUE;
+                            count++;
+                        }
+                        if (seen != NULL)
+                            seen[value] = TRUE;
+                    }
+                    scan += 5;
+                }
+                free(body);
+                break;
+            }
+        }
+    }
+    return count;
+}
+
+static void TestCatalogAndPowerSourceInvariants(void)
+{
+    char *cards = ReadSourceFile("src/data/tcg_cards.h");
+    char *moves = ReadSourceFile("src/data/moves_info.h");
+    char *tcg = ReadSourceFile("src/tcg.c");
+    int cardBlocks = 0;
+    int surrogateBlocks = 0;
+    bool powerIds[61] = {0};
+    bool manualSeen[61] = {0};
+    bool onPlaySeen[61] = {0};
+    int manualCount = 0, onPlayCount = 0, passiveCount = 0;
+
+    Check(cards != NULL, "catalog source is readable by the host harness");
+    Check(moves != NULL, "move info source is readable by the host harness");
+    Check(tcg != NULL, "Power source is readable by the host harness");
+    if (cards == NULL || moves == NULL || tcg == NULL)
+    {
+        free(cards); free(moves); free(tcg);
+        return;
+    }
+
+    for (u16 cardId = 1; cardId <= NUM_TCG_CARDS; cardId++)
+    {
+        char needle[32];
+        snprintf(needle, sizeof(needle), "\n    [%u] = {\n", (unsigned)cardId);
+        if (strstr(cards, needle) != NULL)
+        {
+            cardBlocks++;
+            if (cardId > 431)
+                surrogateBlocks++;
+        }
+    }
+    Check(cardBlocks == 463, "catalog defines 463 card rows");
+    Check(surrogateBlocks == 32, "32 species surrogate rows follow the 431 base cards");
+    Check(CountSubstring(cards, ".cardType = CARD_TYPE_TRAINER_ITEM,") == 34,
+          "catalog contains 34 Trainer Item cards");
+    Check(CountSubstring(cards, ".cardType = CARD_TYPE_TRAINER_SUPPORTER,") == 14,
+          "catalog contains 14 Trainer Supporter cards");
+
+    CountCardField(cards, "pokemonPowerId", 0, powerIds);
+    for (u8 pid = 1; pid <= 60; pid++)
+        Check(powerIds[pid], "Power id 1..60 appears in the catalog");
+    Check(CountSubstring(cards, ".pokemonPowerId = ") >= 63,
+          "surrogate cards inherit reprinted Powers");
+
+    // Effect slot counts in the v2 baseline cover only the 431 base cards.
+    {
+        char *surrogateStart = strstr(cards, "\n    [432] = {\n");
+        Check(surrogateStart != NULL, "surrogate block starts at card 432");
+        if (surrogateStart != NULL)
+            *surrogateStart = '\0';
+    }
+
+    Check(CountEffectSlots(cards, "EFFECT_TCG_RULE_POST") == 160, "catalog has 160 RULE_POST attack slots");
+    Check(CountEffectSlots(cards, "EFFECT_TCG_RULE_DAMAGE") == 19, "catalog has 19 RULE_DAMAGE attack slots");
+    Check(CountEffectSlots(cards, "EFFECT_TCG_BENCH_SNIPER") == 3, "catalog keeps 3 single-target Bench sniper slots");
+    Check(CountSubstring(cards, "EFFECT_TCG_SHIELD_NEXT_TURN") == 0, "legacy shield approximation was removed");
+    Check(CountSubstring(cards, "EFFECT_TCG_DRAW_CARD") == 0, "legacy draw-1 approximation was removed");
+    Check(CountEffectSlots(cards, "EFFECT_HIT")
+        - CountSubstring(cards, ".move1Name = NULL,")
+        - CountSubstring(cards, ".move2Name = NULL,") == 153,
+          "catalog has 153 plain hit slots");
+
+    // TCG2 data differences.
+    Check(strstr(cards, "sCardM1Name_111[] = _(\"Dry Up\")") != NULL, "Moltres Lv37 uses Dry Up");
+    Check(strstr(cards, "sCardM2Name_111[] = _(\"Fire Wing\")") != NULL, "Moltres Lv37 uses Fire Wing");
+    Check(strstr(cards, "sCardM1Name_194[] = _(\"Superconductivity\")") != NULL, "Magnemite Lv15 uses Superconductivity");
+    Check(strstr(cards, "sCardM2Name_340[] = _(\"Clear Profit\")") != NULL, "Meowth Lv14 uses Clear Profit");
+
+    // Animation remaps are present in the catalog and move table.
+    Check(CountSubstring(cards, ".move1 = MOVE_TEARFUL_LOOK,") == 3, "Sonicboom cards use Tearful Look's animation move");
+    Check(CountSubstring(cards, ".move1 = MOVE_MEMENTO,") == 1, "Sharp Sickle uses the repurposed Memento move row");
+    Check(CountSubstring(cards, ".move2 = MOVE_NIGHT_SLASH,") == 1, "Dark Machamp Fling uses Night Slash");
+    Check(CountSubstring(cards, ".move1 = MOVE_THUNDEROUS_KICK,") == 3, "Nidorino/Jolteon/Hitmonlee use Low Sweep animation move");
+    Check(CountSubstring(cards, ".move2 = MOVE_THUNDEROUS_KICK,") == 1, "Nidorina uses Low Sweep animation move");
+    Check(strstr(moves, ".battleAnimScript = gBattleAnimMove_TearfulLook,") != NULL,
+          "Tearful Look script is wired in moves_info");
+    Check(strstr(moves, ".battleAnimScript = gBattleAnimMove_LowSweep,") != NULL,
+          "Low Sweep script is wired for Double Kick");
+    Check(strstr(moves, ".name = COMPOUND_STRING(\"Sonicboom\"),") != NULL, "Sonicboom move row is named");
+    Check(strstr(moves, ".name = COMPOUND_STRING(\"Sharp Sickle\"),") != NULL, "Sharp Sickle move row is named");
+    Check(strstr(moves, ".name = COMPOUND_STRING(\"Fling\"),") != NULL, "Fling move row is named");
+
+    // 60 Powers: 26 manual, 8 on-play and 26 passive.
+    manualCount = FunctionCaseCount(tcg, "bool8 TcgPowerIsManuallyActivatable(", manualSeen);
+    onPlayCount = FunctionCaseCount(tcg, "void TcgTriggerOnPlayPower(", onPlaySeen);
+    Check(manualCount == 26, "26 Powers are manually activatable");
+    Check(onPlayCount == 8, "8 Powers trigger on play");
+    Check(manualSeen[10], "Shift (10) is manually activatable");
+    Check(manualSeen[30], "Peek (30) is manually activatable");
+    Check(manualSeen[36] && manualSeen[50] && manualSeen[58],
+          "Matter Exchange, Trickery and Special Delivery are manual");
+    Check(onPlaySeen[39], "Reel In is an on-play Power");
+    Check(onPlaySeen[6] && onPlaySeen[16] && onPlaySeen[25] && onPlaySeen[27]
+       && onPlaySeen[42] && onPlaySeen[57] && onPlaySeen[60],
+          "all 8 on-play Powers are classified");
+    for (u8 pid = 1; pid <= 60; pid++)
+    {
+        int roles = (manualSeen[pid] ? 1 : 0) + (onPlaySeen[pid] ? 1 : 0);
+
+        Check(roles <= 1, "a Power has exactly one active behaviour class");
+        if (roles == 0)
+            passiveCount++;
+    }
+    Check(passiveCount == 26, "26 Powers remain passive/continuous");
+    Check(FunctionCaseCount(tcg, "bool8 TcgPower_NeedsFieldTarget(", NULL) == 2,
+          "Heal and Rain Dance open the field target selector");
+    Check(strstr(tcg, "bool8 TcgPower_NeedsFieldTarget") != NULL
+       && strstr(tcg, "if (powerId == 10)") != NULL,
+          "Shift opens the same field target selector");
+    Check(strstr(tcg, "bool8 TcgPower_SelectionRequired(") != NULL,
+          "Matter Exchange/Reel In/Special Delivery expose selection metadata");
+    Check(strstr(tcg, "u8 TcgPower_BuildSelectionList(") != NULL,
+          "Power selection list builder exists");
+
+    free(cards);
+    free(moves);
+    free(tcg);
+}
+
+int main(void)
+{
+    memset(&sStateStorage, 0, sizeof(sStateStorage));
+    printf("TCG host harness (Phase 0 baseline)\n");
+    RUN_TEST(TestHandBounds);
+    RUN_TEST(TestHandCardConservationAtLimit);
+    RUN_TEST(TestTurnOwnershipContract);
+    RUN_TEST(TestFlowGuardDeadlineAndProgress);
+    RUN_TEST(TestRivalFirstIntroTurnContract);
+    RUN_TEST(TestDiggerIsBoundedAndDeterministic);
+    RUN_TEST(TestFieldActionIdsAreUnique);
+    RUN_TEST(TestTrainerCardConservationOnFailure);
+    RUN_TEST(TestTrainerSelectionListsAndCancel);
+    RUN_TEST(TestSleepRespectsStatusImmunity);
+    RUN_TEST(TestImakuniRespectsStatusImmunity);
+    RUN_TEST(TestTrainerRulesSleepPrecondition);
+    RUN_TEST(TestAttackRuleTableMetadata);
+    RUN_TEST(TestAttackRuleDamageScalingInHost);
+    RUN_TEST(TestCatalogAndPowerSourceInvariants);
+    printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
+    return sFailures == 0 ? 0 : 1;
+}
