@@ -196,11 +196,6 @@ static EWRAM_DATA struct PokemonSummaryScreenData
     u8 categoryIconSpriteId;
 } *sMonSummaryScreen = NULL;
 
-// The summary screen data is large (several BG tilemap buffers). Keeping it in
-// a static EWRAM buffer avoids a fragmentation-prone heap allocation every time
-// a card summary is opened from the Bag, HAND or the deck PC.
-static EWRAM_DATA struct PokemonSummaryScreenData sSummaryScreenData;
-
 static const struct TcgCardInfo *GetSummaryCardInfo(struct Pokemon *mon)
 {
     if (!Tcg_IsModeEnabled())
@@ -807,6 +802,15 @@ static const u8 sText_Relearn_Tutor[] = _("{START_BUTTON} RELEARN TUTOR");
 static const u8 sMemoNatureTextColor[] = _("{COLOR LIGHT_RED}{SHADOW GREEN}");
 static const u8 sMemoHiddenNatureTextColor[] = _(" ({COLOR BLUE}{SHADOW DARK_GRAY}");
 static const u8 sText_EndParentheses[] = _("{COLOR WHITE}{SHADOW DARK_GRAY})");
+static const u8 sText_CardStageBasic[] = _("Basic {PKMN}");
+static const u8 sText_CardStage1[] = _("Stage 1 {PKMN}");
+static const u8 sText_CardStage2[] = _("Stage 2 {PKMN}");
+static const u8 sText_CardKindBasic[] = _("BASIC");
+static const u8 sText_CardKindStage1[] = _("STAGE 1");
+static const u8 sText_CardKindStage2[] = _("STAGE 2");
+static const u8 sText_CardKindTrainer[] = _("TRAINER");
+static const u8 sText_CardRetreat[] = _("Retreat");
+static const u8 sText_CardRetreatDescription[] = _("Switch Active POKéMON with\na Bench POKéMON.");
 static const u8 sMemoMiscTextColor[] = _("{COLOR WHITE}{SHADOW DARK_GRAY}"); // This is also affected by palettes, apparently
 static const u8 sStatsLeftColumnLayout[] = _("{DYNAMIC 0}/{DYNAMIC 1}\n{DYNAMIC 2}\n{DYNAMIC 3}");
 static const u8 sStatsLeftIVEVColumnLayout[] = _("{DYNAMIC 0}\n{DYNAMIC 1}\n{DYNAMIC 2}");
@@ -1331,8 +1335,9 @@ u32 GetAdjustedIvData(struct Pokemon *mon, u32 stat)
 
 void ShowPokemonSummaryScreen(u8 mode, void *mons, u8 monIndex, u8 maxMonIndex, void (*callback)(void))
 {
-    sMonSummaryScreen = &sSummaryScreenData;
-    memset(sMonSummaryScreen, 0, sizeof(*sMonSummaryScreen));
+    sMonSummaryScreen = AllocZeroed(sizeof(*sMonSummaryScreen));
+    if (sMonSummaryScreen == NULL)
+        return;
     sMonSummaryScreen->mode = mode;
     if (monIndex == PC_MON_CHOSEN)
     {
@@ -1823,6 +1828,7 @@ static void SetDefaultTilemaps(void)
 static void FreeSummaryScreen(void)
 {
     FreeAllWindowBuffers();
+    Free(sMonSummaryScreen);
     sMonSummaryScreen = NULL;
 }
 
@@ -3637,11 +3643,11 @@ static void PrintNotEggInfo(void)
     }
     else if (cardInfo != NULL)
     {
-        const u8 *stage = COMPOUND_STRING("Basic {PKMN}");
+        const u8 *stage = sText_CardStageBasic;
         if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE1)
-            stage = COMPOUND_STRING("Stage 1 {PKMN}");
+            stage = sText_CardStage1;
         else if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE2)
-            stage = COMPOUND_STRING("Stage 2 {PKMN}");
+            stage = sText_CardStage2;
         PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_SPECIES, stage, 6, 1, 0, 1, WindowWidthPx(PSS_LABEL_WINDOW_PORTRAIT_SPECIES) - 9);
     }
     else
@@ -4328,13 +4334,13 @@ static void PrintHeldItemName(void)
     if (cardInfo != NULL)
     {
         if (cardInfo->cardType == CARD_TYPE_POKEMON_BASIC)
-            text = COMPOUND_STRING("BASIC");
+            text = sText_CardKindBasic;
         else if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE1)
-            text = COMPOUND_STRING("STAGE 1");
+            text = sText_CardKindStage1;
         else if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE2)
-            text = COMPOUND_STRING("STAGE 2");
+            text = sText_CardKindStage2;
         else
-            text = COMPOUND_STRING("TRAINER");
+            text = sText_CardKindTrainer;
     }
     else if (sMonSummaryScreen->summary.item == ITEM_ENIGMA_BERRY_E_READER
         && IsMultiBattle() == TRUE
@@ -4684,7 +4690,7 @@ static void PrintMoveNameAndPP(u8 moveIndex)
 
             if (move == MOVE_RETREAT)
             {
-                mName = COMPOUND_STRING("Retreat");
+                mName = sText_CardRetreat;
                 if (cardInfo->retreatCost > 0)
                 {
                     StringCopy(costStr, COMPOUND_STRING("COST/"));
@@ -4870,7 +4876,7 @@ static void PrintMoveDetails(enum Move move)
 
                 if (move == MOVE_RETREAT)
                 {
-                    desc = COMPOUND_STRING("Switch Active POKéMON with\na Bench POKéMON.");
+                    desc = sText_CardRetreatDescription;
                     power = 0;
                     if (cardInfo->retreatCost > 0)
                     {

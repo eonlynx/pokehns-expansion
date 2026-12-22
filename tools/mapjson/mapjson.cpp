@@ -913,7 +913,39 @@ void process_layouts(string layouts_filepath, string output_asm, string output_c
     write_text_file(output_c + "layouts.h", layouts_constants_text);
 }
 
+static void append_response_file(const string &filepath, vector<string> &args) {
+    ifstream in_file(filepath);
+
+    if (!in_file.is_open())
+        FATAL_ERROR("Cannot open response file %s for reading.\n", filepath.c_str());
+
+    string line;
+    while (getline(in_file, line)) {
+        size_t first = line.find_first_not_of(" \t\r\n");
+        if (first == string::npos)
+            continue;
+        size_t last = line.find_last_not_of(" \t\r\n");
+        string arg = line.substr(first, last - first + 1);
+        if (!arg.empty() && arg[0] != '#')
+            args.push_back(arg);
+    }
+}
+
 int main(int argc, char *argv[]) {
+    vector<string> expanded_args;
+    for (int i = 0; i < argc; i++) {
+        string arg(argv[i]);
+        if (i > 0 && !arg.empty() && arg[0] == '@')
+            append_response_file(arg.substr(1), expanded_args);
+        else
+            expanded_args.push_back(arg);
+    }
+    vector<char *> expanded_argv;
+    for (string &arg : expanded_args)
+        expanded_argv.push_back(const_cast<char *>(arg.c_str()));
+    argc = (int)expanded_argv.size();
+    argv = expanded_argv.data();
+
     if (argc < 3)
         FATAL_ERROR("USAGE: mapjson <mode> <game-version> [options]\n");
 

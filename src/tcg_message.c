@@ -1,5 +1,6 @@
 #include "global.h"
 #include "tcg_message.h"
+#include "malloc.h"
 #include "tcg_cursor.h"
 #include "battle.h"
 #include "battle_message.h"
@@ -39,8 +40,27 @@ struct TcgQueuedMessage
     u8 text[TCG_MSG_LENGTH];
 };
 
-static EWRAM_DATA struct TcgQueuedMessage sTcgMessageQueue[TCG_MSG_QUEUE_SIZE];
-static EWRAM_DATA struct TcgQueuedMessage sTcgCurrentMessage;
+struct TcgMessageStorage
+{
+    struct TcgQueuedMessage queue[TCG_MSG_QUEUE_SIZE];
+    struct TcgQueuedMessage current;
+    u8 effectMessages[TCG_EFFECT_MSG_SIZE][TCG_EFFECT_MSG_LENGTH];
+};
+
+// The battle message queue is ~7 KiB; allocate it from the shared heap for
+// the duration of a TCG battle instead of reserving permanent EWRAM.
+static EWRAM_DATA struct TcgMessageStorage *sTcgMessageStorage = NULL;
+#define sTcgMessageQueue   (sTcgMessageStorage->queue)
+#define sTcgCurrentMessage (sTcgMessageStorage->current)
+#define sTcgEffectMessages (sTcgMessageStorage->effectMessages)
+
+static bool8 TcgMessage_EnsureStorage(void)
+{
+    if (sTcgMessageStorage == NULL)
+        sTcgMessageStorage = AllocZeroed(sizeof(*sTcgMessageStorage));
+    return sTcgMessageStorage != NULL;
+}
+
 static EWRAM_DATA u8 sTcgMessageHead;
 static EWRAM_DATA u8 sTcgMessageTail;
 static EWRAM_DATA u8 sTcgMessageCount;
@@ -61,7 +81,6 @@ static EWRAM_DATA u16 sTcgUiSavedBg0X;
 static EWRAM_DATA u16 sTcgUiSavedBg0Y;
 static EWRAM_DATA bool8 sTcgUiSuspended;
 static EWRAM_DATA u8 sTcgUiMessageWindow;
-static EWRAM_DATA u8 sTcgEffectMessages[TCG_EFFECT_MSG_SIZE][TCG_EFFECT_MSG_LENGTH];
 static EWRAM_DATA u8 sTcgEffectMessageCount;
 static EWRAM_DATA u32 sTcgMessageDroppedCount;
 static EWRAM_DATA u32 sTcgEffectDroppedCount;
@@ -157,10 +176,9 @@ void TcgMessage_PrepareWindow(u8 windowId)
     TcgUi_ClearWindowWithBattleFill(windowId);
 }
 
-static EWRAM_DATA u8 sTcgPrintedText[256];
-
 void TcgMessage_Print(u8 windowId, const u8 *text)
 {
+    u8 printedText[256];
     u32 len = 0;
 
     // The TCG message layer owns every advance (engine waitmessage timeouts
@@ -170,20 +188,20 @@ void TcgMessage_Print(u8 windowId, const u8 *text)
     // engine prints follow the same contract as TcgMessage_Copy().
     if (text != NULL)
     {
-        while (len < ARRAY_COUNT(sTcgPrintedText) - 1 && text[len] != EOS)
+        while (len < ARRAY_COUNT(printedText) - 1 && text[len] != EOS)
         {
-            sTcgPrintedText[len] = text[len];
+            printedText[len] = text[len];
             len++;
         }
         while (len > 0
-            && (sTcgPrintedText[len - 1] == CHAR_PROMPT_CLEAR
-             || sTcgPrintedText[len - 1] == CHAR_PROMPT_SCROLL))
+            && (printedText[len - 1] == CHAR_PROMPT_CLEAR
+             || printedText[len - 1] == CHAR_PROMPT_SCROLL))
             len--;
-        sTcgPrintedText[len] = EOS;
+        printedText[len] = EOS;
     }
     else
     {
-        sTcgPrintedText[0] = EOS;
+        printedText[0] = EOS;
     }
 
     // Single print pipeline: palette -> fill/place -> printer. Keeping this in
@@ -196,7 +214,7 @@ void TcgMessage_Print(u8 windowId, const u8 *text)
     // PrepareWindow already filled, placed and copied the window. Tell the
     // battle printer not to fill/tilemap/copy it a second time; glyph updates
     // only need the window tile data copy performed by RunTextPrinters.
-    BattlePutTextOnWindow(sTcgPrintedText, windowId | B_WIN_COPYTOVRAM);
+    BattlePutTextOnWindow(printedText, windowId | B_WIN_COPYTOVRAM);
 }
 
 static void TcgMessage_TouchProgress(void)
@@ -315,6 +333,9 @@ static void TcgMessage_ResetInternal(bool8 restoreBattleUi)
 
 void TcgMessage_Reset(void)
 {
+    if (!TcgMessage_EnsureStorage())
+        return;
+
     TCG_LOG(
         "[TCG-MSG] reset count=%d cur=%d task=%d susp=%d fallback=%d age=%u",
         sTcgMessageCount, sTcgCurrentActive, sTcgMessageTaskId,
@@ -326,12 +347,21 @@ void TcgMessage_Reset(void)
 
 void TcgMessage_ResetForBattleEnd(void)
 {
-    TCG_LOG(
-        "[TCG-MSG] battle-end-reset count=%d cur=%d task=%d susp=%d fallback=%d",
-        sTcgMessageCount, sTcgCurrentActive, sTcgMessageTaskId,
-        sTcgUiSuspended, sTcgFallbackActive);
+    if (sTcgMessageStorage != NULL)
+    {
+        TCG_LOG(
+            "[TCG-MSG] battle-end-reset count=%d cur=%d task=%d susp=%d fallback=%d",
+            sTcgMessageCount, sTcgCurrentActive, sTcgMessageTaskId,
+            sTcgUiSuspended, sTcgFallbackActive);
 
-    TcgMessage_ResetInternal(FALSE);
+        TcgMessage_ResetInternal(FALSE);
+        Free(sTcgMessageStorage);
+        sTcgMessageStorage = NULL;
+    }
+    else
+    {
+        TcgMessage_ResetInternal(FALSE);
+    }
 }
 
 bool32 TcgMessage_Cancel(u8 owner)
@@ -373,6 +403,8 @@ u16 TcgEffect_GetDroppedCount(void)
 void TcgEffect_QueueMessage(const u8 *text)
 {
     if (text == NULL || text[0] == EOS)
+        return;
+    if (!TcgMessage_EnsureStorage())
         return;
 
     // Keep the newest feedback when a single move produces more lines than
@@ -417,6 +449,8 @@ bool32 TcgMessage_Queue(u8 windowId, const u8 *text, u16 autoDelay)
     u8 taskId;
 
     if (text == NULL)
+        return FALSE;
+    if (!TcgMessage_EnsureStorage())
         return FALSE;
 
     // Backpressure without destroying the owner. When the queue is full the

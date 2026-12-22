@@ -179,12 +179,14 @@ static inline void NONNULL BagPocket_SetSlotDataPC(struct BagPocket *pocket, u32
 
 struct ItemSlot NONNULL BagPocket_GetSlotData(struct BagPocket *pocket, u32 pocketPos)
 {
-    if (IsTcgBagPocket(pocket->id))
+    switch (pocket->id)
+    {
+    case POCKET_TCG_POKEMON:
+    case POCKET_TCG_ITEMS:
+    case POCKET_TCG_SUPPORTERS:
         return (pocketPos < pocket->capacity)
             ? BagPocket_GetTcgSlotData(pocket->id, pocketPos)
             : (struct ItemSlot){ ITEM_NONE, 0 };
-    switch (pocket->id)
-    {
     case POCKET_ITEMS:
     case POCKET_KEY_ITEMS:
     case POCKET_POKE_BALLS:
@@ -211,15 +213,14 @@ void NONNULL BagPocket_SetSlotData(struct BagPocket *pocket, u32 pocketPos, stru
         newSlot.quantity = 0;
     }
 
-    if (IsTcgBagPocket(pocket->id))
-    {
-        if (pocketPos < pocket->capacity)
-            BagPocket_SetTcgSlotData(pocket->id, pocketPos, newSlot);
-        return;
-    }
-
     switch (pocket->id)
     {
+    case POCKET_TCG_POKEMON:
+    case POCKET_TCG_ITEMS:
+    case POCKET_TCG_SUPPORTERS:
+        if (pocketPos < pocket->capacity)
+            BagPocket_SetTcgSlotData(pocket->id, pocketPos, newSlot);
+        break;
     case POCKET_ITEMS:
     case POCKET_KEY_ITEMS:
     case POCKET_POKE_BALLS:

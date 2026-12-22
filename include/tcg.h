@@ -114,7 +114,6 @@ struct TcgCardInfo {
 };
 
 #define DECK_SIZE 20
-#define TCG_DECK_SIZE DECK_SIZE
 #define MAX_CUSTOM_DECKS 14
 #define MAX_DEFAULT_DECKS 32
 #define MAX_FIELD_POKEMON 4

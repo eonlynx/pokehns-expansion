@@ -22,6 +22,7 @@ typedef uint32_t bool32;
 #define ARRAY_COUNT(array) (sizeof(array) / sizeof((array)[0]))
 #define STATIC_ASSERT(expr, name) _Static_assert(expr, #name)
 #define UNUSED
+#define _(x) x
 #define COMPOUND_STRING(str) ((const u8 *)(str))
 #define FALSE 0
 #define TRUE 1

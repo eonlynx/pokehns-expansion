@@ -2319,11 +2319,10 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "#include \"tcg.h\"") != NULL
            && strstr(summary, "#include \"tcg_card_icons.h\"") != NULL,
               "summary screen includes TCG card and item-icon dependencies");
-        Check(strstr(summary, "static EWRAM_DATA struct PokemonSummaryScreenData sSummaryScreenData;") != NULL
-           && strstr(summary, "sMonSummaryScreen = &sSummaryScreenData;") != NULL
-           && strstr(summary, "memset(sMonSummaryScreen, 0, sizeof(*sMonSummaryScreen));") != NULL
+        Check(strstr(summary, "sMonSummaryScreen = AllocZeroed(sizeof(*sMonSummaryScreen));") != NULL
+           && strstr(summary, "if (sMonSummaryScreen == NULL)\n        return;") != NULL
            && strstr(summary, "if (monIndex > maxMonIndex)\n            monIndex = maxMonIndex;") != NULL,
-              "summary screen uses the static buffer and clamps stale mon indexes");
+              "summary screen uses the heap buffer and clamps stale mon indexes");
         Check(strstr(summary, "static const struct TcgCardInfo *GetSummaryCardInfo(struct Pokemon *mon)") != NULL
            && strstr(summary, "if (!Tcg_IsModeEnabled())\n        return NULL;\n    return GetTcgCardInfo(GetMonCardId(mon));") != NULL
            && strstr(summary, "static bool32 SummaryCardIsTrainer(const struct TcgCardInfo *info)") != NULL,
@@ -2342,10 +2341,10 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "sum->species2 = SanitizeSpeciesId(GetMonData(mon, MON_DATA_SPECIES_OR_EGG));") != NULL
            && strstr(summary, "if (GetSummaryCardInfo(mon) != NULL)\n        {\n            sum->sanity = 0;\n            sum->isEgg = FALSE;") != NULL,
               "card summaries sanitize species and clear bad-egg/egg flags");
-        Check(strstr(summary, "static void FreeSummaryScreen(void)\n{\n    FreeAllWindowBuffers();\n    sMonSummaryScreen = NULL;\n}") != NULL
+        Check(strstr(summary, "static void FreeSummaryScreen(void)\n{\n    FreeAllWindowBuffers();\n    Free(sMonSummaryScreen);\n    sMonSummaryScreen = NULL;\n}") != NULL
            && strstr(summary, "if (cardInfo != NULL && cardInfo->maxHp > 0)\n    {\n        sum->atk = cardInfo->move1Damage;") != NULL
            && strstr(summary, "sum->spdef = (cardInfo->weaknessType < NUM_ENERGY_TYPES) ? 20 : 0;") != NULL,
-              "summary frees the static buffer safely and maps card stats into the skills page");
+              "summary frees the heap buffer safely and maps card stats into the skills page");
 
         Check(strstr(summary, "static void ForceSummaryInfoPage(void)") != NULL
            && strstr(summary, "if (GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_IS_EGG)\n             || SummaryCardIsTrainer(cardInfo))\n                ForceSummaryInfoPage();") != NULL
@@ -2379,10 +2378,10 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_EXP, COMPOUND_STRING(\"CARD ID\"), 6, 1, 0, 1);") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING(\"DMG\"), 0, 17, 0, 1);") != NULL,
               "card skills page uses MOVE/RETRT/WEAK/PRIZE and CARD ID/BAG OWN labels");
-        Check(strstr(summary, "if (cardInfo->cardType == CARD_TYPE_POKEMON_BASIC)\n            text = COMPOUND_STRING(\"BASIC\");") != NULL
-           && strstr(summary, "else if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE1)\n            text = COMPOUND_STRING(\"STAGE 1\");") != NULL
-           && strstr(summary, "else if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE2)\n            text = COMPOUND_STRING(\"STAGE 2\");") != NULL
-           && strstr(summary, "else\n            text = COMPOUND_STRING(\"TRAINER\");") != NULL
+        Check(strstr(summary, "if (cardInfo->cardType == CARD_TYPE_POKEMON_BASIC)\n            text = sText_CardKindBasic;") != NULL
+           && strstr(summary, "else if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE1)\n            text = sText_CardKindStage1;") != NULL
+           && strstr(summary, "else if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE2)\n            text = sText_CardKindStage2;") != NULL
+           && strstr(summary, "else\n            text = sText_CardKindTrainer;") != NULL
            && strstr(summary, "if (cardInfo->weaknessType < NUM_ENERGY_TYPES)\n            text = sTcgEnergyNames[cardInfo->weaknessType];") != NULL,
               "held-item slot shows card stage/Trainer and ribbon slot shows weakness energy");
         Check(strstr(summary, "static void PrintExpPointsNextLevel(void)") != NULL

@@ -17,7 +17,9 @@
 #define TAG_TCG_ITEM_PAL 55200
 #define TCG_ITEM_PALETTE_COLORS 16
 #define TCG_ITEM_PALETTE_OPAQUE_COLORS (TCG_ITEM_PALETTE_COLORS - 1)
-#define TCG_ITEM_PALETTE_MAX_SAMPLES (64 * 16)
+// The card catalog has 50 item/supporter cards with an icon palette; each
+// contributes 15 opaque colors (bounded again in BuildSharedPalette).
+#define TCG_ITEM_PALETTE_MAX_SAMPLES (50 * TCG_ITEM_PALETTE_OPAQUE_COLORS)
 
 #define TCG_RGB15(r, g, b) ((u16)((r) | ((g) << 5) | ((b) << 10)))
 
@@ -169,7 +171,11 @@ static void TcgCardIcon_BuildSharedPalette(void)
             continue;
 
         for (c = 1; c < TCG_ITEM_PALETTE_COLORS; c++)
+        {
+            if (sampleCount >= TCG_ITEM_PALETTE_MAX_SAMPLES)
+                break;
             sPaletteSamples[sampleCount++] = pal[c] & 0x7FFF;
+        }
     }
 
     if (sampleCount == 0)

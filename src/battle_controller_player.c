@@ -1966,7 +1966,6 @@ static void InitPokemonActionSubMenu(enum BattlerId battler)
     bool8 canAttachEnergy = TcgPlayer_CanAttachEnergyNow();
     bool8 energyGray = !canAttachEnergy;
     bool8 fightGray;
-    const u8 *menu;
 
     // Field prompts now live in the full-width message row. Returning to the
     // Pokémon action sub-menu must move BG0 back to the menu row and clear the
@@ -1997,26 +1996,25 @@ static void InitPokemonActionSubMenu(enum BattlerId battler)
         if (slot == 0)
         {
             if (fightGray && energyGray)
-                menu = TCG_TEXT_ACTION_MENU_ACTIVE_BOTH_GRAY;
+                TcgMessage_Show(B_WIN_ACTION_MENU, TCG_TEXT_ACTION_MENU_ACTIVE_BOTH_GRAY);
             else if (fightGray)
-                menu = TCG_TEXT_ACTION_MENU_ACTIVE_FIGHT_GRAY;
+                TcgMessage_Show(B_WIN_ACTION_MENU, TCG_TEXT_ACTION_MENU_ACTIVE_FIGHT_GRAY);
             else if (energyGray)
-                menu = TCG_TEXT_ACTION_MENU_ACTIVE_GRAY;
+                TcgMessage_Show(B_WIN_ACTION_MENU, TCG_TEXT_ACTION_MENU_ACTIVE_GRAY);
             else
-                menu = TCG_TEXT_ACTION_MENU_ACTIVE;
+                TcgMessage_Show(B_WIN_ACTION_MENU, TCG_TEXT_ACTION_MENU_ACTIVE);
         }
         else
         {
             if (fightGray && energyGray)
-                menu = TCG_TEXT_ACTION_MENU_BENCH_BOTH_GRAY;
+                TcgMessage_Show(B_WIN_ACTION_MENU, TCG_TEXT_ACTION_MENU_BENCH_BOTH_GRAY);
             else if (fightGray)
-                menu = TCG_TEXT_ACTION_MENU_BENCH_FIGHT_GRAY;
+                TcgMessage_Show(B_WIN_ACTION_MENU, TCG_TEXT_ACTION_MENU_BENCH_FIGHT_GRAY);
             else if (energyGray)
-                menu = TCG_TEXT_ACTION_MENU_BENCH_GRAY;
+                TcgMessage_Show(B_WIN_ACTION_MENU, TCG_TEXT_ACTION_MENU_BENCH_GRAY);
             else
-                menu = TCG_TEXT_ACTION_MENU_BENCH;
+                TcgMessage_Show(B_WIN_ACTION_MENU, TCG_TEXT_ACTION_MENU_BENCH);
         }
-        TcgMessage_Show(B_WIN_ACTION_MENU, menu);
         gActionSelectionCursor[battler] = 0;
     }
     else
