@@ -1,4 +1,11 @@
 #include "global.h"
+#include "tcg.h"
+#include "tcg_hand.h"
+#include "tcg_field.h"
+#include "tcg_card_icons.h"
+#include "tcg_trainer_rules.h"
+#include "tcg_message.h"
+#include "item_icon.h"
 #include "malloc.h"
 #include "battle.h"
 #include "challenge_menu.h"
@@ -38,6 +45,7 @@
 #include "caps.h"
 #include "link.h"
 #include "link_rfu.h"
+#include "list_menu.h"
 #include "mail.h"
 #include "main.h"
 #include "menu.h"
@@ -144,6 +152,7 @@ enum {
 enum {
     PARTY_BOX_LEFT_COLUMN,
     PARTY_BOX_RIGHT_COLUMN,
+    PARTY_BOX_HAND_COLUMN,
 };
 
 enum {
@@ -231,6 +240,49 @@ EWRAM_DATA u8 gBattlePartyCurrentOrder[PARTY_SIZE / 2] = {0}; // bits 0-3 are th
 static EWRAM_DATA u8 sInitialLevel = 0;
 static EWRAM_DATA u8 sFinalLevel = 0;
 
+// TCG HAND view. The party screen is reused as the hand browser: the real
+// field party is backed up while the visible hand cards are projected through
+// sTcgHandMons, and restored when the menu closes or a card is played.
+static EWRAM_DATA bool8 sViewingTcgHand = FALSE;
+static EWRAM_DATA bool8 sTcgFieldPartyBackedUp = FALSE;
+static EWRAM_DATA struct Pokemon sTcgFieldPartyBackup[PARTY_SIZE];
+static EWRAM_DATA u8 sTcgFieldPartyBackupCount = 0;
+#define TCG_HAND_WINDOW_COUNT (TCG_HAND_MAX + 1)
+static EWRAM_DATA u8 sTcgTrainerIconSpriteIds[TCG_HAND_WINDOW_COUNT];
+static EWRAM_DATA struct Pokemon sTcgHandMons[TCG_HAND_MAX];
+
+static u8 GetPartyMenuSlotCount(void)
+{
+    return sViewingTcgHand ? TCG_HAND_MAX : PARTY_SIZE;
+}
+
+static u8 GetPartyMenuCancelSlot(void)
+{
+    return sViewingTcgHand ? TCG_HAND_MAX + 1 : PARTY_SIZE + 1;
+}
+
+static struct Pokemon *GetPartyMonFromPartyMenuId(s8 menuId)
+{
+    if (sViewingTcgHand && menuId >= 0 && menuId < TCG_HAND_MAX)
+        return &sTcgHandMons[menuId];
+    if (menuId < 0 || menuId >= PARTY_SIZE)
+        return &gParties[B_TRAINER_PLAYER][0];
+    return &gParties[B_TRAINER_PLAYER][menuId];
+}
+
+static bool8 IsPartyMenuConfirmSlot(s8 slot)
+{
+    return !sViewingTcgHand && slot == PARTY_SIZE;
+}
+
+static void SyncTcgHandToPartyMenu(void);
+static void RestoreTcgFieldFromPartyMenu(void);
+static void RestoreTcgFieldPartyForHandAction(void);
+static void LoadTcgHandIconPalettes(void);
+static bool8 IsTcgTrainerIconSprite(u8 spriteId);
+static void ResetTcgTrainerIconTracking(void);
+void ResetTcgPartyMenuState(void);
+
 // IWRAM common
 COMMON_DATA void (*gItemUseCB)(u8, TaskFunc) = NULL;
 
@@ -277,6 +329,7 @@ static void DisplayPartyPokemonDataToTeachMove(u8, enum Move);
 static enum CanMoveBeLearned CanTeachMove(struct Pokemon *, enum Move);
 static void DisplayPartyPokemonBarDetail(u8, const u8 *, u8, const u8 *);
 static void DisplayPartyPokemonBarDetailToFit(u8 windowId, const u8 *str, u8 color, const u8 *align, u32 width);
+static void DisplayTcgCardKind(u8 windowId, const u8 *str, u8 y, u8 rightEdge);
 static void DisplayPartyPokemonLevel(u8, struct PartyMenuBox *);
 static void DisplayPartyPokemonGender(u8, u16, u8 *, struct PartyMenuBox *);
 static void DisplayPartyPokemonHP(u16 hp, u16 maxHp, struct PartyMenuBox *menuBox);
@@ -329,6 +382,7 @@ static void Task_ReturnToChooseMonAfterText(u8);
 static void UpdateCurrentPartySelection(s8 *, s8);
 static void UpdatePartySelectionSingleLayout(s8 *, s8);
 static void UpdatePartySelectionDoubleLayout(s8 *, s8);
+static void UpdatePartySelectionTcgHandLayout(s8 *, s8);
 static s8 GetNewSlotDoubleLayout(s8, s8);
 static void PrintMessage(const u8 *);
 static void Task_PrintAndWaitForText(u8);
@@ -461,6 +515,7 @@ static void Task_BattlePyramidChooseMonHeldItems(u8);
 static void ShiftMoveSlot(struct BoxPokemon *, u8, u8);
 static void BlitBitmapToPartyWindow_LeftColumn(u8, u8, u8, u8, u8, bool8);
 static void BlitBitmapToPartyWindow_RightColumn(u8, u8, u8, u8, u8, bool8);
+static void BlitBitmapToPartyWindow_HandColumn(u8, u8, u8, u8, u8, bool8);
 static void CursorCb_Summary(u8);
 static void CursorCb_Switch(u8);
 static void CursorCb_Cancel1(u8);
@@ -559,11 +614,19 @@ static void InitPartyMenu(u8 menuType, u8 layout, u8 partyAction, bool8 keepCurs
 
         if (!keepCursorPos)
             gPartyMenu.slotId = 0;
-        else if (gPartyMenu.slotId > PARTY_SIZE - 1 || GetMonData(&gPlayerParty[gPartyMenu.slotId], MON_DATA_SPECIES) == SPECIES_NONE)
+        else if (gPartyMenu.slotId > GetPartyMenuSlotCount() - 1
+         || GetMonData(GetPartyMonFromPartyMenuId(gPartyMenu.slotId), MON_DATA_SPECIES) == SPECIES_NONE)
             gPartyMenu.slotId = 0;
 
-        if (gPlayerPartyCount == 0)
-            gPartyMenu.slotId = PARTY_SIZE + 1; // Cancel
+        if (sViewingTcgHand)
+        {
+            if (TcgHand_GetCount() == 0)
+                gPartyMenu.slotId = GetPartyMenuCancelSlot();
+        }
+        else if (gPartiesCount[B_TRAINER_PLAYER] == 0)
+        {
+            gPartyMenu.slotId = GetPartyMenuCancelSlot(); // Cancel
+        }
 
         gTextFlags.autoScroll = 0;
         CalculatePlayerPartyCount();
@@ -642,6 +705,7 @@ static bool8 ShowPartyMenu(void)
         break;
     case 4:
         FreeAllSpritePalettes();
+        TcgCardIcon_Reset();
         gMain.state++;
         break;
     case 5:
@@ -691,7 +755,10 @@ static bool8 ShowPartyMenu(void)
         gMain.state++;
         break;
     case 14:
-        LoadMonIconPalettes();
+        if (sViewingTcgHand)
+            LoadTcgHandIconPalettes();
+        else
+            LoadMonIconPalettes();
         gMain.state++;
         break;
     case 15:
@@ -765,6 +832,7 @@ static bool8 ReloadPartyMenu(void)
         break;
     case 4:
         FreeAllSpritePalettes();
+        TcgCardIcon_Reset();
         gMain.state++;
         break;
     case 5:
@@ -797,7 +865,10 @@ static bool8 ReloadPartyMenu(void)
         gMain.state++;
         break;
     case 12:
-        LoadMonIconPalettes();
+        if (sViewingTcgHand)
+            LoadTcgHandIconPalettes();
+        else
+            LoadMonIconPalettes();
         gMain.state++;
         break;
     case 13:
@@ -865,6 +936,117 @@ static void ResetPartyMenu(void)
     sPartyBgGfxTilemap = NULL;
 }
 
+static void ResetTcgTrainerIconTracking(void)
+{
+    u8 i;
+
+    for (i = 0; i < TCG_HAND_WINDOW_COUNT; i++)
+        sTcgTrainerIconSpriteIds[i] = MAX_SPRITES;
+}
+
+void ResetTcgPartyMenuState(void)
+{
+    sViewingTcgHand = FALSE;
+    sTcgFieldPartyBackedUp = FALSE;
+    ResetTcgTrainerIconTracking();
+}
+
+static void SyncTcgHandToPartyMenu(void)
+{
+    u8 i;
+
+    if (!sTcgFieldPartyBackedUp)
+    {
+        for (i = 0; i < PARTY_SIZE; i++)
+            sTcgFieldPartyBackup[i] = gParties[B_TRAINER_PLAYER][i];
+        sTcgFieldPartyBackupCount = gPartiesCount[B_TRAINER_PLAYER];
+        sTcgFieldPartyBackedUp = TRUE;
+    }
+
+    sViewingTcgHand = TRUE;
+    gTcgHand.scroll = 0;
+
+    for (i = 0; i < TCG_HAND_MAX; i++)
+    {
+        u16 cardId = (i < gTcgHand.count) ? TcgHand_GetCard(i) : 0;
+
+        if (cardId != 0)
+            CreateTempMonFromCardId(&sTcgHandMons[i], cardId);
+        else
+            ZeroMonData(&sTcgHandMons[i]);
+    }
+}
+
+static void RestoreTcgFieldFromPartyMenu(void)
+{
+    u8 i;
+
+    if (sTcgFieldPartyBackedUp)
+    {
+        for (i = 0; i < PARTY_SIZE; i++)
+            gParties[B_TRAINER_PLAYER][i] = sTcgFieldPartyBackup[i];
+        gPartiesCount[B_TRAINER_PLAYER] = sTcgFieldPartyBackupCount;
+        CalculatePlayerPartyCount();
+        sTcgFieldPartyBackedUp = FALSE;
+    }
+    sViewingTcgHand = FALSE;
+}
+
+// Put the real field back into gParties before calling TcgField_* helpers. On
+// success the updated field is copied into the backup so the eventual menu
+// close still restores it; on failure the hand is projected again.
+static void RestoreTcgFieldPartyForHandAction(void)
+{
+    u8 i;
+
+    if (!sTcgFieldPartyBackedUp)
+        return;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+        gParties[B_TRAINER_PLAYER][i] = sTcgFieldPartyBackup[i];
+    gPartiesCount[B_TRAINER_PLAYER] = sTcgFieldPartyBackupCount;
+    CalculatePlayerPartyCount();
+}
+
+static void LoadTcgHandIconPalettes(void)
+{
+    u8 i;
+
+    for (i = 0; i < TCG_HAND_MAX; i++)
+    {
+        struct Pokemon *mon = &sTcgHandMons[i];
+        const struct TcgCardInfo *info;
+        u16 species = GetMonData(mon, MON_DATA_SPECIES);
+
+        if (species == SPECIES_NONE)
+            continue;
+
+        info = GetTcgCardInfo(GetMonCardId(mon));
+        if (info != NULL
+         && (info->cardType == CARD_TYPE_TRAINER_ITEM || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+            continue;
+
+        LoadMonIconPalette(species);
+    }
+}
+
+static bool8 IsTcgTrainerIconSprite(u8 spriteId)
+{
+    u8 i;
+
+    if (spriteId >= MAX_SPRITES || !gSprites[spriteId].inUse)
+        return FALSE;
+    if (gSprites[spriteId].callback != SpriteCallbackDummy)
+        return FALSE;
+
+    for (i = 0; i < TCG_HAND_WINDOW_COUNT; i++)
+    {
+        if (sTcgTrainerIconSpriteIds[i] == spriteId)
+            return TRUE;
+    }
+    return FALSE;
+}
+
 static bool8 AllocPartyMenuBg(void)
 {
     sPartyBgTilemapBuffer = Alloc(0x800);
@@ -928,6 +1110,22 @@ static bool8 AllocPartyMenuBgGfx(void)
         PartyPaletteBufferCopy(8);
         sPartyMenuInternal->data[0]++;
         break;
+    case 8:
+        PartyPaletteBufferCopy(9);
+        sPartyMenuInternal->data[0]++;
+        break;
+    case 9:
+        PartyPaletteBufferCopy(10);
+        sPartyMenuInternal->data[0]++;
+        break;
+    case 10:
+        PartyPaletteBufferCopy(11);
+        sPartyMenuInternal->data[0]++;
+        break;
+    case 11:
+        PartyPaletteBufferCopy(12);
+        sPartyMenuInternal->data[0]++;
+        break;
     default:
         return TRUE;
     }
@@ -943,6 +1141,9 @@ static void PartyPaletteBufferCopy(u8 palNum)
 
 static void FreePartyPointers(void)
 {
+    TcgCardIcon_FreeSharedItemPalette();
+    FreeMonIconPalettes();
+
     if (sPartyMenuInternal)
         Free(sPartyMenuInternal);
     if (sPartyBgTilemapBuffer)
@@ -956,24 +1157,35 @@ static void FreePartyPointers(void)
 
 static void InitPartyMenuBoxes(u8 layout)
 {
-    sPartyMenuBoxes = Alloc(sizeof(struct PartyMenuBox[PARTY_SIZE]));
+    sPartyMenuBoxes = Alloc(sizeof(struct PartyMenuBox[TCG_HAND_MAX]));
     LoadPartyMenuBoxes(layout);
 }
 
 static void LoadPartyMenuBoxes(u8 layout)
 {
     u32 i;
+    u32 slotCount = GetPartyMenuSlotCount();
 
-    for (i = 0; i < PARTY_SIZE; i++)
+    for (i = 0; i < slotCount; i++)
     {
         sPartyMenuBoxes[i].infoRects = &sPartyBoxInfoRects[PARTY_BOX_RIGHT_COLUMN];
-        sPartyMenuBoxes[i].spriteCoords = sPartyMenuSpriteCoords[layout][i];
-        sPartyMenuBoxes[i].windowId = i;
+        sPartyMenuBoxes[i].spriteCoords = sViewingTcgHand
+            ? sTcgHandSpriteCoords[i]
+            : sPartyMenuSpriteCoords[layout][i];
+        sPartyMenuBoxes[i].windowId = sViewingTcgHand && i >= PARTY_SIZE ? i + 1 : i;
         sPartyMenuBoxes[i].monSpriteId = SPRITE_NONE;
         sPartyMenuBoxes[i].itemSpriteId = SPRITE_NONE;
         sPartyMenuBoxes[i].pokeballSpriteId = SPRITE_NONE;
         sPartyMenuBoxes[i].statusSpriteId = SPRITE_NONE;
     }
+
+    if (sViewingTcgHand)
+    {
+        for (i = 0; i < TCG_HAND_MAX; i++)
+            sPartyMenuBoxes[i].infoRects = &sPartyBoxInfoRects[PARTY_BOX_HAND_COLUMN];
+        return;
+    }
+
     // The first party mon goes in the left column
     sPartyMenuBoxes[0].infoRects = &sPartyBoxInfoRects[PARTY_BOX_LEFT_COLUMN];
 
@@ -996,9 +1208,9 @@ static void RenderPartyMenuBox(u8 slot)
         PutWindowTilemap(sPartyMenuBoxes[slot].windowId);
         ScheduleBgCopyTilemapToVram(2);
     }
-    else if (gPlayerPartyCount != 0)
+    else if (sViewingTcgHand || gPlayerPartyCount != 0)
     {
-        if (GetMonData(&gPlayerParty[slot], MON_DATA_SPECIES) == SPECIES_NONE)
+        if (GetMonData(GetPartyMonFromPartyMenuId(slot), MON_DATA_SPECIES) == SPECIES_NONE)
         {
             DrawEmptySlot(sPartyMenuBoxes[slot].windowId);
             LoadPartyBoxPalette(&sPartyMenuBoxes[slot], PARTY_PAL_NO_MON);
@@ -1033,26 +1245,55 @@ static void RenderPartyMenuBox(u8 slot)
 
 static void DisplayPartyPokemonData(u8 slot)
 {
-    if (GetMonData(&gPlayerParty[slot], MON_DATA_IS_EGG))
+    struct Pokemon *mon = GetPartyMonFromPartyMenuId(slot);
+    u16 cardId = sViewingTcgHand ? GetMonCardId(mon) : 0;
+    const struct TcgCardInfo *info = sViewingTcgHand ? GetTcgCardInfo(cardId) : NULL;
+
+    if (info != NULL && (info->cardType == CARD_TYPE_TRAINER_ITEM || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+    {
+        u8 str[16];
+        u8 rightEdge;
+
+        sPartyMenuBoxes[slot].infoRects->blitFunc(sPartyMenuBoxes[slot].windowId, 0, 0, 0, 0, TRUE);
+        DisplayPartyPokemonNickname(mon, &sPartyMenuBoxes[slot], 0);
+
+        str[0] = CHAR_EXTRA_SYMBOL;
+        str[1] = CHAR_NO;
+        TcgFormatCardNumber(cardId, str + 2);
+        DisplayPartyPokemonBarDetail(sPartyMenuBoxes[slot].windowId, str, 0, &sPartyMenuBoxes[slot].infoRects->dimensions[4]);
+
+        rightEdge = sPartyMenuBoxes[slot].infoRects->dimensions[16] + sPartyMenuBoxes[slot].infoRects->dimensions[18] + 2;
+        DisplayTcgCardKind(
+            sPartyMenuBoxes[slot].windowId,
+            (info->cardType == CARD_TYPE_TRAINER_SUPPORTER) ? COMPOUND_STRING("SUPPORTER") : COMPOUND_STRING("ITEM"),
+            sPartyMenuBoxes[slot].infoRects->dimensions[13],
+            rightEdge);
+        CopyWindowToVram(sPartyMenuBoxes[slot].windowId, COPYWIN_GFX);
+    }
+    else if (GetMonData(mon, MON_DATA_IS_EGG))
     {
         sPartyMenuBoxes[slot].infoRects->blitFunc(sPartyMenuBoxes[slot].windowId, 0, 0, 0, 0, TRUE);
-        DisplayPartyPokemonNickname(&gPlayerParty[slot], &sPartyMenuBoxes[slot], 0);
+        if (!sViewingTcgHand)
+            DisplayPartyPokemonNickname(mon, &sPartyMenuBoxes[slot], 0);
     }
     else
     {
         sPartyMenuBoxes[slot].infoRects->blitFunc(sPartyMenuBoxes[slot].windowId, 0, 0, 0, 0, FALSE);
-        DisplayPartyPokemonNickname(&gPlayerParty[slot], &sPartyMenuBoxes[slot], 0);
-        DisplayPartyPokemonLevelCheck(&gPlayerParty[slot], &sPartyMenuBoxes[slot], 0);
-        DisplayPartyPokemonGenderNidoranCheck(&gPlayerParty[slot], &sPartyMenuBoxes[slot], 0);
-        DisplayPartyPokemonHPCheck(&gPlayerParty[slot], &sPartyMenuBoxes[slot], 0);
-        DisplayPartyPokemonMaxHPCheck(&gPlayerParty[slot], &sPartyMenuBoxes[slot], 0);
-        DisplayPartyPokemonHPBarCheck(&gPlayerParty[slot], &sPartyMenuBoxes[slot]);
+        if (!sViewingTcgHand)
+            DisplayPartyPokemonNickname(mon, &sPartyMenuBoxes[slot], 0);
+        else
+            DisplayPartyPokemonNickname(mon, &sPartyMenuBoxes[slot], 0);
+        DisplayPartyPokemonLevelCheck(mon, &sPartyMenuBoxes[slot], 0);
+        DisplayPartyPokemonGenderNidoranCheck(mon, &sPartyMenuBoxes[slot], 0);
+        DisplayPartyPokemonHPCheck(mon, &sPartyMenuBoxes[slot], 0);
+        DisplayPartyPokemonMaxHPCheck(mon, &sPartyMenuBoxes[slot], 0);
+        DisplayPartyPokemonHPBarCheck(mon, &sPartyMenuBoxes[slot]);
     }
 }
 
 static void DisplayPartyPokemonDescriptionData(u8 slot, u8 stringID)
 {
-    struct Pokemon *mon = &gPlayerParty[slot];
+    struct Pokemon *mon = GetPartyMonFromPartyMenuId(slot);
 
     sPartyMenuBoxes[slot].infoRects->blitFunc(sPartyMenuBoxes[slot].windowId, 0, 0, 0, 0, TRUE);
     DisplayPartyPokemonNickname(mon, &sPartyMenuBoxes[slot], 0);
@@ -1205,7 +1446,7 @@ static void DisplayPartyPokemonDataForMultiBattle(u8 slot)
 static bool8 RenderPartyMenuBoxes(void)
 {
     RenderPartyMenuBox(sPartyMenuInternal->data[0]);
-    if (++sPartyMenuInternal->data[0] == PARTY_SIZE)
+    if (++sPartyMenuInternal->data[0] == GetPartyMenuSlotCount())
         return TRUE;
     else
         return FALSE;
@@ -1219,6 +1460,17 @@ static u8 *GetPartyMenuBgTile(u16 tileId)
 static void CreatePartyMonSprites(u8 slot)
 {
     u8 actualSlot;
+
+    if (sViewingTcgHand)
+    {
+        if (slot < TCG_HAND_MAX
+         && GetMonData(&sTcgHandMons[slot], MON_DATA_SPECIES) != SPECIES_NONE)
+        {
+            CreatePartyMonIconSprite(&sTcgHandMons[slot], &sPartyMenuBoxes[slot], slot);
+            CreatePartyMonPokeballSprite(&sTcgHandMons[slot], &sPartyMenuBoxes[slot]);
+        }
+        return;
+    }
 
     if (gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_SHOWCASE && slot >= MULTI_PARTY_SIZE)
     {
@@ -1249,7 +1501,7 @@ static void CreatePartyMonSprites(u8 slot)
 static bool8 CreatePartyMonSpritesLoop(void)
 {
     CreatePartyMonSprites(sPartyMenuInternal->data[0]);
-    if (++sPartyMenuInternal->data[0] == PARTY_SIZE)
+    if (++sPartyMenuInternal->data[0] == GetPartyMenuSlotCount())
         return TRUE;
     else
         return FALSE;
@@ -1281,6 +1533,37 @@ static void CreateCancelConfirmPokeballSprites(void)
 void AnimatePartySlot(u8 slot, u8 animNum)
 {
     u8 spriteId;
+
+    if (sViewingTcgHand && slot == TCG_HAND_MAX + 1)
+    {
+        // Use the vanilla CANCEL tilemap palette area, including the extra
+        // column at x=23 that belongs to the original button graphic.
+        if (animNum == 0)
+            SetBgTilemapPalette(1, 23, 17, 7, 2, 1);
+        else
+            SetBgTilemapPalette(1, 23, 17, 7, 2, 2);
+        spriteId = sPartyMenuInternal->spriteIdCancelPokeball;
+        PartyMenuStartSpriteAnim(spriteId, animNum);
+        ScheduleBgCopyTilemapToVram(1);
+        return;
+    }
+
+    if (sViewingTcgHand)
+    {
+        // In HAND, slots 6..9 are real cards, not the vanilla Confirm/Cancel
+        // buttons. Handling every card slot here prevents a card slot from
+        // being sent into StartSpriteAnim with the 0x7F sentinel.
+        if (slot < TCG_HAND_MAX)
+        {
+            if (GetMonData(&sTcgHandMons[slot], MON_DATA_SPECIES) != SPECIES_NONE)
+            {
+                LoadPartyBoxPalette(&sPartyMenuBoxes[slot], GetPartyBoxPaletteFlags(slot, animNum));
+                AnimateSelectedPartyIcon(sPartyMenuBoxes[slot].monSpriteId, animNum);
+                PartyMenuStartSpriteAnim(sPartyMenuBoxes[slot].pokeballSpriteId, animNum);
+            }
+        }
+        return;
+    }
 
     switch (slot)
     {
@@ -1326,10 +1609,11 @@ void AnimatePartySlot(u8 slot, u8 animNum)
 static u8 GetPartyBoxPaletteFlags(u8 slot, u8 animNum)
 {
     u8 palFlags = 0;
+    struct Pokemon *mon = GetPartyMonFromPartyMenuId(slot);
 
     if (animNum == 1)
         palFlags |= PARTY_PAL_SELECTED;
-    if (GetMonData(&gPlayerParty[slot], MON_DATA_HP) == 0)
+    if (GetMonData(mon, MON_DATA_HP) == 0)
         palFlags |= PARTY_PAL_FAINTED;
     if (PartyBoxPal_ParnterOrDisqualifiedInArena(slot) == TRUE)
         palFlags |= PARTY_PAL_MULTI_ALT;
@@ -1393,8 +1677,15 @@ static void Task_ClosePartyMenuAndSetCB2(u8 taskId)
 {
     if (!gPaletteFade.active)
     {
-        if (gPartyMenu.menuType == PARTY_MENU_TYPE_IN_BATTLE)
+        if (sViewingTcgHand || sTcgFieldPartyBackedUp)
+        {
+            if (sPartyMenuInternal->exitCallback != CB2_ShowPokemonSummaryScreen)
+                RestoreTcgFieldFromPartyMenu();
+        }
+        else if (gPartyMenu.menuType == PARTY_MENU_TYPE_IN_BATTLE)
+        {
             UpdatePartyToFieldOrder();
+        }
 
         if (sPartyMenuInternal->exitCallback != NULL)
             SetMainCallback2(sPartyMenuInternal->exitCallback);
@@ -1447,6 +1738,8 @@ void Task_HandleChooseMonInput(u8 taskId)
 
 static s8 *GetCurrentPartySlotPtr(void)
 {
+    if (sViewingTcgHand)
+        return &gPartyMenu.slotId;
     if (gPartyMenu.action == PARTY_ACTION_SWITCH || gPartyMenu.action == PARTY_ACTION_SOFTBOILED)
         return &gPartyMenu.slotId2;
     else
@@ -1455,7 +1748,7 @@ static s8 *GetCurrentPartySlotPtr(void)
 
 static void HandleChooseMonSelection(u8 taskId, s8 *slotPtr)
 {
-    if (*slotPtr == PARTY_SIZE)
+    if (IsPartyMenuConfirmSlot(*slotPtr))
     {
         gPartyMenu.task(taskId);
     }
@@ -1598,6 +1891,14 @@ static bool8 DoesSelectedMonKnowHM(u8 *slotPtr)
 
 static void HandleChooseMonCancel(u8 taskId, s8 *slotPtr)
 {
+    // During the opening Active choice, closing the hand would leave the intro
+    // with no Active and send the flow back into this menu forever.
+    if (sViewingTcgHand && !gTcgBattleState.activeMonPlaced)
+    {
+        PlaySE(SE_FAILURE);
+        return;
+    }
+
     switch (gPartyMenu.action)
     {
     case PARTY_ACTION_SEND_OUT:
@@ -1625,7 +1926,7 @@ static void HandleChooseMonCancel(u8 taskId, s8 *slotPtr)
             if (!MenuHelpers_IsLinkActive())
                 gSpecialVar_0x8004 = PARTY_SIZE + 1;
             gPartyMenuUseExitCallback = FALSE;
-            *slotPtr = PARTY_SIZE + 1;
+            *slotPtr = GetPartyMenuCancelSlot();
             Task_ClosePartyMenu(taskId);
         }
         break;
@@ -1731,13 +2032,13 @@ static u16 PartyMenuButtonHandler(s8 *slotPtr)
     if (JOY_NEW(START_BUTTON))
         return START_BUTTON;
 
-    if (!InBattlePike())
+    if (!InBattlePike() && !sViewingTcgHand)
     {
         if (JOY_NEW(SELECT_BUTTON) && CalculatePlayerPartyCount() >= 2 && !IsInvalidPartyMenuActionType(gPartyMenu.action))
         {
             if (gPartyMenu.menuType != PARTY_MENU_TYPE_FIELD)
                 return 0;
-            if (*slotPtr == PARTY_SIZE + 1)
+            if (*slotPtr == GetPartyMenuCancelSlot())
                 return 0;
             if (gPartyMenu.action != PARTY_ACTION_SWITCH)
             {
@@ -1748,14 +2049,15 @@ static u16 PartyMenuButtonHandler(s8 *slotPtr)
         }
     }
 
-    if (movementDir && gPlayerPartyCount != 0)
+    if (movementDir
+     && (sViewingTcgHand ? TcgHand_GetCount() != 0 : gPlayerPartyCount != 0))
     {
         UpdateCurrentPartySelection(slotPtr, movementDir);
         return 0;
     }
 
     // Pressed Cancel
-    if (JOY_NEW(A_BUTTON) && *slotPtr == PARTY_SIZE + 1)
+    if (JOY_NEW(A_BUTTON) && *slotPtr == GetPartyMenuCancelSlot())
         return B_BUTTON;
 
     return JOY_NEW(A_BUTTON | B_BUTTON);
@@ -1766,7 +2068,9 @@ static void UpdateCurrentPartySelection(s8 *slotPtr, s8 movementDir)
     s8 newSlotId = *slotPtr;
     u8 layout = gPartyMenu.layout;
 
-    if (layout == PARTY_LAYOUT_SINGLE)
+    if (sViewingTcgHand)
+        UpdatePartySelectionTcgHandLayout(slotPtr, movementDir);
+    else if (layout == PARTY_LAYOUT_SINGLE)
         UpdatePartySelectionSingleLayout(slotPtr, movementDir);
     else
         UpdatePartySelectionDoubleLayout(slotPtr, movementDir);
@@ -1777,6 +2081,60 @@ static void UpdateCurrentPartySelection(s8 *slotPtr, s8 movementDir)
         AnimatePartySlot(newSlotId, 0);
         AnimatePartySlot(*slotPtr, 1);
     }
+}
+
+static void UpdatePartySelectionTcgHandLayout(s8 *slotPtr, s8 movementDir)
+{
+    s8 count = TcgHand_GetCount();
+    s8 cancelSlot = GetPartyMenuCancelSlot();
+    s8 slot = *slotPtr;
+
+    if (count == 0)
+    {
+        *slotPtr = cancelSlot;
+        return;
+    }
+
+    if (slot == cancelSlot)
+    {
+        if (movementDir == MENU_DIR_UP)
+            *slotPtr = count - 1;
+        return;
+    }
+
+    if (slot < 0 || slot >= count)
+        slot = 0;
+
+    switch (movementDir)
+    {
+    case MENU_DIR_LEFT:
+        if (slot & 1)
+            slot--;
+        break;
+    case MENU_DIR_RIGHT:
+        if (!(slot & 1) && slot + 1 < count)
+            slot++;
+        break;
+    case MENU_DIR_UP:
+        if (slot < 2)
+        {
+            *slotPtr = cancelSlot;
+            return;
+        }
+        slot -= 2;
+        break;
+    case MENU_DIR_DOWN:
+        if (slot + 2 < count)
+            slot += 2;
+        else
+        {
+            *slotPtr = cancelSlot;
+            return;
+        }
+        break;
+    }
+
+    *slotPtr = slot;
 }
 
 static void UpdatePartySelectionSingleLayout(s8 *slotPtr, s8 movementDir)
@@ -2310,6 +2668,13 @@ static enum CanMoveBeLearned CanTeachMove(struct Pokemon *mon, enum Move move)
 
 static void InitPartyMenuWindows(u8 layout)
 {
+    if (sViewingTcgHand)
+    {
+        InitWindows(sTcgHandPartyMenuWindowTemplate);
+        LoadPartyMenuWindows();
+        return;
+    }
+
     switch (layout)
     {
     case PARTY_LAYOUT_SINGLE:
@@ -2331,8 +2696,10 @@ static void InitPartyMenuWindows(u8 layout)
 static void LoadPartyMenuWindows(void)
 {
     u32 i;
+    u32 windowCount = sViewingTcgHand ? TCG_HAND_MAX + 1 : PARTY_SIZE;
+
     DeactivateAllTextPrinters();
-    for (i = 0; i < PARTY_SIZE; i++)
+    for (i = 0; i < windowCount; i++)
         FillWindowPixelBuffer(i, PIXEL_FILL(0));
     LoadUserWindowBorderGfx(0, 0x4F, BG_PLTT_ID(13));
     LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(14), PLTT_SIZE_4BPP);
@@ -2350,18 +2717,24 @@ static void CreateCancelConfirmWindows(bool8 chooseHalf)
     {
         if (chooseHalf == TRUE)
         {
-            confirmWindowId = AddWindow(&sConfirmButtonWindowTemplate);
+            confirmWindowId = AddWindow(sViewingTcgHand
+                ? &sTcgHandConfirmButtonWindowTemplate
+                : &sConfirmButtonWindowTemplate);
             FillWindowPixelBuffer(confirmWindowId, PIXEL_FILL(0));
             mainOffset = GetStringCenterAlignXOffset(FONT_SMALL, gMenuText_Confirm, 48);
             AddTextPrinterParameterized4(confirmWindowId, FONT_SMALL, mainOffset, 1, 0, 0, sFontColorTable[0], TEXT_SKIP_DRAW, gMenuText_Confirm);
             PutWindowTilemap(confirmWindowId);
             CopyWindowToVram(confirmWindowId, COPYWIN_GFX);
-            cancelWindowId = AddWindow(&sMultiCancelButtonWindowTemplate);
+            cancelWindowId = AddWindow(sViewingTcgHand
+                ? &sTcgHandCancelButtonWindowTemplate
+                : &sMultiCancelButtonWindowTemplate);
             offset = 0;
         }
         else
         {
-            cancelWindowId = AddWindow(&sCancelButtonWindowTemplate);
+            cancelWindowId = AddWindow(sViewingTcgHand
+                ? &sTcgHandCancelButtonWindowTemplate
+                : &sCancelButtonWindowTemplate);
             offset = 3;
         }
         FillWindowPixelBuffer(cancelWindowId, PIXEL_FILL(0));
@@ -2379,6 +2752,14 @@ static void CreateCancelConfirmWindows(bool8 chooseHalf)
         }
         PutWindowTilemap(cancelWindowId);
         CopyWindowToVram(cancelWindowId, COPYWIN_GFX);
+        if (sViewingTcgHand)
+        {
+            // Initialize the vanilla CANCEL button tilemap to its normal
+            // palette so a previous selected state never leaves the orange
+            // palette over the button.
+            SetBgTilemapPalette(1, 23, 17, 7, 2, 1);
+            ScheduleBgCopyTilemapToVram(1);
+        }
         ScheduleBgCopyTilemapToVram(0);
     }
 }
@@ -2431,9 +2812,56 @@ static void BlitBitmapToPartyWindow_RightColumn(u8 windowId, u8 x, u8 y, u8 widt
         BlitBitmapToPartyWindow(windowId, sSlotTilemap_WideNoHP, 18, x, y, width, height);
 }
 
+// The wide card tilemap is 18 tiles across. The hand column is 14 tiles:
+// keep the left border/Pok? Ball, body, the vanilla HP prefix/frame and the
+// right border.
+static const u8 sHandTilemapColumns[14] =
+    {0, 1, 2, 3, 4, 9, 10, 11, 12, 13, 14, 15, 16, 17};
+
+static void BlitHandTilemapToPartyWindow(u8 windowId, const u8 *tilemap,
+                                         u8 x, u8 y, u8 width, u8 height)
+{
+    u8 *pixels;
+    u8 row, col;
+
+    if (width == 0 && height == 0)
+    {
+        x = 0;
+        y = 0;
+        width = 14;
+        height = 3;
+    }
+
+    pixels = AllocZeroed(height * width * 32);
+    if (pixels == NULL)
+        return;
+
+    for (row = 0; row < height; row++)
+    {
+        for (col = 0; col < width; col++)
+        {
+            u8 srcCol = sHandTilemapColumns[x + col];
+            CpuCopy16(GetPartyMenuBgTile(tilemap[srcCol + (y + row) * 18]),
+                      &pixels[(row * width + col) * 32], 32);
+        }
+    }
+    BlitBitmapToWindow(windowId, pixels, x * 8, y * 8, width * 8, height * 8);
+    Free(pixels);
+}
+
+static void BlitBitmapToPartyWindow_HandColumn(u8 windowId, u8 x, u8 y, u8 width, u8 height, bool8 hideHP)
+{
+    BlitHandTilemapToPartyWindow(windowId,
+        hideHP ? sSlotTilemap_WideNoHP : sSlotTilemap_Wide,
+        x, y, width, height);
+}
+
 static void DrawEmptySlot(u8 windowId)
 {
-    BlitBitmapToPartyWindow(windowId, sSlotTilemap_WideEmpty, 18, 0, 0, 18, 3);
+    if (sViewingTcgHand)
+        BlitHandTilemapToPartyWindow(windowId, sSlotTilemap_WideEmpty, 0, 0, 14, 3);
+    else
+        BlitBitmapToPartyWindow(windowId, sSlotTilemap_WideEmpty, 18, 0, 0, 18, 3);
 }
 
 #define LOAD_PARTY_BOX_PAL(paletteIds, paletteOffsets)                                                    \
@@ -2525,6 +2953,13 @@ static void DisplayPartyPokemonBarDetail(u8 windowId, const u8 *str, u8 color, c
     AddTextPrinterParameterized3(windowId, FONT_SMALL, align[0], align[1], sFontColorTable[color], 0, str);
 }
 
+static void DisplayTcgCardKind(u8 windowId, const u8 *str, u8 y, u8 rightEdge)
+{
+    u8 x = GetStringRightAlignXOffset(FONT_SMALL, str, rightEdge);
+
+    AddTextPrinterParameterized3(windowId, FONT_SMALL, x, y, sFontColorTable[0], 0, str);
+}
+
 static void DisplayPartyPokemonBarDetailToFit(u8 windowId, const u8 *str, u8 color, const u8 *align, u32 width)
 {
     AddTextPrinterParameterized3(windowId, GetFontIdToFit(str, FONT_SMALL, 0, width), align[0], align[1], sFontColorTable[color], 0, str);
@@ -2532,14 +2967,32 @@ static void DisplayPartyPokemonBarDetailToFit(u8 windowId, const u8 *str, u8 col
 
 static void DisplayPartyPokemonNickname(struct Pokemon *mon, struct PartyMenuBox *menuBox, u8 c)
 {
-    u8 nickname[POKEMON_NAME_LENGTH + 1];
+    u8 nickname[32];
+    const struct TcgCardInfo *cardInfo = sViewingTcgHand ? GetTcgCardInfo(GetMonCardId(mon)) : NULL;
 
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
     {
         if (c == 1)
             menuBox->infoRects->blitFunc(menuBox->windowId, menuBox->infoRects->dimensions[0] >> 3, menuBox->infoRects->dimensions[1] >> 3, menuBox->infoRects->dimensions[2] >> 3, menuBox->infoRects->dimensions[3] >> 3, FALSE);
-        GetMonNickname(mon, nickname);
-        DisplayPartyPokemonBarDetailToFit(menuBox->windowId, nickname, 0, menuBox->infoRects->dimensions, 50);
+        if (cardInfo != NULL && cardInfo->name != NULL)
+            StringCopyN(nickname, cardInfo->name, sizeof(nickname) - 1);
+        else
+            GetMonNickname(mon, nickname);
+        nickname[sizeof(nickname) - 1] = EOS;
+
+        if (sViewingTcgHand)
+        {
+            u8 length = 0;
+
+            while (nickname[length] != EOS)
+                length++;
+            if (length > 12)
+                nickname[12] = EOS;
+        }
+
+        DisplayPartyPokemonBarDetailToFit(menuBox->windowId, nickname, 0,
+            menuBox->infoRects->dimensions,
+            sViewingTcgHand ? menuBox->infoRects->dimensions[2] : 50);
     }
 }
 
@@ -2553,7 +3006,25 @@ static void DisplayPartyPokemonLevelCheck(struct Pokemon *mon, struct PartyMenuB
             if (c != 0)
                 menuBox->infoRects->blitFunc(menuBox->windowId, menuBox->infoRects->dimensions[4] >> 3, (menuBox->infoRects->dimensions[5] >> 3) + 1, menuBox->infoRects->dimensions[6] >> 3, menuBox->infoRects->dimensions[7] >> 3, FALSE);
             if (c != 2)
-                DisplayPartyPokemonLevel(GetMonData(mon, MON_DATA_LEVEL), menuBox);
+            {
+                if (sViewingTcgHand)
+                {
+                    u16 cardId = GetMonCardId(mon);
+                    u8 str[16];
+
+                    str[0] = CHAR_EXTRA_SYMBOL;
+                    str[1] = CHAR_NO;
+                    if (cardId != 0)
+                        TcgFormatCardNumber(cardId, str + 2);
+                    else
+                        ConvertIntToDecimalStringN(str + 2, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
+                    DisplayPartyPokemonBarDetail(menuBox->windowId, str, 0, &menuBox->infoRects->dimensions[4]);
+                }
+                else
+                {
+                    DisplayPartyPokemonLevel(GetMonData(mon, MON_DATA_LEVEL), menuBox);
+                }
+            }
         }
     }
 }
@@ -2569,6 +3040,9 @@ static void DisplayPartyPokemonLevel(u8 level, struct PartyMenuBox *menuBox)
 static void DisplayPartyPokemonGenderNidoranCheck(struct Pokemon *mon, struct PartyMenuBox *menuBox, u8 c)
 {
     u8 nickname[POKEMON_NAME_LENGTH + 1];
+
+    if (sViewingTcgHand)
+        return; // TCG cards have no gender symbols
 
     if (c == 1)
         menuBox->infoRects->blitFunc(menuBox->windowId, menuBox->infoRects->dimensions[8] >> 3, (menuBox->infoRects->dimensions[9] >> 3) + 1, menuBox->infoRects->dimensions[10] >> 3, menuBox->infoRects->dimensions[11] >> 3, FALSE);
@@ -2622,7 +3096,25 @@ static void DisplayParty4DigitsHP(struct PartyMenuBox *menuBox, const u8 *str, c
 static void DisplayPartyPokemonHP(u16 hp, u16 maxhp, struct PartyMenuBox *menuBox)
 {
     bool32 fourDigits = (maxhp >= 1000);
-    u8 *strOut = ConvertIntToDecimalStringN(gStringVar1, hp, STR_CONV_MODE_RIGHT_ALIGN, fourDigits ? 4 : 3);
+    u8 *strOut;
+
+    if (sViewingTcgHand)
+    {
+        u8 rightEdge = menuBox->infoRects->dimensions[16] + menuBox->infoRects->dimensions[18] + 2;
+        u8 *ptr = ConvertIntToDecimalStringN(gStringVar1, hp, STR_CONV_MODE_LEFT_ALIGN, 4);
+        u8 x;
+
+        *ptr++ = CHAR_SLASH;
+        *ptr++ = CHAR_SPACE;
+        ConvertIntToDecimalStringN(ptr, maxhp, STR_CONV_MODE_LEFT_ALIGN, 4);
+
+        x = GetStringRightAlignXOffset(FONT_SMALL, gStringVar1, rightEdge);
+        AddTextPrinterParameterized3(menuBox->windowId, FONT_SMALL, x,
+            menuBox->infoRects->dimensions[13], sFontColorTable[0], 0, gStringVar1);
+        return;
+    }
+
+    strOut = ConvertIntToDecimalStringN(gStringVar1, hp, STR_CONV_MODE_RIGHT_ALIGN, fourDigits ? 4 : 3);
 
     strOut[0] = CHAR_SLASH;
     strOut[1] = EOS;
@@ -2635,6 +3127,9 @@ static void DisplayPartyPokemonHP(u16 hp, u16 maxhp, struct PartyMenuBox *menuBo
 
 static void DisplayPartyPokemonMaxHPCheck(struct Pokemon *mon, struct PartyMenuBox *menuBox, u8 c)
 {
+    if (sViewingTcgHand)
+        return;
+
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
     {
         if (c != 0)
@@ -2752,7 +3247,9 @@ void DisplayPartyMenuStdMessage(u32 stringId)
             *windowPtr = AddWindow(&sOrderWhichApplianceMsgWindowTemplate);
             break;
         default:
-            *windowPtr = AddWindow(&sDefaultPartyMsgWindowTemplate);
+            *windowPtr = AddWindow(sViewingTcgHand
+                ? &sTcgHandDefaultMsgWindowTemplate
+                : &sDefaultPartyMsgWindowTemplate);
             break;
         }
 
@@ -2763,7 +3260,7 @@ void DisplayPartyMenuStdMessage(u32 stringId)
             else if (!ShouldUseChooseMonText())
                 stringId = PARTY_MSG_CHOOSE_MON_OR_CANCEL;
 
-            if (gPlayerPartyCount == 0)
+            if (!sViewingTcgHand && gPlayerPartyCount == 0)
                 stringId = PARTY_MSG_NO_POKEMON;
         }
         DrawStdFrameWithCustomTileAndPalette(*windowPtr, FALSE, 0x4F, 13);
@@ -2779,7 +3276,7 @@ static bool8 ShouldUseChooseMonText(void)
     u8 i;
     u8 numAliveMons = 0;
 
-    if (gPartyMenu.action == PARTY_ACTION_SEND_OUT)
+    if (sViewingTcgHand || gPartyMenu.action == PARTY_ACTION_SEND_OUT)
         return TRUE;
 
     for (i = 0; i < PARTY_SIZE; i++)
@@ -3088,14 +3585,23 @@ static u8 GetPartyMenuActionsType(struct Pokemon *mon)
 
 static bool8 CreateSelectionWindow(u8 taskId)
 {
-    struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
+    struct Pokemon *party = gParties[B_TRAINER_PLAYER];
+    s8 partySlot = gPartyMenu.slotId;
+    struct Pokemon *mon;
     enum Item item;
+
+    if (sViewingTcgHand)
+    {
+        party = sTcgHandMons;
+        partySlot = gPartyMenu.slotId;
+    }
+    mon = &party[partySlot];
 
     GetMonNickname(mon, gStringVar1);
     PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
     if (gPartyMenu.menuType != PARTY_MENU_TYPE_STORE_PYRAMID_HELD_ITEMS)
     {
-        SetPartyMonSelectionActions(gPlayerParty, gPartyMenu.slotId, GetPartyMenuActionsType(mon));
+        SetPartyMonSelectionActions(party, partySlot, GetPartyMenuActionsType(mon));
         DisplaySelectionWindow(SELECTWINDOW_ACTIONS);
         DisplayPartyMenuStdMessage(PARTY_MSG_DO_WHAT_WITH_MON);
     }
@@ -3104,7 +3610,7 @@ static bool8 CreateSelectionWindow(u8 taskId)
         item = GetMonData(mon, MON_DATA_HELD_ITEM);
         if (item != ITEM_NONE)
         {
-            SetPartyMonSelectionActions(gPlayerParty, gPartyMenu.slotId, GetPartyMenuActionsType(mon));
+            SetPartyMonSelectionActions(party, partySlot, GetPartyMenuActionsType(mon));
             DisplaySelectionWindow(SELECTWINDOW_ITEM);
             CopyItemName(item, gStringVar2);
             DisplayPartyMenuStdMessage(PARTY_MSG_ALREADY_HOLDING_ONE);
@@ -3168,6 +3674,16 @@ static void Task_HandleSelectionMenuInput(u8 taskId)
 
 static void CursorCb_Summary(u8 taskId)
 {
+    // H3.73: an empty hand slot has no card to summarize. Refuse before the
+    // summary screen copies a zeroed struct Pokemon.
+    if (sViewingTcgHand
+     && (gPartyMenu.slotId >= TCG_HAND_MAX
+      || GetMonData(&sTcgHandMons[gPartyMenu.slotId], MON_DATA_SPECIES) == SPECIES_NONE))
+    {
+        PlaySE(SE_FAILURE);
+        return;
+    }
+
     PlaySE(SE_SELECT);
     sPartyMenuInternal->exitCallback = CB2_ShowPokemonSummaryScreen;
     Task_ClosePartyMenu(taskId);
@@ -3177,8 +3693,24 @@ static void CB2_ShowPokemonSummaryScreen(void)
 {
     if (gPartyMenu.menuType == PARTY_MENU_TYPE_IN_BATTLE)
     {
-        UpdatePartyToBattleOrder();
-        ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, gPlayerParty, gPartyMenu.slotId, gPlayerPartyCount - 1, CB2_ReturnToPartyMenuFromSummaryScreen);
+        if (sViewingTcgHand)
+        {
+            // H3.73: the hand count can change after a KO or a card effect.
+            // Never pass count - 1 when the hand is empty and never start on
+            // a slot that no longer exists.
+            u8 handCount = TcgHand_GetCount();
+            u8 maxIndex = (handCount > 0) ? (handCount - 1) : 0;
+            u8 startIndex = gPartyMenu.slotId;
+
+            if (startIndex > maxIndex)
+                startIndex = maxIndex;
+            ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, sTcgHandMons, startIndex, maxIndex, CB2_ReturnToPartyMenuFromSummaryScreen);
+        }
+        else
+        {
+            UpdatePartyToBattleOrder();
+            ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, gPlayerParty, gPartyMenu.slotId, gPlayerPartyCount - 1, CB2_ReturnToPartyMenuFromSummaryScreen);
+        }
     }
     else if (gPartyMenu.menuType == PARTY_MENU_TYPE_CHOOSE_HALF)
     {
@@ -3921,6 +4453,124 @@ static void CursorCb_SendMon(u8 taskId)
 {
     PlaySE(SE_SELECT);
     PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[0]);
+
+    if (sViewingTcgHand)
+    {
+        u8 handIndex = gPartyMenu.slotId;
+        u16 cardId;
+        const struct TcgCardInfo *info;
+
+        if (gPartyMenu.slotId >= TCG_HAND_MAX || handIndex >= gTcgHand.count)
+        {
+            PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+            DisplayPartyMenuMessage(COMPOUND_STRING("Cannot select that card!"), TRUE);
+            gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+            return;
+        }
+
+        cardId = TcgHand_GetCard(handIndex);
+        info = GetTcgCardInfo(cardId);
+        if (info == NULL)
+        {
+            PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+            DisplayPartyMenuMessage(COMPOUND_STRING("Cannot select that card!"), TRUE);
+            gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+            return;
+        }
+
+        if (!gTcgBattleState.activeMonPlaced
+         && (info->cardType != CARD_TYPE_POKEMON_BASIC
+          || cardId == CARD_MYSTERIOUS_FOSSIL
+          || cardId == CARD_CLEFAIRY_DOLL))
+        {
+            PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+            DisplayPartyMenuMessage(COMPOUND_STRING("Only Basic POKéMON can\nbe chosen for Active spot!"), TRUE);
+            gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+            return;
+        }
+
+        if (info->cardType == CARD_TYPE_TRAINER_ITEM || info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+        {
+            RestoreTcgFieldPartyForHandAction();
+
+            if (!TcgTrainerRules_CanUse(cardId, B_SIDE_PLAYER))
+            {
+                const u8 *failure = TcgTrainerRules_GetFailureText(cardId, B_SIDE_PLAYER);
+
+                SyncTcgHandToPartyMenu();
+                PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+                PlaySE(SE_FAILURE);
+                DisplayPartyMenuMessage(failure != NULL ? failure : TCG_TEXT_TRAINER_GENERIC, TRUE);
+                gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+                return;
+            }
+
+            gTcgBattleState.pendingTrainerCard = cardId;
+            gTcgBattleState.pendingTrainerTarget = 0;
+            TcgHand_RemoveAt(handIndex);
+            gSelectedMonPartyId = PARTY_SIZE;
+            gPartyMenuUseExitCallback = FALSE;
+            Task_ClosePartyMenu(taskId);
+            return;
+        }
+
+        if (gTcgBattleState.activeMonPlaced && info->cardType == CARD_TYPE_POKEMON_BASIC)
+        {
+            RestoreTcgFieldPartyForHandAction();
+
+            if (TcgField_FindBenchSlot(B_SIDE_PLAYER) == 0xFF)
+            {
+                SyncTcgHandToPartyMenu();
+                PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+                DisplayPartyMenuMessage(TCG_TEXT_BENCH_FULL, TRUE);
+                gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+                return;
+            }
+
+            TcgHand_RemoveAt(handIndex);
+            gTcgBattleState.pendingFieldCard = cardId;
+            gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_PLACE_BASIC;
+            gSelectedMonPartyId = PARTY_SIZE;
+            gPartyMenuUseExitCallback = FALSE;
+            Task_ClosePartyMenu(taskId);
+            return;
+        }
+
+        RestoreTcgFieldPartyForHandAction();
+
+        // Remove the card before resolving it: on-play Powers can return/draw
+        // cards and would otherwise shift the hand index removed afterwards.
+        TcgHand_RemoveAt(handIndex);
+
+        if (info->cardType == CARD_TYPE_POKEMON_BASIC)
+        {
+            gTcgBattleState.pendingFieldCard = cardId;
+            gTcgBattleState.pendingFieldAction = gTcgBattleState.activeMonPlaced
+                ? TCG_FIELD_ACTION_PLACE_BASIC : TCG_FIELD_ACTION_SETUP_ACTIVE;
+            gSelectedMonPartyId = PARTY_SIZE;
+            gPartyMenuUseExitCallback = FALSE;
+            Task_ClosePartyMenu(taskId);
+            return;
+        }
+
+        if (info->cardType == CARD_TYPE_POKEMON_STAGE1 || info->cardType == CARD_TYPE_POKEMON_STAGE2)
+        {
+            gTcgBattleState.pendingFieldCard = cardId;
+            gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_EVOLVE;
+            gSelectedMonPartyId = PARTY_SIZE;
+            gPartyMenuUseExitCallback = FALSE;
+            Task_ClosePartyMenu(taskId);
+            return;
+        }
+
+        TcgHand_AddCard(cardId);
+        SyncTcgHandToPartyMenu();
+        PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+        DisplayPartyMenuMessage(COMPOUND_STRING("Cannot play this card\nright now!"), TRUE);
+        gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+        return;
+    }
+
     if (TrySwitchInPokemon() == TRUE)
     {
         Task_ClosePartyMenu(taskId);
@@ -4419,9 +5069,30 @@ bool32 SetUpFieldMove_Dive(void)
 
 static void CreatePartyMonIconSprite(struct Pokemon *mon, struct PartyMenuBox *menuBox, u32 slot)
 {
-    u32 species = GetMonData(mon, MON_DATA_SPECIES);
-    bool32 isEgg = GetMonData(mon, MON_DATA_IS_EGG);
-    CreatePartyMonIconSpriteParameterized(species, GetMonData(mon, MON_DATA_PERSONALITY), isEgg, menuBox, 1);
+    u16 cardId;
+    const struct TcgCardInfo *info;
+
+    sTcgTrainerIconSpriteIds[menuBox->windowId] = MAX_SPRITES;
+
+    if (sViewingTcgHand)
+    {
+        cardId = GetMonCardId(mon);
+        info = GetTcgCardInfo(cardId);
+        if (info != NULL
+         && (info->cardType == CARD_TYPE_TRAINER_ITEM || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+        {
+            u8 spriteId = TcgCardIcon_CreateSprite(cardId,
+                                                   menuBox->spriteCoords[0],
+                                                   menuBox->spriteCoords[1] + TCG_ITEM_ICON_OFFSET_Y + TCG_HAND_ITEM_ICON_EXTRA_Y,
+                                                   1);
+            menuBox->monSpriteId = spriteId;
+            if (spriteId < MAX_SPRITES)
+                sTcgTrainerIconSpriteIds[menuBox->windowId] = spriteId;
+            return;
+        }
+    }
+
+    CreatePartyMonIconSpriteParameterized(GetMonData(mon, MON_DATA_SPECIES), GetMonData(mon, MON_DATA_PERSONALITY), GetMonData(mon, MON_DATA_IS_EGG), menuBox, 1);
     UpdatePartyMonHPBar(menuBox->monSpriteId, mon);
 }
 
@@ -4463,8 +5134,32 @@ static void UpdatePartyMonHPBar(u8 spriteId, struct Pokemon *mon)
 
 static void AnimateSelectedPartyIcon(u8 spriteId, u8 animNum)
 {
+    if (spriteId >= MAX_SPRITES)
+        return;
+
+    // Trainer-card icons own their tiles (the shared item atlas). The normal
+    // icon callback would overwrite them with the placeholder every frame.
+    if (IsTcgTrainerIconSprite(spriteId))
+    {
+        gSprites[spriteId].x2 = 0;
+        gSprites[spriteId].y2 = (animNum == 0) ? 0 : -2;
+        gSprites[spriteId].callback = SpriteCallbackDummy;
+        return;
+    }
+
     gSprites[spriteId].data[0] = 0;
-    if (animNum == 0)
+
+    if (sViewingTcgHand)
+    {
+        // HAND uses a uniform 2x5 grid, so every icon starts at its exact
+        // base position and the selected callback only bounces vertically.
+        gSprites[spriteId].x2 = 0;
+        gSprites[spriteId].y2 = 0;
+        gSprites[spriteId].callback = (animNum == 0)
+            ? SpriteCB_UpdatePartyMonIcon
+            : SpriteCB_BouncePartyMonIcon;
+    }
+    else if (animNum == 0)
     {
         if (gSprites[spriteId].x == 16)
         {
@@ -4637,7 +5332,10 @@ static u8 CreateSmallPokeballButtonSprite(u8 x, u8 y)
 
 static void PartyMenuStartSpriteAnim(u8 spriteId, u8 animNum)
 {
-    StartSpriteAnim(&gSprites[spriteId], animNum);
+    // Confirm/Cancel sprites are absent in some menu variants and retain the
+    // 0x7F sentinel. Never index gSprites with an uncreated sprite id.
+    if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse)
+        StartSpriteAnim(&gSprites[spriteId], animNum);
 }
 
 // Might explain the large blank section in gPartyMenuPokeballSmall_Gfx
@@ -4669,6 +5367,14 @@ static void LoadPartyMenuPokeballGfx(void)
 
 static void CreatePartyMonStatusSprite(struct Pokemon *mon, struct PartyMenuBox *menuBox)
 {
+    if (sViewingTcgHand)
+    {
+        u16 cardId = GetMonCardId(mon);
+        const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+        if (info != NULL && (info->cardType == CARD_TYPE_TRAINER_ITEM || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+            return;
+    }
+
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
     {
         menuBox->statusSpriteId = CreateSprite(&gSpriteTemplate_StatusIcons, menuBox->spriteCoords[4], menuBox->spriteCoords[5], 0);
@@ -7601,20 +8307,33 @@ static u8 GetPartyLayoutFromBattleType(void)
 
 void OpenPartyMenuInBattle(u8 partyAction)
 {
+    // TCG battles are normalized to the two-battler singles format. This menu
+    // is only used for the on-field party (switch / faint replacement).
+    u8 layout = GetPartyLayoutFromBattleType();
+
     if (IS_FRLG && !BtlCtrl_OakOldMan_TestState2Flag(FIRST_BATTLE_MSG_FLAG_PARTY_MENU) && (gBattleTypeFlags & BATTLE_TYPE_FIRST_BATTLE))
     {
-        InitPartyMenu(PARTY_MENU_TYPE_IN_BATTLE, GetPartyLayoutFromBattleType(), partyAction, FALSE, PARTY_MSG_NONE, Task_FirstBattleEnterParty_WaitFadeIn, CB2_SetUpReshowBattleScreenAfterMenu);
+        InitPartyMenu(PARTY_MENU_TYPE_IN_BATTLE, layout, partyAction, FALSE, PARTY_MSG_NONE, Task_FirstBattleEnterParty_WaitFadeIn, CB2_SetUpReshowBattleScreenAfterMenu);
         BtlCtrl_OakOldMan_SetState2Flag(FIRST_BATTLE_MSG_FLAG_PARTY_MENU);
     }
     else
     {
         if (partyAction == PARTY_ACTION_SEND_MON_TO_BOX)
-            InitPartyMenu(PARTY_MENU_TYPE_IN_BATTLE, GetPartyLayoutFromBattleType(), partyAction, FALSE, PARTY_MSG_CHOOSE_MON_FOR_BOX, Task_HandleChooseMonInput, ReshowBlankBattleScreenAfterMenu);
+            InitPartyMenu(PARTY_MENU_TYPE_IN_BATTLE, layout, partyAction, FALSE, PARTY_MSG_CHOOSE_MON_FOR_BOX, Task_HandleChooseMonInput, ReshowBlankBattleScreenAfterMenu);
         else
-            InitPartyMenu(PARTY_MENU_TYPE_IN_BATTLE, GetPartyLayoutFromBattleType(), partyAction, FALSE, PARTY_MSG_CHOOSE_MON, Task_HandleChooseMonInput, CB2_SetUpReshowBattleScreenAfterMenu);
+            InitPartyMenu(PARTY_MENU_TYPE_IN_BATTLE, layout, partyAction, FALSE, PARTY_MSG_CHOOSE_MON, Task_HandleChooseMonInput, CB2_SetUpReshowBattleScreenAfterMenu);
     }
     ReshowBattleScreenDummy();
-    UpdatePartyToBattleOrder();
+    if (!sViewingTcgHand)
+        UpdatePartyToBattleOrder();
+}
+
+// Open the TCG hand as a party-screen view. The field is backed up first so
+// browsing the hand never destroys the Pokemon currently in play.
+void OpenHandPartyMenuInBattle(void)
+{
+    SyncTcgHandToPartyMenu();
+    OpenPartyMenuInBattle(PARTY_ACTION_CHOOSE_MON);
 }
 
 void ChooseMonForInBattleItem(void)
@@ -7626,7 +8345,10 @@ void ChooseMonForInBattleItem(void)
 
 static u8 GetPartyMenuActionsTypeInBattle(struct Pokemon *mon)
 {
-    if (GetMonData(&gPlayerParty[1], MON_DATA_SPECIES) != SPECIES_NONE && GetMonData(mon, MON_DATA_IS_EGG) == FALSE)
+    if (sViewingTcgHand)
+        return ACTIONS_SEND_OUT;
+
+    if ((GetMonData(&gPlayerParty[1], MON_DATA_SPECIES) != SPECIES_NONE || gPartyMenu.action == PARTY_ACTION_SEND_OUT) && GetMonData(mon, MON_DATA_IS_EGG) == FALSE)
     {
         if (gPartyMenu.action == PARTY_ACTION_SEND_OUT)
             return ACTIONS_SEND_OUT;
@@ -7654,13 +8376,16 @@ static bool8 TrySwitchInPokemon(void)
         StringExpandPlaceholders(gStringVar4, gText_PkmnHasNoEnergy);
         return FALSE;
     }
-    for (enum BattlerId i = 0; i < gBattlersCount; i++)
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || gTcgBattleState.activeMonPlaced)
     {
-        if (IsOnPlayerSide(i) && GetPartyIdFromBattleSlot(slot) == gBattlerPartyIndexes[i])
+        for (enum BattlerId i = 0; i < gBattlersCount; i++)
         {
-            GetMonNickname(&gPlayerParty[slot], gStringVar1);
-            StringExpandPlaceholders(gStringVar4, gText_PkmnAlreadyInBattle);
-            return FALSE;
+            if (IsOnPlayerSide(i) && GetPartyIdFromBattleSlot(slot) == gBattlerPartyIndexes[i])
+            {
+                GetMonNickname(&gPlayerParty[slot], gStringVar1);
+                StringExpandPlaceholders(gStringVar4, gText_PkmnAlreadyInBattle);
+                return FALSE;
+            }
         }
     }
     if (GetMonData(&gPlayerParty[slot], MON_DATA_IS_EGG))
@@ -7688,9 +8413,14 @@ static bool8 TrySwitchInPokemon(void)
     }
     gSelectedMonPartyId = GetPartyIdFromBattleSlot(slot);
     gPartyMenuUseExitCallback = TRUE;
-    newSlot = GetPartyIdFromBattlePartyId(gBattlerPartyIndexes[gBattlerInMenuId]);
-    SwitchPartyMonSlots(newSlot, slot);
-    SwapPartyPokemon(&gPlayerParty[newSlot], &gPlayerParty[slot]);
+    // TCG switches are performed by TcgForceSwitchSide()/the field selector.
+    // The engine script must be the only party/Energy swap for a switch.
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+    {
+        newSlot = GetPartyIdFromBattlePartyId(gBattlerPartyIndexes[gBattlerInMenuId]);
+        SwitchPartyMonSlots(newSlot, slot);
+        SwapPartyPokemon(&gPlayerParty[newSlot], &gPlayerParty[slot]);
+    }
     return TRUE;
 }
 
@@ -8557,3 +9287,16 @@ static void Task_FirstBattleEnterParty_WaitFadeNormal(u8 taskId)
         gTasks[taskId].func = Task_HandleChooseMonInput;
     }
 }
+
+#if TESTING
+bool8 Test_IsPartyMenuConfirmSlot(bool8 viewingTcgHand, s8 slot)
+{
+    bool8 saved = sViewingTcgHand;
+    bool8 result;
+
+    sViewingTcgHand = viewingTcgHand;
+    result = IsPartyMenuConfirmSlot(slot);
+    sViewingTcgHand = saved;
+    return result;
+}
+#endif

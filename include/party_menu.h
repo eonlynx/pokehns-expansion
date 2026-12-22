@@ -118,4 +118,8 @@ bool32 SetUpFieldMove_Waterfall(void);
 bool32 SetUpFieldMove_Dive(void);
 bool32 SetUpFieldMove_RockClimb(void);
 
+#if TESTING
+bool8 Test_IsPartyMenuConfirmSlot(bool8 viewingTcgHand, s8 slot);
+#endif
+
 #endif // GUARD_PARTY_MENU_H
