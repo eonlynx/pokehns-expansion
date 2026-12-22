@@ -1066,6 +1066,57 @@ static int CountSubstring(const char *text, const char *needle)
     return count;
 }
 
+static bool SongTableHasMapping(const char *table, const char *constant, const char *header, const char *player)
+{
+    char needle[256];
+
+    snprintf(needle, sizeof(needle), "song_gbs %s, %s, %s, ", constant, header, player);
+    return strstr(table, needle) != NULL;
+}
+
+static bool DocRowHasMapping(const char *doc, const char *constant, const char *header, const char *player)
+{
+    char needle[160];
+    const char *cursor = doc;
+
+    snprintf(needle, sizeof(needle), "| `%s` |", constant);
+    while ((cursor = strstr(cursor, needle)) != NULL)
+    {
+        const char *lineStart = cursor;
+        const char *lineEnd = strchr(cursor, '\n');
+        char row[1024];
+        size_t length;
+
+        while (lineStart > doc && lineStart[-1] != '\n')
+            lineStart--;
+        if (lineEnd == NULL)
+            lineEnd = cursor + strlen(cursor);
+        length = (size_t)(lineEnd - lineStart);
+        if (length >= sizeof(row))
+            length = sizeof(row) - 1;
+        memcpy(row, lineStart, length);
+        row[length] = '\0';
+        if (strstr(row, header) != NULL && strstr(row, player) != NULL)
+            return TRUE;
+        cursor += strlen(needle);
+    }
+    return FALSE;
+}
+
+static int CountDocMusicRows(const char *doc)
+{
+    int count = 0;
+    const char *cursor = doc;
+
+    while ((cursor = strchr(cursor, '\n')) != NULL)
+    {
+        cursor++;
+        if (strncmp(cursor, "| `", 3) == 0)
+            count++;
+    }
+    return count;
+}
+
 static int CountCardField(const char *text, const char *field, int value, bool seen[61])
 {
     int count = 0;
@@ -2526,6 +2577,444 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
     free(tcgHeader);
 }
 
+static void TestTcgPhase4CMusicInHost(void)
+{
+    static const char *const sTcgMusicTargets[] = {
+        "boop", "boosterpack", "cardpop", "challengehall", "club1", "club2", "club3",
+        "credits", "credits_tcg1", "deckmachine", "duelthemeclubmaster", "duelthemeclubmember",
+        "duelthemegrandmaster", "duelthemegrking", "duelthemegrleader", "duelthemegrmember",
+        "fanfare1", "fanfare2", "fort1", "fort2", "fort3", "fort4", "gamecenter",
+        "gamecenterpoweron", "grandmastercupchampion", "grblimp", "grcastle", "grchallengecup",
+        "groverworld", "hallofhonor", "herecomesgr", "imakuniblack", "imakunired", "ishihara",
+        "matchdraw", "matchloss", "matchstartclubmaster", "matchstartgrandmaster",
+        "matchstartgrexecs", "matchstartgrleader", "matchstartmember", "matchvictory", "medal",
+        "overworld", "pausemenu", "pcmainmenu", "pokemondome", "ronald", "sting", "titlescreen",
+        "titlescreen_tcg1",
+    };
+    static const struct {
+        const char *constant;
+        const char *header;
+        const char *player;
+    } sExpectedMappings[] = {
+        { "MUS_HG_INTRO", "mus_tcg_titlescreen_tcg1_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_TITLE", "mus_tcg_titlescreen_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_NEW_GAME", "mus_tcg_pcmainmenu_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_NEW_BARK", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_CHERRYGROVE", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_GOLDENROD", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ECRUTEAK", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_LAVENDER", "mus_tcg_fort3_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VERMILION", "mus_tcg_grblimp_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROUTE1", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROUTE3", "mus_tcg_fort2_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROUTE11", "mus_tcg_fort4_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROUTE24", "mus_tcg_fort1_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROUTE29", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROUTE47", "mus_tcg_fort2_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VICTORY_ROAD", "mus_tcg_fort4_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_POKEMON_LEAGUE", "mus_tcg_grcastle_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_POKE_CENTER", "mus_tcg_club1_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_POKE_MART", "mus_tcg_club1_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_GYM", "mus_tcg_club2_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ELM_LAB", "mus_tcg_club3_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_OAK", "mus_tcg_ishihara_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_SPROUT_TOWER", "mus_tcg_fort1_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_UNION_CAVE", "mus_tcg_fort2_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_BURNED_TOWER", "mus_tcg_fort3_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_TEAM_ROCKET_HQ", "mus_tcg_groverworld_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ICE_PATH", "mus_tcg_fort4_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_DRAGONS_DEN", "mus_tcg_grcastle_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_CYCLING", "mus_tcg_grblimp_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_SURF", "mus_tcg_grblimp_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_SS_AQUA", "mus_tcg_grblimp_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_GAME_CORNER", "mus_tcg_gamecenter_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROCKET_TAKEOVER", "mus_tcg_groverworld_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_HALL_OF_FAME", "mus_tcg_hallofhonor_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_CREDITS", "mus_tcg_credits_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_END", "mus_tcg_credits_tcg1_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_WILD", "mus_tcg_duelthemeclubmember_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_WILD_KANTO", "mus_tcg_duelthemegrmember_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_TRAINER", "mus_tcg_duelthemeclubmaster_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_TRAINER_KANTO", "mus_tcg_duelthemeclubmaster_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_GYM_LEADER", "mus_tcg_duelthemegrandmaster_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_GYM_LEADER_KANTO", "mus_tcg_duelthemegrandmaster_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_RIVAL", "mus_tcg_duelthemegrandmaster_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_CHAMPION", "mus_tcg_duelthemegrking_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_ROCKET", "mus_tcg_duelthemegrleader_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_SUICUNE", "mus_tcg_duelthemegrking_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_HO_OH", "mus_tcg_duelthemegrking_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ENCOUNTER_RIVAL", "mus_tcg_ronald_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ENCOUNTER_ROCKET", "mus_tcg_herecomesgr_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_RG_ENCOUNTER_GYM_LEADER", "mus_tcg_matchstartgrleader_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VICTORY_WILD", "mus_tcg_matchvictory_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VICTORY_TRAINER", "mus_tcg_matchvictory_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VICTORY_GYM_LEADER", "mus_tcg_grandmastercupchampion_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_VICTORY_LEAGUE", "mus_tcg_grandmastercupchampion_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_LEVEL_UP", "mus_tcg_fanfare1_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_HG_LEVEL_UP", "mus_tcg_fanfare1_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_HEAL", "mus_tcg_fanfare1_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_CAUGHT", "mus_tcg_fanfare2_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_EVOLVED", "mus_tcg_fanfare2_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_OBTAIN_ITEM", "mus_tcg_boosterpack_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_OBTAIN_BADGE", "mus_tcg_medal_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_OBTAIN_SYMBOL", "mus_tcg_medal_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_RG_DEX_RATING", "mus_tcg_medal_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_HG_DEX_RATING_6", "mus_tcg_medal_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_MOVE_DELETED", "mus_tcg_sting_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_TOO_BAD", "mus_tcg_matchloss_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_SLOTS_JACKPOT", "mus_tcg_grandmastercupchampion_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_SLOTS_WIN", "mus_tcg_fanfare1_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_ROULETTE", "mus_tcg_gamecenterpoweron_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_RG_PHOTO", "mus_tcg_cardpop_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_RG_VS_WILD", "mus_tcg_duelthemeclubmember_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_RG_VS_TRAINER", "mus_tcg_duelthemeclubmaster_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_RG_VS_GYM_LEADER", "mus_tcg_duelthemegrandmaster_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_RG_VS_CHAMPION", "mus_tcg_duelthemegrking_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_RG_CREDITS", "mus_tcg_credits_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_SINJOU_RUINS", "mus_tcg_fort4_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_OCEANIC_MUSEUM", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
+        { "SE_FASTER_JOY_HEAL", "mus_tcg_fanfare1_Header", "MUSIC_PLAYER_SE2" },
+    };
+    char *makefile = ReadSourceFile("Makefile");
+    char *audioRules = ReadSourceFile("audio_rules.mk");
+    char *songTable = ReadSourceFile("sound/song_table.inc");
+    char *voiceGroups = ReadSourceFile("sound/voice_groups.inc");
+    char *gbsMacros = ReadSourceFile("asm/macros/gbs.inc");
+    char *gbsHeader = ReadSourceFile("include/gbs.h");
+    char *gbsSource = ReadSourceFile("src/gbs.c");
+    char *gbsData = ReadSourceFile("src/data/gbs.h");
+    char *m4a = ReadSourceFile("src/m4a.c");
+    char *sound = ReadSourceFile("src/sound.c");
+    char *itemUse = ReadSourceFile("src/item_use.c");
+    char *itemsData = ReadSourceFile("src/data/items.h");
+    char *pokemon = ReadSourceFile("src/pokemon.c");
+    char *doc = ReadSourceFile("docs/tcg_phase4c_music_correlation.md");
+    const char *gbsTable = NULL;
+
+    Check(makefile != NULL && audioRules != NULL && songTable != NULL && voiceGroups != NULL
+       && gbsMacros != NULL && gbsHeader != NULL && gbsSource != NULL && gbsData != NULL
+       && m4a != NULL && sound != NULL && itemUse != NULL && itemsData != NULL && pokemon != NULL
+       && doc != NULL,
+          "Phase 4C music, GBS, item, m4a and correlation-doc sources are readable by the host harness");
+
+    if (songTable != NULL)
+        gbsTable = strstr(songTable, "gGBSSongTable::");
+    Check(gbsTable != NULL, "gGBSSongTable exists in sound/song_table.inc");
+
+    if (makefile != NULL)
+    {
+        Check(strstr(makefile, "TCG_SUBDIR = sound/songs/tcg") != NULL
+           && strstr(makefile, "TCG_BUILDDIR = $(OBJ_DIR)/$(TCG_SUBDIR)") != NULL
+           && strstr(makefile, "TCG_SRCS := $(wildcard $(TCG_SUBDIR)/*.s)") != NULL
+           && strstr(makefile, "TCG_OBJS := $(patsubst $(TCG_SUBDIR)/%.s,$(TCG_BUILDDIR)/%.o,$(TCG_SRCS))") != NULL
+           && strstr(makefile, "OBJS     := $(C_OBJS) $(C_ASM_OBJS) $(ASM_OBJS) $(DATA_ASM_OBJS) $(MID_OBJS) $(GBS_OBJS) $(TCG_OBJS)") != NULL,
+              "Makefile compiles and links all TCG GBS song assemblies into the normal OBJS set");
+    }
+    if (audioRules != NULL)
+    {
+        Check(strstr(audioRules, "$(TCG_BUILDDIR)/%.o: $(TCG_SUBDIR)/%.s $(EXPANSION_BATTLE_CONFIG)") != NULL
+           && strstr(audioRules, "$(AS) $(ASFLAGS) -I sound -o $@ $<") != NULL,
+              "audio_rules.mk builds sound/songs/tcg/*.s with the standard GBS assembler flags");
+    }
+    if (voiceGroups != NULL)
+    {
+        Check(strstr(voiceGroups, ".global voicegroup000") != NULL
+           && strstr(voiceGroups, ".set voicegroup000, voicegroup_dummy") != NULL,
+              "sound/voice_groups.inc aliases voicegroup000 to the dummy voicegroup for TCG GBS headers");
+    }
+    Check(gbsMacros != NULL && strstr(gbsMacros, "gbs_switch") != NULL
+       && gbsHeader != NULL && strstr(gbsHeader, "struct GBSTrack") != NULL
+       && gbsSource != NULL && strstr(gbsSource, "GBSTrack_Update") != NULL
+       && gbsData != NULL && strstr(gbsData, "sFrequencyTable") != NULL,
+          "destination GBS interpreter and data are present for the ported TCG songs");
+
+    if (m4a != NULL)
+    {
+        Check(strstr(m4a, "const struct Song *GetSong(int songID, bool32 gbsEnabled)") != NULL
+           && strstr(m4a, "if (gbsEnabled)") != NULL
+           && strstr(m4a, "gGBSSongTable[i].songID == songID") != NULL
+           && strstr(m4a, "return &gGBSSongTable[i].song;") != NULL
+           && strstr(m4a, "return &gSongTable[songID];") != NULL,
+              "GetSong consults gGBSSongTable only when gbsEnabled and otherwise returns standard gSongTable");
+    }
+    if (itemUse != NULL)
+    {
+        Check(strstr(itemUse, "static void Task_UseGBPlayer(u8 taskId)") != NULL
+           && strstr(itemUse, "if (FlagGet(FLAG_SYS_GBS_ENABLED))") != NULL
+           && strstr(itemUse, "FlagClear(FLAG_SYS_GBS_ENABLED);") != NULL
+           && strstr(itemUse, "FlagSet(FLAG_SYS_GBS_ENABLED);") != NULL
+           && strstr(itemUse, "PlayNewMapMusic(MUS_DUMMY);") != NULL
+           && strstr(itemUse, "Overworld_PlaySpecialMapMusic();") != NULL
+           && strstr(itemUse, "void ItemUseOutOfBattle_GBPlayer(u8 taskId)") != NULL,
+              "GB Sounds is toggled exclusively by the GB Player item task and restores the current map music");
+    }
+    if (itemsData != NULL)
+    {
+        Check(strstr(itemsData, "[ITEM_GB_PLAYER] =") != NULL
+           && strstr(itemsData, ".fieldUseFunc = ItemUseOutOfBattle_GBPlayer,") != NULL
+           && CountSubstring(itemsData, ".fieldUseFunc = ItemUseOutOfBattle_GBPlayer,") == 1,
+              "ITEM_GB_PLAYER is the single HnS item wired to the GB Sounds toggle");
+    }
+    if (sound != NULL)
+    {
+        Check(strstr(sound, "void PlayBGM(u16 songNum)") != NULL
+           && strstr(sound, "m4aSongNumStart(songNum, FlagGet(FLAG_SYS_GBS_ENABLED));") != NULL
+           && strstr(sound, "bool32 isGBSEnabled = FlagGet(FLAG_SYS_GBS_ENABLED);") != NULL
+           && strstr(sound, "songNum = sFanfaresHnS[fanfareNum].songNum;") != NULL
+           && strstr(sound, "m4aSongNumStart(songNum, isGBSEnabled);") != NULL,
+              "PlayBGM, fanfares and sound effects pass the GB Sounds flag to m4a without touching standard playback");
+    }
+    if (pokemon != NULL)
+    {
+        Check(strstr(pokemon, "return MUS_HG_VS_WILD;") != NULL
+           && strstr(pokemon, "return MUS_HG_VS_WILD_KANTO;") != NULL
+           && strstr(pokemon, "return MUS_HG_VS_TRAINER;") != NULL
+           && strstr(pokemon, "return MUS_HG_VS_TRAINER_KANTO;") != NULL
+           && strstr(pokemon, "return MUS_HG_VS_GYM_LEADER;") != NULL
+           && strstr(pokemon, "return MUS_HG_VS_GYM_LEADER_KANTO;") != NULL
+           && strstr(pokemon, "return MUS_HG_VS_RIVAL;") != NULL
+           && strstr(pokemon, "return MUS_HG_VS_CHAMPION;") != NULL
+           && strstr(pokemon, "return MUS_HG_VS_ROCKET;") != NULL,
+              "HnS wild, trainer, leader, rival, champion and Rocket battle IDs are all part of the correlation contract");
+    }
+
+    Check(ARRAY_COUNT(sTcgMusicTargets) == 51, "all 51 ported TCG GBS tracks are listed by the host audit");
+    if (doc != NULL)
+    {
+        Check(strstr(doc, "ITEM_GB_PLAYER") != NULL
+           && strstr(doc, "ITEM_GB_SOUNDS") != NULL
+           && strstr(doc, "GB Sounds OFF") != NULL
+           && strstr(doc, "GB Sounds ON") != NULL
+           && strstr(doc, "gSongTable") != NULL
+           && strstr(doc, "gGBSSongTable") != NULL,
+              "correlation doc states the item-only GB Sounds contract and OFF/ON isolation");
+    }
+
+    if (songTable != NULL && gbsTable != NULL)
+    {
+        Check(strstr(songTable, "song mus_hg_new_bark, MUSIC_PLAYER_BGM, 0") != NULL
+           && (strstr(songTable, "mus_tcg_") == NULL || strstr(songTable, "mus_tcg_") >= gbsTable)
+           && (strstr(songTable, "song_gbs ") == NULL || strstr(songTable, "song_gbs ") >= gbsTable),
+              "standard gSongTable entries are untouched and no TCG header is linked into standard HnS music");
+        Check(strstr(gbsTable, "gbs_") == NULL
+           && CountSubstring(gbsTable, ".4byte 0xFFFFFFFF") == 1
+           && strstr(gbsTable, "song_gbs MUS_DUMMY,") == NULL
+           && strstr(gbsTable, "song_gbs MUS_NONE,") == NULL
+           && strstr(gbsTable, "song_gbs MUS_ROUTE118,") == NULL,
+              "gGBSSongTable contains only TCG headers, one sentinel, and never maps silence/no-music sentinels");
+    }
+    else
+    {
+        Check(FALSE, "gGBSSongTable could not be partitioned for the standard-table isolation audit");
+    }
+
+    if (songTable != NULL && gbsTable != NULL && doc != NULL)
+    {
+        const char *cursor = gbsTable;
+        int mappingCount = 0;
+        int invalidCount = 0;
+
+        while (cursor != NULL && *cursor != '\0')
+        {
+            const char *lineEnd = strchr(cursor, '\n');
+            size_t lineLength = lineEnd ? (size_t)(lineEnd - cursor) : strlen(cursor);
+            const char *trimmed = cursor;
+            const char *trimmedEnd = cursor + lineLength;
+
+            while (trimmed < trimmedEnd && (*trimmed == ' ' || *trimmed == '\t'))
+                trimmed++;
+            if (trimmedEnd - trimmed > 9 && strncmp(trimmed, "song_gbs ", 9) == 0)
+            {
+                char constantName[96];
+                char headerName[96];
+                char playerName[64];
+                const char *p = trimmed + 9;
+                const char *comma1 = strchr(p, ',');
+                const char *comma2 = comma1 ? strchr(comma1 + 1, ',') : NULL;
+                const char *comma3 = comma2 ? strchr(comma2 + 1, ',') : NULL;
+                bool valid = TRUE;
+
+                if (comma1 == NULL || comma2 == NULL || comma3 == NULL)
+                {
+                    valid = FALSE;
+                }
+                else
+                {
+                    size_t n;
+                    const char *q;
+
+                    n = (size_t)(comma1 - p);
+                    if (n >= sizeof(constantName)) valid = FALSE;
+                    else { memcpy(constantName, p, n); constantName[n] = '\0'; }
+
+                    q = comma1 + 1;
+                    while (*q == ' ') q++;
+                    n = (size_t)(comma2 - q);
+                    if (n >= sizeof(headerName)) valid = FALSE;
+                    else { memcpy(headerName, q, n); headerName[n] = '\0'; }
+
+                    q = comma2 + 1;
+                    while (*q == ' ') q++;
+                    n = (size_t)(comma3 - q);
+                    if (n >= sizeof(playerName)) valid = FALSE;
+                    else { memcpy(playerName, q, n); playerName[n] = '\0'; }
+                }
+
+                if (valid)
+                {
+                    size_t headerLength = strlen(headerName);
+                    char path[256];
+                    char *track;
+
+                    if (strncmp(headerName, "mus_tcg_", 8) != 0
+                     || headerLength <= 15
+                     || strcmp(headerName + headerLength - 7, "_Header") != 0)
+                    {
+                        valid = FALSE;
+                    }
+                    else
+                    {
+                        headerName[headerLength - 7] = '\0';
+                        snprintf(path, sizeof(path), "sound/songs/tcg/%s.s", headerName);
+                        headerName[headerLength - 7] = '_';
+                        track = ReadSourceFile(path);
+                        if (track == NULL || strstr(track, headerName) == NULL)
+                            valid = FALSE;
+                        free(track);
+                    }
+                    if (!DocRowHasMapping(doc, constantName, headerName, playerName))
+                        valid = FALSE;
+                }
+                mappingCount++;
+                if (!valid)
+                    invalidCount++;
+            }
+            cursor = lineEnd ? lineEnd + 1 : NULL;
+        }
+        Check(mappingCount == 397 && invalidCount == 0,
+              "all 397 gGBSSongTable entries link existing TCG song assets and match the exact docs correlation table");
+        Check(CountDocMusicRows(doc) == mappingCount,
+              "correlation doc has exactly one table row per gGBSSongTable mapping");
+    }
+
+    if (gbsTable != NULL && doc != NULL)
+    {
+        size_t i;
+        bool allTargetsLinked = TRUE;
+
+        for (i = 0; i < ARRAY_COUNT(sTcgMusicTargets); i++)
+        {
+            char header[128];
+            char path[256];
+            char *track;
+
+            snprintf(header, sizeof(header), "mus_tcg_%s_Header", sTcgMusicTargets[i]);
+            snprintf(path, sizeof(path), "sound/songs/tcg/mus_tcg_%s.s", sTcgMusicTargets[i]);
+            track = ReadSourceFile(path);
+            if (track == NULL
+             || strstr(track, header) == NULL
+             || strstr(gbsTable, header) == NULL
+             || strstr(doc, header) == NULL)
+            {
+                allTargetsLinked = FALSE;
+            }
+            free(track);
+        }
+        Check(allTargetsLinked, "every one of the 51 ported TCG GBS tracks has its header, build file, gGBSSongTable link and doc row");
+    }
+
+    if (songTable != NULL)
+    {
+        size_t i;
+        bool allExpected = TRUE;
+
+        for (i = 0; i < ARRAY_COUNT(sExpectedMappings); i++)
+        {
+            if (!SongTableHasMapping(songTable, sExpectedMappings[i].constant, sExpectedMappings[i].header, sExpectedMappings[i].player))
+                allExpected = FALSE;
+            if (doc != NULL && !DocRowHasMapping(doc, sExpectedMappings[i].constant, sExpectedMappings[i].header, sExpectedMappings[i].player))
+                allExpected = FALSE;
+        }
+        Check(allExpected, "core Johto/Kanto town, route, facility, encounter, battle, legendary, victory and fanfare mappings are exact in code and docs");
+    }
+
+    free(makefile);
+    free(audioRules);
+    free(songTable);
+    free(voiceGroups);
+    free(gbsMacros);
+    free(gbsHeader);
+    free(gbsSource);
+    free(gbsData);
+    free(m4a);
+    free(sound);
+    free(itemUse);
+    free(itemsData);
+    free(pokemon);
+    free(doc);
+}
+
+static void TestTcgPhase4CBattleAnimationsInHost(void)
+{
+    char *battleAnim = ReadSourceFile("src/battle_anim.c");
+    char *battleAnimMons = ReadSourceFile("src/battle_anim_mons.c");
+    char *battleAnimHeader = ReadSourceFile("include/battle_anim.h");
+    char *gfxSfxUtil = ReadSourceFile("src/battle_gfx_sfx_util.c");
+
+    Check(battleAnim != NULL && battleAnimMons != NULL && battleAnimHeader != NULL && gfxSfxUtil != NULL,
+          "Phase 4C battle-animation sources are readable by the host harness");
+
+    if (battleAnimMons != NULL)
+    {
+        Check(strstr(battleAnimMons, "u8 coordsIndex = (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL
+           && strstr(battleAnimMons, "? (IsDoubleBattle() ? BATTLE_COORDS_DOUBLES : BATTLE_COORDS_SINGLES)") != NULL
+           && strstr(battleAnimMons, ": GetBattlerCoordsIndex(battler);") != NULL
+           && CountSubstring(battleAnimMons, "coordsIndex = (gBattleTypeFlags & BATTLE_TYPE_TCG)") >= 2
+           && strstr(battleAnimMons, "sBattlerCoords[coordsIndex][position].x") != NULL
+           && strstr(battleAnimMons, "sBattlerCoords[coordsIndex][position].y") != NULL
+           && CountSubstring(battleAnimMons, "if ((u32)position >= MAX_BATTLERS_COUNT)") >= 2,
+              "TCG animation coordinates use the TCG singles layout while vanilla/HnS 2v1 keeps GetBattlerCoordsIndex behavior");
+        Check(strstr(battleAnimMons, "if (species >= NUM_SPECIES)\n        species = SPECIES_NONE;\n    species = SanitizeSpeciesId(species);") != NULL
+           && strstr(battleAnimMons, "if (species >= NUM_SPECIES)\n                species = SPECIES_NONE;\n            species = SanitizeSpeciesId(species);") != NULL
+           && strstr(battleAnimMons, "if (battler >= gBattlersCount || gBattlerPositions[battler] == B_POSITION_ABSENT)\n                species = SPECIES_NONE;") != NULL
+           && strstr(battleAnimMons, "if (species >= NUM_SPECIES)\n                species = SPECIES_NONE;\n        }") != NULL
+           && strstr(battleAnimMons, "if ((u32)position >= MAX_BATTLERS_COUNT)\n        position = IsOnPlayerSide(battler) ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT;") != NULL,
+              "animation species/elevation/y-delta lookups defensively sanitize out-of-range, absent and recycled battlers");
+    }
+
+    if (battleAnim != NULL)
+    {
+        Check(strstr(battleAnim, "if (i < gBattlersCount && gBattlerPositions[i] != B_POSITION_ABSENT)") != NULL
+           && strstr(battleAnim, "if (species >= NUM_SPECIES)\n                species = SPECIES_NONE;\n            gAnimBattlerSpecies[i] = species;") != NULL
+           && strstr(battleAnim, "if (animId >= NUM_B_ANIMS_GENERAL || sBattleAnims_General[animId] == NULL)") != NULL
+           && strstr(battleAnim, "animId = B_ANIM_STATS_CHANGE;") != NULL
+           && strstr(battleAnim, "BattleAnim_ClearMonBgTasks();") != NULL
+           && strstr(battleAnim, "void BattleAnim_ResetAll(void)") != NULL
+           && strstr(battleAnim, "void BattleAnim_AbortAll(void)") != NULL
+           && strstr(battleAnim, "bool32 IsBattleAnimScriptIdle(void)") != NULL,
+              "TCG animation cache, general-animation fallback and completion/reset cleanup are guarded and present");
+    }
+    if (battleAnimHeader != NULL)
+    {
+        Check(strstr(battleAnimHeader, "void BattleAnim_ResetAll(void);") != NULL
+           && strstr(battleAnimHeader, "void BattleAnim_AbortAll(void);") != NULL
+           && strstr(battleAnimHeader, "bool32 IsBattleAnimScriptIdle(void);") != NULL
+           && strstr(battleAnimHeader, "void BattleAnim_ClearMonBgTasks(void);") != NULL
+           && strstr(battleAnimHeader, "void BattleAnim_CancelCompletionTasks(void);") != NULL,
+              "battle animation cleanup APIs are exported in include/battle_anim.h");
+    }
+    if (gfxSfxUtil != NULL)
+    {
+        Check(strstr(gfxSfxUtil, "void BattleAnim_CancelCompletionTasks(void)") != NULL,
+              "BattleAnim_CancelCompletionTasks completion cleanup is implemented for animation aborts");
+    }
+
+    free(battleAnim);
+    free(battleAnimMons);
+    free(battleAnimHeader);
+    free(gfxSfxUtil);
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -2555,6 +3044,8 @@ int main(void)
     RUN_TEST(TestTcgPhase4BPartyHandInHost);
     RUN_TEST(TestTcgPhase4BSummaryInHost);
     RUN_TEST(TestTcgPhase4BStorageDeckPcInHost);
+    RUN_TEST(TestTcgPhase4CMusicInHost);
+    RUN_TEST(TestTcgPhase4CBattleAnimationsInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

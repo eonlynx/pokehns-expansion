@@ -16,7 +16,14 @@ snapshot, including the 542+ checks from the source baseline):
 - Trainer card conservation, selector lists and cancellation;
 - status immunity and Trainer rules;
 - attack-rule metadata and damage scaling;
-- catalog/Power source invariants.
+- catalog/Power source invariants;
+- Phase 4C GB Sounds correlation: all 51 TCG GBS song files build/link through
+  `sound/songs/tcg`, `gGBSSongTable` maps the HnS music IDs to TCG headers only
+  when `FLAG_SYS_GBS_ENABLED` is set by the GB Player item, the exact correlation
+  table in `docs/tcg_phase4c_music_correlation.md` matches the code, and the
+  standard `gSongTable` stays untouched;
+- Phase 4C battle-animation guards for TCG singles coordinates, absent/recycled
+  battler species bounds, general-animation fallback and completion cleanup.
 
 The compile list includes the pure logic modules:
 

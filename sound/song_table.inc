@@ -818,362 +818,845 @@ gSongTable::
 	.align 2
 dummy_song_header:
 	.byte 0, 0, 0, 0
-gGBSSongTable:: @ "gbs_hg_" tracks are new tracks that were transcribed from HGSS instead of being from Crystal.
-	
-	@song_gbs SE_SELECT, gbs_sfx_readtext_Header, 2, 2
+gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GBS header.
+	@ GB Sounds OFF never reads this table: gSongTable above remains untouched for standard HnS music.
+	@ The exact constant -> context -> TCG header table is documented in docs/tcg_phase4c_music_correlation.md.
 
-	@ Fanfares (src/sound.c)
-	song_gbs MUS_LEVEL_UP, gbs_sfx_levelup_Header, 2, 2	@ Used for more than just Leveling Up TODO: Pinpoint
-	song_gbs MUS_EVOLVED, gbs_sfx_caughtmon_Header, 2, 2	@ Finish Evolving/Hatching & Pokémon Caught (Fanfare mapped to HGSS Version) TODO: Test
-	song_gbs MUS_RG_CAUGHT_INTRO, gbs_sfx_caughtmon_Header, 2, 2 @ Finish Evolving/Hatching & Pokémon Caught (Fanfare mapped to RG Version) TODO: Test
-	song_gbs MUS_OBTAIN_SYMBOL, gbs_sfx_getbadge_Header, 2, 2	@ Obtain Symbol Fanfare TODO: GBS CONVERSION
+	@ ============================================================
+	@ Fanfares and short jingles
+	@ ============================================================
+	@ short positive fanfare (level-up / heal / evolution intro / slot win)
+	song_gbs MUS_LEVEL_UP, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
+	@ short positive fanfare (level-up / heal / evolution intro / slot win)
+	song_gbs MUS_HG_LEVEL_UP, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
+	@ short positive fanfare (level-up / heal / evolution intro / slot win)
+	song_gbs MUS_HEAL, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
+	@ short positive fanfare (level-up / heal / evolution intro / slot win)
+	song_gbs MUS_HG_HEAL, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
+	@ short positive fanfare (level-up / heal / evolution intro / slot win)
+	song_gbs MUS_RG_HEAL, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
+	@ short positive fanfare (level-up / heal / evolution intro / slot win)
+	song_gbs MUS_EVOLUTION_INTRO, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
+	@ short positive fanfare (level-up / heal / evolution intro / slot win)
+	song_gbs MUS_SLOTS_WIN, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
+	@ short positive fanfare (level-up / heal / evolution intro / slot win)
+	song_gbs MUS_HG_LETS_GO_TOGETHER, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
+	@ short positive fanfare (level-up / heal / evolution intro / slot win)
+	song_gbs MUS_HG_POKEATHLON_READY, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
+	@ Pokemon Center "Even Faster Joy" heal cue (dedicated ID so Morning Sun move SFX is untouched)
+	song_gbs SE_FASTER_JOY_HEAL, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
+	@ capture / evolution fanfare
+	song_gbs MUS_CAUGHT, mus_tcg_fanfare2_Header, MUSIC_PLAYER_SE2, 2
+	@ capture / evolution fanfare
+	song_gbs MUS_HG_CAUGHT, mus_tcg_fanfare2_Header, MUSIC_PLAYER_SE2, 2
+	@ capture / evolution fanfare
+	song_gbs MUS_RG_CAUGHT, mus_tcg_fanfare2_Header, MUSIC_PLAYER_SE2, 2
+	@ capture / evolution fanfare
+	song_gbs MUS_RG_CAUGHT_INTRO, mus_tcg_fanfare2_Header, MUSIC_PLAYER_SE2, 2
+	@ capture / evolution fanfare
+	song_gbs MUS_EVOLVED, mus_tcg_fanfare2_Header, MUSIC_PLAYER_SE2, 2
+	@ capture / evolution fanfare
+	song_gbs MUS_HG_EVOLVED, mus_tcg_fanfare2_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_OBTAIN_ITEM, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_HG_OBTAIN_ITEM, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_OBTAIN_TMHM, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_HG_OBTAIN_TMHM, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_OBTAIN_BERRY, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_HG_OBTAIN_BERRY, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_HG_OBTAIN_EGG, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_HG_OBTAIN_KEY_ITEM, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_RG_OBTAIN_KEY_ITEM, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_OBTAIN_B_POINTS, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_HG_OBTAIN_B_POINTS, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_HG_OBTAIN_ACCESSORY, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_HG_OBTAIN_ARCADE_POINTS, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_HG_OBTAIN_CASTLE_POINTS, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_HG_RECEIVE_POKEMON, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_REGISTER_MATCH_CALL, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ item / TM / berry / egg / points acquisition fanfare
+	song_gbs MUS_HG_POKEGEAR_REGISTERED, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_OBTAIN_BADGE, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_HG_OBTAIN_BADGE, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_OBTAIN_SYMBOL, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_RG_DEX_RATING, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_HG_BUG_CONTEST_1ST_PLACE, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_HG_BUG_CONTEST_2ND_PLACE, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_HG_BUG_CONTEST_3RD_PLACE, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_HG_POKEATHLON_1ST_PLACE, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_AWAKEN_LEGEND, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_HG_DEX_RATING_1, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_HG_DEX_RATING_2, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_HG_DEX_RATING_3, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_HG_DEX_RATING_4, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_HG_DEX_RATING_5, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
+	song_gbs MUS_HG_DEX_RATING_6, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	@ Game Corner jackpot / winner jingle
+	song_gbs MUS_HG_GAME_CORNER_WIN, mus_tcg_grandmastercupchampion_Header, MUSIC_PLAYER_BGM, 0
+	@ major jackpot / tournament win fanfare
+	song_gbs MUS_SLOTS_JACKPOT, mus_tcg_grandmastercupchampion_Header, MUSIC_PLAYER_SE2, 2
+	@ major jackpot / tournament win fanfare
+	song_gbs MUS_CONTEST_WINNER, mus_tcg_grandmastercupchampion_Header, MUSIC_PLAYER_SE2, 2
+	@ dramatic one-shot sting (move deleted / minigame over)
+	song_gbs MUS_MOVE_DELETED, mus_tcg_sting_Header, MUSIC_PLAYER_SE2, 2
+	@ dramatic one-shot sting (move deleted / minigame over)
+	song_gbs MUS_HG_MOVE_DELETED, mus_tcg_sting_Header, MUSIC_PLAYER_SE2, 2
+	@ dramatic one-shot sting (move deleted / minigame over)
+	song_gbs MUS_HG_CARD_FLIP_GAME_OVER, mus_tcg_sting_Header, MUSIC_PLAYER_SE2, 2
+	@ failure / too-bad sting
+	song_gbs MUS_TOO_BAD, mus_tcg_matchloss_Header, MUSIC_PLAYER_SE2, 2
+	@ card pop / photo / minigame / flute cue
+	song_gbs MUS_RG_PHOTO, mus_tcg_cardpop_Header, MUSIC_PLAYER_SE2, 2
+	@ card pop / photo / minigame / flute cue
+	song_gbs MUS_RG_POKE_FLUTE, mus_tcg_cardpop_Header, MUSIC_PLAYER_SE2, 2
+	@ card pop / photo / minigame / flute cue
+	song_gbs MUS_HG_CARD_FLIP, mus_tcg_cardpop_Header, MUSIC_PLAYER_SE2, 2
+	@ card pop / photo / minigame / flute cue
+	song_gbs MUS_HG_WIN_MINIGAME, mus_tcg_cardpop_Header, MUSIC_PLAYER_SE2, 2
+	@ minigame / Pichu / Azure Flute cue
+	song_gbs MUS_RG_POKE_JUMP, mus_tcg_cardpop_Header, MUSIC_PLAYER_BGM, 0
+	@ minigame / Pichu / Azure Flute cue
+	song_gbs MUS_RG_BERRY_PICK, mus_tcg_cardpop_Header, MUSIC_PLAYER_BGM, 0
+	@ minigame / Pichu / Azure Flute cue
+	song_gbs MUS_HG_SPIKY_EARED_PICHU, mus_tcg_cardpop_Header, MUSIC_PLAYER_BGM, 0
+	@ minigame / Pichu / Azure Flute cue
+	song_gbs MUS_DP_AZURE_FLUTE, mus_tcg_cardpop_Header, MUSIC_PLAYER_BGM, 0
+	@ short logo / radio jingle
+	song_gbs MUS_RG_GAME_FREAK, mus_tcg_boop_Header, MUSIC_PLAYER_BGM, 0
+	@ short logo / radio jingle
+	song_gbs MUS_HG_RADIO_JINGLE, mus_tcg_boop_Header, MUSIC_PLAYER_BGM, 0
 
-	song_gbs MUS_HEAL, gbs_healpokemon_Header, 2, 2	@ Healing & Goldenrod Haircuts Fanfare -> Techically didn't need to be mapped due to how fanfares are handled
-	song_gbs MUS_OBTAIN_BADGE, gbs_sfx_getbadge_Header, 2, 2	@ Obtain Gym Badge Fanfare -> Techically didn't need to be mapped due to how fanfares are handled
-	song_gbs MUS_OBTAIN_ITEM, gbs_sfx_item_Header, 2, 2	@ Obtain Item Fanfare -> Techically didn't need to be mapped due to how fanfares are handled
-	song_gbs MUS_OBTAIN_TMHM, gbs_sfx_gettm_Header, 2, 2	@ Obtain TMHM Fanfare -> Techically didn't need to be mapped due to how fanfares are handled
-	song_gbs MUS_OBTAIN_BERRY, gbs_sfx_item_Header, 2, 2	@ Obtain Berry Fanfare -> Techically didn't need to be mapped due to how fanfares are handled
-	song_gbs MUS_OBTAIN_B_POINTS, gbs_sfx_getcoin_Header, 2, 2	@ Obtain Battle Points Fanfare -> Techically didn't need to be mapped due to how fanfares are handled
-	song_gbs MUS_REGISTER_MATCH_CALL, gbs_sfx_registerphonenumber_Header, 2, 2	@ PokéNav Phone Number Registered Fanfare -> Techically didn't need to be mapped due to how fanfares are handled
+	@ ============================================================
+	@ Title, intro, menus and credits
+	@ ============================================================
+	@ title screen / game intro
+	song_gbs MUS_TITLE, mus_tcg_titlescreen_Header, MUSIC_PLAYER_BGM, 0
+	@ title screen / game intro
+	song_gbs MUS_RG_TITLE, mus_tcg_titlescreen_Header, MUSIC_PLAYER_BGM, 0
+	@ title screen / game intro
+	song_gbs MUS_HG_TITLE, mus_tcg_titlescreen_Header, MUSIC_PLAYER_BGM, 0
+	@ title screen / game intro
+	song_gbs MUS_INTRO, mus_tcg_titlescreen_Header, MUSIC_PLAYER_BGM, 0
+	@ title screen / game intro
+	song_gbs MUS_RG_NEW_GAME_INTRO, mus_tcg_titlescreen_Header, MUSIC_PLAYER_BGM, 0
+	@ Johto game intro (alternate TCG1 title composition)
+	song_gbs MUS_HG_INTRO, mus_tcg_titlescreen_tcg1_Header, MUSIC_PLAYER_BGM, 0
+	@ new-game speech / lab / menu / link-room / Teachy TV / Wi-Fi Plaza loop
+	song_gbs MUS_HG_NEW_GAME, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ new-game speech / lab / menu / link-room / Teachy TV / Wi-Fi Plaza loop
+	song_gbs MUS_RG_NEW_GAME_INSTRUCT, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ new-game speech / lab / menu / link-room / Teachy TV / Wi-Fi Plaza loop
+	song_gbs MUS_RG_NEW_GAME_EXIT, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ new-game speech / lab / menu / link-room / Teachy TV / Wi-Fi Plaza loop
+	song_gbs MUS_RG_OAK_LAB, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ new-game speech / lab / menu / link-room / Teachy TV / Wi-Fi Plaza loop
+	song_gbs MUS_RG_UNION_ROOM, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ new-game speech / lab / menu / link-room / Teachy TV / Wi-Fi Plaza loop
+	song_gbs MUS_RG_NET_CENTER, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ new-game speech / lab / menu / link-room / Teachy TV / Wi-Fi Plaza loop
+	song_gbs MUS_C_COMM_CENTER, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ new-game speech / lab / menu / link-room / Teachy TV / Wi-Fi Plaza loop
+	song_gbs MUS_RG_TEACHY_TV_SHOW, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ new-game speech / lab / menu / link-room / Teachy TV / Wi-Fi Plaza loop
+	song_gbs MUS_RG_TEACHY_TV_MENU, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ new-game speech / lab / menu / link-room / Teachy TV / Wi-Fi Plaza loop
+	song_gbs MUS_HG_WIFI_PLAZA, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ Mystery Gift / deck machine / Pokewalker menu loop
+	song_gbs MUS_RG_MYSTERY_GIFT, mus_tcg_deckmachine_Header, MUSIC_PLAYER_BGM, 0
+	@ Mystery Gift / deck machine / Pokewalker menu loop
+	song_gbs MUS_HG_MYSTERY_GIFT, mus_tcg_deckmachine_Header, MUSIC_PLAYER_BGM, 0
+	@ Mystery Gift / deck machine / Pokewalker menu loop
+	song_gbs MUS_HG_POKEWALKER, mus_tcg_deckmachine_Header, MUSIC_PLAYER_BGM, 0
+	@ pause/menu, help or gentle event loop (Follow Me / radio lullaby / Poke Flute)
+	song_gbs MUS_FOLLOW_ME, mus_tcg_pausemenu_Header, MUSIC_PLAYER_BGM, 0
+	@ pause/menu, help or gentle event loop (Follow Me / radio lullaby / Poke Flute)
+	song_gbs MUS_RG_FOLLOW_ME, mus_tcg_pausemenu_Header, MUSIC_PLAYER_BGM, 0
+	@ pause/menu, help or gentle event loop (Follow Me / radio lullaby / Poke Flute)
+	song_gbs MUS_HG_RADIO_LULLABY, mus_tcg_pausemenu_Header, MUSIC_PLAYER_BGM, 0
+	@ pause/menu, help or gentle event loop (Follow Me / radio lullaby / Poke Flute)
+	song_gbs MUS_HG_RADIO_POKE_FLUTE, mus_tcg_pausemenu_Header, MUSIC_PLAYER_BGM, 0
+	@ pause/menu, help or gentle event loop (Follow Me / radio lullaby / Poke Flute)
+	song_gbs MUS_HELP, mus_tcg_pausemenu_Header, MUSIC_PLAYER_BGM, 0
+	@ Hall of Fame / sacred tower / divine appearance
+	song_gbs MUS_HALL_OF_FAME, mus_tcg_hallofhonor_Header, MUSIC_PLAYER_BGM, 0
+	@ Hall of Fame / sacred tower / divine appearance
+	song_gbs MUS_HG_HALL_OF_FAME, mus_tcg_hallofhonor_Header, MUSIC_PLAYER_BGM, 0
+	@ Hall of Fame / sacred tower / divine appearance
+	song_gbs MUS_RG_HALL_OF_FAME, mus_tcg_hallofhonor_Header, MUSIC_PLAYER_BGM, 0
+	@ Hall of Fame / sacred tower / divine appearance
+	song_gbs MUS_HALL_OF_FAME_ROOM, mus_tcg_hallofhonor_Header, MUSIC_PLAYER_BGM, 0
+	@ Hall of Fame / sacred tower / divine appearance
+	song_gbs MUS_HG_BELL_TOWER, mus_tcg_hallofhonor_Header, MUSIC_PLAYER_BGM, 0
+	@ Hall of Fame / sacred tower / divine appearance
+	song_gbs MUS_DP_HALL_OF_ORIGIN, mus_tcg_hallofhonor_Header, MUSIC_PLAYER_BGM, 0
+	@ Hall of Fame / sacred tower / divine appearance
+	song_gbs MUS_HG_HO_OH_APPEARS, mus_tcg_hallofhonor_Header, MUSIC_PLAYER_BGM, 0
+	@ credits / ending
+	song_gbs MUS_CREDITS, mus_tcg_credits_Header, MUSIC_PLAYER_BGM, 0
+	@ credits / ending
+	song_gbs MUS_RG_CREDITS, mus_tcg_credits_Header, MUSIC_PLAYER_BGM, 0
+	@ credits / ending
+	song_gbs MUS_HG_CREDITS, mus_tcg_credits_Header, MUSIC_PLAYER_BGM, 0
+	@ credits / ending
+	song_gbs MUS_END, mus_tcg_credits_Header, MUSIC_PLAYER_BGM, 0
+	@ end-of-credits / alternate TCG1 credits cue
+	song_gbs MUS_HG_END, mus_tcg_credits_tcg1_Header, MUSIC_PLAYER_BGM, 0
 
-	song_gbs MUS_HG_LEVEL_UP, gbs_sfx_levelup_Header, 2, 2 @ Music that gets played when `playfanfare MUS_LEVEL_UP` is called
-	song_gbs MUS_HG_HEAL, gbs_healpokemon_Header, 2, 2 @ Music that gets played when `playfanfare MUS_HEAL` is called 
-	song_gbs MUS_HG_OBTAIN_ITEM, gbs_sfx_item_Header, 2, 2 @ Music that gets played when `playfanfare MUS_OBTAIN_ITEM` is called
-	song_gbs MUS_HG_OBTAIN_KEY_ITEM, gbs_sfx_keyitem_Header, 2, 2 @ Music that gets played when `playfanfare MUS_RG_OBTAIN_KEY_ITEM` is called
-	song_gbs MUS_HG_EVOLVED, gbs_sfx_caughtmon_Header, 2, 2	@ Music that gets played when `playfanfare MUS_EVOLVED` is called & when catching a Pokémon
-	song_gbs MUS_HG_OBTAIN_BADGE, gbs_sfx_getbadge_Header, 2, 2 @ Music that gets played when `playfanfare MUS_OBTAIN_BADGE` is called
-	song_gbs MUS_HG_OBTAIN_TMHM, gbs_sfx_gettm_Header, 2, 2 @ Music that gets played when `playfanfare MUS_OBTAIN_TMHM` is called
-	song_gbs MUS_HG_OBTAIN_BERRY, gbs_sfx_item_Header, 2, 2 @ Music that gets played when `playfanfare MUS_OBTAIN_BERRY` is called TODO: GBS CONVERSION
-	song_gbs MUS_HG_OBTAIN_EGG, gbs_sfx_getegg_Header, 2, 2 @ Music played when receiving an egg from the Day Care (not Odd Egg)
-	song_gbs MUS_HG_POKEGEAR_REGISTERED, gbs_sfx_registerphonenumber_Header, 2, 2 @ Music that gets played when `playfanfare MUS_REGISTER_MATCH_CALL` is called
-	song_gbs MUS_HG_BUG_CONTEST_1ST_PLACE, gbs_sfx_1stplace_Header, 2, 2 @ Music played when first place is announced in Bug Catching Contest
-	song_gbs MUS_HG_BUG_CONTEST_2ND_PLACE, gbs_sfx_2ndplace_Header, 2, 2 @ Music played when second place is announced in Bug Catching Contest
-	song_gbs MUS_HG_BUG_CONTEST_3RD_PLACE, gbs_sfx_3rdplace_Header, 2, 2 @ Music played when third place is announced in Bug Catching Contest
-	song_gbs MUS_HG_OBTAIN_B_POINTS, gbs_sfx_item_Header, 2, 2 @ @ Music that gets played when `playfanfare MUS_OBTAIN_B_POINTS` is called
-	@song_gbs MUS_HG_OBTAIN_ACCESSORY, 2, 2 @ Unused in HnS
-	@song_gbs MUS_HG_OBTAIN_ARCADE_POINTS, 2, 2 @ Unused in HnS
-	@song_gbs MUS_HG_OBTAIN_CASTLE_POINTS, 2, 2 @ Unused in HnS
+	@ ============================================================
+	@ Johto and Kanto towns and routes
+	@ ============================================================
+	@ HnS town / route overworld loop
+	song_gbs MUS_HG_NEW_BARK, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_HG_CHERRYGROVE, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_HG_VIOLET, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_HG_AZALEA, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_HG_GOLDENROD, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_HG_ECRUTEAK, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_HG_CIANWOOD, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_HG_PALLET, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_HG_PEWTER, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_HG_CERULEAN, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_HG_ROUTE1, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_HG_ROUTE29, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_HG_ROUTE38, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_RG_PALLET, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_RG_PEWTER, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_RG_ROUTE1, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_RG_SEVII_123, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_RG_SLOW_PALLET, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS town / route overworld loop
+	song_gbs MUS_GSC_PEWTER, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ HnS route overworld loop
+	song_gbs MUS_GSC_ROUTE38, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_HG_VERMILION, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_RG_VERMILLION, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_HG_CYCLING, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_RG_CYCLING, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_CYCLING, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_HG_SURF, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_RG_SURF, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_SURF, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_HG_SS_AQUA, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_RG_SS_ANNE, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_SAILING, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_HG_MAGNET_TRAIN, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_CABLE_CAR, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_RG_SEVII_ROUTE, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
+	song_gbs MUS_HG_LIGHTHOUSE, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_HG_ROUTE24, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_HG_ROUTE30, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_HG_ROUTE34, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_HG_VIRIDIAN_FOREST, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_HG_NATIONAL_PARK, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_HG_BUG_CATCHING_CONTEST, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_HG_SAFARI_ZONE, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_HG_SAFARI_ZONE_GATE, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_HG_SPROUT_TOWER, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_HG_DANCE_THEATER, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_HG_KIMONO_GIRL_DANCE, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_HG_KIMONO_GIRL, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_RG_FUCHSIA, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_RG_VIRIDIAN_FOREST, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_RG_ROUTE24, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_RG_SEVII_45, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_PETALBURG_WOODS, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ grassy / forest / park / Safari Zone / dance-hall loop
+	song_gbs MUS_FORTREE, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ rocky cave / mountain / early route loop
+	song_gbs MUS_HG_ROUTE3, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	@ rocky cave / mountain / early route loop
+	song_gbs MUS_HG_ROUTE47, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	@ rocky cave / mountain / early route loop
+	song_gbs MUS_HG_UNION_CAVE, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	@ rocky cave / mountain / early route loop
+	song_gbs MUS_HG_ROCK_TUNNEL, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	@ rocky cave / mountain / early route loop
+	song_gbs MUS_HG_MT_MOON_SQUARE, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	@ rocky cave / mountain / early route loop
+	song_gbs MUS_RG_ROUTE3, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	@ rocky cave / mountain / early route loop
+	song_gbs MUS_RG_MT_MOON, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	@ rocky cave / mountain / early route loop
+	song_gbs MUS_RG_SEVII_67, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	@ rocky cave / mountain / early route loop
+	song_gbs MUS_RG_SEVII_CAVE, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	@ haunted / burned / abandoned tower loop
+	song_gbs MUS_HG_LAVENDER, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
+	@ haunted / burned / abandoned tower loop
+	song_gbs MUS_HG_CINNABAR, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
+	@ haunted / burned / abandoned tower loop
+	song_gbs MUS_HG_BURNED_TOWER, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
+	@ haunted / burned / abandoned tower loop
+	song_gbs MUS_RG_LAVENDER, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
+	@ haunted / burned / abandoned tower loop
+	song_gbs MUS_RG_CINNABAR, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
+	@ haunted / burned / abandoned tower loop
+	song_gbs MUS_RG_POKE_TOWER, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
+	@ haunted / burned / abandoned tower loop
+	song_gbs MUS_ABANDONED_SHIP, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
+	@ haunted / burned / abandoned tower loop
+	song_gbs MUS_MT_PYRE, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
+	@ haunted / burned / abandoned tower loop
+	song_gbs MUS_MT_PYRE_EXTERIOR, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_HG_ROUTE11, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_HG_ROUTE26, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_HG_ROUTE42, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_HG_ICE_PATH, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_HG_VICTORY_ROAD, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_HG_RUINS_OF_ALPH, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_RG_ROUTE11, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_RG_VICTORY_ROAD, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_RG_SEVII_DUNGEON, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_HG_SINJOU_RUINS, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_DP_SNOWPOINT_DAY, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_DP_SNOWPOINT_NIGHT, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_DP_ROUTE216_DAY, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_DP_ROUTE216_NIGHT, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_DP_MT_CORONET, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_DP_LAKE_CAVERNS, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_DP_STARK_MOUNTAIN, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_CAVE_OF_ORIGIN, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_SEALED_CHAMBER, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_MT_CHIMNEY, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game / deep cave / snow / ruin loop
+	song_gbs MUS_TRICK_HOUSE, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game stronghold / Dragon Shrine / Pokemon League / mansion / Spear Pillar loop
+	song_gbs MUS_HG_DRAGONS_DEN, mus_tcg_grcastle_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game stronghold / Dragon Shrine / Pokemon League / mansion / Spear Pillar loop
+	song_gbs MUS_HG_POKEMON_LEAGUE, mus_tcg_grcastle_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game stronghold / Dragon Shrine / Pokemon League / mansion / Spear Pillar loop
+	song_gbs MUS_RG_POKE_MANSION, mus_tcg_grcastle_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game stronghold / Dragon Shrine / Pokemon League / mansion / Spear Pillar loop
+	song_gbs MUS_DP_SPEAR_PILLAR, mus_tcg_grcastle_Header, MUSIC_PLAYER_BGM, 0
+	@ late-game stronghold / Dragon Shrine / Pokemon League / mansion / Spear Pillar loop
+	song_gbs MUS_HG_CLAIR, mus_tcg_grcastle_Header, MUSIC_PLAYER_BGM, 0
+	@ villain base / Rocket takeover loop
+	song_gbs MUS_HG_TEAM_ROCKET_HQ, mus_tcg_groverworld_Header, MUSIC_PLAYER_BGM, 0
+	@ villain base / Rocket takeover loop
+	song_gbs MUS_HG_ROCKET_TAKEOVER, mus_tcg_groverworld_Header, MUSIC_PLAYER_BGM, 0
+	@ villain base / Rocket takeover loop
+	song_gbs MUS_RG_ROCKET_HIDEOUT, mus_tcg_groverworld_Header, MUSIC_PLAYER_BGM, 0
+	@ villain base / Rocket takeover loop
+	song_gbs MUS_RG_SILPH, mus_tcg_groverworld_Header, MUSIC_PLAYER_BGM, 0
+	@ villain base / Rocket takeover loop
+	song_gbs MUS_AQUA_MAGMA_HIDEOUT, mus_tcg_groverworld_Header, MUSIC_PLAYER_BGM, 0
 
-	@ Pokemon Center "Even Faster Joy" heal. Mapped via the dedicated SE_FASTER_JOY_HEAL
-	@ ID rather than SE_M_MORNING_SUN, so the Morning Sun move keeps its normal battle
-	@ sound - mapping the move's ID here would change both.
-	song_gbs SE_FASTER_JOY_HEAL, gbs_sfx_morningsun_Header, 2, 2
+	@ ============================================================
+	@ Facilities, labs, gyms and indoor hubs
+	@ ============================================================
+	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
+	song_gbs MUS_HG_POKE_CENTER, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
+	song_gbs MUS_RG_POKE_CENTER, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
+	song_gbs MUS_POKE_CENTER, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
+	song_gbs MUS_HG_POKE_MART, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
+	song_gbs MUS_POKE_MART, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
+	song_gbs MUS_HG_CELADON, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
+	song_gbs MUS_RG_CELADON, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
+	@ Johto and Kanto Gym loop
+	song_gbs MUS_HG_GYM, mus_tcg_club2_Header, MUSIC_PLAYER_BGM, 0
+	@ Johto and Kanto Gym loop
+	song_gbs MUS_RG_GYM, mus_tcg_club2_Header, MUSIC_PLAYER_BGM, 0
+	@ Johto and Kanto Gym loop
+	song_gbs MUS_GYM, mus_tcg_club2_Header, MUSIC_PLAYER_BGM, 0
+	@ laboratory / school / radio variety loop
+	song_gbs MUS_HG_ELM_LAB, mus_tcg_club3_Header, MUSIC_PLAYER_BGM, 0
+	@ laboratory / school / radio variety loop
+	song_gbs MUS_BIRCH_LAB, mus_tcg_club3_Header, MUSIC_PLAYER_BGM, 0
+	@ laboratory / school / radio variety loop
+	song_gbs MUS_SCHOOL, mus_tcg_club3_Header, MUSIC_PLAYER_BGM, 0
+	@ laboratory / school / radio variety loop
+	song_gbs MUS_HG_RADIO_VARIETY, mus_tcg_club3_Header, MUSIC_PLAYER_BGM, 0
+	@ Professor Oak / collector / Oak radio talk loop
+	song_gbs MUS_HG_OAK, mus_tcg_ishihara_Header, MUSIC_PLAYER_BGM, 0
+	@ Professor Oak / collector / Oak radio talk loop
+	song_gbs MUS_RG_OAK, mus_tcg_ishihara_Header, MUSIC_PLAYER_BGM, 0
+	@ Professor Oak / collector / Oak radio talk loop
+	song_gbs MUS_HG_RADIO_OAK, mus_tcg_ishihara_Header, MUSIC_PLAYER_BGM, 0
+	@ Alola / Sinjoh island route or character / radio station loop
+	song_gbs MUS_OCEANIC_MUSEUM, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Alola / Sinjoh island route or character / radio station loop
+	song_gbs MUS_SOOTOPOLIS, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Alola / Sinjoh island route or character / radio station loop
+	song_gbs MUS_HG_ETHAN, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Alola / Sinjoh island route or character / radio station loop
+	song_gbs MUS_HG_LYRA, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Alola / Sinjoh island route or character / radio station loop
+	song_gbs MUS_HG_RADIO_MARCH, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
 
-	@ ---------------------------------- @
+	@ ============================================================
+	@ Battle Frontier, contests and Trainer Hill
+	@ ============================================================
+	@ Battle Frontier / hall / lobby / museum / radio ruin loop
+	song_gbs MUS_LILYCOVE_MUSEUM, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / hall / lobby / museum / radio ruin loop
+	song_gbs MUS_B_TOWER_RS, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / hall / lobby / museum / radio ruin loop
+	song_gbs MUS_B_TOWER, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / hall / lobby / museum / radio ruin loop
+	song_gbs MUS_B_FRONTIER, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / hall / lobby / museum / radio ruin loop
+	song_gbs MUS_B_DOME_LOBBY, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / hall / lobby / museum / radio ruin loop
+	song_gbs MUS_HG_B_HALL, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / hall / lobby / museum / radio ruin loop
+	song_gbs MUS_HG_B_TOWER, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / hall / lobby / museum / radio ruin loop
+	song_gbs MUS_HG_B_TOWER_RECEPTION, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / hall / lobby / museum / radio ruin loop
+	song_gbs MUS_HG_RADIO_UNOWN, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / Trainer Tower facility battle / lobby loop
+	song_gbs MUS_B_ARENA, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / Trainer Tower facility battle / lobby loop
+	song_gbs MUS_B_DOME, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / Trainer Tower facility battle / lobby loop
+	song_gbs MUS_B_PALACE, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / Trainer Tower facility battle / lobby loop
+	song_gbs MUS_B_PIKE, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / Trainer Tower facility battle / lobby loop
+	song_gbs MUS_B_FACTORY, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / Trainer Tower facility battle / lobby loop
+	song_gbs MUS_B_PYRAMID, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / Trainer Tower facility battle / lobby loop
+	song_gbs MUS_B_PYRAMID_TOP, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / Trainer Tower facility battle / lobby loop
+	song_gbs MUS_HG_B_FACTORY, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / Trainer Tower facility battle / lobby loop
+	song_gbs MUS_HG_B_ARCADE, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / Trainer Tower facility battle / lobby loop
+	song_gbs MUS_HG_B_CASTLE, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Battle Frontier / Trainer Tower facility battle / lobby loop
+	song_gbs MUS_RG_TRAINER_TOWER, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ contest / challenge cup / Bug Catching Contest preparation loop
+	song_gbs MUS_CONTEST, mus_tcg_grchallengecup_Header, MUSIC_PLAYER_BGM, 0
+	@ contest / challenge cup / Bug Catching Contest preparation loop
+	song_gbs MUS_CONTEST_LOBBY, mus_tcg_grchallengecup_Header, MUSIC_PLAYER_BGM, 0
+	@ contest / challenge cup / Bug Catching Contest preparation loop
+	song_gbs MUS_HG_BUG_CONTEST_PREP, mus_tcg_grchallengecup_Header, MUSIC_PLAYER_BGM, 0
+	@ contest results / Link Contest loop
+	song_gbs MUS_CONTEST_RESULTS, mus_tcg_matchdraw_Header, MUSIC_PLAYER_BGM, 0
+	@ contest results / Link Contest loop
+	song_gbs MUS_LINK_CONTEST_P1, mus_tcg_matchdraw_Header, MUSIC_PLAYER_BGM, 0
+	@ contest results / Link Contest loop
+	song_gbs MUS_LINK_CONTEST_P2, mus_tcg_matchdraw_Header, MUSIC_PLAYER_BGM, 0
+	@ contest results / Link Contest loop
+	song_gbs MUS_LINK_CONTEST_P3, mus_tcg_matchdraw_Header, MUSIC_PLAYER_BGM, 0
+	@ contest results / Link Contest loop
+	song_gbs MUS_LINK_CONTEST_P4, mus_tcg_matchdraw_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
+	song_gbs MUS_HG_POKEATHLON_LOBBY, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
+	song_gbs MUS_HG_POKEATHLON_START, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
+	song_gbs MUS_HG_POKEATHLON_BEFORE, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
+	song_gbs MUS_HG_POKEATHLON_EVENT, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
+	song_gbs MUS_HG_POKEATHLON_FINALS, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
+	song_gbs MUS_HG_POKEATHLON_RESULTS, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
+	song_gbs MUS_HG_POKEATHLON_END, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	@ Pokeathlon / Trainer Hill winner loop
+	song_gbs MUS_HG_POKEATHLON_WINNER, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
 
-	@ Intro
-	song_gbs MUS_HG_INTRO, gbs_goldsilveropening_Header, 0, 0 @ Game Intro BGM
-	song_gbs MUS_HG_TITLE, gbs_titlescreen_Header, 0, 0 @ Game Title Screen BGM
-	song_gbs MUS_HG_NEW_GAME, gbs_mainmenu_Header, 0, 0	@ Oak's Intro Speech BGM
+	@ ============================================================
+	@ Events, radio and side areas
+	@ ============================================================
+	@ Eusine / Follow Me overworld event loop
+	song_gbs MUS_HG_EUSINE, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Eusine / Follow Me overworld event loop
+	song_gbs MUS_HG_FOLLOW_ME_1, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Eusine / Follow Me overworld event loop
+	song_gbs MUS_HG_FOLLOW_ME_2, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ rival departure / post-battle cue
+	song_gbs MUS_HG_RIVAL_EXIT, mus_tcg_ronald_Header, MUSIC_PLAYER_BGM, 0
+	@ rival departure / post-battle cue
+	song_gbs MUS_RG_RIVAL_EXIT, mus_tcg_ronald_Header, MUSIC_PLAYER_BGM, 0
+	@ Lugia cave event loop
+	song_gbs MUS_HG_LUGIA_APPEARS, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ Team Rocket radio station loop
+	song_gbs MUS_HG_RADIO_ROCKET, mus_tcg_groverworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Buena radio password station loop
+	song_gbs MUS_HG_RADIO_BUENA, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ radio Hoenn/Sinnoh route station loop
+	song_gbs MUS_HG_RADIO_ROUTE101, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ radio Hoenn/Sinnoh route station loop
+	song_gbs MUS_HG_RADIO_ROUTE201, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
 
-	@ ---------------------------------- @
+	@ ============================================================
+	@ Encounter stings
+	@ ============================================================
+	@ quirky / female trainer encounter jingle
+	song_gbs MUS_RG_ENCOUNTER_GIRL, mus_tcg_imakuniblack_Header, MUSIC_PLAYER_BGM, 0
+	@ quirky / female trainer encounter jingle
+	song_gbs MUS_RG_JIGGLYPUFF, mus_tcg_imakuniblack_Header, MUSIC_PLAYER_BGM, 0
+	@ quirky / female trainer encounter jingle
+	song_gbs MUS_HG_ENCOUNTER_GIRL_1, mus_tcg_imakuniblack_Header, MUSIC_PLAYER_BGM, 0
+	@ quirky / female trainer encounter jingle
+	song_gbs MUS_ENCOUNTER_GIRL, mus_tcg_imakuniblack_Header, MUSIC_PLAYER_BGM, 0
+	@ quirky / female trainer encounter jingle
+	song_gbs MUS_ENCOUNTER_FEMALE, mus_tcg_imakuniblack_Header, MUSIC_PLAYER_BGM, 0
+	@ Kimono Girl / second female encounter jingle
+	song_gbs MUS_HG_ENCOUNTER_GIRL_2, mus_tcg_imakunired_Header, MUSIC_PLAYER_BGM, 0
+	@ Kimono Girl / second female encounter jingle
+	song_gbs MUS_HG_ENCOUNTER_KIMONO_GIRL, mus_tcg_imakunired_Header, MUSIC_PLAYER_BGM, 0
+	@ ordinary male / hiker / swimmer / interviewer encounter jingle
+	song_gbs MUS_RG_ENCOUNTER_BOY, mus_tcg_matchstartmember_Header, MUSIC_PLAYER_BGM, 0
+	@ ordinary male / hiker / swimmer / interviewer encounter jingle
+	song_gbs MUS_HG_ENCOUNTER_BOY_1, mus_tcg_matchstartmember_Header, MUSIC_PLAYER_BGM, 0
+	@ ordinary male / hiker / swimmer / interviewer encounter jingle
+	song_gbs MUS_ENCOUNTER_MALE, mus_tcg_matchstartmember_Header, MUSIC_PLAYER_BGM, 0
+	@ ordinary male / hiker / swimmer / interviewer encounter jingle
+	song_gbs MUS_ENCOUNTER_RICH, mus_tcg_matchstartmember_Header, MUSIC_PLAYER_BGM, 0
+	@ ordinary male / hiker / swimmer / interviewer encounter jingle
+	song_gbs MUS_ENCOUNTER_HIKER, mus_tcg_matchstartmember_Header, MUSIC_PLAYER_BGM, 0
+	@ ordinary male / hiker / swimmer / interviewer encounter jingle
+	song_gbs MUS_ENCOUNTER_COOL, mus_tcg_matchstartmember_Header, MUSIC_PLAYER_BGM, 0
+	@ ordinary male / hiker / swimmer / interviewer encounter jingle
+	song_gbs MUS_ENCOUNTER_TWINS, mus_tcg_matchstartmember_Header, MUSIC_PLAYER_BGM, 0
+	@ ordinary male / hiker / swimmer / interviewer encounter jingle
+	song_gbs MUS_ENCOUNTER_INTERVIEWER, mus_tcg_matchstartmember_Header, MUSIC_PLAYER_BGM, 0
+	@ ordinary male / hiker / swimmer / interviewer encounter jingle
+	song_gbs MUS_ENCOUNTER_SWIMMER, mus_tcg_matchstartmember_Header, MUSIC_PLAYER_BGM, 0
+	@ second trainer-class encounter jingle
+	song_gbs MUS_HG_ENCOUNTER_BOY_2, mus_tcg_matchstartclubmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Sage / Elite Four / Champion encounter jingle
+	song_gbs MUS_HG_ENCOUNTER_SAGE, mus_tcg_matchstartgrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Sage / Elite Four / Champion encounter jingle
+	song_gbs MUS_ENCOUNTER_INTENSE, mus_tcg_matchstartgrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Sage / Elite Four / Champion encounter jingle
+	song_gbs MUS_ENCOUNTER_ELITE_FOUR, mus_tcg_matchstartgrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Sage / Elite Four / Champion encounter jingle
+	song_gbs MUS_ENCOUNTER_CHAMPION, mus_tcg_matchstartgrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ suspicious figure / Deoxys encounter jingle
+	song_gbs MUS_HG_ENCOUNTER_SUSPICIOUS_1, mus_tcg_matchstartgrexecs_Header, MUSIC_PLAYER_BGM, 0
+	@ suspicious figure / Deoxys encounter jingle
+	song_gbs MUS_HG_ENCOUNTER_SUSPICIOUS_2, mus_tcg_matchstartgrexecs_Header, MUSIC_PLAYER_BGM, 0
+	@ suspicious figure / Deoxys encounter jingle
+	song_gbs MUS_RG_ENCOUNTER_DEOXYS, mus_tcg_matchstartgrexecs_Header, MUSIC_PLAYER_BGM, 0
+	@ suspicious figure / Deoxys encounter jingle
+	song_gbs MUS_ENCOUNTER_SUSPICIOUS, mus_tcg_matchstartgrexecs_Header, MUSIC_PLAYER_BGM, 0
+	@ villain / legendary appearance reveal cue
+	song_gbs MUS_HG_ENCOUNTER_ROCKET, mus_tcg_herecomesgr_Header, MUSIC_PLAYER_BGM, 0
+	@ villain / legendary appearance reveal cue
+	song_gbs MUS_RG_ENCOUNTER_ROCKET, mus_tcg_herecomesgr_Header, MUSIC_PLAYER_BGM, 0
+	@ villain / legendary appearance reveal cue
+	song_gbs MUS_RG_INTRO_FIGHT, mus_tcg_herecomesgr_Header, MUSIC_PLAYER_BGM, 0
+	@ villain / legendary appearance reveal cue
+	song_gbs MUS_INTRO_BATTLE, mus_tcg_herecomesgr_Header, MUSIC_PLAYER_BGM, 0
+	@ villain / legendary appearance reveal cue
+	song_gbs MUS_ENCOUNTER_AQUA, mus_tcg_herecomesgr_Header, MUSIC_PLAYER_BGM, 0
+	@ villain / legendary appearance reveal cue
+	song_gbs MUS_ENCOUNTER_MAGMA, mus_tcg_herecomesgr_Header, MUSIC_PLAYER_BGM, 0
+	@ villain / legendary appearance reveal cue
+	song_gbs MUS_DP_LEGEND_APPEARS, mus_tcg_herecomesgr_Header, MUSIC_PLAYER_BGM, 0
+	@ villain / legendary appearance reveal cue
+	song_gbs MUS_RAYQUAZA_APPEARS, mus_tcg_herecomesgr_Header, MUSIC_PLAYER_BGM, 0
+	@ Gym Leader encounter jingle
+	song_gbs MUS_RG_ENCOUNTER_GYM_LEADER, mus_tcg_matchstartgrleader_Header, MUSIC_PLAYER_BGM, 0
+	@ Rival / Brendan / May encounter jingle
+	song_gbs MUS_RG_ENCOUNTER_RIVAL, mus_tcg_ronald_Header, MUSIC_PLAYER_BGM, 0
+	@ Rival / Brendan / May encounter jingle
+	song_gbs MUS_HG_ENCOUNTER_RIVAL, mus_tcg_ronald_Header, MUSIC_PLAYER_BGM, 0
+	@ Rival / Brendan / May encounter jingle
+	song_gbs MUS_ENCOUNTER_BRENDAN, mus_tcg_ronald_Header, MUSIC_PLAYER_BGM, 0
+	@ Rival / Brendan / May encounter jingle
+	song_gbs MUS_ENCOUNTER_MAY, mus_tcg_ronald_Header, MUSIC_PLAYER_BGM, 0
 
-	@ Hall of Fame / Credits
-	song_gbs MUS_HG_HALL_OF_FAME, gbs_halloffame_Header, 0, 0	@ Hall of Fame Room BGM & Party Hall of Fame slideshow
-	song_gbs MUS_HG_CREDITS, gbs_credits_Header, 0, 0		@ Credits BGM
-	song_gbs MUS_HG_END, gbs_hg_end_Header, 0, 0 @ End of Credits BGM
-	
-	@ ---------------------------------- @
+	@ ============================================================
+	@ Wild, trainer, leader, rival and boss battles
+	@ ============================================================
+	@ Johto / standard wild battle loop
+	song_gbs MUS_HG_VS_WILD, mus_tcg_duelthemeclubmember_Header, MUSIC_PLAYER_BGM, 0
+	@ Johto / standard wild battle loop
+	song_gbs MUS_VS_WILD, mus_tcg_duelthemeclubmember_Header, MUSIC_PLAYER_BGM, 0
+	@ Johto / standard wild battle loop
+	song_gbs MUS_RG_VS_WILD, mus_tcg_duelthemeclubmember_Header, MUSIC_PLAYER_BGM, 0
+	@ Kanto / Alola post-game wild battle loop
+	song_gbs MUS_HG_VS_WILD_KANTO, mus_tcg_duelthemegrmember_Header, MUSIC_PLAYER_BGM, 0
+	@ Johto / Kanto / link trainer battle loop and Trainer radio
+	song_gbs MUS_HG_VS_TRAINER, mus_tcg_duelthemeclubmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Johto / Kanto / link trainer battle loop and Trainer radio
+	song_gbs MUS_HG_VS_TRAINER_KANTO, mus_tcg_duelthemeclubmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Johto / Kanto / link trainer battle loop and Trainer radio
+	song_gbs MUS_VS_TRAINER, mus_tcg_duelthemeclubmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Johto / Kanto / link trainer battle loop and Trainer radio
+	song_gbs MUS_RG_VS_TRAINER, mus_tcg_duelthemeclubmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Johto / Kanto / link trainer battle loop and Trainer radio
+	song_gbs MUS_HG_RADIO_TRAINER, mus_tcg_duelthemeclubmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Gym Leader / Elite Four / Rival duel loop
+	song_gbs MUS_HG_VS_GYM_LEADER, mus_tcg_duelthemegrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Gym Leader / Elite Four / Rival duel loop
+	song_gbs MUS_HG_VS_GYM_LEADER_KANTO, mus_tcg_duelthemegrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Gym Leader / Elite Four / Rival duel loop
+	song_gbs MUS_HG_VS_RIVAL, mus_tcg_duelthemegrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Gym Leader / Elite Four / Rival duel loop
+	song_gbs MUS_VS_GYM_LEADER, mus_tcg_duelthemegrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Gym Leader / Elite Four / Rival duel loop
+	song_gbs MUS_RG_VS_GYM_LEADER, mus_tcg_duelthemegrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Gym Leader / Elite Four / Rival duel loop
+	song_gbs MUS_VS_RIVAL, mus_tcg_duelthemegrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Gym Leader / Elite Four / Rival duel loop
+	song_gbs MUS_VS_ELITE_FOUR, mus_tcg_duelthemegrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	@ Team Rocket / villain boss duel loop
+	song_gbs MUS_HG_VS_ROCKET, mus_tcg_duelthemegrleader_Header, MUSIC_PLAYER_BGM, 0
+	@ Team Rocket / villain boss duel loop
+	song_gbs MUS_VS_AQUA_MAGMA, mus_tcg_duelthemegrleader_Header, MUSIC_PLAYER_BGM, 0
+	@ Team Rocket / villain boss duel loop
+	song_gbs MUS_VS_AQUA_MAGMA_LEADER, mus_tcg_duelthemegrleader_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_HG_VS_CHAMPION, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_VS_CHAMPION, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_RG_VS_CHAMPION, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_HG_VS_FRONTIER_BRAIN, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_VS_FRONTIER_BRAIN, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_HG_VS_SUICUNE, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_HG_VS_ENTEI, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_HG_VS_RAIKOU, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_HG_VS_HO_OH, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_HG_VS_LUGIA, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_HG_VS_KYOGRE_GROUDON, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_HG_VS_ARCEUS, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_VS_KYOGRE_GROUDON, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_VS_REGI, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_VS_MEW, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_VS_RAYQUAZA, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_RG_VS_DEOXYS, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_RG_VS_MEWTWO, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_RG_VS_LEGEND, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	@ Champion / Frontier Brain / legendary / boss duel loop
+	song_gbs MUS_C_VS_LEGEND_BEAST, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
 
-	@ Towns/Cities
-	song_gbs MUS_HG_NEW_BARK, gbs_newbarktown_Header, 0, 0 @ New Bark Town/Houses BGM & Indigo Plateau Teleport Guy
-	song_gbs MUS_HG_CHERRYGROVE, gbs_cherrygrovecity_Header, 0, 0	@ Cherrygrove City + Houses & Mahogany Town + Buildings BGM
-	song_gbs MUS_HG_VIOLET, gbs_violetcity_Header, 0, 0	@ Olivine City & Violet City BGM
-	song_gbs MUS_HG_AZALEA, gbs_azaleatown_Header, 0, 0	@ Azalea Town/Houses & Blackthorn City/Houses BGM
-	song_gbs MUS_HG_GOLDENROD, gbs_goldenrodcity_Header, 0, 0	@ Goldenrod City & Houses/Buildings BGM
-	song_gbs MUS_HG_ECRUTEAK, gbs_ecruteakcity_Header, 0, 0	@ Ecruteak City & Houses BGM @ TODO: HGSS normal Ecruteak is a new track, the GB Sounds item uses Crystal's music for the town
-	song_gbs MUS_HG_CIANWOOD, gbs_ecruteakcity_Header, 0, 0	@ Cianwood City & Houses BGM
-	song_gbs MUS_HG_VERMILION, gbs_vermilioncity_Header, 0, 0	@ Vermilion City/Houses/Port BGM
-	song_gbs MUS_HG_PEWTER, gbs_viridiancity_Header, 0, 0	@ Pewter City/Buildings, Saffron City/Buildings, Viridian City/Houses, Power Plant BGM
-	song_gbs MUS_HG_CERULEAN, gbs_hg_cerulean_Header, 0, 0	@ Cerulean City/Buildings & Fuchsia City/Houses BGM
-	song_gbs MUS_HG_LAVENDER, gbs_lavendertown_Header, 0, 0	@ Lavender Town/Buildings BGM
-	song_gbs MUS_HG_CELADON, gbs_celadoncity_Header, 0, 0		@ Celadon City/Buildings (Not Department Store) BGM
-	song_gbs MUS_HG_PALLET, gbs_pallettown_Header, 0, 0	@ Pallet Town/Houses BGM
-	song_gbs MUS_HG_CINNABAR, gbs_hg_cinnabar_Header, 0, 0	@ Cinnabar Island BGM
-	
-	@ ---------------------------------- @
+	@ ============================================================
+	@ Victory music
+	@ ============================================================
+	@ wild / trainer / villain victory loop
+	song_gbs MUS_VICTORY_WILD, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
+	@ wild / trainer / villain victory loop
+	song_gbs MUS_HG_VICTORY_WILD, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
+	@ wild / trainer / villain victory loop
+	song_gbs MUS_RG_VICTORY_WILD, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
+	@ wild / trainer / villain victory loop
+	song_gbs MUS_VICTORY_TRAINER, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
+	@ wild / trainer / villain victory loop
+	song_gbs MUS_HG_VICTORY_TRAINER, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
+	@ wild / trainer / villain victory loop
+	song_gbs MUS_RG_VICTORY_TRAINER, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
+	@ wild / trainer / villain victory loop
+	song_gbs MUS_VICTORY_AQUA_MAGMA, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
+	@ Gym Leader / Elite Four / Champion / Frontier Brain major victory
+	song_gbs MUS_VICTORY_GYM_LEADER, mus_tcg_grandmastercupchampion_Header, MUSIC_PLAYER_BGM, 0
+	@ Gym Leader / Elite Four / Champion / Frontier Brain major victory
+	song_gbs MUS_HG_VICTORY_GYM_LEADER, mus_tcg_grandmastercupchampion_Header, MUSIC_PLAYER_BGM, 0
+	@ Gym Leader / Elite Four / Champion / Frontier Brain major victory
+	song_gbs MUS_RG_VICTORY_GYM_LEADER, mus_tcg_grandmastercupchampion_Header, MUSIC_PLAYER_BGM, 0
+	@ Gym Leader / Elite Four / Champion / Frontier Brain major victory
+	song_gbs MUS_VICTORY_LEAGUE, mus_tcg_grandmastercupchampion_Header, MUSIC_PLAYER_BGM, 0
+	@ Gym Leader / Elite Four / Champion / Frontier Brain major victory
+	song_gbs MUS_HG_VICTORY_FRONTIER_BRAIN, mus_tcg_grandmastercupchampion_Header, MUSIC_PLAYER_BGM, 0
 
-	@ Routes
-	song_gbs MUS_HG_ROUTE1, gbs_route1_Header, 0, 0	@ Route 1 (R1) BGM
-	song_gbs MUS_HG_ROUTE3, gbs_route3_Header, 0, 0, @ R2-10 + Houses/Gates, R16 + House/Gate, R18-20 + Gates BGM
-	song_gbs MUS_HG_ROUTE11, gbs_route12_Header, 0, 0	@ R11-15 + House/Gate BGM
-	song_gbs MUS_HG_ROUTE24, gbs_hg_route24_Header, 0, 0	@ R24 & R25 + Bill's House BGM
-	song_gbs MUS_HG_ROUTE26, gbs_route26_Header, 0, 0	@ R26-28 + Houses & Pokémon League Reception Gate
-	song_gbs MUS_HG_ROUTE29, gbs_route29_Header, 0, 0	@ R29 & R29 Gate BGM
-	song_gbs MUS_HG_ROUTE30, gbs_route30_Header, 0, 0	@ R30, R31, R32, R33, R30 Houses, R31 Gate, R32 Gate BGM
-	song_gbs MUS_HG_ROUTE34, gbs_route36_Header, 0, 0	@ R34, R34 Gate, R34 Daycare, R35, R35 Gate, R36, R36 Gate, R37, R40, R40 Gate, R41, R45, R46, Azalea-Ilex Gate, National Park Gate BGM
-	song_gbs MUS_HG_ROUTE38, gbs_route37_Header, 0, 0	@ R38, R38 Gate, R39, R39 Barn/Farm House BGM
-	song_gbs MUS_HG_ROUTE42, gbs_lakeofrage_Header, 0, 0	@ R42, R42 Gate, R43, R43 Gates, R44, Lake of Rage + Houses BGM
-	song_gbs MUS_HG_ROUTE47, gbs_hg_route47_Header, 0, 0	@ R47, R48, Cliff Edge Cave & Gate, & Embedded Tower
-	
-	@ ---------------------------------- @
+	@ ============================================================
+	@ Evolution, Game Corner and miscellaneous loops
+	@ ============================================================
+	@ evolution / hatching background loop (TCG fanfare2 substitute)
+	song_gbs MUS_EVOLUTION, mus_tcg_fanfare2_Header, MUSIC_PLAYER_BGM, 0
+	@ evolution / hatching background loop (TCG fanfare2 substitute)
+	song_gbs MUS_HG_EVOLUTION, mus_tcg_fanfare2_Header, MUSIC_PLAYER_BGM, 0
+	@ evolution / hatching background loop (TCG fanfare2 substitute)
+	song_gbs MUS_HG_EVOLUTION_NO_INTRO, mus_tcg_fanfare2_Header, MUSIC_PLAYER_BGM, 0
+	@ Game Corner floor loop
+	song_gbs MUS_GAME_CORNER, mus_tcg_gamecenter_Header, MUSIC_PLAYER_BGM, 0
+	@ Game Corner floor loop
+	song_gbs MUS_RG_GAME_CORNER, mus_tcg_gamecenter_Header, MUSIC_PLAYER_BGM, 0
+	@ Game Corner floor loop
+	song_gbs MUS_HG_GAME_CORNER, mus_tcg_gamecenter_Header, MUSIC_PLAYER_BGM, 0
+	@ Game Corner slots / roulette / power-on loop
+	song_gbs MUS_ROULETTE, mus_tcg_gamecenterpoweron_Header, MUSIC_PLAYER_BGM, 0
+	@ weather / legendary map condition loop
+	song_gbs MUS_ABNORMAL_WEATHER, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ weather / legendary map condition loop
+	song_gbs MUS_WEATHER_GROUDON, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
 
-	@ Battle Frontier
-	song_gbs MUS_LILYCOVE_MUSEUM, gbs_mus_lilycove_museum_Header, 0, 0	@ Location - Battle Frontier Ranking Hall TODO: GBS CONVERSION
-	@song_gbs MUS_VS_FRONTIER_BRAIN, gbs_TODO:_Header, 0, 0	@ BGM during Frontier Brain battles TODO: GBS CONVERSION
-	song_gbs MUS_B_TOWER_RS, gbs_battletowerlobby_Header, 0, 0	@ Battle Frontier Lounges, Exchange, Reception, Scotts House BGM TODO: GBS CONVERSION
-	song_gbs MUS_B_FRONTIER, gbs_battletowertheme_Header, 0, 0 @ Battle Frontier Outside East/West BGM TODO: GBS CONVERSION
-	song_gbs MUS_B_ARENA, gbs_battletowertheme_Header, 0, 0	@ Battle Arena BGM TODO: GBS CONVERSION
-	song_gbs MUS_B_PYRAMID_TOP, gbs_battletowertheme_Header, 0, 0	@ Battle Pyramid Top Floor BGM (Script triggered) TODO: GBS CONVERSION
-	song_gbs MUS_B_PYRAMID, gbs_battletowertheme_Header, 0, 0	@ Battle Pyramid Lobby & Floor (Script triggered) TODO: GBS CONVERSION
-	song_gbs MUS_B_PALACE, gbs_battletowertheme_Header, 0, 0	@ Battle Palace BGM TODO: GBS CONVERSION
-	song_gbs MUS_B_DOME_LOBBY, gbs_battletowerlobby_Header, 0, 0	@ Battle Dome Lobby & Corridor BGM TODO: GBS CONVERSION
-	song_gbs MUS_B_DOME, gbs_battletowertheme_Header, 0, 0	@ Battle Dome Battle & Pre-Battle Rooms BGM TODO: GBS CONVERSION
-	song_gbs MUS_B_PIKE, gbs_battletowertheme_Header, 0, 0	@ Battle Pike BGM (All Rooms) TODO: GBS CONVERSION
-	song_gbs MUS_B_FACTORY, gbs_battletowertheme_Header, 0, 0	@ Battle Factory BGM (All Rooms) TODO: GBS CONVERSION
-	song_gbs MUS_B_TOWER, gbs_battletowertheme_Header, 0, 0	@ BF Battle Tower Lobby, Corridor, Elevator, Battle & Multi Rooms BGM (the song the HnS Tower maps actually use) TODO: GBS CONVERSION
-
-	@ Emerald songs the BF maps still request. GetBattleBGM sends every Frontier battle here:
-	@ MAPSEC_BATTLE_FRONTIER sits outside the Johto/Kanto/Alola/Hisui mapsec ranges, so
-	@ GetCurrentRegion() returns REGION_HOENN and the HnS trainer branches never match.
-	song_gbs MUS_VS_TRAINER, gbs_johtotrainerbattle_Header, 0, 0	@ BGM during Battle Frontier & link battles TODO: GBS CONVERSION
-	song_gbs MUS_POKE_CENTER, gbs_pokemoncenter_Header, 0, 0	@ BF Pokémon Center 1F & 2F BGM (HnS uses MUS_HG_POKE_CENTER everywhere else) TODO: GBS CONVERSION
-	song_gbs MUS_POKE_MART, gbs_hg_poke_mart_Header, 0, 0	@ BF Mart BGM (HnS uses MUS_HG_POKE_MART everywhere else) TODO: GBS CONVERSION
-	
-	@ ---------------------------------- @
-
-	@ Alola & Sinjoh
-	@ HnS-only regions. Battle music is already covered - GetBattleBGM sends Alola to the
-	@ Kanto themes and Sinjoh to the Johto ones, all four of which are mapped. Everything
-	@ below is map BGM with no GBS entry yet, so these locations fall back to the non-GBS
-	@ track.
-
-	@ Alola
-	@song_gbs MUS_OCEANIC_MUSEUM, gbs_TODO:_Header, 0, 0	@ Melemele Isle, Alola Water, Melemele Player House & Houses 3-6 TODO: GBS CONVERSION
-	@song_gbs MUS_PETALBURG_WOODS, gbs_TODO:_Header, 0, 0	@ UlaUla Forest (Artisan Cave) TODO: GBS CONVERSION
-	@song_gbs MUS_SOOTOPOLIS, gbs_TODO:_Header, 0, 0	@ Poni Isle (shared: Sootopolis City & its houses) TODO: GBS CONVERSION
-
-	@ Sinjoh
-	@ The MUS_DP_* tracks are Sinnoh songs with no Crystal-era counterpart, so these need a
-	@ substitute picking rather than a straight conversion.
-	@song_gbs MUS_HG_SINJOU_RUINS, gbs_TODO:_Header, 0, 0	@ Route 49, Route 50, Sinjoh Ruins & the five Regi rooms TODO: GBS CONVERSION
-	@song_gbs MUS_DP_SNOWPOINT_DAY, gbs_TODO:_Header, 0, 0	@ New Sinjoh & New Sinjoh House 4 TODO: GBS CONVERSION
-	@song_gbs MUS_DP_HALL_OF_ORIGIN, gbs_TODO:_Header, 0, 0	@ Sinjoh Ruins Temple & Regigigas Room TODO: GBS CONVERSION
-	@song_gbs MUS_DP_MT_CORONET, gbs_TODO:_Header, 0, 0	@ Snowswept Cavern TODO: GBS CONVERSION
-	@song_gbs MUS_DP_SPEAR_PILLAR, gbs_TODO:_Header, 0, 0	@ Sinjoh Ruins Arceus Room TODO: GBS CONVERSION
-	@song_gbs MUS_HG_WIFI_PLAZA, gbs_TODO:_Header, 0, 0	@ Sinjoh Ruins House 1 TODO: GBS CONVERSION
-	@song_gbs MUS_RG_POKE_TOWER, gbs_TODO:_Header, 0, 0	@ New Sinjoh House 3 TODO: GBS CONVERSION
-
-	@ ---------------------------------- @
-
-	@ Pokéathlon
-	song_gbs MUS_HG_POKEATHLON_LOBBY, gbs_hg_pokeathlonlobby_Header, 0, 0	@ Trainer Hill Entrance & Elevator
-	song_gbs MUS_HG_POKEATHLON_START, gbs_hg_pokeathlonstart_Header, 0, 0	@ Trainer Hill Floor 1 & 2
-	song_gbs MUS_HG_POKEATHLON_FINALS, gbs_hg_pokeathlonfinals_Header, 0, 0	@ Trainer Hill Floor 3 & 4
-	@song_gbs MUS_HG_POKEATHLON_WINNER, gbs_TODO:_Header, 0, 0	@ Trainer Hill Roof TODO: GBS CONVERSION
-	@song_gbs MUS_HG_POKEATHLON_BEFORE, gbs_hg_pokeathlonbefore_Header, 0, 0 @ Unused in HnS	@ TODO: Implement
-	@song_gbs MUS_HG_POKEATHLON_EVENT, gbs_hg_pokeathlonevent_Header, 0, 0 @ Unused in HnS	@ TODO: Implement
-	@song_gbs MUS_HG_POKEATHLON_RESULTS, gbs_hg_pokeathlonresults_Header, 0, 0 @ Unused in HnS	@ TODO: Implement
-	@song_gbs MUS_HG_POKEATHLON_END, gbs_hg_pokeathlonend_Header, 0, 0 @ Unused in HnS	@ TODO: Implement
-	
-	@ ---------------------------------- @
-
-	@ Character/Event BGM
-	song_gbs MUS_HG_EUSINE, gbs_lookmysticalman_Header, 0, 0	@ BGM during Euisine event in Cianwood City TODO: There are more spots where this can be added.
-	song_gbs MUS_HG_CLAIR, gbs_clair_Header, 0, 0	@ BGM once Clair enters the Dragon Shrine after the quiz
-	song_gbs MUS_HG_FOLLOW_ME_1, gbs_mom_Header, 0, 0	@ Mom's Song (Played when talking to her)
-	song_gbs MUS_HG_FOLLOW_ME_2, gbs_showmearound_Header, 0, 0 @ BGM during "Follow Me" events in Cherrygrove and Violet City (School)
-	song_gbs MUS_HG_RIVAL_EXIT, gbs_aftertherivalfight_Header, 0, 0	@	@ BGM for after Rival Battles 
-	song_gbs MUS_HG_KIMONO_GIRL_DANCE, gbs_dancinghall_Header, 0, 0	@ BGM when Summoning Lugia & Summon Ho-oh
-	song_gbs MUS_HG_KIMONO_GIRL, gbs_dancinghall_Header, 0, 0	@ BGM during Kimono Girl events in Violet City, Goldenrod Underground, Ilex Forest, and Ice Path
-
-	@ ---------------------------------- @
-
-	@ National Park / Bug Catching Contest
-	song_gbs MUS_HG_NATIONAL_PARK, gbs_nationalpark_Header, 0, 0	@ National Park BGM (Not during Bug Catching Contest)
-	song_gbs MUS_HG_BUG_CONTEST_PREP, gbs_contestresults_Header, 0, 0 @ BGM once the Bug Catching Contest is started when talking to an Attendant
-	song_gbs MUS_HG_BUG_CATCHING_CONTEST, gbs_bugcatchingcontest_Header, 0, 0 @ National Park BGM (Bug Catching Contest)
-
-	@ ---------------------------------- @
-
-	@ Game Corner
-	song_gbs MUS_SLOTS_JACKPOT, gbs_sfx_2ndplace_Header, 2, 2	@ Slots Jackpot / Slots ReelTime success / Roulette max-multiplayer win (never happens) TODO: GBS CONVERSION?
-	song_gbs MUS_SLOTS_WIN, gbs_sfx_getcoin_Header, 2, 2	@ Slots/Roulette Win Music TODO: GBS CONVERSION?
-	@song_gbs MUS_TOO_BAD, gbs_TODO:_Header, 2, 2	@ Slots ReelTime Lose / Contest Unappeal TODO: GBS CONVERSION?
-	@song_gbs MUS_ROULETTE, gbs_TODO:_Header, 0, 0	@ Slots ReelTime BGM TODO: GBS CONVERSION?
-	song_gbs MUS_HG_GAME_CORNER, gbs_gamecorner_Header, 0, 0	@ Goldenrod Game Corner BGM & Celadon Game Corner BGM
-
-	@ ---------------------------------- @
-
-	@ Safari Zone
-	song_gbs MUS_SAFARI_ZONE, gbs_hg_safarizone_Header, 0, 0	@ Fuchsia City Safari Zone TODO: Change to HG Variant?
-	song_gbs MUS_HG_SAFARI_ZONE_GATE, gbs_hg_safarizonegate_Header, 0, 0	@ Gates/Indoors for Safari Zones in Kanto & Johto
-	song_gbs MUS_HG_SAFARI_ZONE, gbs_hg_safarizone_Header, 0, 0	@ BGM for Safari Zone areas in Johto Safari Zone
-
-	@ ---------------------------------- @
-
-	@ Contest Music
-	@song_gbs MUS_CONTEST, gbs_TODO:_Header, 0, 0	@ Contest Halls BGM TODO: GBS CONVERSION
-	@song_gbs MUS_CONTEST_LOBBY, gbs_TODO:_Header, 0, 0		@ Lilycove Contest Lobby BGM (And the Lilycove Contest Hall for some reason) TODO: GBS CONVERSION
-	@song_gbs MUS_CONTEST_WINNER, gbs_TODO:_Header, 0, 0		@ Contest Winner BGM TODO: GBS CONVERSION
-	@song_gbs MUS_CONTEST_RESULTS, gbs_TODO:_Header, 0, 0	@ BGM during Contest Results TODO: GBS CONVERSION
-
-	@ ---------------------------------- @
-
-	@ Radio
-	song_gbs MUS_HG_RADIO_ROCKET, gbs_lakeofragerocketradio_Header, 0, 0 @ BGM during Giovanni scene in Tohjo Falls & When Radio is used during rocket takeover
-	song_gbs MUS_HG_RADIO_UNOWN, gbs_ruinsofalphradio_Header, 0, 0	@ Used by the Radio
-	song_gbs MUS_HG_RADIO_POKE_FLUTE, gbs_pokeflutechannel_Header, 0, 0	@ Used by the Radio & Snorlax wake up event in Vermilion
-	song_gbs MUS_HG_RADIO_OAK, gbs_profoakspokemontalk_Header, 0, 0	@ Used by the Radio
-	song_gbs MUS_HG_RADIO_BUENA, gbs_buenaspassword_Header, 0, 0	@ Used by the Radio (Buena's Password station)
-	song_gbs MUS_HG_RADIO_JINGLE, gbs_pokemonchannel_Header, 0, 0	@ Used by the Radio (Lucky Channel station)
-	song_gbs MUS_HG_RADIO_LULLABY, gbs_pokemonlullaby_Header, 0, 0	@ Used by the Radio (Let's All Sing station, odd days)
-	song_gbs MUS_HG_RADIO_MARCH, gbs_pokemonmarch_Header, 0, 0	@ Used by the Radio (Pokémon Music station; also Let's All Sing on even days)
-	@song_gbs MUS_HG_RADIO_ROUTE101, gbs_TODO:_Header, 0, 0	@ Used by the Radio (Hoenn Sound station) TODO: GBS CONVERSION
-	@ Tuning to Hoenn Sound then plays one of these seven Emerald route tracks at random
-	@ (sHoennSoundSongs in src/pokenav_radio.c), so the whole station falls back without them.
-	@song_gbs MUS_ROUTE101, gbs_TODO:_Header, 0, 0	@ Used by the Radio (Hoenn Sound station) TODO: GBS CONVERSION
-	@song_gbs MUS_ROUTE104, gbs_TODO:_Header, 0, 0	@ Used by the Radio (Hoenn Sound station) TODO: GBS CONVERSION
-	@song_gbs MUS_ROUTE110, gbs_TODO:_Header, 0, 0	@ Used by the Radio (Hoenn Sound station) TODO: GBS CONVERSION
-	@song_gbs MUS_ROUTE113, gbs_TODO:_Header, 0, 0	@ Used by the Radio (Hoenn Sound station) TODO: GBS CONVERSION
-	@song_gbs MUS_ROUTE119, gbs_TODO:_Header, 0, 0	@ Used by the Radio (Hoenn Sound station) TODO: GBS CONVERSION
-	@song_gbs MUS_ROUTE120, gbs_TODO:_Header, 0, 0	@ Used by the Radio (Hoenn Sound station) TODO: GBS CONVERSION
-	@song_gbs MUS_ROUTE122, gbs_TODO:_Header, 0, 0	@ Used by the Radio (Hoenn Sound station) TODO: GBS CONVERSION
-	@song_gbs MUS_HG_RADIO_ROUTE201, 0, 0 @ Unused in HnS - TODO: GBS CONVERSION (Sinjoh)
-	@song_gbs MUS_HG_RADIO_TRAINER, 0, 0 @ Unused in HnS - TODO: GBS CONVERSION
-	@song_gbs MUS_HG_RADIO_VARIETY, 0, 0 @ Unused in HnS - TODO: GBS CONVERSION
-
-	@ ---------------------------------- @
-
-	@ Encounter Stings
-	song_gbs MUS_HG_ENCOUNTER_GIRL_1, gbs_lookbeauty_Header, 0, 0	@ Encounter sting for Trainer Classes: Beauty, CoolTrainer (F), Swimmer (F), Parasol Lady, Young Couple, Battle Girl 
-	song_gbs MUS_HG_ENCOUNTER_BOY_1, gbs_lookyoungster_Header, 0, 0	@ Encounter sting for Trainer Classes: Youngster, Bug Catcher, School Kid, Bird Keeper, Psychic (M), Camper
-	song_gbs MUS_HG_ENCOUNTER_SUSPICIOUS_1, gbs_lookpokemaniac_Header, 0, 0	@ Encounter sting for Trainer Classes: Juggler, Super Nerd, Collector, PokéManiac, Burglar
-	song_gbs MUS_HG_ENCOUNTER_SAGE, gbs_looksage_Header, 0, 0	@ Encounter sting for Trainer Classes: Sage, Hex Maniac, Expert (M), Expert (F)
-	song_gbs MUS_HG_ENCOUNTER_KIMONO_GIRL, gbs_lookkimonogirl_Header, 0, 0	@ Encounter sting for Kimono Girl Battles
-	song_gbs MUS_HG_ENCOUNTER_ROCKET, gbs_lookrocket_Header, 0, 0	@ Encounter sting for Trainer Classes: Team Rocket
-	song_gbs MUS_HG_ENCOUNTER_GIRL_2, gbs_looklass_Header, 0, 0	@ Encounter sting for Trainer Classes: Lass, Picnicker, Twins, Psychic (F)
-	song_gbs MUS_HG_ENCOUNTER_BOY_2, gbs_lookofficer_Header, 0, 0	@ Encounter sting for Trainer Classes: Policeman (E4 & Champion for Trainer Hill & Battle Pyramid)
-	song_gbs MUS_HG_ENCOUNTER_SUSPICIOUS_2, gbs_lookhiker_Header, 0, 0	@ Encounter sting for Trainer Classes: Hiker, Biker, Dragon Tamer, Firebreather, Pokéfan, Fisherman, Sailor, Black Belt, Gentleman, CoolTrainer (M), Guitarist, Swimmer (M)
-	song_gbs MUS_HG_ENCOUNTER_RIVAL, gbs_lookrival_Header, 0, 0	@ Encounter sting for Rival battles
-	@song_gbs MUS_RG_ENCOUNTER_DEOXYS, gbs_TODO:_Header, 0, 0 @ Encounter sting before static Deoxys encounter TODO: GBS CONVERSION
-	
-	@ ---------------------------------- @
-
-	@ Battle Music
-	song_gbs MUS_HG_VS_WILD, gbs_johtowildbattle_Header, 0, 0	@ BGM during wild battles in Johto
-	song_gbs MUS_HG_VS_WILD_KANTO, gbs_kantowildbattle_Header, 0, 0	@ BGM during wild battles in Kanto
-	song_gbs MUS_HG_VS_TRAINER, gbs_johtotrainerbattle_Header, 0, 0	@ BGM during battles with Johto trainers
-	song_gbs MUS_HG_VS_TRAINER_KANTO, gbs_kantotrainerbattle_Header, 0, 0	@ BGM during battles with Kanto trainers
-	song_gbs MUS_HG_VS_ROCKET, gbs_rocketbattle_Header, 0, 0	@ BGM during battles with Team Rocket members
-	song_gbs MUS_HG_VS_GYM_LEADER, gbs_johtogymbattle_Header, 0, 0	@ BGM during battles with Johto Gym Leaders & Elite Four members
-	song_gbs MUS_HG_VS_GYM_LEADER_KANTO, gbs_kantogymbattle_Header, 0, 0	@ BGM during battles with Kanto Gym Leaders
-	song_gbs MUS_HG_VS_RIVAL, gbs_rivalbattle_Header, 0, 0	@ BGM during battles with the player's Rival
-	song_gbs MUS_HG_VS_CHAMPION, gbs_championbattle_Header, 0, 0	@ BGM during battles with Champion Lance & Red (TRAINER_CLASS_CHAMPION & TRAINER_CLASS_PKMN_TRAINER_1)
-	@song_gbs MUS_HG_VS_FRONTIER_BRAIN, gbs_TODO:_Header, 0, 0	@ Unused in HnS - If other facility could be implemented.
-	
-	@ ---------------------------------- @
-
-	@ Legendary Battle Music
-	song_gbs MUS_HG_VS_SUICUNE, gbs_suicunebattle_Header, 0, 0	@ BGM during static Suicune encounter
-	song_gbs MUS_HG_VS_ENTEI, gbs_suicunebattle_Header, 0, 0	@ BGM during static/roaming Entei encounter (same as Suicune's Music)
-	song_gbs MUS_HG_VS_RAIKOU, gbs_suicunebattle_Header, 0, 0	@ BGM during static/roaming Raikou encounter (same as Suicune's Music)
-	song_gbs MUS_HG_VS_HO_OH, gbs_suicunebattle_Header, 0, 0	@ BGM during static Ho-oh encounter  TODO: GBS CONVERSION
-	song_gbs MUS_HG_VS_LUGIA, gbs_suicunebattle_Header, 0, 0	@ BGM during static Lugia encounter TODO: GBS CONVERSION
-	song_gbs MUS_HG_VS_KYOGRE_GROUDON, gbs_suicunebattle_Header, 0, 0	@ BGM for static encounter with Rayquaza  TODO: GBS CONVERSION
-	song_gbs MUS_VS_REGI, gbs_suicunebattle_Header, 0, 0	@ Wild and static encounters with Regi Pokémon TODO: GBS CONVERSION
-	song_gbs MUS_VS_KYOGRE_GROUDON, gbs_suicunebattle_Header, 0, 0	@ Wild (not static) encounters with Kyogre and Groudon TODO: GBS CONVERSION
-	song_gbs MUS_VS_MEW, gbs_suicunebattle_Header, 0, 0	@ BGM for static Mew Encounter TODO: GBS CONVERSION
-	song_gbs MUS_RG_VS_DEOXYS, gbs_suicunebattle_Header, 0, 0	@ BGM for Static Deoxys Encounter TODO: GBS CONVERSION
-	song_gbs MUS_RG_VS_MEWTWO, gbs_suicunebattle_Header, 0, 0	@ BGM for Static Mewtwo Encounter TODO: GBS CONVERSION
-	song_gbs MUS_RG_VS_LEGEND, gbs_suicunebattle_Header, 0, 0	@ BGM for Static Articuno, Zapdos, Moltres, Latios, & Latias Encounter TODO: GBS CONVERSION
-
-	@ ---------------------------------- @
-
-	@ Victory Music
-	song_gbs MUS_HG_VICTORY_WILD, gbs_wildpokemonvictory_Header, 0, 0	@ BGM when winning a wild Pokémon battle
-	song_gbs MUS_HG_VICTORY_TRAINER, gbs_trainervictory_Header, 0, 0	@ BGM when winning a trainer battle
-	song_gbs MUS_HG_VICTORY_GYM_LEADER, gbs_gymleadervictory_Header, 0, 0	@ BGM when winning a battle with Gym Leaders, Elite Four, and Champion
-	song_gbs MUS_HG_VICTORY_FRONTIER_BRAIN, gbs_gymleadervictory_Header, 0, 0	@ BGM when winning a battle with a Frontier Brain
-
-	@ ---------------------------------- @
-
-	@ BGM for Various Locations
-	song_gbs MUS_HG_POKE_CENTER, gbs_pokemoncenter_Header, 0, 0	@ Johto Pokémon Center BGM TODO: Kanto should technically be this
-	song_gbs MUS_RG_POKE_CENTER, gbs_pokemoncenter_Header, 0, 0	@ Kanto Pokémon Center BGM 
-	song_gbs MUS_HG_POKE_MART, gbs_hg_poke_mart_Header, 0, 0 @ Poké Mart BGM TODO: GBS CONVERSION
-	song_gbs MUS_HG_GYM, gbs_gym_Header, 0, 0	@ Johto Gym BGM TODO: Kanto should technically be this
-	song_gbs MUS_RG_GYM, gbs_gym_Header, 0, 0	@ Kanto Gym BGM 
-	song_gbs MUS_HG_ELM_LAB, gbs_elmslab_Header, 0, 0	@ Professor Elm's Labratory BGM
-	song_gbs MUS_HG_OAK, gbs_profoak_Header, 0, 0	@ Professor Oak's Labratory, Professor Oak events in Olivine Port & Mr. Pokémon's House
-	song_gbs MUS_HG_DANCE_THEATER, gbs_dancinghall_Header, 0, 0	@ Ecruteak City Dance Theather & Saffron Dojo VIP Area
-	song_gbs MUS_HG_SPROUT_TOWER, gbs_sprouttower_Header, 0, 0	@ Sprout Tower BGM
-	song_gbs MUS_HG_UNION_CAVE, gbs_unioncave_Header, 0, 0	@ Ruins of Alph Exterior & Lab, Union Cave, Slowpoke Well, Ilex Forest, Mt Moon Cave, Mt Mortar, Whirl Islands, Tohjo Falls BGM
-	song_gbs MUS_HG_RUINS_OF_ALPH, gbs_ruinsofalphinterior_Header, 0, 0	@ Ruins of Alph Underground, Puzzle & Reward Chambers, & Word Rooms BGM
-	song_gbs MUS_HG_BURNED_TOWER, gbs_burnedtower_Header, 0, 0	@ Burned Tower BGM
-	song_gbs MUS_HG_BELL_TOWER, gbs_tintower_Header, 0, 0	@ Bellchime Trail & Tin Tower BGM
-	song_gbs MUS_HG_LIGHTHOUSE, gbs_lighthouse_Header, 0, 0	@ Olivine Lighthouse & Mt Silver (Not exterior entrance or summit)
-	song_gbs MUS_HG_TEAM_ROCKET_HQ, gbs_rockethideout_Header, 0, 0	@ Rocket Hideout (Mahogany Shop Script) BGM
-	song_gbs MUS_HG_ICE_PATH, gbs_darkcave_Header, 0, 0	@ Dark Cave, Ice Path, Seafoam Islands (Icy Maps) BGM
-	song_gbs MUS_HG_DRAGONS_DEN, gbs_dragonsden_Header, 0, 0	@ Dragon's Den BGM
-	song_gbs MUS_HG_ROCK_TUNNEL, gbs_mtmoon_Header, 0, 0	@ Kanto Underground Tunnels & Entrances, Rock Tunnel, Diglett's Cave, Cerulean Cave BGM
-	song_gbs MUS_HG_MT_MOON_SQUARE, gbs_hg_mt_moon_square_Header, 0, 0 @ BGM in Mt Moon Square (Clefairy nighttime dance area)
-	song_gbs MUS_HG_VIRIDIAN_FOREST, gbs_hg_viridian_forest_Header, 0, 0	@ Viridian Forest BGM
-	song_gbs MUS_HG_VICTORY_ROAD, gbs_victoryroad_Header, 0, 0	@ Victory Road & Mt Silver Exterior Entrance BGM
-	song_gbs MUS_HG_POKEMON_LEAGUE, gbs_indigoplateau_Header, 0, 0	@ R23, Indigo Plateau, & Pokémon League BGM
-	song_gbs MUS_HG_ROCKET_TAKEOVER, gbs_rockettheme_Header, 0, 0	@ BGM played in Goldenrod during Rocket Takeover, and Storage and Switches BGM Underground in Goldenrod.
-	song_gbs MUS_HG_SS_AQUA, gbs_ssaqua_Header, 0, 0	@ BGM while aboard the SS Aqua
-	song_gbs MUS_HG_MAGNET_TRAIN, gbs_magnettrain_Header, 0, 0	@ Played when magnet train arrives during event in Goldenrod and Saffron - Would be played during cutscene on magnet train
-	
-	@song_gbs MUS_ABANDONED_SHIP, gbs_TODO:_Header, 0, 0	@ Southern Island & Faraway Island BGM TODO: GBS CONVERSION
-	@song_gbs MUS_MT_CHIMNEY, gbs_TODO:_Header, 0, 0	@ Seafoam Islands Secret Cave (Groudon Encounter) TODO: GBS CONVERSION
-	@song_gbs MUS_WEATHER_KYOGRE, gbs_TODO:_Header, 0, 0 Route 19 Cave (Kyogre Encounter) TODO: GBS CONVERSION
-	@song_gbs MUS_RG_SEVII_CAVE, gbs_TODO:_Header, 0, 0 @ Navel Rock Interior BGM TODO: GBS CONVERSION
-	@song_gbs MUS_RG_SEVII_ROUTE, gbs_TODO:_Header, 0, 0	@ Navel Rock Exterior BGM TODO: GBS CONVERSION
-	@song_gbs MUS_PL_FIGHT_AREA_DAY, gbs_TODO:_Header, 0, 0	@ Trainer Hill Courtyard BGM TODO: GBS CONVERSION
-	
-	
-	song_gbs MUS_EVOLUTION_INTRO, gbs_sfx_evolutionintro_Header, 2, 2	@ Evolution/Hatching Intro
-	song_gbs MUS_EVOLUTION, gbs_evolution_Header, 0, 0	@ Evolution/Hatching/Trading BGM
-	song_gbs MUS_HG_CAUGHT, gbs_successfulcapture_Header 0, 0
-	@ TODO: song_gbs MUS_HG_EVOLUTION, gbs_evolution_Header, 0, 0 @ Unused in HnS (possible mapping?)
-	@ TODO: song_gbs MUS_HG_EVOLUTION_NO_INTRO, 0, 0 @ Unused in HnS
-	
-	
-	@ Misc
-	song_gbs MUS_HG_MOVE_DELETED, gbs_sfx_movedeleted_Header, 2, 2	@ Move Deleter - Blackthorn
-	song_gbs MUS_HG_CYCLING, gbs_bicycle_Header, 0, 0	@ Route 17 (Kanto Bike Path)
-	song_gbs MUS_HG_SURF, gbs_surf_Header, 0, 0
-
-
-	@ Unused Music
-	@ The BF Battle Tower maps all request MUS_B_TOWER (mapped above), not these HG songs, so
-	@ nothing in HnS ever plays them. Headers kept in case the maps are ever switched over.
-	@song_gbs MUS_HG_B_TOWER, gbs_battletowertheme_Header, 0, 0 @ Unused in HnS - BF Battle Tower Battle Rooms & Corridor BGM
-	@song_gbs MUS_HG_B_TOWER_RECEPTION, gbs_battletowerlobby_Header, 0, 0 @ Unused in HnS - BF Battle Tower Lobby & Elevator BGM
-	@song_gbs MUS_HG_DEX_RATING_1, 2, 2 @ Unused in HnS - TODO: Implement
-	@song_gbs MUS_HG_DEX_RATING_2, 2, 2 @ Unused in HnS - TODO: Implement
-	@song_gbs MUS_HG_DEX_RATING_3, 2, 2 @ Unused in HnS - TODO: Implement
-	@song_gbs MUS_HG_DEX_RATING_4, 2, 2 @ Unused in HnS - TODO: Implement
-	@song_gbs MUS_HG_DEX_RATING_5, 2, 2 @ Unused in HnS - TODO: Implement
-	@song_gbs MUS_HG_DEX_RATING_6, 2, 2 @ Unused in HnS - TODO: Implement
-	@song_gbs MUS_HG_LETS_GO_TOGETHER, 2, 2 @ Unused in HnS - TODO: Implement?
-	@song_gbs MUS_HG_POKEATHLON_READY, 2, 2 @ Unused in HnS - TODO: Implement
-	@song_gbs MUS_HG_POKEATHLON_1ST_PLACE, 2, 2 @ Unused in HnS - TODO: Implement
-	@song_gbs MUS_HG_RECEIVE_POKEMON, 2, 2 @ Unused in HnS - TODO: Implement?
-	@song_gbs MUS_HG_HO_OH_APPEARS, 0, 0 @ Unused in HnS - TODO: Implement?
-	@song_gbs MUS_HG_LUGIA_APPEARS, 0, 0 @ Unused in HnS - TODO: Implement?
-	@song_gbs MUS_HG_SPIKY_EARED_PICHU, 0, 0 @ Unused in HnS - TODO: Implement Spiky Eared Pichu Event
-	@song_gbs MUS_HG_POKEWALKER, 0, 0 @ Unused in HnS
-	@song_gbs MUS_HG_ETHAN, 0, 0 @ Unused in HnS
-	@song_gbs MUS_HG_LYRA, 0, 0 @ Unused in HnS
-	@song_gbs MUS_HG_GAME_CORNER_WIN, 0, 0 @ Unused in HnS
-	@song_gbs MUS_HG_CARD_FLIP, 2, 2 @ Unused in HnS
-	@song_gbs MUS_HG_CARD_FLIP_GAME_OVER, 2, 2 @ Unused in HnS
-	@song_gbs MUS_HG_WIN_MINIGAME, 2, 2 @ Unused in HnS
-	@song_gbs MUS_HG_MYSTERY_GIFT, 0, 0 @ Unused in HnS
-	@song_gbs MUS_HG_WFC, 0, 0 @ Unused in HnS - Multiplayer?
-	@song_gbs MUS_HG_WIFI_MINIGAMES, 0, 0 @ Unused in HnS - Multiplayer?
-	@song_gbs MUS_HG_WIFI_PARADE, 0, 0 @ Unused in HnS - Multiplayer?
-	@song_gbs MUS_HG_GLOBAL_TERMINAL, 0, 0 @ Unused in HnS - Multiplayer?
-	@song_gbs MUS_HG_SPIN_TRADE, 0, 0 @ Unused in HnS - Multiplayer?
-	@song_gbs MUS_HG_GTS, 0, 0 @ Unused in HnS - Multiplayer?
-	@song_gbs MUS_HG_B_FACTORY, 0, 0 @ Unused in HnS
-	@song_gbs MUS_HG_B_HALL, 0, 0 @ Unused in HnS
-	@song_gbs MUS_HG_B_ARCADE, 0, 0 @ Unused in HnS
-	@song_gbs MUS_HG_B_CASTLE, 0, 0 @ Unused in HnS
-
-	@ ----------------------------------------------------------------------------------------
-
-
+	@ ============================================================
+	@ Hoenn legacy map tracks (GB Sounds ON stays on TCG music)
+	@ ============================================================
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_LITTLEROOT_TEST, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_ROUTE101, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_ROUTE104, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_ROUTE119, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_ROUTE120, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_ROUTE122, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_LITTLEROOT, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_OLDALE, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_PETALBURG, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_RUSTBORO, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_DEWFORD, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_LILYCOVE, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_SLATEPORT, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_FALLARBOR, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_VERDANTURF, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn town / route overworld loop mapped to TCG overworld for GB Sounds ON
+	song_gbs MUS_EVER_GRANDE, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn grassy route / Safari Zone loop mapped to TCG fort1 for GB Sounds ON
+	song_gbs MUS_ROUTE113, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn grassy route / Safari Zone loop mapped to TCG fort1 for GB Sounds ON
+	song_gbs MUS_SAFARI_ZONE, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn desert route loop mapped to TCG fort2 for GB Sounds ON
+	song_gbs MUS_DESERT, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn late route / Victory Road loop mapped to TCG fort4 for GB Sounds ON
+	song_gbs MUS_ROUTE110, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn late route / Victory Road loop mapped to TCG fort4 for GB Sounds ON
+	song_gbs MUS_VICTORY_ROAD, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	@ Hoenn underwater travel loop mapped to TCG grblimp for GB Sounds ON
+	song_gbs MUS_UNDERWATER, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	@ Wi-Fi Connection / Global Terminal / GTS menu loop mapped to TCG pcmainmenu for GB Sounds ON
+	song_gbs MUS_HG_WFC, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ Wi-Fi Connection / Global Terminal / GTS menu loop mapped to TCG pcmainmenu for GB Sounds ON
+	song_gbs MUS_HG_GLOBAL_TERMINAL, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ Wi-Fi Connection / Global Terminal / GTS menu loop mapped to TCG pcmainmenu for GB Sounds ON
+	song_gbs MUS_HG_GTS, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	@ Spin Trade menu loop mapped to TCG deckmachine for GB Sounds ON
+	song_gbs MUS_HG_SPIN_TRADE, mus_tcg_deckmachine_Header, MUSIC_PLAYER_BGM, 0
+	@ Wi-Fi Plaza minigames loop mapped to TCG cardpop for GB Sounds ON
+	song_gbs MUS_HG_WIFI_MINIGAMES, mus_tcg_cardpop_Header, MUSIC_PLAYER_BGM, 0
+	@ Wi-Fi Plaza parade loop mapped to TCG challengehall for GB Sounds ON
+	song_gbs MUS_HG_WIFI_PARADE, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
 	.4byte 0xFFFFFFFF

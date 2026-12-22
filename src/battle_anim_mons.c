@@ -82,6 +82,10 @@ u8 GetBattlerSpriteCoord(enum BattlerId battler, u8 coordType)
     u16 species;
     struct Pokemon *mon, *illusionMon;
     struct BattleSpriteInfo *spriteInfo;
+    enum BattlerPosition position = GetBattlerPosition(battler);
+    u8 coordsIndex = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        ? (IsDoubleBattle() ? BATTLE_COORDS_DOUBLES : BATTLE_COORDS_SINGLES)
+        : GetBattlerCoordsIndex(battler);
 
     if (IsContest())
     {
@@ -89,14 +93,17 @@ u8 GetBattlerSpriteCoord(enum BattlerId battler, u8 coordType)
             coordType = BATTLER_COORD_Y;
     }
 
+    if ((u32)position >= MAX_BATTLERS_COUNT)
+        position = IsOnPlayerSide(battler) ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT;
+
     switch (coordType)
     {
     case BATTLER_COORD_X:
     case BATTLER_COORD_X_2:
-        retVal = sBattlerCoords[GetBattlerCoordsIndex(battler)][GetBattlerPosition(battler)].x;
+        retVal = sBattlerCoords[coordsIndex][position].x;
         break;
     case BATTLER_COORD_Y:
-        retVal = sBattlerCoords[GetBattlerCoordsIndex(battler)][GetBattlerPosition(battler)].y;
+        retVal = sBattlerCoords[coordsIndex][position].y;
         break;
     case BATTLER_COORD_Y_PIC_OFFSET:
     case BATTLER_COORD_Y_PIC_OFFSET_DEFAULT:
@@ -135,6 +142,11 @@ u8 GetBattlerYDelta(enum BattlerId battler, u16 species)
     u32 personality;
     struct BattleSpriteInfo *spriteInfo;
     u8 ret;
+
+    // Defensive boundary: an absent/recycled battler must never feed an
+    // arbitrary 16-bit value into gSpeciesInfo through SanitizeSpeciesId.
+    if (species >= NUM_SPECIES)
+        species = SPECIES_NONE;
     species = SanitizeSpeciesId(species);
 
     if (IsContest())
@@ -175,6 +187,8 @@ u8 GetBattlerElevation(enum BattlerId battler, u16 species)
     {
         if (!IsContest())
         {
+            if (species >= NUM_SPECIES)
+                species = SPECIES_NONE;
             species = SanitizeSpeciesId(species);
             ret = gSpeciesInfo[species].enemyMonElevation;
         }
@@ -186,6 +200,8 @@ u8 GetBattlerSpriteFinal_Y(enum BattlerId battler, u16 species, bool8 a3)
 {
     u16 offset;
     u8 y;
+    enum BattlerPosition position;
+    enum BattleCoordTypes coordsIndex;
 
     if (IsOnPlayerSide(battler) || IsContest())
     {
@@ -196,7 +212,13 @@ u8 GetBattlerSpriteFinal_Y(enum BattlerId battler, u16 species, bool8 a3)
         offset = GetBattlerYDelta(battler, species);
         offset -= GetBattlerElevation(battler, species);
     }
-    y = offset + sBattlerCoords[GetBattlerCoordsIndex(battler)][GetBattlerPosition(battler)].y;
+    position = GetBattlerPosition(battler);
+    if ((u32)position >= MAX_BATTLERS_COUNT)
+        position = IsOnPlayerSide(battler) ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT;
+    coordsIndex = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        ? (IsDoubleBattle() ? BATTLE_COORDS_DOUBLES : BATTLE_COORDS_SINGLES)
+        : GetBattlerCoordsIndex(battler);
+    y = offset + sBattlerCoords[coordsIndex][position].y;
     if (a3)
     {
         if (IsOnPlayerSide(battler))
@@ -224,10 +246,14 @@ u8 GetBattlerSpriteCoord2(enum BattlerId battler, u8 coordType)
         else
         {
             spriteInfo = gBattleSpritesDataPtr->battlerData;
-            if (!spriteInfo[battler].transformSpecies)
+            if (battler >= gBattlersCount || gBattlerPositions[battler] == B_POSITION_ABSENT)
+                species = SPECIES_NONE;
+            else if (!spriteInfo[battler].transformSpecies)
                 species = gAnimBattlerSpecies[battler];
             else
                 species = spriteInfo[battler].transformSpecies;
+            if (species >= NUM_SPECIES)
+                species = SPECIES_NONE;
         }
         if (coordType == BATTLER_COORD_Y_PIC_OFFSET)
             return GetBattlerSpriteFinal_Y(battler, species, TRUE);

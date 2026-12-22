@@ -142,6 +142,7 @@ DATA_SRC_SUBDIR = src/data
 DATA_ASM_SUBDIR = data
 MID_SUBDIR = sound/songs/midi
 GBS_SUBDIR = sound/songs/gbs
+TCG_SUBDIR = sound/songs/tcg
 TEST_SUBDIR = test
 
 C_BUILDDIR = $(OBJ_DIR)/$(C_SUBDIR)
@@ -149,6 +150,7 @@ ASM_BUILDDIR = $(OBJ_DIR)/$(ASM_SUBDIR)
 DATA_ASM_BUILDDIR = $(OBJ_DIR)/$(DATA_ASM_SUBDIR)
 MID_BUILDDIR = $(OBJ_DIR)/$(MID_SUBDIR)
 GBS_BUILDDIR = $(OBJ_DIR)/$(GBS_SUBDIR)
+TCG_BUILDDIR = $(OBJ_DIR)/$(TCG_SUBDIR)
 TEST_BUILDDIR = $(OBJ_DIR)/$(TEST_SUBDIR)
 
 SHELL := bash -o pipefail
@@ -342,7 +344,10 @@ MID_OBJS := $(patsubst $(MID_SUBDIR)/%.mid,$(MID_BUILDDIR)/%.o,$(MID_SRCS))
 GBS_SRCS := $(wildcard $(GBS_SUBDIR)/*.s) $(wildcard $(GBS_SUBDIR)/*/*.s)
 GBS_OBJS := $(patsubst $(GBS_SUBDIR)/%.s,$(GBS_BUILDDIR)/%.o,$(GBS_SRCS))
 
-OBJS     := $(C_OBJS) $(C_ASM_OBJS) $(ASM_OBJS) $(DATA_ASM_OBJS) $(MID_OBJS) $(GBS_OBJS)
+TCG_SRCS := $(wildcard $(TCG_SUBDIR)/*.s)
+TCG_OBJS := $(patsubst $(TCG_SUBDIR)/%.s,$(TCG_BUILDDIR)/%.o,$(TCG_SRCS))
+
+OBJS     := $(C_OBJS) $(C_ASM_OBJS) $(ASM_OBJS) $(DATA_ASM_OBJS) $(MID_OBJS) $(GBS_OBJS) $(TCG_OBJS)
 OBJS_REL := $(patsubst $(OBJ_DIR)/%,%,$(OBJS))
 
 SUBDIRS  := $(sort $(dir $(OBJS) $(dir $(TEST_OBJS))))
