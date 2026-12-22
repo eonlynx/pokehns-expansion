@@ -30,6 +30,8 @@
 #include "palette.h"
 #include "party_menu.h"
 #include "pokedex.h"
+#include "pokemon_storage_system.h"
+#include "tcg.h"
 #include "pokenav.h"
 #include "bug_contest.h"
 #include "safari_zone.h"
@@ -567,7 +569,12 @@ static bool32 PrintStartMenuActions(s8 *pIndex, u32 count)
         }
         else
         {
-            StringExpandPlaceholders(gStringVar4, sStartMenuItems[sCurrentStartMenuActions[index]].text);
+            u8 action = sCurrentStartMenuActions[index];
+            const u8 *text = sStartMenuItems[action].text;
+
+            if (action == MENU_ACTION_POKEMON && Tcg_IsModeEnabled())
+                text = COMPOUND_STRING("DECK");
+            StringExpandPlaceholders(gStringVar4, text);
             AddTextPrinterParameterized(GetStartMenuWindowId(), FONT_NORMAL, gStringVar4, 8, (index << 4) + 9, TEXT_SKIP_DRAW, NULL);
         }
 
@@ -784,7 +791,10 @@ static bool8 StartMenuPokemonCallback(void)
         PlayRainStoppingSoundEffect();
         RemoveExtraStartMenuWindows();
         CleanupOverworldWindowsAndTilemaps();
-        SetMainCallback2(CB2_PartyMenuFromStartMenu);
+        if (Tcg_IsModeEnabled())
+            ShowDeckStorageSystem(CB2_ReturnToField);
+        else
+            SetMainCallback2(CB2_PartyMenuFromStartMenu);
 
         return TRUE;
     }
