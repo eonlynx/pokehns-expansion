@@ -1,5 +1,6 @@
 #include "global.h"
 #include "battle.h"
+#include "reshow_battle_screen.h"
 #include "battle_ai_main.h"
 #include "battle_ai_util.h"
 #include "battle_anim.h"
@@ -25,6 +26,9 @@
 #include "string_util.h"
 #include "sound.h"
 #include "task.h"
+#include "tcg.h"
+#include "tcg_message.h"
+#include "tcg_visual.h"
 #include "test_runner.h"
 #include "text.h"
 #include "util.h"
@@ -38,6 +42,11 @@
 
 static EWRAM_DATA u8 sLinkSendTaskId = 0;
 static EWRAM_DATA u8 sLinkReceiveTaskId = 0;
+
+#define TCG_STRING_WAIT_TIMEOUT_FRAMES 600
+#define TCG_MOVE_ANIM_TIMEOUT_FRAMES   900
+static EWRAM_DATA u16 sTcgStringWaitFrames[MAX_BATTLERS_COUNT];
+static EWRAM_DATA u16 sTcgMoveAnimWaitFrames[MAX_BATTLERS_COUNT];
 
 COMMON_DATA void (*gBattlerControllerFuncs[MAX_BATTLERS_COUNT])(enum BattlerId battler) = {0};
 COMMON_DATA u8 gBattleControllerData[MAX_BATTLERS_COUNT] = {0}; // Used by the battle controllers to store misc sprite/task IDs for each battler
@@ -160,6 +169,9 @@ void InitBattleControllers(void)
 {
     s32 i;
 
+    // Enforce the TCG singles format before controllers and party IDs are set.
+    TcgBattle_NormalizeFormat();
+
     if (!(gBattleTypeFlags & BATTLE_TYPE_RECORDED))
         RecordedBattle_Init(B_RECORD_MODE_RECORDING);
     else
@@ -169,6 +181,10 @@ void InitBattleControllers(void)
         RecordedBattle_SaveParties();
 
     InitBtlControllersInternal();
+
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && !(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_RECORDED)))
+        assertf(gBattlersCount == 2, "TCG battle must use two battlers (got %d)", gBattlersCount);
 
     SetBattlePartyIds();
 
@@ -259,7 +275,8 @@ static void InitBtlControllersInternal(void)
                 gBattlerControllerFuncs[GetBattlerPosition(B_BATTLER_0)] = SetControllerToSafari;
             else if (gBattleTypeFlags & BATTLE_TYPE_CATCH_TUTORIAL)
                 gBattlerControllerFuncs[GetBattlerPosition(B_BATTLER_0)] = IS_FRLG ? SetControllerToOakOrOldMan : SetControllerToWally;
-            else if (IS_FRLG && (gBattleTypeFlags & BATTLE_TYPE_FIRST_BATTLE))
+            else if (!(gBattleTypeFlags & BATTLE_TYPE_TCG)
+                  && IS_FRLG && (gBattleTypeFlags & BATTLE_TYPE_FIRST_BATTLE))
                 gBattlerControllerFuncs[gBattlerPositions[B_BATTLER_0]] = SetControllerToOakOrOldMan;
             else if (isAIvsAI)
                 gBattlerControllerFuncs[GetBattlerPosition(B_BATTLER_0)] = SetControllerToPlayerPartner;
@@ -1483,6 +1500,12 @@ static u32 GetBattlerMonData(enum BattlerId battler, struct Pokemon *party, u32 
         GetMonData(&party[monId], MON_DATA_NICKNAME, nickname);
         StringCopy_Nickname(battleMon.nickname, nickname);
         GetMonData(&party[monId], MON_DATA_OT_NAME, battleMon.otName);
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+         && GetTcgCardInfo(GetMonCardId(&party[monId])) != NULL)
+        {
+            battleMon.ability = ABILITY_NONE;
+            battleMon.item = ITEM_NONE;
+        }
         src = (u8 *)&battleMon;
         for (size = 0; size < sizeof(battleMon); size++)
             dst[size] = src[size];
@@ -1998,6 +2021,24 @@ void StartSendOutAnim(enum BattlerId battler, bool32 dontClearTransform, bool32 
     struct Pokemon *mon = GetBattlerMon(battler);
     u32 sendoutType;
 
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        // Returning from a menu can rebuild the battle screen with a visible
+        // stand-in sprite. Remove only the sprite marked by the reshow path.
+        if (gBattlerSpriteIds[battler] < MAX_SPRITES
+         && gSprites[gBattlerSpriteIds[battler]].inUse
+         && ReshowBattleScreen_IsMarkedBattlerSprite(battler, gBattlerSpriteIds[battler]))
+        {
+            FreeSpriteOamMatrix(&gSprites[gBattlerSpriteIds[battler]]);
+            DestroySprite(&gSprites[gBattlerSpriteIds[battler]]);
+            gBattlerSpriteIds[battler] = MAX_SPRITES;
+        }
+        ReshowBattleScreen_ClearBattlerSpriteMark(battler);
+        if (gHealthboxSpriteIds[battler] < MAX_SPRITES
+         && gSprites[gHealthboxSpriteIds[battler]].inUse)
+            SetHealthboxSpriteInvisible(gHealthboxSpriteIds[battler]);
+    }
+
     if (IsOnPlayerSide(battler))
     {
         if (doSlideIn)
@@ -2014,6 +2055,8 @@ void StartSendOutAnim(enum BattlerId battler, bool32 dontClearTransform, bool32 
     gBattlerPartyIndexes[battler] = gBattleResources->bufferA[battler][1];
     species = GetBattlerVisualSpecies(battler);
     gBattleControllerData[battler] = CreateInvisibleSpriteWithCallback(SpriteCB_WaitForBattlerBallReleaseAnim);
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && gBattleControllerData[battler] >= MAX_SPRITES)
+        return;
     // Load sprite for opponent only, player sprite is expected to be already loaded.
     if (!IsOnPlayerSide(battler))
         BattleLoadMonSpriteGfx(mon, battler);
@@ -2023,6 +2066,8 @@ void StartSendOutAnim(enum BattlerId battler, bool32 dontClearTransform, bool32 
                                         GetBattlerSpriteCoord(battler, BATTLER_COORD_X_2),
                                         GetBattlerSpriteDefault_Y(battler),
                                         GetBattlerSpriteSubpriority(battler));
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && gBattlerSpriteIds[battler] >= MAX_SPRITES)
+        return;
 
     gSprites[gBattlerSpriteIds[battler]].data[0] = battler;
     gSprites[gBattlerSpriteIds[battler]].data[2] = species;
@@ -2101,6 +2146,23 @@ static void Controller_DoMoveAnimation(enum BattlerId battler)
 {
     enum Move move = gBattleResources->bufferA[battler][1] | (gBattleResources->bufferA[battler][2] << 8);
 
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        u8 animationState = gBattleSpritesDataPtr->healthBoxesData[battler].animationState;
+
+        if (animationState == 0)
+            sTcgMoveAnimWaitFrames[battler] = 0;
+        else if (++sTcgMoveAnimWaitFrames[battler] > TCG_MOVE_ANIM_TIMEOUT_FRAMES)
+        {
+            BattleAnim_AbortAll();
+            TcgAnim_Reset();
+            gBattleSpritesDataPtr->healthBoxesData[battler].animationState = 0;
+            sTcgMoveAnimWaitFrames[battler] = 0;
+            BtlController_Complete(battler);
+            return;
+        }
+    }
+
     switch (gBattleSpritesDataPtr->healthBoxesData[battler].animationState)
     {
     case 0:
@@ -2140,6 +2202,11 @@ static void Controller_DoMoveAnimation(enum BattlerId battler)
         {
             CopyAllBattleSpritesInvisibilities();
             TrySetBehindSubstituteSpriteBit(battler, gBattleResources->bufferA[battler][1] | (gBattleResources->bufferA[battler][2] << 8));
+            if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+            {
+                TcgAnim_EnsureActiveVisible();
+                sTcgMoveAnimWaitFrames[battler] = 0;
+            }
             gBattleSpritesDataPtr->healthBoxesData[battler].animationState = 0;
             BtlController_Complete(battler);
         }
@@ -2216,7 +2283,20 @@ static void Controller_WaitForTrainerPic(enum BattlerId battler)
 void Controller_WaitForString(enum BattlerId battler)
 {
     if (!IsTextPrinterActiveOnWindow(B_WIN_MSG))
+    {
+        sTcgStringWaitFrames[battler] = 0;
         BtlController_Complete(battler);
+        return;
+    }
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        if (++sTcgStringWaitFrames[battler] > TCG_STRING_WAIT_TIMEOUT_FRAMES)
+        {
+            DeactivateTextPrinterOnWindow(B_WIN_MSG);
+            sTcgStringWaitFrames[battler] = 0;
+            BtlController_Complete(battler);
+        }
+    }
 }
 
 static void Controller_WaitForPartyStatusSummary(enum BattlerId battler)
@@ -2662,6 +2742,9 @@ void BtlController_HandlePrintString(enum BattlerId battler)
     // if (BattleStringShouldBeColored(*stringId))
     //     BattlePutTextOnWindow(gDisplayedStringBattle, (B_WIN_MSG | B_TEXT_FLAG_NPC_CONTEXT_FONT));
     // else
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);
+    else
         BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
 
     if (gBattleTypeFlags & BATTLE_TYPE_FIRST_BATTLE && GetBattlerSide(battler) == B_SIDE_OPPONENT)
@@ -2677,6 +2760,7 @@ void BtlController_HandlePrintString(enum BattlerId battler)
         }
     }
 
+    sTcgStringWaitFrames[battler] = 0;
     gBattlerControllerFuncs[battler] = Controller_WaitForString;
     if (ShouldUpdateTvData(battler))
         BattleTv_SetDataBasedOnString(*stringId);
@@ -2861,6 +2945,17 @@ void BtlController_HandleIntroTrainerBallThrow(enum BattlerId battler, u16 tagTr
 {
     u8 taskId;
     enum BattleSide side = GetBattlerSide(battler);
+    u8 trainerSpriteId = gBattleStruct->trainerSlideSpriteIds[battler];
+
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && (trainerSpriteId >= MAX_SPRITES || !gSprites[trainerSpriteId].inUse))
+    {
+        gBattleStruct->trainerSlideSpriteIds[battler] = MAX_SPRITES;
+        gBattleResources->bufferA[battler][1] = gBattlerPartyIndexes[battler];
+        StartSendOutAnim(battler, FALSE, FALSE, ShouldDoSlideInAnim(battler));
+        gBattlerControllerFuncs[battler] = controllerCallback;
+        return;
+    }
 
     SetSpritePrimaryCoordsFromSecondaryCoords(&gSprites[gBattleStruct->trainerSlideSpriteIds[battler]]);
     if (side == B_SIDE_PLAYER)
@@ -2889,11 +2984,21 @@ void BtlController_HandleIntroTrainerBallThrow(enum BattlerId battler, u16 tagTr
     }
 
     taskId = CreateTask(Task_StartSendOutAnim, 5);
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && (taskId >= NUM_TASKS || gTasks[taskId].func != Task_StartSendOutAnim))
+    {
+        gBattleResources->bufferA[battler][1] = gBattlerPartyIndexes[battler];
+        StartSendOutAnim(battler, FALSE, FALSE, ShouldDoSlideInAnim(battler));
+        gBattlerControllerFuncs[battler] = controllerCallback;
+        return;
+    }
     gTasks[taskId].tBattlerId = battler;
     gTasks[taskId].tFramesToWait = framesToWait;
     SetWordTaskArg(taskId, tControllerFunc_1, (uint32_t)(controllerCallback));
 
-    if (gBattleSpritesDataPtr->healthBoxesData[battler].partyStatusSummaryShown)
+    if (gBattleSpritesDataPtr->healthBoxesData[battler].partyStatusSummaryShown
+     && (!(gBattleTypeFlags & BATTLE_TYPE_TCG)
+      || gBattlerStatusSummaryTaskId[battler] < NUM_TASKS))
         gTasks[gBattlerStatusSummaryTaskId[battler]].func = Task_HidePartyStatusSummary;
 
     gBattleSpritesDataPtr->animationData->introAnimActive = TRUE;
@@ -2967,6 +3072,8 @@ static void SpriteCB_FreePlayerSpriteLoadMonSprite(struct Sprite *sprite)
     FreeSpriteOamMatrix(sprite);
     FreeSpritePaletteByTag(GetSpritePaletteTagByPaletteNum(sprite->oam.paletteNum));
     DestroySprite(sprite);
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && battler < MAX_BATTLERS_COUNT)
+        gBattleStruct->trainerSlideSpriteIds[battler] = MAX_SPRITES;
 
     // Load mon sprite
     BattleLoadMonSpriteGfx(GetBattlerMon(battler), battler);
@@ -2975,9 +3082,13 @@ static void SpriteCB_FreePlayerSpriteLoadMonSprite(struct Sprite *sprite)
 
 static void SpriteCB_FreeOpponentSprite(struct Sprite *sprite)
 {
+    enum BattlerId battler = sprite->sBattlerId;
+
     FreeTrainerFrontPicPalette(sprite->oam.affineParam);
     FreeSpriteOamMatrix(sprite);
     DestroySprite(sprite);
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && battler < MAX_BATTLERS_COUNT)
+        gBattleStruct->trainerSlideSpriteIds[battler] = MAX_SPRITES;
 }
 
 #undef sBattlerId
@@ -3006,6 +3117,13 @@ void BtlController_HandleDrawPartyStatusSummary(enum BattlerId battler, enum Bat
         }
 
         gBattlerStatusSummaryTaskId[battler] = CreatePartyStatusSummarySprites(battler, (struct HpAndStatus *)&gBattleResources->bufferA[battler][4], gBattleResources->bufferA[battler][1], gBattleResources->bufferA[battler][2]);
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+         && gBattlerStatusSummaryTaskId[battler] >= NUM_TASKS)
+        {
+            gBattleSpritesDataPtr->healthBoxesData[battler].partyStatusSummaryShown = FALSE;
+            BtlController_Complete(battler);
+            return;
+        }
         gBattleSpritesDataPtr->healthBoxesData[battler].partyStatusDelayTimer = 0;
 
         // If intro, skip the delay after drawing
@@ -3016,9 +3134,26 @@ void BtlController_HandleDrawPartyStatusSummary(enum BattlerId battler, enum Bat
     }
 }
 
+void BtlController_HidePartyStatusSummarySprite(enum BattlerId battler)
+{
+    if (gBattleSpritesDataPtr != NULL
+     && battler < gBattlersCount
+     && gBattleSpritesDataPtr->healthBoxesData[battler].partyStatusSummaryShown
+     && gBattlerStatusSummaryTaskId[battler] < NUM_TASKS)
+        gTasks[gBattlerStatusSummaryTaskId[battler]].func = Task_HidePartyStatusSummary;
+}
+
+void BtlController_HideAllPartyStatusSummaries(void)
+{
+    for (u8 battler = 0; battler < gBattlersCount; battler++)
+        BtlController_HidePartyStatusSummarySprite(battler);
+}
+
 void BtlController_HandleHidePartyStatusSummary(enum BattlerId battler)
 {
-    if (gBattleSpritesDataPtr->healthBoxesData[battler].partyStatusSummaryShown)
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        BtlController_HidePartyStatusSummarySprite(battler);
+    else if (gBattleSpritesDataPtr->healthBoxesData[battler].partyStatusSummaryShown)
         gTasks[gBattlerStatusSummaryTaskId[battler]].func = Task_HidePartyStatusSummary;
     BtlController_Complete(battler);
 }

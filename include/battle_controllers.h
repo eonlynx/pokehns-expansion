@@ -493,6 +493,10 @@ bool32 ShouldBattleRestrictionsApply(enum BattlerId battler);
 void FreeShinyStars(void);
 enum BattleTrainer GetBattlerTrainer(enum BattlerId battler);
 void PlayerOpenInitialActiveHand(enum BattlerId battler);
+void Tcg_PlayerBufferRunCommand(enum BattlerId battler);
+void TcgPlayer_ResumeController(enum BattlerId battler);
+void BtlController_HidePartyStatusSummarySprite(enum BattlerId battler);
+void BtlController_HideAllPartyStatusSummaries(void);
 bool32 PlayerInitialHandIsOpening(void);
 
 

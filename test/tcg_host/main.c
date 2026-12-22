@@ -1360,6 +1360,99 @@ static void TestTcgBattleResolutionHooksInHost(void)
     free(mainHeader);
 }
 
+static void TestTcgOpponentControllersInHost(void)
+{
+    char *opponent = ReadSourceFile("src/battle_controller_opponent.c");
+    char *controllers = ReadSourceFile("src/battle_controllers.c");
+    char *player = ReadSourceFile("src/battle_controller_player.c");
+    char *stubs = ReadSourceFile("src/tcg_ui_stubs.c");
+    char *text = ReadSourceFile("src/text.c");
+
+    Check(opponent != NULL && controllers != NULL && player != NULL
+       && stubs != NULL && text != NULL,
+          "TCG controller sources are readable by the host harness");
+
+    if (opponent != NULL)
+    {
+        Check(strstr(opponent, "static void TcgOpponent_HandleChooseAction") != NULL
+           && strstr(opponent, "static void TcgOpponent_HandleChooseMove") != NULL,
+              "opponent TCG handlers are isolated from vanilla handlers");
+        Check(strstr(opponent, "static void OpponentHandleChooseAction(enum BattlerId battler)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL,
+              "OpponentHandleChooseAction enters TCG only behind the battle flag");
+        Check(strstr(opponent, "static void OpponentHandleChooseMove(enum BattlerId battler)\n{\n    u32 chosenMoveIndex;") != NULL
+           && strstr(opponent, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        TcgOpponent_HandleChooseMove(battler);") != NULL,
+              "OpponentHandleChooseMove preserves the vanilla path outside TCG");
+        Check(strstr(opponent, "static void Task_TcgOpponentTurn(u8 taskId)") != NULL,
+              "rival TCG turn driver is present");
+        Check(strstr(opponent, "static void Task_TcgOpponentFieldAction(u8 taskId)") != NULL,
+              "rival TCG field action driver is present");
+        Check(strstr(opponent, "static void Task_OpponentTrainerCard(u8 taskId)") != NULL,
+              "rival Trainer card task is present");
+        Check(strstr(opponent, "static void Task_TcgOpponentMonitor(u8 taskId)") != NULL
+           && strstr(opponent, "TCG_OPPONENT_HANG_RECOVER_FRAMES") != NULL,
+              "rival progress-aware monitor watchdog is present");
+        Check(strstr(opponent, "void TcgOpponent_StartOpeningTurn(enum BattlerId battler)") != NULL
+           && strstr(opponent, "bool32 TcgOpponent_OpeningTurnDone(void)") != NULL,
+              "rival-first opening turn hooks are present");
+        Check(strstr(opponent, "static bool8 TcgOpponent_FindEvolution(") != NULL
+           && strstr(opponent, "static bool8 TcgOpponent_FindBasic(") != NULL
+           && strstr(opponent, "static bool8 TcgOpponent_TryPower(") != NULL
+           && strstr(opponent, "static bool8 TcgOpponent_StartTrainerTask(") != NULL,
+              "rival evolution, Bench, Power and Trainer AI actions are present");
+        Check(strstr(opponent, "static s8 TcgOpponent_ChooseRetreatSlot(void)") != NULL
+           && strstr(opponent, "static u8 TcgOpponent_ChooseEnergySlot(void)") != NULL,
+              "rival retreat and Energy attachment selectors are present");
+    }
+
+    if (controllers != NULL)
+    {
+        Check(strstr(controllers, "#define TCG_MOVE_ANIM_TIMEOUT_FRAMES") != NULL
+           && strstr(controllers, "#define TCG_STRING_WAIT_TIMEOUT_FRAMES") != NULL,
+              "controller watchdogs define bounded TCG timeouts");
+        Check(strstr(controllers, "ReshowBattleScreen_IsMarkedBattlerSprite") != NULL,
+              "send-out cleans only the marked reshow stand-in");
+        Check(strstr(controllers, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);\n    else\n        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);") != NULL,
+              "battle print string keeps vanilla text output outside TCG");
+        Check(strstr(controllers, "void BtlController_HideAllPartyStatusSummaries(void)") != NULL
+           && strstr(controllers, "void BtlController_HidePartyStatusSummarySprite(enum BattlerId battler)") != NULL,
+              "party status summary cleanup helpers are present for the rival opening turn");
+    }
+
+    if (player != NULL)
+    {
+        Check(strstr(player, "void Tcg_PlayerBufferRunCommand(enum BattlerId battler)") != NULL
+           && strstr(player, "void TcgPlayer_ResumeController(enum BattlerId battler)") != NULL,
+              "player controller exposes the TCG resume hook for the rival controller");
+    }
+
+    if (stubs != NULL)
+    {
+        Check(strstr(stubs, "Phase 3C transition layer") != NULL,
+              "UI/message/visual transitions are explicit stubs for Phase 4");
+        Check(strstr(stubs, "void TcgMessage_BuildOpponentEvolve(u8 slot, u8 *line)") != NULL
+           && strstr(stubs, "TcgMessage_GetSlotName(B_SIDE_OPPONENT, slot, name)") != NULL
+           && strstr(stubs, "\\nevolved!") != NULL,
+              "opponent evolve line is built once with a single Foe/Wild prefix");
+        Check(strstr(stubs, "void TcgMessage_BuildOpponentSentOut(u8 *line)") != NULL
+           && strstr(stubs, "keep the sent-out mon name") != NULL,
+              "opponent sent-out line keeps the monster name bare");
+        Check(strstr(stubs, "void TcgBattle_ResetAllRuntimeState(void)") != NULL,
+              "battle interface runtime reset has a transition stub");
+    }
+
+    if (text != NULL)
+    {
+        Check(strstr(text, "void DeactivateTextPrinterOnWindow(u32 windowId)") != NULL,
+              "controller string timeout can deactivate one window printer");
+    }
+
+    free(opponent);
+    free(controllers);
+    free(player);
+    free(stubs);
+    free(text);
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -1379,6 +1472,7 @@ int main(void)
     RUN_TEST(TestAttackRuleTableMetadata);
     RUN_TEST(TestAttackRuleDamageScalingInHost);
     RUN_TEST(TestTcgBattleResolutionHooksInHost);
+    RUN_TEST(TestTcgOpponentControllersInHost);
     RUN_TEST(TestTcgSaveModeAndCollection);
     RUN_TEST(TestCatalogAndPowerSourceInvariants);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);

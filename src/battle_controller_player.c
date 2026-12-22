@@ -191,6 +191,19 @@ static void PlayerBufferRunCommand(enum BattlerId battler)
     }
 }
 
+// Used by the opponent controller to route commands on the player's side
+// without exposing the static dispatch table.
+void Tcg_PlayerBufferRunCommand(enum BattlerId battler)
+{
+    PlayerBufferRunCommand(battler);
+}
+
+void TcgPlayer_ResumeController(enum BattlerId battler)
+{
+    if (battler < gBattlersCount)
+        gBattlerControllerFuncs[battler] = PlayerBufferRunCommand;
+}
+
 static void CompleteOnBattlerSpritePosX_0(enum BattlerId battler)
 {
     if (gSprites[gBattlerSpriteIds[battler]].x2 == 0)
@@ -2482,4 +2495,16 @@ static void MoveSelectionDisplayMoveEffectiveness(u32 foeEffectiveness, enum Bat
     }
 
     BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_PP);
+}
+
+// Phase 3C transition stubs; the full opening-hand flow lands with the
+// player controller port in 3D.
+bool32 PlayerInitialHandIsOpening(void)
+{
+    return FALSE;
+}
+
+void PlayerOpenInitialActiveHand(enum BattlerId battler)
+{
+    (void)battler;
 }
