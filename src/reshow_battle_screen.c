@@ -24,6 +24,33 @@ static void CreateHealthboxSprite(enum BattlerId battler);
 static void ClearBattleBgCntBaseBlocks(void);
 static void CreateCaughtMonSprite(void);
 
+// Stores spriteId + 1; 0 means "no stand-in marked for this battler".
+static EWRAM_DATA u8 sReshowBattlerSpriteIds[MAX_BATTLERS_COUNT];
+
+void ReshowBattleScreen_ResetBattlerSpriteMarks(void)
+{
+    memset(sReshowBattlerSpriteIds, 0, sizeof(sReshowBattlerSpriteIds));
+}
+
+void ReshowBattleScreen_MarkBattlerSprite(enum BattlerId battler, u8 spriteId)
+{
+    if (battler < MAX_BATTLERS_COUNT)
+        sReshowBattlerSpriteIds[battler] = spriteId + 1;
+}
+
+void ReshowBattleScreen_ClearBattlerSpriteMark(enum BattlerId battler)
+{
+    if (battler < MAX_BATTLERS_COUNT)
+        sReshowBattlerSpriteIds[battler] = 0;
+}
+
+bool32 ReshowBattleScreen_IsMarkedBattlerSprite(enum BattlerId battler, u8 spriteId)
+{
+    return battler < MAX_BATTLERS_COUNT
+        && sReshowBattlerSpriteIds[battler] != 0
+        && sReshowBattlerSpriteIds[battler] - 1 == spriteId;
+}
+
 #define CATCH_TUTORIAL_TRAINER_PIC_BACK (IS_FRLG ? TRAINER_PIC_BACK_OLD_MAN : TRAINER_PIC_BACK_WALLY)
 
 void ReshowBattleScreenDummy(void)

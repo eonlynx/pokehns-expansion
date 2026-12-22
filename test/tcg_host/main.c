@@ -1266,6 +1266,100 @@ static void TestCatalogAndPowerSourceInvariants(void)
     free(tcg);
 }
 
+static void TestTcgBattleResolutionHooksInHost(void)
+{
+    char *util = ReadSourceFile("src/battle_util.c");
+    char *resolution = ReadSourceFile("src/battle_move_resolution.c");
+    char *commands = ReadSourceFile("src/battle_script_commands.c");
+    char *mainSrc = ReadSourceFile("src/battle_main.c");
+    char *mainHeader = ReadSourceFile("include/battle_main.h");
+
+    Check(util != NULL && resolution != NULL && commands != NULL
+       && mainSrc != NULL && mainHeader != NULL,
+          "TCG battle sources are readable by the host harness");
+
+    if (util != NULL)
+    {
+        Check(strstr(util, "static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)") != NULL,
+              "TCG damage modifiers use the BattleContext hook");
+        Check(strstr(util, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        return ApplyTcgModifiersAfterDmgRoll(ctx, dmg);") != NULL,
+              "ApplyModifiersAfterDmgRoll only diverts in TCG battles");
+        Check(strstr(util, "GetSameTypeAttackBonusModifier(ctx)") != NULL
+           && strstr(util, "GetOtherModifiers(ctx)") != NULL,
+              "vanilla damage modifiers remain in ApplyModifiersAfterDmgRoll");
+        Check(strstr(util, "void TcgMove_ApplyPostAnimationEffect(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move)") != NULL,
+              "TCG post-animation effect entry point exists");
+        Check(strstr(util, "TcgApplyBenchSniper(battlerAtk, battlerDef)") != NULL,
+              "Bench Sniper resolves in the post-animation phase");
+        Check(strstr(util, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        return ABILITY_NONE;") != NULL,
+              "passive abilities are disabled only for TCG battles");
+        Check(strstr(util, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        return HOLD_EFFECT_NONE;") != NULL,
+              "held battle items are disabled only for TCG battles");
+        Check(strstr(util, "return Tcg_HandleFaintedMonActions();") != NULL,
+              "TCG faint actions are routed to the TCG engine");
+        Check(strstr(util, "volatiles.confusionTurns") != NULL
+           && strstr(util, "volatiles.confusionTimer") == NULL,
+              "TCG hooks use the destination confusion volatile field");
+    }
+
+    if (resolution != NULL)
+    {
+        Check(strstr(resolution, "static bool32 TcgMoveBypassesStatusPath(enum BattlerId battler, enum Move move)") != NULL,
+              "move resolution has the guarded TCG status-path bypass");
+        Check(strstr(resolution, "return (gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMove_UsesCardEffect(battler, move);") != NULL,
+              "status-path bypass is inert outside TCG battles");
+        Check(CountSubstring(resolution, "if (TcgMoveBypassesStatusPath(ctx->battlerAtk, ctx->move))") >= 2,
+              "TCG card failures bypass vanilla move-failure checks");
+        Check(strstr(resolution, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && gBattleMons[ctx->battlerAtk].volatiles.confusionTurns)") != NULL,
+              "TCG confusion coin flip is isolated from vanilla confusion");
+        Check(strstr(resolution, "TcgCoinFlip()") != NULL,
+              "TCG confusion uses the card coin flip");
+        Check(strstr(resolution, "GetMoveBattleScriptForBattler(gBattlerAttacker, gCurrentMove)") != NULL,
+              "move resolution selects the TCG battle script per battler");
+    }
+
+    if (commands != NULL)
+    {
+        Check(strstr(commands, "TcgMove_ApplyPostAnimationEffect(gBattlerAttacker, gBattlerTarget, gCurrentMove);") != NULL,
+              "battle commands apply the TCG post-animation effect");
+        Check(strstr(commands, "TcgAttackRules_IsBenchOnly(GetMonCardId(GetBattlerMon(gBattlerAttacker)), cardSlot)") != NULL,
+              "bench-only TCG attacks skip the Active animation");
+        Check(strstr(commands, "TcgEffect_ResetMessages();") != NULL,
+              "TCG effect messages reset at damage calc");
+        Check(strstr(commands, "gBattleStruct->moveDamage[battler] == 0") != NULL,
+              "zero-damage TCG moves skip the HP damage update path");
+    }
+
+    if (mainSrc != NULL)
+    {
+        Check(strstr(mainSrc, "case BATTLE_INTRO_STATE_TCG_WILD_CONFIRM:") != NULL,
+              "battle main handles the TCG wild confirmation intro");
+        Check(strstr(mainSrc, "case BATTLE_INTRO_STATE_TCG_CHOOSE_ACTIVE:") != NULL,
+              "battle main handles the TCG opening Active intro");
+        Check(strstr(mainSrc, "TcgTurn_IsActiveSide(GetBattlerSide(battler))") != NULL,
+              "battle main gates inactive TCG sides from action selection");
+        Check(strstr(mainSrc, "TcgMessage_ResetForBattleEnd();") != NULL,
+              "battle main closes the TCG message owner at battle end");
+        Check(strstr(mainSrc, "RestorePlayerPartyAfterBattle();") != NULL,
+              "battle main restores the TCG party on return to the overworld");
+        Check(strstr(mainSrc, "TcgBattle_ResetAllRuntimeState();") != NULL,
+              "battle main resets TCG runtime state at battle boundaries");
+    }
+
+    if (mainHeader != NULL)
+    {
+        Check(strstr(mainHeader, "BATTLE_INTRO_STATE_TCG_WILD_CONFIRM") != NULL
+           && strstr(mainHeader, "BATTLE_INTRO_STATE_TCG_CHOOSE_ACTIVE") != NULL,
+              "TCG intro states are declared in battle_main.h");
+    }
+
+    free(util);
+    free(resolution);
+    free(commands);
+    free(mainSrc);
+    free(mainHeader);
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -1284,6 +1378,7 @@ int main(void)
     RUN_TEST(TestTrainerRulesSleepPrecondition);
     RUN_TEST(TestAttackRuleTableMetadata);
     RUN_TEST(TestAttackRuleDamageScalingInHost);
+    RUN_TEST(TestTcgBattleResolutionHooksInHost);
     RUN_TEST(TestTcgSaveModeAndCollection);
     RUN_TEST(TestCatalogAndPowerSourceInvariants);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);

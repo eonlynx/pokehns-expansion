@@ -9,6 +9,9 @@
 #include "battle_scripts.h"
 #include "battle_z_move.h"
 #include "item.h"
+#include "tcg.h"
+#include "tcg_attack_rules.h"
+#include "tcg_message.h"
 #include "battle_controllers.h"
 #include "move.h"
 #include "constants/battle_move_resolution.h"
@@ -24,6 +27,26 @@ static bool32 TryMagicBounce(struct BattleContext *ctx);
 static bool32 TryMagicCoat(struct BattleContext *ctx);
 static bool32 TryActivatePowderStatus(enum Move move);
 static void CalculateMagnitudeDamage(void);
+
+static bool32 TcgMoveBypassesStatusPath(enum BattlerId battler, enum Move move)
+{
+    return (gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMove_UsesCardEffect(battler, move);
+}
+
+static inline bool32 IsStatusMoveOnResolutionPath(const struct BattleContext *ctx)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return IsBattleMoveStatus(ctx->move);
+    return IsBattleMoveStatus(ctx->move)
+        && !TcgMoveBypassesStatusPath(ctx->battlerAtk, ctx->move);
+}
+
+static const u8 *GetMoveBattleScriptForBattler(enum BattlerId battler, enum Move move)
+{
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        return TcgMove_GetBattleScript(battler, move);
+    return GetMoveBattleScript(move);
+}
 
 // Submoves
 static enum Move GetMirrorMoveMove(void);
@@ -108,6 +131,19 @@ static void DefrostBattler(enum BattlerId battler, u32 status)
 static enum CancelerResult CancelerAsleepOrFrozen(struct BattleContext *ctx)
 {
     enum CancelerResult result = CANCELER_RESULT_BREAK;
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        const struct TcgCardInfo *tcgInfo = GetTcgCardInfo(GetMonCardId(GetBattlerMon(ctx->battlerAtk)));
+        if (tcgInfo != NULL && tcgInfo->species != SPECIES_NONE
+         && (gBattleMons[ctx->battlerAtk].status1 & STATUS1_SLEEP))
+        {
+            // TCG Pocket Sleep is cleared only by the checkup coin flip, never by
+            // spending sleep turns on failed attack attempts.
+            gBattlescriptCurrInstr = BattleScript_MoveUsedIsAsleep;
+            return CANCELER_RESULT_FAILURE;
+        }
+    }
 
     if (gBattleMons[ctx->battlerAtk].status1 & STATUS1_SLEEP)
     {
@@ -351,7 +387,7 @@ static enum CancelerResult CancelerTaunted(struct BattleContext *ctx)
 {
     if (GetActiveGimmick(ctx->battlerAtk) != GIMMICK_Z_MOVE
      && gBattleMons[ctx->battlerAtk].volatiles.tauntTimer
-     && IsBattleMoveStatus(ctx->move)
+     && IsStatusMoveOnResolutionPath(ctx)
      && (GetConfig(B_TAUNT_ME_FIRST) < GEN_5 || GetMoveEffect(ctx->move) != EFFECT_ME_FIRST))
     {
         CancelMultiTurnMoves(ctx->battlerAtk, SKY_DROP_ATTACKCANCELER_CHECK);
@@ -374,6 +410,19 @@ static enum CancelerResult CancelerImprisoned(struct BattleContext *ctx)
 
 static enum CancelerResult CancelerConfused(struct BattleContext *ctx)
 {
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && gBattleMons[ctx->battlerAtk].volatiles.confusionTurns)
+    {
+        // TCG Pocket: 50% coin flip on attack. Tails makes the attack fail but
+        // never deals the vanilla confusion recoil damage to the attacker.
+        if (!TcgCoinFlip())
+        {
+            gBattlescriptCurrInstr = BattleScript_ButItFailed;
+            return CANCELER_RESULT_FAILURE;
+        }
+        return CANCELER_RESULT_SUCCESS;
+    }
+
     if (gBattleMons[ctx->battlerAtk].volatiles.confusionTurns)
     {
         if (!gBattleMons[ctx->battlerAtk].volatiles.infiniteConfusion)
@@ -430,9 +479,17 @@ static enum CancelerResult CancelerGhost(struct BattleContext *ctx) // GHOST in 
 
 static enum CancelerResult CancelerParalyzed(struct BattleContext *ctx)
 {
+    bool8 isTcgCard = FALSE;
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        const struct TcgCardInfo *tcgInfo = GetTcgCardInfo(GetMonCardId(GetBattlerMon(ctx->battlerAtk)));
+        isTcgCard = (tcgInfo != NULL && tcgInfo->species != SPECIES_NONE);
+    }
+
     if (gBattleMons[ctx->battlerAtk].status1 & STATUS1_PARALYSIS
         && !(B_MAGIC_GUARD == GEN_4 && IsAbilityAndRecord(ctx->battlerAtk, ctx->abilityAtk, ABILITY_MAGIC_GUARD))
-        && !RandomPercentage(RNG_PARALYSIS, 75))
+        && (isTcgCard || !RandomPercentage(RNG_PARALYSIS, 75)))
     {
         CancelMultiTurnMoves(gBattlerAttacker, SKY_DROP_ATTACKCANCELER_CHECK);
         gBattlescriptCurrInstr = BattleScript_MoveUsedIsParalyzed;
@@ -471,7 +528,8 @@ static enum CancelerResult CancelerZMoves(struct BattleContext *ctx)
         SetGimmickAsActivated(ctx->battlerAtk, GIMMICK_Z_MOVE);
 
         gBattleScripting.battler = ctx->battlerAtk;
-        if (GetMoveCategory(ctx->move) == DAMAGE_CATEGORY_STATUS)
+        if (GetMoveCategory(ctx->move) == DAMAGE_CATEGORY_STATUS
+         && !TcgMoveBypassesStatusPath(ctx->battlerAtk, ctx->move))
             BattleScriptCall(BattleScript_ZMoveActivateStatus);
         else
             BattleScriptCall(BattleScript_ZMoveActivateDamaging);
@@ -1008,7 +1066,7 @@ static enum CancelerResult CancelerPPDeduction(struct BattleContext *ctx)
             // Possibly better to just move type setting and redirection to attackcanceler as a new case at this point
             SetTypeBeforeUsingMove(ctx->move, ctx->battlerAtk);
             ClearDamageCalcResults();
-            gBattlescriptCurrInstr = GetMoveBattleScript(ctx->move);
+            gBattlescriptCurrInstr = GetMoveBattleScriptForBattler(ctx->battlerAtk, ctx->move);
             return CANCELER_RESULT_BREAK;
         }
     }
@@ -1098,6 +1156,10 @@ static enum CancelerResult CancelerBide(struct BattleContext *ctx)
 static enum CancelerResult CancelerMoveFailure(struct BattleContext *ctx)
 {
     const u8 *battleScript = NULL;
+
+    // Card data owns TCG attack failure/success semantics.
+    if (TcgMoveBypassesStatusPath(ctx->battlerAtk, ctx->move))
+        return CANCELER_RESULT_SUCCESS;
 
     switch (GetMoveEffect(ctx->move))
     {
@@ -1266,6 +1328,9 @@ static enum CancelerResult CancelerMoveEffectFailureTarget(struct BattleContext 
 {
     const u8 *battleScript = NULL;
     u32 numAffectedTargets = 0;
+
+    if (TcgMoveBypassesStatusPath(ctx->battlerAtk, ctx->move))
+        return CANCELER_RESULT_SUCCESS;
 
     while (gBattleStruct->eventState.atkCancelerBattler < gBattlersCount)
     {
@@ -1871,7 +1936,8 @@ static bool32 IsMoveParentalBondAffected(struct BattleContext *ctx)
     if (ctx->abilityAtk != ABILITY_PARENTAL_BOND
      || gBattleStruct->numSpreadTargets > 1
      || IsMoveParentalBondBanned(ctx->move)
-     || GetMoveCategory(ctx->move) == DAMAGE_CATEGORY_STATUS
+     || (GetMoveCategory(ctx->move) == DAMAGE_CATEGORY_STATUS
+      && !TcgMoveBypassesStatusPath(ctx->battlerAtk, ctx->move))
      || gBattleMoveEffects[effect].twoTurnEffect
      || effect == EFFECT_OHKO
      || GetActiveGimmick(ctx->battlerAtk) == GIMMICK_Z_MOVE
@@ -2258,7 +2324,8 @@ static enum MoveEndResult MoveEndRage(void)
         && gBattlerAttacker != gBattlerTarget
         && !IsBattlerAlly(gBattlerAttacker, gBattlerTarget)
         && IsBattlerTurnDamaged(gBattlerTarget, EXCLUDING_SUBSTITUTES)
-        && !IsBattleMoveStatus(gCurrentMove)
+        && !(IsBattleMoveStatus(gCurrentMove)
+          && !TcgMoveBypassesStatusPath(gBattlerAttacker, gCurrentMove))
         && CompareStat(gBattlerTarget, STAT_ATK, MAX_STAT_STAGE, CMP_LESS_THAN, GetBattlerAbility(gBattlerTarget)))
     {
         SET_STATCHANGER(STAT_ATK, 1, FALSE);
@@ -2754,7 +2821,7 @@ static enum MoveEndResult MoveEndNextTarget(void)
         if (partner != gBattlerTarget && IsBattlerAlive(partner))
         {
             gBattleStruct->moveTarget[gBattlerAttacker] = gBattlerTarget = partner;
-            BattleScriptPush(GetMoveBattleScript(gCurrentMove));
+            BattleScriptPush(GetMoveBattleScriptForBattler(gBattlerAttacker, gCurrentMove));
             gBattlescriptCurrInstr = BattleScript_FlushMessageBox;
             gBattleScripting.moveendState = 0;
             MoveValuesCleanUp();
@@ -2770,7 +2837,7 @@ static enum MoveEndResult MoveEndNextTarget(void)
             gBattleStruct->moveTarget[gBattlerAttacker] = gBattlerTarget = nextTarget; // Fix for moxie spread moves
             gBattleScripting.moveendState = 0;
             MoveValuesCleanUp();
-            BattleScriptPush(GetMoveBattleScript(gCurrentMove));
+            BattleScriptPush(GetMoveBattleScriptForBattler(gBattlerAttacker, gCurrentMove));
             gBattlescriptCurrInstr = BattleScript_FlushMessageBox;
             return MOVEEND_RESULT_BREAK;
         }
@@ -2792,7 +2859,7 @@ static enum MoveEndResult MoveEndNextTarget(void)
                 gBattleScripting.animTurn = 0;
                 gBattleScripting.animTargetsHit = 0;
                 MoveValuesCleanUp();
-                BattleScriptPush(GetMoveBattleScript(gCurrentMove));
+                BattleScriptPush(GetMoveBattleScriptForBattler(gBattlerAttacker, gCurrentMove));
                 gBattlescriptCurrInstr = BattleScript_FlushMessageBox;
                 return MOVEEND_RESULT_BREAK;
             }
@@ -2864,7 +2931,7 @@ static enum MoveEndResult MoveEndMultihitMove(void)
                 gBattleScripting.moveendState = 0;
                 gSpecialStatuses[gBattlerAttacker].multiHitOn = TRUE;
                 MoveValuesCleanUp();
-                BattleScriptPush(GetMoveBattleScript(gCurrentMove));
+                BattleScriptPush(GetMoveBattleScriptForBattler(gBattlerAttacker, gCurrentMove));
                 gBattlescriptCurrInstr = BattleScript_FlushMessageBox;
                 return MOVEEND_RESULT_BREAK;
             }
@@ -3412,7 +3479,8 @@ static enum MoveEndResult MoveEndEmergencyExit(void)
     // we check if EE can be activated and count how many.
     for (enum BattlerId i = 0; i < gBattlersCount; i++)
     {
-        if (!IsBattleMoveStatus(gCurrentMove)
+        if (!(IsBattleMoveStatus(gCurrentMove)
+           && !TcgMoveBypassesStatusPath(gBattlerAttacker, gCurrentMove))
          && !gBattleStruct->unableToUseMove
          && EmergencyExitCanBeTriggered(i))
         {
@@ -3765,7 +3833,8 @@ static enum MoveEndResult MoveEndClearBits(void)
     // check if Stellar type boost should be used up
     if (GetActiveGimmick(gBattlerAttacker) == GIMMICK_TERA
      && GetBattlerTeraType(gBattlerAttacker) == TYPE_STELLAR
-     && GetMoveCategory(gCurrentMove) != DAMAGE_CATEGORY_STATUS
+     && !(GetMoveCategory(gCurrentMove) == DAMAGE_CATEGORY_STATUS
+       && !TcgMoveBypassesStatusPath(gBattlerAttacker, gCurrentMove))
      && IsTypeStellarBoosted(gBattlerAttacker, moveType))
         ExpendTypeStellarBoost(gBattlerAttacker, moveType);
     memset(gQueuedStatBoosts, 0, sizeof(gQueuedStatBoosts));

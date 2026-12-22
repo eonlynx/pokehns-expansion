@@ -27,6 +27,11 @@
 #include "string_util.h"
 #include "task.h"
 #include "test_runner.h"
+#include "tcg.h"
+#include "tcg_attack_rules.h"
+#include "tcg_field.h"
+#include "tcg_mon.h"
+#include "tcg_message.h"
 #include "trig.h"
 #include "trainer_slide.h"
 #include "window.h"
@@ -75,6 +80,14 @@ ARM_FUNC NOINLINE static uq4_12_t PercentToUQ4_12_Floored(u32 percent);
 extern const u8 *const gBattlescriptsForRunningByItem[];
 extern const u8 *const gBattlescriptsForUsingItem[];
 extern const u8 *const gBattlescriptsForSafariActions[];
+
+// TCG card attacks apply Special Conditions directly, so the vanilla status
+// strings never run. Queue the same "{name} is now ..." line after the attack
+// animation and damage update.
+static void Tcg_ShowStatusMessage(enum BattlerId battler, const u8 *suffix)
+{
+    TcgEffect_ShowStatus(GetBattlerSide(battler), 0, suffix, TRUE);
+}
 
 static const u8 sPkblToEscapeFactor[][3] = {
     {
@@ -477,6 +490,10 @@ void HandleAction_UseMove(void)
             gBattlescriptCurrInstr = BattleScript_MoveUsedLoafingAround;
         }
     }
+    else if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        gBattlescriptCurrInstr = TcgMove_GetBattleScript(gBattlerAttacker, gCurrentMove);
+    }
     else
     {
         gBattlescriptCurrInstr = GetMoveBattleScript(gCurrentMove);
@@ -497,6 +514,70 @@ void HandleAction_UseMove(void)
 void HandleAction_Switch(void)
 {
     gBattlerAttacker = gBattlerByTurnOrder[gCurrentTurnActionNumber];
+
+    // Pay the TCG retreat cost only when the switch is actually executed.
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && gTcgBattleState.activeMonPlaced
+     && GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER)
+    {
+        u8 retreatCost = GetTcgPlayerRetreatCost();
+        if (retreatCost > 0)
+            DiscardEnergyFromSlot(B_SIDE_PLAYER, 0, retreatCost);
+        // TCG Pocket allows only one retreat per turn, even when the retreat
+        // cost is zero.
+        gTcgBattleState.retreatedThisTurn = TRUE;
+
+        u8 retreatNickname[POKEMON_NAME_LENGTH + 1];
+        u8 retreatLine[64];
+        u8 *retreatPtr;
+        GetMonData(GetBattlerMon(gBattlerAttacker), MON_DATA_NICKNAME, retreatNickname);
+        StringGet_Nickname(retreatNickname);
+        retreatPtr = StringCopy(retreatLine, retreatNickname);
+        retreatPtr = StringCopy(retreatPtr, COMPOUND_STRING(", that's enough!\nCome back!"));
+        *retreatPtr = EOS;
+        TcgUi_ShowMessage(B_WIN_MSG, retreatLine);
+
+        // Dark Dugtrio's Sinkhole: after the switch resolves, flip a coin and
+        // deal 20 damage to the Pokémon that retreated on tails.
+        if (TcgSideActiveHasPower(B_SIDE_OPPONENT, 29))
+        {
+            if (!TcgCoinFlip())
+            {
+                gTcgBattleState.pendingSwitchDamageSide = B_SIDE_PLAYER;
+                gTcgBattleState.pendingSwitchDamageSlot = gBattleStruct->monToSwitchIntoId[gBattlerAttacker];
+                gTcgBattleState.pendingSwitchDamageAmount = 20;
+            }
+        }
+
+        // Dark Ivysaur: Vine Pull. If the retreating Active has this Power,
+        // drag out the first valid foe Benched Pokémon.
+        {
+            const struct TcgCardInfo *retreatInfo = GetTcgCardInfo(GetMonCardId(GetBattlerMon(gBattlerAttacker)));
+            if (retreatInfo != NULL && retreatInfo->pokemonPowerId == 1)
+            {
+                struct Pokemon *foe = gParties[B_TRAINER_OPPONENT_A];
+                for (u8 s = 1; s < MAX_FIELD_POKEMON; s++)
+                {
+                    if (GetMonData(&foe[s], MON_DATA_SPECIES) != SPECIES_NONE
+                     && GetMonData(&foe[s], MON_DATA_HP) > 0)
+                    {
+                        if (TcgForceSwitchSide(B_SIDE_OPPONENT, s))
+                        {
+                            u8 line[64];
+                            u8 name[POKEMON_NAME_LENGTH + 8];
+                            u8 *ptr = StringCopy(line, COMPOUND_STRING("Vine Pull dragged out\n"));
+                            TcgMessage_GetSlotName(B_SIDE_OPPONENT, 0, name);
+                            ptr = StringCopy(ptr, name);
+                            *ptr++ = CHAR_EXCL_MARK;
+                            *ptr = EOS;
+                            TcgUi_ShowMessageEx(B_WIN_MSG, line, 60);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
 
     // if switching to a mon that is already on field, cancel switch
     if (!(gAbsentBattlerFlags & (1u << BATTLE_PARTNER(gBattlerAttacker)))
@@ -1856,6 +1937,9 @@ bool32 IsAbilityAndRecord(enum BattlerId battler, enum Ability battlerAbility, e
 
 bool32 HandleFaintedMonActions(void)
 {
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        return Tcg_HandleFaintedMonActions();
+
     if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
         return FALSE;
 
@@ -4995,6 +5079,10 @@ enum Ability GetBattlerAbility(enum BattlerId battler)
 
 enum Ability GetBattlerAbilityInternal(enum BattlerId battler, bool32 ignoreMoldBreaker, bool32 noAbilityShield)
 {
+    // TCG Pocket: passive abilities are replaced by active Pokémon Powers.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        return ABILITY_NONE;
+
     bool32 hasAbilityShield = !noAbilityShield && GetBattlerHoldEffectIgnoreAbility(battler) == HOLD_EFFECT_ABILITY_SHIELD;
     bool32 abilityCantBeSuppressed = gAbilitiesInfo[gBattleMons[battler].ability].cantBeSuppressed;
 
@@ -5822,6 +5910,10 @@ enum HoldEffect GetBattlerHoldEffectIgnoreAbility(enum BattlerId battler)
 
 enum HoldEffect GetBattlerHoldEffectInternal(enum BattlerId battler, enum Ability ability)
 {
+    // TCG Pocket: no held items are active in battle (Trainer items come from Hand).
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        return HOLD_EFFECT_NONE;
+
     if (gBattleMons[battler].volatiles.embargo)
         return HOLD_EFFECT_NONE;
     if (gFieldStatuses & STATUS_FIELD_MAGIC_ROOM)
@@ -7757,6 +7849,22 @@ static inline s32 DoMoveDamageCalcVars(struct BattleContext *ctx)
     u32 userFinalAttack;
     u32 targetFinalDefense;
 
+    // TCG Pocket: deterministic card damage. The card row, not the shared
+    // vanilla move row, owns printed damage.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        const struct TcgCardInfo *infoAtk = GetTcgEffectiveBattleCard(ctx->battlerAtk);
+        if (infoAtk != NULL)
+        {
+            u16 cardDamage = 0;
+
+            if (!TcgMove_GetCardEffect(ctx->battlerAtk, ctx->move, NULL, &cardDamage))
+                cardDamage = 0;
+            dmg = ApplyModifiersAfterDmgRoll(ctx, cardDamage);
+            return dmg;
+        }
+    }
+
     if (ctx->fixedBasePower)
         gBattleMovePower = ctx->fixedBasePower;
     else
@@ -7791,8 +7899,656 @@ static inline s32 DoMoveDamageCalcVars(struct BattleContext *ctx)
     return dmg;
 }
 
+static const u8 sTcgTextFlipACoin[] = _("Flip a coin");
+static const u8 sTcgTextFlipCoin[] = _("Flip coin");
+
+static bool8 TcgTextContains(const u8 *text, const u8 *needle)
+{
+    u16 needleLen;
+
+    if (text == NULL || needle == NULL || needle[0] == EOS)
+        return FALSE;
+    needleLen = StringLength(needle);
+
+    for (u16 i = 0; text[i] != EOS; i++)
+    {
+        u16 j = 0;
+        while (j < needleLen && text[i + j] == needle[j])
+            j++;
+        if (j == needleLen)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// Several TCG effects share one enum but differ on whether the card text
+// requires a coin flip. The card description is the authoritative data we
+// already ship, so use it instead of adding dozens of duplicate enum values.
+static s8 TcgMoveCoinRequirement(struct BattleContext *ctx, const struct TcgCardInfo *info)
+{
+    const u8 *desc = NULL;
+    u8 slot;
+
+    if (info == NULL)
+        return -1;
+    slot = TcgMove_GetCardMoveSlot(ctx->battlerAtk, ctx->move);
+    if (slot == 0 && info->move1Description != NULL)
+        desc = info->move1Description;
+    else if (slot == 1 && info->move2Description != NULL)
+        desc = info->move2Description;
+
+    if (desc == NULL || desc[0] == EOS)
+        return -1; // No text: keep the legacy per-effect default.
+    if (TcgTextContains(desc, sTcgTextFlipACoin) || TcgTextContains(desc, sTcgTextFlipCoin))
+        return 1;
+    return 0;
+}
+
+// Status riders are resolved after the attack animation, so the player sees
+// "used move" -> animation -> coin flip -> condition. Keeping them out of the
+// damage roll also prevents a shared vanilla move script from applying the
+// same condition a second time.
+// H3.81: Bench damage belongs to the post-animation phase. Running it inside
+// the damage roll mutated the Bench (and resolved faints) before the active
+// damage was applied, which could leave the move/turn handshake pending.
+static void TcgApplyBenchSniper(enum BattlerId battlerAtk, enum BattlerId battlerDef)
+{
+    u8 atkSide = GetBattlerSide(battlerAtk);
+    u8 defSide = GetBattlerSide(battlerDef);
+    u8 target;
+
+    // H3.93/H3.94: the player already chose the rival Bench slot from FIGHT,
+    // before the "used move" line and the animation. Apply that exact slot.
+    if (atkSide == B_SIDE_PLAYER && TcgBenchSniper_IsConfirmed())
+        target = TcgBenchSniper_GetTarget();
+    else
+        target = TcgBenchSniper_FindFirstTarget(defSide); // AI/scripted fallback
+
+    if (target == 0xFF || !TcgBenchSniper_IsValidTarget(defSide, target))
+    {
+        TcgBenchSniper_Clear();
+        TcgEffect_ShowNoEffect(defSide, 0, TRUE);
+        return;
+    }
+
+    // Group A (Active + Bench) already applied the Active damage before this
+    // point; Group B (Bench only) has no Active damage. In both cases the Bench
+    // damage is a flat 10 HP and runs after the animation.
+    gTcgBattleState.pendingBenchSniperSide = atkSide;
+    gTcgBattleState.pendingBenchSniperDamage = 10;
+    TcgBenchSniper_Apply(defSide, target);
+}
+
+void TcgMove_ApplyPostAnimationEffect(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move)
+{
+    const struct TcgCardInfo *infoAtk = GetTcgEffectiveBattleCard(battlerAtk);
+    struct BattleContext ctx = {
+        .battlerAtk = battlerAtk,
+        .battlerDef = battlerDef,
+        .move = move,
+    };
+    u16 tcgEffect = 0;
+    s8 coin;
+    bool8 flips;
+    u8 cardSlot;
+    const struct TcgAttackRule *attackRule = NULL;
+
+    if (infoAtk == NULL || !TcgMove_IsCardMove(battlerAtk, move))
+        return;
+    if (gBattleStruct->moveResultFlags[battlerDef]
+     & (MOVE_RESULT_AVOIDED_ATTACK | MOVE_RESULT_DOESNT_AFFECT_FOE))
+        return;
+
+    if (!TcgMove_GetCardEffect(battlerAtk, move, &tcgEffect, NULL))
+        return;
+
+    cardSlot = TcgMove_GetCardMoveSlot(battlerAtk, move);
+    if (cardSlot != 0xFF)
+        attackRule = TcgAttackRules_Get(infoAtk->cardId, cardSlot);
+    if (attackRule != NULL)
+    {
+        TcgAttackRules_ApplyPost(attackRule, battlerAtk, battlerDef);
+        TcgEffect_FlushMessages();
+        return;
+    }
+
+    // All five TCG condition riders target the Defending Pokémon. If a shared
+    // vanilla target table resolved the move to the user, retarget the opposing
+    // Active instead of paralyzing/poisoning the attacker.
+    if (battlerAtk == battlerDef
+     && (tcgEffect == EFFECT_TCG_INFLICT_POISON
+      || tcgEffect == EFFECT_TCG_INFLICT_SLEEP
+      || tcgEffect == EFFECT_TCG_INFLICT_PARALYSIS
+      || tcgEffect == EFFECT_TCG_INFLICT_CONFUSION))
+    {
+        battlerDef = GetBattlerAtPosition(GetBattlerSide(battlerAtk) == B_SIDE_PLAYER
+            ? B_POSITION_OPPONENT_LEFT : B_POSITION_PLAYER_LEFT);
+    }
+
+    switch (tcgEffect)
+    {
+    case EFFECT_TCG_INFLICT_POISON:
+        coin = TcgMoveCoinRequirement(&ctx, infoAtk);
+        flips = (coin == 1);
+        if (flips && !TcgCoinFlipDeferred())
+        {
+            TcgEffect_ShowNoEffect(GetBattlerSide(battlerDef), 0, TRUE);
+            return;
+        }
+        if (gBattleMons[battlerDef].status1 == 0
+         && TcgSideCanReceiveStatus(GetBattlerSide(battlerDef), 0))
+        {
+            TcgStatus_Set(battlerDef, STATUS1_POISON);
+            Tcg_ShowStatusMessage(battlerDef, TCG_TEXT_POISONED);
+        }
+        else
+        {
+            TcgEffect_ShowNoEffect(GetBattlerSide(battlerDef), 0, TRUE);
+        }
+        break;
+    case EFFECT_TCG_INFLICT_SLEEP:
+        coin = TcgMoveCoinRequirement(&ctx, infoAtk);
+        flips = (coin == 1);
+        if (flips && !TcgCoinFlipDeferred())
+        {
+            TcgEffect_ShowNoEffect(GetBattlerSide(battlerDef), 0, TRUE);
+            return;
+        }
+        if (gBattleMons[battlerDef].status1 == 0
+         && TcgSideCanReceiveStatus(GetBattlerSide(battlerDef), 0))
+        {
+            TcgStatus_Set(battlerDef, STATUS1_SLEEP_TURN(2));
+            Tcg_ShowStatusMessage(battlerDef, TCG_TEXT_ASLEEP);
+        }
+        else
+        {
+            TcgEffect_ShowNoEffect(GetBattlerSide(battlerDef), 0, TRUE);
+        }
+        break;
+    case EFFECT_TCG_INFLICT_PARALYSIS:
+        coin = TcgMoveCoinRequirement(&ctx, infoAtk);
+        flips = (coin != 0);
+        if (flips && !TcgCoinFlipDeferred())
+        {
+            TcgEffect_ShowNoEffect(GetBattlerSide(battlerDef), 0, TRUE);
+            return;
+        }
+        if (gBattleMons[battlerDef].status1 == 0
+         && TcgSideCanReceiveStatus(GetBattlerSide(battlerDef), 0))
+        {
+            TcgStatus_Set(battlerDef, STATUS1_PARALYSIS);
+            Tcg_ShowStatusMessage(battlerDef, TCG_TEXT_PARALYZED);
+        }
+        else
+        {
+            TcgEffect_ShowNoEffect(GetBattlerSide(battlerDef), 0, TRUE);
+        }
+        break;
+    case EFFECT_TCG_INFLICT_CONFUSION:
+        coin = TcgMoveCoinRequirement(&ctx, infoAtk);
+        flips = (coin != 0);
+        if (flips && !TcgCoinFlipDeferred())
+        {
+            TcgEffect_ShowNoEffect(GetBattlerSide(battlerDef), 0, TRUE);
+            return;
+        }
+        if (gBattleMons[battlerDef].volatiles.confusionTurns == 0
+         && TcgSideCanReceiveStatus(GetBattlerSide(battlerDef), 0))
+        {
+            TcgStatus_SetConfusion(battlerDef, 3);
+            Tcg_ShowStatusMessage(battlerDef, TCG_TEXT_CONFUSED);
+        }
+        else
+        {
+            TcgEffect_ShowNoEffect(GetBattlerSide(battlerDef), 0, TRUE);
+        }
+        break;
+    case EFFECT_TCG_DISCARD_USER_ENERGY:
+        {
+            u8 atkSide = GetBattlerSide(battlerAtk);
+            u8 energyType = (infoAtk != NULL) ? infoAtk->energyType : NUM_ENERGY_TYPES;
+            bool8 discarded;
+
+            if (TcgSlotHasEnergyBurn(atkSide, 0))
+            {
+                // H3.92a: every attached Energy counts as Fire while Energy
+                // Burn is active, so Fire Spin may discard any one Energy.
+                discarded = (gTcgBattleState.slotEnergyCount[atkSide][0] > 0);
+                if (discarded)
+                    DiscardEnergyFromSlot(atkSide, 0, 1);
+            }
+            else if (energyType < NUM_ENERGY_TYPES)
+            {
+                discarded = DiscardEnergyTypeFromSlot(atkSide, 0, energyType, 1);
+            }
+            else
+            {
+                discarded = (gTcgBattleState.slotEnergyCount[atkSide][0] > 0);
+            }
+
+            if (discarded)
+                TcgEffect_ShowEnergyDiscard(atkSide, 0, 1, TRUE);
+            else
+                TcgEffect_ShowNoEffect(atkSide, 0, TRUE);
+
+            // Recover-style cards discard the typed Energy and then remove
+            // every damage counter from the user. The heal lives in the
+            // post-animation phase so no HP/energy mutation can happen before
+            // the attack animation starts.
+            if (discarded && IsHealingMove(move))
+            {
+                u16 maxHp = gBattleMons[battlerAtk].maxHP;
+                u16 oldHp = gBattleMons[battlerAtk].hp;
+
+                gBattleMons[battlerAtk].hp = maxHp;
+                TcgCard_SetHp(GetBattlerMon(battlerAtk), gBattleMons[battlerAtk].hp);
+                if (maxHp > oldHp)
+                {
+                    BtlController_EmitHealthBarUpdate(battlerAtk, B_COMM_TO_CONTROLLER,
+                        (u16)(0 - (maxHp - oldHp)));
+                    MarkBattlerForControllerExec(battlerAtk);
+                    TcgEffect_ShowHeal(atkSide, 0, maxHp - oldHp, TRUE);
+                }
+            }
+        }
+        break;
+    case EFFECT_TCG_BENCH_SNIPER:
+        TcgApplyBenchSniper(battlerAtk, battlerDef);
+        break;
+    case EFFECT_TCG_RULE_POST:
+        // Handled above by TcgAttackRules_ApplyPost.
+        break;
+    default:
+        break;
+    }
+
+    // Post-animation feedback must not remain in the deferred effect queue
+    // when the move-end canceler takes over. Flush it here as well; the normal
+    // CANCELER_TCG_EFFECT_MESSAGES pass becomes a no-op.
+    TcgEffect_FlushMessages();
+}
+
+static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
+{
+    u16 cardIdDef = GetMonCardId(GetBattlerMon(ctx->battlerDef));
+    const struct TcgCardInfo *infoAtk = GetTcgEffectiveBattleCard(ctx->battlerAtk);
+    const struct TcgCardInfo *infoDef = GetTcgCardInfo(cardIdDef);
+    const struct TcgAttackRule *attackRule = NULL;
+    u16 tcgEffect = 0;
+    bool8 hasCardEffect = TcgMove_GetCardEffect(ctx->battlerAtk, ctx->move, &tcgEffect, NULL);
+
+    if (!hasCardEffect)
+        tcgEffect = GetMoveEffect(ctx->move);
+    if (infoAtk != NULL && hasCardEffect)
+    {
+        u8 cardSlot = TcgMove_GetCardMoveSlot(ctx->battlerAtk, ctx->move);
+        if (cardSlot != 0xFF)
+            attackRule = TcgAttackRules_Get(infoAtk->cardId, cardSlot);
+    }
+    // H4.4 custom rules compute their base/multiplier damage before Weakness,
+    // PlusPower and passive modifiers are applied.
+    if (attackRule != NULL)
+        dmg = TcgAttackRules_ModifyDamage(attackRule, ctx->battlerAtk,
+                                          ctx->battlerDef, dmg, ctx->aiCalc);
+
+    // Sandslash: Blind. The blinded side flips when it attacks; tails makes
+    // the attack do nothing. The flag is one-shot and also expires at checkup.
+    if (!ctx->aiCalc && gTcgBattleState.blindTarget[ctx->battlerAtk])
+    {
+        bool8 heads = TcgCoinFlipDeferred();
+        gTcgBattleState.blindTarget[ctx->battlerAtk] = 0;
+        if (!heads)
+        {
+            TcgEffect_ShowText(COMPOUND_STRING("The blinded attack failed!"), TRUE);
+            return 0;
+        }
+        TcgEffect_ShowText(COMPOUND_STRING("The blinded attack succeeded!"), TRUE);
+    }
+
+    // TCG Pocket: Weakness adds flat +20 damage only to active Pokémon (never bench) and only if base damage > 0
+    // Dark Blastoise / Sandslash / Mewtwo attack shields.
+    if (gTcgBattleState.attackShield[ctx->battlerDef] != 0 && dmg > 0)
+    {
+        if (!ctx->aiCalc)
+            TcgEffect_ShowText(COMPOUND_STRING("The attack was prevented!"), TRUE);
+        return 0;
+    }
+
+    if (dmg > 0 && ctx->battlerDef == gBattlerTarget)
+    {
+        u8 atkSide = GetBattlerSide(ctx->battlerAtk);
+        u8 defSide = GetBattlerSide(ctx->battlerDef);
+        u8 atkType = TcgSlotEffectiveType(atkSide, 0);
+        bool8 ignoreWeakness = FALSE;
+
+        if (TcgSideHasPowerOnField(B_SIDE_PLAYER, 46)
+         || TcgSideHasPowerOnField(B_SIDE_OPPONENT, 46))
+            ignoreWeakness = TRUE; // Mr. Mime: Dampening Shield
+        if (TcgSideHasPowerOnField(defSide, 4)
+         && TcgSlotEffectiveType(defSide, 0) == ENERGY_GRASS)
+            ignoreWeakness = TRUE; // Metapod: Green Shield
+
+        if (!ignoreWeakness && infoAtk && infoDef && infoDef->weaknessType != NUM_ENERGY_TYPES)
+        {
+            if (atkType == infoDef->weaknessType)
+            {
+                dmg += 20;
+                if (!ctx->aiCalc)
+                {
+                    gBattleStruct->moveResultFlags[ctx->battlerDef] |= MOVE_RESULT_SUPER_EFFECTIVE;
+                    TcgEffect_ShowText(COMPOUND_STRING("Weakness added 20 damage!"), TRUE);
+                }
+            }
+        }
+
+        // TCG Pocket PlusPower: +10 damage on next attack
+        if (gTcgBattleState.plusPowerBonus[ctx->battlerAtk] > 0)
+        {
+            u16 bonus = gTcgBattleState.plusPowerBonus[ctx->battlerAtk];
+            dmg += bonus;
+            if (!ctx->aiCalc)
+            {
+                gTcgBattleState.plusPowerBonus[ctx->battlerAtk] = 0;
+                TcgEffect_ShowBoost(GetBattlerSide(ctx->battlerAtk), 0, bonus, TRUE);
+            }
+        }
+
+        // H4.5: next-attack boosts from attacks such as Swords Dance and
+        // Focus Energy, consumed by the following damaging attack.
+        if (gTcgBattleState.nextAttackBoost[ctx->battlerAtk] > 0)
+        {
+            u16 bonus = gTcgBattleState.nextAttackBoost[ctx->battlerAtk];
+            dmg += bonus;
+            if (!ctx->aiCalc)
+            {
+                gTcgBattleState.nextAttackBoost[ctx->battlerAtk] = 0;
+                gTcgBattleState.nextAttackBoostTurn[ctx->battlerAtk] = 0;
+                TcgEffect_ShowBoost(GetBattlerSide(ctx->battlerAtk), 0, bonus, TRUE);
+            }
+        }
+
+        // Passive Pokémon Powers that modify damage.
+        if (infoAtk != NULL)
+        {
+            // Dark Wave is a team-wide passive, not a self-only bonus.
+            if (atkType == ENERGY_DARKNESS
+             && TcgSideHasPowerOnField(atkSide, 48))
+            {
+                u16 bonus = ctx->aiCalc ? 10 : (u16)((Random() % 3) * 10);
+                dmg += bonus; // Team Rocket's Mewtwo: Dark Wave (0, 10 or 20)
+                if (!ctx->aiCalc && bonus > 0)
+                    TcgEffect_ShowBoost(atkSide, 0, bonus, TRUE);
+            }
+            if (infoAtk->pokemonPowerId == 31 && gBattleMons[ctx->battlerAtk].volatiles.confusionTurns > 0)
+            {
+                dmg += 30; // Primeape: Frenzy
+                if (!ctx->aiCalc)
+                    TcgEffect_ShowStatus(atkSide, 0, COMPOUND_STRING("'s Frenzy added 30 damage!"), TRUE);
+            }
+
+            // Prehistoric Dream: all of the side's Fossil Pokémon gain +10.
+            if (gTcgBattleState.fossilBonus[atkSide] > 0
+             && (infoAtk->species == SPECIES_OMANYTE || infoAtk->species == SPECIES_OMASTAR
+              || infoAtk->species == SPECIES_KABUTO || infoAtk->species == SPECIES_KABUTOPS
+              || infoAtk->species == SPECIES_AERODACTYL))
+            {
+                dmg += gTcgBattleState.fossilBonus[atkSide];
+                if (!ctx->aiCalc)
+                    TcgEffect_ShowStatus(atkSide, 0, COMPOUND_STRING("'s Prehistoric Dream added damage!"), TRUE);
+            }
+        }
+        if (infoDef != NULL)
+        {
+            u8 defSide = GetBattlerSide(ctx->battlerDef);
+
+            if (infoDef->pokemonPowerId == 40)
+            {
+                bool8 heads = ctx->aiCalc ? ((Random() % 2) == 0) : TcgCoinFlipDeferred();
+                if (heads)
+                {
+                    dmg = 0; // Haunter: Transparency (heads prevents damage)
+                    if (!ctx->aiCalc)
+                        TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Transparency blocked the attack!"), TRUE);
+                }
+                else if (!ctx->aiCalc)
+                {
+                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Transparency failed!"), TRUE);
+                }
+            }
+            else if (infoDef->pokemonPowerId == 5 && dmg > 0 && !ctx->aiCalc)
+            {
+                // Kakuna: Poison Fluid poisons the attacker when hit.
+                TcgStatus_Set(ctx->battlerAtk, gBattleMons[ctx->battlerAtk].status1 | STATUS1_POISON);
+                TcgEffect_ShowStatus(GetBattlerSide(ctx->battlerAtk), 0, TCG_TEXT_POISONED, TRUE);
+            }
+            else if (infoDef->pokemonPowerId == 33)
+            {
+                dmg /= 2; // Kabuto: Kabuto Armor
+                if (!ctx->aiCalc)
+                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Kabuto Armor halved the damage!"), TRUE);
+            }
+            else if (TcgSlotEffectiveType(defSide, 0) == ENERGY_DARKNESS
+                  && TcgSideHasPowerOnField(defSide, 51))
+            {
+                u16 reduce = ctx->aiCalc ? 10 : (u16)((Random() % 3) * 10);
+                dmg -= reduce; // Dark Clefable: Darkness Veil (0, 10 or 20)
+                if (dmg < 0)
+                    dmg = 0;
+                if (!ctx->aiCalc && reduce > 0)
+                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Darkness Veil reduced damage!"), TRUE);
+            }
+            else if (infoDef->pokemonPowerId == 47 && dmg >= 30)
+            {
+                dmg = 0; // Mr. Mime: Invisible Wall
+                if (!ctx->aiCalc)
+                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Invisible Wall blocked the damage!"), TRUE);
+            }
+            else if (infoDef->pokemonPowerId == 49 && infoAtk != NULL
+                  && (infoAtk->cardType == CARD_TYPE_POKEMON_STAGE1 || infoAtk->cardType == CARD_TYPE_POKEMON_STAGE2))
+            {
+                dmg = 0; // Mew: Neutralizing Shield
+                if (!ctx->aiCalc)
+                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Neutralizing Shield blocked the damage!"), TRUE);
+            }
+
+            // Machamp: Strikes Back. Counter damage is applied once the real
+            // damage calculation completes, never during AI scoring.
+            if (infoDef->pokemonPowerId == 32 && dmg > 0 && !ctx->aiCalc)
+            {
+                u16 counterHp = gBattleMons[ctx->battlerAtk].hp;
+                counterHp = (counterHp > 10) ? counterHp - 10 : 0;
+                gBattleMons[ctx->battlerAtk].hp = counterHp;
+                TcgCard_SetHp(GetBattlerMon(ctx->battlerAtk), counterHp);
+                TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Strikes Back dealt 10 damage!"), TRUE);
+            }
+        }
+
+        // TCG Pocket Defender: -20 damage received
+        if (gTcgBattleState.defenderBonus[ctx->battlerDef] > 0)
+        {
+            u16 reduced = gTcgBattleState.defenderBonus[ctx->battlerDef];
+            dmg -= reduced;
+            if (dmg < 0)
+                dmg = 0;
+            if (!ctx->aiCalc)
+                TcgEffect_ShowStatus(GetBattlerSide(ctx->battlerDef), 0,
+                    COMPOUND_STRING("'s Defender reduced the damage!"), TRUE);
+        }
+
+        // H4.5 Light Screen: halve the next attack damage rounded down to 10.
+        if (gTcgBattleState.halveNextDamage[ctx->battlerDef] > 0)
+        {
+            dmg = (dmg / 20) * 10;
+            if (!ctx->aiCalc)
+            {
+                gTcgBattleState.halveNextDamage[ctx->battlerDef] = 0;
+                TcgEffect_ShowStatus(GetBattlerSide(ctx->battlerDef), 0,
+                    COMPOUND_STRING("'s Light Screen halved the damage!"), TRUE);
+            }
+        }
+    }
+
+    if (ctx->aiCalc)
+        return dmg;
+
+    // TCG Pocket 1:1 Move Effects (execute for damaging and non-damaging moves).
+    // Card data is authoritative: several cards can share one vanilla move for
+    // animation purposes, so the move's own effect is only a fallback.
+    switch (tcgEffect)
+    {
+    case EFFECT_TCG_COIN_DAMAGE_BONUS:
+        if (TcgCoinFlipDeferred())
+        {
+            dmg += 20;
+            TcgEffect_ShowBoost(GetBattlerSide(ctx->battlerAtk), 0, 20, TRUE);
+        }
+        else
+        {
+            TcgEffect_ShowText(COMPOUND_STRING("No bonus damage."), TRUE);
+        }
+        break;
+    case EFFECT_TCG_SELF_DAMAGE_COIN:
+        {
+            s8 coin = TcgMoveCoinRequirement(ctx, infoAtk);
+            bool8 flips = (coin != 0);
+            bool8 recoil;
+
+            if (flips)
+            {
+                recoil = !TcgCoinFlipDeferred();
+            }
+            else
+            {
+                recoil = TRUE; // "user also takes 20 HP recoil damage"
+            }
+
+            if (recoil)
+            {
+                if (gBattleMons[ctx->battlerAtk].hp > 20)
+                    gBattleMons[ctx->battlerAtk].hp -= 20;
+                else
+                    gBattleMons[ctx->battlerAtk].hp = 0;
+                TcgCard_SetHp(GetBattlerMon(ctx->battlerAtk), gBattleMons[ctx->battlerAtk].hp);
+                TcgEffect_ShowSelfDamage(GetBattlerSide(ctx->battlerAtk), 0, 20, TRUE);
+            }
+            else
+            {
+                TcgEffect_ShowText(COMPOUND_STRING("No recoil damage."), TRUE);
+            }
+        }
+        break;
+    case EFFECT_TCG_DISCARD_TARGET_ENERGY:
+        {
+            u8 defSide = GetBattlerSide(ctx->battlerDef);
+            u8 before = gTcgBattleState.slotEnergyCount[defSide][0];
+            DiscardEnergyFromSlot(defSide, 0, 1);
+            if (before > gTcgBattleState.slotEnergyCount[defSide][0])
+                TcgEffect_ShowEnergyDiscard(defSide, 0, before - gTcgBattleState.slotEnergyCount[defSide][0], TRUE);
+            else
+                TcgEffect_ShowNoEffect(defSide, 0, TRUE);
+        }
+        break;
+    case EFFECT_TCG_MULTI_COIN_HIT:
+        {
+            u32 heads = 0;
+            u32 baseHit = (dmg > 0) ? dmg : 20;
+            u8 line[32];
+            u8 *ptr = line;
+
+            for (u32 c = 0; c < 3; c++)
+            {
+                if (TcgCoinFlipDeferred())
+                    heads++;
+            }
+
+            ptr = StringCopy(ptr, TCG_TEXT_COIN_FLIP_PREFIX);
+            ptr = ConvertIntToDecimalStringN(ptr, heads, STR_CONV_MODE_LEFT_ALIGN, 1);
+            ptr = StringCopy(ptr, TCG_TEXT_COIN_MULTI_SUFFIX);
+            *ptr = EOS;
+            TcgEffect_ShowText(line, TRUE);
+            dmg = baseHit * heads;
+        }
+        break;
+    case EFFECT_TCG_SELFDESTRUCT:
+        {
+            // Selfdestruct hits each Active Pokémon for the printed damage.
+            u16 selfDamage = 20;
+            if (infoAtk != NULL)
+                TcgMove_GetCardEffect(ctx->battlerAtk, ctx->move, NULL, &selfDamage);
+            if (gBattleMons[ctx->battlerAtk].hp > selfDamage)
+                gBattleMons[ctx->battlerAtk].hp -= selfDamage;
+            else
+                gBattleMons[ctx->battlerAtk].hp = 0;
+            TcgCard_SetHp(GetBattlerMon(ctx->battlerAtk), gBattleMons[ctx->battlerAtk].hp);
+            TcgEffect_ShowBenchDamage(GetBattlerSide(ctx->battlerAtk), 0, selfDamage, TRUE);
+        }
+        break;
+    case EFFECT_TCG_HEAL_USER:
+        {
+            u16 maxHp = gBattleMons[ctx->battlerAtk].maxHP;
+            u16 oldHp = gBattleMons[ctx->battlerAtk].hp;
+            if (oldHp + 20 <= maxHp)
+                gBattleMons[ctx->battlerAtk].hp += 20;
+            else
+                gBattleMons[ctx->battlerAtk].hp = maxHp;
+            TcgCard_SetHp(GetBattlerMon(ctx->battlerAtk), gBattleMons[ctx->battlerAtk].hp);
+            if (gBattleMons[ctx->battlerAtk].hp > oldHp)
+                TcgEffect_ShowHeal(GetBattlerSide(ctx->battlerAtk), 0, gBattleMons[ctx->battlerAtk].hp - oldHp, TRUE);
+            else
+                TcgEffect_ShowNoEffect(GetBattlerSide(ctx->battlerAtk), 0, TRUE);
+        }
+        break;
+    case EFFECT_TCG_DISABLE_MOVE:
+        gBattleMons[ctx->battlerDef].volatiles.disabledMove = gBattleMons[ctx->battlerDef].moves[0];
+        gBattleMons[ctx->battlerDef].volatiles.disableTimer = 2;
+        TcgEffect_ShowDisable(GetBattlerSide(ctx->battlerDef), 0, TRUE);
+        break;
+    case EFFECT_TCG_BLIND_TARGET:
+        // Sandslash: the Defending Pokémon flips a coin before its next
+        // attack. The flag is consumed by the damage calculation and cleared
+        // at the end of that side's turn.
+        gTcgBattleState.blindTarget[ctx->battlerDef] = 1;
+        TcgEffect_ShowBlind(GetBattlerSide(ctx->battlerDef), 0, TRUE);
+        break;
+    case EFFECT_TCG_ENERGY_BOOST:
+        {
+            u8 atkSide = GetBattlerSide(ctx->battlerAtk);
+            u8 extraEnergies = gTcgBattleState.slotEnergyCount[atkSide][0];
+            if (extraEnergies > 0)
+            {
+                dmg += extraEnergies * 10;
+                TcgEffect_ShowBoost(atkSide, 0, extraEnergies * 10, TRUE);
+            }
+        }
+        break;
+    case EFFECT_TCG_RAGE_DAMAGE_BOOST:
+        {
+            u16 maxHp = gBattleMons[ctx->battlerAtk].maxHP;
+            u16 curHp = gBattleMons[ctx->battlerAtk].hp;
+            if (maxHp > curHp)
+            {
+                u16 boost = ((maxHp - curHp) / 10) * 10;
+                dmg += boost;
+                if (boost > 0)
+                    TcgEffect_ShowBoost(GetBattlerSide(ctx->battlerAtk), 0, boost, TRUE);
+            }
+        }
+        break;
+    case EFFECT_TCG_RULE_DAMAGE:
+        // Handled above by TcgAttackRules_ModifyDamage before Weakness.
+        break;
+    default:
+        break;
+    }
+
+    return dmg;
+}
+
 s32 ApplyModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
 {
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        return ApplyTcgModifiersAfterDmgRoll(ctx, dmg);
+
     if (GetActiveGimmick(ctx->battlerAtk) == GIMMICK_TERA)
         DAMAGE_APPLY_MODIFIER(GetTeraMultiplier(ctx));
     else
@@ -8123,6 +8879,9 @@ s32 CalcCritChanceStageGen1(struct BattleContext *ctx)
 
 static bool32 IsCriticalHit(struct BattleContext *ctx)
 {
+    // TCG damage is deterministic and already explained by card effect lines.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        return FALSE;
 
     if ((gBattleTypeFlags & (BATTLE_TYPE_CATCH_TUTORIAL | BATTLE_TYPE_POKEDUDE))
     || ((gBattleTypeFlags & BATTLE_TYPE_FIRST_BATTLE) && (!IS_FRLG || !BtlCtrl_OakOldMan_TestState2Flag(1))))
@@ -8441,6 +9200,16 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct BattleCont
 uq4_12_t CalcTypeEffectivenessMultiplier(struct BattleContext *ctx)
 {
     uq4_12_t modifier = UQ_4_12(1.0);
+
+    // TCG Pocket: Weakness (+20 flat) is applied in ApplyModifiersAfterDmgRoll;
+    // RPG type immunities and multipliers do not apply.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        if (ctx->updateFlags)
+            gBattleStruct->moveResultFlags[ctx->battlerDef] &=
+                ~(MOVE_RESULT_DOESNT_AFFECT_FOE | MOVE_RESULT_SUPER_EFFECTIVE | MOVE_RESULT_NOT_VERY_EFFECTIVE);
+        return modifier;
+    }
 
     if (ctx->move != MOVE_STRUGGLE && ctx->moveType != TYPE_MYSTERY)
     {
@@ -9598,7 +10367,10 @@ void CopyMonLevelAndBaseStatsToBattleMon(enum BattlerId battler, struct Pokemon 
 
 void CopyMonAbilityAndTypesToBattleMon(enum BattlerId battler, struct Pokemon *mon)
 {
-    gBattleMons[battler].ability = GetMonAbility(mon);
+    if (TcgMon_IsCardMon(mon))
+        gBattleMons[battler].ability = ABILITY_NONE;
+    else
+        gBattleMons[battler].ability = GetMonAbility(mon);
     #if TESTING
     if (gTestRunnerEnabled)
     {
@@ -9627,11 +10399,17 @@ void RecalcBattlerStats(enum BattlerId battler, struct Pokemon *mon, bool32 isDy
             if (newMaxHp > oldMaxHp) // restore hp gained from changing form, without this, dynamaxed form changes are calculated incorrectly
             {
                 hp += (newMaxHp - oldMaxHp);
-                SetMonData(mon, MON_DATA_HP, &hp);
+                if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+                    TcgCard_SetHp(mon, hp);
+                else
+                    SetMonData(mon, MON_DATA_HP, &hp);
             }
             else
             {
-                SetMonData(mon, MON_DATA_HP, &hp);
+                if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+                    TcgCard_SetHp(mon, hp);
+                else
+                    SetMonData(mon, MON_DATA_HP, &hp);
             }
         }
     }
@@ -10073,7 +10851,10 @@ bool32 HasWeatherEffect(void)
 
 void UpdateStallMons(void)
 {
-    if (IsBattlerTurnDamaged(gBattlerTarget, INCLUDING_SUBSTITUTES) || GetMoveCategory(gCurrentMove) == DAMAGE_CATEGORY_STATUS)
+    if (IsBattlerTurnDamaged(gBattlerTarget, INCLUDING_SUBSTITUTES)
+     || (GetMoveCategory(gCurrentMove) == DAMAGE_CATEGORY_STATUS
+      && !((gBattleTypeFlags & BATTLE_TYPE_TCG)
+        && TcgMove_UsesCardEffect(gBattlerAttacker, gCurrentMove))))
         return;
 
     struct BattleContext ctx = {0};
@@ -10633,6 +11414,14 @@ bool32 DoesOHKOMoveMissTarget(struct BattleCalcValues *cv)
 
 bool32 DoesMoveMissTarget(struct BattleCalcValues *cv)
 {
+    // TCG Pocket attacks never miss; accuracy and evasion do not exist.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        const struct TcgCardInfo *tcgInfo = GetTcgCardInfo(GetMonCardId(GetBattlerMon(cv->battlerAtk)));
+        if (tcgInfo != NULL && tcgInfo->species != SPECIES_NONE)
+            return FALSE;
+    }
+
     if (GetMoveEffect(cv->move) == EFFECT_OHKO)
         return DoesOHKOMoveMissTarget(cv);
 

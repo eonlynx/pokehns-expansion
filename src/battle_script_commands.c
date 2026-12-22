@@ -78,6 +78,7 @@
 #include "nuzlocke.h"
 #include "tcg.h"
 #include "tcg_cursor.h"
+#include "tcg_attack_rules.h"
 #include "tcg_message.h"
 #include "test/test_runner_battle.h"
 
@@ -354,6 +355,7 @@ void ApplyExperienceMultipliers(s32 *expAmount, u8 expGetterMonId, u8 faintedBat
 static void RemoveAllWeather(void);
 static void RemoveAllTerrains(void);
 static bool32 CanAbilityPreventStatLoss(enum Ability abilityDef);
+static EWRAM_DATA bool8 sTcgPostAnimationEffectDone;
 static void AccuracyCheck(bool32 recalcDragonDarts, const u8 *nextInstr, const u8 *failInstr);
 static void ResetValuesForCalledMove(void);
 static bool32 CanAbilityShieldActivateForBattler(enum BattlerId battler);
@@ -1020,6 +1022,9 @@ static void Cmd_attackcanceler(void)
     assertf(gBattlerAttacker < MAX_BATTLERS_COUNT, "invalid gBattlerAttacker: %d\nmove: %S", gBattlerAttacker, GetMoveName(gCurrentMove));
     assertf(gBattlerTarget < MAX_BATTLERS_COUNT, "invalid gBattlerTarget: %d\nmove: %S", gBattlerTarget, GetMoveName(gCurrentMove));
 
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        sTcgPostAnimationEffectDone = FALSE;
+
     if (gBattleStruct->battlerState[gBattlerAttacker].usedEjectItem)
     {
         gBattleStruct->battlerState[gBattlerAttacker].usedEjectItem = FALSE;
@@ -1238,6 +1243,17 @@ static void Cmd_accuracycheck(void)
 {
     CMD_ARGS(const u8 *failInstr);
 
+    // TCG card attacks never miss because of an RPG accuracy stat. Card data
+    // owns failure through its effect/coin flip pipeline.
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && (TcgMove_UsesCardEffect(gBattlerAttacker, gCurrentMove)
+      || (TcgMove_HasTcgEffect(gBattlerAttacker, gCurrentMove)
+       && !TcgMove_IsDamaging(gBattlerAttacker, gCurrentMove))))
+    {
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
+
     // The main body of this function has been moved to AccuracyCheck() to accomodate
     // Dragon Darts' multiple accuracy checks on a single attack;
     // each dart can try to re-target once after missing.
@@ -1316,6 +1332,9 @@ static void Cmd_damagecalc(void)
         gBattlescriptCurrInstr = cmd->nextInstr;
         return;
     }
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgEffect_ResetMessages();
 
     struct BattleContext ctx = {0};
     ctx.battlerAtk = gBattlerAttacker;
@@ -1549,6 +1568,22 @@ static void Cmd_attackanimation(void)
     if (gBattleControllerExecFlags || ProcessPreAttackAnimationFuncs())
         return;
 
+    // TCG Pocket: Bench-only attacks never touch the rival Active, so skip the
+    // Active-target animation and let Bench damage feedback own the visual.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        u8 cardSlot = TcgMove_GetCardMoveSlot(gBattlerAttacker, gCurrentMove);
+        if (cardSlot != 0xFF
+         && TcgAttackRules_IsBenchOnly(GetMonCardId(GetBattlerMon(gBattlerAttacker)), cardSlot))
+        {
+            BattleScriptPush(cmd->nextInstr);
+            gBattlescriptCurrInstr = BattleScript_Pausex20;
+            gBattleScripting.animTurn++;
+            gBattleScripting.animTargetsHit++;
+            return;
+        }
+    }
+
     enum MoveTarget moveTarget = GetBattlerMoveTargetType(gBattlerAttacker, gCurrentMove);
     u32 moveResultFlags = gBattleStruct->moveResultFlags[gBattlerTarget];
     enum BattleMoveEffects effect = GetMoveEffect(gCurrentMove);
@@ -1714,10 +1749,13 @@ static void Cmd_healthbarupdate(void)
               && !DoesIceFaceBlockMove(battler, gCurrentMove))
         {
             s32 damage = min(gBattleStruct->moveDamage[battler], 10000);
-            BtlController_EmitHealthBarUpdate(battler, B_COMM_TO_CONTROLLER, damage);
-            MarkBattlerForControllerExec(battler);
-            if (IsOnPlayerSide(battler) && damage > 0)
-                gBattleResults.playerMonWasDamaged = TRUE;
+            if (!((gBattleTypeFlags & BATTLE_TYPE_TCG) && damage <= 0))
+            {
+                BtlController_EmitHealthBarUpdate(battler, B_COMM_TO_CONTROLLER, damage);
+                MarkBattlerForControllerExec(battler);
+                if (IsOnPlayerSide(battler) && damage > 0)
+                    gBattleResults.playerMonWasDamaged = TRUE;
+            }
         }
         break;
     }
@@ -1759,6 +1797,14 @@ static void PassiveDataHpUpdate(enum BattlerId battler, const u8 *nextInstr)
 
 static void MoveDamageDataHpUpdate(enum BattlerId battler, u32 scriptBattler, const u8 *nextInstr)
 {
+    // Pure effect/status TCG attacks deal no HP damage and must not count as a
+    // damaging hit.
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && gBattleStruct->moveDamage[battler] == 0)
+    {
+        gBattlescriptCurrInstr = nextInstr;
+        return;
+    }
+
     if (IsBattlerUnaffectedByMove(gBattlerTarget))
     {
         gBattlescriptCurrInstr = nextInstr;
@@ -1912,6 +1958,21 @@ static void Cmd_effectivenesssound(void)
 
     if (gBattleControllerExecFlags)
         return;
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        if (!sTcgPostAnimationEffectDone)
+        {
+            sTcgPostAnimationEffectDone = TRUE;
+            TcgMove_ApplyPostAnimationEffect(gBattlerAttacker, gBattlerTarget, gCurrentMove);
+        }
+        // Status/zero-damage TCG attacks do not play a vanilla hit sound.
+        if (gBattleStruct->moveDamage[gBattlerTarget] <= 0)
+        {
+            gBattlescriptCurrInstr = cmd->nextInstr;
+            return;
+        }
+    }
 
     u32 moveResultFlags = gBattleStruct->moveResultFlags[gBattlerTarget];
 
@@ -3677,6 +3738,16 @@ static void Cmd_setpreattackadditionaleffect(void)
 {
     CMD_ARGS();
 
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && TcgMove_UsesCardEffect(gBattlerAttacker, gCurrentMove))
+    {
+        gEffectBattler = gBattlerAttacker;
+        gBattleStruct->additionalEffectsCounter = 0;
+        gBattleStruct->preAttackEffectHappened = TRUE;
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
+
     if (gBattleStruct->preAttackEffectHappened)
     {
         gBattlescriptCurrInstr = cmd->nextInstr;
@@ -5318,7 +5389,7 @@ static void Cmd_getswitchedmondata(void)
             SetMonData(&party[0], MON_DATA_STATUS, &zeroStatus);
             SetMonData(&party[targetSlot], MON_DATA_STATUS, &zeroStatus);
             gBattleMons[battler].status1 = 0;
-            gBattleMons[battler].volatiles.confusionTimer = 0;
+            gBattleMons[battler].volatiles.confusionTurns = 0;
             SwapSlotEnergies(GetBattlerSide(battler), 0, targetSlot);
             if (GetMonData(&party[targetSlot], MON_DATA_HP) == 0)
                 ZeroMonData(&party[targetSlot]);
@@ -6245,6 +6316,16 @@ static void Cmd_yesnoboxstoplearningmove(void)
 static void Cmd_hitanimation(void)
 {
     CMD_ARGS(u8 battler);
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        enum BattlerId tcgBattler = GetBattlerForBattleScript(cmd->battler);
+        if (gBattleStruct->moveDamage[tcgBattler] <= 0)
+        {
+            gBattlescriptCurrInstr = cmd->nextInstr;
+            return;
+        }
+    }
 
     if (!IsDoubleSpreadMove())
     {

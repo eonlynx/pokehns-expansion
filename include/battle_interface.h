@@ -140,4 +140,6 @@ void TryToHideMoveInfoWindow(void);
 void TryAddPokeballIconToHealthbox(u8 healthboxSpriteId, bool8 noStatus);
 void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon);
 
+void TcgBattle_ResetAllRuntimeState(void);
+
 #endif // GUARD_BATTLE_INTERFACE_H

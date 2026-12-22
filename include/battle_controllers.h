@@ -492,6 +492,8 @@ void BtlCtrl_RemoveVoiceoverMessageFrame(void);
 bool32 ShouldBattleRestrictionsApply(enum BattlerId battler);
 void FreeShinyStars(void);
 enum BattleTrainer GetBattlerTrainer(enum BattlerId battler);
+void PlayerOpenInitialActiveHand(enum BattlerId battler);
+bool32 PlayerInitialHandIsOpening(void);
 
 
 // oak and old man controller
