@@ -30,6 +30,7 @@
 #include "follower_npc.h"
 #include "gpu_regs.h"
 #include "item.h"
+#include "tcg.h"
 #include "lilycove_lady.h"
 #include "main.h"
 #include "map_preview_screen.h"
@@ -2855,35 +2856,76 @@ bool8 ScrCmd_bufferspeciesname(struct ScriptContext *ctx)
 bool8 ScrCmd_bufferleadmonspeciesname(struct ScriptContext *ctx)
 {
     u8 stringVarIndex = ScriptReadByte(ctx);
+    u16 species;
 
     Script_RequestEffects(SCREFF_V1);
 
     u8 *dest = sScriptStringVars[stringVarIndex];
-    u8 partyIndex = GetLeadMonIndex();
-    u32 species = GetMonData(&gPlayerParty[partyIndex], MON_DATA_SPECIES);
-    StringCopy(dest, GetSpeciesName(species));
+    if (Tcg_IsModeEnabled() && CalculatePlayerPartyCount() == 0)
+    {
+        species = GetTcgFollowerSpecies();
+    }
+    else
+    {
+        u8 partyIndex = GetLeadMonIndex();
+        species = GetMonData(&gPlayerParty[partyIndex], MON_DATA_SPECIES);
+    }
+    if (species != SPECIES_NONE)
+        StringCopy(dest, GetSpeciesName(species));
+    else
+        dest[0] = EOS;
     return FALSE;
 }
 
 void BufferFirstLiveMonNickname(struct ScriptContext *ctx)
 {
     u8 stringVarIndex = ScriptReadByte(ctx);
+    u8 *dest = sScriptStringVars[stringVarIndex];
+    struct Pokemon *mon;
 
     Script_RequestEffects(SCREFF_V1);
 
-    GetMonData(GetFirstLiveMon(), MON_DATA_NICKNAME, sScriptStringVars[stringVarIndex]);
-    StringGet_Nickname(sScriptStringVars[stringVarIndex]);
+    mon = GetFirstLiveMon();
+    if (mon != NULL)
+    {
+        GetMonData(mon, MON_DATA_NICKNAME, dest);
+        StringGet_Nickname(dest);
+    }
+    else if (Tcg_IsModeEnabled())
+    {
+        u16 species = GetTcgFollowerSpecies();
+        if (species != SPECIES_NONE)
+            StringCopy(dest, GetSpeciesName(species));
+        else
+            dest[0] = EOS;
+    }
+    else
+    {
+        dest[0] = EOS;
+    }
 }
 
 bool8 ScrCmd_bufferpartymonnick(struct ScriptContext *ctx)
 {
     u8 stringVarIndex = ScriptReadByte(ctx);
     u16 partyIndex = VarGet(ScriptReadHalfword(ctx));
+    u8 *dest = sScriptStringVars[stringVarIndex];
 
     Script_RequestEffects(SCREFF_V1);
 
-    GetMonData(&gPlayerParty[partyIndex], MON_DATA_NICKNAME, sScriptStringVars[stringVarIndex]);
-    StringGet_Nickname(sScriptStringVars[stringVarIndex]);
+    if (Tcg_IsModeEnabled() && CalculatePlayerPartyCount() == 0)
+    {
+        u16 species = GetTcgFollowerSpecies();
+        if (species != SPECIES_NONE)
+            StringCopy(dest, GetSpeciesName(species));
+        else
+            dest[0] = EOS;
+    }
+    else
+    {
+        GetMonData(&gPlayerParty[partyIndex], MON_DATA_NICKNAME, dest);
+        StringGet_Nickname(dest);
+    }
     return FALSE;
 }
 
@@ -3044,6 +3086,58 @@ bool8 ScrCmd_checkfieldmove(struct ScriptContext *ctx)
     gSpecialVar_Result = PARTY_SIZE;
     if (doUnlockedCheck && !IsFieldMoveUnlocked(fieldMove))
         return FALSE;
+
+    if (Tcg_IsModeEnabled())
+    {
+        u16 reqHmItem = ITEM_NONE;
+
+        switch (fieldMove)
+        {
+        case FIELD_MOVE_CUT:        reqHmItem = ITEM_HM01; break;
+        case FIELD_MOVE_FLY:        reqHmItem = ITEM_HM02; break;
+        case FIELD_MOVE_SURF:       reqHmItem = ITEM_HM03; break;
+        case FIELD_MOVE_STRENGTH:   reqHmItem = ITEM_HM04; break;
+        case FIELD_MOVE_FLASH:      reqHmItem = ITEM_HM05; break;
+        case FIELD_MOVE_ROCK_SMASH: reqHmItem = ITEM_HM06; break;
+        case FIELD_MOVE_WATERFALL:  reqHmItem = ITEM_HM07; break;
+        default:                    reqHmItem = ITEM_NONE; break;
+        }
+
+        if (reqHmItem != ITEM_NONE && CheckBagHasItem(reqHmItem, 1))
+        {
+            struct TcgSaveData *tcg = TcgSave_Get();
+            u16 leadSpecies = SPECIES_BULBASAUR;
+            const u16 *curDeckCards = NULL;
+
+            if (tcg != NULL && tcg->magic == TCG_SAVE_MAGIC)
+            {
+                u8 deckIndex = tcg->currentDeckIndex;
+
+                if (tcg->isCurrentDeckDefault)
+                {
+                    if (deckIndex >= MAX_DEFAULT_DECKS)
+                        deckIndex = 0;
+                    curDeckCards = gDefaultDecks[deckIndex].cards;
+                }
+                else
+                {
+                    if (deckIndex >= MAX_CUSTOM_DECKS)
+                        deckIndex = 0;
+                    curDeckCards = tcg->customDecks[deckIndex].cards;
+                }
+            }
+
+            if (curDeckCards != NULL && curDeckCards[0] != 0)
+            {
+                const struct TcgCardInfo *info = GetTcgCardInfo(curDeckCards[0]);
+                if (info != NULL && info->species != SPECIES_NONE)
+                    leadSpecies = info->species;
+            }
+            gSpecialVar_Result = 0;
+            gSpecialVar_0x8004 = leadSpecies;
+            return FALSE;
+        }
+    }
 
     move = FieldMove_GetMoveId(fieldMove);
     for (u32 i = 0; i < GetMaxPartySize(); i++)
@@ -3593,9 +3687,21 @@ bool8 ScrCmd_playmoncry(struct ScriptContext *ctx)
 
 void PlayFirstMonCry(struct ScriptContext *ctx)
 {
+    struct Pokemon *mon;
+    u16 species;
+
     Script_RequestEffects(SCREFF_V1 | SCREFF_HARDWARE);
 
-    PlayCry_Script(GetMonData(GetFirstLiveMon(), MON_DATA_SPECIES), CRY_MODE_NORMAL);
+    mon = GetFirstLiveMon();
+    if (mon != NULL)
+        species = GetMonData(mon, MON_DATA_SPECIES);
+    else if (Tcg_IsModeEnabled())
+        species = GetTcgFollowerSpecies();
+    else
+        species = SPECIES_NONE;
+
+    if (species != SPECIES_NONE)
+        PlayCry_Script(species, CRY_MODE_NORMAL);
 }
 
 bool8 ScrCmd_waitmoncry(struct ScriptContext *ctx)

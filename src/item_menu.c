@@ -140,6 +140,7 @@ struct TempWallyBag {
     struct ItemSlot bagPocket_Medicine[BAG_MEDICINE_COUNT];
     struct ItemSlot bagPocket_PokeBalls[BAG_POKEBALLS_COUNT];
     u8 bagPocket_TcgCounts[TCG_SAVE_CARD_CAPACITY];
+    u8 bagPocket_TcgCountsExtended[TCG_SAVE_EXTENDED_CARD_BYTES];
     u16 cursorPosition[POCKETS_COUNT];
     u16 scrollPosition[POCKETS_COUNT];
     u16 unused;
@@ -2706,7 +2707,10 @@ static void PrepareBagForWallyTutorial(void)
     memcpy(sTempWallyBag->bagPocket_Medicine, gSaveBlock1Ptr->bag.medicine, sizeof(gSaveBlock1Ptr->bag.medicine));
     memcpy(sTempWallyBag->bagPocket_PokeBalls, gSaveBlock1Ptr->bag.pokeBalls, sizeof(gSaveBlock1Ptr->bag.pokeBalls));
     if (Tcg_IsModeEnabled() && TcgSave_Get() != NULL)
+    {
         memcpy(sTempWallyBag->bagPocket_TcgCounts, TcgSave_Get()->cardCounts, sizeof(sTempWallyBag->bagPocket_TcgCounts));
+        memcpy(sTempWallyBag->bagPocket_TcgCountsExtended, TcgSave_Get()->extendedCardCounts, sizeof(sTempWallyBag->bagPocket_TcgCountsExtended));
+    }
     sTempWallyBag->pocket = gBagPosition.pocket;
     for (i = 0; i < POCKETS_COUNT; i++)
     {
@@ -2725,7 +2729,10 @@ static void RestoreBagAfterWallyTutorial(void)
     memcpy(gSaveBlock1Ptr->bag.medicine, sTempWallyBag->bagPocket_Medicine, sizeof(sTempWallyBag->bagPocket_Medicine));
     memcpy(gSaveBlock1Ptr->bag.pokeBalls, sTempWallyBag->bagPocket_PokeBalls, sizeof(sTempWallyBag->bagPocket_PokeBalls));
     if (Tcg_IsModeEnabled() && TcgSave_Get() != NULL)
+    {
         memcpy(TcgSave_Get()->cardCounts, sTempWallyBag->bagPocket_TcgCounts, sizeof(sTempWallyBag->bagPocket_TcgCounts));
+        memcpy(TcgSave_Get()->extendedCardCounts, sTempWallyBag->bagPocket_TcgCountsExtended, sizeof(sTempWallyBag->bagPocket_TcgCountsExtended));
+    }
     gBagPosition.pocket = sTempWallyBag->pocket;
     for (i = 0; i < POCKETS_COUNT; i++)
     {

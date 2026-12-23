@@ -837,6 +837,22 @@ void BattleLoadAllHealthBoxesGfxAtOnce(void)
         LoadCompressedSpriteSheet(&sheet);
         numberOfBattlers = 2;
     }
+    else if (!IsDoubleBattle()
+          && ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))
+    {
+        // TCG normalizes to two battlers but uses the doubles sheet layout.
+        // Only load health bars for the two battlers that actually exist;
+        // B_BATTLER_2/3 have B_POSITION_ABSENT and indexing the sheet table
+        // with 0xFF reads out of bounds and corrupts the battle setup.
+        struct CompressedSpriteSheet doublesSheets[2];
+        GetDoublesPlayerHealthbox(doublesSheets);
+        LoadCompressedSpriteSheet(&doublesSheets[0]);
+        LoadCompressedSpriteSheet(&doublesSheets[1]);
+        GetDoublesOpponentHealthbox(doublesSheets);
+        LoadCompressedSpriteSheet(&doublesSheets[0]);
+        LoadCompressedSpriteSheet(&doublesSheets[1]);
+        numberOfBattlers = 2;
+    }
     else
     {
         struct CompressedSpriteSheet doublesSheets[2];
@@ -890,6 +906,54 @@ bool8 BattleLoadAllHealthBoxesGfx(u8 state)
                 LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_0)]);
             }
             else if (state == 5)
+            {
+                LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_1)]);
+            }
+            else
+            {
+                retVal = TRUE;
+            }
+        }
+        else if (!IsDoubleBattle()
+              && ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))
+        {
+            // TCG uses the doubles sheet layout for its two battlers, but
+            // unlike a doubles battle it has no battlers 2/3. Load the four
+            // box sheets (states 2..5), only the two real health bars (states
+            // 6..7), and finish at state 8 without touching B_POSITION_ABSENT.
+            if (state == 2)
+            {
+                if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
+                {
+                    sheet = GetSafariHealthbox();
+                    LoadCompressedSpriteSheet(&sheet);
+                }
+                else
+                {
+                    GetDoublesPlayerHealthbox(doublesSheets);
+                    LoadCompressedSpriteSheet(&doublesSheets[0]);
+                }
+            }
+            else if (state == 3)
+            {
+                GetDoublesPlayerHealthbox(doublesSheets);
+                LoadCompressedSpriteSheet(&doublesSheets[1]);
+            }
+            else if (state == 4)
+            {
+                GetDoublesOpponentHealthbox(doublesSheets);
+                LoadCompressedSpriteSheet(&doublesSheets[0]);
+            }
+            else if (state == 5)
+            {
+                GetDoublesOpponentHealthbox(doublesSheets);
+                LoadCompressedSpriteSheet(&doublesSheets[1]);
+            }
+            else if (state == 6)
+            {
+                LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_0)]);
+            }
+            else if (state == 7)
             {
                 LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_1)]);
             }

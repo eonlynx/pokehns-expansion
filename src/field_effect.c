@@ -30,6 +30,7 @@
 #include "sound.h"
 #include "sprite.h"
 #include "task.h"
+#include "tcg.h"
 #include "trainer_pokemon_sprites.h"
 #include "trig.h"
 #include "util.h"
@@ -1174,6 +1175,11 @@ bool8 FldEff_PokecenterHeal(void)
     struct Task *task;
 
     nPokemon = (OW_IGNORE_EGGS_ON_HEAL <= GEN_3) ? CalculatePlayerPartyCount() : CountPartyNonEggMons();
+    // TCG battles do not keep a conventional RPG party in the player slots.
+    // The healing machine still shows six Poké Balls; a zero count would also
+    // overrun the ball coordinate table and crash.
+    if (Tcg_IsModeEnabled() && nPokemon == 0)
+        nPokemon = PARTY_SIZE;
     task = &gTasks[CreateTask(Task_PokecenterHeal, 0xff)];
     task->tNumMons = nPokemon;
     task->tFirstBallX = 93;
@@ -1230,6 +1236,8 @@ bool8 FldEff_HallOfFameRecord(void)
     struct Task *task;
 
     nPokemon = CalculatePlayerPartyCount();
+    if (Tcg_IsModeEnabled() && nPokemon == 0)
+        nPokemon = PARTY_SIZE;
     task = &gTasks[CreateTask(Task_HallOfFameRecord, 0xff)];
     task->tNumMons = nPokemon;
     task->tFirstBallX = 117;

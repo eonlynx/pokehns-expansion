@@ -36,6 +36,7 @@
 #include "sound.h"
 #include "sprite.h"
 #include "task.h"
+#include "tcg.h"
 #include "trainer_see.h"
 #include "trainer_hill.h"
 #include "util.h"
@@ -2494,7 +2495,17 @@ static bool8 GetMonInfo(struct Pokemon *mon, u32 *species, bool32 *shiny, bool32
 // Retrieve graphic information about the following pokemon, if any
 bool8 GetFollowerInfo(u32 *species, bool32 *shiny, bool32 *female)
 {
-    return GetMonInfo(GetFirstLiveMon(), species, shiny, female);
+    struct Pokemon *mon = GetFirstLiveMon();
+
+    if (mon != NULL || !Tcg_IsModeEnabled())
+        return GetMonInfo(mon, species, shiny, female);
+
+    // TCG mode never keeps a live RPG party. Fall back to the starter saved
+    // when the player picked its deck in Professor Oak's lab.
+    *species = GetTcgFollowerSpecies();
+    *shiny = FALSE;
+    *female = FALSE;
+    return *species != SPECIES_NONE && *species < NUM_SPECIES;
 }
 
 // Update following pokemon if any
@@ -2728,6 +2739,7 @@ void GetFollowerAction(struct ScriptContext *ctx) // Essentially a big switch fo
     u32 emotion;
     struct ObjectEvent *objEvent = GetFollowerObject();
     struct Pokemon *mon = GetFirstLiveMon();
+    struct Pokemon tcgMon;
     u8 emotion_weight[FOLLOWER_EMOTION_LENGTH] =
     {
         [FOLLOWER_EMOTION_HAPPY] = 10,
@@ -2744,6 +2756,8 @@ void GetFollowerAction(struct ScriptContext *ctx) // Essentially a big switch fo
     };
     u32 i, j;
     bool32 pickedCondition = FALSE;
+    if (mon == NULL && Tcg_IsModeEnabled() && GetTcgFollowerMon(&tcgMon))
+        mon = &tcgMon;
     if (mon == NULL) // failsafe
     {
         ScriptCall(ctx, EventScript_FollowerLovesYou);
@@ -6064,7 +6078,8 @@ static bool32 TryStartFollowerTransformEffect(struct ObjectEvent *objectEvent, s
     }
 
     if (OW_FOLLOWERS_COPY_WILD_PKMN
-        && (MonKnowsMove(mon = GetFirstLiveMon(), MOVE_TRANSFORM)
+        && (mon = GetFirstLiveMon()) != NULL
+        && (MonKnowsMove(mon, MOVE_TRANSFORM)
          || (ability = GetMonAbility(mon)) == ABILITY_IMPOSTER || ability == ABILITY_ILLUSION)
         && (Random() & 0xFFFF) < 18 && GetLocalWildMon(FALSE))
     {
@@ -8138,6 +8153,8 @@ static void ObjectEventSetPokeballGfx(struct ObjectEvent *objEvent)
         struct Pokemon *mon = GetFirstLiveMon();
         if (mon)
             ball = GetMonData(mon, MON_DATA_POKEBALL);
+        else if (Tcg_IsModeEnabled() && GetTcgFollowerSpecies() != SPECIES_NONE)
+            ball = BALL_POKE;
     }
 
     if (ball != BALL_POKE && ball < POKEBALL_COUNT)

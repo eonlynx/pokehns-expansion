@@ -108,12 +108,13 @@ static struct ItemSlot BagPocket_GetTcgSlotData(enum Pocket pocketId, u32 pocket
     if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
         return (struct ItemSlot){ ITEM_NONE, 0 };
 
-    for (cardId = 1; cardId <= gTcgCardCount && cardId < TCG_SAVE_CARD_CAPACITY; cardId++)
+    for (cardId = 1; cardId <= gTcgCardCount; cardId++)
     {
-        if (save->cardCounts[cardId] == 0 || !TcgCardMatchesBagPocket(cardId, pocketId))
+        u16 count = TcgSave_GetCardCount(cardId);
+        if (count == 0 || !TcgCardMatchesBagPocket(cardId, pocketId))
             continue;
         if (seen == pocketPos)
-            return (struct ItemSlot){ .itemId = (enum Item)cardId, .quantity = save->cardCounts[cardId] };
+            return (struct ItemSlot){ .itemId = (enum Item)cardId, .quantity = count };
         seen++;
     }
     return (struct ItemSlot){ ITEM_NONE, 0 };
@@ -766,7 +767,7 @@ void ClearBag(void)
     {
         struct TcgSaveData *save = TcgSave_Get();
         if (save != NULL && save->magic == TCG_SAVE_MAGIC)
-            memset(save->cardCounts, 0, sizeof(save->cardCounts));
+            TcgSave_ClearCardCounts();
     }
 }
 

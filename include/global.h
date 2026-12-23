@@ -24,6 +24,7 @@
 #include "constants/trainer_tower.h"
 #include "constants/items.h"
 #include "constants/moves.h"
+#include "constants/tcg_cards.h"
 #include "config/save.h"
 
 // Prevent cross-jump optimization.
@@ -344,6 +345,17 @@ struct ChallengeSettings
 // HnS fields) so vanilla Emerald/FRLG/HnS field offsets remain unchanged.
 #define TCG_SAVE_MAGIC 0x54434731 /* 'TCG1' */
 
+// Legacy collection counters occupy the first 512 IDs (0..511). Surrogate
+// HnS cards extend the catalog past that, so IDs 512..NUM_TCG_CARDS are
+// appended as 5-bit counters (max 31 copies) in 133 bytes. This preserves
+// every existing TCG save offset and fits both SaveBlock3's 1624-byte flash
+// limit and the remaining EWRAM budget.
+#define TCG_SAVE_CARD_CAPACITY 512
+#define TCG_SAVE_EXTENDED_CARD_COUNT (NUM_TCG_CARDS + 1 - TCG_SAVE_CARD_CAPACITY)
+#define TCG_SAVE_EXTENDED_CARD_BITS 5
+#define TCG_SAVE_EXTENDED_CARD_BYTES ((TCG_SAVE_EXTENDED_CARD_COUNT * TCG_SAVE_EXTENDED_CARD_BITS + 7) / 8)
+#define TCG_SAVE_EXTENDED_CARD_MAX ((1 << TCG_SAVE_EXTENDED_CARD_BITS) - 1)
+
 struct TcgDeck
 {
     u8 name[16];
@@ -364,6 +376,7 @@ struct TcgSaveData
     u16 reserved1;
     struct TcgDeck customDecks[MAX_CUSTOM_DECKS];
     u8 cardCounts[TCG_SAVE_CARD_CAPACITY];
+    u8 extendedCardCounts[TCG_SAVE_EXTENDED_CARD_BYTES];
 };
 
 struct SaveBlock3

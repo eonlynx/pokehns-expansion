@@ -21,6 +21,11 @@ struct MonIconSpriteTemplate
 static u8 CreateMonIconSprite(struct MonIconSpriteTemplate *, s16, s16, u8);
 static void FreeAndDestroyMonIconSprite_(struct Sprite *sprite);
 
+// Stable per-sprite template storage. CreateMonIconSprite() builds the
+// template on the stack; keeping it there left gSprites[].template dangling
+// after the function returned.
+static struct SpriteTemplate sMonIconSpriteTemplates[MAX_SPRITES];
+
 const struct SpritePalette gMonIconPaletteTable[] =
 {
     { gMonIconPalettes[0], POKE_ICON_BASE_PAL_TAG + 0 },
@@ -172,6 +177,8 @@ u8 CreateMonIconIsEgg(u16 species, void (*callback)(struct Sprite *), s16 x, s16
 #endif
 
     spriteId = CreateMonIconSprite(&iconTemplate, x, y, subpriority);
+    if (spriteId >= MAX_SPRITES)
+        return MAX_SPRITES;
 
     UpdateMonIconFrame(&gSprites[spriteId]);
 
@@ -198,6 +205,8 @@ u8 CreateMonIconNoPersonalityIsEgg(u16 species, void (*callback)(struct Sprite *
 
     iconTemplate.image = GetMonIconTilesIsEgg(species, 0, isEgg);
     spriteId = CreateMonIconSprite(&iconTemplate, x, y, subpriority);
+    if (spriteId >= MAX_SPRITES)
+        return MAX_SPRITES;
 
     UpdateMonIconFrame(&gSprites[spriteId]);
 
@@ -424,7 +433,12 @@ static u8 CreateMonIconSprite(struct MonIconSpriteTemplate *iconTemplate, s16 x,
         .callback = iconTemplate->callback,
     };
 
-    spriteId = CreateSprite(&spriteTemplate, x, y, subpriority);
+    spriteId = CreateSpriteUnchecked(&spriteTemplate, x, y, subpriority);
+    if (spriteId >= MAX_SPRITES)
+        return MAX_SPRITES;
+    sMonIconSpriteTemplates[spriteId] = spriteTemplate;
+    sMonIconSpriteTemplates[spriteId].images = (const struct SpriteFrameImage *)iconTemplate->image;
+    gSprites[spriteId].template = &sMonIconSpriteTemplates[spriteId];
     gSprites[spriteId].animPaused = TRUE;
     gSprites[spriteId].animBeginning = FALSE;
     gSprites[spriteId].images = (const struct SpriteFrameImage *)iconTemplate->image;

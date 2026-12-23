@@ -267,7 +267,7 @@ void SyncTcgPokedexFlags(void)
     for (u32 i = 0; i < ARRAY_COUNT(gSaveBlock1Ptr->dexCaught); i++)
         gSaveBlock1Ptr->dexCaught[i] = 0;
 
-    for (u32 cid = 1; cid <= gTcgCardCount && cid < TCG_SAVE_CARD_CAPACITY; cid++)
+    for (u32 cid = 1; cid <= gTcgCardCount; cid++)
     {
         if (TcgSave_GetCardCount((u16)cid) > 0)
             TcgPokedex_MarkOwnedCard((u16)cid);
@@ -441,7 +441,7 @@ void InitTcgSaveData(void)
     save->unlockedDefaultDecksMask = 0;
     save->progressFlags = 0;
     save->tcgFollowerSpecies = SPECIES_NONE;
-    memset(save->cardCounts, 0, sizeof(save->cardCounts));
+    TcgSave_ClearCardCounts();
 }
 
 u16 GetCardIdFromSpecies(u16 species)
@@ -557,7 +557,11 @@ static u16 GetStarterSpeciesForDeck(u8 deckIndex)
 // party, so the overworld follower reads this saved value instead.
 u16 GetTcgFollowerSpecies(void)
 {
-    u16 species = TcgSave_Get()->tcgFollowerSpecies;
+    struct TcgSaveData *save = TcgSave_Get();
+    if (save == NULL)
+        return SPECIES_NONE;
+
+    u16 species = save->tcgFollowerSpecies;
 
     // Reject empty slots and invalid species IDs.
     if (species != SPECIES_NONE && species < NUM_SPECIES)
@@ -568,9 +572,12 @@ u16 GetTcgFollowerSpecies(void)
 
 void SetTcgFollowerSpecies(u16 species)
 {
+    struct TcgSaveData *save = TcgSave_Get();
+    if (save == NULL)
+        return;
     if (species >= NUM_SPECIES)
         species = SPECIES_NONE;
-    TcgSave_Get()->tcgFollowerSpecies = species;
+    save->tcgFollowerSpecies = species;
 }
 
 // Build a valid temporary party mon for the persistent TCG follower. TCG mode

@@ -80,6 +80,7 @@
 #include "tcg_cursor.h"
 #include "tcg_attack_rules.h"
 #include "tcg_message.h"
+#include "tcg_visual.h"
 #include "test/test_runner_battle.h"
 
 // Helper for accessing command arguments and advancing gBattlescriptCurrInstr.
@@ -7913,6 +7914,15 @@ static void TryPlayStatChangeAnimation(enum BattlerId battler, enum Ability abil
             else
                 statAnimId = STAT_ANIM_MULTIPLE_PLUS1;
         }
+    }
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        // TCG controllers are often BattleControllerDummy during task-driven
+        // effects, so a controller animation command can be dropped. Route
+        // the exact FireRed stat sparkle through the TCG animation owner.
+        TcgAnim_RequestPairWithArg(battler, battler, B_ANIM_STATS_CHANGE, statAnimId);
+        return;
     }
 
     if (!gBattleScripting.statAnimPlayed)

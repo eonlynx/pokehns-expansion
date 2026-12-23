@@ -266,6 +266,12 @@ static void SpriteCb_GimmickTrigger(struct Sprite *sprite)
 
 void LoadIndicatorSpritesGfx(void)
 {
+    // TCG hides every gimmick/party-ball indicator. Loading the three shared
+    // indicator palettes there only consumes OBJ palette slots needed by the
+    // Move Info window and animations.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        return;
+
     LoadSpritePalette(&sSpritePalette_MiscIndicator);
     LoadSpritePalette(&sSpritePalette_MegaIndicator);
     LoadSpritePalette(&sSpritePalette_TeraIndicator);
@@ -325,12 +331,27 @@ u32 GetIndicatorPalTag(enum BattlerId battler)
 
 void UpdateIndicatorVisibilityAndType(u32 healthboxId, bool32 invisible)
 {
-    enum BattlerId battler = gSprites[healthboxId].hMain_Battler;
-    u32 palTag = GetIndicatorPalTag(battler);
-    struct Sprite *sprite = &gSprites[GetIndicatorSpriteId(healthboxId)];
+    enum BattlerId battler;
+    u32 palTag;
+    struct Sprite *sprite;
+    u32 spriteId;
 
-    if (GetIndicatorSpriteId(healthboxId) == 0) // safari zone means the player doesn't have an indicator sprite id
+    if (healthboxId >= MAX_SPRITES)
         return;
+    battler = gSprites[healthboxId].hMain_Battler;
+    if (battler >= MAX_BATTLERS_COUNT)
+        return;
+    palTag = GetIndicatorPalTag(battler);
+    spriteId = GetIndicatorSpriteId(healthboxId);
+    if (spriteId == 0 || spriteId >= MAX_SPRITES)
+        return;
+    sprite = &gSprites[spriteId];
+
+    // TCG duels never show the vanilla party-ball indicator. Prizes and the
+    // Bench express the side state, so any healthbox refresh, animation
+    // priority toggle or level/card-number redraw must not bring it back.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        invisible = TRUE;
 
     if (palTag != TAG_NONE)
     {
@@ -354,19 +375,32 @@ void UpdateIndicatorVisibilityAndType(u32 healthboxId, bool32 invisible)
 
 void UpdateIndicatorOamPriority(u32 healthboxId, u32 oamPriority)
 {
-    gSprites[GetIndicatorSpriteId(healthboxId)].oam.priority = oamPriority;
+    u32 spriteId;
+
+    if (healthboxId >= MAX_SPRITES)
+        return;
+    spriteId = GetIndicatorSpriteId(healthboxId);
+    if (spriteId == 0 || spriteId >= MAX_SPRITES)
+        return;
+    gSprites[spriteId].oam.priority = oamPriority;
 }
 
 void UpdateIndicatorLevelData(u32 healthboxId, u32 level)
 {
     s32 xDelta = 0;
+    u32 spriteId;
 
     if (level >= 100)
         xDelta -= 4;
     else if (level < 10)
         xDelta += 5;
 
-    gSprites[GetIndicatorSpriteId(healthboxId)].tLevelXDelta = xDelta;
+    if (healthboxId >= MAX_SPRITES)
+        return;
+    spriteId = GetIndicatorSpriteId(healthboxId);
+    if (spriteId == 0 || spriteId >= MAX_SPRITES)
+        return;
+    gSprites[spriteId].tLevelXDelta = xDelta;
 }
 
 static const s8 sIndicatorPositions[][2] =
@@ -394,7 +428,10 @@ void CreateIndicatorSprite(enum BattlerId battler)
     gBattleStruct->gimmick.indicatorSpriteId[battler] = spriteId;
     gSprites[spriteId].tBattler = battler;
     gSprites[spriteId].tPosX = x;
-    gSprites[spriteId].invisible = FALSE;
+    // Create both Actives' indicators already hidden in TCG. The indicator is
+    // created with the healthbox (before either send-out), so this makes the
+    // player and rival lose their vanilla party balls at the same moment.
+    gSprites[spriteId].invisible = (gBattleTypeFlags & BATTLE_TYPE_TCG) ? TRUE : FALSE;
 }
 
 #undef tBattler

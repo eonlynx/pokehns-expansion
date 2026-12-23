@@ -26,6 +26,7 @@
 #include "sprite.h"
 #include "strings.h"
 #include "task.h"
+#include "tcg.h"
 #include "tv.h"
 #include "wild_encounter.h"
 #include "constants/abilities.h"
@@ -1669,6 +1670,8 @@ bool8 PartyHasMonWithSurf(void)
 
     if (!TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
     {
+        if (Tcg_IsModeEnabled() && CheckBagHasItem(ITEM_HM03, 1))
+            return TRUE;
         for (i = 0; i < PARTY_SIZE; i++)
         {
             if (GetMonData(&gPlayerParty[i], MON_DATA_SPECIES) == SPECIES_NONE)

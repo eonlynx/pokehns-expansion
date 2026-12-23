@@ -49,6 +49,10 @@ struct TcgDeck
 
 #define TCG_SAVE_MAGIC 0x54434731
 #define TCG_SAVE_CARD_CAPACITY 512
+#define TCG_SAVE_EXTENDED_CARD_COUNT (NUM_TCG_CARDS + 1 - TCG_SAVE_CARD_CAPACITY)
+#define TCG_SAVE_EXTENDED_CARD_BITS 5
+#define TCG_SAVE_EXTENDED_CARD_BYTES ((TCG_SAVE_EXTENDED_CARD_COUNT * TCG_SAVE_EXTENDED_CARD_BITS + 7) / 8)
+#define TCG_SAVE_EXTENDED_CARD_MAX ((1 << TCG_SAVE_EXTENDED_CARD_BITS) - 1)
 
 struct TcgSaveData
 {
@@ -63,6 +67,7 @@ struct TcgSaveData
     u16 reserved1;
     struct TcgDeck customDecks[MAX_CUSTOM_DECKS];
     u8 cardCounts[TCG_SAVE_CARD_CAPACITY];
+    u8 extendedCardCounts[TCG_SAVE_EXTENDED_CARD_BYTES];
 };
 
 struct SaveBlock3

@@ -1233,6 +1233,10 @@ static void TestTcgSaveModeAndCollection(void)
     Tcg_EnsureSaveData();
     Check(TcgSave_Get() != NULL && TcgSave_Get()->magic == TCG_SAVE_MAGIC,
           "TCG save section initializes with a stable magic");
+    Check(TCG_SAVE_CARD_CAPACITY + TCG_SAVE_EXTENDED_CARD_COUNT == NUM_TCG_CARDS + 1
+       && TCG_SAVE_EXTENDED_CARD_BYTES == 133
+       && TCG_SAVE_EXTENDED_CARD_MAX == 31,
+          "extended collection counters cover the full 723-card catalog within the save budget");
     Check(!Tcg_IsModeEnabled(), "fresh TCG save data keeps the mode disabled for vanilla battles");
     TcgMode_SetEnabled(TRUE);
     Check(Tcg_IsModeEnabled(), "TCG mode can be enabled explicitly");
@@ -1246,7 +1250,19 @@ static void TestTcgSaveModeAndCollection(void)
     Check(TcgSave_GetCardCount(CARD_BULBASAUR_LV12) == 1, "set card count updates the same slot");
     Check(!TcgSave_AddCard(0, 1), "card zero is rejected");
     Check(!TcgSave_AddCard(NUM_TCG_CARDS + 1, 1), "unknown card IDs are rejected by the collection");
-    Check(!TcgSave_AddCard(TCG_SAVE_CARD_CAPACITY, 1), "out-of-capacity card IDs are rejected");
+    Check(TcgSave_AddCard(TCG_SAVE_CARD_CAPACITY, 1),
+          "surrogate card IDs beyond the legacy 512-byte table are accepted");
+    Check(TcgSave_GetCardCount(TCG_SAVE_CARD_CAPACITY) == 1,
+          "extended card collection counter stores its first copy");
+    Check(TcgSave_SetCardCount(NUM_TCG_CARDS, 5) && TcgSave_GetCardCount(NUM_TCG_CARDS) == 5,
+          "last surrogate card ID round-trips through the packed extended counters");
+    Check(TcgSave_SetCardCount(CARD_ZIGZAGOON, 300) && TcgSave_GetCardCount(CARD_ZIGZAGOON) == TCG_SAVE_EXTENDED_CARD_MAX,
+          "extended counters saturate at their 7-bit maximum");
+    Check(TcgSave_AddCard(CARD_SENTRET, 2) && TcgSave_GetCardCount(CARD_SENTRET) == 2,
+          "extended counters accumulate independently without corrupting neighbours");
+    TcgSave_ClearCardCounts();
+    Check(TcgSave_GetCardCount(CARD_BULBASAUR_LV12) == 0 && TcgSave_GetCardCount(CARD_ZIGZAGOON) == 0,
+          "clearing the collection resets both legacy and extended counters");
 }
 
 static void TestCatalogAndPowerSourceInvariants(void)
@@ -2048,7 +2064,7 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
         Check(strstr(itemSrc, "static bool8 IsTcgBagPocket(enum Pocket pocketId)") != NULL
            && strstr(itemSrc, "static struct ItemSlot BagPocket_GetTcgSlotData(enum Pocket pocketId, u32 pocketPos)") != NULL
            && strstr(itemSrc, "static void BagPocket_SetTcgSlotData(enum Pocket pocketId, u32 pocketPos, struct ItemSlot newSlot)") != NULL
-           && strstr(itemSrc, "save->cardCounts[cardId]") != NULL
+           && strstr(itemSrc, "u16 count = TcgSave_GetCardCount(cardId);") != NULL
            && strstr(itemSrc, "TcgSave_SetCardCount((u16)newSlot.itemId, newSlot.quantity);") != NULL
            && strstr(itemSrc, "TcgPokedex_MarkOwnedCard((u16)newSlot.itemId);") != NULL,
               "TCG pockets are virtual views over isolated TcgSaveData card counts");
@@ -2060,7 +2076,7 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
            && strstr(itemSrc, "tcgCardId = GetCardIdFromItemId(itemId);") != NULL
            && strstr(itemSrc, "return TcgSave_GetCardCount(cardId) >= count;") != NULL
            && strstr(itemSrc, "if (Tcg_IsModeEnabled() && IsTcgBagPocket(pocketId))") != NULL
-           && strstr(itemSrc, "memset(save->cardCounts, 0, sizeof(save->cardCounts));") != NULL,
+           && strstr(itemSrc, "TcgSave_ClearCardCounts();") != NULL,
               "AddBagItem conversion, checks and ClearBag are isolated behind Tcg_IsModeEnabled");
     }
 
@@ -2069,7 +2085,8 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
         Check(strstr(itemMenu, "max(BAG_TCG_POKEMON_COUNT,") != NULL
            && strstr(itemMenu, "max(BAG_TCG_SUPPORTERS_COUNT,") != NULL
            && strstr(itemMenu, "struct ItemSlot bagPocket_Medicine[BAG_MEDICINE_COUNT];") != NULL
-           && strstr(itemMenu, "u8 bagPocket_TcgCounts[TCG_SAVE_CARD_CAPACITY];") != NULL,
+           && strstr(itemMenu, "u8 bagPocket_TcgCounts[TCG_SAVE_CARD_CAPACITY];") != NULL
+           && strstr(itemMenu, "u8 bagPocket_TcgCountsExtended[TCG_SAVE_EXTENDED_CARD_BYTES];") != NULL,
               "item list buffers account for larger TCG pockets and preserve Wally backup");
         Check(strstr(itemMenu, "static bool8 IsTcgPocketId(u8 pocketId)") != NULL
            && strstr(itemMenu, "return Tcg_IsModeEnabled() ? POCKET_TCG_POKEMON : POCKET_ITEMS;") != NULL
@@ -4239,13 +4256,92 @@ static void TestTcgBattleIntegrationParityInHost(void)
     {
         Check(strstr(gfxSfx, "else if (!IsDoubleBattle()\n              && !(gBattleTypeFlags & BATTLE_TYPE_TCG)\n              && !Tcg_IsModeEnabled())") != NULL
            && strstr(gfxSfx, "if (!IsDoubleBattle()\n     && !(gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && !Tcg_IsModeEnabled())") != NULL
+           && strstr(gfxSfx, "else if (!IsDoubleBattle()\n              && ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))") != NULL
+           && strstr(gfxSfx, "// TCG uses the doubles sheet layout for its two battlers, but\n            // unlike a doubles battle it has no battlers 2/3.") != NULL
+           && strstr(gfxSfx, "else if (state == 6)\n            {\n                LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_0)]);\n            }\n            else if (state == 7)\n            {\n                LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_1)]);\n            }\n            else\n            {\n                retVal = TRUE;\n            }\n        }\n        else\n        {\n            if (state == 2)") != NULL
            && strstr(gfxSfx, "GetDoublesPlayerHealthbox(doublesSheets);\n                        LoadCompressedSpriteSheet(&doublesSheets[0]);") != NULL,
-              "TCG healthboxes load doubles sheets while vanilla singles keep the singles sheets");
+              "TCG healthboxes load doubles sheets while vanilla singles keep the singles sheets, and never index absent battlers 2/3");
         Check(strstr(gfxSfx, "bool32 AllocateMonSpritesGfx(void)") != NULL
            && strstr(gfxSfx, "if (gMonSpritesGfxPtr != NULL)\n        return TRUE;") != NULL
            && strstr(gfxSfx, "if (gMonSpritesGfxPtr == NULL)\n        return FALSE;") != NULL
            && strstr(gfxSfx, "fail:\n    FREE_AND_SET_NULL(gMonSpritesGfxPtr->barFontGfx);") != NULL,
               "AllocateMonSpritesGfx fails closed on heap exhaustion instead of NULL-dereferencing");
+    }
+
+    {
+        char *gimmickSrc = ReadSourceFile("src/battle_gimmick.c");
+        char *commandsSrc = ReadSourceFile("src/battle_script_commands.c");
+        char *fieldEffectSrc = ReadSourceFile("src/field_effect.c");
+        char *avatarSrc = ReadSourceFile("src/field_player_avatar.c");
+        char *itemUseSrc = ReadSourceFile("src/item_use.c");
+        char *scriptMonSrc = ReadSourceFile("src/script_pokemon_util.c");
+        char *scriptCmdSrc = ReadSourceFile("src/scrcmd.c");
+        char *overworldSrc = ReadSourceFile("src/overworld.c");
+        char *iconSrc = ReadSourceFile("src/pokemon_icon.c");
+        char *cardSrc = ReadSourceFile("src/trainer_card.c");
+        char *pokeballSrc = ReadSourceFile("src/pokeball.c");
+        char *utilSrc = ReadSourceFile("src/util.c");
+        char *oakSrc = ReadSourceFile("src/battle_controller_oak_old_man.c");
+
+        Check(gimmickSrc != NULL
+           && strstr(gimmickSrc, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        return;") != NULL
+           && strstr(gimmickSrc, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        invisible = TRUE;") != NULL
+           && strstr(gimmickSrc, "gSprites[spriteId].invisible = (gBattleTypeFlags & BATTLE_TYPE_TCG) ? TRUE : FALSE;") != NULL,
+              "TCG hides vanilla gimmick/party-ball indicators and skips their three palette loads");
+        Check(commandsSrc != NULL
+           && strstr(commandsSrc, "#include \"tcg_visual.h\"") != NULL
+           && strstr(commandsSrc, "TcgAnim_RequestPairWithArg(battler, battler, B_ANIM_STATS_CHANGE, statAnimId);") != NULL,
+              "TCG stat-change sparkle routes through the TCG animation owner instead of a dropped controller command");
+        Check(fieldEffectSrc != NULL && CountSubstring(fieldEffectSrc, "if (Tcg_IsModeEnabled() && nPokemon == 0)") == 2,
+              "TCG heal and Hall of Fame effects keep six ball slots when the RPG party is empty");
+        Check(avatarSrc != NULL
+           && strstr(avatarSrc, "if (Tcg_IsModeEnabled() && CheckBagHasItem(ITEM_HM03, 1))\n            return TRUE;") != NULL,
+              "TCG Surf field movement works from HM03 ownership without an RPG party");
+        Check(itemUseSrc != NULL
+           && strstr(itemUseSrc, "if (Tcg_IsModeEnabled()\n     && Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType)") != NULL
+           && strstr(itemUseSrc, "gBagMenu->newScreenCallback = CB2_OpenFlyMap;") != NULL,
+              "TCG Town Map uses Fly from badge/HM ownership while vanilla keeps its original behavior");
+        Check(scriptMonSrc != NULL
+           && strstr(scriptMonSrc, "if (Tcg_IsModeEnabled())\n    {\n        u16 cardId = GetRandomCardIdFromSpecies(species);") != NULL
+           && strstr(scriptMonSrc, "if (item != ITEM_NONE)\n            AddBagItem(item, 1);") != NULL,
+              "TCG script-given mons convert to collection cards instead of corrupting the empty RPG party");
+        Check(scriptCmdSrc != NULL
+           && CountSubstring(scriptCmdSrc, "if (Tcg_IsModeEnabled() && CalculatePlayerPartyCount() == 0)") == 2
+           && strstr(scriptCmdSrc, "else if (Tcg_IsModeEnabled())\n    {\n        u16 species = GetTcgFollowerSpecies();") != NULL
+           && strstr(scriptCmdSrc, "if (reqHmItem != ITEM_NONE && CheckBagHasItem(reqHmItem, 1))") != NULL
+           && strstr(scriptCmdSrc, "const u16 *curDeckCards = NULL;") != NULL
+           && strstr(scriptCmdSrc, "else if (Tcg_IsModeEnabled())\n        species = GetTcgFollowerSpecies();") != NULL,
+              "TCG script name/cry buffers and HM field moves use the saved follower or current deck");
+        Check(overworldSrc != NULL
+           && strstr(overworldSrc, "SyncTcgPokedexFlags();") != NULL
+           && strstr(overworldSrc, "|| (Tcg_IsModeEnabled() && FlagGet(FLAG_BADGE01_GET) && CheckBagHasItem(ITEM_HM05, 1)))") != NULL,
+              "saved TCG games resync Pokedex ownership and Flash works from HM05 ownership");
+        Check(iconSrc != NULL
+           && strstr(iconSrc, "static struct SpriteTemplate sMonIconSpriteTemplates[MAX_SPRITES];") != NULL
+           && strstr(iconSrc, "gSprites[spriteId].template = &sMonIconSpriteTemplates[spriteId];") != NULL
+           && CountSubstring(iconSrc, "if (spriteId >= MAX_SPRITES)\n        return MAX_SPRITES;") >= 3,
+              "mon icon sprites fail closed and keep stable per-sprite templates instead of dangling stack storage");
+        Check(cardSrc != NULL
+           && strstr(cardSrc, "static bool8 TrainerCard_IsValidMonSpecies(u16 species)") != NULL
+           && CountSubstring(cardSrc, "TrainerCard_IsValidMonSpecies(sData->trainerCard.monSpecies[i])") == 2,
+              "trainer card skips invalid party species left by TCG saves");
+        Check(pokeballSrc != NULL
+           && strstr(pokeballSrc, "if (taskId >= NUM_TASKS || !gTasks[taskId].isActive)") != NULL
+           && strstr(pokeballSrc, "if (ballSpriteId >= MAX_SPRITES)") != NULL
+           && strstr(pokeballSrc, "if (gHealthboxSpriteIds[battler] >= MAX_SPRITES\n     || !gSprites[gHealthboxSpriteIds[battler]].inUse)") != NULL,
+              "Pokeball send-out and healthbox slide-in reject exhausted task/sprite ids");
+        Check(utilSrc != NULL
+           && strstr(utilSrc, "if (sprite >= MAX_SPRITES)\n        return MAX_SPRITES;") != NULL,
+              "CreateInvisibleSpriteWithCallback fails closed on a full sprite pool");
+        Check(oakSrc != NULL
+           && strstr(oakSrc, "if (gBattleControllerData[battler] >= NUM_TASKS\n     || gTasks[gBattleControllerData[battler]].func != TaskDummy)") != NULL
+           && strstr(oakSrc, "if (gBattlerStatusSummaryTaskId[battler] >= NUM_TASKS)") != NULL
+           && strstr(oakSrc, "&& gBattlerStatusSummaryTaskId[battler] < NUM_TASKS") != NULL,
+              "Oak/Old Man controller guards exhausted tasks and party-summary ids");
+        Check(battleMessage != NULL
+           && strstr(battleMessage, "case STRINGID_PLAYERDEFEATEDTRAINER1:") == NULL
+           && strstr(battleMessage, "\"Player defeated {B_TRAINER1_NAME_WITH_CLASS}") == NULL,
+              "trainer-defeat text keeps the shared vanilla table without an artificial TCG message branch");
     }
 
     if (tcgMessage != NULL)

@@ -65,6 +65,9 @@
 #include "string_util.h"
 #include "task.h"
 #include "tileset_anims.h"
+#include "tcg.h"
+#include "constants/items.h"
+#include "constants/flags.h"
 #include "time_events.h"
 #include "trainer_hill.h"
 #include "trainer_pokemon_sprites.h"
@@ -1145,7 +1148,8 @@ void SetDefaultFlashLevel(void)
 {
     if (!gMapHeader.cave)
         gSaveBlock1Ptr->flashLevel = 0;
-    else if (FlagGet(FLAG_SYS_USE_FLASH))
+    else if (FlagGet(FLAG_SYS_USE_FLASH)
+          || (Tcg_IsModeEnabled() && FlagGet(FLAG_BADGE01_GET) && CheckBagHasItem(ITEM_HM05, 1)))
         gSaveBlock1Ptr->flashLevel = 1;
     else
         gSaveBlock1Ptr->flashLevel = gMaxFlashLevel - 1;
@@ -2186,6 +2190,7 @@ void CB2_ContinueSavedGame(void)
     FieldClearVBlankHBlankCallbacks();
     StopMapMusic();
     ResetSafariZoneFlag_();
+    SyncTcgPokedexFlags();
     if (gSaveFileStatus == SAVE_STATUS_ERROR)
         ResetWinStreaks();
 

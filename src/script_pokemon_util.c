@@ -31,6 +31,7 @@
 #include "script.h"
 #include "sprite.h"
 #include "string_util.h"
+#include "tcg.h"
 #include "tv.h"
 #include "wild_encounter.h"
 #include "constants/abilities.h"
@@ -655,6 +656,21 @@ u32 ScriptGiveMon(u16 species, u8 level, enum Item item)
 {
     struct Pokemon mon;
     u8 heldItem[2];
+
+    if (Tcg_IsModeEnabled())
+    {
+        u16 cardId = GetRandomCardIdFromSpecies(species);
+
+        if (cardId != 0)
+            AddCardToBag(cardId, 1);
+        if (item != ITEM_NONE)
+            AddBagItem(item, 1);
+
+        CreateRandomMon(&mon, species, level);
+        HandleSetPokedexFlagFromMon(&mon, FLAG_SET_SEEN);
+        HandleSetPokedexFlagFromMon(&mon, FLAG_SET_CAUGHT);
+        return MON_GIVEN_TO_PARTY;
+    }
 
 #if RANDOMIZER_AVAILABLE
     if (!FlagGet(FLAG_SYS_POKEMON_GET))

@@ -292,6 +292,7 @@ u16 GetCardQuantityInBag(u16 cardId);
 u16 CountCardIdInDeck(const struct TcgDeck *deck, u16 cardId);
 bool8 ValidateDeck(const struct TcgDeck *deck);
 bool8 ValidateDefaultDeck(const struct TcgDefaultDeck *deck);
+void TcgSave_ClearCardCounts(void);
 void InitTcgSaveData(void);
 struct TcgSaveData *TcgSave_Get(void);
 void Tcg_EnsureSaveData(void);
