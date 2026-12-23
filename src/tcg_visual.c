@@ -8,6 +8,7 @@
 #include "battle_bg.h"
 #include "battle_interface.h"
 #include "main.h"
+#include "palette.h"
 #include "pokemon.h"
 #include "reshow_battle_screen.h"
 #include "sprite.h"
@@ -49,7 +50,12 @@ static EWRAM_DATA u8 sTcgVisualSettleMask;
 static EWRAM_DATA u8 sTcgVisualSettleTaskId;
 static EWRAM_DATA u8 sTcgVisualSettleFrames;
 
-#define TCG_ENERGY_SETTLE_MAX_FRAMES 180
+// IngrainHeal (Grass Energy attach) is ~180 frames in the reference because
+// reference scripts lazily load sprite assets. This tree still uses explicit
+// loadspritegfx and the alternate-frame palette fade, so the legitimate
+// animation can exceed 180 frames. Keep the same order-of-magnitude budget as
+// the general TCG wait so a healthy animation is never aborted mid-play.
+#define TCG_ENERGY_SETTLE_MAX_FRAMES 600
 static EWRAM_DATA u8 sTcgEnergySettleMask;
 static EWRAM_DATA u8 sTcgEnergySettleTaskId;
 static EWRAM_DATA u16 sTcgEnergySettleFrames;
@@ -74,6 +80,37 @@ static bool32 TcgBattlerSpriteIsValid(enum BattlerId battler);
 static void TcgRestoreActiveSprite(enum BattlerId battler);
 static void TcgRestoreAllActiveSprites(void);
 static void TcgAnim_ResetForTimeout(void);
+
+#if TCG_DEBUG_LOGS
+static void TcgAnim_LogActiveOwners(const char *reason)
+{
+    TCG_LOG("[TCG-ANIM] dump reason=%s active=%d visual=%d sound=%d fade=%d y=%d ty=%d mode=%d fin=%d",
+            reason, gAnimScriptActive, gAnimVisualTaskCount, gAnimSoundTaskCount,
+            gPaletteFade.active, gPaletteFade.y, gPaletteFade.targetY,
+            gPaletteFade.mode, gPaletteFade.softwareFadeFinishing);
+
+    for (u32 t = 0; t < NUM_TASKS; t++)
+    {
+        if (gTasks[t].isActive)
+            TCG_LOG("[TCG-ANIM] dumpTask id=%u func=%08X d0=%d d1=%d",
+                    t, (u32)gTasks[t].func,
+                    gTasks[t].data[0], gTasks[t].data[1]);
+    }
+
+    for (u32 s = 0; s < MAX_SPRITES; s++)
+    {
+        struct Sprite *sprite = &gSprites[s];
+
+        if (!sprite->inUse)
+            continue;
+        TCG_LOG("[TCG-ANIM] dumpSprite id=%u cb=%08X x=%d y=%d x2=%d y2=%d inv=%d anim=%u ended=%d aend=%d aff=%u mat=%u",
+                s, (u32)sprite->callback, sprite->x, sprite->y,
+                sprite->x2, sprite->y2, sprite->invisible,
+                sprite->animNum, sprite->animEnded, sprite->affineAnimEnded,
+                sprite->oam.affineMode, sprite->oam.matrixNum);
+    }
+}
+#endif
 
 static void TcgBattlerVisual_ForceVisible(u8 side)
 {
@@ -211,6 +248,15 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
         return; // never reshape the Trainer portrait during the intro
     if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse)
     {
+        // A move temporarily binds battlers to matrix 0 with affine OFF. If a
+        // reset/abort restores the Active mid-move, recover the saved matrix
+        // binding before ResetSpriteRotScale writes the identity matrix so
+        // the later NORMAL affine restore cannot pick up a stale animated
+        // matrix (the post-delay "shrunk Pokémon" regression).
+        if (gBattleSpritesDataPtr != NULL
+         && gSprites[spriteId].oam.affineMode == ST_OAM_AFFINE_OFF)
+            gSprites[spriteId].oam.matrixNum = gBattleSpritesDataPtr->healthBoxesData[battler].matrixNum;
+
         if (gSprites[spriteId].invisible
          || gSprites[spriteId].x2 != 0
          || gSprites[spriteId].y2 != 0
@@ -218,17 +264,27 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
          || gSprites[spriteId].oam.objMode != ST_OAM_OBJ_NORMAL
          || gSprites[spriteId].affineAnimPaused)
         {
-            TCG_LOG("[TCG-VIS] restoreReset battler=%d sprite=%d inv=%d x2=%d y2=%d aff=%d obj=%d paused=%d",
+            u8 matrixNum = gSprites[spriteId].oam.matrixNum & 0x1F;
+
+            (void)matrixNum;
+            TCG_LOG("[TCG-VIS] restoreReset battler=%d sprite=%d inv=%d x2=%d y2=%d aff=%d obj=%d paused=%d mat=%d [%04X %04X %04X %04X]",
                     battler, spriteId, gSprites[spriteId].invisible,
                     gSprites[spriteId].x2, gSprites[spriteId].y2,
                     gSprites[spriteId].oam.affineMode,
                     gSprites[spriteId].oam.objMode,
-                    gSprites[spriteId].affineAnimPaused);
+                    gSprites[spriteId].affineAnimPaused, matrixNum,
+                    gOamMatrices[matrixNum].a, gOamMatrices[matrixNum].b,
+                    gOamMatrices[matrixNum].c, gOamMatrices[matrixNum].d);
             ResetSpriteRotScale(spriteId);
-            TCG_LOG("[TCG-VIS] restoreAfter battler=%d aff=%d obj=%d paused=%d",
+            TCG_LOG("[TCG-VIS] restoreAfter battler=%d aff=%d obj=%d paused=%d mat=%d [%04X %04X %04X %04X]",
                     battler, gSprites[spriteId].oam.affineMode,
                     gSprites[spriteId].oam.objMode,
-                    gSprites[spriteId].affineAnimPaused);
+                    gSprites[spriteId].affineAnimPaused,
+                    gSprites[spriteId].oam.matrixNum & 0x1F,
+                    gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].a,
+                    gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].b,
+                    gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].c,
+                    gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].d);
         }
 
         gSprites[spriteId].invisible = FALSE;
@@ -511,6 +567,9 @@ static void Task_TcgAnimQueue(u8 taskId)
         // A broken/foreign animation owner must not block the TCG UI forever.
         // Release its temporary assets and restore the Active before returning
         // control to the menu layer.
+#if TCG_DEBUG_LOGS
+        TcgAnim_LogActiveOwners("queue-timeout");
+#endif
         TcgAnim_ResetForTimeout();
         return;
     }
@@ -685,6 +744,9 @@ static void Task_TcgEnergySettle(u8 taskId)
                 sTcgEnergySettleMask, sTcgEnergySettleFrames, TcgAnim_IsBusy(),
                 IsBattleAnimScriptIdle(), gAnimScriptActive,
                 gAnimVisualTaskCount, gAnimSoundTaskCount);
+#if TCG_DEBUG_LOGS
+        TcgAnim_LogActiveOwners("energy-timeout");
+#endif
         TcgAnim_ResetForTimeout();
         return;
     }

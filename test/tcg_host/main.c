@@ -1462,6 +1462,9 @@ static void TestTcgBattleResolutionHooksInHost(void)
               "battle main gates inactive TCG sides from action selection");
         Check(strstr(mainSrc, "TcgMessage_ResetForBattleEnd();") != NULL,
               "battle main closes the TCG message owner at battle end");
+        Check(strstr(mainSrc, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())\n            return;") != NULL
+           && strstr(mainSrc, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())\n            return;") < strstr(mainSrc, "TcgMessage_ResetForBattleEnd();"),
+              "battle end waits for bounded TCG narration before resetting the message owner and fading");
         Check(strstr(mainSrc, "RestorePlayerPartyAfterBattle();") != NULL,
               "battle main restores the TCG party on return to the overworld");
         Check(strstr(mainSrc, "TcgBattle_ResetAllRuntimeState();") != NULL,
@@ -1540,6 +1543,8 @@ static void TestTcgOpponentControllersInHost(void)
               "controller watchdogs define bounded TCG timeouts");
         Check(strstr(controllers, "ReshowBattleScreen_IsMarkedBattlerSprite") != NULL,
               "send-out cleans only the marked reshow stand-in");
+        Check(strstr(controllers, "SetBattlerSpriteAffineMode(ST_OAM_AFFINE_NORMAL);\n            BattleAnim_AbortAll();") != NULL,
+              "move timeout restores the battler affine binding before aborting the animation");
         Check(strstr(controllers, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);\n    else\n        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);") != NULL,
               "battle print string keeps vanilla text output outside TCG");
         Check(strstr(controllers, "void BtlController_HideAllPartyStatusSummaries(void)") != NULL
@@ -1759,6 +1764,9 @@ static void TestTcgPlayerController3DInHost(void)
            && strstr(tcg, "#ifndef B_ANIM_HELD_ITEM_BERRY") != NULL
            && strstr(tcg, "#ifndef B_ANIM_PROTECTED_ITSELF") != NULL,
               "TCG core keeps forward declarations and fallback animation ids for Phase 4");
+        Check(strstr(tcg, "else if (!Tcg_IsWildBattle())") != NULL
+           && strstr(tcg, "benchOutSuppressedWild") != NULL,
+              "wild KO does not queue the trainer Bench Out narration");
     }
 
     if (tcgBenchUi != NULL)
@@ -1888,6 +1896,13 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
            && strstr(visual, "BattleAnim_AbortAll();") != NULL
            && strstr(visual, "TcgAnim_Reset();") != NULL,
               "timeout recovery aborts leaked animation tiles/palettes before restoring UI");
+        Check(strstr(visual, "#define TCG_ENERGY_SETTLE_MAX_FRAMES 600") != NULL
+           && strstr(visual, "TcgAnim_LogActiveOwners(\"energy-timeout\");") != NULL
+           && strstr(visual, "gPaletteFade.softwareFadeFinishing") != NULL,
+              "energy attach settle allows the full target animation budget and dumps active owners on timeout");
+        Check(strstr(visual, "gSprites[spriteId].oam.affineMode == ST_OAM_AFFINE_OFF") != NULL
+           && strstr(visual, "gSprites[spriteId].oam.matrixNum = gBattleSpritesDataPtr->healthBoxesData[battler].matrixNum;") != NULL,
+              "mid-move timeout restore recovers the saved battler affine matrix binding");
     }
 
     if (battleAnim != NULL && gfxSfx != NULL)
@@ -1904,6 +1919,9 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
            && strstr(battleAnim, "sBattleAnimScriptCallDepth--;") != NULL
            && strstr(battleAnim, "sAnimSpriteIndexArray[i] = 0xFFFF;") != NULL,
               "animation reset/abort and idle checks clean scripts, monbg tasks and tracked tags");
+        Check(strstr(battleAnim, "if (gAnimVisualTaskCount > 0)\n        gAnimVisualTaskCount--;") != NULL
+           && strstr(battleAnim, "if (gAnimSoundTaskCount > 0)\n        gAnimSoundTaskCount--;") != NULL,
+              "animation sprite/task destruction never underflows visual or sound counters");
         Check(strstr(gfxSfx, "void BattleAnim_CancelCompletionTasks(void)") != NULL
            && strstr(gfxSfx, "if (paletteData == NULL)") != NULL
            && strstr(gfxSfx, "if (gMonSpritesGfxPtr == NULL || gMonSpritesGfxPtr->spritesGfx[position] == NULL") != NULL,

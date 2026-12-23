@@ -2506,7 +2506,7 @@ static bool8 TcgResolveFaintSlot(u8 side, u8 slot, bool8 queueAnimation)
             TCG_LOG("[TCG-FAINT] benchOut side=%d active=%d", side, activeBattler);
             TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_PLAYER_BENCH_OUT);
         }
-        else
+        else if (!Tcg_IsWildBattle())
         {
             u8 line[64];
             u8 *ptr;
@@ -2516,6 +2516,10 @@ static bool8 TcgResolveFaintSlot(u8 side, u8 slot, bool8 queueAnimation)
             *ptr = EOS;
             TCG_LOG("[TCG-FAINT] benchOut side=%d active=%d text=%s", side, activeBattler, line);
             TcgUi_ShowMessage(B_WIN_MSG, line);
+        }
+        else
+        {
+            TCG_LOG("[TCG-FAINT] benchOutSuppressedWild side=%d active=%d", side, activeBattler);
         }
         if (activeBattler < gBattlersCount)
         {

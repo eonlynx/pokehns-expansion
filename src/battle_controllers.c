@@ -2166,6 +2166,11 @@ static void Controller_DoMoveAnimation(enum BattlerId battler)
                     gSprites[gBattlerSpriteIds[battler]].x2,
                     gSprites[gBattlerSpriteIds[battler]].y2,
                     gSprites[gBattlerSpriteIds[battler]].affineAnimPaused);
+            // Restore the battler's saved affine matrix binding before the
+            // TcgAnim_Reset restore pass. Mid-move it is still OFF with a
+            // temporary matrixNum (0), so restoring the Active directly would
+            // leave the wrong matrix bound once the move completes.
+            SetBattlerSpriteAffineMode(ST_OAM_AFFINE_NORMAL);
             BattleAnim_AbortAll();
             TcgAnim_Reset();
             gBattleSpritesDataPtr->healthBoxesData[battler].animationState = 0;

@@ -21,6 +21,7 @@
 #include "sound.h"
 #include "sprite.h"
 #include "task.h"
+#include "tcg.h"
 #include "test_runner.h"
 #include "test/battle.h"
 #include "constants/battle_anim.h"
@@ -503,21 +504,34 @@ void LaunchBattleAnimation(u32 animType, u32 animId)
 
 void DestroyAnimSprite(struct Sprite *sprite)
 {
+    TCG_LOG("[TCG-ANIM] destroySprite id=%u cb=%08X visual=%d",
+            (u32)(sprite - gSprites), (u32)sprite->callback, gAnimVisualTaskCount);
     FreeSpriteOamMatrix(sprite);
     DestroySprite(sprite);
-    gAnimVisualTaskCount--;
+    if (gAnimVisualTaskCount > 0)
+        gAnimVisualTaskCount--;
+    else
+        TCG_LOG("[TCG-ANIM] underflowSprite id=%u cb=%08X", (u32)(sprite - gSprites), (u32)sprite->callback);
 }
 
 void DestroyAnimVisualTask(u8 taskId)
 {
+    TCG_LOG("[TCG-ANIM] destroyVisualTask id=%u func=%08X visual=%d",
+            taskId, (u32)gTasks[taskId].func, gAnimVisualTaskCount);
     DestroyTask(taskId);
-    gAnimVisualTaskCount--;
+    if (gAnimVisualTaskCount > 0)
+        gAnimVisualTaskCount--;
+    else
+        TCG_LOG("[TCG-ANIM] underflowTask id=%u", taskId);
 }
 
 void DestroyAnimSoundTask(u8 taskId)
 {
     DestroyTask(taskId);
-    gAnimSoundTaskCount--;
+    if (gAnimSoundTaskCount > 0)
+        gAnimSoundTaskCount--;
+    else
+        TCG_LOG("[TCG-ANIM] underflowSoundTask id=%u", taskId);
 }
 
 static void AddSpriteIndex(u16 index)
@@ -621,6 +635,9 @@ void BattleAnim_ResetAll(void)
 void BattleAnim_AbortAll(void)
 {
     u32 i;
+
+    TCG_LOG("[TCG-ANIM] abortAll active=%d visual=%d sound=%d",
+            gAnimScriptActive, gAnimVisualTaskCount, gAnimSoundTaskCount);
 
     // A timed-out animation never reached Cmd_end, so its tracked temporary
     // tiles and palettes can still occupy OBJ banks and VRAM. Release them

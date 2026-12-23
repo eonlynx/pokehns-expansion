@@ -6153,6 +6153,12 @@ static void HandleEndTurn_FinishBattle(void)
 {
     if (gCurrentActionFuncId == B_ACTION_TRY_FINISH || gCurrentActionFuncId == B_ACTION_FINISHED)
     {
+        // Do not cut a queued TCG narration (for example the wild KO line)
+        // at the first word when the fade resets the message owner. Wait until
+        // the bounded TCG message queue is idle, then freeze it and fade.
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())
+            return;
+
         // Both of these loops are keyed by the party index each mon had at the START of the
         // battle (gBattleStruct->itemLost and gBattleStruct->partyState). They must run before
         // anything that reorders gPlayerParty, or they apply to the wrong mons. The Mirror
