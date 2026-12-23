@@ -2307,12 +2307,17 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse)\n        StartSpriteAnim(&gSprites[spriteId], animNum);") != NULL
            && strstr(party, "if (sViewingTcgHand)\n    {\n        u16 cardId = GetMonCardId(mon);") != NULL,
               "HAND uses shared card-icon sprites safely and prevents sentinel/status sprite indexing");
-        Check(strstr(party, "void OpenHandPartyMenuInBattle(void)\n{\n    SyncTcgHandToPartyMenu();\n    OpenPartyMenuInBattle(PARTY_ACTION_CHOOSE_MON);\n}") != NULL
+        Check(strstr(party, "void OpenHandPartyMenuInBattle(void)\n{\n    if (!Tcg_IsModeEnabled())\n    {\n        OpenPartyMenuInBattle(PARTY_ACTION_CHOOSE_MON);\n        return;\n    }\n    SyncTcgHandToPartyMenu();\n    OpenPartyMenuInBattle(PARTY_ACTION_CHOOSE_MON);\n}") != NULL
            && strstr(party, "if (!sViewingTcgHand)\n        UpdatePartyToBattleOrder();") != NULL
            && strstr(party, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || gTcgBattleState.activeMonPlaced)") != NULL
            && strstr(party, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))\n    {\n        newSlot") != NULL
            && strstr(party, "bool8 Test_IsPartyMenuConfirmSlot(bool8 viewingTcgHand, s8 slot)") != NULL,
               "HAND entry/exit and switch path stay isolated from vanilla battle switching");
+        Check(strstr(party, "if (!Tcg_IsModeEnabled())\n    {\n        RestoreTcgFieldFromPartyMenu();\n        ResetTcgTrainerIconTracking();\n    }") != NULL
+           && strstr(party, "if (!Tcg_IsModeEnabled())\n    {\n        RestoreTcgFieldFromPartyMenu();\n        return;\n    }") != NULL
+           && strstr(party, "if (Tcg_IsModeEnabled())\n            TcgCardIcon_Reset();") != NULL
+           && strstr(party, "if (Tcg_IsModeEnabled())\n        TcgCardIcon_FreeSharedItemPalette();") != NULL,
+              "vanilla party menu clears any stale HAND state and skips TCG card-icon palette work when TCG is off");
     }
 
     free(party);
@@ -2466,7 +2471,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_CUSTOM_DECKS;\n                    SyncCustomDecksToBoxes();\n                    SetCurrentBox(gTcgBattleState.pcCustomBox);\n                    EnterPokeStorage(OPTION_MOVE_MONS);") != NULL
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;\n                    SetCurrentBox(0);\n                    SyncCurrentDeckToBox0();\n                    EnterPokeStorage(OPTION_SELECT_MON);") != NULL,
               "default/custom/current deck modes sync the right boxes and keep TCG entry behind the mode gate");
-        Check(strstr(storage, "void ShowDeckStorageSystem(MainCallback exitCallback)\n{\n    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;\n    EnsureStarterDeckCardsInBag();\n    SetCurrentBox(0);\n    SyncCurrentDeckToBox0();\n    sPokeStorageExitCallback = exitCallback;\n    EnterPokeStorage(OPTION_SELECT_MON);\n}") != NULL
+        Check(strstr(storage, "void ShowDeckStorageSystem(MainCallback exitCallback)\n{\n    if (!Tcg_IsModeEnabled())\n    {\n        if (exitCallback != NULL)\n            SetMainCallback2(exitCallback);\n        return;\n    }\n    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;\n    EnsureStarterDeckCardsInBag();\n    SetCurrentBox(0);\n    SyncCurrentDeckToBox0();\n    sPokeStorageExitCallback = exitCallback;\n    EnterPokeStorage(OPTION_SELECT_MON);\n}") != NULL
            && strstr(storage, "static MainCallback sPokeStorageExitCallback = NULL;") != NULL
            && strstr(storage, "if (sPokeStorageExitCallback != NULL)\n        {\n            MainCallback cb = sPokeStorageExitCallback;\n            sPokeStorageExitCallback = NULL;\n            sMovingItemId = ITEM_NONE;\n            FreePokeStorageData();\n            SetMainCallback2(cb);\n            break;\n        }") != NULL,
               "ShowDeckStorageSystem opens the current deck read-only and exits to the supplied callback");
@@ -2583,8 +2588,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
               "start menu relabels Pokemon as DECK only in TCG mode without changing gText_MenuPokemon");
     }
 
-    Check(strstr(storage, "ShowDeckStorageSystem(MainCallback exitCallback)") != NULL
-       && strstr(storage, "void ShowDeckStorageSystem(MainCallback exitCallback)\n{\n    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;") != NULL,
+    Check(strstr(storage, "void ShowDeckStorageSystem(MainCallback exitCallback)\n{\n    if (!Tcg_IsModeEnabled())\n    {\n        if (exitCallback != NULL)\n            SetMainCallback2(exitCallback);\n        return;\n    }\n    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;") != NULL,
           "real deck PC implementation replaces the Phase 4B transition stub");
 
     free(storage);
@@ -3680,6 +3684,7 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
     char *worldHeader = ReadSourceFile("src/data/tcg_hns_world.h");
     char *storySrc = ReadSourceFile("src/tcg_hns_story.c");
     char *tcgSrc = ReadSourceFile("src/tcg.c");
+    char *tcgSaveSrc = ReadSourceFile("src/tcg_save.c");
     char *labSrc = ReadSourceFile("data/maps/NewBarkTown_Lab_hns/scripts.inc");
     char *sharedSrc = ReadSourceFile("data/scripts/tcg_hns.inc");
     char *eventScripts = ReadSourceFile("data/event_scripts.s");
@@ -3745,15 +3750,15 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
     };
 
     Check(worldSrc != NULL && worldHeader != NULL && storySrc != NULL && tcgSrc != NULL
-       && labSrc != NULL && sharedSrc != NULL && eventScripts != NULL && globalH != NULL
-       && shopSrc != NULL,
+       && tcgSaveSrc != NULL && labSrc != NULL && sharedSrc != NULL && eventScripts != NULL
+       && globalH != NULL && shopSrc != NULL,
           "Phase 6 HnS TCG sources and scripts are readable by the host harness");
     if (worldSrc == NULL || worldHeader == NULL || storySrc == NULL || tcgSrc == NULL
-     || labSrc == NULL || sharedSrc == NULL || eventScripts == NULL || globalH == NULL
-     || shopSrc == NULL)
+     || tcgSaveSrc == NULL || labSrc == NULL || sharedSrc == NULL || eventScripts == NULL
+     || globalH == NULL || shopSrc == NULL)
     {
-        free(worldSrc); free(worldHeader); free(storySrc); free(tcgSrc); free(labSrc);
-        free(sharedSrc); free(eventScripts); free(globalH); free(shopSrc);
+        free(worldSrc); free(worldHeader); free(storySrc); free(tcgSrc); free(tcgSaveSrc);
+        free(labSrc); free(sharedSrc); free(eventScripts); free(globalH); free(shopSrc);
         return;
     }
 
@@ -3791,6 +3796,14 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(sharedSrc, "TcgHns_Text_StarterDeckOffer") != NULL
        && strstr(sharedSrc, "TcgHns_Text_ReceivedStarterDeck") != NULL,
           "TCG starter translation leaves VAR_STARTER_MON storage untouched");
+    Check(strstr(storySrc, "void TcgHns_Script_DeclineAdventure(struct ScriptContext *ctx)") != NULL
+       && strstr(storySrc, "save->modeEnabled = FALSE;\n    save->progressFlags |= TCG_PROGRESS_MODE_CHOSEN;") != NULL
+       && strstr(storySrc, "if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)\n        return;") != NULL
+       && strstr(sharedSrc, "TcgHns_EventScript_OfferStarterDeck_No::\n\tcallnative TcgHns_Script_DeclineAdventure\n\treturn") != NULL
+       && strstr(tcgSaveSrc, "#if IS_HNS\n        // The HnS intro locks the player's yes/no choice once per save.\n        if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)\n            return;\n#endif") != NULL,
+          "HnS mode choice is locked once yes or no is selected and cannot be flipped later in the save");
+    Check(strstr(tcgSrc, "if (!Tcg_IsModeEnabled())\n    {\n        gBattleTypeFlags &= ~BATTLE_TYPE_TCG;\n        return;\n    }") != NULL,
+          "vanilla battles clear any stale TCG battle flag when the TCG mode is disabled");
 
     // Shops and packs: every tier/pool is non-empty and within base Gen 1 IDs.
     Check(TcgWorld_GetPackCount() == 8, "eight Gen 1 set booster packs are defined");
@@ -3958,8 +3971,8 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(storySrc, "TcgHns_AddOpenedPackToCollection") != NULL,
           "HnS story, rival and gym natives are wired to the TCG collection");
 
-    free(worldSrc); free(worldHeader); free(storySrc); free(tcgSrc); free(labSrc);
-    free(sharedSrc); free(eventScripts); free(globalH); free(shopSrc);
+    free(worldSrc); free(worldHeader); free(storySrc); free(tcgSrc); free(tcgSaveSrc);
+    free(labSrc); free(sharedSrc); free(eventScripts); free(globalH); free(shopSrc);
 }
 
 int main(void)

@@ -22,6 +22,8 @@ HOST_DIR = Path(__file__).resolve().parent
 STUB_DIR = HOST_DIR / "stub"
 BUILD_DIR = ROOT / "build" / "tcg_host_test"
 EXE = BUILD_DIR / ("tcg_host_test.exe" if os.name == "nt" else "tcg_host_test")
+HNS_MODE_EXE = BUILD_DIR / ("hns_mode_test.exe" if os.name == "nt" else "hns_mode_test")
+HNS_MODE_CHECKS = 5
 
 HOST_SOURCES = [
     "src/tcg_hand.c",
@@ -36,7 +38,7 @@ HOST_SOURCES = [
     "src/tcg_text.c",
 ]
 
-MIN_CHECKS = 2031
+MIN_CHECKS = 2034
 
 
 def find_compiler():
@@ -68,7 +70,7 @@ def build():
             "Host gcc not found. Put gcc on PATH or set HOST_CC/CC to the host compiler."
         )
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
-    cmd = [
+    base_cmd = [
         compiler,
         "-std=gnu17",
         "-O0",
@@ -80,9 +82,18 @@ def build():
         "-include", str(STUB_DIR / "battle.h"),
         "-I", str(STUB_DIR),
         "-I", str(ROOT / "include"),
+    ]
+    cmd = base_cmd + [
         str(HOST_DIR / "main.c"),
         *[str(ROOT / src) for src in HOST_SOURCES],
         "-o", str(EXE),
+    ]
+    hns_mode_cmd = [
+        *base_cmd,
+        "-DIS_HNS=1",
+        str(HOST_DIR / "hns_mode_test.c"),
+        str(ROOT / "src/tcg_save.c"),
+        "-o", str(HNS_MODE_EXE),
     ]
     print("Building native harness:", " ".join(cmd))
     env = os.environ.copy()
@@ -98,9 +109,10 @@ def build():
             if entry.lower() not in [p.lower() for p in parts]:
                 parts.insert(0, entry)
         env["PATH"] = os.pathsep.join(parts)
-    result = subprocess.run(cmd, cwd=ROOT, env=env)
-    if result.returncode != 0:
-        raise SystemExit(result.returncode)
+    for build_cmd in (cmd, hns_mode_cmd):
+        result = subprocess.run(build_cmd, cwd=ROOT, env=env)
+        if result.returncode != 0:
+            raise SystemExit(result.returncode)
 
 
 def run():
@@ -126,6 +138,33 @@ def run():
         )
         return 1
     print(f"[HOST PASS] {checks} checks, 0 failures")
+    return 0
+
+
+def run_hns_mode_test():
+    result = subprocess.run(
+        [str(HNS_MODE_EXE)],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
+    print(result.stdout, end="")
+    if result.returncode != 0:
+        return result.returncode
+    match = re.search(r"HNS MODE baseline:\s*(\d+)\s+checks,\s*(\d+)\s+failures", result.stdout)
+    if not match:
+        print("ERROR: HNS mode summary line not found", file=sys.stderr)
+        return 1
+    checks, failures = int(match.group(1)), int(match.group(2))
+    if failures != 0 or checks < HNS_MODE_CHECKS:
+        print(
+            f"ERROR: expected 0 failures and >= {HNS_MODE_CHECKS} HNS mode checks; "
+            f"got {checks} checks, {failures} failures",
+            file=sys.stderr,
+        )
+        return 1
+    print(f"[HNS MODE PASS] {checks} checks, {failures} failures")
     return 0
 
 
@@ -291,6 +330,9 @@ def main():
         EXE.unlink()
     build()
     result = run()
+    if result != 0:
+        return result
+    result = run_hns_mode_test()
     if result != 0:
         return result
     verify_hns_map_coverage()

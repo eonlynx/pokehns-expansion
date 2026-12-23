@@ -9,7 +9,7 @@ TcgHns_EventScript_OfferStarterDeck::
 	return
 
 TcgHns_EventScript_OfferStarterDeck_No::
-	setvar VAR_RESULT, FALSE
+	callnative TcgHns_Script_DeclineAdventure
 	return
 
 TcgHns_EventScript_OfferStarterDeck_Yes::

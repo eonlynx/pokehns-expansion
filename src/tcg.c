@@ -923,9 +923,13 @@ void EnsureStarterDeckCardsInBag(void)
 void TcgBattle_NormalizeFormat(void)
 {
     // Leave vanilla Emerald/FRLG/HnS battles completely untouched unless the
-    // runtime TCG mode is explicitly enabled in the save.
+    // runtime TCG mode is explicitly enabled in the save. Also strip any stale
+    // TCG flag so vanilla battles can never enter TCG controllers or menus.
     if (!Tcg_IsModeEnabled())
+    {
+        gBattleTypeFlags &= ~BATTLE_TYPE_TCG;
         return;
+    }
 
     if (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_RECORDED))
         return;

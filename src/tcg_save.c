@@ -1,5 +1,6 @@
 #include "global.h"
 #include "tcg.h"
+#include "tcg_world.h"
 #include "constants/characters.h"
 
 struct TcgSaveData *TcgSave_Get(void)
@@ -56,7 +57,14 @@ void TcgMode_SetEnabled(bool8 enabled)
     Tcg_EnsureSaveData();
     struct TcgSaveData *save = TcgSave_Get();
     if (save != NULL)
+    {
+#if IS_HNS
+        // The HnS intro locks the player's yes/no choice once per save.
+        if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)
+            return;
+#endif
         save->modeEnabled = enabled ? TRUE : FALSE;
+    }
 }
 
 u16 TcgSave_GetCardCount(u16 cardId)

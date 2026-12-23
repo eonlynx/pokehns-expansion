@@ -2221,6 +2221,12 @@ static void CB2_PokeStorage(void)
 
 void ShowDeckStorageSystem(MainCallback exitCallback)
 {
+    if (!Tcg_IsModeEnabled())
+    {
+        if (exitCallback != NULL)
+            SetMainCallback2(exitCallback);
+        return;
+    }
     gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;
     EnsureStarterDeckCardsInBag();
     SetCurrentBox(0);

@@ -581,6 +581,14 @@ static void InitPartyMenu(u8 menuType, u8 layout, u8 partyAction, bool8 keepCurs
 {
     u16 i;
 
+    // Isolation guard: vanilla/HnS menus never inherit a TCG hand view or
+    // backed-up field party when the runtime mode selector is off.
+    if (!Tcg_IsModeEnabled())
+    {
+        RestoreTcgFieldFromPartyMenu();
+        ResetTcgTrainerIconTracking();
+    }
+
     ResetPartyMenu();
     sPartyMenuInternal = Alloc(sizeof(struct PartyMenuInternal));
     if (sPartyMenuInternal == NULL)
@@ -705,7 +713,8 @@ static bool8 ShowPartyMenu(void)
         break;
     case 4:
         FreeAllSpritePalettes();
-        TcgCardIcon_Reset();
+        if (Tcg_IsModeEnabled())
+            TcgCardIcon_Reset();
         gMain.state++;
         break;
     case 5:
@@ -832,7 +841,8 @@ static bool8 ReloadPartyMenu(void)
         break;
     case 4:
         FreeAllSpritePalettes();
-        TcgCardIcon_Reset();
+        if (Tcg_IsModeEnabled())
+            TcgCardIcon_Reset();
         gMain.state++;
         break;
     case 5:
@@ -954,6 +964,12 @@ void ResetTcgPartyMenuState(void)
 static void SyncTcgHandToPartyMenu(void)
 {
     u8 i;
+
+    if (!Tcg_IsModeEnabled())
+    {
+        RestoreTcgFieldFromPartyMenu();
+        return;
+    }
 
     if (!sTcgFieldPartyBackedUp)
     {
@@ -1141,7 +1157,8 @@ static void PartyPaletteBufferCopy(u8 palNum)
 
 static void FreePartyPointers(void)
 {
-    TcgCardIcon_FreeSharedItemPalette();
+    if (Tcg_IsModeEnabled())
+        TcgCardIcon_FreeSharedItemPalette();
     FreeMonIconPalettes();
 
     if (sPartyMenuInternal)
@@ -8332,6 +8349,11 @@ void OpenPartyMenuInBattle(u8 partyAction)
 // browsing the hand never destroys the Pokemon currently in play.
 void OpenHandPartyMenuInBattle(void)
 {
+    if (!Tcg_IsModeEnabled())
+    {
+        OpenPartyMenuInBattle(PARTY_ACTION_CHOOSE_MON);
+        return;
+    }
     SyncTcgHandToPartyMenu();
     OpenPartyMenuInBattle(PARTY_ACTION_CHOOSE_MON);
 }

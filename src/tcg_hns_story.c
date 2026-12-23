@@ -79,6 +79,8 @@ void TcgHns_Script_StartAdventure(struct ScriptContext *ctx)
     save = TcgSave_Get();
     if (save == NULL || save->magic != TCG_SAVE_MAGIC)
         return;
+    if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)
+        return;
 
     TcgMode_SetEnabled(TRUE);
     GiveStarterDeck(VarGet(VAR_STARTER_MON));
@@ -90,6 +92,25 @@ void TcgHns_Script_StartAdventure(struct ScriptContext *ctx)
     save->progressFlags = TcgWorld_UpdateDerivedProgress(save->progressFlags);
     TcgHns_SetStringToDeckName(gStringVar1, save->currentDeckIndex);
     gSpecialVar_Result = TRUE;
+}
+
+// Called when the player declines the TCG offer. Persist the choice bit while
+// keeping the vanilla/HnS mode off so it can never be flipped later in the save.
+void TcgHns_Script_DeclineAdventure(struct ScriptContext *ctx)
+{
+    struct TcgSaveData *save;
+
+    (void)ctx;
+    gSpecialVar_Result = FALSE;
+    Tcg_EnsureSaveData();
+    save = TcgSave_Get();
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return;
+    if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)
+        return;
+
+    save->modeEnabled = FALSE;
+    save->progressFlags |= TCG_PROGRESS_MODE_CHOSEN;
 }
 
 void TcgHns_Script_OpenDeckPc(struct ScriptContext *ctx)
