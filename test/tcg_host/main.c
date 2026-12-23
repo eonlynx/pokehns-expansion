@@ -4092,6 +4092,88 @@ static void TestVanillaModeDataIsolationInHost(void)
     free(trainerPools);
 }
 
+static void TestTcgBattleIntegrationParityInHost(void)
+{
+    char *reshow = ReadSourceFile("src/reshow_battle_screen.c");
+    char *mainSrc = ReadSourceFile("src/battle_main.c");
+    char *battleMessage = ReadSourceFile("src/battle_message.c");
+    char *battleMessageHeader = ReadSourceFile("include/battle_message.h");
+    char *tcgMessage = ReadSourceFile("src/tcg_message.c");
+    char *battleInterface = ReadSourceFile("src/battle_interface.c");
+    char *gfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
+
+    Check(reshow != NULL && mainSrc != NULL && battleMessage != NULL
+       && battleMessageHeader != NULL && tcgMessage != NULL
+       && battleInterface != NULL && gfxSfx != NULL,
+          "TCG battle integration sources are readable by the host harness");
+
+    if (reshow != NULL)
+    {
+        Check(strstr(reshow, "static void CreateTcgOpeningPlayerTrainerSprite(enum BattlerId battler)") != NULL
+           && strstr(reshow, "static void CreateTcgOpeningOpponentTrainerSprite(enum BattlerId battler)") != NULL
+           && strstr(reshow, "CreateTcgOpeningPlayerTrainerSprite(battler);") != NULL
+           && strstr(reshow, "CreateTcgOpeningOpponentTrainerSprite(battler);") != NULL,
+              "reshow rebuilds the TCG opening trainer sprites instead of the hidden Active");
+
+        Check(strstr(reshow, "for (u8 b = 0; b < gBattlersCount; b++)\n        SyncBattlerStructFromPartyMon(b);") != NULL
+           && strstr(reshow, "case 0:\n        ScanlineEffect_Clear();\n        BattleInitBgsAndWindows();\n        AllocateBattleGfxResources();") != NULL
+           && strstr(reshow, "ReshowBattleScreen_MarkBattlerSprite(battler, gBattlerSpriteIds[battler]);") != NULL
+           && CountSubstring(reshow, "ReshowBattleScreen_MarkBattlerSprite(battler, gBattlerSpriteIds[battler]);") == 2,
+              "reshow restores battle gfx/structs and marks both Active stand-ins");
+
+        Check(strstr(reshow, "bool32 tcgOpeningPlayerHidden = (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL
+           && strstr(reshow, "bool32 tcgOpeningOpponentHidden = (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL
+           && strstr(reshow, "if (tcgOpeningPlayerHidden || tcgOpeningOpponentHidden)") != NULL,
+              "reshow keeps the opening TCG player and unrevealed rival healthboxes hidden");
+    }
+
+    if (mainSrc != NULL)
+    {
+        Check(strstr(mainSrc, "if (Tcg_IsModeEnabled())\n    {\n        if (!(gBattleTypeFlags & BATTLE_TYPE_RECORDED))\n        {\n            // H3.78") != NULL
+           && strstr(mainSrc, "FreeMonSpritesGfx();\n            FreeBattleSpritesData();\n            FreeBattleResources();") != NULL
+           && strstr(mainSrc, "if (Tcg_IsModeEnabled())\n        TcgBattle_ResetAllRuntimeState();") != NULL,
+              "CB2_InitBattle releases stale battle allocations and resets TCG runtime state before sprites");
+    }
+
+    if (battleMessage != NULL && battleMessageHeader != NULL && tcgMessage != NULL)
+    {
+        Check(strstr(battleMessage, "#define BATTLE_TEXT_COPY_WINDOWS 3") != NULL
+           && strstr(battleMessage, "static EWRAM_DATA u8 sBattleTextCopy[BATTLE_TEXT_COPY_WINDOWS][BATTLE_TEXT_COPY_LENGTH];") != NULL
+           && strstr(battleMessage, "u8 *BattleGetTextCopyBuffer(u8 windowId)") != NULL
+           && strstr(battleMessage, "if (windowId < BATTLE_TEXT_COPY_WINDOWS\n     && text != sBattleTextCopy[windowId])") != NULL
+           && strstr(battleMessageHeader, "u8 *BattleGetTextCopyBuffer(u8 windowId);") != NULL,
+              "BattlePutTextOnWindow copies dynamic text into persistent per-window buffers");
+
+        Check(strstr(tcgMessage, "u8 *printedText = BattleGetTextCopyBuffer(windowId);") != NULL
+           && strstr(tcgMessage, "BattlePutTextOnWindow(printedText, windowId | B_WIN_COPYTOVRAM);") != NULL
+           && strstr(tcgMessage, "sTcgPrintedText") == NULL,
+              "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text");
+    }
+
+    if (battleInterface != NULL)
+    {
+        Check(strstr(battleInterface, "void TcgBattle_ResetAllRuntimeState(void)\n{\n    bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0 || Tcg_IsModeEnabled();") != NULL,
+              "TCG runtime reset also clears stale sprite ids before the TCG battle flag is set");
+    }
+
+    if (gfxSfx != NULL)
+    {
+        Check(strstr(gfxSfx, "bool32 AllocateMonSpritesGfx(void)") != NULL
+           && strstr(gfxSfx, "if (gMonSpritesGfxPtr != NULL)\n        return TRUE;") != NULL
+           && strstr(gfxSfx, "if (gMonSpritesGfxPtr == NULL)\n        return FALSE;") != NULL
+           && strstr(gfxSfx, "fail:\n    FREE_AND_SET_NULL(gMonSpritesGfxPtr->barFontGfx);") != NULL,
+              "AllocateMonSpritesGfx fails closed on heap exhaustion instead of NULL-dereferencing");
+    }
+
+    free(reshow);
+    free(mainSrc);
+    free(battleMessage);
+    free(battleMessageHeader);
+    free(tcgMessage);
+    free(battleInterface);
+    free(gfxSfx);
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -4126,6 +4208,7 @@ int main(void)
     RUN_TEST(TestTcgPhase5HnsTrainerDecksInHost);
     RUN_TEST(TestTcgPhase6HnsStarterAndWorldInHost);
     RUN_TEST(TestVanillaModeDataIsolationInHost);
+    RUN_TEST(TestTcgBattleIntegrationParityInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

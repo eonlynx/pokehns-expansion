@@ -979,7 +979,7 @@ static void TcgBenchHpTextCache_Reset(void)
 // Active healthboxes) and at battle exit.
 void TcgBattle_ResetAllRuntimeState(void)
 {
-    bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0;
+    bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0 || Tcg_IsModeEnabled();
 
     TcgHealthboxNickCache_Reset();
     TcgHealthboxCardCache_Reset();

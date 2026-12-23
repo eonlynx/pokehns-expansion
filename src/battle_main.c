@@ -560,10 +560,13 @@ void CB2_InitBattle(void)
         return;
     }
 
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if (Tcg_IsModeEnabled())
     {
         if (!(gBattleTypeFlags & BATTLE_TYPE_RECORDED))
         {
+            // H3.78: a battle cancelled at the wild-confirm step can leave the
+            // previous battle's heap allocations (notably gMonSpritesGfxPtr) live.
+            // Release every battle allocation while the old heap is still valid.
             FreeMonSpritesGfx();
             FreeBattleSpritesData();
             FreeBattleResources();
@@ -573,15 +576,17 @@ void CB2_InitBattle(void)
     }
     else if (!gTestRunnerEnabled)
     {
+        FreeMonSpritesGfx();
+        FreeBattleSpritesData();
+        FreeBattleResources();
         MoveSaveBlocks_ResetHeap();
     }
-
     AllocateBattleResources();
     AllocateBattleSpritesData();
     AllocateMonSpritesGfx();
     RecordedBattle_ClearFrontierPassFlag();
 
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if (Tcg_IsModeEnabled())
         TcgBattle_ResetAllRuntimeState();
 
 #if T_SHOULD_RUN_MOVE_ANIM

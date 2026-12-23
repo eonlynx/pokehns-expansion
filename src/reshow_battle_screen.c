@@ -1,9 +1,11 @@
 #include "global.h"
 #include "reshow_battle_screen.h"
 #include "battle.h"
+#include "battle_setup.h"
 #include "palette.h"
 #include "pokemon.h"
 #include "main.h"
+#include "overworld.h"
 #include "scanline_effect.h"
 #include "text.h"
 #include "gpu_regs.h"
@@ -14,7 +16,10 @@
 #include "constants/trainers.h"
 #include "battle_interface.h"
 #include "battle_anim.h"
+#include "battle_gfx_sfx_util.h"
+#include "battle_util2.h"
 #include "data.h"
+#include "tcg.h"
 
 // this file's functions
 static void CB2_ReshowBattleScreenAfterMenu(void);
@@ -60,6 +65,18 @@ void ReshowBattleScreenDummy(void)
 
 void ReshowBattleScreenAfterMenu(void)
 {
+    ReshowBattleScreen_ResetBattlerSpriteMarks();
+
+    // The hand/party menu frees these to make room for item-icon sprites.
+    if (!AllocateMonSpritesGfx())
+    {
+        // Heap exhausted: rebuilding the battle screen would dereference NULL
+        // sprite buffers. Return to the field as a last-resort recovery.
+        SetMainCallback2(CB2_ReturnToField);
+        return;
+    }
+    for (u8 b = 0; b < gBattlersCount; b++)
+        SyncBattlerStructFromPartyMon(b);
     gPaletteFade.bufferTransferDisabled = 1;
     SetHBlankCallback(NULL);
     SetVBlankCallback(NULL);
@@ -76,6 +93,7 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
     case 0:
         ScanlineEffect_Clear();
         BattleInitBgsAndWindows();
+        AllocateBattleGfxResources();
         SetBgAttribute(1, BG_ATTR_CHARBASEINDEX, 0);
         SetBgAttribute(2, BG_ATTR_CHARBASEINDEX, 0);
         ShowBg(0);
@@ -202,6 +220,7 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
 
 void ReshowBlankBattleScreenAfterMenu(void)
 {
+    ReshowBattleScreen_ResetBattlerSpriteMarks();
     gPaletteFade.bufferTransferDisabled = 1;
     SetHBlankCallback(NULL);
     SetVBlankCallback(NULL);
@@ -322,6 +341,60 @@ static bool8 LoadBattlerSpriteGfx(enum BattlerId battler)
     return TRUE;
 }
 
+// In the opening Active choice the player has already picked a card, but the
+// Poké Ball has not been thrown yet. Rebuild the trainer backsprite instead of
+// the monster so the chosen Pokémon stays hidden until StartSendOutAnim().
+// The trainer sprite is kept in trainerSlideSpriteIds because
+// BtlController_HandleIntroTrainerBallThrow() slides it off and then frees it.
+static void CreateTcgOpeningPlayerTrainerSprite(enum BattlerId battler)
+{
+    enum BattlerPosition position = GetBattlerPosition(battler);
+    enum TrainerPicID trainerPicId = (gSaveBlock2Ptr->playerGender == FEMALE)
+        ? TRAINER_BACK_PIC_PLAYER_FEMALE : TRAINER_BACK_PIC_PLAYER_MALE;
+    u8 spriteId;
+
+    LoadSpritePaletteWithTag(gTrainerBacksprites[trainerPicId].palette.data,
+                             gTrainerBacksprites[trainerPicId].palette.tag);
+    SetMultiuseSpriteTemplateToTrainerBack(trainerPicId, position);
+    spriteId = CreateSprite(&gMultiuseSpriteTemplate, 0x50,
+                            (8 - gTrainerBacksprites[trainerPicId].coordinates.size) * 4 + 80,
+                            30);
+
+    gBattlerSpriteIds[battler] = MAX_SPRITES;
+    gBattleStruct->trainerSlideSpriteIds[battler] = MAX_SPRITES;
+    if (spriteId >= MAX_SPRITES || !gSprites[spriteId].inUse)
+        return;
+
+    gSprites[spriteId].oam.priority = 1;
+    gSprites[spriteId].oam.paletteNum = IndexOfSpritePaletteTag(gTrainerBacksprites[trainerPicId].palette.tag);
+    gSprites[spriteId].callback = SpriteCallbackDummy;
+    gSprites[spriteId].invisible = FALSE;
+    gBattleStruct->trainerSlideSpriteIds[battler] = spriteId;
+}
+
+static void CreateTcgOpeningOpponentTrainerSprite(enum BattlerId battler)
+{
+    enum BattlerPosition position = GetBattlerPosition(battler);
+    enum TrainerPicID trainerPicId = GetTrainerPicFromId(TRAINER_BATTLE_PARAM.opponentA);
+    u8 spriteId;
+
+    DecompressTrainerFrontPic(trainerPicId, battler);
+    SetMultiuseSpriteTemplateToTrainerFront(trainerPicId, position);
+    spriteId = CreateSprite(&gMultiuseSpriteTemplate, 176, 40, GetBattlerSpriteSubpriority(battler));
+
+    gBattlerSpriteIds[battler] = MAX_SPRITES;
+    gBattleStruct->trainerSlideSpriteIds[battler] = MAX_SPRITES;
+    if (spriteId >= MAX_SPRITES || !gSprites[spriteId].inUse)
+        return;
+
+    gSprites[spriteId].oam.priority = 1;
+    gSprites[spriteId].oam.paletteNum = IndexOfSpritePaletteTag(gTrainerSprites[trainerPicId].palette.tag);
+    gSprites[spriteId].oam.affineParam = trainerPicId;
+    gSprites[spriteId].callback = SpriteCallbackDummy;
+    gSprites[spriteId].invisible = FALSE;
+    gBattleStruct->trainerSlideSpriteIds[battler] = spriteId;
+}
+
 void CreateBattlerSprite(enum BattlerId battler)
 {
     if (battler < gBattlersCount)
@@ -341,6 +414,16 @@ void CreateBattlerSprite(enum BattlerId battler)
             struct Pokemon *mon = GetBattlerMon(battler);
             if (GetMonData(mon, MON_DATA_HP) == 0)
                 return;
+
+            if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+             && !gTcgBattleState.opponentActiveRevealed)
+            {
+                // Player-first setup: rebuild the rival trainer, not the Active
+                // that is still hidden in its Poké Ball.
+                CreateTcgOpeningOpponentTrainerSprite(battler);
+                return;
+            }
+
             if (gBattleScripting.monCaught) // Don't create opponent sprite if it has been caught.
                 return;
             u32 species = GetMonData(mon, MON_DATA_SPECIES);
@@ -351,8 +434,16 @@ void CreateBattlerSprite(enum BattlerId battler)
             gSprites[gBattlerSpriteIds[battler]].callback = SpriteCallbackDummy;
             gSprites[gBattlerSpriteIds[battler]].data[0] = battler;
             gSprites[gBattlerSpriteIds[battler]].data[2] = species;
+            ReshowBattleScreen_MarkBattlerSprite(battler, gBattlerSpriteIds[battler]);
 
             StartSpriteAnim(&gSprites[gBattlerSpriteIds[battler]], 0);
+        }
+        else if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+              && gTcgBattleState.phase == TCG_PHASE_CHOOSE_ACTIVE)
+        {
+            // Opening Active: show the trainer, not the already-chosen Basic.
+            CreateTcgOpeningPlayerTrainerSprite(battler);
+            return;
         }
         else if (gBattleTypeFlags & BATTLE_TYPE_SAFARI && position == B_POSITION_PLAYER_LEFT)
         {
@@ -388,6 +479,7 @@ void CreateBattlerSprite(enum BattlerId battler)
             gSprites[gBattlerSpriteIds[battler]].callback = SpriteCallbackDummy;
             gSprites[gBattlerSpriteIds[battler]].data[0] = battler;
             gSprites[gBattlerSpriteIds[battler]].data[2] = species;
+            ReshowBattleScreen_MarkBattlerSprite(battler, gBattlerSpriteIds[battler]);
 
             StartSpriteAnim(&gSprites[gBattlerSpriteIds[battler]], 0);
         }
@@ -401,6 +493,12 @@ static void CreateHealthboxSprite(enum BattlerId battler)
     if (battler < gBattlersCount)
     {
         u8 healthboxSpriteId;
+        bool32 tcgOpeningPlayerHidden = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+                                      && !gTcgBattleState.activeMonPlaced
+                                      && IsOnPlayerSide(battler);
+        bool32 tcgOpeningOpponentHidden = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+                                        && !gTcgBattleState.opponentActiveRevealed
+                                        && !IsOnPlayerSide(battler);
 
         enum BattlerPosition position = GetBattlerPosition(battler);
         if (gBattleTypeFlags & BATTLE_TYPE_SAFARI && position == B_POSITION_PLAYER_LEFT)
@@ -426,7 +524,14 @@ static void CreateHealthboxSprite(enum BattlerId battler)
         else
             DummyBattleInterfaceFunc(gHealthboxSpriteIds[battler], FALSE);
 
-        if (!IsOnPlayerSide(battler))
+        if (tcgOpeningPlayerHidden || tcgOpeningOpponentHidden)
+        {
+            // Hide HP boxes to stop the player from seeing the 1 HP hack and for cinematic purposes.
+            // The opening TCG player healthbox and the still-hidden rival Active
+            // must stay hidden until their Poké Ball opens.
+            SetHealthboxSpriteInvisible(healthboxSpriteId);
+        }
+        else if (!IsOnPlayerSide(battler))
         {
             if (GetMonData(GetBattlerMon(battler), MON_DATA_HP) == 0)
                 SetHealthboxSpriteInvisible(healthboxSpriteId);
