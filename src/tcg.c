@@ -288,9 +288,9 @@ u16 CountCardIdInDeck(const struct TcgDeck *deck, u16 cardId)
     return count;
 }
 
-bool8 ValidateDeck(const struct TcgDeck *deck)
+static bool8 ValidateDeckCards(const u16 *cards)
 {
-    if (!deck)
+    if (cards == NULL)
         return FALSE;
 
     u16 totalCards = 0;
@@ -298,7 +298,7 @@ bool8 ValidateDeck(const struct TcgDeck *deck)
 
     for (u32 i = 0; i < DECK_SIZE; i++)
     {
-        u16 cid = deck->cards[i];
+        u16 cid = cards[i];
         if (cid != 0)
         {
             totalCards++;
@@ -323,7 +323,7 @@ bool8 ValidateDeck(const struct TcgDeck *deck)
     // Condition 3 & 4: Sufficient bag quantity and Max 2 copies per species/name
     for (u32 i = 0; i < DECK_SIZE; i++)
     {
-        u16 cid = deck->cards[i];
+        u16 cid = cards[i];
         if (cid == 0)
             continue;
 
@@ -332,7 +332,12 @@ bool8 ValidateDeck(const struct TcgDeck *deck)
             return FALSE;
 
         // Check bag quantity
-        u16 countInDeck = CountCardIdInDeck(deck, cid);
+        u16 countInDeck = 0;
+        for (u32 j = 0; j < DECK_SIZE; j++)
+        {
+            if (cards[j] == cid)
+                countInDeck++;
+        }
         if (countInDeck > GetCardQuantityInBag(cid))
             return FALSE;
 
@@ -346,7 +351,7 @@ bool8 ValidateDeck(const struct TcgDeck *deck)
             u16 speciesCount = 0;
             for (u32 j = 0; j < DECK_SIZE; j++)
             {
-                const struct TcgCardInfo *otherInfo = GetTcgCardInfo(deck->cards[j]);
+                const struct TcgCardInfo *otherInfo = GetTcgCardInfo(cards[j]);
                 if (otherInfo && otherInfo->species == info->species)
                     speciesCount++;
             }
@@ -360,7 +365,7 @@ bool8 ValidateDeck(const struct TcgDeck *deck)
     // Stage 1's Basic. This mirrors tools/validate_all_decks.py.
     for (u32 i = 0; i < DECK_SIZE; i++)
     {
-        const struct TcgCardInfo *info = GetTcgCardInfo(deck->cards[i]);
+        const struct TcgCardInfo *info = GetTcgCardInfo(cards[i]);
         bool8 hasBasic = FALSE;
         bool8 hasStage1 = FALSE;
 
@@ -371,7 +376,7 @@ bool8 ValidateDeck(const struct TcgDeck *deck)
         {
             for (u32 j = 0; j < DECK_SIZE; j++)
             {
-                const struct TcgCardInfo *preInfo = GetTcgCardInfo(deck->cards[j]);
+                const struct TcgCardInfo *preInfo = GetTcgCardInfo(cards[j]);
                 if (preInfo != NULL
                  && preInfo->cardType == CARD_TYPE_POKEMON_BASIC
                  && preInfo->species == info->preEvoSpecies)
@@ -387,7 +392,7 @@ bool8 ValidateDeck(const struct TcgDeck *deck)
         {
             for (u32 j = 0; j < DECK_SIZE; j++)
             {
-                const struct TcgCardInfo *stage1Info = GetTcgCardInfo(deck->cards[j]);
+                const struct TcgCardInfo *stage1Info = GetTcgCardInfo(cards[j]);
                 if (stage1Info == NULL
                  || stage1Info->cardType != CARD_TYPE_POKEMON_STAGE1
                  || stage1Info->species != info->preEvoSpecies)
@@ -396,7 +401,7 @@ bool8 ValidateDeck(const struct TcgDeck *deck)
                 hasStage1 = TRUE;
                 for (u32 k = 0; k < DECK_SIZE; k++)
                 {
-                    const struct TcgCardInfo *basicInfo = GetTcgCardInfo(deck->cards[k]);
+                    const struct TcgCardInfo *basicInfo = GetTcgCardInfo(cards[k]);
                     if (basicInfo != NULL
                      && basicInfo->cardType == CARD_TYPE_POKEMON_BASIC
                      && basicInfo->species == stage1Info->preEvoSpecies)
@@ -413,6 +418,16 @@ bool8 ValidateDeck(const struct TcgDeck *deck)
     }
 
     return TRUE;
+}
+
+bool8 ValidateDeck(const struct TcgDeck *deck)
+{
+    return deck != NULL && ValidateDeckCards(deck->cards);
+}
+
+bool8 ValidateCustomDeck(const struct TcgCustomDeck *deck)
+{
+    return deck != NULL && ValidateDeckCards(deck->cards);
 }
 
 bool8 ValidateDefaultDeck(const struct TcgDefaultDeck *deck)
@@ -734,6 +749,14 @@ static void PopulateBoxWithDeck(u8 boxId, const struct TcgDeck *deck)
         PopulateBoxWithDeckData(boxId, deck->name, deck->cards, deck->wallpaper);
 }
 
+static void PopulateBoxWithCustomDeck(u8 boxId, const struct TcgCustomDeck *deck)
+{
+    if (deck == NULL)
+        PopulateBoxWithDeckData(boxId, NULL, NULL, 0);
+    else
+        PopulateBoxWithDeckData(boxId, deck->name, deck->cards, deck->wallpaper);
+}
+
 static void PopulateBoxWithDefaultDeck(u8 boxId, const struct TcgDefaultDeck *deck)
 {
     if (deck == NULL)
@@ -757,7 +780,7 @@ void SyncCurrentDeckToBox0(void)
     {
         if (TcgSave_Get()->currentDeckIndex >= MAX_CUSTOM_DECKS)
             TcgSave_Get()->currentDeckIndex = 0;
-        PopulateBoxWithDeck(0, &TcgSave_Get()->customDecks[TcgSave_Get()->currentDeckIndex]);
+        PopulateBoxWithCustomDeck(0, &TcgSave_Get()->customDecks[TcgSave_Get()->currentDeckIndex]);
     }
 }
 
@@ -784,7 +807,7 @@ void SyncDefaultDecksToBoxes(void)
     if (gPokemonStoragePtr == NULL)
         return;
 
-    EnsureStarterDeckCardsInBag();
+    SyncTcgPokedexFlags();
     for (u8 boxId = 0; boxId < TOTAL_BOXES_COUNT; boxId++)
     {
         u8 deckIdx = GetUnlockedDefaultDeckIndexForBox(boxId);
@@ -803,7 +826,7 @@ void SyncCustomDecksToBoxes(void)
     for (u8 boxId = 0; boxId < TOTAL_BOXES_COUNT; boxId++)
     {
         if (boxId < MAX_CUSTOM_DECKS)
-            PopulateBoxWithDeck(boxId, &TcgSave_Get()->customDecks[boxId]);
+            PopulateBoxWithCustomDeck(boxId, &TcgSave_Get()->customDecks[boxId]);
         else
             PopulateBoxWithDeck(boxId, NULL);
     }
@@ -816,9 +839,9 @@ void SaveBoxesToCustomDecks(void)
 
     for (u8 boxId = 0; boxId < MAX_CUSTOM_DECKS && boxId < TOTAL_BOXES_COUNT; boxId++)
     {
-        struct TcgDeck *deck = &TcgSave_Get()->customDecks[boxId];
-        StringCopyN(deck->name, gPokemonStoragePtr->boxNames[boxId], BOX_NAME_LENGTH);
-        deck->name[BOX_NAME_LENGTH] = EOS;
+        struct TcgCustomDeck *deck = &TcgSave_Get()->customDecks[boxId];
+        StringCopyN(deck->name, gPokemonStoragePtr->boxNames[boxId], TCG_DECK_NAME_LENGTH);
+        deck->name[TCG_DECK_NAME_LENGTH] = EOS;
         deck->wallpaper = gPokemonStoragePtr->boxWallpapers[boxId];
 
         u32 writeIdx = 0;
@@ -841,9 +864,9 @@ bool8 CanBuildDefaultDeck(u8 deckIndex)
     return ValidateDefaultDeck(&gDefaultDecks[deckIndex]);
 }
 
-bool8 CanBuildCustomDeck(const struct TcgDeck *deck)
+bool8 CanBuildCustomDeck(const struct TcgCustomDeck *deck)
 {
-    return ValidateDeck(deck);
+    return ValidateCustomDeck(deck);
 }
 
 bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)
@@ -856,7 +879,7 @@ bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)
         return FALSE;
 
     SaveBoxesToCustomDecks();
-    struct TcgDeck *deck = &TcgSave_Get()->customDecks[boxId];
+    struct TcgCustomDeck *deck = &TcgSave_Get()->customDecks[boxId];
 
     // Check total cards in deck < 20
     u32 count = 0;
@@ -894,54 +917,8 @@ bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)
         }
     }
 
-    PopulateBoxWithDeck(boxId, deck);
+    PopulateBoxWithCustomDeck(boxId, deck);
     return TRUE;
-}
-
-void EnsureStarterDeckCardsInBag(void)
-{
-    // Auto-heal legacy saves that used the old, incorrect starter-deck mapping.
-    // New saves are created with the correct mapping in GiveStarterDeck.
-
-    u32 cardCount = 0;
-    for (u16 cid = 1; cid <= gTcgCardCount; cid++)
-        cardCount += TcgSave_GetCardCount(cid);
-
-    if (cardCount == 0 && (FlagGet(FLAG_SYS_POKEMON_GET) || TcgSave_Get()->unlockedDefaultDecksMask != 0))
-    {
-        // Legacy heal: only seed the actual starter deck. Never copy an
-        // arbitrary custom-deck index or an unlocked gym/rival recipe into
-        // the collection (that would also mark its species caught).
-        u8 deckIndex = 0xFF;
-        u16 follower = GetTcgFollowerSpecies();
-
-        if (follower == SPECIES_BULBASAUR)
-            deckIndex = DEFAULT_DECK_BULBASAUR;
-        else if (follower == SPECIES_SQUIRTLE)
-            deckIndex = DEFAULT_DECK_SQUIRTLE;
-        else if (follower == SPECIES_CHARMANDER)
-            deckIndex = DEFAULT_DECK_CHARMANDER;
-        else if (TcgSave_Get()->isCurrentDeckDefault
-              && (TcgSave_Get()->currentDeckIndex == DEFAULT_DECK_BULBASAUR
-               || TcgSave_Get()->currentDeckIndex == DEFAULT_DECK_SQUIRTLE
-               || TcgSave_Get()->currentDeckIndex == DEFAULT_DECK_CHARMANDER))
-            deckIndex = TcgSave_Get()->currentDeckIndex;
-
-        if (deckIndex < MAX_DEFAULT_DECKS)
-        {
-            const struct TcgDefaultDeck *deck = &gDefaultDecks[deckIndex];
-            for (u32 i = 0; i < DECK_SIZE; i++)
-            {
-                u16 cid = deck->cards[i];
-                if (cid != 0)
-                    AddCardToBag(cid, 1);
-            }
-        }
-    }
-
-    // TCG Pocket has no RPG party. Do not recreate a starter Pokémon here;
-    // the player's collection and decks live in the isolated TcgSaveData.
-    SyncTcgPokedexFlags();
 }
 
 // TCG Pocket is a one-Active-per-side game. The engine must always run as a
@@ -1007,7 +984,7 @@ void InitTcgBattleState(void)
     for (u32 i = 0; i < NUM_BATTLE_SIDES; i++)
         gTcgBattleState.lastGeneratedEnergyType[i] = NUM_ENERGY_TYPES;
 
-    EnsureStarterDeckCardsInBag();
+    SyncTcgPokedexFlags();
 
     if (!sPartyIsBackedUp)
     {
@@ -1028,7 +1005,7 @@ void InitTcgBattleState(void)
     {
         if (TcgSave_Get()->currentDeckIndex >= MAX_CUSTOM_DECKS)
             TcgSave_Get()->currentDeckIndex = 0;
-        struct TcgDeck *custom = &TcgSave_Get()->customDecks[TcgSave_Get()->currentDeckIndex];
+        struct TcgCustomDeck *custom = &TcgSave_Get()->customDecks[TcgSave_Get()->currentDeckIndex];
         // Use only the selected deck's cards. Never substitute another default
         // deck on invalid data: the duel deck must never gain foreign cards.
         playerCards = custom->cards;

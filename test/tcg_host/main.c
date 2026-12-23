@@ -347,7 +347,6 @@ bool8 TcgOpponentHandAdd(u16 cardId) { (void)cardId; return FALSE; }
 void TcgClampHandState(void) {}
 void TcgSanitizeBattleSpecies(void) {}
 void SyncBattlerStructFromPartyMon(u8 battler) { (void)battler; }
-void EnsureStarterDeckCardsInBag(void) {}
 void SyncCurrentDeckToBox0(void) {}
 void SyncDefaultDecksToBoxes(void) {}
 void SyncCustomDecksToBoxes(void) {}
@@ -1233,10 +1232,9 @@ static void TestTcgSaveModeAndCollection(void)
     Tcg_EnsureSaveData();
     Check(TcgSave_Get() != NULL && TcgSave_Get()->magic == TCG_SAVE_MAGIC,
           "TCG save section initializes with a stable magic");
-    Check(TCG_SAVE_CARD_CAPACITY + TCG_SAVE_EXTENDED_CARD_COUNT == NUM_TCG_CARDS + 1
-       && TCG_SAVE_EXTENDED_CARD_BYTES == 133
-       && TCG_SAVE_EXTENDED_CARD_MAX == 31,
-          "extended collection counters cover the full 723-card catalog within the save budget");
+    Check(TCG_SAVE_CARD_CAPACITY == NUM_TCG_CARDS + 1
+       && sizeof(sSaveBlock3.tcg.cardCounts) == NUM_TCG_CARDS + 1,
+          "single clean collection counter array covers the full 723-card catalog");
     Check(!Tcg_IsModeEnabled(), "fresh TCG save data keeps the mode disabled for vanilla battles");
     TcgMode_SetEnabled(TRUE);
     Check(Tcg_IsModeEnabled(), "TCG mode can be enabled explicitly");
@@ -1250,19 +1248,19 @@ static void TestTcgSaveModeAndCollection(void)
     Check(TcgSave_GetCardCount(CARD_BULBASAUR_LV12) == 1, "set card count updates the same slot");
     Check(!TcgSave_AddCard(0, 1), "card zero is rejected");
     Check(!TcgSave_AddCard(NUM_TCG_CARDS + 1, 1), "unknown card IDs are rejected by the collection");
-    Check(TcgSave_AddCard(TCG_SAVE_CARD_CAPACITY, 1),
-          "surrogate card IDs beyond the legacy 512-byte table are accepted");
-    Check(TcgSave_GetCardCount(TCG_SAVE_CARD_CAPACITY) == 1,
-          "extended card collection counter stores its first copy");
+    Check(TcgSave_AddCard(CARD_SENTRET, 1),
+          "surrogate card IDs near the end of the catalog are accepted");
+    Check(TcgSave_GetCardCount(CARD_SENTRET) == 1,
+          "the single card collection array stores surrogate copies");
     Check(TcgSave_SetCardCount(NUM_TCG_CARDS, 5) && TcgSave_GetCardCount(NUM_TCG_CARDS) == 5,
-          "last surrogate card ID round-trips through the packed extended counters");
-    Check(TcgSave_SetCardCount(CARD_ZIGZAGOON, 300) && TcgSave_GetCardCount(CARD_ZIGZAGOON) == TCG_SAVE_EXTENDED_CARD_MAX,
-          "extended counters saturate at their 7-bit maximum");
-    Check(TcgSave_AddCard(CARD_SENTRET, 2) && TcgSave_GetCardCount(CARD_SENTRET) == 2,
-          "extended counters accumulate independently without corrupting neighbours");
+          "last surrogate card ID round-trips through the collection array");
+    Check(TcgSave_SetCardCount(CARD_ZIGZAGOON, 300) && TcgSave_GetCardCount(CARD_ZIGZAGOON) == 255,
+          "card collection counters saturate at the 8-bit maximum for every card");
+    Check(TcgSave_AddCard(CARD_HOOTHOOT, 2) && TcgSave_GetCardCount(CARD_HOOTHOOT) == 2,
+          "surrogate counters accumulate independently without corrupting neighbours");
     TcgSave_ClearCardCounts();
     Check(TcgSave_GetCardCount(CARD_BULBASAUR_LV12) == 0 && TcgSave_GetCardCount(CARD_ZIGZAGOON) == 0,
-          "clearing the collection resets both legacy and extended counters");
+          "clearing the collection resets the full card counter array");
 }
 
 static void TestCatalogAndPowerSourceInvariants(void)
@@ -1754,7 +1752,7 @@ static void TestTcgPlayerController3DInHost(void)
            && strstr(tcg, "confusionTimer") == NULL
            && strstr(tcg, "enum Species") == NULL
            && strstr(tcg, "POCKET_TCG_POKEMON") == NULL
-           && strstr(tcg, "TcgSave_GetCardCount(cid)") != NULL,
+           && strstr(tcg, "TcgSave_GetCardCount(") != NULL,
               "TCG core uses destination volatile, species and isolated save APIs");
         Check(strstr(tcg, "static struct Pokemon *TcgPowerParty(u8 side);") != NULL
            && strstr(tcg, "static bool8 TcgPowerBenchAlive(u8 side);") != NULL
@@ -1817,10 +1815,11 @@ static void TestTcgPlayerController3DInHost(void)
 
     if (saveSrc != NULL)
     {
-        Check(strstr(saveSrc, "TcgSaveAppendedAfterLegacyFields") != NULL
-           && strstr(saveSrc, "TcgSaveAlignmentPaddingBounded") != NULL
-           && strstr(saveSrc, "offsetof(struct SaveBlock3, tcg) >= offsetof(struct SaveBlock3, registeredItemHold)") != NULL,
-              "TCG save state is appended after legacy fields with bounded alignment padding");
+        Check(strstr(saveSrc, "TcgSaveCombinedFreeSpace") != NULL
+           && strstr(saveSrc, "TcgSaveCardCountsSize") != NULL
+           && strstr(saveSrc, "TcgSaveAppendedAfterLegacyFields") == NULL
+           && strstr(saveSrc, "TcgSaveAlignmentPaddingBounded") == NULL,
+              "TCG save layout is clean and single-array without legacy-save compatibility assertions");
     }
 
     free(player);
@@ -2086,12 +2085,12 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
            && strstr(itemMenu, "max(BAG_TCG_SUPPORTERS_COUNT,") != NULL
            && strstr(itemMenu, "struct ItemSlot bagPocket_Medicine[BAG_MEDICINE_COUNT];") != NULL
            && strstr(itemMenu, "u8 bagPocket_TcgCounts[TCG_SAVE_CARD_CAPACITY];") != NULL
-           && strstr(itemMenu, "u8 bagPocket_TcgCountsExtended[TCG_SAVE_EXTENDED_CARD_BYTES];") != NULL,
+           && strstr(itemMenu, "bagPocket_TcgCountsExtended") == NULL,
               "item list buffers account for larger TCG pockets and preserve Wally backup");
         Check(strstr(itemMenu, "static bool8 IsTcgPocketId(u8 pocketId)") != NULL
            && strstr(itemMenu, "return Tcg_IsModeEnabled() ? POCKET_TCG_POKEMON : POCKET_ITEMS;") != NULL
            && strstr(itemMenu, "gBagPosition.pocket = Tcg_IsModeEnabled() ? POCKET_TCG_POKEMON : POCKET_ITEMS;") != NULL
-           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n        EnsureStarterDeckCardsInBag();") != NULL
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n        SyncTcgPokedexFlags();") != NULL
            && strstr(itemMenu, "else if (!Tcg_IsModeEnabled() && IsTcgPocketId(gBagPosition.pocket))\n            gBagPosition.pocket = POCKET_ITEMS;") != NULL,
               "TCG bag entry and pocket cycling are gated by Tcg_IsModeEnabled");
         Check(strstr(itemMenu, "[ACTION_SUMMARY]           = {COMPOUND_STRING(\"SUMMARY\"),   {ItemMenu_Summary}},") != NULL
@@ -2492,12 +2491,12 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "case OPTION_MOVE_MONS:  return COMPOUND_STRING(\"CURRENT DECK\");") != NULL
            && strstr(storage, "Build and edit your own\\n20-card custom decks.") != NULL,
               "TCG mode replaces the PC main menu with four deck options without changing vanilla labels");
-        Check(strstr(storage, "if (Tcg_IsModeEnabled())\n            {\n                EnsureStarterDeckCardsInBag();\n                if (task->tInput == OPTION_WITHDRAW)") != NULL
+        Check(strstr(storage, "if (Tcg_IsModeEnabled())\n            {\n                SyncTcgPokedexFlags();\n                if (task->tInput == OPTION_WITHDRAW)") != NULL
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_DEFAULT_DECKS;\n                    SyncDefaultDecksToBoxes();\n                    SetCurrentBox(gTcgBattleState.pcDefaultBox);\n                    EnterPokeStorage(OPTION_SELECT_MON);") != NULL
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_CUSTOM_DECKS;\n                    SyncCustomDecksToBoxes();\n                    SetCurrentBox(gTcgBattleState.pcCustomBox);\n                    EnterPokeStorage(OPTION_MOVE_MONS);") != NULL
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;\n                    SetCurrentBox(0);\n                    SyncCurrentDeckToBox0();\n                    EnterPokeStorage(OPTION_SELECT_MON);") != NULL,
               "default/custom/current deck modes sync the right boxes and keep TCG entry behind the mode gate");
-        Check(strstr(storage, "void ShowDeckStorageSystem(MainCallback exitCallback)\n{\n    if (!Tcg_IsModeEnabled())\n    {\n        if (exitCallback != NULL)\n            SetMainCallback2(exitCallback);\n        return;\n    }\n    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;\n    EnsureStarterDeckCardsInBag();\n    SetCurrentBox(0);\n    SyncCurrentDeckToBox0();\n    sPokeStorageExitCallback = exitCallback;\n    EnterPokeStorage(OPTION_SELECT_MON);\n}") != NULL
+        Check(strstr(storage, "void ShowDeckStorageSystem(MainCallback exitCallback)\n{\n    if (!Tcg_IsModeEnabled())\n    {\n        if (exitCallback != NULL)\n            SetMainCallback2(exitCallback);\n        return;\n    }\n    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;\n    SyncTcgPokedexFlags();\n    SetCurrentBox(0);\n    SyncCurrentDeckToBox0();\n    sPokeStorageExitCallback = exitCallback;\n    EnterPokeStorage(OPTION_SELECT_MON);\n}") != NULL
            && strstr(storage, "static MainCallback sPokeStorageExitCallback = NULL;") != NULL
            && strstr(storage, "if (sPokeStorageExitCallback != NULL)\n        {\n            MainCallback cb = sPokeStorageExitCallback;\n            sPokeStorageExitCallback = NULL;\n            sMovingItemId = ITEM_NONE;\n            FreePokeStorageData();\n            SetMainCallback2(cb);\n            break;\n        }") != NULL,
               "ShowDeckStorageSystem opens the current deck read-only and exits to the supplied callback");

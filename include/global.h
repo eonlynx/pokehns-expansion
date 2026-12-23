@@ -341,21 +341,13 @@ struct ChallengeSettings
     u8 tx_Features_ShinyChance:4;
 };
 
-// TCG Portable save state. Kept in SaveBlock3 (appended after the existing
-// HnS fields) so vanilla Emerald/FRLG/HnS field offsets remain unchanged.
+// TCG Portable save state. Kept in SaveBlock3 alongside the HnS fields.
 #define TCG_SAVE_MAGIC 0x54434731 /* 'TCG1' */
+#define TCG_SAVE_CARD_CAPACITY (NUM_TCG_CARDS + 1)
 
-// Legacy collection counters occupy the first 512 IDs (0..511). Surrogate
-// HnS cards extend the catalog past that, so IDs 512..NUM_TCG_CARDS are
-// appended as 5-bit counters (max 31 copies) in 133 bytes. This preserves
-// every existing TCG save offset and fits both SaveBlock3's 1624-byte flash
-// limit and the remaining EWRAM budget.
-#define TCG_SAVE_CARD_CAPACITY 512
-#define TCG_SAVE_EXTENDED_CARD_COUNT (NUM_TCG_CARDS + 1 - TCG_SAVE_CARD_CAPACITY)
-#define TCG_SAVE_EXTENDED_CARD_BITS 5
-#define TCG_SAVE_EXTENDED_CARD_BYTES ((TCG_SAVE_EXTENDED_CARD_COUNT * TCG_SAVE_EXTENDED_CARD_BITS + 7) / 8)
-#define TCG_SAVE_EXTENDED_CARD_MAX ((1 << TCG_SAVE_EXTENDED_CARD_BITS) - 1)
-
+// Runtime pool decks may carry long display names, while custom decks are
+// edited from the 8-character PC box names. Keep the save-only custom deck
+// layout compact so the full collection counter array fits SaveBlock3/EWRAM.
 struct TcgDeck
 {
     u8 name[16];
@@ -363,20 +355,24 @@ struct TcgDeck
     u16 cards[TCG_DECK_SIZE];
 };
 
+struct TcgCustomDeck
+{
+    u8 name[TCG_DECK_NAME_LENGTH + 1];
+    u8 wallpaper;
+    u16 cards[TCG_DECK_SIZE];
+};
+
 struct TcgSaveData
 {
     u32 magic;
+    u32 unlockedDefaultDecksMask;
+    u32 progressFlags;         // TCG-only story/progress bits, separate from HnS flags
+    struct TcgCustomDeck customDecks[MAX_CUSTOM_DECKS];
+    u16 tcgFollowerSpecies;
     u8 modeEnabled;            // runtime mode selector; default FALSE
     u8 isCurrentDeckDefault;
     u8 currentDeckIndex;
-    u8 reserved0;
-    u32 unlockedDefaultDecksMask;
-    u32 progressFlags;         // TCG-only story/progress bits, separate from HnS flags
-    u16 tcgFollowerSpecies;
-    u16 reserved1;
-    struct TcgDeck customDecks[MAX_CUSTOM_DECKS];
     u8 cardCounts[TCG_SAVE_CARD_CAPACITY];
-    u8 extendedCardCounts[TCG_SAVE_EXTENDED_CARD_BYTES];
 };
 
 struct SaveBlock3

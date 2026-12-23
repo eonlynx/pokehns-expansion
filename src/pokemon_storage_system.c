@@ -1759,7 +1759,7 @@ static void Task_PCMainMenu(u8 taskId)
             CleanupOverworldWindowsAndTilemaps();
             if (Tcg_IsModeEnabled())
             {
-                EnsureStarterDeckCardsInBag();
+                SyncTcgPokedexFlags();
                 if (task->tInput == OPTION_WITHDRAW)
                 {
                     gTcgBattleState.pcStorageMode = TCG_PC_MODE_DEFAULT_DECKS;
@@ -2228,7 +2228,7 @@ void ShowDeckStorageSystem(MainCallback exitCallback)
         return;
     }
     gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;
-    EnsureStarterDeckCardsInBag();
+    SyncTcgPokedexFlags();
     SetCurrentBox(0);
     SyncCurrentDeckToBox0();
     sPokeStorageExitCallback = exitCallback;
@@ -4083,7 +4083,7 @@ static bool8 TrySetCurrentDeckFromBox(u8 boxId)
         SaveBoxesToCustomDecks();
         if (boxId < MAX_CUSTOM_DECKS
          && CanBuildCustomDeck(&tcg->customDecks[boxId])
-         && ValidateDeck(&tcg->customDecks[boxId]))
+         && ValidateCustomDeck(&tcg->customDecks[boxId]))
         {
             tcg->isCurrentDeckDefault = FALSE;
             tcg->currentDeckIndex = boxId;
@@ -4106,7 +4106,7 @@ static bool8 TcgEditedCurrentDeckIsValid(void)
         return TRUE;
     if (tcg->currentDeckIndex >= MAX_CUSTOM_DECKS)
         return TRUE;
-    return ValidateDeck(&tcg->customDecks[tcg->currentDeckIndex]);
+    return ValidateCustomDeck(&tcg->customDecks[tcg->currentDeckIndex]);
 }
 
 static void Task_OnCloseBoxPressed(u8 taskId)

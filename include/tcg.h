@@ -118,9 +118,9 @@ struct TcgCardInfo {
 #define MAX_DEFAULT_DECKS 32
 #define MAX_FIELD_POKEMON 4
 
-// Default decks may use 16 visible name characters (17 bytes including EOS).
-// Custom decks keep struct TcgDeck's original 16-byte name field so the
-// SaveBlock1 layout stays unchanged.
+// Runtime thematic/variant decks may use 16 visible name characters
+// (17 bytes including EOS). Custom decks are saved with the compact 9-byte
+// TcgCustomDeck name matching the PC box-name limit.
 #define DEFAULT_DECK_NAME_LENGTH 16
 
 struct TcgDefaultDeck {
@@ -291,6 +291,7 @@ u8 *TcgFormatCardNumber(u16 cardId, u8 *dest);
 u16 GetCardQuantityInBag(u16 cardId);
 u16 CountCardIdInDeck(const struct TcgDeck *deck, u16 cardId);
 bool8 ValidateDeck(const struct TcgDeck *deck);
+bool8 ValidateCustomDeck(const struct TcgCustomDeck *deck);
 bool8 ValidateDefaultDeck(const struct TcgDefaultDeck *deck);
 void TcgSave_ClearCardCounts(void);
 void InitTcgSaveData(void);
@@ -451,14 +452,13 @@ bool8 TcgOpponentHandAdd(u16 cardId);
 void TcgClampHandState(void);
 void TcgSanitizeBattleSpecies(void);
 void SyncBattlerStructFromPartyMon(u8 battler);
-void EnsureStarterDeckCardsInBag(void);
 void SyncCurrentDeckToBox0(void);
 void SyncDefaultDecksToBoxes(void);
 void SyncCustomDecksToBoxes(void);
 void SaveBoxesToCustomDecks(void);
 u8 GetUnlockedDefaultDeckIndexForBox(u8 boxId);
 bool8 CanBuildDefaultDeck(u8 deckIndex);
-bool8 CanBuildCustomDeck(const struct TcgDeck *deck);
+bool8 CanBuildCustomDeck(const struct TcgCustomDeck *deck);
 bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId);
 void RestorePlayerPartyAfterBattle(void);
 void UpdateTcgBenchHealthboxes(void);
