@@ -1439,6 +1439,11 @@ static void TestTcgBattleResolutionHooksInHost(void)
               "battle main handles the TCG wild confirmation intro");
         Check(strstr(mainSrc, "case BATTLE_INTRO_STATE_TCG_CHOOSE_ACTIVE:") != NULL,
               "battle main handles the TCG opening Active intro");
+        Check(strstr(mainSrc, "case BATTLE_INTRO_STATE_PRINT_PLAYER_SEND_OUT_TEXT:") != NULL
+           && strstr(mainSrc, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n         && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n         && !gTcgBattleState.activeMonPlaced\n         && gBattleControllerExecFlags)") != NULL
+           && strstr(mainSrc, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n         && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n         && !gTcgBattleState.activeMonPlaced)") != NULL
+           && strstr(mainSrc, "case BATTLE_INTRO_STATE_TCG_CHOOSE_ACTIVE:\n        if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))") != NULL,
+              "vanilla battle intro never enters the TCG opening-hand states without BATTLE_TYPE_TCG");
         Check(strstr(mainSrc, "TcgTurn_IsActiveSide(GetBattlerSide(battler))") != NULL,
               "battle main gates inactive TCG sides from action selection");
         Check(strstr(mainSrc, "TcgMessage_ResetForBattleEnd();") != NULL,

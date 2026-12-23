@@ -4111,14 +4111,15 @@ static void DoBattleIntro(void)
     case BATTLE_INTRO_STATE_PRINT_PLAYER_SEND_OUT_TEXT:
         // The opening hand is chosen from the party menu, which tears the battle
         // screen down. Wait for every controller to finish before opening it.
-        if (!(gBattleTypeFlags & BATTLE_TYPE_SAFARI)
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+         && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)
          && !gTcgBattleState.activeMonPlaced
          && gBattleControllerExecFlags)
             break;
 
-        if (!(gBattleTypeFlags & BATTLE_TYPE_SAFARI)
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+         && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)
          && !gTcgBattleState.activeMonPlaced
-         && (gBattleTypeFlags & BATTLE_TYPE_TCG)
          && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
          && !gTcgBattleState.firstTurnFirstPlayer
          && !TcgOpponent_OpeningTurnDone())
@@ -4129,23 +4130,23 @@ static void DoBattleIntro(void)
             break;
         }
 
-        if (!(gBattleTypeFlags & BATTLE_TYPE_SAFARI) && !gTcgBattleState.activeMonPlaced)
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+         && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)
+         && !gTcgBattleState.activeMonPlaced)
         {
-            if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
-             && (gPaletteFade.active || gAnimScriptActive))
+            if (gPaletteFade.active || gAnimScriptActive)
                 break;
 
             // Opening Turn 1 card and its "drew 1 card!" line must finish before
             // "Choose a Basic Pokemon!" starts the fade into the hand.
-            if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
-             && !gTcgBattleState.openingTurnDrawDone)
+            if (!gTcgBattleState.openingTurnDrawDone)
             {
                 gTcgBattleState.openingTurnDrawDone = TRUE;
                 DrawCardForPlayer();
                 TcgEffect_ShowDraw(B_SIDE_PLAYER, 1, FALSE);
                 break;
             }
-            if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())
+            if (TcgMessage_IsBusy())
                 break;
 
             battler = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
@@ -4175,6 +4176,11 @@ static void DoBattleIntro(void)
         gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_WAIT_FOR_PLAYER_SEND_OUT_TEXT;
         break;
     case BATTLE_INTRO_STATE_TCG_CHOOSE_ACTIVE:
+        if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        {
+            gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_PRINT_PLAYER_SEND_OUT_TEXT;
+            break;
+        }
         battler = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
 
         if (gTcgBattleState.phase == TCG_PHASE_INTRO)
