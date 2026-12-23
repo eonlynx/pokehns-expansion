@@ -451,7 +451,7 @@ u16 RandomizerRandRange(enum RandomizerReason reason, u32 data1, u32 data2, u16 
 
 static inline bool32 IsItemTMHM(u16 itemId)
 {
-    return gItemsInfo[itemId].pocket == POCKET_TM_HM;
+    return GetItemInfo(itemId)->pocket == POCKET_TM_HM;
 }
 
 static inline bool32 IsItemHM(u16 itemId)
@@ -461,7 +461,7 @@ static inline bool32 IsItemHM(u16 itemId)
 
 static inline bool32 IsKeyItem(u16 itemId)
 {
-    return gItemsInfo[itemId].pocket == POCKET_KEY_ITEMS;
+    return GetItemInfo(itemId)->pocket == POCKET_KEY_ITEMS;
 }
 
 static inline bool32 ShouldRandomizeItem(u16 itemId)

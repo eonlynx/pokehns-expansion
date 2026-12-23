@@ -3980,6 +3980,118 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
     free(labSrc); free(sharedSrc); free(eventScripts); free(globalH); free(shopSrc);
 }
 
+static void TestVanillaModeDataIsolationInHost(void)
+{
+    char *moveSrc = ReadSourceFile("src/move.c");
+    char *itemSrc = ReadSourceFile("src/item.c");
+    char *moveHeader = ReadSourceFile("include/move.h");
+    char *itemHeader = ReadSourceFile("include/item.h");
+    char *vanillaMoves = ReadSourceFile("src/data/vanilla_moves_info.h");
+    char *vanillaItems = ReadSourceFile("src/data/vanilla_items.h");
+    char *tcgItems = ReadSourceFile("src/data/items.h");
+    char *wildData = ReadSourceFile("src/data/wild_encounters.h");
+    char *itemIcon = ReadSourceFile("src/item_icon.c");
+    char *itemMenu = ReadSourceFile("src/item_menu.c");
+    char *randomizer = ReadSourceFile("src/randomizer.c");
+    char *trainerPools = ReadSourceFile("src/trainer_pools.c");
+
+    Check(moveSrc != NULL && itemSrc != NULL && moveHeader != NULL && itemHeader != NULL
+       && vanillaMoves != NULL && vanillaItems != NULL && tcgItems != NULL && wildData != NULL,
+          "mode-isolated move/item data sources are readable by the host harness");
+
+    if (moveSrc != NULL && moveHeader != NULL && vanillaMoves != NULL)
+    {
+        Check(strstr(moveSrc, "#include \"data/vanilla_moves_info.h\"") != NULL
+           && strstr(moveSrc, "const struct MoveInfo *GetMoveInfo(enum Move moveId)") != NULL
+           && strstr(moveSrc, "if (!Tcg_IsModeEnabled() && gVanillaMovesInfo[moveId].name != NULL)") != NULL
+           && strstr(moveSrc, "return &gVanillaMovesInfo[moveId];") != NULL
+           && strstr(moveSrc, "return &gMovesInfo[moveId];") != NULL,
+              "GetMoveInfo serves vanilla move metadata only while TCG mode is off");
+
+        Check(strstr(moveHeader, "enum BattleMoveEffects GetMoveEffect(enum Move moveId)\n{\n    return GetMoveInfo(moveId)->effect;") != NULL
+           && strstr(moveHeader, "assertf(gBattleMoveEffects[GetMoveEffect(moveId)].battleScript, \"No battle script for %S\", GetMoveInfo(moveId)->name)") != NULL,
+              "GetMoveEffect and GetMoveBattleScript resolve through the mode-isolated move table");
+
+        Check(strstr(moveHeader, "GetMoveInfo(moveId)->effect;\n}") != NULL
+           && strstr(moveHeader, "gMovesInfo[SanitizeMoveId") == NULL
+           && strstr(moveHeader, "gMovesInfo[moveId]") == NULL
+           && strstr(moveHeader, "gMovesInfo[move]") == NULL,
+              "no inline move getter bypasses GetMoveInfo");
+
+        Check(vanillaMoves != NULL
+           && CountSubstring(vanillaMoves, "    [MOVE_") == 398
+           && strstr(vanillaMoves, "EFFECT_TCG_") == NULL
+           && strstr(vanillaMoves, "[MOVE_GROWL] =") != NULL
+           && strstr(vanillaMoves, "Growls cutely to reduce the") != NULL
+           && strstr(vanillaMoves, ".effect = EFFECT_ATTACK_DOWN,") != NULL,
+              "the pre-TCG move table keeps Growl and every overwritten vanilla move non-TCG");
+    }
+
+    if (itemSrc != NULL && itemHeader != NULL && vanillaItems != NULL && tcgItems != NULL)
+    {
+        Check(strstr(itemSrc, "#include \"data/vanilla_items.h\"") != NULL
+           && strstr(itemSrc, "const struct ItemInfo *GetItemInfo(enum Item itemId)") != NULL
+           && strstr(itemSrc, "if (!Tcg_IsModeEnabled() && gVanillaItemsInfo[itemId].name != NULL)") != NULL
+           && strstr(itemSrc, "return &gVanillaItemsInfo[itemId];") != NULL
+           && strstr(itemSrc, "return &gItemsInfo[itemId];") != NULL
+           && strstr(itemHeader, "const struct ItemInfo *GetItemInfo(enum Item itemId);") != NULL,
+              "GetItemInfo serves vanilla item metadata only while TCG mode is off");
+
+        Check(strstr(itemSrc, "const u8 *GetItemName(enum Item itemId)\n{\n    const u8 *name = GetItemInfo(itemId)->name;") != NULL
+           && strstr(itemSrc, "return GetItemInfo(itemId)->description;") != NULL
+           && strstr(itemSrc, "return GetItemInfo(itemId)->pocket;") != NULL
+           && CountSubstring(itemSrc, "gItemsInfo[") == 1,
+              "every vanilla item getter resolves through GetItemInfo");
+
+        Check(vanillaItems != NULL
+           && CountSubstring(vanillaItems, "    [ITEM_") == 50
+           && strstr(vanillaItems, "[ITEM_EXP_SHARE] =") != NULL
+           && strstr(vanillaItems, ".name = ITEM_NAME(\"EXP. SHARE\")") != NULL
+           && strstr(vanillaItems, "A hold item that") != NULL
+           && strstr(vanillaItems, ".name = ITEM_NAME(\"Bill\")") == NULL
+           && strstr(vanillaItems, "Draw 2 cards") == NULL,
+              "non-TCG item data restores Exp. Share and all overwritten vanilla items");
+
+        Check(tcgItems != NULL
+           && strstr(tcgItems, "[ITEM_EXP_SHARE] =") != NULL
+           && strstr(tcgItems, ".name = ITEM_NAME(\"Bill\")") != NULL
+           && strstr(tcgItems, "Draw 2 cards from\\n") != NULL,
+              "the TCG item table keeps Bill for TCG mode");
+
+        Check(itemIcon != NULL && strstr(itemIcon, "gItemsInfo[") == NULL && strstr(itemIcon, "GetItemInfo(") != NULL
+           && itemMenu != NULL && strstr(itemMenu, "gItemsInfo[") == NULL && strstr(itemMenu, "GetItemInfo(") != NULL
+           && randomizer != NULL && strstr(randomizer, "gItemsInfo[") == NULL && strstr(randomizer, "GetItemInfo(") != NULL
+           && trainerPools != NULL && strstr(trainerPools, "gItemsInfo[") == NULL && strstr(trainerPools, "GetItemInfo(") != NULL,
+              "item menu, icons, randomizer and trainer pools consume mode-isolated item data");
+    }
+
+    if (wildData != NULL)
+    {
+        const char *route29 = strstr(wildData, "const struct WildPokemon gRoute29_hns_Day_LandMons[] =");
+        Check(route29 != NULL
+           && strstr(route29, "SPECIES_PIDGEY") != NULL
+           && strstr(route29, "SPECIES_SENTRET") != NULL
+           && strstr(route29, "SPECIES_HOPPIP") != NULL
+           && strstr(route29, "SPECIES_HOOTHOOT") != NULL
+           && strstr(wildData, ".landMonsInfo = &gRoute29_hns_Day_LandMonsInfo,") != NULL
+           && strstr(wildData, ".landMonsInfo = &gRoute29_hns_Night_LandMonsInfo,") != NULL,
+              "Route 29 HnS day/night tables keep Gen 2 species and are wired without TCG filtering");
+    }
+
+    free(moveSrc);
+    free(itemSrc);
+    free(moveHeader);
+    free(itemHeader);
+    free(vanillaMoves);
+    free(vanillaItems);
+    free(tcgItems);
+    free(wildData);
+    free(itemIcon);
+    free(itemMenu);
+    free(randomizer);
+    free(trainerPools);
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -4013,6 +4125,7 @@ int main(void)
     RUN_TEST(TestTcgPhase4CBattleAnimationsInHost);
     RUN_TEST(TestTcgPhase5HnsTrainerDecksInHost);
     RUN_TEST(TestTcgPhase6HnsStarterAndWorldInHost);
+    RUN_TEST(TestVanillaModeDataIsolationInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

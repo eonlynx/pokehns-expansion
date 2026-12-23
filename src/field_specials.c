@@ -1764,7 +1764,7 @@ u16 GetMysteryGiftCardStat(void)
 
 bool8 BufferTMHMMoveName(void)
 {
-    if (gItemsInfo[gSpecialVar_0x8004].pocket == POCKET_TM_HM)
+    if (GetItemInfo(gSpecialVar_0x8004)->pocket == POCKET_TM_HM)
     {
         StringCopy(gStringVar2, GetMoveName(ItemIdToBattleMoveId(gSpecialVar_0x8004)));
         return TRUE;
@@ -4756,7 +4756,7 @@ bool8 CapeBrinkGetMoveToTeachLeadPokemon(void)
         return FALSE;
     }
 
-    StringCopy(gStringVar2, gMovesInfo[moveId].name);
+    StringCopy(gStringVar2, GetMoveInfo(moveId)->name);
     if (FlagGet(tutorFlag) == TRUE)
         return FALSE;
 

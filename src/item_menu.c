@@ -3288,8 +3288,8 @@ static s32 CompareItemsByType(enum Pocket pocketId, struct ItemSlot item1, struc
     else if (item2.itemId == ITEM_NONE)
         return -1;
 
-    enum ItemSortType type1 = gItemsInfo[item1.itemId].sortType;
-    enum ItemSortType type2 = gItemsInfo[item2.itemId].sortType;
+    enum ItemSortType type1 = GetItemInfo(item1.itemId)->sortType;
+    enum ItemSortType type2 = GetItemInfo(item2.itemId)->sortType;
 
     // Uncategorized items go last.
     if (type1 != ITEM_TYPE_UNCATEGORIZED && type2 == ITEM_TYPE_UNCATEGORIZED)

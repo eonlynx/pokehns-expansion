@@ -3974,7 +3974,7 @@ void GiveBoxMonInitialMoveset(struct BoxPokemon *boxMon) //Credit: AsparagusEdua
                 u8 attempts;
                 for (attempts = 0; attempts < 100; attempts++)
                 {
-                    if (gMovesInfo[move].power > 1)
+                    if (GetMoveInfo(move)->power > 1)
                         break;
                     move = RandomizeMove(move + attempts, species);
                 }
@@ -5799,7 +5799,7 @@ static const struct {
 
 enum Type GetMoveType(enum Move moveId)
 {
-    enum Type type = gMovesInfo[SanitizeMoveId(moveId)].type;
+    enum Type type = GetMoveInfo(moveId)->type;
     if (type == TYPE_FAIRY && gSaveBlock3Ptr->challengeSettings.tx_Mode_Fairy_Types == 0)
     {
         for (u32 i = 0; i < ARRAY_COUNT(sFairyMoveAltTypes); i++)

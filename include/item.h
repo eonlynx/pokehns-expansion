@@ -101,6 +101,8 @@ struct TmHmIndexKey
 
 extern const u8 gQuestionMarksItemName[];
 extern const struct ItemInfo gItemsInfo[];
+extern const struct ItemInfo gVanillaItemsInfo[ITEMS_COUNT];
+const struct ItemInfo *GetItemInfo(enum Item itemId);
 extern struct BagPocket gBagPockets[];
 extern const struct TmHmIndexKey gTMHMItemMoveIds[];
 

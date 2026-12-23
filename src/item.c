@@ -39,6 +39,7 @@ EWRAM_DATA struct BagPocket gBagPockets[POCKETS_COUNT] = {0};
 
 #include "data/pokemon/item_effects.h"
 #include "data/items.h"
+#include "data/vanilla_items.h"
 
 #define UNPACK_TM_ITEM_ID(_tm) [CAT(ENUM_TM_HM_, _tm) + 1] = { CAT(ITEM_TM_, _tm), CAT(MOVE_, _tm) },
 #define UNPACK_HM_ITEM_ID(_hm) [CAT(ENUM_TM_HM_, _hm) + 1] = { CAT(ITEM_HM_, _hm), CAT(MOVE_, _hm) },
@@ -1006,9 +1007,19 @@ static u16 SanitizeItemId(enum Item itemId)
     return itemId;
 }
 
+// Non-TCG bags and item menus must keep the original item metadata that the
+// TCG card/items merge reused for card names, descriptions and pockets.
+const struct ItemInfo *GetItemInfo(enum Item itemId)
+{
+    itemId = SanitizeItemId(itemId);
+    if (!Tcg_IsModeEnabled() && gVanillaItemsInfo[itemId].name != NULL)
+        return &gVanillaItemsInfo[itemId];
+    return &gItemsInfo[itemId];
+}
+
 const u8 *GetItemName(enum Item itemId)
 {
-    const u8 *name = gItemsInfo[SanitizeItemId(itemId)].name;
+    const u8 *name = GetItemInfo(itemId)->name;
 
     return name == NULL ? gQuestionMarksItemName : name;
 }
@@ -1018,17 +1029,17 @@ u32 GetItemPrice(enum Item itemId)
     static const u8 sExpensiveMultipliers[] = { 1, 5, 10, 50 };
     u8 setting = gSaveBlock3Ptr->challengeSettings.tx_Challenges_Expensive;
     u8 multiplier = sExpensiveMultipliers[setting < ARRAY_COUNT(sExpensiveMultipliers) ? setting : 0];
-    return gItemsInfo[SanitizeItemId(itemId)].price * multiplier;
+    return GetItemInfo(itemId)->price * multiplier;
 }
 
 static bool32 DoesItemHavePluralName(enum Item itemId)
 {
-    return gItemsInfo[SanitizeItemId(itemId)].pluralName != NULL;
+    return GetItemInfo(itemId)->pluralName != NULL;
 }
 
 static const u8 *GetItemPluralName(enum Item itemId)
 {
-    return gItemsInfo[SanitizeItemId(itemId)].pluralName;
+    return GetItemInfo(itemId)->pluralName;
 }
 
 const u8 *GetItemEffect(enum Item itemId)
@@ -1040,50 +1051,50 @@ const u8 *GetItemEffect(enum Item itemId)
         return 0;
     #endif //FREE_ENIGMA_BERRY
     else
-        return gItemsInfo[SanitizeItemId(itemId)].effect;
+        return GetItemInfo(itemId)->effect;
 }
 
 enum HoldEffect GetItemHoldEffect(enum Item itemId)
 {
-    return gItemsInfo[SanitizeItemId(itemId)].holdEffect;
+    return GetItemInfo(itemId)->holdEffect;
 }
 
 u32 GetItemHoldEffectParam(enum Item itemId)
 {
-    return gItemsInfo[SanitizeItemId(itemId)].holdEffectParam;
+    return GetItemInfo(itemId)->holdEffectParam;
 }
 
 const u8 *GetItemDescription(enum Item itemId)
 {
-    return gItemsInfo[SanitizeItemId(itemId)].description;
+    return GetItemInfo(itemId)->description;
 }
 
 u8 GetItemImportance(enum Item itemId)
 {
     if (gSaveBlock3Ptr->challengeSettings.tx_Mode_InfiniteTMs == 1
-     && gItemsInfo[SanitizeItemId(itemId)].pocket == POCKET_TM_HM)
+     && GetItemInfo(itemId)->pocket == POCKET_TM_HM)
         return TRUE;
-    return gItemsInfo[SanitizeItemId(itemId)].importance;
+    return GetItemInfo(itemId)->importance;
 }
 
 u8 GetItemConsumability(enum Item itemId)
 {
-    return !gItemsInfo[SanitizeItemId(itemId)].notConsumed;
+    return !GetItemInfo(itemId)->notConsumed;
 }
 
 enum Pocket GetItemPocket(enum Item itemId)
 {
-    return gItemsInfo[SanitizeItemId(itemId)].pocket;
+    return GetItemInfo(itemId)->pocket;
 }
 
 enum ItemType GetItemType(enum Item itemId)
 {
-    return gItemsInfo[SanitizeItemId(itemId)].type;
+    return GetItemInfo(itemId)->type;
 }
 
 ItemUseFunc GetItemFieldFunc(enum Item itemId)
 {
-    return gItemsInfo[SanitizeItemId(itemId)].fieldUseFunc;
+    return GetItemInfo(itemId)->fieldUseFunc;
 }
 
 // Returns an item's battle effect script ID.
@@ -1115,17 +1126,17 @@ enum EffectItem GetItemBattleUsage(enum Item itemId)
         }
     }
     else
-        return gItemsInfo[item].battleUsage;
+        return GetItemInfo(item)->battleUsage;
 }
 
 u32 GetItemSecondaryId(enum Item itemId)
 {
-    return gItemsInfo[SanitizeItemId(itemId)].secondaryId;
+    return GetItemInfo(itemId)->secondaryId;
 }
 
 u32 GetItemFlingPower(enum Item itemId)
 {
-    return gItemsInfo[SanitizeItemId(itemId)].flingPower;
+    return GetItemInfo(itemId)->flingPower;
 }
 
 
