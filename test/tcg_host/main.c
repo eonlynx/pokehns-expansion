@@ -1281,8 +1281,8 @@ static void TestCatalogAndPowerSourceInvariants(void)
                 surrogateBlocks++;
         }
     }
-    Check(cardBlocks == 463, "catalog defines 463 card rows");
-    Check(surrogateBlocks == 32, "32 species surrogate rows follow the 431 base cards");
+    Check(cardBlocks == NUM_TCG_CARDS, "catalog defines NUM_TCG_CARDS card rows");
+    Check(surrogateBlocks == NUM_TCG_CARDS - 431, "species surrogate rows follow the 431 base cards");
     Check(CountSubstring(cards, ".cardType = CARD_TYPE_TRAINER_ITEM,") == 34,
           "catalog contains 34 Trainer Item cards");
     Check(CountSubstring(cards, ".cardType = CARD_TYPE_TRAINER_SUPPORTER,") == 14,
@@ -2434,6 +2434,10 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "u8 iconSpriteId = AddItemIconSprite(TAG_SUMMARY_TRAINER_ICON, TAG_SUMMARY_TRAINER_ICON, itemId);") != NULL
            && strstr(summary, "if (GetSummaryCardInfo(&sMonSummaryScreen->currentMon) != NULL)\n        return FALSE;") != NULL,
               "card portraits use safe sprite buffers, skip cries for Trainer cards, draw item icons and disable rename");
+        Check(strstr(summary, "if (newWindowId == WINDOW_NONE)\n            return WINDOW_NONE;") != NULL
+           && strstr(summary, "if (windowId >= WINDOWS_MAX)\n        return;") != NULL
+           && strstr(summary, "u32 createdId = CreateSpriteUnchecked(&sMoveSelectorSpriteTemplate,") != NULL,
+              "summary move/details windows and selector sprites fail closed instead of writing out of bounds");
     }
 
     free(summary);
@@ -3363,8 +3367,9 @@ static void TestTcgPhase5HnsTrainerDecksInHost(void)
     Check(CountSubstring(header, "#if IS_HNS\n") == 1
        && CountSubstring(header, "#endif // IS_HNS\n") == 1
        && strstr(header, "#include \"constants/opponents_hns.h\"") != NULL
-       && strstr(header, "const u16 gTrainerToDeckMapHns[TRAINERS_COUNT_HNS] = {") != NULL,
-          "HnS deck table is generated and isolated under #if IS_HNS");
+       && strstr(header, "const u16 gTrainerToDeckMapHns[TRAINERS_COUNT_HNS] = {") != NULL
+       && strstr(header, "const struct TcgDeck gTrainerVariantDecksHns[TRAINERS_COUNT_HNS] = {") != NULL,
+          "HnS deck tables are generated and isolated under #if IS_HNS");
     Check(CountSubstring(header, "#if IS_HNS\n") == 1
        && strstr(header, "#ifndef GUARD_DATA_TRAINER_TCG_DECKS_HNS_H") != NULL
        && strstr(header, "#endif // GUARD_DATA_TRAINER_TCG_DECKS_HNS_H") != NULL,
@@ -3374,8 +3379,23 @@ static void TestTcgPhase5HnsTrainerDecksInHost(void)
           "FRLG trainer deck tables remain 624-entry files untouched by the HnS generator");
 
     Check(sizeof(gTrainerToDeckMapHns) / sizeof(gTrainerToDeckMapHns[0]) == TRAINERS_COUNT_HNS
+       && sizeof(gTrainerVariantDecksHns) / sizeof(gTrainerVariantDecksHns[0]) == TRAINERS_COUNT_HNS
        && TRAINERS_COUNT_HNS == 653,
-          "HnS table compiles in host with exactly 653 trainer entries");
+          "HnS tables compile in host with exactly 653 trainer entries");
+    {
+        bool32 victoriaHasSentret = FALSE;
+        bool32 victoriaHasFurret = FALSE;
+
+        for (u32 i = 0; i < DECK_SIZE; i++)
+        {
+            if (gTrainerVariantDecksHns[TRAINER_VICTORIA_HNS].cards[i] == CARD_SENTRET)
+                victoriaHasSentret = TRUE;
+            if (gTrainerVariantDecksHns[TRAINER_VICTORIA_HNS].cards[i] == CARD_FURRET)
+                victoriaHasFurret = TRUE;
+        }
+        Check(victoriaHasSentret && victoriaHasFurret,
+              "HnS trainer decks substitute the party species' own surrogate cards");
+    }
     Check(gTrainerToDeckMapHns[TRAINER_NONE] < HNS_THEMATIC_DECK_COUNT
        && gTrainerToDeckMapHns[330] < HNS_THEMATIC_DECK_COUNT,
           "TRAINER_NONE and retired slot 330 still map to legal decks");
@@ -3440,7 +3460,7 @@ static void TestTcgPhase5HnsTrainerDecksInHost(void)
         int parsedCards = HnsParseCards(cardsText);
         int parsedDecks = HnsParseThematicDecks(decksText);
 
-        Check(parsedCards == NUM_TCG_CARDS, "Phase 5 host parser reads all 463 catalog cards");
+        Check(parsedCards == NUM_TCG_CARDS, "Phase 5 host parser reads all catalog cards");
         Check(parsedDecks == HNS_THEMATIC_DECK_COUNT,
               "Phase 5 host parser reads all 215 legal thematic decks");
         if (parsedCards == NUM_TCG_CARDS && parsedDecks == HNS_THEMATIC_DECK_COUNT)
@@ -3614,11 +3634,17 @@ static void TestTcgPhase5HnsTrainerDecksInHost(void)
                             *arrow = '\0';
                             missing = token;
                             fallback = arrow + 2;
-                            if (strcmp(missing, fallback) == 0
-                                || HnsCardSpeciesExists(missing, FALSE)
-                                || !HnsCardSpeciesExists(fallback, TRUE))
                             {
-                                Check(FALSE, "HnS substitution maps a cardless species to a base Gen 1 card species");
+                                char expectedCardConst[96];
+
+                                snprintf(expectedCardConst, sizeof(expectedCardConst),
+                                         "CARD_%s", missing + strlen("SPECIES_"));
+                                if (strncmp(missing, "SPECIES_", 8) != 0
+                                    || strcmp(fallback, expectedCardConst) != 0
+                                    || !HnsCardSpeciesExists(missing, FALSE))
+                                {
+                                    Check(FALSE, "HnS substitution maps a species to its own surrogate card constant");
+                                }
                             }
                             substitutionPairs++;
                             {
@@ -3645,28 +3671,27 @@ static void TestTcgPhase5HnsTrainerDecksInHost(void)
         }
         Check(manifestRows == TRAINERS_COUNT_HNS,
               "HnS manifest contains one audited row for each of the 653 trainer IDs");
-        Check(curatedCount == 110 && thematicCount == 529 && hashCount == 14,
-              "HnS assignment source counts are curated=110, thematic=529, hash=14");
+        Check(curatedCount == 110 && thematicCount == 541 && hashCount == 2,
+              "HnS assignment source counts are curated=110, thematic=541, hash=2");
         Check(specialCuratedRows == 100,
               "all 100 boss/rival/Gym Leader/Elite Four/Champion trainer rows use curated decks");
         Check(mapReferencedCount == 477,
               "all 477 map/script-referenced HnS trainers are covered by legal non-empty decks");
-        Check(substitutionPairs == 492 && distinctMissing == 162,
-              "all 162 cardless HnS species substitutions (492 trainer rows) are audited in the manifest");
-        Check(strstr(manifest, "SPECIES_CHIKORITA->SPECIES_BULBASAUR") != NULL
-           && strstr(manifest, "SPECIES_DUNSPARCE->SPECIES_RATTATA") != NULL
-           && strstr(manifest, "SPECIES_DUDUNSPARCE->SPECIES_RATICATE") != NULL
-           && strstr(manifest, "SPECIES_UMBREON->SPECIES_PERSIAN") != NULL,
-              "manifest records representative Gen 2+/alternate-form species substitutions");
+        Check(substitutionPairs == 709 && distinctMissing == 192,
+              "all 192 surrogate species substitutions (709 trainer rows) are audited in the manifest");
+        Check(strstr(manifest, "SPECIES_CHIKORITA->CARD_CHIKORITA") != NULL
+           && strstr(manifest, "SPECIES_DUNSPARCE->CARD_DUNSPARCE") != NULL
+           && strstr(manifest, "SPECIES_DUDUNSPARCE->CARD_DUDUNSPARCE") != NULL
+           && strstr(manifest, "SPECIES_UMBREON->CARD_UMBREON") != NULL,
+              "manifest records representative Gen 2+/alternate-form species own-card substitutions");
     }
 
     Check(strstr(tcg, "#if IS_HNS\n#include \"data/trainer_tcg_decks_hns.h\"\n#endif") != NULL,
           "src/tcg.c includes the HnS table only under #if IS_HNS");
-    Check(strstr(tcg, "if (trainerId < TRAINERS_COUNT_HNS)\n        thematicIndex = gTrainerToDeckMapHns[trainerId];") != NULL
-       && strstr(tcg, "if (thematicIndex >= gThematicDeckCount)\n        thematicIndex = 0;\n    chosen = &gThematicDecks[thematicIndex];") != NULL
+    Check(strstr(tcg, "if (trainerId < TRAINERS_COUNT_HNS)\n        chosen = &gTrainerVariantDecksHns[trainerId];") != NULL
        && strstr(tcg, "#else\n    // Every FRLG trainer has its own unique 20-card variant deck.") != NULL
        && strstr(tcg, "if (trainerId < 624)\n        chosen = &gTrainerVariantDecks[gTrainerToDeckMap[trainerId]];") != NULL,
-          "BuildTemporaryTrainerDeck uses the HnS map only under IS_HNS and preserves the FRLG variant path");
+          "BuildTemporaryTrainerDeck uses the HnS variant decks only under IS_HNS and preserves the FRLG variant path");
     Check(strstr(tcg, "#if IS_HNS\n    switch (trainerId)\n    {\n    case TRAINER_FALKNER_1_HNS:") != NULL
        && strstr(tcg, "case TRAINER_BROCK_HNS:\n    case TRAINER_BROCK_POSTOBC_HNS:\n        deckIndex = 10;") != NULL
        && strstr(tcg, "case TRAINER_RIVAL_TOTODILE_6_HNS:\n    case TRAINER_RIVAL_TOTODILE_7_HNS:\n        deckIndex = 20;") != NULL
@@ -4104,13 +4129,16 @@ static void TestTcgBattleIntegrationParityInHost(void)
     char *textSrc = ReadSourceFile("src/text.c");
     char *moveEffects = ReadSourceFile("src/data/battle_move_effects.h");
     char *tcgSrc = ReadSourceFile("src/tcg.c");
-    char *hnsFallback = ReadSourceFile("src/data/tcg_hns_species_fallback.h");
+    char *fallbackTable = ReadSourceFile("tools/tcg_species_fallback.py");
+    char *cardConstants = ReadSourceFile("include/constants/tcg_cards.h");
+    char *playerController = ReadSourceFile("src/battle_controller_player.c");
 
     Check(reshow != NULL && mainSrc != NULL && battleMessage != NULL
        && battleMessageHeader != NULL && tcgMessage != NULL
        && battleInterface != NULL && gfxSfx != NULL
        && textSrc != NULL && moveEffects != NULL
-       && tcgSrc != NULL && hnsFallback != NULL,
+       && tcgSrc != NULL && fallbackTable != NULL && cardConstants != NULL
+       && playerController != NULL,
           "TCG battle integration sources are readable by the host harness");
 
     if (reshow != NULL)
@@ -4186,25 +4214,59 @@ static void TestTcgBattleIntegrationParityInHost(void)
               "all TCG-only move effects resolve to an engine battle script");
     }
 
-    if (tcgSrc != NULL && hnsFallback != NULL)
+    if (tcgSrc != NULL && fallbackTable != NULL && cardConstants != NULL)
     {
-        Check(strstr(tcgSrc, "#include \"data/tcg_hns_species_fallback.h\"") != NULL
+        Check(strstr(tcgSrc, "data/tcg_hns_species_fallback.h") == NULL
            && strstr(tcgSrc, "static u16 GetFallbackWildCardId(u16 species)") != NULL
            && strstr(tcgSrc, "if (cardId == 0)\n            cardId = GetFallbackWildCardId(wildSpecies);") != NULL,
-              "uncarded wild species map through the HnS fallback correlation before card conversion");
+              "wild card lookup has no duplicate HnS fallback table and keeps only a type safety net");
 
-        Check(strstr(hnsFallback, "{ SPECIES_SENTRET, SPECIES_RATTATA },") != NULL
-           && CountSubstring(hnsFallback, "{ SPECIES_") >= 162,
-              "runtime HnS species fallback table matches tools/hns_species_fallback.py");
+        Check(strstr(fallbackTable, "\"SPECIES_SENTRET\":") != NULL
+           && strstr(fallbackTable, "\"base\": \"SPECIES_RATTATA\"") != NULL
+           && strstr(fallbackTable, "\"SPECIES_UNOWN_B\":") != NULL
+           && CountSubstring(fallbackTable, "\"base\": \"SPECIES_") >= 292,
+              "single species fallback table covers all cardless HnS wild/trainer species");
+        Check(strstr(cardConstants, "#define CARD_SENTRET ") != NULL
+           && strstr(cardConstants, "#define CARD_HOOTHOOT ") != NULL
+           && strstr(cardConstants, "#define CARD_UNOWN_B ") != NULL,
+              "generated catalog defines a real surrogate card constant for every fallback species");
+        Check(ReadSourceFile("src/data/tcg_hns_species_fallback.h") == NULL
+           && ReadSourceFile("tools/hns_species_fallback.py") == NULL,
+              "legacy duplicate HnS fallback table and runtime header were removed");
     }
 
     if (gfxSfx != NULL)
     {
+        Check(strstr(gfxSfx, "else if (!IsDoubleBattle()\n              && !(gBattleTypeFlags & BATTLE_TYPE_TCG)\n              && !Tcg_IsModeEnabled())") != NULL
+           && strstr(gfxSfx, "if (!IsDoubleBattle()\n     && !(gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && !Tcg_IsModeEnabled())") != NULL
+           && strstr(gfxSfx, "GetDoublesPlayerHealthbox(doublesSheets);\n                        LoadCompressedSpriteSheet(&doublesSheets[0]);") != NULL,
+              "TCG healthboxes load doubles sheets while vanilla singles keep the singles sheets");
         Check(strstr(gfxSfx, "bool32 AllocateMonSpritesGfx(void)") != NULL
            && strstr(gfxSfx, "if (gMonSpritesGfxPtr != NULL)\n        return TRUE;") != NULL
            && strstr(gfxSfx, "if (gMonSpritesGfxPtr == NULL)\n        return FALSE;") != NULL
            && strstr(gfxSfx, "fail:\n    FREE_AND_SET_NULL(gMonSpritesGfxPtr->barFontGfx);") != NULL,
               "AllocateMonSpritesGfx fails closed on heap exhaustion instead of NULL-dereferencing");
+    }
+
+    if (tcgMessage != NULL)
+    {
+        Check(strstr(tcgMessage, "void TcgMessage_ResetForBattleEnd(void)\n{\n    // Freeze TCG palette/window/print re-entry for the whole fade to the map.") != NULL
+           && strstr(tcgMessage, "if (sTcgBattleEnding)\n        return;") != NULL
+           && strstr(tcgMessage, "void TcgMessage_BeginBattle(void)\n{\n    sTcgBattleEnding = FALSE;\n}") != NULL,
+              "battle-end reset locks palette/window/print re-entry for the whole map fade");
+    }
+
+    if (playerController != NULL)
+    {
+        Check(strstr(playerController, "CloseMainBattleScreen();\n        // Release the battle mon graphics while the summary owns its own") != NULL
+           && strstr(playerController, "FreeMonSpritesGfx();") != NULL,
+              "opening the battle summary releases battle mon graphics so move-detail windows have heap room");
+    }
+
+    if (tcgSrc != NULL)
+    {
+        Check(strstr(tcgSrc, "TcgMessage_BeginBattle();\n    TcgTurn_Reset();") != NULL,
+              "new TCG duels clear the battle-end fade lock before rebuilding UI state");
     }
 
     free(reshow);
@@ -4217,7 +4279,9 @@ static void TestTcgBattleIntegrationParityInHost(void)
     free(textSrc);
     free(moveEffects);
     free(tcgSrc);
-    free(hnsFallback);
+    free(fallbackTable);
+    free(cardConstants);
+    free(playerController);
 }
 
 int main(void)

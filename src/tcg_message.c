@@ -84,6 +84,16 @@ static EWRAM_DATA u8 sTcgUiMessageWindow;
 static EWRAM_DATA u8 sTcgEffectMessageCount;
 static EWRAM_DATA u32 sTcgMessageDroppedCount;
 static EWRAM_DATA u32 sTcgEffectDroppedCount;
+static EWRAM_DATA bool8 sTcgBattleEnding;
+bool32 TcgMessage_BattleIsEnding(void)
+{
+    return sTcgBattleEnding;
+}
+
+void TcgMessage_BeginBattle(void)
+{
+    sTcgBattleEnding = FALSE;
+}
 
 static void TcgMessage_Copy(u8 *dest, const u8 *src);
 static void Task_TcgMessage(u8 taskId);
@@ -178,6 +188,8 @@ void TcgMessage_PrepareWindow(u8 windowId)
 
 void TcgMessage_Print(u8 windowId, const u8 *text)
 {
+    if (sTcgBattleEnding)
+        return;
     u8 *printedText = BattleGetTextCopyBuffer(windowId);
     u32 len = 0;
 
@@ -224,6 +236,8 @@ static void TcgMessage_TouchProgress(void)
 
 void TcgUi_RestoreBattlePalettes(void)
 {
+    if (sTcgBattleEnding)
+        return;
     // Single palette owner for the TCG textbox (BG palette 0), window frame
     // (BG palette 1), menu text (BG palette 5) and the private cursor palette.
     // Messages, animation exits and interface closes all route here so a late
@@ -240,7 +254,7 @@ void TcgUi_RestoreBattlePalettes(void)
 
 void TcgUi_ClearWindowWithBattleFill(u8 windowId)
 {
-    if (windowId >= WINDOWS_MAX)
+    if (windowId >= WINDOWS_MAX || sTcgBattleEnding)
         return;
 
     // Re-fill and re-place the window. Clearing a window's tilemap entries
@@ -336,6 +350,11 @@ void TcgMessage_Reset(void)
     if (!TcgMessage_EnsureStorage())
         return;
 
+    // A late in-battle reset arriving during the end-of-battle fade must not
+    // unlock the palette guard that keeps the final text blacked out.
+    if (!(sTcgBattleEnding && gPaletteFade.active))
+        sTcgBattleEnding = FALSE;
+
     TCG_LOG(
         "[TCG-MSG] reset count=%d cur=%d task=%d susp=%d fallback=%d age=%u",
         sTcgMessageCount, sTcgCurrentActive, sTcgMessageTaskId,
@@ -347,6 +366,12 @@ void TcgMessage_Reset(void)
 
 void TcgMessage_ResetForBattleEnd(void)
 {
+    // Freeze TCG palette/window/print re-entry for the whole fade to the map.
+    // Some teardown tasks/controllers still run until the fade reaches black;
+    // without this lock they can reload the battle text palette or redraw the
+    // final "You got away safely!" text after it has already faded.
+    sTcgBattleEnding = TRUE;
+
     if (sTcgMessageStorage != NULL)
     {
         TCG_LOG(

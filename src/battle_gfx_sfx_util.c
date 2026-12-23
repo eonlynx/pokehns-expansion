@@ -827,7 +827,9 @@ void BattleLoadAllHealthBoxesGfxAtOnce(void)
     GetHealthBoxHealthBarPalettes(palettes);
     LoadSpritePalette(&palettes[0]);
     LoadSpritePalette(&palettes[1]);
-    if (!IsDoubleBattle())
+    if (!IsDoubleBattle()
+     && !(gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && !Tcg_IsModeEnabled())
     {
         sheet = GetSinglesPlayerHealthbox();
         LoadCompressedSpriteSheet(&sheet);
@@ -866,7 +868,9 @@ bool8 BattleLoadAllHealthBoxesGfx(u8 state)
             LoadSpritePalette(&palettes[1]);
             CategoryIcons_LoadSpritesGfx();
         }
-        else if (!IsDoubleBattle())
+        else if (!IsDoubleBattle()
+              && !(gBattleTypeFlags & BATTLE_TYPE_TCG)
+              && !Tcg_IsModeEnabled())
         {
             if (state == 2)
             {
@@ -898,16 +902,25 @@ bool8 BattleLoadAllHealthBoxesGfx(u8 state)
         {
             if (state == 2)
             {
-                switch (GetBattlerCoordsIndex(GetBattlerAtPosition(B_POSITION_PLAYER_LEFT)))
+                if ((gBattleTypeFlags & BATTLE_TYPE_SAFARI)
+                 && ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))
                 {
-                default:
-                    GetDoublesPlayerHealthbox(doublesSheets);
-                    LoadCompressedSpriteSheet(&doublesSheets[0]);
-                    break;
-                case BATTLE_COORDS_SINGLES:
-                    sheet = GetSinglesPlayerHealthbox();
+                    sheet = GetSafariHealthbox();
                     LoadCompressedSpriteSheet(&sheet);
-                    break;
+                }
+                else
+                {
+                    switch (GetBattlerCoordsIndex(GetBattlerAtPosition(B_POSITION_PLAYER_LEFT)))
+                    {
+                    default:
+                        GetDoublesPlayerHealthbox(doublesSheets);
+                        LoadCompressedSpriteSheet(&doublesSheets[0]);
+                        break;
+                    case BATTLE_COORDS_SINGLES:
+                        sheet = GetSinglesPlayerHealthbox();
+                        LoadCompressedSpriteSheet(&sheet);
+                        break;
+                    }
                 }
             }
             else if (state == 3)

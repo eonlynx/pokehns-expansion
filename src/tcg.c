@@ -44,7 +44,6 @@
 #include "data/tcg_decks.h"
 #include "data/trainer_tcg_decks.h"
 #include "data/trainer_variant_decks.h"
-#include "data/tcg_hns_species_fallback.h"
 #if IS_HNS
 #include "data/trainer_tcg_decks_hns.h"
 #endif
@@ -492,50 +491,25 @@ u16 GetRandomCardIdFromSpecies(u16 species)
     return GetCardIdFromSpecies(species);
 }
 
-static u16 GetHnsFallbackSpecies(u16 species)
-{
-    for (u32 i = 0; i < ARRAY_COUNT(sTcgHnsSpeciesFallback); i++)
-    {
-        if (sTcgHnsSpeciesFallback[i][0] == species)
-            return sTcgHnsSpeciesFallback[i][1];
-    }
-    return species;
-}
-
-// A wild encounter in TCG mode must always be created from a real card so its
-// species, card ID, displayed name and legal moves all agree. HnS species
-// without a card use the shared tools/hns_species_fallback.py correlation;
-// any species missing from that table gets a same-type Basic card instead.
+// Safety net for any uncarded species outside the explicit fallback table:
+// choose a same-type Basic card so the encounter still uses a legal card.
 static u16 GetFallbackWildCardId(u16 species)
 {
-    u16 mappedSpecies = GetHnsFallbackSpecies(species);
-    u16 cardId = 0;
+    enum Type type = (species < NUM_SPECIES) ? GetSpeciesType(species, 0) : TYPE_NORMAL;
+    u16 anyBasic = 0;
 
-    if (mappedSpecies != species)
-        cardId = GetRandomCardIdFromSpecies(mappedSpecies);
-    if (cardId != 0)
-        return cardId;
-
+    for (u16 i = 1; i <= gTcgCardCount; i++)
     {
-        enum Type type = (species < NUM_SPECIES) ? GetSpeciesType(species, 0) : TYPE_NORMAL;
-        u16 anyBasic = 0;
+        const struct TcgCardInfo *info = &gTcgCards[i];
 
-        for (u16 i = 1; i <= gTcgCardCount; i++)
-        {
-            const struct TcgCardInfo *info = &gTcgCards[i];
-
-            if (info->cardType != CARD_TYPE_POKEMON_BASIC || info->encounterWeight == 0)
-                continue;
-            if (anyBasic == 0)
-                anyBasic = i;
-            if (info->species != SPECIES_NONE && GetSpeciesType(info->species, 0) == type)
-                return i;
-        }
-        if (anyBasic != 0)
-            return anyBasic;
+        if (info->cardType != CARD_TYPE_POKEMON_BASIC || info->encounterWeight == 0)
+            continue;
+        if (anyBasic == 0)
+            anyBasic = i;
+        if (info->species != SPECIES_NONE && GetSpeciesType(info->species, 0) == type)
+            return i;
     }
-
-    return 0;
+    return anyBasic;
 }
 
 // Resolve a vanilla party species to the Basic Pokémon of its TCG evolution
@@ -1008,6 +982,7 @@ void InitTcgBattleState(void)
     memset(&gTcgBattleState, 0, sizeof(gTcgBattleState));
     gTcgBattleState.phase = TCG_PHASE_INTRO;
     gTcgBattleState.pendingPromotionSide = 0xFF;
+    TcgMessage_BeginBattle();
     TcgTurn_Reset();
     TcgStatus_Reset();
     TcgMessage_Reset();
@@ -5847,15 +5822,13 @@ void BuildTemporaryTrainerDeck(u16 trainerId, struct TcgDeck *destDeck)
 
     const struct TcgDeck *chosen;
 #if IS_HNS
-    // HnS uses the generated trainer -> Gen 1 thematic deck table. All 653 IDs
-    // (including TRAINER_NONE and the retired 330 slot) map to a validated
-    // gThematicDecks entry; never fall back to the FRLG variant tables here.
-    u16 thematicIndex = 0;
+    // HnS uses the generated per-trainer decks built from the thematic pool
+    // with each trainer's missing species substituted by their own surrogate
+    // cards. All 653 IDs (including TRAINER_NONE and retired 330) are covered.
     if (trainerId < TRAINERS_COUNT_HNS)
-        thematicIndex = gTrainerToDeckMapHns[trainerId];
-    if (thematicIndex >= gThematicDeckCount)
-        thematicIndex = 0;
-    chosen = &gThematicDecks[thematicIndex];
+        chosen = &gTrainerVariantDecksHns[trainerId];
+    else
+        chosen = &gThematicDecks[0];
 #else
     // Every FRLG trainer has its own unique 20-card variant deck. Keep the
     // thematic pool as a fallback for out-of-range/debug trainers.

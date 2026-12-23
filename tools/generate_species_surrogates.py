@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create permanent TCG cards for post-game species used by FRLG trainers.
+"""Create permanent TCG cards for all cardless HnS/post-game species.
 
 These cards keep the post-game species name/icon (e.g. Sentret) but copy the
 HP, type, weakness, retreat cost and attacks of a Kanto donor card of the same
@@ -24,7 +24,7 @@ from tcg_species_fallback import FALLBACK, SPECIES_ORDER, STAGE_TO_CARD_TYPE
 CARDS = ROOT / "src/data/tcg_cards.h"
 CONSTANTS = ROOT / "include/constants/tcg_cards.h"
 REPORT = ROOT / "tools/unused_deck_cards.txt"
-REPORT_MARKER = "# Species surrogates (432..463) are intentionally not part of the base decks."
+REPORT_MARKER = "# Species surrogates are intentionally not part of the 431-card base decks."
 
 ARRAY_MARKER = "// TCG species surrogates"
 ENTRY_MARKER = "// TCG species surrogate cards"
@@ -112,14 +112,18 @@ def apply_surrogates(cards_text, const_text):
         cid = next_id
         next_id += 1
         enum = "CARD_" + species.replace("SPECIES_", "")
+        # setNumber is a u8 card-number field and the UI shows two digits.
+        # Keep surrogate promo chunks contiguous inside 1..99 per set letter.
+        set_code = chr(ord('X') + (surrogate_number - 1) // 99)
+        set_number = (surrogate_number - 1) % 99 + 1
 
         new_arrays.append(f'static const u8 sCardName_{cid}[] = _("{info["name"]}");')
         new_arrays.append(f'static const u8 sCardDesc_{cid}[] = _("{desc}");')
 
         body = donor_body
         body = re.sub(r"\.cardId\s*=\s*\d+,", f".cardId = {cid},", body)
-        body = re.sub(r"\.setCode\s*=\s*'[^']*',", ".setCode = 'X',", body)
-        body = re.sub(r"\.setNumber\s*=\s*\d+,", f".setNumber = {surrogate_number},", body)
+        body = re.sub(r"\.setCode\s*=\s*'[^']*',", f".setCode = '{set_code}',", body)
+        body = re.sub(r"\.setNumber\s*=\s*\d+,", f".setNumber = {set_number},", body)
         body = re.sub(r"\.name\s*=\s*sCardName_\d+,", f".name = sCardName_{cid},", body)
         body = re.sub(r"\.species\s*=\s*SPECIES_[A-Z0-9_]+,", f".species = {species},", body)
         body = re.sub(r"\.preEvoSpecies\s*=\s*SPECIES_[A-Z0-9_]+,", f".preEvoSpecies = {info['pre']},", body)

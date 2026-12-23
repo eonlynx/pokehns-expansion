@@ -2,4 +2,4 @@
 
 Total unused cards: 0 / 431
 
-# Species surrogates (432..463) are intentionally not part of the base decks.
+# Species surrogates are intentionally not part of the 431-card base decks.

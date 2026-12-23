@@ -38,8 +38,8 @@ MAP = ROOT / "src/data/trainer_tcg_decks.h"
 # instead of the moves_info category. Leech Seed is no longer part of this
 # class: its card prints 20 damage, so its shared row is DAMAGE_CATEGORY_SPECIAL
 # (H3.58). The remaining slots are still guarded by the TCG status-path bypass.
-EXPECTED_TCG_DAMAGE_SLOTS = 119
-EXPECTED_TCG_DAMAGE_CARDS = 112
+EXPECTED_TCG_DAMAGE_SLOTS = 106
+EXPECTED_TCG_DAMAGE_CARDS = 99
 EXPECTED_TCG_DAMAGE_MOVES = 71
 
 ERRORS = []
@@ -160,8 +160,9 @@ def parse_decks():
 
 
 def check_cards(cards, item_pockets):
-    if len(cards) != 463:
-        error(f"Expected 463 cards, found {len(cards)}")
+    expected_cards = 431 + len(FALLBACK)
+    if len(cards) != expected_cards:
+        error(f"Expected {expected_cards} cards, found {len(cards)}")
     by_set = defaultdict(list)
     for cid, card in cards.items():
         for line in card["description"].split("\\n"):
@@ -245,8 +246,12 @@ def check_moves(cards, moves):
             if visible and name[:len(visible)] != visible:
                 error(f"{move} moves_info name {visible!r} does not match card attack {name!r}")
 
+        # Canonical move type comes from the 431 real base cards; surrogate
+        # cards deliberately mirror their donor card attack and cost.
         counts = Counter()
         for entry in entries:
+            if entry["card"] > 431:
+                continue
             for energy, number in re.findall(r"\[(ENERGY_[A-Z]+)\] = (\d+)", entry["cost"]):
                 if energy != "ENERGY_COLORLESS":
                     counts[energy] += int(number)
@@ -261,7 +266,11 @@ def check_moves(cards, moves):
 
 def check_tcg_damage_mapping(cards, moves):
     affected = []
+    # Surrogates copy an existing donor card; catalog-level counts cover the
+    # 431 real cards so surrogate copies do not inflate move/status baselines.
     for cid, card in cards.items():
+        if cid > 431:
+            continue
         for slot in (1, 2):
             move = card[f"move{slot}"]
             if move in (None, "MOVE_NONE", "MOVE_RETREAT"):

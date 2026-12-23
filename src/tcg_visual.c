@@ -232,6 +232,9 @@ static void TcgRestoreAllActiveSprites(void)
 
 void TcgAnim_RestoreBattleVisuals(void)
 {
+    if (TcgMessage_BattleIsEnding())
+        return;
+
     gBattle_BG0_X = 0;
     gBattle_BG0_Y = 0;
 
@@ -263,7 +266,7 @@ void TcgAnim_RestoreBattleVisuals(void)
 // !gAnimScriptActive, so no later task can displace the Active again.
 void TcgAnim_EnsureActiveVisible(void)
 {
-    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || TcgMessage_BattleIsEnding())
         return;
 
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
@@ -282,6 +285,8 @@ void TcgAnim_EnsureActiveVisible(void)
 // left black by a late animation cleanup.
 void TcgAnim_RestoreBattleLayer(void)
 {
+    if (TcgMessage_BattleIsEnding())
+        return;
     TcgAnim_RestoreBattleVisuals();
     LoadBattleTextboxAndBackground();
     FillAroundBattleWindows();
@@ -294,6 +299,8 @@ void TcgAnim_RestoreBattleLayer(void)
 
 void TcgAnim_RestoreBattleLayerForAnimation(u16 animationId)
 {
+    if (TcgMessage_BattleIsEnding())
+        return;
     TcgAnim_RestoreBattleVisuals();
     if (!TcgAnim_ChangesBackground(animationId))
         return;

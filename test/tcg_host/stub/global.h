@@ -34,7 +34,7 @@ typedef uint32_t bool32;
 #define MAX_CUSTOM_DECKS 14
 #define MAX_DEFAULT_DECKS 32
 #define MAX_FIELD_POKEMON 4
-#define NUM_TCG_CARDS 463
+#define NUM_TCG_CARDS 723
 #define POKEMON_NAME_LENGTH 10
 
 struct Pokemon;

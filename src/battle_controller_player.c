@@ -1378,6 +1378,10 @@ static void Task_OpenSummaryAfterFade(enum BattlerId battler)
         gBattlerControllerFuncs[battler] = CompleteWhenViewedSummary;
         ReshowBattleScreenDummy();
         CloseMainBattleScreen();
+        // Release the battle mon graphics while the summary owns its own
+        // portrait manager; the heap then has room for the summary's dynamic
+        // move/description windows. ReshowBattleScreenAfterMenu reloads them.
+        FreeMonSpritesGfx();
         u8 side = gTcgBattleState.selectedFieldSide;
         u8 slot = gTcgBattleState.selectedFieldSlot;
         enum BattleTrainer trainer = (side == B_SIDE_PLAYER) ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A;

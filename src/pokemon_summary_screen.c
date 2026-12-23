@@ -1312,7 +1312,12 @@ static const struct SpritePalette sSpritePal_FriendshipIcon =
 static u8 ShowCategoryIcon(enum DamageCategory category)
 {
     if (sMonSummaryScreen->categoryIconSpriteId == 0xFF)
-        sMonSummaryScreen->categoryIconSpriteId = CreateSprite(&gSpriteTemplate_CategoryIcons, 48, 128, 0);
+    {
+        u32 spriteId = CreateSpriteUnchecked(&gSpriteTemplate_CategoryIcons, 48, 128, 0);
+        sMonSummaryScreen->categoryIconSpriteId = (spriteId < MAX_SPRITES) ? (u8)spriteId : 0xFF;
+    }
+    if (sMonSummaryScreen->categoryIconSpriteId == 0xFF)
+        return 0xFF;
 
     gSprites[sMonSummaryScreen->categoryIconSpriteId].invisible = FALSE;
     StartSpriteAnim(&gSprites[sMonSummaryScreen->categoryIconSpriteId], category);
@@ -1923,8 +1928,18 @@ static void CreateShinyStarObj(u16 tileTag, u16 palTag)
     LoadCompressedSpriteSheet(&sheet);
     LoadSpritePalette(&pal);
 
-    u8 spriteId = CreateSprite(&tmpl, 68, 37, 0);
-    sShinyStarObjData->sprite = &gSprites[spriteId];
+    {
+        u32 spriteId = CreateSpriteUnchecked(&tmpl, 68, 37, 0);
+        if (spriteId >= MAX_SPRITES)
+        {
+            FreeSpriteTilesByTag(tileTag);
+            FreeSpritePaletteByTag(palTag);
+            Free(sShinyStarObjData);
+            sShinyStarObjData = NULL;
+            return;
+        }
+        sShinyStarObjData->sprite = &gSprites[spriteId];
+    }
     sShinyStarObjData->tileTag = tileTag;
     sShinyStarObjData->palTag  = palTag;
     sShinyStarObjData->sprite->invisible = TRUE;
@@ -1973,7 +1988,12 @@ static void SetFriendshipSprite(void)
     }
 
     if (*spriteId == SPRITE_NONE)
-        *spriteId = CreateSprite(&sSpriteTemplate_FriendshipIcon, 68, 92, 0);
+    {
+        u32 createdId = CreateSpriteUnchecked(&sSpriteTemplate_FriendshipIcon, 68, 92, 0);
+        if (createdId >= MAX_SPRITES)
+            return;
+        *spriteId = (u8)createdId;
+    }
 
     StartSpriteAnim(&gSprites[*spriteId], level);
     SetSpriteInvisibility(SPRITE_ARR_ID_FRIENDSHIP, FALSE);
@@ -3529,11 +3549,15 @@ static void ResetWindows(void)
 
 static void PrintTextOnWindowWithFont(u8 windowId, const u8 *string, u8 x, u8 y, u8 lineSpacing, u8 colorId, u32 fontId)
 {
+    if (windowId >= WINDOWS_MAX)
+        return;
     AddTextPrinterParameterized4(windowId, fontId, x, y, 0, lineSpacing, sTextColors[colorId], 0, string);
 }
 
 static void ClearSummaryInfoWindow(u8 windowId)
 {
+    if (windowId >= WINDOWS_MAX)
+        return;
     DeactivateTextPrinterOnWindow(windowId);
     FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
     CopyWindowToVram(windowId, COPYWIN_FULL);
@@ -3549,12 +3573,18 @@ static void PrintTextOnWindow(u8 windowId, const u8 *string, u8 x, u8 y, u8 line
 
 static void PrintTextOnWindowToFitPx(u8 windowId, const u8 *string, u8 x, u8 y, u8 lineSpacing, u8 colorId, u32 width)
 {
-    u32 fontId = GetFontIdToFit(string, FONT_NORMAL, 0, width);
+    u32 fontId;
+
+    if (windowId >= WINDOWS_MAX)
+        return;
+    fontId = GetFontIdToFit(string, FONT_NORMAL, 0, width);
     PrintTextOnWindowWithFont(windowId, string, x, y, lineSpacing, colorId, fontId);
 }
 
 static void PrintTextOnWindowToFit(u8 windowId, const u8 *string, u8 x, u8 y, u8 lineSpacing, u8 colorId)
 {
+    if (windowId >= WINDOWS_MAX)
+        return;
     PrintTextOnWindowToFitPx(windowId, string, x, y, lineSpacing, colorId, WindowWidthPx(windowId));
 }
 
@@ -3868,7 +3898,10 @@ static u8 AddWindowFromTemplateList(const struct WindowTemplate *template, u8 te
     u8 *windowIdPtr = &sMonSummaryScreen->windowIds[templateId];
     if (*windowIdPtr == WINDOW_NONE)
     {
-        *windowIdPtr = AddWindow(&template[templateId]);
+        u8 newWindowId = AddWindow(&template[templateId]);
+        if (newWindowId == WINDOW_NONE)
+            return WINDOW_NONE;
+        *windowIdPtr = newWindowId;
         FillWindowPixelBuffer(*windowIdPtr, PIXEL_FILL(0));
     }
     return *windowIdPtr;
@@ -3976,10 +4009,14 @@ static void PrintInfoPageText(void)
                 PrintTextOnWindow(memoWin, info->description, 0, 1, 0, 0);
         }
 
-        PutWindowTilemap(otWin);
-        PutWindowTilemap(idWin);
-        PutWindowTilemap(abilWin);
-        PutWindowTilemap(memoWin);
+        if (otWin < WINDOWS_MAX)
+            PutWindowTilemap(otWin);
+        if (idWin < WINDOWS_MAX)
+            PutWindowTilemap(idWin);
+        if (abilWin < WINDOWS_MAX)
+            PutWindowTilemap(abilWin);
+        if (memoWin < WINDOWS_MAX)
+            PutWindowTilemap(memoWin);
         return;
     }
 
@@ -4857,6 +4894,9 @@ static void PrintContestMoveDescription(u8 moveSlot)
 static void PrintMoveDetails(enum Move move)
 {
     u8 windowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_DESCRIPTION);
+
+    if (windowId >= WINDOWS_MAX)
+        return;
     FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
     if (move != MOVE_NONE)
     {
@@ -4987,6 +5027,9 @@ static void PrintNewMoveDetailsOrCancelText(void)
 static void AddAndFillMoveNamesWindow(void)
 {
     u8 windowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_NAMES);
+
+    if (windowId >= WINDOWS_MAX)
+        return;
     FillWindowPixelRect(windowId, PIXEL_FILL(0), 0, 66, 72, 16);
     CopyWindowToVram(windowId, COPYWIN_GFX);
 }
@@ -4996,11 +5039,16 @@ static void SwapMovesNamesPP(u8 moveIndex1, u8 moveIndex2)
     u8 windowId1 = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_NAMES);
     u8 windowId2 = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_PP);
 
-    FillWindowPixelRect(windowId1, PIXEL_FILL(0), 0, moveIndex1 * 16, 72, 16);
-    FillWindowPixelRect(windowId1, PIXEL_FILL(0), 0, moveIndex2 * 16, 72, 16);
-
-    FillWindowPixelRect(windowId2, PIXEL_FILL(0), 0, moveIndex1 * 16, 48, 16);
-    FillWindowPixelRect(windowId2, PIXEL_FILL(0), 0, moveIndex2 * 16, 48, 16);
+    if (windowId1 < WINDOWS_MAX)
+    {
+        FillWindowPixelRect(windowId1, PIXEL_FILL(0), 0, moveIndex1 * 16, 72, 16);
+        FillWindowPixelRect(windowId1, PIXEL_FILL(0), 0, moveIndex2 * 16, 72, 16);
+    }
+    if (windowId2 < WINDOWS_MAX)
+    {
+        FillWindowPixelRect(windowId2, PIXEL_FILL(0), 0, moveIndex1 * 16, 48, 16);
+        FillWindowPixelRect(windowId2, PIXEL_FILL(0), 0, moveIndex2 * 16, 48, 16);
+    }
 
     PrintMoveNameAndPP(moveIndex1);
     PrintMoveNameAndPP(moveIndex2);
@@ -5009,6 +5057,9 @@ static void SwapMovesNamesPP(u8 moveIndex1, u8 moveIndex2)
 static void PrintHMMovesCantBeForgotten(void)
 {
     u8 windowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_DESCRIPTION);
+
+    if (windowId >= WINDOWS_MAX)
+        return;
     FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
     PrintTextOnWindow(windowId, gText_HMMovesCantBeForgotten2, 6, 1, 0, 0);
 }
@@ -5489,7 +5540,23 @@ static void CreateMoveSelectorSprites(u8 idArrayStart)
 
         for (i = 0; i < MOVE_SELECTOR_SPRITES_COUNT; i++)
         {
-            spriteIds[i] = CreateSprite(&sMoveSelectorSpriteTemplate, i * 16 + 89, 40, subpriority);
+            u32 createdId = CreateSpriteUnchecked(&sMoveSelectorSpriteTemplate,
+                                                  i * 16 + 89, 40, subpriority);
+
+            if (createdId >= MAX_SPRITES)
+            {
+                u8 j;
+
+                for (j = 0; j < i; j++)
+                {
+                    DestroySprite(&gSprites[spriteIds[j]]);
+                    spriteIds[j] = SPRITE_NONE;
+                }
+                for (; i < MOVE_SELECTOR_SPRITES_COUNT; i++)
+                    spriteIds[i] = SPRITE_NONE;
+                return;
+            }
+            spriteIds[i] = (u8)createdId;
             if (i == 0)
                 StartSpriteAnim(&gSprites[spriteIds[i]], 4); // left
             else if (i == 9)
