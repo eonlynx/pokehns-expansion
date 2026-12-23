@@ -1133,15 +1133,20 @@ static inline enum BattlerId GetOpposingSideBattler(enum BattlerId battler)
     return GetBattlerAtPosition(BATTLE_OPPOSITE(GetBattlerSide(battler)));
 }
 
+// Shared placeholder returned when a battler has no party slot (e.g. TCG
+// promotions). Keeping it as one global avoids a 100-byte static copy in every
+// translation unit that inlines GetBattlerMon, which otherwise eats ~4.5 KB of
+// IWRAM and starves the stack.
+extern struct Pokemon gEmptyBattlerMon;
+
 static inline struct Pokemon* GetBattlerMon(enum BattlerId battler)
 {
-    static struct Pokemon sEmptyBattlerMon;
     u32 index = gBattlerPartyIndexes[battler];
 
     // PARTY_SIZE is the TCG promotion sentinel ("no party slot yet"). Returning
     // &party[PARTY_SIZE] read unrelated EWRAM as an invalid species.
     if (index >= PARTY_SIZE)
-        return &sEmptyBattlerMon;
+        return &gEmptyBattlerMon;
     return !IsOnPlayerSide(battler) ? &gEnemyParty[index] : &gPlayerParty[index];
 }
 

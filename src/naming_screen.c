@@ -1540,7 +1540,7 @@ static void CreateShinyStarSprite(void)
     if (gfxBuffer == NULL)
         return;
 
-    LZ77UnCompWram(sShinyStarTiles, gfxBuffer);
+    FastLZ77UnCompWram(sShinyStarTiles, gfxBuffer);
 
     // Load sprite sheet and palette
     sheet.data = gfxBuffer;
