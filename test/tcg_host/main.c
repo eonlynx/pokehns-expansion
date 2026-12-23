@@ -2577,7 +2577,8 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(startMenu, "#include \"tcg.h\"") != NULL
            && strstr(startMenu, "if (Tcg_IsModeEnabled())\n            ShowDeckStorageSystem(CB2_ReturnToField);\n        else\n            SetMainCallback2(CB2_PartyMenuFromStartMenu);") != NULL,
               "start menu opens the deck PC only when TCG mode is enabled and preserves the HnS party menu otherwise");
-        Check(strstr(startMenu, "if (action == MENU_ACTION_POKEMON && Tcg_IsModeEnabled())\n                text = COMPOUND_STRING(\"DECK\");") != NULL
+        Check(strstr(startMenu, "static const u8 sText_MenuDeck[] = _(\"DECK\");") != NULL
+           && strstr(startMenu, "if (action == MENU_ACTION_POKEMON && Tcg_IsModeEnabled())\n                text = sText_MenuDeck;") != NULL
            && strstr(startMenu, "StringExpandPlaceholders(gStringVar4, text);") != NULL,
               "start menu relabels Pokemon as DECK only in TCG mode without changing gText_MenuPokemon");
     }

@@ -206,6 +206,7 @@ static const struct WindowTemplate sWindowTemplate_PyramidPeak = {
 };
 
 static const u8 sText_MenuDebug[] = _("DEBUG");
+static const u8 sText_MenuDeck[] = _("DECK");
 
 static const struct MenuAction sStartMenuItems[] =
 {
@@ -573,7 +574,7 @@ static bool32 PrintStartMenuActions(s8 *pIndex, u32 count)
             const u8 *text = sStartMenuItems[action].text;
 
             if (action == MENU_ACTION_POKEMON && Tcg_IsModeEnabled())
-                text = COMPOUND_STRING("DECK");
+                text = sText_MenuDeck;
             StringExpandPlaceholders(gStringVar4, text);
             AddTextPrinterParameterized(GetStartMenuWindowId(), FONT_NORMAL, gStringVar4, 8, (index << 4) + 9, TEXT_SKIP_DRAW, NULL);
         }

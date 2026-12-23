@@ -176,9 +176,15 @@ void TcgMessage_PrepareWindow(u8 windowId)
     TcgUi_ClearWindowWithBattleFill(windowId);
 }
 
+// Battle text printers keep the string pointer until the typewriter finishes,
+// so the stripped copy passed to BattlePutTextOnWindow must outlive this call.
+// One buffer per battle message window allows prompt and action menu text to
+// be visible at the same time without overwriting each other.
+static EWRAM_DATA u8 sTcgPrintedText[3][256];
+
 void TcgMessage_Print(u8 windowId, const u8 *text)
 {
-    u8 printedText[256];
+    u8 *printedText = sTcgPrintedText[windowId < ARRAY_COUNT(sTcgPrintedText) ? windowId : 0];
     u32 len = 0;
 
     // The TCG message layer owns every advance (engine waitmessage timeouts
@@ -188,7 +194,7 @@ void TcgMessage_Print(u8 windowId, const u8 *text)
     // engine prints follow the same contract as TcgMessage_Copy().
     if (text != NULL)
     {
-        while (len < ARRAY_COUNT(printedText) - 1 && text[len] != EOS)
+        while (len < 255 && text[len] != EOS)
         {
             printedText[len] = text[len];
             len++;
