@@ -876,6 +876,10 @@ bool8 BattleLoadAllHealthBoxesGfx(u8 state)
     struct SpritePalette palettes[2];
 
     if (state != 0)
+        TCG_LOG("[TCG-HPBOX] loadGfx state=%d flags=%08X dbl=%d",
+                state, gBattleTypeFlags, IsDoubleBattle());
+
+    if (state != 0)
     {
         if (state == 1)
         {

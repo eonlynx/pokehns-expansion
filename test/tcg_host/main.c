@@ -1897,7 +1897,11 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
            && strstr(battleAnim, "bool32 IsBattleAnimScriptIdle(void)") != NULL
            && strstr(battleAnim, "BattleAnim_ClearMonBgTasks();") != NULL
            && strstr(battleAnim, "BattleAnim_CancelCompletionTasks();") != NULL
-           && strstr(battleAnim, "sBattleAnimScriptRetAddr = NULL;") != NULL
+           && strstr(battleAnim, "sBattleAnimScriptRetAddr[MAX_ANIM_CALL_DEPTH]") != NULL
+           && strstr(battleAnim, "sBattleAnimScriptCallDepth = 0;") != NULL
+           && strstr(battleAnim, "sBattleAnimScriptRetAddr[sBattleAnimScriptCallDepth++] = sBattleAnimScriptPtr + 4;") != NULL
+           && strstr(battleAnim, "sBattleAnimScriptRetAddr[sBattleAnimScriptCallDepth] = 0;") != NULL
+           && strstr(battleAnim, "sBattleAnimScriptCallDepth--;") != NULL
            && strstr(battleAnim, "sAnimSpriteIndexArray[i] = 0xFFFF;") != NULL,
               "animation reset/abort and idle checks clean scripts, monbg tasks and tracked tags");
         Check(strstr(gfxSfx, "void BattleAnim_CancelCompletionTasks(void)") != NULL
@@ -4187,6 +4191,11 @@ static void TestTcgBattleIntegrationParityInHost(void)
         Check(strstr(mainSrc, "if (tableId == B_WIN_PP)\n            return 8 * TILE_WIDTH;") != NULL
            && strstr(mainSrc, "if (tableId == B_WIN_PP_REMAINING)\n            return 0;") != NULL,
               "GetBattleWindowTemplatePixelWidth reflects the TCG PP window patches");
+
+        Check(strstr(mainSrc, "memset(&gBattleMons, 0, sizeof(struct BattlePokemon) * MAX_BATTLERS_COUNT);") != NULL
+           && strstr(mainSrc, "TCG_LOG(\"[TCG-BOOT] freeReset flags=%08X hp=%d/%d species=%d/%d\",") != NULL
+           && strstr(mainSrc, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))\n        {\n            for (enum BattlerId i = 0; i < MAX_BATTLERS_COUNT; i++)") != NULL,
+               "TCG battle end clears the full gBattleMons array before runtime reset while vanilla keeps species cleanup");
     }
 
     if (battleMessage != NULL && battleMessageHeader != NULL && tcgMessage != NULL)
@@ -4291,6 +4300,10 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(commandsSrc, "#include \"tcg_visual.h\"") != NULL
            && strstr(commandsSrc, "TcgAnim_RequestPairWithArg(battler, battler, B_ANIM_STATS_CHANGE, statAnimId);") != NULL,
               "TCG stat-change sparkle routes through the TCG animation owner instead of a dropped controller command");
+        Check(commandsSrc != NULL
+           && strstr(commandsSrc, "[TCG-MSG] resultMessage suppressed superEffective") != NULL
+           && strstr(commandsSrc, "[TCG-MSG] resultMessage suppressed notVeryEffective") != NULL,
+               "TCG suppresses vanilla effectiveness result messages like the reference");
         Check(fieldEffectSrc != NULL && CountSubstring(fieldEffectSrc, "if (Tcg_IsModeEnabled() && nPokemon == 0)") == 2,
               "TCG heal and Hall of Fame effects keep six ball slots when the RPG party is empty");
         Check(avatarSrc != NULL
@@ -4362,6 +4375,33 @@ static void TestTcgBattleIntegrationParityInHost(void)
     {
         Check(strstr(tcgSrc, "TcgMessage_BeginBattle();\n    TcgTurn_Reset();") != NULL,
               "new TCG duels clear the battle-end fade lock before rebuilding UI state");
+        Check(strstr(tcgSrc, "[TCG-BOOT] wildInit species=%d card=%d heldItem=%d flags=%08X") != NULL
+           && strstr(tcgSrc, "[TCG-FAINT] knockedOut side=%d slot=%d card=%d nick=%s") != NULL,
+              "wild mapping and KO message paths emit TCG debug traces");
+    }
+
+    {
+        char *visualSrc = ReadSourceFile("src/tcg_visual.c");
+        char *controllerSrc = ReadSourceFile("src/battle_controllers.c");
+        char *commandsTraceSrc = ReadSourceFile("src/battle_script_commands.c");
+        Check(visualSrc != NULL && controllerSrc != NULL
+           && strstr(visualSrc, "[TCG-ANIM] moveWatchdog") == NULL
+           && strstr(controllerSrc, "[TCG-ANIM] moveWatchdog") != NULL
+           && strstr(visualSrc, "[TCG-ENERGY] attachAnim") != NULL
+           && strstr(visualSrc, "[TCG-VIS] restoreReset") != NULL
+           && strstr(visualSrc, "[TCG-ANIM] timeoutReset") != NULL,
+              "move, Energy, restore and timeout paths emit TCG debug traces");
+        Check(battleInterface != NULL
+           && strstr(battleInterface, "[TCG-HPBOX] resetRuntime") != NULL
+           && strstr(battleInterface, "[TCG-HPBOX] create battler=") != NULL
+           && strstr(battleInterface, "[TCG-HPBOX] visible") != NULL
+           && strstr(tcgMessage, "[TCG-MSG] uiShow") != NULL
+           && commandsTraceSrc != NULL
+           && strstr(commandsTraceSrc, "[TCG-WILDEND] tryDropItems") != NULL,
+              "healthbox, message and wild-end paths emit TCG debug traces");
+        free(visualSrc);
+        free(controllerSrc);
+        free(commandsTraceSrc);
     }
 
     free(reshow);

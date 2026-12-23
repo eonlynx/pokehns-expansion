@@ -95,6 +95,9 @@ static void TcgBattlerVisual_ForceVisible(u8 side)
 
 void TcgAnim_Reset(void)
 {
+    TCG_LOG("[TCG-ANIM] reset count=%d head=%d tail=%d wait=%d active=%d visual=%d sound=%d",
+            sTcgAnimCount, sTcgAnimHead, sTcgAnimTail, sTcgAnimWaitFrames,
+            gAnimScriptActive, gAnimVisualTaskCount, gAnimSoundTaskCount);
     if (sTcgAnimTaskId < NUM_TASKS
      && gTasks[sTcgAnimTaskId].isActive
      && gTasks[sTcgAnimTaskId].func == Task_TcgAnimQueue)
@@ -173,6 +176,9 @@ void TcgAnim_Reset(void)
 
 static void TcgAnim_ResetForTimeout(void)
 {
+    TCG_LOG("[TCG-ANIM] timeoutReset count=%d wait=%d active=%d visual=%d sound=%d",
+            sTcgAnimCount, sTcgAnimWaitFrames, gAnimScriptActive,
+            gAnimVisualTaskCount, gAnimSoundTaskCount);
     // Release temporary animation tiles/palettes and lost task counters before
     // the normal reset restores the Active sprites, Bench layer and palettes.
     BattleAnim_AbortAll();
@@ -190,7 +196,12 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
     if (battler >= gBattlersCount)
         return;
     if (!IsBattlerAlive(battler))
+    {
+        TCG_LOG("[TCG-VIS] restoreSkipDead battler=%d sp=%d hp=%d absent=%02X",
+                battler, gBattleMons[battler].species, gBattleMons[battler].hp,
+                gAbsentBattlerFlags);
         return;
+    }
     if (TcgBattlerVisual_IsSwitchHeld(GetBattlerSide(battler)))
         return; // the retreat hold owns the two switch halves
 
@@ -206,7 +217,19 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
          || gSprites[spriteId].oam.affineMode != ST_OAM_AFFINE_NORMAL
          || gSprites[spriteId].oam.objMode != ST_OAM_OBJ_NORMAL
          || gSprites[spriteId].affineAnimPaused)
+        {
+            TCG_LOG("[TCG-VIS] restoreReset battler=%d sprite=%d inv=%d x2=%d y2=%d aff=%d obj=%d paused=%d",
+                    battler, spriteId, gSprites[spriteId].invisible,
+                    gSprites[spriteId].x2, gSprites[spriteId].y2,
+                    gSprites[spriteId].oam.affineMode,
+                    gSprites[spriteId].oam.objMode,
+                    gSprites[spriteId].affineAnimPaused);
             ResetSpriteRotScale(spriteId);
+            TCG_LOG("[TCG-VIS] restoreAfter battler=%d aff=%d obj=%d paused=%d",
+                    battler, gSprites[spriteId].oam.affineMode,
+                    gSprites[spriteId].oam.objMode,
+                    gSprites[spriteId].affineAnimPaused);
+        }
 
         gSprites[spriteId].invisible = FALSE;
         gSprites[spriteId].x2 = 0;
@@ -217,7 +240,13 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
 
     healthboxId = gHealthboxSpriteIds[battler];
     if (healthboxId < MAX_SPRITES && gSprites[healthboxId].inUse)
+    {
+        TCG_LOG("[TCG-VIS] restoreHealthbox battler=%d side=%d box=%d wasInv=%d revealed=%d",
+                battler, GetBattlerSide(battler), healthboxId,
+                gSprites[healthboxId].invisible,
+                gTcgBattleState.opponentActiveRevealed);
         SetHealthboxSpriteVisible(healthboxId);
+    }
 }
 
 static void TcgRestoreAllActiveSprites(void)
@@ -436,6 +465,8 @@ bool32 TcgAnim_RequestPairWithArg(enum BattlerId attacker, enum BattlerId target
     request->frames = 0;
     sTcgAnimTail = (sTcgAnimTail + 1) % TCG_ANIM_QUEUE_SIZE;
     sTcgAnimCount++;
+    TCG_LOG("[TCG-ANIM] queueReq attacker=%d target=%d anim=%d arg=%d count=%d",
+            attacker, target, animId, argument, sTcgAnimCount);
 
     if (sTcgAnimTaskId < NUM_TASKS
      && gTasks[sTcgAnimTaskId].isActive
@@ -489,6 +520,9 @@ static void Task_TcgAnimQueue(u8 taskId)
     sTcgAnimCount--;
     sTcgAnimWaitFrames = 0;
 
+    TCG_LOG("[TCG-ANIM] popReq attacker=%d target=%d anim=%d arg=%d remaining=%d",
+            request.attacker, request.target, request.animId, request.argument,
+            sTcgAnimCount);
     TryHandleLaunchBattleTableAnimation(request.target, request.attacker,
                                         request.target, request.animId, request.argument);
 }
@@ -647,10 +681,16 @@ static void Task_TcgEnergySettle(u8 taskId)
         // Timeout: abort the stuck animation owner, release temporary
         // tiles/palettes and restore Active sprites/Bench/palettes instead of
         // letting a foreign animation block the settle forever.
+        TCG_LOG("[TCG-ENERGY] settleTimeout mask=%02X frames=%d animBusy=%d idle=%d active=%d visual=%d sound=%d",
+                sTcgEnergySettleMask, sTcgEnergySettleFrames, TcgAnim_IsBusy(),
+                IsBattleAnimScriptIdle(), gAnimScriptActive,
+                gAnimVisualTaskCount, gAnimSoundTaskCount);
         TcgAnim_ResetForTimeout();
         return;
     }
 
+    TCG_LOG("[TCG-ENERGY] settleDone mask=%02X frames=%d",
+            sTcgEnergySettleMask, sTcgEnergySettleFrames);
     for (side = 0; side < NUM_BATTLE_SIDES; side++)
     {
         if (sTcgEnergySettleMask & (1u << side))
@@ -684,9 +724,15 @@ static void TcgEnergy_StartThemedAnimation(u8 side, u16 animationId, u16 argumen
 
     if (!TcgAnim_RequestPairWithArg(battler, battler, animationId, argument))
     {
+        TCG_LOG("[TCG-ENERGY] requestFailed side=%d battler=%d anim=%d arg=%d active=%d visual=%d sound=%d",
+                side, battler, animationId, argument, gAnimScriptActive,
+                gAnimVisualTaskCount, gAnimSoundTaskCount);
         TcgBattlerVisual_Settle(side);
         return;
     }
+
+    TCG_LOG("[TCG-ENERGY] requestQueued side=%d battler=%d anim=%d arg=%d",
+            side, battler, animationId, argument);
 
     sTcgEnergySettleMask |= 1u << side;
     sTcgEnergySettleFrames = 0;
@@ -719,6 +765,9 @@ void TcgEnergy_PlayAttachAnimation(u8 side, u8 slot, u8 energyType)
 {
     if (side >= NUM_BATTLE_SIDES)
         return;
+
+    TCG_LOG("[TCG-ENERGY] attachAnim side=%d slot=%d type=%d anim=%d",
+            side, slot, energyType, TcgEnergy_GetAnimation(energyType));
 
     // Bench slots have no full battler sprite. Use only the shared bench
     // healthbox feedback; never animate the visible Active as if the Energy

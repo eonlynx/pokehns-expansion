@@ -10,7 +10,7 @@
 // TCG diagnostic logging. Compiled out by default: the format strings and
 // call sites disappear, so a normal ROM carries no log text or mGBA traffic.
 // Enable on demand with:
-//     make firered -j12 TCG_DEBUG_LOGS=1
+//     make hns -j12 TCG_DEBUG_LOGS=1
 // The [TCG-HANG] watchdog and the [TCG-OPP]/[TCG-MSG]/[TCG-ACT] traces then
 // appear in mGBA's Tools -> View Logs -> Error tab.
 #ifndef TCG_DEBUG_LOGS

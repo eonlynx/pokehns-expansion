@@ -588,6 +588,8 @@ void CB2_InitBattle(void)
 
     if (Tcg_IsModeEnabled())
         TcgBattle_ResetAllRuntimeState();
+    TCG_LOG("[TCG-BOOT] initBattle flags=%08X modes=%d heap=%d",
+            gBattleTypeFlags, Tcg_IsModeEnabled(), gBattleTypeFlags & BATTLE_TYPE_TCG);
 
 #if T_SHOULD_RUN_MOVE_ANIM
     gLoadFail = FALSE;
@@ -6041,6 +6043,10 @@ static void HandleEndTurn_BattleWon(void)
     else
     {
         gBattlescriptCurrInstr = BattleScript_PayDayMoneyAndPickUpItems;
+        TCG_LOG("[TCG-BOOT] battleWon wild outcome=%d flags=%08X hp=%d/%d species=%d/%d",
+                gBattleOutcome, gBattleTypeFlags,
+                gBattleMons[0].hp, gBattleMons[1].hp,
+                gBattleMons[0].species, gBattleMons[1].species);
     }
 
     gBattleMainFunc = HandleEndTurn_FinishBattle;
@@ -6293,6 +6299,11 @@ static void HandleEndTurn_FinishBattle(void)
 
         if (gBattleTypeFlags & BATTLE_TYPE_TCG)
             TcgMessage_ResetForBattleEnd();
+        TCG_LOG("[TCG-BOOT] finishBattle outcome=%d flags=%08X tcg=%d ending=%d clearMons=%d/%d",
+                gBattleOutcome, gBattleTypeFlags,
+                (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0,
+                TcgMessage_BattleIsEnding(),
+                gBattleMons[0].species, gBattleMons[1].species);
         BeginFastPaletteFade(3);
         FadeOutMapMusic(5);
         if (gBattleTypeFlags & BATTLE_TYPE_TCG)
@@ -6306,10 +6317,14 @@ static void HandleEndTurn_FinishBattle(void)
             TestRunner_Battle_AfterLastTurn();
         // Clear battle mon species to avoid a bug on the next battle that causes
         // healthboxes loading incorrectly due to it trying to create a Mega Indicator
-        // if the previous battler would've had it.
-        for (enum BattlerId i = 0; i < MAX_BATTLERS_COUNT; i++)
+        // if the previous battler would've had it. TCG clears the whole battler
+        // struct in FreeResetData_ReturnToOvOrDoEvolutions like the reference.
+        if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
         {
-            gBattleMons[i].species = SPECIES_NONE;
+            for (enum BattlerId i = 0; i < MAX_BATTLERS_COUNT; i++)
+            {
+                gBattleMons[i].species = SPECIES_NONE;
+            }
         }
 
         // Set Battle Controllers to BATTLE_CONTROLLER_NONE
@@ -6332,6 +6347,13 @@ static void FreeResetData_ReturnToOvOrDoEvolutions(void)
 {
     if (!gPaletteFade.active)
     {
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        {
+            TCG_LOG("[TCG-BOOT] freeReset flags=%08X hp=%d/%d species=%d/%d",
+                    gBattleTypeFlags, gBattleMons[0].hp, gBattleMons[1].hp,
+                    gBattleMons[0].species, gBattleMons[1].species);
+            memset(&gBattleMons, 0, sizeof(struct BattlePokemon) * MAX_BATTLERS_COUNT);
+        }
         gIsFishingEncounter = FALSE;
         gIsSurfingEncounter = FALSE;
         if (gDexNavSpecies && (gBattleOutcome == B_OUTCOME_WON || gBattleOutcome == B_OUTCOME_CAUGHT))

@@ -2154,6 +2154,18 @@ static void Controller_DoMoveAnimation(enum BattlerId battler)
             sTcgMoveAnimWaitFrames[battler] = 0;
         else if (++sTcgMoveAnimWaitFrames[battler] > TCG_MOVE_ANIM_TIMEOUT_FRAMES)
         {
+            TCG_LOG("[TCG-ANIM] moveWatchdog battler=%d state=%d wait=%d move=%d active=%d cb=%08X visual=%d sound=%d aff=%d/%d",
+                    battler, animationState, sTcgMoveAnimWaitFrames[battler], move,
+                    gAnimScriptActive, (u32)gAnimScriptCallback,
+                    gAnimVisualTaskCount, gAnimSoundTaskCount,
+                    gSprites[gBattlerSpriteIds[battler]].oam.affineMode,
+                    gSprites[gBattlerSpriteIds[battler]].oam.objMode);
+            TCG_LOG("[TCG-ANIM] sprite id=%d inUse=%d inv=%d x2=%d y2=%d paused=%d",
+                    gBattlerSpriteIds[battler], gSprites[gBattlerSpriteIds[battler]].inUse,
+                    gSprites[gBattlerSpriteIds[battler]].invisible,
+                    gSprites[gBattlerSpriteIds[battler]].x2,
+                    gSprites[gBattlerSpriteIds[battler]].y2,
+                    gSprites[gBattlerSpriteIds[battler]].affineAnimPaused);
             BattleAnim_AbortAll();
             TcgAnim_Reset();
             gBattleSpritesDataPtr->healthBoxesData[battler].animationState = 0;
@@ -2177,6 +2189,7 @@ static void Controller_DoMoveAnimation(enum BattlerId battler)
     case 1:
         if (!gBattleSpritesDataPtr->healthBoxesData[battler].specialAnimActive)
         {
+            TCG_LOG("[TCG-ANIM] moveStart battler=%d move=%d flags=%08X", battler, move, gBattleTypeFlags);
             SetBattlerSpriteAffineMode(ST_OAM_AFFINE_OFF);
             DoMoveAnim(move);
             gBattleSpritesDataPtr->healthBoxesData[battler].animationState = 2;
@@ -2188,6 +2201,8 @@ static void Controller_DoMoveAnimation(enum BattlerId battler)
         {
             u8 multihit = gBattleResources->bufferA[battler][11];
 
+            TCG_LOG("[TCG-ANIM] scriptDone battler=%d move=%d visual=%d sound=%d",
+                    battler, move, gAnimVisualTaskCount, gAnimSoundTaskCount);
             SetBattlerSpriteAffineMode(ST_OAM_AFFINE_NORMAL);
             if (gBattleSpritesDataPtr->battlerData[battler].behindSubstitute && multihit < 2)
             {
@@ -2204,6 +2219,7 @@ static void Controller_DoMoveAnimation(enum BattlerId battler)
             TrySetBehindSubstituteSpriteBit(battler, gBattleResources->bufferA[battler][1] | (gBattleResources->bufferA[battler][2] << 8));
             if (gBattleTypeFlags & BATTLE_TYPE_TCG)
             {
+                TCG_LOG("[TCG-ANIM] moveComplete battler=%d move=%d", battler, move);
                 TcgAnim_EnsureActiveVisible();
                 sTcgMoveAnimWaitFrames[battler] = 0;
             }

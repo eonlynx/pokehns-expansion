@@ -1336,6 +1336,8 @@ void InitTcgBattleState(void)
             CreateTempMonFromCardId(&gParties[B_TRAINER_OPPONENT_A][0], cardId);
             TcgSetFieldCardStack(B_SIDE_OPPONENT, 0, cardId);
         }
+        TCG_LOG("[TCG-BOOT] wildInit species=%d card=%d heldItem=%d flags=%08X",
+                wildSpecies, cardId, wildHeldItem, gBattleTypeFlags);
         if (wildHeldItem != ITEM_NONE)
             SetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_HELD_ITEM, &wildHeldItem);
         for (u32 m = 1; m < PARTY_SIZE; m++)
@@ -2214,6 +2216,8 @@ static void TcgDiscardFaintedSlot(u8 side, u8 slot, struct Pokemon *party)
     ptr = StringCopy(line, nickname);
     ptr = StringCopy(ptr, TCG_TEXT_KNOCKED_OUT);
     *ptr = EOS;
+    TCG_LOG("[TCG-FAINT] knockedOut side=%d slot=%d card=%d nick=%s ending=%d outcome=%d",
+            side, slot, cardId, nickname, TcgMessage_BattleIsEnding(), gBattleOutcome);
     TcgUi_ShowMessage(B_WIN_MSG, line);
 
     // Discard the whole evolution stack, not only the top card.
@@ -2430,6 +2434,9 @@ static bool8 TcgResolveFaintSlot(u8 side, u8 slot, bool8 queueAnimation)
      || GetMonData(mon, MON_DATA_HP) != 0)
         return FALSE;
 
+    TCG_LOG("[TCG-FAINT] resolveSlot side=%d slot=%d card=%d queue=%d",
+            side, slot, GetMonCardId(mon), queueAnimation);
+
     if (slot == 0)
         promote = TcgChoosePromotionSlot(side);
 
@@ -2455,6 +2462,11 @@ static bool8 TcgResolveFaintSlot(u8 side, u8 slot, bool8 queueAnimation)
 
     if (gameDecided)
     {
+        TCG_LOG("[TCG-FAINT] gameDecided side=%d slot=%d pp=%d/%d op=%d/%d active=%d",
+                side, slot, gTcgBattleState.playerPrizePoints,
+                gTcgBattleState.playerPrizeTarget,
+                gTcgBattleState.opponentPrizePoints,
+                gTcgBattleState.opponentPrizeTarget, activeBattler);
         if (activeBattler < gBattlersCount)
         {
             gBattleMons[activeBattler].species = SPECIES_NONE;
@@ -2491,6 +2503,7 @@ static bool8 TcgResolveFaintSlot(u8 side, u8 slot, bool8 queueAnimation)
         // also reached its prize target in the same pass.
         if (side == B_SIDE_PLAYER)
         {
+            TCG_LOG("[TCG-FAINT] benchOut side=%d active=%d", side, activeBattler);
             TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_PLAYER_BENCH_OUT);
         }
         else
@@ -2501,6 +2514,7 @@ static bool8 TcgResolveFaintSlot(u8 side, u8 slot, bool8 queueAnimation)
             ptr = line + StringLength(line);
             ptr = StringCopy(ptr, COMPOUND_STRING(" has no\nBenched POKéMON!"));
             *ptr = EOS;
+            TCG_LOG("[TCG-FAINT] benchOut side=%d active=%d text=%s", side, activeBattler, line);
             TcgUi_ShowMessage(B_WIN_MSG, line);
         }
         if (activeBattler < gBattlersCount)
@@ -2584,6 +2598,8 @@ bool8 Tcg_ResolveFaints(bool8 queueAnimation)
             gBattleOutcome |= B_OUTCOME_LOST;
         }
     }
+    TCG_LOG("[TCG-FAINT] resolveDone resolved=%d outcome=%d playerOut=%d opponentOut=%d",
+            resolved, gBattleOutcome, playerOut, opponentOut);
 
     // Dark Gyarados: Final Beam pending damage is applied only after the main
     // faint pass so its own KO can safely start a new, finite pass.

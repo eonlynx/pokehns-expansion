@@ -189,7 +189,10 @@ void TcgMessage_PrepareWindow(u8 windowId)
 void TcgMessage_Print(u8 windowId, const u8 *text)
 {
     if (sTcgBattleEnding)
+    {
+        TCG_LOG("[TCG-MSG] printSuppressed win=%d text=%s", windowId, text != NULL ? text : (const u8 *)"");
         return;
+    }
     u8 *printedText = BattleGetTextCopyBuffer(windowId);
     u32 len = 0;
 
@@ -356,8 +359,8 @@ void TcgMessage_Reset(void)
         sTcgBattleEnding = FALSE;
 
     TCG_LOG(
-        "[TCG-MSG] reset count=%d cur=%d task=%d susp=%d fallback=%d age=%u",
-        sTcgMessageCount, sTcgCurrentActive, sTcgMessageTaskId,
+        "[TCG-MSG] reset ending=%d count=%d cur=%d task=%d susp=%d fallback=%d age=%u",
+        sTcgBattleEnding, sTcgMessageCount, sTcgCurrentActive, sTcgMessageTaskId,
         sTcgUiSuspended, sTcgFallbackActive,
         gMain.vblankCounter1 - sTcgMessageLastProgressFrame);
 
@@ -478,6 +481,9 @@ bool32 TcgMessage_Queue(u8 windowId, const u8 *text, u16 autoDelay)
     if (!TcgMessage_EnsureStorage())
         return FALSE;
 
+    TCG_LOG("[TCG-MSG] queue win=%d auto=%d ending=%d count=%d",
+            windowId, autoDelay, sTcgBattleEnding, sTcgMessageCount);
+
     // Backpressure without destroying the owner. When the queue is full the
     // oldest pending message is dropped; the current message and its printer
     // are never reset behind the caller's back.
@@ -529,6 +535,9 @@ void TcgUi_ShowMessageEx(u8 windowId, const u8 *text, u16 autoDelay)
 {
     if (text == NULL)
         return;
+
+    TCG_LOG("[TCG-MSG] uiShow win=%d auto=%d ending=%d text=%s",
+            windowId, autoDelay, sTcgBattleEnding, text);
 
     if (TcgMessage_Queue(windowId, text, autoDelay))
         return;

@@ -2082,6 +2082,12 @@ static void Cmd_resultmessage(void)
         switch (*moveResultFlags & ~MOVE_RESULT_MISSED)
         {
         case MOVE_RESULT_SUPER_EFFECTIVE:
+            if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+            {
+                TCG_LOG("[TCG-MSG] resultMessage suppressed superEffective attacker=%d target=%d",
+                        gBattlerAttacker, gBattlerTarget);
+                break;
+            }
             if (IsDoubleSpreadMove())
             {
                 if (ShouldPrintTwoFoesMessage(MOVE_RESULT_SUPER_EFFECTIVE))
@@ -2101,6 +2107,12 @@ static void Cmd_resultmessage(void)
                 TryInitializeTrainerSlidePlayerLandsFirstSuperEffectiveHit(BATTLE_PARTNER(gBattlerTarget));
             break;
         case MOVE_RESULT_NOT_VERY_EFFECTIVE:
+            if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+            {
+                TCG_LOG("[TCG-MSG] resultMessage suppressed notVeryEffective attacker=%d target=%d",
+                        gBattlerAttacker, gBattlerTarget);
+                break;
+            }
             if (IsDoubleSpreadMove())
             {
                 if (ShouldPrintTwoFoesMessage(MOVE_RESULT_NOT_VERY_EFFECTIVE))
@@ -2215,6 +2227,9 @@ static void Cmd_printstring(void)
     {
         u16 id = (cmd->id == 0 ? gBattleScripting.savedStringId : cmd->id);
 
+        TCG_LOG("[TCG-MSG] printstring id=%d tcg=%d ending=%d",
+                id, (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0,
+                TcgMessage_BattleIsEnding());
         gBattlescriptCurrInstr = cmd->nextInstr;
         PrepareStringBattle(id, gBattlerAttacker);
         gBattleCommunication[MSG_DISPLAY] = 1;
@@ -4001,6 +4016,9 @@ static void Cmd_dofaintanimation(void)
 
     enum BattlerId battler = GetBattlerForBattleScript(cmd->battler);
 
+    TCG_LOG("[TCG-FAINT] doFaintAnim battler=%d species=%d hp=%d flags=%08X",
+            battler, gBattleMons[battler].species, gBattleMons[battler].hp,
+            gBattleTypeFlags);
     gBattleStruct->battlerState[battler].fainted = TRUE;
 
     BtlController_EmitFaintAnimation(battler, B_COMM_TO_CONTROLLER);
@@ -15312,6 +15330,10 @@ void BS_TryGiveDroppedItems(void)
 {
     NATIVE_ARGS();
 
+    TCG_LOG("[TCG-WILDEND] tryDropItems tcg=%d flag=%d items=%d/%d",
+            (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0,
+            gSaveBlock3Ptr->challengeSettings.tx_Features_WildMonDropItems,
+            gBattleMons[B_BATTLER_0].item, gBattleMons[B_BATTLER_1].item);
     if (gSaveBlock3Ptr->challengeSettings.tx_Features_WildMonDropItems
         && !(gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_FIRST_BATTLE)))
     {
@@ -15324,6 +15346,8 @@ void BS_TryGiveDroppedItems(void)
             gLastUsedItem = gBattleMons[battlers[i]].item;
             if (gLastUsedItem != ITEM_NONE)
             {
+                TCG_LOG("[TCG-WILDEND] dropItem tcg=%d slot=%d item=%d",
+                        (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0, i, gLastUsedItem);
                 gBattleMons[battlers[i]].item = ITEM_NONE;
                 if (AddBagItem(gLastUsedItem, 1))
                     BattleScriptCall(BattleScript_DroppedItemObtained);

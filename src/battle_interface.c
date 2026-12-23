@@ -992,6 +992,9 @@ void TcgBattle_ResetAllRuntimeState(void)
 {
     bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0 || Tcg_IsModeEnabled();
 
+    TCG_LOG("[TCG-HPBOX] resetRuntime tcg=%d flags=%08X boxes=%d/%d/%d/%d",
+            tcg, gBattleTypeFlags, gHealthboxSpriteIds[0], gHealthboxSpriteIds[1],
+            gHealthboxSpriteIds[2], gHealthboxSpriteIds[3]);
     TcgHealthboxNickCache_Reset();
     TcgHealthboxCardCache_Reset();
     TcgBenchHpTextCache_Reset();
@@ -1635,6 +1638,10 @@ u8 CreateBattlerHealthboxSprites(enum BattlerId battler)
     gBattleStruct->ballSpriteIds[1] = MAX_SPRITES;
     gBattleStruct->moveInfoSpriteId = MAX_SPRITES;
 
+    TCG_LOG("[TCG-HPBOX] create battler=%d pos=%d left=%d right=%d bar=%d species=%d hp=%d",
+            battler, GetBattlerPosition(battler), healthboxLeftSpriteId,
+            healthboxRightSpriteId, healthbarSpriteId,
+            gBattleMons[battler].species, gBattleMons[battler].hp);
     return healthboxLeftSpriteId;
 }
 
@@ -1719,6 +1726,12 @@ void SetHealthboxSpriteInvisible(u8 healthboxSpriteId)
         if (healthboxSpriteId >= MAX_SPRITES || !gSprites[healthboxSpriteId].inUse)
             return;
 
+        TCG_LOG("[TCG-HPBOX] invisible id=%d battler=%d wasInv=%d hp=%d revealed=%d",
+                healthboxSpriteId, gSprites[healthboxSpriteId].hMain_Battler,
+                gSprites[healthboxSpriteId].invisible,
+                gSprites[healthboxSpriteId].hMain_Battler < MAX_BATTLERS_COUNT
+                    ? gBattleMons[gSprites[healthboxSpriteId].hMain_Battler].hp : -1,
+                gTcgBattleState.opponentActiveRevealed);
         gSprites[healthboxSpriteId].invisible = TRUE;
         if (gSprites[healthboxSpriteId].hMain_HealthBarSpriteId != SPRITE_NONE
          && gSprites[healthboxSpriteId].hMain_HealthBarSpriteId < MAX_SPRITES
@@ -1749,6 +1762,13 @@ void SetHealthboxSpriteVisible(u8 healthboxSpriteId)
         if (healthboxSpriteId >= MAX_SPRITES || !gSprites[healthboxSpriteId].inUse)
             return;
 
+        TCG_LOG("[TCG-HPBOX] visible id=%d battler=%d wasInv=%d hp=%d revealed=%d benchP=%d benchO=%d",
+                healthboxSpriteId, gSprites[healthboxSpriteId].hMain_Battler,
+                gSprites[healthboxSpriteId].invisible,
+                gSprites[healthboxSpriteId].hMain_Battler < MAX_BATTLERS_COUNT
+                    ? gBattleMons[gSprites[healthboxSpriteId].hMain_Battler].hp : -1,
+                gTcgBattleState.opponentActiveRevealed,
+                TcgBench_IsVisible(B_SIDE_PLAYER), TcgBench_IsVisible(B_SIDE_OPPONENT));
         gSprites[healthboxSpriteId].invisible = FALSE;
         rightId = gSprites[healthboxSpriteId].oam.affineParam;
         barId = gSprites[healthboxSpriteId].hMain_HealthBarSpriteId;

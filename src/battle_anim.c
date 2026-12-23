@@ -98,7 +98,8 @@ static void Task_WaitAndPlaySE(u8 taskId);
 static void LoadDefaultBg(void);
 
 EWRAM_DATA static const u8 *sBattleAnimScriptPtr = NULL;
-EWRAM_DATA static const u8 *sBattleAnimScriptRetAddr = NULL;
+EWRAM_DATA static const u8 *sBattleAnimScriptRetAddr[MAX_ANIM_CALL_DEPTH] = {0};
+EWRAM_DATA static u8 sBattleAnimScriptCallDepth = 0;
 EWRAM_DATA void (*gAnimScriptCallback)(void) = NULL;
 EWRAM_DATA static s8 sAnimFramesToWait = 0;
 EWRAM_DATA bool8 gAnimScriptActive = FALSE;
@@ -284,6 +285,7 @@ void ClearBattleAnimationVars(void)
     s32 i;
 
     sAnimFramesToWait = 0;
+    sBattleAnimScriptCallDepth = 0;
     gAnimScriptActive = FALSE;
     gAnimVisualTaskCount = 0;
     gAnimSoundTaskCount = 0;
@@ -308,13 +310,12 @@ void ClearBattleAnimationVars(void)
     gBattleAnimAttacker = 0;
     gBattleAnimTarget = 0;
     gAnimCustomPanning = 0;
-    sBattleAnimScriptRetAddr = NULL;
 }
 
 bool32 IsBattleAnimScriptIdle(void)
 {
     return !gAnimScriptActive
-        && sBattleAnimScriptRetAddr == NULL
+        && sBattleAnimScriptCallDepth == 0
         && gAnimVisualTaskCount == 0
         && gAnimSoundTaskCount == 0
         && sMonAnimTaskIdArray[0] == TASK_NONE
@@ -596,6 +597,8 @@ static void Cmd_unloadspritegfx(void)
 
 void BattleAnim_ResetAll(void)
 {
+    u32 i;
+
     // Restore the pre-completion contract: only tear down deferred monbg
     // tasks and the script stack. Do NOT free sprite tags or zero the visual /
     // sound task counters here; those belong to the active move animation.
@@ -604,7 +607,9 @@ void BattleAnim_ResetAll(void)
     gAnimScriptCallback = Nop;
 
     sBattleAnimScriptPtr = NULL;
-    sBattleAnimScriptRetAddr = NULL;
+    sBattleAnimScriptCallDepth = 0;
+    for (i = 0; i < MAX_ANIM_CALL_DEPTH; i++)
+        sBattleAnimScriptRetAddr[i] = NULL;
 
     gAnimScriptActive = FALSE;
     sAnimFramesToWait = 0;
@@ -949,6 +954,8 @@ static void Cmd_end(void)
 {
     s32 i;
     bool32 continuousAnim = FALSE;
+
+    assertf(sBattleAnimScriptCallDepth == 0, "Call depth not 0 at end of move animation");
 
     // Keep waiting as long as there are animations to be done.
     if (gAnimVisualTaskCount != 0 || gAnimSoundTaskCount != 0
@@ -1590,14 +1597,18 @@ static void Cmd_blendoff(void)
 
 static void Cmd_call(void)
 {
+    assertf(sBattleAnimScriptCallDepth + 1 < MAX_ANIM_CALL_DEPTH, "Max animation call depth exceeded");
     sBattleAnimScriptPtr++;
-    sBattleAnimScriptRetAddr = sBattleAnimScriptPtr + 4;
+    sBattleAnimScriptRetAddr[sBattleAnimScriptCallDepth++] = sBattleAnimScriptPtr + 4;
     sBattleAnimScriptPtr = T2_READ_PTR(sBattleAnimScriptPtr);
 }
 
 static void Cmd_return(void)
 {
-    sBattleAnimScriptPtr = sBattleAnimScriptRetAddr;
+    assertf(sBattleAnimScriptCallDepth > 0, "return with empty call stack");
+    sBattleAnimScriptPtr = sBattleAnimScriptRetAddr[sBattleAnimScriptCallDepth - 1];
+    sBattleAnimScriptRetAddr[sBattleAnimScriptCallDepth] = 0;
+    sBattleAnimScriptCallDepth--;
 }
 
 static void Cmd_setarg(void)
