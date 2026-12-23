@@ -3066,6 +3066,11 @@ static void TestTcgPhase4CBattleAnimationsInHost(void)
            && strstr(battleAnim, "void BattleAnim_AbortAll(void)") != NULL
            && strstr(battleAnim, "bool32 IsBattleAnimScriptIdle(void)") != NULL,
               "TCG animation cache, general-animation fallback and completion/reset cleanup are guarded and present");
+        Check(strstr(battleAnim, "gAnimVisualTaskCount++;\n    taskFunc(taskId);") != NULL
+           && strstr(battleAnim, "gAnimVisualTaskCount++;\n        taskFunc(taskId);") != NULL
+           && strstr(battleAnim, "gAnimVisualTaskCount++;\n    if (CreateSpriteAndAnimate(") != NULL
+           && strstr(battleAnim, "gAnimVisualTaskCount++;\n        if (CreateSpriteAndAnimate(") != NULL,
+              "visual counters are incremented before synchronous animation callbacks so self-destroying level-up tasks finish cleanly");
     }
     if (battleAnimHeader != NULL)
     {

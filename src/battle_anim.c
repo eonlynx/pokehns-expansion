@@ -767,13 +767,18 @@ static void Cmd_createsprite(void)
 
     subpriority = GetSubpriorityForMoveAnim(argVar);
 
+    // Count the visual before CreateSpriteAndAnimate runs the callback: a
+    // callback that destroys itself synchronously must decrement a real count
+    // instead of wrapping/being clamped at zero. Roll back if creation failed.
+    gAnimVisualTaskCount++;
     if (CreateSpriteAndAnimate(template,
         GetBattlerSpriteCoord(gBattleAnimTarget, BATTLER_COORD_X_2),
         GetBattlerSpriteCoord(gBattleAnimTarget, BATTLER_COORD_Y_PIC_OFFSET),
-        subpriority) != MAX_SPRITES) // Don't increment the task count if the sprite couldn't be created(i.e. there are too many created sprites atm).
-     {
-         gAnimVisualTaskCount++;
-     }
+        subpriority) == MAX_SPRITES) // Don't keep the count if the sprite couldn't be created.
+    {
+        if (gAnimVisualTaskCount > 0)
+            gAnimVisualTaskCount--;
+    }
 }
 
 static void CreateSpriteOnTargets(const struct SpriteTemplate *template, u8 argVar, u8 battlerArgIndex, u8 argsCount, bool32 overwriteAnimTgt)
@@ -802,12 +807,15 @@ static void CreateSpriteOnTargets(const struct SpriteTemplate *template, u8 argV
         if (overwriteAnimTgt)
             gBattleAnimArgs[battlerArgIndex] = targets[i];
 
+        // Count before the callback (see Cmd_createsprite) and roll back on failure.
+        gAnimVisualTaskCount++;
         if (CreateSpriteAndAnimate(template,
             GetBattlerSpriteCoord(battler, BATTLER_COORD_X_2),
             GetBattlerSpriteCoord(battler, BATTLER_COORD_Y_PIC_OFFSET),
-            subpriority) != MAX_SPRITES) // Don't increment the task count if the sprite couldn't be created(i.e. there are too many created sprites atm).
+            subpriority) == MAX_SPRITES) // Don't keep the count if the sprite couldn't be created.
         {
-            gAnimVisualTaskCount++;
+            if (gAnimVisualTaskCount > 0)
+                gAnimVisualTaskCount--;
         }
     }
 }
@@ -886,8 +894,11 @@ static void Cmd_createvisualtask(void)
     }
 
     taskId = CreateTask(taskFunc, taskPriority);
-    taskFunc(taskId);
+    // Count the task before its first callback: tasks that destroy themselves
+    // immediately (level-up healthbox palette tasks) must decrement a real
+    // count instead of producing a spurious wrap/clamp.
     gAnimVisualTaskCount++;
+    taskFunc(taskId);
 }
 
 static void Cmd_createvisualtaskontargets(void)
@@ -929,8 +940,8 @@ static void Cmd_createvisualtaskontargets(void)
     {
         gBattleAnimArgs[battlerArgIndex] = targets[i];
         taskId = CreateTask(taskFunc, taskPriority);
-        taskFunc(taskId);
         gAnimVisualTaskCount++;
+        taskFunc(taskId);
     }
 }
 
