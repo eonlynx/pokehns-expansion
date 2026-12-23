@@ -2838,6 +2838,15 @@ static void TryCorrectShedinjaLanguage(struct Pokemon *mon)
 
 u32 GetBattleWindowTemplatePixelWidth(u32 windowsType, u32 tableId)
 {
+    // BattleInitBgsAndWindows patches these two windows for TCG: B_WIN_PP is
+    // widened to 8 tiles for card info and B_WIN_PP_REMAINING is removed.
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
+    {
+        if (tableId == B_WIN_PP)
+            return 8 * TILE_WIDTH;
+        if (tableId == B_WIN_PP_REMAINING)
+            return 0;
+    }
     return gBattleWindowTemplates[windowsType][tableId].width * 8;
 }
 

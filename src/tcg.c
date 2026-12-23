@@ -44,6 +44,7 @@
 #include "data/tcg_decks.h"
 #include "data/trainer_tcg_decks.h"
 #include "data/trainer_variant_decks.h"
+#include "data/tcg_hns_species_fallback.h"
 #if IS_HNS
 #include "data/trainer_tcg_decks_hns.h"
 #endif
@@ -489,6 +490,52 @@ u16 GetRandomCardIdFromSpecies(u16 species)
     }
 
     return GetCardIdFromSpecies(species);
+}
+
+static u16 GetHnsFallbackSpecies(u16 species)
+{
+    for (u32 i = 0; i < ARRAY_COUNT(sTcgHnsSpeciesFallback); i++)
+    {
+        if (sTcgHnsSpeciesFallback[i][0] == species)
+            return sTcgHnsSpeciesFallback[i][1];
+    }
+    return species;
+}
+
+// A wild encounter in TCG mode must always be created from a real card so its
+// species, card ID, displayed name and legal moves all agree. HnS species
+// without a card use the shared tools/hns_species_fallback.py correlation;
+// any species missing from that table gets a same-type Basic card instead.
+static u16 GetFallbackWildCardId(u16 species)
+{
+    u16 mappedSpecies = GetHnsFallbackSpecies(species);
+    u16 cardId = 0;
+
+    if (mappedSpecies != species)
+        cardId = GetRandomCardIdFromSpecies(mappedSpecies);
+    if (cardId != 0)
+        return cardId;
+
+    {
+        enum Type type = (species < NUM_SPECIES) ? GetSpeciesType(species, 0) : TYPE_NORMAL;
+        u16 anyBasic = 0;
+
+        for (u16 i = 1; i <= gTcgCardCount; i++)
+        {
+            const struct TcgCardInfo *info = &gTcgCards[i];
+
+            if (info->cardType != CARD_TYPE_POKEMON_BASIC || info->encounterWeight == 0)
+                continue;
+            if (anyBasic == 0)
+                anyBasic = i;
+            if (info->species != SPECIES_NONE && GetSpeciesType(info->species, 0) == type)
+                return i;
+        }
+        if (anyBasic != 0)
+            return anyBasic;
+    }
+
+    return 0;
 }
 
 // Resolve a vanilla party species to the Basic Pokémon of its TCG evolution
@@ -1323,6 +1370,8 @@ void InitTcgBattleState(void)
         u16 wildSpecies = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES);
         u16 wildHeldItem = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_HELD_ITEM);
         u16 cardId = GetRandomCardIdFromSpecies(wildSpecies);
+        if (cardId == 0)
+            cardId = GetFallbackWildCardId(wildSpecies);
         if (cardId != 0)
         {
             CreateTempMonFromCardId(&gParties[B_TRAINER_OPPONENT_A][0], cardId);

@@ -14,6 +14,7 @@
 #include "sprite.h"
 #include "string_util.h"
 #include "text.h"
+#include "tcg.h"
 #include "window.h"
 #include "constants/songs.h"
 #include "constants/speaker_names.h"
@@ -648,6 +649,13 @@ static u32 RenderFont(struct TextPrinter *textPrinter)
 {
     u32 ret;
     u16 (*fontFunction)(struct TextPrinter *x) = gFonts[textPrinter->printerTemplate.fontId].fontFunction;
+
+    // The lookup table is global, but TCG screens can have two live printers
+    // with different colors (message + menu/YesNo). Regenerate the table for
+    // the printer that is actually rendering to avoid color bleed between
+    // them. Vanilla/HnS mode keeps the original renderer path untouched.
+    if (Tcg_IsModeEnabled())
+        GenerateFontHalfRowLookupTable(textPrinter->printerTemplate.color);
 
     do
     {

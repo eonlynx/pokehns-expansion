@@ -4101,10 +4101,16 @@ static void TestTcgBattleIntegrationParityInHost(void)
     char *tcgMessage = ReadSourceFile("src/tcg_message.c");
     char *battleInterface = ReadSourceFile("src/battle_interface.c");
     char *gfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
+    char *textSrc = ReadSourceFile("src/text.c");
+    char *moveEffects = ReadSourceFile("src/data/battle_move_effects.h");
+    char *tcgSrc = ReadSourceFile("src/tcg.c");
+    char *hnsFallback = ReadSourceFile("src/data/tcg_hns_species_fallback.h");
 
     Check(reshow != NULL && mainSrc != NULL && battleMessage != NULL
        && battleMessageHeader != NULL && tcgMessage != NULL
-       && battleInterface != NULL && gfxSfx != NULL,
+       && battleInterface != NULL && gfxSfx != NULL
+       && textSrc != NULL && moveEffects != NULL
+       && tcgSrc != NULL && hnsFallback != NULL,
           "TCG battle integration sources are readable by the host harness");
 
     if (reshow != NULL)
@@ -4133,6 +4139,10 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(mainSrc, "FreeMonSpritesGfx();\n            FreeBattleSpritesData();\n            FreeBattleResources();") != NULL
            && strstr(mainSrc, "if (Tcg_IsModeEnabled())\n        TcgBattle_ResetAllRuntimeState();") != NULL,
               "CB2_InitBattle releases stale battle allocations and resets TCG runtime state before sprites");
+
+        Check(strstr(mainSrc, "if (tableId == B_WIN_PP)\n            return 8 * TILE_WIDTH;") != NULL
+           && strstr(mainSrc, "if (tableId == B_WIN_PP_REMAINING)\n            return 0;") != NULL,
+              "GetBattleWindowTemplatePixelWidth reflects the TCG PP window patches");
     }
 
     if (battleMessage != NULL && battleMessageHeader != NULL && tcgMessage != NULL)
@@ -4148,12 +4158,44 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(tcgMessage, "BattlePutTextOnWindow(printedText, windowId | B_WIN_COPYTOVRAM);") != NULL
            && strstr(tcgMessage, "sTcgPrintedText") == NULL,
               "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text");
+
+        Check(strstr(battleMessage, "if (windowId == B_WIN_ACTION_MENU\n     && ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))\n        printerTemplate.fontId = FONT_NARROW;") != NULL,
+              "TCG action menu uses FONT_NARROW without changing vanilla window fonts");
     }
 
     if (battleInterface != NULL)
     {
         Check(strstr(battleInterface, "void TcgBattle_ResetAllRuntimeState(void)\n{\n    bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0 || Tcg_IsModeEnabled();") != NULL,
               "TCG runtime reset also clears stale sprite ids before the TCG battle flag is set");
+
+        Check(strstr(battleInterface, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n    {\n        if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n            return BATTLE_COORDS_SINGLES;\n        return BATTLE_COORDS_DOUBLES;\n    }") != NULL,
+              "TCG active healthboxes use the doubles layout while Safari and vanilla keep theirs");
+    }
+
+    if (textSrc != NULL)
+    {
+        Check(strstr(textSrc, "if (Tcg_IsModeEnabled())\n        GenerateFontHalfRowLookupTable(textPrinter->printerTemplate.color);") != NULL,
+              "TCG RenderFont refreshes the font lookup table per active printer");
+    }
+
+    if (moveEffects != NULL)
+    {
+        Check(strstr(moveEffects, "[EFFECT_TCG_COIN_DAMAGE_BONUS] =\n        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },") != NULL
+           && strstr(moveEffects, "[EFFECT_TCG_RULE_POST] =\n        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },") != NULL
+           && CountSubstring(moveEffects, "BattleScript_EffectHit, .battleTvScore = 0 },") >= 18,
+              "all TCG-only move effects resolve to an engine battle script");
+    }
+
+    if (tcgSrc != NULL && hnsFallback != NULL)
+    {
+        Check(strstr(tcgSrc, "#include \"data/tcg_hns_species_fallback.h\"") != NULL
+           && strstr(tcgSrc, "static u16 GetFallbackWildCardId(u16 species)") != NULL
+           && strstr(tcgSrc, "if (cardId == 0)\n            cardId = GetFallbackWildCardId(wildSpecies);") != NULL,
+              "uncarded wild species map through the HnS fallback correlation before card conversion");
+
+        Check(strstr(hnsFallback, "{ SPECIES_SENTRET, SPECIES_RATTATA },") != NULL
+           && CountSubstring(hnsFallback, "{ SPECIES_") >= 162,
+              "runtime HnS species fallback table matches tools/hns_species_fallback.py");
     }
 
     if (gfxSfx != NULL)
@@ -4172,6 +4214,10 @@ static void TestTcgBattleIntegrationParityInHost(void)
     free(tcgMessage);
     free(battleInterface);
     free(gfxSfx);
+    free(textSrc);
+    free(moveEffects);
+    free(tcgSrc);
+    free(hnsFallback);
 }
 
 int main(void)

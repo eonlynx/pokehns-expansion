@@ -626,6 +626,17 @@ static const union TextColor sHealthBoxTextColor =
 // The same goes for a 2 vs 1 where opponent has only one pokemon.
 enum BattleCoordTypes GetBattlerCoordsIndex(enum BattlerId battler)
 {
+    // TCG uses the doubles Active layout for its 1v1 battles so the Active
+    // healthboxes never collide with the dedicated bench / Bag / Run areas.
+    // Safari keeps the singles layout. Vanilla/HnS battles retain their
+    // original layout selection below.
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
+    {
+        if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
+            return BATTLE_COORDS_SINGLES;
+        return BATTLE_COORDS_DOUBLES;
+    }
+
     if (GetBattlerPosition(battler) == B_POSITION_PLAYER_LEFT && gPlayerPartyCount == 1 && !(gBattleTypeFlags & BATTLE_TYPE_MULTI))
         return BATTLE_COORDS_SINGLES;
     else if (GetBattlerPosition(battler) == B_POSITION_OPPONENT_LEFT && gEnemyPartyCount == 1 && !(gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS))

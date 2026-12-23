@@ -2242,4 +2242,46 @@ const struct BattleMoveEffect gBattleMoveEffects[NUM_BATTLE_MOVE_EFFECTS] =
         .battleScript = BattleScript_EffectHit,
         .battleTvScore = 0, // TODO: Assign points
     },
+
+    // TCG-only effects. They are inert engine effects: damage, coin flips and
+    // condition riders are resolved by TcgMove_ApplyPostAnimationEffect().
+    // Giving them unique IDs prevents vanilla multi-hit/status/trap branches
+    // from inheriting the card move (for example Population Bomb for Leech
+    // Seed).
+    [EFFECT_TCG_COIN_DAMAGE_BONUS] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_SELF_DAMAGE_COIN] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_DISCARD_USER_ENERGY] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_DISCARD_TARGET_ENERGY] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_BENCH_SNIPER] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_HEAL_USER] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_DISABLE_MOVE] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_BLIND_TARGET] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_DAMAGE_MULTI_COIN] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_SELF_DAMAGE_FIXED] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_SCALING_ENERGY] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_SCALING_DAMAGE_SELF] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_INFLICT_POISON] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_INFLICT_SLEEP] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_INFLICT_PARALYSIS] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_INFLICT_CONFUSION] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_RULE_DAMAGE] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
+    [EFFECT_TCG_RULE_POST] =
+        { .battleScript = BattleScript_EffectHit, .battleTvScore = 0 },
 };
