@@ -2664,67 +2664,67 @@ static void TestTcgPhase4CMusicInHost(void)
         const char *player;
     } sExpectedMappings[] = {
         { "MUS_HG_INTRO", "mus_tcg_titlescreen_tcg1_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_TITLE", "mus_tcg_titlescreen_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_NEW_GAME", "mus_tcg_pcmainmenu_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_NEW_BARK", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_CHERRYGROVE", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_GOLDENROD", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_ECRUTEAK", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_LAVENDER", "mus_tcg_fort3_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VERMILION", "mus_tcg_grblimp_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_ROUTE1", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_ROUTE3", "mus_tcg_fort2_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_ROUTE11", "mus_tcg_fort4_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_ROUTE24", "mus_tcg_fort1_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_ROUTE29", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_ROUTE47", "mus_tcg_fort2_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VICTORY_ROAD", "mus_tcg_fort4_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_POKEMON_LEAGUE", "mus_tcg_grcastle_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_POKE_CENTER", "mus_tcg_club1_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_POKE_MART", "mus_tcg_club1_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_GYM", "mus_tcg_club2_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_ELM_LAB", "mus_tcg_club3_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_OAK", "mus_tcg_ishihara_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_SPROUT_TOWER", "mus_tcg_fort1_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_UNION_CAVE", "mus_tcg_fort2_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_BURNED_TOWER", "mus_tcg_fort3_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_TEAM_ROCKET_HQ", "mus_tcg_groverworld_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_ICE_PATH", "mus_tcg_fort4_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_DRAGONS_DEN", "mus_tcg_grcastle_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_CYCLING", "mus_tcg_grblimp_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_SURF", "mus_tcg_grblimp_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_SS_AQUA", "mus_tcg_grblimp_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_GAME_CORNER", "mus_tcg_gamecenter_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_ROCKET_TAKEOVER", "mus_tcg_groverworld_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_HALL_OF_FAME", "mus_tcg_hallofhonor_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_CREDITS", "mus_tcg_credits_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_TITLE", "gbs_titlescreen_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_NEW_GAME", "gbs_mainmenu_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_NEW_BARK", "gbs_newbarktown_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_CHERRYGROVE", "gbs_cherrygrovecity_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_GOLDENROD", "gbs_goldenrodcity_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ECRUTEAK", "gbs_ecruteakcity_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_LAVENDER", "gbs_lavendertown_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VERMILION", "gbs_vermilioncity_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROUTE1", "gbs_route1_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROUTE3", "gbs_route3_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROUTE11", "gbs_route12_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROUTE24", "gbs_hg_route24_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROUTE29", "gbs_route29_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROUTE47", "gbs_hg_route47_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VICTORY_ROAD", "gbs_victoryroad_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_POKEMON_LEAGUE", "gbs_indigoplateau_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_POKE_CENTER", "gbs_pokemoncenter_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_POKE_MART", "gbs_hg_poke_mart_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_GYM", "gbs_gym_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ELM_LAB", "gbs_elmslab_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_OAK", "gbs_profoak_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_SPROUT_TOWER", "gbs_sprouttower_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_UNION_CAVE", "gbs_unioncave_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_BURNED_TOWER", "gbs_burnedtower_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_TEAM_ROCKET_HQ", "gbs_rockethideout_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ICE_PATH", "gbs_darkcave_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_DRAGONS_DEN", "gbs_dragonsden_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_CYCLING", "gbs_bicycle_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_SURF", "gbs_surf_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_SS_AQUA", "gbs_ssaqua_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_GAME_CORNER", "gbs_gamecorner_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ROCKET_TAKEOVER", "gbs_rockettheme_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_HALL_OF_FAME", "gbs_halloffame_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_CREDITS", "gbs_credits_Header", "MUSIC_PLAYER_BGM" },
         { "MUS_HG_END", "mus_tcg_credits_tcg1_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VS_WILD", "mus_tcg_duelthemeclubmember_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_WILD", "gbs_johtowildbattle_Header", "MUSIC_PLAYER_BGM" },
         { "MUS_HG_VS_WILD_KANTO", "mus_tcg_duelthemegrmember_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VS_TRAINER", "mus_tcg_duelthemeclubmaster_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VS_TRAINER_KANTO", "mus_tcg_duelthemeclubmaster_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VS_GYM_LEADER", "mus_tcg_duelthemegrandmaster_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VS_GYM_LEADER_KANTO", "mus_tcg_duelthemegrandmaster_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VS_RIVAL", "mus_tcg_duelthemegrandmaster_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VS_CHAMPION", "mus_tcg_duelthemegrking_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VS_ROCKET", "mus_tcg_duelthemegrleader_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VS_SUICUNE", "mus_tcg_duelthemegrking_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VS_HO_OH", "mus_tcg_duelthemegrking_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_ENCOUNTER_RIVAL", "mus_tcg_ronald_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_ENCOUNTER_ROCKET", "mus_tcg_herecomesgr_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_TRAINER", "gbs_johtotrainerbattle_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_TRAINER_KANTO", "gbs_kantotrainerbattle_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_GYM_LEADER", "gbs_johtogymbattle_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_GYM_LEADER_KANTO", "gbs_kantogymbattle_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_RIVAL", "gbs_rivalbattle_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_CHAMPION", "gbs_championbattle_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_ROCKET", "gbs_rocketbattle_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_SUICUNE", "gbs_suicunebattle_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VS_HO_OH", "gbs_suicunebattle_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ENCOUNTER_RIVAL", "gbs_lookrival_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_ENCOUNTER_ROCKET", "gbs_lookrocket_Header", "MUSIC_PLAYER_BGM" },
         { "MUS_RG_ENCOUNTER_GYM_LEADER", "mus_tcg_matchstartgrleader_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VICTORY_WILD", "mus_tcg_matchvictory_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VICTORY_TRAINER", "mus_tcg_matchvictory_Header", "MUSIC_PLAYER_BGM" },
-        { "MUS_HG_VICTORY_GYM_LEADER", "mus_tcg_grandmastercupchampion_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VICTORY_WILD", "gbs_wildpokemonvictory_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VICTORY_TRAINER", "gbs_trainervictory_Header", "MUSIC_PLAYER_BGM" },
+        { "MUS_HG_VICTORY_GYM_LEADER", "gbs_gymleadervictory_Header", "MUSIC_PLAYER_BGM" },
         { "MUS_VICTORY_LEAGUE", "mus_tcg_grandmastercupchampion_Header", "MUSIC_PLAYER_BGM" },
         { "MUS_LEVEL_UP", "mus_tcg_fanfare1_Header", "MUSIC_PLAYER_SE2" },
-        { "MUS_HG_LEVEL_UP", "mus_tcg_fanfare1_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_HG_LEVEL_UP", "gbs_sfx_levelup_Header", "MUSIC_PLAYER_SE2" },
         { "MUS_HEAL", "mus_tcg_fanfare1_Header", "MUSIC_PLAYER_SE2" },
         { "MUS_CAUGHT", "mus_tcg_fanfare2_Header", "MUSIC_PLAYER_SE2" },
         { "MUS_EVOLVED", "mus_tcg_fanfare2_Header", "MUSIC_PLAYER_SE2" },
         { "MUS_OBTAIN_ITEM", "mus_tcg_boosterpack_Header", "MUSIC_PLAYER_SE2" },
         { "MUS_OBTAIN_BADGE", "mus_tcg_medal_Header", "MUSIC_PLAYER_SE2" },
-        { "MUS_OBTAIN_SYMBOL", "mus_tcg_medal_Header", "MUSIC_PLAYER_SE2" },
+        { "MUS_OBTAIN_SYMBOL", "gbs_sfx_getbadge_Header", "MUSIC_PLAYER_SE2" },
         { "MUS_RG_DEX_RATING", "mus_tcg_medal_Header", "MUSIC_PLAYER_SE2" },
         { "MUS_HG_DEX_RATING_6", "mus_tcg_medal_Header", "MUSIC_PLAYER_SE2" },
         { "MUS_MOVE_DELETED", "mus_tcg_sting_Header", "MUSIC_PLAYER_SE2" },
@@ -2740,7 +2740,7 @@ static void TestTcgPhase4CMusicInHost(void)
         { "MUS_RG_CREDITS", "mus_tcg_credits_Header", "MUSIC_PLAYER_BGM" },
         { "MUS_HG_SINJOU_RUINS", "mus_tcg_fort4_Header", "MUSIC_PLAYER_BGM" },
         { "MUS_OCEANIC_MUSEUM", "mus_tcg_overworld_Header", "MUSIC_PLAYER_BGM" },
-        { "SE_FASTER_JOY_HEAL", "mus_tcg_fanfare1_Header", "MUSIC_PLAYER_SE2" },
+        { "SE_FASTER_JOY_HEAL", "gbs_sfx_morningsun_Header", "MUSIC_PLAYER_SE2" },
     };
     char *makefile = ReadSourceFile("Makefile");
     char *audioRules = ReadSourceFile("audio_rules.mk");
@@ -2863,12 +2863,12 @@ static void TestTcgPhase4CMusicInHost(void)
            && (strstr(songTable, "mus_tcg_") == NULL || strstr(songTable, "mus_tcg_") >= gbsTable)
            && (strstr(songTable, "song_gbs ") == NULL || strstr(songTable, "song_gbs ") >= gbsTable),
               "standard gSongTable entries are untouched and no TCG header is linked into standard HnS music");
-        Check(strstr(gbsTable, "gbs_") == NULL
+        Check(CountSubstring(gbsTable, ", gbs_") == 144
            && CountSubstring(gbsTable, ".4byte 0xFFFFFFFF") == 1
            && strstr(gbsTable, "song_gbs MUS_DUMMY,") == NULL
            && strstr(gbsTable, "song_gbs MUS_NONE,") == NULL
            && strstr(gbsTable, "song_gbs MUS_ROUTE118,") == NULL,
-              "gGBSSongTable contains only TCG headers, one sentinel, and never maps silence/no-music sentinels");
+              "gGBSSongTable keeps TCG replacements and preserves the 144 original HnS GB Sounds mappings where no TCG track applies");
     }
     else
     {
@@ -2933,7 +2933,13 @@ static void TestTcgPhase4CMusicInHost(void)
                     char path[256];
                     char *track;
 
-                    if (strncmp(headerName, "mus_tcg_", 8) != 0
+                    if (strncmp(headerName, "gbs_", 4) == 0)
+                    {
+                        if (headerLength <= 7
+                         || strcmp(headerName + headerLength - 7, "_Header") != 0)
+                            valid = FALSE;
+                    }
+                    else if (strncmp(headerName, "mus_tcg_", 8) != 0
                      || headerLength <= 15
                      || strcmp(headerName + headerLength - 7, "_Header") != 0)
                     {
@@ -2959,7 +2965,7 @@ static void TestTcgPhase4CMusicInHost(void)
             cursor = lineEnd ? lineEnd + 1 : NULL;
         }
         Check(mappingCount == 397 && invalidCount == 0,
-              "all 397 gGBSSongTable entries link existing TCG song assets and match the exact docs correlation table");
+              "all 397 gGBSSongTable entries link valid GB Sounds/TCG headers and match the exact docs correlation table");
         Check(CountDocMusicRows(doc) == mappingCount,
               "correlation doc has exactly one table row per gGBSSongTable mapping");
     }

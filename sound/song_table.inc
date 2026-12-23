@@ -818,9 +818,9 @@ gSongTable::
 	.align 2
 dummy_song_header:
 	.byte 0, 0, 0, 0
-gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GBS header.
+gGBSSongTable:: @ GB Sounds ON: TCG correlations kept; original HnS GB Sounds kept where TCG did not replace the song.
 	@ GB Sounds OFF never reads this table: gSongTable above remains untouched for standard HnS music.
-	@ The exact constant -> context -> TCG header table is documented in docs/tcg_phase4c_music_correlation.md.
+	@ TCG tracks take priority where they fit; remaining original HnS GB Sounds mappings are preserved; documented in docs/tcg_phase4c_music_correlation.md.
 
 	@ ============================================================
 	@ Fanfares and short jingles
@@ -828,11 +828,11 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ short positive fanfare (level-up / heal / evolution intro / slot win)
 	song_gbs MUS_LEVEL_UP, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
 	@ short positive fanfare (level-up / heal / evolution intro / slot win)
-	song_gbs MUS_HG_LEVEL_UP, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_LEVEL_UP, gbs_sfx_levelup_Header, MUSIC_PLAYER_SE2, 2
 	@ short positive fanfare (level-up / heal / evolution intro / slot win)
 	song_gbs MUS_HEAL, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
 	@ short positive fanfare (level-up / heal / evolution intro / slot win)
-	song_gbs MUS_HG_HEAL, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_HEAL, gbs_healpokemon_Header, MUSIC_PLAYER_SE2, 2
 	@ short positive fanfare (level-up / heal / evolution intro / slot win)
 	song_gbs MUS_RG_HEAL, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
 	@ short positive fanfare (level-up / heal / evolution intro / slot win)
@@ -844,11 +844,11 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ short positive fanfare (level-up / heal / evolution intro / slot win)
 	song_gbs MUS_HG_POKEATHLON_READY, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
 	@ Pokemon Center "Even Faster Joy" heal cue (dedicated ID so Morning Sun move SFX is untouched)
-	song_gbs SE_FASTER_JOY_HEAL, mus_tcg_fanfare1_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs SE_FASTER_JOY_HEAL, gbs_sfx_morningsun_Header, MUSIC_PLAYER_SE2, 2
 	@ capture / evolution fanfare
 	song_gbs MUS_CAUGHT, mus_tcg_fanfare2_Header, MUSIC_PLAYER_SE2, 2
 	@ capture / evolution fanfare
-	song_gbs MUS_HG_CAUGHT, mus_tcg_fanfare2_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_CAUGHT, gbs_successfulcapture_Header, MUSIC_PLAYER_BGM, 0
 	@ capture / evolution fanfare
 	song_gbs MUS_RG_CAUGHT, mus_tcg_fanfare2_Header, MUSIC_PLAYER_SE2, 2
 	@ capture / evolution fanfare
@@ -856,29 +856,29 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ capture / evolution fanfare
 	song_gbs MUS_EVOLVED, mus_tcg_fanfare2_Header, MUSIC_PLAYER_SE2, 2
 	@ capture / evolution fanfare
-	song_gbs MUS_HG_EVOLVED, mus_tcg_fanfare2_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_EVOLVED, gbs_sfx_caughtmon_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
 	song_gbs MUS_OBTAIN_ITEM, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
-	song_gbs MUS_HG_OBTAIN_ITEM, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_OBTAIN_ITEM, gbs_sfx_item_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
 	song_gbs MUS_OBTAIN_TMHM, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
-	song_gbs MUS_HG_OBTAIN_TMHM, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_OBTAIN_TMHM, gbs_sfx_gettm_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
 	song_gbs MUS_OBTAIN_BERRY, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
-	song_gbs MUS_HG_OBTAIN_BERRY, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_OBTAIN_BERRY, gbs_sfx_item_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
-	song_gbs MUS_HG_OBTAIN_EGG, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_OBTAIN_EGG, gbs_sfx_getegg_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
-	song_gbs MUS_HG_OBTAIN_KEY_ITEM, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_OBTAIN_KEY_ITEM, gbs_sfx_keyitem_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
 	song_gbs MUS_RG_OBTAIN_KEY_ITEM, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
-	song_gbs MUS_OBTAIN_B_POINTS, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_OBTAIN_B_POINTS, gbs_sfx_getcoin_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
-	song_gbs MUS_HG_OBTAIN_B_POINTS, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_OBTAIN_B_POINTS, gbs_sfx_item_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
 	song_gbs MUS_HG_OBTAIN_ACCESSORY, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
@@ -888,23 +888,23 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ item / TM / berry / egg / points acquisition fanfare
 	song_gbs MUS_HG_RECEIVE_POKEMON, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
-	song_gbs MUS_REGISTER_MATCH_CALL, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_REGISTER_MATCH_CALL, gbs_sfx_registerphonenumber_Header, MUSIC_PLAYER_SE2, 2
 	@ item / TM / berry / egg / points acquisition fanfare
-	song_gbs MUS_HG_POKEGEAR_REGISTERED, mus_tcg_boosterpack_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_POKEGEAR_REGISTERED, gbs_sfx_registerphonenumber_Header, MUSIC_PLAYER_SE2, 2
 	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
 	song_gbs MUS_OBTAIN_BADGE, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
 	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
-	song_gbs MUS_HG_OBTAIN_BADGE, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_OBTAIN_BADGE, gbs_sfx_getbadge_Header, MUSIC_PLAYER_SE2, 2
 	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
-	song_gbs MUS_OBTAIN_SYMBOL, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_OBTAIN_SYMBOL, gbs_sfx_getbadge_Header, MUSIC_PLAYER_SE2, 2
 	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
 	song_gbs MUS_RG_DEX_RATING, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
 	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
-	song_gbs MUS_HG_BUG_CONTEST_1ST_PLACE, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_BUG_CONTEST_1ST_PLACE, gbs_sfx_1stplace_Header, MUSIC_PLAYER_SE2, 2
 	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
-	song_gbs MUS_HG_BUG_CONTEST_2ND_PLACE, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_BUG_CONTEST_2ND_PLACE, gbs_sfx_2ndplace_Header, MUSIC_PLAYER_SE2, 2
 	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
-	song_gbs MUS_HG_BUG_CONTEST_3RD_PLACE, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_BUG_CONTEST_3RD_PLACE, gbs_sfx_3rdplace_Header, MUSIC_PLAYER_SE2, 2
 	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
 	song_gbs MUS_HG_POKEATHLON_1ST_PLACE, mus_tcg_medal_Header, MUSIC_PLAYER_SE2, 2
 	@ badge / symbol / Pokedex rating / contest placement / legendary awakening jingle
@@ -930,7 +930,7 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ dramatic one-shot sting (move deleted / minigame over)
 	song_gbs MUS_MOVE_DELETED, mus_tcg_sting_Header, MUSIC_PLAYER_SE2, 2
 	@ dramatic one-shot sting (move deleted / minigame over)
-	song_gbs MUS_HG_MOVE_DELETED, mus_tcg_sting_Header, MUSIC_PLAYER_SE2, 2
+	song_gbs MUS_HG_MOVE_DELETED, gbs_sfx_movedeleted_Header, MUSIC_PLAYER_SE2, 2
 	@ dramatic one-shot sting (move deleted / minigame over)
 	song_gbs MUS_HG_CARD_FLIP_GAME_OVER, mus_tcg_sting_Header, MUSIC_PLAYER_SE2, 2
 	@ failure / too-bad sting
@@ -954,7 +954,7 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ short logo / radio jingle
 	song_gbs MUS_RG_GAME_FREAK, mus_tcg_boop_Header, MUSIC_PLAYER_BGM, 0
 	@ short logo / radio jingle
-	song_gbs MUS_HG_RADIO_JINGLE, mus_tcg_boop_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_RADIO_JINGLE, gbs_pokemonchannel_Header, MUSIC_PLAYER_BGM, 0
 
 	@ ============================================================
 	@ Title, intro, menus and credits
@@ -964,7 +964,7 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ title screen / game intro
 	song_gbs MUS_RG_TITLE, mus_tcg_titlescreen_Header, MUSIC_PLAYER_BGM, 0
 	@ title screen / game intro
-	song_gbs MUS_HG_TITLE, mus_tcg_titlescreen_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_TITLE, gbs_titlescreen_Header, MUSIC_PLAYER_BGM, 0
 	@ title screen / game intro
 	song_gbs MUS_INTRO, mus_tcg_titlescreen_Header, MUSIC_PLAYER_BGM, 0
 	@ title screen / game intro
@@ -972,7 +972,7 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Johto game intro (alternate TCG1 title composition)
 	song_gbs MUS_HG_INTRO, mus_tcg_titlescreen_tcg1_Header, MUSIC_PLAYER_BGM, 0
 	@ new-game speech / lab / menu / link-room / Teachy TV / Wi-Fi Plaza loop
-	song_gbs MUS_HG_NEW_GAME, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_NEW_GAME, gbs_mainmenu_Header, MUSIC_PLAYER_BGM, 0
 	@ new-game speech / lab / menu / link-room / Teachy TV / Wi-Fi Plaza loop
 	song_gbs MUS_RG_NEW_GAME_INSTRUCT, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
 	@ new-game speech / lab / menu / link-room / Teachy TV / Wi-Fi Plaza loop
@@ -1002,21 +1002,21 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ pause/menu, help or gentle event loop (Follow Me / radio lullaby / Poke Flute)
 	song_gbs MUS_RG_FOLLOW_ME, mus_tcg_pausemenu_Header, MUSIC_PLAYER_BGM, 0
 	@ pause/menu, help or gentle event loop (Follow Me / radio lullaby / Poke Flute)
-	song_gbs MUS_HG_RADIO_LULLABY, mus_tcg_pausemenu_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_RADIO_LULLABY, gbs_pokemonlullaby_Header, MUSIC_PLAYER_BGM, 0
 	@ pause/menu, help or gentle event loop (Follow Me / radio lullaby / Poke Flute)
-	song_gbs MUS_HG_RADIO_POKE_FLUTE, mus_tcg_pausemenu_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_RADIO_POKE_FLUTE, gbs_pokeflutechannel_Header, MUSIC_PLAYER_BGM, 0
 	@ pause/menu, help or gentle event loop (Follow Me / radio lullaby / Poke Flute)
 	song_gbs MUS_HELP, mus_tcg_pausemenu_Header, MUSIC_PLAYER_BGM, 0
 	@ Hall of Fame / sacred tower / divine appearance
 	song_gbs MUS_HALL_OF_FAME, mus_tcg_hallofhonor_Header, MUSIC_PLAYER_BGM, 0
 	@ Hall of Fame / sacred tower / divine appearance
-	song_gbs MUS_HG_HALL_OF_FAME, mus_tcg_hallofhonor_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_HALL_OF_FAME, gbs_halloffame_Header, MUSIC_PLAYER_BGM, 0
 	@ Hall of Fame / sacred tower / divine appearance
 	song_gbs MUS_RG_HALL_OF_FAME, mus_tcg_hallofhonor_Header, MUSIC_PLAYER_BGM, 0
 	@ Hall of Fame / sacred tower / divine appearance
 	song_gbs MUS_HALL_OF_FAME_ROOM, mus_tcg_hallofhonor_Header, MUSIC_PLAYER_BGM, 0
 	@ Hall of Fame / sacred tower / divine appearance
-	song_gbs MUS_HG_BELL_TOWER, mus_tcg_hallofhonor_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_BELL_TOWER, gbs_tintower_Header, MUSIC_PLAYER_BGM, 0
 	@ Hall of Fame / sacred tower / divine appearance
 	song_gbs MUS_DP_HALL_OF_ORIGIN, mus_tcg_hallofhonor_Header, MUSIC_PLAYER_BGM, 0
 	@ Hall of Fame / sacred tower / divine appearance
@@ -1026,7 +1026,7 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ credits / ending
 	song_gbs MUS_RG_CREDITS, mus_tcg_credits_Header, MUSIC_PLAYER_BGM, 0
 	@ credits / ending
-	song_gbs MUS_HG_CREDITS, mus_tcg_credits_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_CREDITS, gbs_credits_Header, MUSIC_PLAYER_BGM, 0
 	@ credits / ending
 	song_gbs MUS_END, mus_tcg_credits_Header, MUSIC_PLAYER_BGM, 0
 	@ end-of-credits / alternate TCG1 credits cue
@@ -1036,31 +1036,31 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Johto and Kanto towns and routes
 	@ ============================================================
 	@ HnS town / route overworld loop
-	song_gbs MUS_HG_NEW_BARK, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_NEW_BARK, gbs_newbarktown_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
-	song_gbs MUS_HG_CHERRYGROVE, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_CHERRYGROVE, gbs_cherrygrovecity_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
-	song_gbs MUS_HG_VIOLET, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VIOLET, gbs_violetcity_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
-	song_gbs MUS_HG_AZALEA, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_AZALEA, gbs_azaleatown_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
-	song_gbs MUS_HG_GOLDENROD, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_GOLDENROD, gbs_goldenrodcity_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
-	song_gbs MUS_HG_ECRUTEAK, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ECRUTEAK, gbs_ecruteakcity_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
-	song_gbs MUS_HG_CIANWOOD, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_CIANWOOD, gbs_ecruteakcity_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
-	song_gbs MUS_HG_PALLET, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_PALLET, gbs_pallettown_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
-	song_gbs MUS_HG_PEWTER, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_PEWTER, gbs_viridiancity_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
-	song_gbs MUS_HG_CERULEAN, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_CERULEAN, gbs_hg_cerulean_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
-	song_gbs MUS_HG_ROUTE1, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ROUTE1, gbs_route1_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
-	song_gbs MUS_HG_ROUTE29, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ROUTE29, gbs_route29_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
-	song_gbs MUS_HG_ROUTE38, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ROUTE38, gbs_route37_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
 	song_gbs MUS_RG_PALLET, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
 	@ HnS town / route overworld loop
@@ -1076,59 +1076,59 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ HnS route overworld loop
 	song_gbs MUS_GSC_ROUTE38, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
-	song_gbs MUS_HG_VERMILION, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VERMILION, gbs_vermilioncity_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
 	song_gbs MUS_RG_VERMILLION, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
-	song_gbs MUS_HG_CYCLING, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_CYCLING, gbs_bicycle_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
 	song_gbs MUS_RG_CYCLING, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
 	song_gbs MUS_CYCLING, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
-	song_gbs MUS_HG_SURF, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_SURF, gbs_surf_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
 	song_gbs MUS_RG_SURF, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
 	song_gbs MUS_SURF, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
-	song_gbs MUS_HG_SS_AQUA, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_SS_AQUA, gbs_ssaqua_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
 	song_gbs MUS_RG_SS_ANNE, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
 	song_gbs MUS_SAILING, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
-	song_gbs MUS_HG_MAGNET_TRAIN, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_MAGNET_TRAIN, gbs_magnettrain_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
 	song_gbs MUS_CABLE_CAR, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
 	song_gbs MUS_RG_SEVII_ROUTE, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
 	@ Kanto ports / surf / cycling / ship / train / lighthouse travel loop
-	song_gbs MUS_HG_LIGHTHOUSE, mus_tcg_grblimp_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_LIGHTHOUSE, gbs_lighthouse_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
-	song_gbs MUS_HG_ROUTE24, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ROUTE24, gbs_hg_route24_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
-	song_gbs MUS_HG_ROUTE30, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ROUTE30, gbs_route30_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
-	song_gbs MUS_HG_ROUTE34, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ROUTE34, gbs_route36_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
-	song_gbs MUS_HG_VIRIDIAN_FOREST, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VIRIDIAN_FOREST, gbs_hg_viridian_forest_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
-	song_gbs MUS_HG_NATIONAL_PARK, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_NATIONAL_PARK, gbs_nationalpark_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
-	song_gbs MUS_HG_BUG_CATCHING_CONTEST, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_BUG_CATCHING_CONTEST, gbs_bugcatchingcontest_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
-	song_gbs MUS_HG_SAFARI_ZONE, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_SAFARI_ZONE, gbs_hg_safarizone_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
-	song_gbs MUS_HG_SAFARI_ZONE_GATE, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_SAFARI_ZONE_GATE, gbs_hg_safarizonegate_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
-	song_gbs MUS_HG_SPROUT_TOWER, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_SPROUT_TOWER, gbs_sprouttower_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
-	song_gbs MUS_HG_DANCE_THEATER, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_DANCE_THEATER, gbs_dancinghall_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
-	song_gbs MUS_HG_KIMONO_GIRL_DANCE, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_KIMONO_GIRL_DANCE, gbs_dancinghall_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
-	song_gbs MUS_HG_KIMONO_GIRL, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_KIMONO_GIRL, gbs_dancinghall_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
 	song_gbs MUS_RG_FUCHSIA, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
 	@ grassy / forest / park / Safari Zone / dance-hall loop
@@ -1142,15 +1142,15 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ grassy / forest / park / Safari Zone / dance-hall loop
 	song_gbs MUS_FORTREE, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
 	@ rocky cave / mountain / early route loop
-	song_gbs MUS_HG_ROUTE3, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ROUTE3, gbs_route3_Header, MUSIC_PLAYER_BGM, 0
 	@ rocky cave / mountain / early route loop
-	song_gbs MUS_HG_ROUTE47, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ROUTE47, gbs_hg_route47_Header, MUSIC_PLAYER_BGM, 0
 	@ rocky cave / mountain / early route loop
-	song_gbs MUS_HG_UNION_CAVE, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_UNION_CAVE, gbs_unioncave_Header, MUSIC_PLAYER_BGM, 0
 	@ rocky cave / mountain / early route loop
-	song_gbs MUS_HG_ROCK_TUNNEL, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ROCK_TUNNEL, gbs_mtmoon_Header, MUSIC_PLAYER_BGM, 0
 	@ rocky cave / mountain / early route loop
-	song_gbs MUS_HG_MT_MOON_SQUARE, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_MT_MOON_SQUARE, gbs_hg_mt_moon_square_Header, MUSIC_PLAYER_BGM, 0
 	@ rocky cave / mountain / early route loop
 	song_gbs MUS_RG_ROUTE3, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
 	@ rocky cave / mountain / early route loop
@@ -1160,11 +1160,11 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ rocky cave / mountain / early route loop
 	song_gbs MUS_RG_SEVII_CAVE, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
 	@ haunted / burned / abandoned tower loop
-	song_gbs MUS_HG_LAVENDER, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_LAVENDER, gbs_lavendertown_Header, MUSIC_PLAYER_BGM, 0
 	@ haunted / burned / abandoned tower loop
-	song_gbs MUS_HG_CINNABAR, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_CINNABAR, gbs_hg_cinnabar_Header, MUSIC_PLAYER_BGM, 0
 	@ haunted / burned / abandoned tower loop
-	song_gbs MUS_HG_BURNED_TOWER, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_BURNED_TOWER, gbs_burnedtower_Header, MUSIC_PLAYER_BGM, 0
 	@ haunted / burned / abandoned tower loop
 	song_gbs MUS_RG_LAVENDER, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
 	@ haunted / burned / abandoned tower loop
@@ -1178,17 +1178,17 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ haunted / burned / abandoned tower loop
 	song_gbs MUS_MT_PYRE_EXTERIOR, mus_tcg_fort3_Header, MUSIC_PLAYER_BGM, 0
 	@ late-game / deep cave / snow / ruin loop
-	song_gbs MUS_HG_ROUTE11, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ROUTE11, gbs_route12_Header, MUSIC_PLAYER_BGM, 0
 	@ late-game / deep cave / snow / ruin loop
-	song_gbs MUS_HG_ROUTE26, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ROUTE26, gbs_route26_Header, MUSIC_PLAYER_BGM, 0
 	@ late-game / deep cave / snow / ruin loop
-	song_gbs MUS_HG_ROUTE42, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ROUTE42, gbs_lakeofrage_Header, MUSIC_PLAYER_BGM, 0
 	@ late-game / deep cave / snow / ruin loop
-	song_gbs MUS_HG_ICE_PATH, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ICE_PATH, gbs_darkcave_Header, MUSIC_PLAYER_BGM, 0
 	@ late-game / deep cave / snow / ruin loop
-	song_gbs MUS_HG_VICTORY_ROAD, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VICTORY_ROAD, gbs_victoryroad_Header, MUSIC_PLAYER_BGM, 0
 	@ late-game / deep cave / snow / ruin loop
-	song_gbs MUS_HG_RUINS_OF_ALPH, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_RUINS_OF_ALPH, gbs_ruinsofalphinterior_Header, MUSIC_PLAYER_BGM, 0
 	@ late-game / deep cave / snow / ruin loop
 	song_gbs MUS_RG_ROUTE11, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
 	@ late-game / deep cave / snow / ruin loop
@@ -1220,19 +1220,19 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ late-game / deep cave / snow / ruin loop
 	song_gbs MUS_TRICK_HOUSE, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
 	@ late-game stronghold / Dragon Shrine / Pokemon League / mansion / Spear Pillar loop
-	song_gbs MUS_HG_DRAGONS_DEN, mus_tcg_grcastle_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_DRAGONS_DEN, gbs_dragonsden_Header, MUSIC_PLAYER_BGM, 0
 	@ late-game stronghold / Dragon Shrine / Pokemon League / mansion / Spear Pillar loop
-	song_gbs MUS_HG_POKEMON_LEAGUE, mus_tcg_grcastle_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_POKEMON_LEAGUE, gbs_indigoplateau_Header, MUSIC_PLAYER_BGM, 0
 	@ late-game stronghold / Dragon Shrine / Pokemon League / mansion / Spear Pillar loop
 	song_gbs MUS_RG_POKE_MANSION, mus_tcg_grcastle_Header, MUSIC_PLAYER_BGM, 0
 	@ late-game stronghold / Dragon Shrine / Pokemon League / mansion / Spear Pillar loop
 	song_gbs MUS_DP_SPEAR_PILLAR, mus_tcg_grcastle_Header, MUSIC_PLAYER_BGM, 0
 	@ late-game stronghold / Dragon Shrine / Pokemon League / mansion / Spear Pillar loop
-	song_gbs MUS_HG_CLAIR, mus_tcg_grcastle_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_CLAIR, gbs_clair_Header, MUSIC_PLAYER_BGM, 0
 	@ villain base / Rocket takeover loop
-	song_gbs MUS_HG_TEAM_ROCKET_HQ, mus_tcg_groverworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_TEAM_ROCKET_HQ, gbs_rockethideout_Header, MUSIC_PLAYER_BGM, 0
 	@ villain base / Rocket takeover loop
-	song_gbs MUS_HG_ROCKET_TAKEOVER, mus_tcg_groverworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ROCKET_TAKEOVER, gbs_rockettheme_Header, MUSIC_PLAYER_BGM, 0
 	@ villain base / Rocket takeover loop
 	song_gbs MUS_RG_ROCKET_HIDEOUT, mus_tcg_groverworld_Header, MUSIC_PLAYER_BGM, 0
 	@ villain base / Rocket takeover loop
@@ -1244,27 +1244,27 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Facilities, labs, gyms and indoor hubs
 	@ ============================================================
 	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
-	song_gbs MUS_HG_POKE_CENTER, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_POKE_CENTER, gbs_pokemoncenter_Header, MUSIC_PLAYER_BGM, 0
 	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
 	song_gbs MUS_RG_POKE_CENTER, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
 	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
-	song_gbs MUS_POKE_CENTER, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_POKE_CENTER, gbs_pokemoncenter_Header, MUSIC_PLAYER_BGM, 0
 	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
-	song_gbs MUS_HG_POKE_MART, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_POKE_MART, gbs_hg_poke_mart_Header, MUSIC_PLAYER_BGM, 0
 	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
-	song_gbs MUS_POKE_MART, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_POKE_MART, gbs_hg_poke_mart_Header, MUSIC_PLAYER_BGM, 0
 	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
-	song_gbs MUS_HG_CELADON, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_CELADON, gbs_celadoncity_Header, MUSIC_PLAYER_BGM, 0
 	@ Pokemon Center / Poke Mart / friendly indoor city hub loop
 	song_gbs MUS_RG_CELADON, mus_tcg_club1_Header, MUSIC_PLAYER_BGM, 0
 	@ Johto and Kanto Gym loop
-	song_gbs MUS_HG_GYM, mus_tcg_club2_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_GYM, gbs_gym_Header, MUSIC_PLAYER_BGM, 0
 	@ Johto and Kanto Gym loop
 	song_gbs MUS_RG_GYM, mus_tcg_club2_Header, MUSIC_PLAYER_BGM, 0
 	@ Johto and Kanto Gym loop
 	song_gbs MUS_GYM, mus_tcg_club2_Header, MUSIC_PLAYER_BGM, 0
 	@ laboratory / school / radio variety loop
-	song_gbs MUS_HG_ELM_LAB, mus_tcg_club3_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ELM_LAB, gbs_elmslab_Header, MUSIC_PLAYER_BGM, 0
 	@ laboratory / school / radio variety loop
 	song_gbs MUS_BIRCH_LAB, mus_tcg_club3_Header, MUSIC_PLAYER_BGM, 0
 	@ laboratory / school / radio variety loop
@@ -1272,11 +1272,11 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ laboratory / school / radio variety loop
 	song_gbs MUS_HG_RADIO_VARIETY, mus_tcg_club3_Header, MUSIC_PLAYER_BGM, 0
 	@ Professor Oak / collector / Oak radio talk loop
-	song_gbs MUS_HG_OAK, mus_tcg_ishihara_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_OAK, gbs_profoak_Header, MUSIC_PLAYER_BGM, 0
 	@ Professor Oak / collector / Oak radio talk loop
 	song_gbs MUS_RG_OAK, mus_tcg_ishihara_Header, MUSIC_PLAYER_BGM, 0
 	@ Professor Oak / collector / Oak radio talk loop
-	song_gbs MUS_HG_RADIO_OAK, mus_tcg_ishihara_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_RADIO_OAK, gbs_profoakspokemontalk_Header, MUSIC_PLAYER_BGM, 0
 	@ Alola / Sinjoh island route or character / radio station loop
 	song_gbs MUS_OCEANIC_MUSEUM, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
 	@ Alola / Sinjoh island route or character / radio station loop
@@ -1286,21 +1286,21 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Alola / Sinjoh island route or character / radio station loop
 	song_gbs MUS_HG_LYRA, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
 	@ Alola / Sinjoh island route or character / radio station loop
-	song_gbs MUS_HG_RADIO_MARCH, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_RADIO_MARCH, gbs_pokemonmarch_Header, MUSIC_PLAYER_BGM, 0
 
 	@ ============================================================
 	@ Battle Frontier, contests and Trainer Hill
 	@ ============================================================
 	@ Battle Frontier / hall / lobby / museum / radio ruin loop
-	song_gbs MUS_LILYCOVE_MUSEUM, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_LILYCOVE_MUSEUM, gbs_mus_lilycove_museum_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / hall / lobby / museum / radio ruin loop
-	song_gbs MUS_B_TOWER_RS, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_B_TOWER_RS, gbs_battletowerlobby_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / hall / lobby / museum / radio ruin loop
-	song_gbs MUS_B_TOWER, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_B_TOWER, gbs_battletowertheme_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / hall / lobby / museum / radio ruin loop
-	song_gbs MUS_B_FRONTIER, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_B_FRONTIER, gbs_battletowertheme_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / hall / lobby / museum / radio ruin loop
-	song_gbs MUS_B_DOME_LOBBY, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_B_DOME_LOBBY, gbs_battletowerlobby_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / hall / lobby / museum / radio ruin loop
 	song_gbs MUS_HG_B_HALL, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / hall / lobby / museum / radio ruin loop
@@ -1308,21 +1308,21 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Battle Frontier / hall / lobby / museum / radio ruin loop
 	song_gbs MUS_HG_B_TOWER_RECEPTION, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / hall / lobby / museum / radio ruin loop
-	song_gbs MUS_HG_RADIO_UNOWN, mus_tcg_challengehall_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_RADIO_UNOWN, gbs_ruinsofalphradio_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / Trainer Tower facility battle / lobby loop
-	song_gbs MUS_B_ARENA, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_B_ARENA, gbs_battletowertheme_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / Trainer Tower facility battle / lobby loop
-	song_gbs MUS_B_DOME, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_B_DOME, gbs_battletowertheme_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / Trainer Tower facility battle / lobby loop
-	song_gbs MUS_B_PALACE, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_B_PALACE, gbs_battletowertheme_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / Trainer Tower facility battle / lobby loop
-	song_gbs MUS_B_PIKE, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_B_PIKE, gbs_battletowertheme_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / Trainer Tower facility battle / lobby loop
-	song_gbs MUS_B_FACTORY, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_B_FACTORY, gbs_battletowertheme_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / Trainer Tower facility battle / lobby loop
-	song_gbs MUS_B_PYRAMID, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_B_PYRAMID, gbs_battletowertheme_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / Trainer Tower facility battle / lobby loop
-	song_gbs MUS_B_PYRAMID_TOP, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_B_PYRAMID_TOP, gbs_battletowertheme_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / Trainer Tower facility battle / lobby loop
 	song_gbs MUS_HG_B_FACTORY, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
 	@ Battle Frontier / Trainer Tower facility battle / lobby loop
@@ -1336,7 +1336,7 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ contest / challenge cup / Bug Catching Contest preparation loop
 	song_gbs MUS_CONTEST_LOBBY, mus_tcg_grchallengecup_Header, MUSIC_PLAYER_BGM, 0
 	@ contest / challenge cup / Bug Catching Contest preparation loop
-	song_gbs MUS_HG_BUG_CONTEST_PREP, mus_tcg_grchallengecup_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_BUG_CONTEST_PREP, gbs_contestresults_Header, MUSIC_PLAYER_BGM, 0
 	@ contest results / Link Contest loop
 	song_gbs MUS_CONTEST_RESULTS, mus_tcg_matchdraw_Header, MUSIC_PLAYER_BGM, 0
 	@ contest results / Link Contest loop
@@ -1348,15 +1348,15 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ contest results / Link Contest loop
 	song_gbs MUS_LINK_CONTEST_P4, mus_tcg_matchdraw_Header, MUSIC_PLAYER_BGM, 0
 	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
-	song_gbs MUS_HG_POKEATHLON_LOBBY, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_POKEATHLON_LOBBY, gbs_hg_pokeathlonlobby_Header, MUSIC_PLAYER_BGM, 0
 	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
-	song_gbs MUS_HG_POKEATHLON_START, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_POKEATHLON_START, gbs_hg_pokeathlonstart_Header, MUSIC_PLAYER_BGM, 0
 	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
 	song_gbs MUS_HG_POKEATHLON_BEFORE, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
 	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
 	song_gbs MUS_HG_POKEATHLON_EVENT, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
 	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
-	song_gbs MUS_HG_POKEATHLON_FINALS, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_POKEATHLON_FINALS, gbs_hg_pokeathlonfinals_Header, MUSIC_PLAYER_BGM, 0
 	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
 	song_gbs MUS_HG_POKEATHLON_RESULTS, mus_tcg_pokemondome_Header, MUSIC_PLAYER_BGM, 0
 	@ Pokeathlon / Trainer Hill lobby, ceremony, event and results loop
@@ -1368,21 +1368,21 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Events, radio and side areas
 	@ ============================================================
 	@ Eusine / Follow Me overworld event loop
-	song_gbs MUS_HG_EUSINE, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_EUSINE, gbs_lookmysticalman_Header, MUSIC_PLAYER_BGM, 0
 	@ Eusine / Follow Me overworld event loop
-	song_gbs MUS_HG_FOLLOW_ME_1, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_FOLLOW_ME_1, gbs_mom_Header, MUSIC_PLAYER_BGM, 0
 	@ Eusine / Follow Me overworld event loop
-	song_gbs MUS_HG_FOLLOW_ME_2, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_FOLLOW_ME_2, gbs_showmearound_Header, MUSIC_PLAYER_BGM, 0
 	@ rival departure / post-battle cue
-	song_gbs MUS_HG_RIVAL_EXIT, mus_tcg_ronald_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_RIVAL_EXIT, gbs_aftertherivalfight_Header, MUSIC_PLAYER_BGM, 0
 	@ rival departure / post-battle cue
 	song_gbs MUS_RG_RIVAL_EXIT, mus_tcg_ronald_Header, MUSIC_PLAYER_BGM, 0
 	@ Lugia cave event loop
 	song_gbs MUS_HG_LUGIA_APPEARS, mus_tcg_fort4_Header, MUSIC_PLAYER_BGM, 0
 	@ Team Rocket radio station loop
-	song_gbs MUS_HG_RADIO_ROCKET, mus_tcg_groverworld_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_RADIO_ROCKET, gbs_lakeofragerocketradio_Header, MUSIC_PLAYER_BGM, 0
 	@ Buena radio password station loop
-	song_gbs MUS_HG_RADIO_BUENA, mus_tcg_pcmainmenu_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_RADIO_BUENA, gbs_buenaspassword_Header, MUSIC_PLAYER_BGM, 0
 	@ radio Hoenn/Sinnoh route station loop
 	song_gbs MUS_HG_RADIO_ROUTE101, mus_tcg_overworld_Header, MUSIC_PLAYER_BGM, 0
 	@ radio Hoenn/Sinnoh route station loop
@@ -1396,7 +1396,7 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ quirky / female trainer encounter jingle
 	song_gbs MUS_RG_JIGGLYPUFF, mus_tcg_imakuniblack_Header, MUSIC_PLAYER_BGM, 0
 	@ quirky / female trainer encounter jingle
-	song_gbs MUS_HG_ENCOUNTER_GIRL_1, mus_tcg_imakuniblack_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ENCOUNTER_GIRL_1, gbs_lookbeauty_Header, MUSIC_PLAYER_BGM, 0
 	@ quirky / female trainer encounter jingle
 	song_gbs MUS_ENCOUNTER_GIRL, mus_tcg_imakuniblack_Header, MUSIC_PLAYER_BGM, 0
 	@ quirky / female trainer encounter jingle
@@ -1408,7 +1408,7 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ ordinary male / hiker / swimmer / interviewer encounter jingle
 	song_gbs MUS_RG_ENCOUNTER_BOY, mus_tcg_matchstartmember_Header, MUSIC_PLAYER_BGM, 0
 	@ ordinary male / hiker / swimmer / interviewer encounter jingle
-	song_gbs MUS_HG_ENCOUNTER_BOY_1, mus_tcg_matchstartmember_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ENCOUNTER_BOY_1, gbs_lookyoungster_Header, MUSIC_PLAYER_BGM, 0
 	@ ordinary male / hiker / swimmer / interviewer encounter jingle
 	song_gbs MUS_ENCOUNTER_MALE, mus_tcg_matchstartmember_Header, MUSIC_PLAYER_BGM, 0
 	@ ordinary male / hiker / swimmer / interviewer encounter jingle
@@ -1426,7 +1426,7 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ second trainer-class encounter jingle
 	song_gbs MUS_HG_ENCOUNTER_BOY_2, mus_tcg_matchstartclubmaster_Header, MUSIC_PLAYER_BGM, 0
 	@ Sage / Elite Four / Champion encounter jingle
-	song_gbs MUS_HG_ENCOUNTER_SAGE, mus_tcg_matchstartgrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ENCOUNTER_SAGE, gbs_looksage_Header, MUSIC_PLAYER_BGM, 0
 	@ Sage / Elite Four / Champion encounter jingle
 	song_gbs MUS_ENCOUNTER_INTENSE, mus_tcg_matchstartgrandmaster_Header, MUSIC_PLAYER_BGM, 0
 	@ Sage / Elite Four / Champion encounter jingle
@@ -1434,15 +1434,15 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Sage / Elite Four / Champion encounter jingle
 	song_gbs MUS_ENCOUNTER_CHAMPION, mus_tcg_matchstartgrandmaster_Header, MUSIC_PLAYER_BGM, 0
 	@ suspicious figure / Deoxys encounter jingle
-	song_gbs MUS_HG_ENCOUNTER_SUSPICIOUS_1, mus_tcg_matchstartgrexecs_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ENCOUNTER_SUSPICIOUS_1, gbs_lookpokemaniac_Header, MUSIC_PLAYER_BGM, 0
 	@ suspicious figure / Deoxys encounter jingle
-	song_gbs MUS_HG_ENCOUNTER_SUSPICIOUS_2, mus_tcg_matchstartgrexecs_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ENCOUNTER_SUSPICIOUS_2, gbs_lookhiker_Header, MUSIC_PLAYER_BGM, 0
 	@ suspicious figure / Deoxys encounter jingle
 	song_gbs MUS_RG_ENCOUNTER_DEOXYS, mus_tcg_matchstartgrexecs_Header, MUSIC_PLAYER_BGM, 0
 	@ suspicious figure / Deoxys encounter jingle
 	song_gbs MUS_ENCOUNTER_SUSPICIOUS, mus_tcg_matchstartgrexecs_Header, MUSIC_PLAYER_BGM, 0
 	@ villain / legendary appearance reveal cue
-	song_gbs MUS_HG_ENCOUNTER_ROCKET, mus_tcg_herecomesgr_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ENCOUNTER_ROCKET, gbs_lookrocket_Header, MUSIC_PLAYER_BGM, 0
 	@ villain / legendary appearance reveal cue
 	song_gbs MUS_RG_ENCOUNTER_ROCKET, mus_tcg_herecomesgr_Header, MUSIC_PLAYER_BGM, 0
 	@ villain / legendary appearance reveal cue
@@ -1462,7 +1462,7 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Rival / Brendan / May encounter jingle
 	song_gbs MUS_RG_ENCOUNTER_RIVAL, mus_tcg_ronald_Header, MUSIC_PLAYER_BGM, 0
 	@ Rival / Brendan / May encounter jingle
-	song_gbs MUS_HG_ENCOUNTER_RIVAL, mus_tcg_ronald_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_ENCOUNTER_RIVAL, gbs_lookrival_Header, MUSIC_PLAYER_BGM, 0
 	@ Rival / Brendan / May encounter jingle
 	song_gbs MUS_ENCOUNTER_BRENDAN, mus_tcg_ronald_Header, MUSIC_PLAYER_BGM, 0
 	@ Rival / Brendan / May encounter jingle
@@ -1472,7 +1472,7 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Wild, trainer, leader, rival and boss battles
 	@ ============================================================
 	@ Johto / standard wild battle loop
-	song_gbs MUS_HG_VS_WILD, mus_tcg_duelthemeclubmember_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_WILD, gbs_johtowildbattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Johto / standard wild battle loop
 	song_gbs MUS_VS_WILD, mus_tcg_duelthemeclubmember_Header, MUSIC_PLAYER_BGM, 0
 	@ Johto / standard wild battle loop
@@ -1480,21 +1480,21 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Kanto / Alola post-game wild battle loop
 	song_gbs MUS_HG_VS_WILD_KANTO, mus_tcg_duelthemegrmember_Header, MUSIC_PLAYER_BGM, 0
 	@ Johto / Kanto / link trainer battle loop and Trainer radio
-	song_gbs MUS_HG_VS_TRAINER, mus_tcg_duelthemeclubmaster_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_TRAINER, gbs_johtotrainerbattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Johto / Kanto / link trainer battle loop and Trainer radio
-	song_gbs MUS_HG_VS_TRAINER_KANTO, mus_tcg_duelthemeclubmaster_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_TRAINER_KANTO, gbs_kantotrainerbattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Johto / Kanto / link trainer battle loop and Trainer radio
-	song_gbs MUS_VS_TRAINER, mus_tcg_duelthemeclubmaster_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_VS_TRAINER, gbs_johtotrainerbattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Johto / Kanto / link trainer battle loop and Trainer radio
 	song_gbs MUS_RG_VS_TRAINER, mus_tcg_duelthemeclubmaster_Header, MUSIC_PLAYER_BGM, 0
 	@ Johto / Kanto / link trainer battle loop and Trainer radio
 	song_gbs MUS_HG_RADIO_TRAINER, mus_tcg_duelthemeclubmaster_Header, MUSIC_PLAYER_BGM, 0
 	@ Gym Leader / Elite Four / Rival duel loop
-	song_gbs MUS_HG_VS_GYM_LEADER, mus_tcg_duelthemegrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_GYM_LEADER, gbs_johtogymbattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Gym Leader / Elite Four / Rival duel loop
-	song_gbs MUS_HG_VS_GYM_LEADER_KANTO, mus_tcg_duelthemegrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_GYM_LEADER_KANTO, gbs_kantogymbattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Gym Leader / Elite Four / Rival duel loop
-	song_gbs MUS_HG_VS_RIVAL, mus_tcg_duelthemegrandmaster_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_RIVAL, gbs_rivalbattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Gym Leader / Elite Four / Rival duel loop
 	song_gbs MUS_VS_GYM_LEADER, mus_tcg_duelthemegrandmaster_Header, MUSIC_PLAYER_BGM, 0
 	@ Gym Leader / Elite Four / Rival duel loop
@@ -1504,13 +1504,13 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Gym Leader / Elite Four / Rival duel loop
 	song_gbs MUS_VS_ELITE_FOUR, mus_tcg_duelthemegrandmaster_Header, MUSIC_PLAYER_BGM, 0
 	@ Team Rocket / villain boss duel loop
-	song_gbs MUS_HG_VS_ROCKET, mus_tcg_duelthemegrleader_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_ROCKET, gbs_rocketbattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Team Rocket / villain boss duel loop
 	song_gbs MUS_VS_AQUA_MAGMA, mus_tcg_duelthemegrleader_Header, MUSIC_PLAYER_BGM, 0
 	@ Team Rocket / villain boss duel loop
 	song_gbs MUS_VS_AQUA_MAGMA_LEADER, mus_tcg_duelthemegrleader_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
-	song_gbs MUS_HG_VS_CHAMPION, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_CHAMPION, gbs_championbattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
 	song_gbs MUS_VS_CHAMPION, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
@@ -1520,31 +1520,31 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Champion / Frontier Brain / legendary / boss duel loop
 	song_gbs MUS_VS_FRONTIER_BRAIN, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
-	song_gbs MUS_HG_VS_SUICUNE, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_SUICUNE, gbs_suicunebattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
-	song_gbs MUS_HG_VS_ENTEI, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_ENTEI, gbs_suicunebattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
-	song_gbs MUS_HG_VS_RAIKOU, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_RAIKOU, gbs_suicunebattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
-	song_gbs MUS_HG_VS_HO_OH, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_HO_OH, gbs_suicunebattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
-	song_gbs MUS_HG_VS_LUGIA, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_LUGIA, gbs_suicunebattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
-	song_gbs MUS_HG_VS_KYOGRE_GROUDON, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VS_KYOGRE_GROUDON, gbs_suicunebattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
 	song_gbs MUS_HG_VS_ARCEUS, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
-	song_gbs MUS_VS_KYOGRE_GROUDON, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_VS_KYOGRE_GROUDON, gbs_suicunebattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
-	song_gbs MUS_VS_REGI, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_VS_REGI, gbs_suicunebattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
-	song_gbs MUS_VS_MEW, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_VS_MEW, gbs_suicunebattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
 	song_gbs MUS_VS_RAYQUAZA, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
 	song_gbs MUS_RG_VS_DEOXYS, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
-	song_gbs MUS_RG_VS_MEWTWO, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_RG_VS_MEWTWO, gbs_suicunebattle_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
 	song_gbs MUS_RG_VS_LEGEND, mus_tcg_duelthemegrking_Header, MUSIC_PLAYER_BGM, 0
 	@ Champion / Frontier Brain / legendary / boss duel loop
@@ -1556,13 +1556,13 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ wild / trainer / villain victory loop
 	song_gbs MUS_VICTORY_WILD, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
 	@ wild / trainer / villain victory loop
-	song_gbs MUS_HG_VICTORY_WILD, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VICTORY_WILD, gbs_wildpokemonvictory_Header, MUSIC_PLAYER_BGM, 0
 	@ wild / trainer / villain victory loop
 	song_gbs MUS_RG_VICTORY_WILD, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
 	@ wild / trainer / villain victory loop
 	song_gbs MUS_VICTORY_TRAINER, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
 	@ wild / trainer / villain victory loop
-	song_gbs MUS_HG_VICTORY_TRAINER, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VICTORY_TRAINER, gbs_trainervictory_Header, MUSIC_PLAYER_BGM, 0
 	@ wild / trainer / villain victory loop
 	song_gbs MUS_RG_VICTORY_TRAINER, mus_tcg_matchvictory_Header, MUSIC_PLAYER_BGM, 0
 	@ wild / trainer / villain victory loop
@@ -1570,19 +1570,19 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Gym Leader / Elite Four / Champion / Frontier Brain major victory
 	song_gbs MUS_VICTORY_GYM_LEADER, mus_tcg_grandmastercupchampion_Header, MUSIC_PLAYER_BGM, 0
 	@ Gym Leader / Elite Four / Champion / Frontier Brain major victory
-	song_gbs MUS_HG_VICTORY_GYM_LEADER, mus_tcg_grandmastercupchampion_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VICTORY_GYM_LEADER, gbs_gymleadervictory_Header, MUSIC_PLAYER_BGM, 0
 	@ Gym Leader / Elite Four / Champion / Frontier Brain major victory
 	song_gbs MUS_RG_VICTORY_GYM_LEADER, mus_tcg_grandmastercupchampion_Header, MUSIC_PLAYER_BGM, 0
 	@ Gym Leader / Elite Four / Champion / Frontier Brain major victory
 	song_gbs MUS_VICTORY_LEAGUE, mus_tcg_grandmastercupchampion_Header, MUSIC_PLAYER_BGM, 0
 	@ Gym Leader / Elite Four / Champion / Frontier Brain major victory
-	song_gbs MUS_HG_VICTORY_FRONTIER_BRAIN, mus_tcg_grandmastercupchampion_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_VICTORY_FRONTIER_BRAIN, gbs_gymleadervictory_Header, MUSIC_PLAYER_BGM, 0
 
 	@ ============================================================
 	@ Evolution, Game Corner and miscellaneous loops
 	@ ============================================================
 	@ evolution / hatching background loop (TCG fanfare2 substitute)
-	song_gbs MUS_EVOLUTION, mus_tcg_fanfare2_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_EVOLUTION, gbs_evolution_Header, MUSIC_PLAYER_BGM, 0
 	@ evolution / hatching background loop (TCG fanfare2 substitute)
 	song_gbs MUS_HG_EVOLUTION, mus_tcg_fanfare2_Header, MUSIC_PLAYER_BGM, 0
 	@ evolution / hatching background loop (TCG fanfare2 substitute)
@@ -1592,7 +1592,7 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Game Corner floor loop
 	song_gbs MUS_RG_GAME_CORNER, mus_tcg_gamecenter_Header, MUSIC_PLAYER_BGM, 0
 	@ Game Corner floor loop
-	song_gbs MUS_HG_GAME_CORNER, mus_tcg_gamecenter_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_HG_GAME_CORNER, gbs_gamecorner_Header, MUSIC_PLAYER_BGM, 0
 	@ Game Corner slots / roulette / power-on loop
 	song_gbs MUS_ROULETTE, mus_tcg_gamecenterpoweron_Header, MUSIC_PLAYER_BGM, 0
 	@ weather / legendary map condition loop
@@ -1638,7 +1638,7 @@ gGBSSongTable:: @ GB Sounds ON: every HnS music ID resolves to a Pokémon TCG GB
 	@ Hoenn grassy route / Safari Zone loop mapped to TCG fort1 for GB Sounds ON
 	song_gbs MUS_ROUTE113, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
 	@ Hoenn grassy route / Safari Zone loop mapped to TCG fort1 for GB Sounds ON
-	song_gbs MUS_SAFARI_ZONE, mus_tcg_fort1_Header, MUSIC_PLAYER_BGM, 0
+	song_gbs MUS_SAFARI_ZONE, gbs_hg_safarizone_Header, MUSIC_PLAYER_BGM, 0
 	@ Hoenn desert route loop mapped to TCG fort2 for GB Sounds ON
 	song_gbs MUS_DESERT, mus_tcg_fort2_Header, MUSIC_PLAYER_BGM, 0
 	@ Hoenn late route / Victory Road loop mapped to TCG fort4 for GB Sounds ON
