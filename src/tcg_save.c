@@ -42,7 +42,7 @@ void Tcg_EnsureSaveData(void)
         }
         save->customDecks[i].wallpaper = 0;
         for (u32 j = 0; j < TCG_DECK_SIZE; j++)
-            save->customDecks[i].cards[j] = 0;
+            TcgCustomDeck_SetCard(&save->customDecks[i], j, 0);
     }
 }
 
@@ -67,6 +67,35 @@ void TcgMode_SetEnabled(bool8 enabled)
     }
 }
 
+static u8 TcgSave_GetPackedCardCount(const struct TcgSaveData *save, u16 cardId)
+{
+    u8 packed = save->cardCounts[cardId >> 1];
+
+    return (cardId & 1) ? (packed >> 4) : (packed & 0xF);
+}
+
+static void TcgSave_SetPackedCardCount(struct TcgSaveData *save, u16 cardId, u8 count)
+{
+    u8 *packed = &save->cardCounts[cardId >> 1];
+
+    if (cardId & 1)
+        *packed = (*packed & 0x0F) | ((count & 0x0F) << 4);
+    else
+        *packed = (*packed & 0xF0) | (count & 0x0F);
+}
+
+static u16 TcgSave_CountDistinctOwnedCards(const struct TcgSaveData *save)
+{
+    u16 count = 0;
+    u16 cardId;
+    u16 limit = (gTcgCardCount < NUM_TCG_CARDS) ? gTcgCardCount : NUM_TCG_CARDS;
+
+    for (cardId = 1; cardId <= limit; cardId++)
+        if (TcgSave_GetPackedCardCount(save, cardId) != 0)
+            count++;
+    return count;
+}
+
 void TcgSave_ClearCardCounts(void)
 {
     struct TcgSaveData *save = TcgSave_Get();
@@ -81,7 +110,7 @@ u16 TcgSave_GetCardCount(u16 cardId)
     if (save == NULL || save->magic != TCG_SAVE_MAGIC
      || cardId == 0 || cardId > gTcgCardCount || cardId >= TCG_SAVE_CARD_CAPACITY)
         return 0;
-    return save->cardCounts[cardId];
+    return TcgSave_GetPackedCardCount(save, cardId);
 }
 
 bool32 TcgSave_SetCardCount(u16 cardId, u16 count)
@@ -91,7 +120,9 @@ bool32 TcgSave_SetCardCount(u16 cardId, u16 count)
     if (save == NULL || cardId == 0 || cardId > gTcgCardCount
      || cardId >= TCG_SAVE_CARD_CAPACITY)
         return FALSE;
-    save->cardCounts[cardId] = (count > 255) ? 255 : (u8)count;
+    if (count > TCG_SAVE_MAX_CARD_COUNT)
+        count = TCG_SAVE_MAX_CARD_COUNT;
+    TcgSave_SetPackedCardCount(save, cardId, (u8)count);
     return TRUE;
 }
 
@@ -102,9 +133,126 @@ bool32 TcgSave_AddCard(u16 cardId, u16 count)
     if (save == NULL || cardId == 0 || cardId > gTcgCardCount
      || cardId >= TCG_SAVE_CARD_CAPACITY)
         return FALSE;
-    u32 total = save->cardCounts[cardId] + count;
-    save->cardCounts[cardId] = (total > 255) ? 255 : (u8)total;
+    u32 current = TcgSave_GetPackedCardCount(save, cardId);
+    if (current == 0 && count != 0
+     && TcgSave_CountDistinctOwnedCards(save) >= TCG_SAVE_MAX_OWNED_DISTINCT)
+        return FALSE;
+    u32 total = current + count;
+    if (total > TCG_SAVE_MAX_CARD_COUNT)
+        return FALSE;
+    TcgSave_SetPackedCardCount(save, cardId, (u8)total);
     return TRUE;
+}
+
+static void TcgSave_ReadBattleStat(const struct TcgSaveData *save, u16 index,
+                                   u16 *cardId, u8 *used, u8 *won)
+{
+    const u8 *entry = &save->battleStats[index * 3];
+    u32 value = entry[0] | (entry[1] << 8) | (entry[2] << 16);
+
+    *cardId = value & 0x3FF;
+    *used = (value >> 10) & 0x7F;
+    *won = (value >> 17) & 0x7F;
+}
+
+static void TcgSave_WriteBattleStat(struct TcgSaveData *save, u16 index,
+                                    u16 cardId, u8 used, u8 won)
+{
+    u8 *entry = &save->battleStats[index * 3];
+    u32 value = (cardId & 0x3FF)
+              | (((u32)used & 0x7F) << 10)
+              | (((u32)won & 0x7F) << 17);
+
+    entry[0] = value & 0xFF;
+    entry[1] = (value >> 8) & 0xFF;
+    entry[2] = (value >> 16) & 0xFF;
+}
+
+void TcgSave_AddBattleStat(u16 cardId, bool8 won)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u16 slot = TCG_SAVE_BATTLE_STATS_CAP;
+    u16 lowestUsedSlot = 0;
+    u8 lowestUsed = 0xFF;
+    u16 i;
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC
+     || cardId == 0 || cardId > gTcgCardCount)
+        return;
+
+    for (i = 0; i < TCG_SAVE_BATTLE_STATS_CAP; i++)
+    {
+        u16 entryId;
+        u8 used, wins;
+
+        TcgSave_ReadBattleStat(save, i, &entryId, &used, &wins);
+        if (entryId == 0)
+        {
+            slot = i;
+            break;
+        }
+        if (entryId == cardId)
+        {
+            slot = i;
+            if (used < TCG_SAVE_MAX_BATTLE_COUNT)
+                used++;
+            if (won && wins < TCG_SAVE_MAX_BATTLE_COUNT)
+                wins++;
+            TcgSave_WriteBattleStat(save, i, cardId, used, wins);
+            return;
+        }
+        if (used < lowestUsed)
+        {
+            lowestUsed = used;
+            lowestUsedSlot = i;
+        }
+    }
+
+    if (slot >= TCG_SAVE_BATTLE_STATS_CAP)
+        slot = lowestUsedSlot;
+    TcgSave_WriteBattleStat(save, slot, cardId, 1, won ? 1 : 0);
+}
+
+u16 TcgSave_GetCardUsedCount(u16 cardId)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u16 i;
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC || cardId == 0)
+        return 0;
+    for (i = 0; i < TCG_SAVE_BATTLE_STATS_CAP; i++)
+    {
+        u16 entryId;
+        u8 used, wins;
+
+        TcgSave_ReadBattleStat(save, i, &entryId, &used, &wins);
+        if (entryId == 0)
+            break;
+        if (entryId == cardId)
+            return used;
+    }
+    return 0;
+}
+
+u16 TcgSave_GetCardWonCount(u16 cardId)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u16 i;
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC || cardId == 0)
+        return 0;
+    for (i = 0; i < TCG_SAVE_BATTLE_STATS_CAP; i++)
+    {
+        u16 entryId;
+        u8 used, wins;
+
+        TcgSave_ReadBattleStat(save, i, &entryId, &used, &wins);
+        if (entryId == 0)
+            break;
+        if (entryId == cardId)
+            return wins;
+    }
+    return 0;
 }
 
 bool32 AddCardToBag(u16 cardId, u16 count)

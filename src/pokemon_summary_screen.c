@@ -95,6 +95,7 @@
 #define PSS_DATA_WINDOW_INFO_ID 1
 #define PSS_DATA_WINDOW_INFO_ABILITY 2
 #define PSS_DATA_WINDOW_INFO_MEMO 3
+#define PSS_DATA_WINDOW_INFO_TCG_HEADER 4
 
 // Dynamic fields for the Pokémon Skills page
 #define PSS_DATA_WINDOW_SKILLS_HELD_ITEM 0
@@ -102,11 +103,15 @@
 #define PSS_DATA_WINDOW_SKILLS_STATS_LEFT 2 // HP, Attack, Defense
 #define PSS_DATA_WINDOW_SKILLS_STATS_RIGHT 3 // Sp. Attack, Sp. Defense, Speed
 #define PSS_DATA_WINDOW_EXP 4 // Exp, next level
+#define PSS_DATA_WINDOW_SKILLS_STATS_TCG_VALUE 5
+#define PSS_DATA_WINDOW_SKILLS_EXP_TCG 6
+#define PSS_DATA_WINDOW_SKILLS_TCG_HEADER 7
 
 // Dynamic fields for the Battle Moves and Contest Moves pages.
 #define PSS_DATA_WINDOW_MOVE_NAMES 0
 #define PSS_DATA_WINDOW_MOVE_PP 1
 #define PSS_DATA_WINDOW_MOVE_DESCRIPTION 2
+#define PSS_DATA_WINDOW_MOVE_COST_TCG 3
 
 #define MOVE_SELECTOR_SPRITES_COUNT 10
 #define TYPE_ICON_SPRITE_COUNT (MAX_MON_MOVES + 1)
@@ -229,6 +234,13 @@ static void Task_ShowPokedexEntryFromSummary(u8 taskId);
 static void Task_OpenPokedexFromSummary(u8);
 static void InitBGs(void);
 static bool8 DecompressGraphics(void);
+static void TcgPatchSummaryTilemaps(void);
+static void UpdateTcgSummaryPageLimit(void);
+static const u8 *GetTcgExpansionDisplayName(const struct TcgCardInfo *info);
+static const u8 *GetTcgCardRarity(const struct TcgCardInfo *info);
+static void PrintTcgSkillsStats(const struct TcgCardInfo *info);
+static void PrintTcgSkillsExp(const struct TcgCardInfo *info);
+static void PrintTcgMoveCost(u8 windowId, const u8 *costStr, u8 y);
 static void CopyMonToSummaryStruct(struct Pokemon *);
 static bool8 ExtractMonDataToSummaryStruct(struct Pokemon *);
 static void SetDefaultTilemaps(void);
@@ -676,6 +688,15 @@ static const struct WindowTemplate sPageInfoTemplate[] =
         .paletteNum = 6,
         .baseBlock = 575,
     },
+    [PSS_DATA_WINDOW_INFO_TCG_HEADER] = {
+        .bg = 0,
+        .tilemapLeft = 12,
+        .tilemapTop = 8,
+        .width = 10,
+        .height = 1,
+        .paletteNum = 6,
+        .baseBlock = 683,
+    },
 };
 static const struct WindowTemplate sPageSkillsTemplate[] =
 {
@@ -724,6 +745,33 @@ static const struct WindowTemplate sPageSkillsTemplate[] =
         .paletteNum = 6,
         .baseBlock = 561,
     },
+    [PSS_DATA_WINDOW_SKILLS_STATS_TCG_VALUE] = {
+        .bg = 0,
+        .tilemapLeft = 16,
+        .tilemapTop = 7,
+        .width = 13,
+        .height = 6,
+        .paletteNum = 6,
+        .baseBlock = 585,
+    },
+    [PSS_DATA_WINDOW_SKILLS_EXP_TCG] = {
+        .bg = 0,
+        .tilemapLeft = 10,
+        .tilemapTop = 14,
+        .width = 20,
+        .height = 6,
+        .paletteNum = 6,
+        .baseBlock = 663,
+    },
+    [PSS_DATA_WINDOW_SKILLS_TCG_HEADER] = {
+        .bg = 0,
+        .tilemapLeft = 12,
+        .tilemapTop = 6,
+        .width = 10,
+        .height = 1,
+        .paletteNum = 6,
+        .baseBlock = 783,
+    },
 };
 static const struct WindowTemplate sPageMovesTemplate[] = // This is used for both battle and contest moves
 {
@@ -753,6 +801,15 @@ static const struct WindowTemplate sPageMovesTemplate[] = // This is used for bo
         .height = 4,
         .paletteNum = 6,
         .baseBlock = 617,
+    },
+    [PSS_DATA_WINDOW_MOVE_COST_TCG] = {
+        .bg = 0,
+        .tilemapLeft = 24,
+        .tilemapTop = 4,
+        .width = 6,
+        .height = 10,
+        .paletteNum = 6,
+        .baseBlock = 697,
     },
 };
 static const u8 sTextColors[][3] =
@@ -805,12 +862,41 @@ static const u8 sText_EndParentheses[] = _("{COLOR WHITE}{SHADOW DARK_GRAY})");
 static const u8 sText_CardStageBasic[] = _("Basic {PKMN}");
 static const u8 sText_CardStage1[] = _("Stage 1 {PKMN}");
 static const u8 sText_CardStage2[] = _("Stage 2 {PKMN}");
-static const u8 sText_CardKindBasic[] = _("BASIC");
-static const u8 sText_CardKindStage1[] = _("STAGE 1");
-static const u8 sText_CardKindStage2[] = _("STAGE 2");
-static const u8 sText_CardKindTrainer[] = _("TRAINER");
 static const u8 sText_CardRetreat[] = _("Retreat");
-static const u8 sText_CardRetreatDescription[] = _("Switch Active POKéMON with\na Bench POKéMON.");
+static const u8 sText_CardRetreatDescription[] = _("Switch Active Pokémon with\na Bench Pokémon.");
+static const u8 sText_CardInfoHeader[] = _("CARD INFO");
+static const u8 sText_TcgStatsHeader[] = _("STATS");
+static const u8 sText_TcgPokemonType[] = _("Pokémon");
+static const u8 sText_TcgSameName[] = _("Up to 2 cards with the same name.");
+static const u8 sText_TcgTypeTrainer[] = _("TRAINER");
+static const u8 sText_TcgNone[] = _("NONE");
+static const u8 sText_TcgHpLabel[] = _("HP");
+static const u8 sText_TcgExpanLabel[] = _("EXPAN.");
+static const u8 sText_TcgRarityLabel[] = _("RARITY");
+static const u8 sText_TcgBagOwnLabel[] = _("BAG OWN");
+static const u8 sText_TcgBattlesUsedLabel[] = _("BATTLES USED");
+static const u8 sText_TcgBattlesWonLabel[] = _("BATTLES WON");
+static const u8 sText_TcgRarityCommon[] = _("Common Rarity");
+static const u8 sText_TcgRarityUncommon[] = _("Uncommon Rarity");
+static const u8 sText_TcgRarityRare[] = _("Rare Rarity");
+static const u8 sText_TcgRarityNone[] = _("No Rarity");
+static const u8 sText_TcgRarityCommonShort[] = _("Common");
+static const u8 sText_TcgRarityUncommonShort[] = _("Uncommon");
+static const u8 sText_TcgRarityRareShort[] = _("Rare");
+static const u8 sText_TcgRarityNoneShort[] = _("No Rarity");
+static const u8 sText_TcgExpansionAmbition[] = _("Ambition {PKMN}");
+static const u8 sText_TcgExpansionBeginning[] = _("Beginning {PKMN}");
+static const u8 sText_TcgExpansionFossil[] = _("Island of Fossil");
+static const u8 sText_TcgExpansionLegendary[] = _("Legendary Power");
+static const u8 sText_TcgExpansionPromo[] = _("Promo {PKMN}");
+static const u8 sText_TcgExpansionPsychic[] = _("Psychic Battle");
+static const u8 sText_TcgExpansionRocket[] = _("Team Rocket");
+static const u8 sText_TcgExpansionSkyFlying[] = _("Sky Flying {PKMN}");
+static const u8 sText_TcgAbilityPrefix[] = _("Ability: ");
+static const u8 sText_TcgNoAbility[] = _("No ability.");
+static const u8 sText_TcgMovesPrefix[] = _("Moves: ");
+static const u8 sText_TcgMovesAnd[] = _(" and ");
+static const u8 sText_TcgMovesNone[] = _("Moves: None.");
 static const u8 sMemoMiscTextColor[] = _("{COLOR WHITE}{SHADOW DARK_GRAY}"); // This is also affected by palettes, apparently
 static const u8 sStatsLeftColumnLayout[] = _("{DYNAMIC 0}/{DYNAMIC 1}\n{DYNAMIC 2}\n{DYNAMIC 3}");
 static const u8 sStatsLeftIVEVColumnLayout[] = _("{DYNAMIC 0}\n{DYNAMIC 1}\n{DYNAMIC 2}");
@@ -1615,6 +1701,8 @@ static bool8 DecompressGraphics(void)
         break;
     case 5:
         DecompressDataWithHeaderWram(gSummaryPage_ContestMoves_Tilemap, sMonSummaryScreen->bgTilemapBuffers[PSS_PAGE_CONTEST_MOVES][1]);
+        if (Tcg_IsModeEnabled())
+            TcgPatchSummaryTilemaps();
         sMonSummaryScreen->switchCounter++;
         break;
     case 6:
@@ -1693,14 +1781,20 @@ static void CopyMonToSummaryStruct(struct Pokemon *mon)
                 else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)
                 {
                     if (boxId < MAX_CUSTOM_DECKS && pos < DECK_SIZE)
-                        cardId = tcg->customDecks[boxId].cards[pos];
+                        cardId = TcgCustomDeck_GetCard(&tcg->customDecks[boxId], pos);
                 }
                 else
                 {
-                    const u16 *deckCards = tcg->isCurrentDeckDefault
-                        ? gDefaultDecks[tcg->currentDeckIndex].cards
-                        : tcg->customDecks[tcg->currentDeckIndex].cards;
-                    if (pos < DECK_SIZE)
+                    const u16 *deckCards = NULL;
+                    if (tcg->isCurrentDeckDefault && tcg->currentDeckIndex < MAX_DEFAULT_DECKS)
+                        deckCards = gDefaultDecks[tcg->currentDeckIndex].cards;
+                    else if (!tcg->isCurrentDeckDefault && tcg->currentDeckIndex < MAX_CUSTOM_DECKS)
+                    {
+                        if (pos < DECK_SIZE)
+                            cardId = TcgCustomDeck_GetCard(
+                                &tcg->customDecks[tcg->currentDeckIndex], pos);
+                    }
+                    if (deckCards != NULL && pos < DECK_SIZE)
                         cardId = deckCards[pos];
                 }
             }
@@ -2062,7 +2156,8 @@ static void Task_HandleInput(u8 taskId)
         }
         else if (JOY_NEW(START_BUTTON))
         {
-            if (sMonSummaryScreen->currPageIndex == PSS_PAGE_SKILLS)
+            if (sMonSummaryScreen->currPageIndex == PSS_PAGE_SKILLS
+             && GetSummaryCardInfo(&sMonSummaryScreen->currentMon) == NULL)
             {
                 ShowMonSkillsInfo(taskId, SUMMARY_SKILLS_MODE_STATS);
                 sMonSummaryScreen->skillsPageMode = SUMMARY_SKILLS_MODE_STATS;
@@ -2071,7 +2166,8 @@ static void Task_HandleInput(u8 taskId)
         }
         else if (JOY_NEW(R_BUTTON))
         {
-            if (sMonSummaryScreen->currPageIndex == PSS_PAGE_SKILLS)
+            if (sMonSummaryScreen->currPageIndex == PSS_PAGE_SKILLS
+             && GetSummaryCardInfo(&sMonSummaryScreen->currentMon) == NULL)
             {
                 ShowMonSkillsInfo(taskId, SUMMARY_SKILLS_MODE_IVS);
                 sMonSummaryScreen->skillsPageMode = SUMMARY_SKILLS_MODE_IVS;
@@ -2080,7 +2176,8 @@ static void Task_HandleInput(u8 taskId)
         }
         else if (JOY_NEW(L_BUTTON))
         {
-            if (sMonSummaryScreen->currPageIndex == PSS_PAGE_SKILLS)
+            if (sMonSummaryScreen->currPageIndex == PSS_PAGE_SKILLS
+             && GetSummaryCardInfo(&sMonSummaryScreen->currentMon) == NULL)
             {
                 ShowMonSkillsInfo(taskId, SUMMARY_SKILLS_MODE_EVS);
                 sMonSummaryScreen->skillsPageMode = SUMMARY_SKILLS_MODE_EVS;
@@ -2095,6 +2192,8 @@ static void ShowMonSkillsInfo(u8 taskId, s16 mode)
     struct PokeSummary *sum = &sMonSummaryScreen->summary;
     struct Pokemon *mon = &sMonSummaryScreen->currentMon;
 
+    if (GetSummaryCardInfo(mon) != NULL)
+        return;
     FillWindowPixelBuffer(sMonSummaryScreen->windowIds[PSS_DATA_WINDOW_SKILLS_STATS_LEFT], 0);
     FillWindowPixelBuffer(sMonSummaryScreen->windowIds[PSS_DATA_WINDOW_SKILLS_STATS_RIGHT], 0);
 
@@ -2359,13 +2458,12 @@ static void Task_ChangeSummaryMon(u8 taskId)
         break;
     case 3:
         CopyMonToSummaryStruct(&sMonSummaryScreen->currentMon);
-        {
-            const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
-
-            if (GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_IS_EGG)
-             || SummaryCardIsTrainer(cardInfo))
-                ForceSummaryInfoPage();
-        }
+        UpdateTcgSummaryPageLimit();
+        if (GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_IS_EGG)
+         || sMonSummaryScreen->currPageIndex > sMonSummaryScreen->maxPageIndex)
+            ForceSummaryInfoPage();
+        else if (GetSummaryCardInfo(&sMonSummaryScreen->currentMon) != NULL)
+            DrawPagination();
         sMonSummaryScreen->switchCounter = 0;
         break;
     case 4:
@@ -2524,13 +2622,11 @@ static void ChangePage(u8 taskId, s8 delta)
     struct PokeSummary *summary = &sMonSummaryScreen->summary;
     s16 *data = gTasks[taskId].data;
     u32 currPageIndex;
-    const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
 
     if (summary->isEgg)
         return;
-    else if (SummaryCardIsTrainer(cardInfo))
-        return;
-    else if (delta == -1 && sMonSummaryScreen->currPageIndex == sMonSummaryScreen->minPageIndex)
+    UpdateTcgSummaryPageLimit();
+    if (delta == -1 && sMonSummaryScreen->currPageIndex == sMonSummaryScreen->minPageIndex)
         return;
     else if (delta == 1 && sMonSummaryScreen->currPageIndex == sMonSummaryScreen->maxPageIndex)
         return;
@@ -2677,7 +2773,8 @@ static void PssScrollLeftEnd(u8 taskId) // display left
 
 static void TryDrawExperienceProgressBar(void)
 {
-    if (sMonSummaryScreen->currPageIndex == PSS_PAGE_SKILLS)
+    if (sMonSummaryScreen->currPageIndex == PSS_PAGE_SKILLS
+     && GetSummaryCardInfo(&sMonSummaryScreen->currentMon) == NULL)
         DrawExperienceProgressBar(&sMonSummaryScreen->currentMon);
 }
 
@@ -3073,7 +3170,8 @@ static void ShowCantForgetHMsWindow(u8 taskId)
 {
     ClearWindowTilemap(PSS_LABEL_WINDOW_MOVES_POWER_ACC);
     ClearWindowTilemap(PSS_LABEL_WINDOW_MOVES_APPEAL_JAM);
-    gSprites[sMonSummaryScreen->categoryIconSpriteId].invisible = TRUE;
+    if (sMonSummaryScreen->categoryIconSpriteId != 0xFF)
+        gSprites[sMonSummaryScreen->categoryIconSpriteId].invisible = TRUE;
     ScheduleBgCopyTilemapToVram(0);
     PositionPowerAccSlidingWindow(0, 3);
     PositionAppealJamSlidingWindow(0, 3, 0);
@@ -3730,6 +3828,7 @@ static void PrintAOrBButtonIcon(u8 windowId, bool8 bButton, u32 x)
 
 static void PrintPageNamesAndStats(void)
 {
+    const struct TcgCardInfo *tcgInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
     int statsXPos;
 
     PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TITLE, gText_PkmnInfo, 2, 1, 0, 1);
@@ -3739,29 +3838,26 @@ static void PrintPageNamesAndStats(void)
 
     ShowUtilityPrompt(SUMMARY_MODE_NORMAL);
 
-    PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL, gText_RentalPkmn, 0, 1, 0, 1);
-    PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, gText_TypeSlash, 0, 1, 0, 0);
-    statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, gText_HP4, 42);
-    PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, gText_HP4, statsXPos, 1, 0, 1);
-    if (Tcg_IsModeEnabled())
+    if (tcgInfo == NULL)
     {
-        statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, COMPOUND_STRING("MOVE 1"), 42);
-        PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, COMPOUND_STRING("MOVE 1"), statsXPos, 17, 0, 1);
-        statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, COMPOUND_STRING("MOVE 2"), 42);
-        PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, COMPOUND_STRING("MOVE 2"), statsXPos, 33, 0, 1);
-        statsXPos = 2 + GetStringCenterAlignXOffset(FONT_NORMAL, COMPOUND_STRING("RETRT"), 36);
-        PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_RIGHT, COMPOUND_STRING("RETRT"), statsXPos, 1, 0, 1);
-        statsXPos = 2 + GetStringCenterAlignXOffset(FONT_NORMAL, COMPOUND_STRING("WEAK"), 36);
-        PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_RIGHT, COMPOUND_STRING("WEAK"), statsXPos, 17, 0, 1);
-        statsXPos = 2 + GetStringCenterAlignXOffset(FONT_NORMAL, COMPOUND_STRING("PRIZE"), 36);
-        PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_RIGHT, COMPOUND_STRING("PRIZE"), statsXPos, 33, 0, 1);
-        PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_EXP, COMPOUND_STRING("CARD ID"), 6, 1, 0, 1);
-        PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_EXP, COMPOUND_STRING("BAG OWN"), 6, 17, 0, 1);
-        PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING("COST"), 0, 1, 0, 1);
-        PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING("DMG"), 0, 17, 0, 1);
+        PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL, gText_RentalPkmn, 0, 1, 0, 1);
+        PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, gText_TypeSlash, 0, 1, 0, 0);
+    }
+    if (tcgInfo != NULL)
+    {
+        statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, sText_TcgHpLabel, 42);
+        PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgHpLabel, statsXPos, 1, 0, 2);
+        statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, sText_TcgExpanLabel, 42);
+        PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgExpanLabel, statsXPos, 17, 0, 3);
+        statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, sText_TcgRarityLabel, 42);
+        PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgRarityLabel, statsXPos, 33, 0, 4);
+        PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING("COST"), 0, 1, 0, 0, FONT_SMALL);
+        PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING("DAMAGE"), 0, 17, 0, 0, FONT_SMALL);
     }
     else
     {
+        statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, gText_HP4, 42);
+        PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, gText_HP4, statsXPos, 1, 0, 1);
         statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, gText_Attack3, 42);
         PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, gText_Attack3, statsXPos, 17, 0, 1);
         statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, gText_Defense3, 42);
@@ -3780,6 +3876,12 @@ static void PrintPageNamesAndStats(void)
     PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATUS, gText_Status, 2, 1, 0, 1);
     PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_APPEAL_JAM, gText_Appeal, 0, 1, 0, 1);
     PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_APPEAL_JAM, gText_Jam, 0, 17, 0, 1);
+
+    if (tcgInfo != NULL)
+    {
+        UpdateTcgSummaryPageLimit();
+        DrawPagination();
+    }
 
     if (sMonSummaryScreen->currPageIndex == PSS_PAGE_BATTLE_MOVES
         || sMonSummaryScreen->currPageIndex == PSS_PAGE_CONTEST_MOVES)
@@ -3802,15 +3904,19 @@ static void PutPageWindowTilemaps(u8 page)
     {
     case PSS_PAGE_INFO:
         PutWindowTilemap(PSS_LABEL_WINDOW_POKEMON_INFO_TITLE);
-        if (InBattleFactory() == TRUE || InSlateportBattleTent() == TRUE)
+        if (InBattleFactory() == TRUE || InSlateportBattleTent() == TRUE
+         || GetSummaryCardInfo(&sMonSummaryScreen->currentMon) != NULL)
             PutWindowTilemap(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL);
         PutWindowTilemap(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE);
         break;
     case PSS_PAGE_SKILLS:
         PutWindowTilemap(PSS_LABEL_WINDOW_POKEMON_SKILLS_TITLE);
         PutWindowTilemap(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT);
-        PutWindowTilemap(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_RIGHT);
-        PutWindowTilemap(PSS_LABEL_WINDOW_POKEMON_SKILLS_EXP);
+        if (GetSummaryCardInfo(&sMonSummaryScreen->currentMon) == NULL)
+        {
+            PutWindowTilemap(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_RIGHT);
+            PutWindowTilemap(PSS_LABEL_WINDOW_POKEMON_SKILLS_EXP);
+        }
         break;
     case PSS_PAGE_BATTLE_MOVES:
         PutWindowTilemap(PSS_LABEL_WINDOW_BATTLE_MOVES_TITLE);
@@ -3853,7 +3959,8 @@ static void ClearPageWindowTilemaps(u8 page)
     switch (page)
     {
     case PSS_PAGE_INFO:
-        if (InBattleFactory() == TRUE || InSlateportBattleTent() == TRUE)
+        if (InBattleFactory() == TRUE || InSlateportBattleTent() == TRUE
+         || GetSummaryCardInfo(&sMonSummaryScreen->currentMon) != NULL)
             ClearWindowTilemap(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL);
         ClearWindowTilemap(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE);
         ClearWindowTilemap(PSS_LABEL_WINDOW_PROMPT_RELEARN);
@@ -3870,7 +3977,8 @@ static void ClearPageWindowTilemaps(u8 page)
             if (sMonSummaryScreen->newMove != MOVE_NONE || sMonSummaryScreen->firstMoveIndex != MAX_MON_MOVES)
             {
                 ClearWindowTilemap(PSS_LABEL_WINDOW_MOVES_POWER_ACC);
-                gSprites[sMonSummaryScreen->categoryIconSpriteId].invisible = TRUE;
+                if (sMonSummaryScreen->categoryIconSpriteId != 0xFF)
+                    gSprites[sMonSummaryScreen->categoryIconSpriteId].invisible = TRUE;
             }
         }
 
@@ -3948,37 +4056,302 @@ static const u8 sTcgEnergyNames[][12] = {
 
 static const u8 sText_TrainerItem[] = _("TRAINER - ITEM");
 static const u8 sText_TrainerSupporter[] = _("TRAINER - SUPPORTER");
-static const u8 sText_PkmnPowerHeader[] = _("(POKéMON POWER)");
+static const u8 sText_AbilityHeader[] = _("Ability");
 static const u8 sText_Dash[] = _("-");
+
+static void TcgPatchSummaryTilemaps(void)
+{
+    u16 *info = sMonSummaryScreen->bgTilemapBuffers[PSS_PAGE_INFO][0];
+    u16 *skills = sMonSummaryScreen->bgTilemapBuffers[PSS_PAGE_SKILLS][1];
+    u16 bottomRow[20];
+    u16 statsTop = skills[7 * 32 + 17];
+    u16 statsInner = skills[8 * 32 + 17];
+    u16 statsBottom = skills[12 * 32 + 17];
+    int c, r;
+
+    // Rename the second Info header from ABILITY to CARD INFO.
+    for (c = 12; c <= 21; c++)
+        info[8 * 32 + c] = 0x0088;
+
+    // Trim the Skills stats header down to STATS and widen the white value box.
+    for (c = 12; c <= 28; c++)
+        skills[6 * 32 + c] = 0x208D;
+    for (c = 16; c <= 28; c++)
+        skills[7 * 32 + c] = statsTop;
+    for (r = 8; r <= 11; r++)
+        for (c = 16; c <= 28; c++)
+            skills[r * 32 + c] = statsInner;
+    for (c = 16; c <= 28; c++)
+        skills[12 * 32 + c] = statsBottom;
+
+    // Give the EXP section three text rows and remove the XP bar below it.
+    for (c = 10; c <= 29; c++)
+        bottomRow[c - 10] = skills[17 * 32 + c];
+    for (c = 10; c <= 29; c++)
+    {
+        skills[17 * 32 + c] = skills[15 * 32 + c];
+        skills[18 * 32 + c] = skills[16 * 32 + c];
+        skills[19 * 32 + c] = bottomRow[c - 10];
+    }
+}
+
+static void UpdateTcgSummaryPageLimit(void)
+{
+    const struct TcgCardInfo *info = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
+
+    if (info == NULL)
+        return;
+    // TCG has no Contest moves tab; Trainer cards only have Info and Skills.
+    sMonSummaryScreen->maxPageIndex = SummaryCardIsTrainer(info) ? PSS_PAGE_SKILLS : PSS_PAGE_BATTLE_MOVES;
+    if (sMonSummaryScreen->maxPageIndex < sMonSummaryScreen->minPageIndex)
+        sMonSummaryScreen->maxPageIndex = sMonSummaryScreen->minPageIndex;
+}
+
+static const u8 *GetTcgExpansionDisplayName(const struct TcgCardInfo *info)
+{
+    switch (info->setCode)
+    {
+    case 'A': return sText_TcgExpansionAmbition;
+    case 'B': return sText_TcgExpansionBeginning;
+    case 'F': return sText_TcgExpansionFossil;
+    case 'L': return sText_TcgExpansionLegendary;
+    case 'P': return sText_TcgExpansionPsychic;
+    case 'R': return sText_TcgExpansionRocket;
+    case 'S': return sText_TcgExpansionSkyFlying;
+    case 'M':
+    default:  return sText_TcgExpansionPromo;
+    }
+}
+
+static const u8 *GetTcgCardRarity(const struct TcgCardInfo *info)
+{
+    const u8 *line;
+
+    if (info->description == NULL)
+        return sText_Dash;
+    line = info->description;
+    while (*line != EOS && *line != CHAR_NEWLINE)
+        line++;
+    if (*line != CHAR_NEWLINE)
+        return sText_Dash;
+    line++;
+    if (StringCompare(line, sText_TcgRarityCommon) == 0)
+        return sText_TcgRarityCommonShort;
+    if (StringCompare(line, sText_TcgRarityUncommon) == 0)
+        return sText_TcgRarityUncommonShort;
+    if (StringCompare(line, sText_TcgRarityRare) == 0)
+        return sText_TcgRarityRareShort;
+    if (StringCompare(line, sText_TcgRarityNone) == 0)
+        return sText_TcgRarityNoneShort;
+    return sText_Dash;
+}
+
+static void PrintTcgSkillsStats(const struct TcgCardInfo *info)
+{
+    u8 headerWin = AddWindowFromTemplateList(sPageSkillsTemplate, PSS_DATA_WINDOW_SKILLS_TCG_HEADER);
+    u8 valueWin = AddWindowFromTemplateList(sPageSkillsTemplate, PSS_DATA_WINDOW_SKILLS_STATS_TCG_VALUE);
+    struct PokeSummary *sum = &sMonSummaryScreen->summary;
+    u32 width;
+
+    if (headerWin < WINDOWS_MAX)
+    {
+        FillWindowPixelBuffer(headerWin, PIXEL_FILL(0));
+        PrintTextOnWindowWithFont(headerWin, sText_TcgStatsHeader, 0, 0, 0, 1, FONT_SMALL_NARROW);
+        PutWindowTilemap(headerWin);
+    }
+    if (valueWin >= WINDOWS_MAX)
+        return;
+
+    FillWindowPixelBuffer(valueWin, PIXEL_FILL(0));
+    width = WindowWidthPx(valueWin) - 8;
+    if (SummaryCardIsTrainer(info))
+    {
+        StringCopy(gStringVar1, COMPOUND_STRING("--"));
+    }
+    else
+    {
+        u32 maxHp = sum->maxHP ? sum->maxHP : info->maxHp;
+
+        ConvertIntToDecimalStringN(gStringVar1, sum->currentHP, STR_CONV_MODE_LEFT_ALIGN, 3);
+        StringAppend(gStringVar1, COMPOUND_STRING("/"));
+        ConvertIntToDecimalStringN(gStringVar2, maxHp, STR_CONV_MODE_LEFT_ALIGN, 3);
+        StringAppend(gStringVar1, gStringVar2);
+    }
+    PrintTextOnWindowToFitPx(valueWin, gStringVar1, 4, 1, 0, 0, width);
+    PrintTextOnWindowToFitPx(valueWin, GetTcgExpansionDisplayName(info), 4, 17, 0, 0, width);
+    PrintTextOnWindowToFitPx(valueWin, GetTcgCardRarity(info), 4, 33, 0, 0, width);
+    PutWindowTilemap(valueWin);
+}
+
+static void PrintTcgSkillsExp(const struct TcgCardInfo *info)
+{
+    static const u8 *const labels[3] =
+    {
+        sText_TcgBagOwnLabel, sText_TcgBattlesUsedLabel, sText_TcgBattlesWonLabel
+    };
+    u8 windowId = AddWindowFromTemplateList(sPageSkillsTemplate, PSS_DATA_WINDOW_SKILLS_EXP_TCG);
+    u32 values[3];
+    u32 i;
+
+    if (windowId >= WINDOWS_MAX)
+        return;
+    values[0] = GetCardQuantityInBag(info->cardId);
+    values[1] = TcgSave_GetCardUsedCount(info->cardId);
+    values[2] = TcgSave_GetCardWonCount(info->cardId);
+
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
+    for (i = 0; i < 3; i++)
+    {
+        int y = 1 + i * 16;
+        int x;
+
+        PrintTextOnWindow(windowId, labels[i], 4, y, 0, 1);
+        ConvertIntToDecimalStringN(gStringVar1, values[i], STR_CONV_MODE_RIGHT_ALIGN, 6);
+        x = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar1, 152);
+        PrintTextOnWindow(windowId, gStringVar1, x, y, 0, 0);
+    }
+    PutWindowTilemap(windowId);
+}
+
+static const u8 *TcgCardMoveName(const struct TcgCardInfo *info, u8 slot)
+{
+    u16 move = (slot == 0) ? info->move1 : info->move2;
+    const u8 *name = (slot == 0) ? info->move1Name : info->move2Name;
+
+    if (move == 0)
+        return NULL;
+    if (name != NULL && name[0] != EOS)
+        return name;
+    return GetMoveName(move);
+}
+
+static void PrintTcgCardMemo(u8 windowId, const struct TcgCardInfo *info)
+{
+    const u8 *move1 = TcgCardMoveName(info, 0);
+    const u8 *move2 = TcgCardMoveName(info, 1);
+
+    if (info->pokemonPowerId != 0 && info->powerName != NULL && info->powerName[0] != EOS)
+    {
+        StringCopy(gStringVar1, sText_TcgAbilityPrefix);
+        StringAppend(gStringVar1, info->powerName);
+        StringAppend(gStringVar1, COMPOUND_STRING("."));
+    }
+    else
+    {
+        StringCopy(gStringVar1, sText_TcgNoAbility);
+    }
+    PrintTextOnWindowToFit(windowId, gStringVar1, 0, 1, 0, 0);
+
+    if (move1 == NULL)
+    {
+        PrintTextOnWindowToFit(windowId, sText_TcgMovesNone, 0, 17, 0, 0);
+        return;
+    }
+
+    StringCopy(gStringVar2, sText_TcgMovesPrefix);
+    StringAppend(gStringVar2, move1);
+    if (move2 != NULL)
+    {
+        StringAppend(gStringVar2, sText_TcgMovesAnd);
+        StringAppend(gStringVar2, move2);
+    }
+    StringAppend(gStringVar2, COMPOUND_STRING("."));
+
+    if (GetStringWidth(FONT_NORMAL, gStringVar2, 0) <= WindowWidthPx(windowId))
+    {
+        PrintTextOnWindow(windowId, gStringVar2, 0, 17, 0, 0);
+    }
+    else
+    {
+        StringCopy(gStringVar3, sText_TcgMovesPrefix);
+        StringAppend(gStringVar3, move1);
+        if (move2 != NULL)
+        {
+            StringAppend(gStringVar3, COMPOUND_STRING(" and"));
+            PrintTextOnWindowToFit(windowId, gStringVar3, 0, 17, 0, 0);
+            StringCopy(gStringVar4, COMPOUND_STRING("and "));
+            StringAppend(gStringVar4, move2);
+            StringAppend(gStringVar4, COMPOUND_STRING("."));
+            PrintTextOnWindowToFit(windowId, gStringVar4, 0, 33, 0, 0);
+        }
+        else
+        {
+            StringAppend(gStringVar3, COMPOUND_STRING("."));
+            PrintTextOnWindowToFit(windowId, gStringVar3, 0, 17, 0, 0);
+        }
+    }
+}
+
+static void PrintTcgMoveCost(u8 windowId, const u8 *costStr, u8 y)
+{
+    const u8 *prefix = COMPOUND_STRING("COST/");
+    u32 prefixWidth, valueWidth;
+    int x;
+
+    if (windowId >= WINDOWS_MAX)
+        return;
+    if (StringCompareN(costStr, prefix, 5) != 0)
+    {
+        x = GetStringRightAlignXOffset(FONT_NORMAL, costStr, 44);
+        PrintTextOnWindow(windowId, costStr, x, y, 0, 0);
+        return;
+    }
+    prefixWidth = GetStringWidth(FONT_SMALL, prefix, 0);
+    valueWidth = GetStringWidth(FONT_NORMAL, costStr + 5, 0);
+    x = 44 - (int)(prefixWidth + valueWidth);
+    if (x < 0)
+        x = 0;
+    PrintTextOnWindowWithFont(windowId, prefix, x, y, 0, 0, FONT_SMALL);
+    PrintTextOnWindow(windowId, costStr + 5, x + prefixWidth, y, 0, 0);
+}
 
 static void PrintInfoPageText(void)
 {
     struct Pokemon *currentMon = &sMonSummaryScreen->currentMon;
-    u16 cardId = GetMonCardId(currentMon);
     const struct TcgCardInfo *info = GetSummaryCardInfo(currentMon);
 
     if (info != NULL)
     {
-        u8 otWin = AddWindowFromTemplateList(sPageInfoTemplate, PSS_DATA_WINDOW_INFO_ORIGINAL_TRAINER);
-        u8 idWin = AddWindowFromTemplateList(sPageInfoTemplate, PSS_DATA_WINDOW_INFO_ID);
         u8 abilWin = AddWindowFromTemplateList(sPageInfoTemplate, PSS_DATA_WINDOW_INFO_ABILITY);
         u8 memoWin = AddWindowFromTemplateList(sPageInfoTemplate, PSS_DATA_WINDOW_INFO_MEMO);
-        int xPos;
+        u8 headerWin = AddWindowFromTemplateList(sPageInfoTemplate, PSS_DATA_WINDOW_INFO_TCG_HEADER);
 
         DeactivateTextPrinterOnWindow(abilWin);
         DeactivateTextPrinterOnWindow(memoWin);
-        ClearSummaryInfoWindow(otWin);
-        ClearSummaryInfoWindow(idWin);
         ClearSummaryInfoWindow(abilWin);
         ClearSummaryInfoWindow(memoWin);
 
-        PrintMonOTName();
+        if (headerWin < WINDOWS_MAX)
+        {
+            FillWindowPixelBuffer(headerWin, PIXEL_FILL(0));
+            PrintTextOnWindowWithFont(headerWin, sText_CardInfoHeader, 0, 0, 0, 1, FONT_SMALL_NARROW);
+            PutWindowTilemap(headerWin);
+        }
 
-        StringCopy(gStringVar1, gText_IDNumber2);
-        TcgFormatCardNumber(cardId, gStringVar2);
-        StringAppend(gStringVar1, gStringVar2);
-        xPos = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar1, 56);
-        PrintTextOnWindow(idWin, gStringVar1, xPos, 1, 0, 1);
+        FillWindowPixelBuffer(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL, PIXEL_FILL(0));
+        FillWindowPixelBuffer(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, PIXEL_FILL(0));
+        StringCopy(gStringVar1, COMPOUND_STRING("TYPE/"));
+        if (SummaryCardIsTrainer(info))
+            StringAppend(gStringVar1, sText_TcgTypeTrainer);
+        else if (info->energyType < NUM_ENERGY_TYPES)
+            StringAppend(gStringVar1, sTcgEnergyNames[info->energyType]);
+        else
+            StringAppend(gStringVar1, sText_Dash);
+        PrintTextOnWindowToFit(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL, gStringVar1, 0, 1, 0, 0);
+
+        StringCopy(gStringVar1, COMPOUND_STRING("WEAKNESS/"));
+        if (!SummaryCardIsTrainer(info) && info->weaknessType < NUM_ENERGY_TYPES)
+        {
+            StringAppend(gStringVar1, sTcgEnergyNames[info->weaknessType]);
+            StringAppend(gStringVar1, COMPOUND_STRING(" +20"));
+        }
+        else
+        {
+            StringAppend(gStringVar1, sText_TcgNone);
+        }
+        PrintTextOnWindowToFit(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, gStringVar1, 0, 1, 0, 0);
+        PutWindowTilemap(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL);
+        PutWindowTilemap(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE);
 
         if (SummaryCardIsTrainer(info))
         {
@@ -3998,21 +4371,11 @@ static void PrintInfoPageText(void)
         }
         else
         {
-            if (info->pokemonPowerId != 0 && info->powerName != NULL && info->powerName[0] != EOS)
-            {
-                PrintTextOnWindow(abilWin, info->powerName, 0, 1, 0, 1);
-                if (info->powerDescription != NULL)
-                    PrintTextOnWindowToFit(abilWin, info->powerDescription, 0, 17, 0, 0);
-            }
-
-            if (info->description != NULL)
-                PrintTextOnWindow(memoWin, info->description, 0, 1, 0, 0);
+            PrintTextOnWindow(abilWin, sText_TcgPokemonType, 0, 1, 0, 1);
+            PrintTextOnWindowToFit(abilWin, sText_TcgSameName, 0, 17, 0, 0);
+            PrintTcgCardMemo(memoWin, info);
         }
 
-        if (otWin < WINDOWS_MAX)
-            PutWindowTilemap(otWin);
-        if (idWin < WINDOWS_MAX)
-            PutWindowTilemap(idWin);
         if (abilWin < WINDOWS_MAX)
             PutWindowTilemap(abilWin);
         if (memoWin < WINDOWS_MAX)
@@ -4316,6 +4679,16 @@ static void PrintEggMemo(void)
 
 static void PrintSkillsPageText(void)
 {
+    const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
+
+    if (cardInfo != NULL)
+    {
+        PrintHeldItemName();
+        PrintRibbonCount();
+        PrintTcgSkillsStats(cardInfo);
+        PrintTcgSkillsExp(cardInfo);
+        return;
+    }
     PrintHeldItemName();
     PrintRibbonCount();
     BufferLeftColumnStats();
@@ -4328,6 +4701,31 @@ static void PrintSkillsPageText(void)
 static void Task_PrintSkillsPage(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
+    const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
+
+    if (cardInfo != NULL)
+    {
+        switch (data[0])
+        {
+        case 1:
+            PrintHeldItemName();
+            break;
+        case 2:
+            PrintRibbonCount();
+            break;
+        case 3:
+            PrintTcgSkillsStats(cardInfo);
+            break;
+        case 4:
+            PrintTcgSkillsExp(cardInfo);
+            break;
+        case 5:
+            DestroyTask(taskId);
+            return;
+        }
+        data[0]++;
+        return;
+    }
 
     switch (data[0])
     {
@@ -4370,14 +4768,7 @@ static void PrintHeldItemName(void)
 
     if (cardInfo != NULL)
     {
-        if (cardInfo->cardType == CARD_TYPE_POKEMON_BASIC)
-            text = sText_CardKindBasic;
-        else if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE1)
-            text = sText_CardKindStage1;
-        else if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE2)
-            text = sText_CardKindStage2;
-        else
-            text = sText_CardKindTrainer;
+        text = gText_None;
     }
     else if (sMonSummaryScreen->summary.item == ITEM_ENIGMA_BERRY_E_READER
         && IsMultiBattle() == TRUE
@@ -4408,10 +4799,7 @@ static void PrintRibbonCount(void)
 
     if (cardInfo != NULL)
     {
-        if (cardInfo->weaknessType < NUM_ENERGY_TYPES)
-            text = sTcgEnergyNames[cardInfo->weaknessType];
-        else
-            text = gText_None;
+        text = gText_None;
     }
     else if (sMonSummaryScreen->summary.ribbonCount == 0)
     {
@@ -4563,20 +4951,10 @@ static void PrintExpPointsNextLevel(void)
 
     if (cardInfo != NULL)
     {
-        u16 cardId = GetMonCardId(&sMonSummaryScreen->currentMon);
-        u32 ownedCount = GetCardQuantityInBag(cardId);
-
-        gStringVar1[0] = CHAR_EXTRA_SYMBOL;
-        gStringVar1[1] = CHAR_NO;
-        TcgFormatCardNumber(cardId, gStringVar1 + 2);
-        x = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar1, 42) + 2;
-        PrintTextOnWindow(windowId, gStringVar1, x, 1, 0, 0);
-
-        ConvertIntToDecimalStringN(gStringVar1, ownedCount, STR_CONV_MODE_RIGHT_ALIGN, 6);
-        x = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar1, 42) + 2;
-        PrintTextOnWindow(windowId, gStringVar1, x, 17, 0, 0);
+        PrintTcgSkillsExp(cardInfo);
+        return;
     }
-    else
+
     {
         u32 expToNextLevel;
 
@@ -4706,17 +5084,18 @@ static void PrintMoveNameAndPP(u8 moveIndex)
     const u8 *text;
     struct PokeSummary *summary = &sMonSummaryScreen->summary;
     u8 moveNameWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_NAMES);
-    u8 ppValueWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_PP);
     enum Move move = summary->moves[moveIndex];
     const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
+    u8 ppValueWindowId;
 
     if (cardInfo != NULL)
     {
+        ppValueWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_COST_TCG);
         if (moveIndex == 0 && cardInfo->pokemonPowerId != 0)
         {
-            const u8 *pName = (cardInfo->powerName != NULL && cardInfo->powerName[0] != EOS) ? cardInfo->powerName : sText_PkmnPowerHeader;
+            const u8 *pName = (cardInfo->powerName != NULL && cardInfo->powerName[0] != EOS) ? cardInfo->powerName : sText_AbilityHeader;
             PrintTextOnWindowToFit(moveNameWindowId, pName, 0, 1, 0, 1);
-            PrintTextOnWindow(ppValueWindowId, COMPOUND_STRING("COST/-"), 0, 1, 0, 1);
+            PrintTcgMoveCost(ppValueWindowId, COMPOUND_STRING("COST/-"), 1);
             return;
         }
         else if (move != 0)
@@ -4760,11 +5139,20 @@ static void PrintMoveNameAndPP(u8 moveIndex)
             }
 
             PrintTextOnWindowToFit(moveNameWindowId, mName, 0, moveIndex * 16 + 1, 0, 1);
-            PrintTextOnWindow(ppValueWindowId, costStr, 0, moveIndex * 16 + 1, 0, 1);
+            PrintTcgMoveCost(ppValueWindowId, costStr, moveIndex * 16 + 1);
+            return;
+        }
+        else
+        {
+            PrintTextOnWindow(moveNameWindowId, gText_OneDash, 0, moveIndex * 16 + 1, 0, 1);
+            PrintTextOnWindow(ppValueWindowId, gText_TwoDashes,
+                GetStringCenterAlignXOffset(FONT_NORMAL, gText_TwoDashes, 44),
+                moveIndex * 16 + 1, 0, 0);
             return;
         }
     }
 
+    ppValueWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_PP);
     if (move != 0)
     {
         pp = CalculatePPWithBonus(move, summary->ppBonuses, moveIndex);
@@ -4904,7 +5292,7 @@ static void PrintMoveDetails(enum Move move)
         {
             const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
 
-            if (B_SHOW_CATEGORY_ICON == TRUE)
+            if (cardInfo == NULL && B_SHOW_CATEGORY_ICON == TRUE)
                 ShowCategoryIcon(GetBattleMoveCategory(move));
 
             if (cardInfo != NULL)
@@ -4963,7 +5351,10 @@ static void PrintMoveDetails(enum Move move)
                 }
 
                 FillWindowPixelRect(PSS_LABEL_WINDOW_MOVES_POWER_ACC, PIXEL_FILL(0), 40, 0, 32, 32);
-                PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, costBuf, 42, 1, 0, 0);
+                {
+                    int costX = 40 + GetStringCenterAlignXOffset(FONT_NORMAL, costBuf, 32);
+                    PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, costBuf, costX, 1, 0, 0);
+                }
 
                 if (power == 0)
                 {

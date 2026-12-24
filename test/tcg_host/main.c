@@ -1233,8 +1233,11 @@ static void TestTcgSaveModeAndCollection(void)
     Check(TcgSave_Get() != NULL && TcgSave_Get()->magic == TCG_SAVE_MAGIC,
           "TCG save section initializes with a stable magic");
     Check(TCG_SAVE_CARD_CAPACITY == NUM_TCG_CARDS + 1
-       && sizeof(sSaveBlock3.tcg.cardCounts) == NUM_TCG_CARDS + 1,
-          "single clean collection counter array covers the full 723-card catalog");
+       && sizeof(sSaveBlock3.tcg.cardCounts) == TCG_SAVE_CARD_COUNT_BYTES
+       && TCG_SAVE_CARD_COUNT_BYTES == (NUM_TCG_CARDS + 2) / 2
+       && sizeof(sSaveBlock3.tcg.battleStats) == TCG_SAVE_BATTLE_STATS_BYTES
+       && TCG_SAVE_BATTLE_STATS_BYTES == TCG_SAVE_BATTLE_STATS_CAP * 3,
+          "packed collection counters and sparse battle stats cover the catalog inside SaveBlock3");
     Check(!Tcg_IsModeEnabled(), "fresh TCG save data keeps the mode disabled for vanilla battles");
     TcgMode_SetEnabled(TRUE);
     Check(Tcg_IsModeEnabled(), "TCG mode can be enabled explicitly");
@@ -1254,11 +1257,61 @@ static void TestTcgSaveModeAndCollection(void)
           "the single card collection array stores surrogate copies");
     Check(TcgSave_SetCardCount(NUM_TCG_CARDS, 5) && TcgSave_GetCardCount(NUM_TCG_CARDS) == 5,
           "last surrogate card ID round-trips through the collection array");
-    Check(TcgSave_SetCardCount(CARD_ZIGZAGOON, 300) && TcgSave_GetCardCount(CARD_ZIGZAGOON) == 255,
-          "card collection counters saturate at the 8-bit maximum for every card");
+    Check(TcgSave_SetCardCount(CARD_ZIGZAGOON, 300) && TcgSave_GetCardCount(CARD_ZIGZAGOON) == TCG_SAVE_MAX_CARD_COUNT,
+          "4-bit collection counters saturate at 15 copies for every card");
+    Check(!TcgSave_AddCard(CARD_ZIGZAGOON, 1),
+          "adding beyond the 4-bit copy cap is rejected instead of corrupting the adjacent nibble");
     Check(TcgSave_AddCard(CARD_HOOTHOOT, 2) && TcgSave_GetCardCount(CARD_HOOTHOOT) == 2,
-          "surrogate counters accumulate independently without corrupting neighbours");
+          "packed counters accumulate independently without corrupting neighbours");
+    {
+        u32 i;
+        bool ok = TRUE;
+
+        TcgSave_ClearCardCounts();
+        for (i = 1; i <= TCG_SAVE_MAX_OWNED_DISTINCT; i++)
+            if (!TcgSave_AddCard((u16)i, 1))
+                ok = FALSE;
+        Check(ok && TcgSave_GetCardCount(1) == 1
+           && TcgSave_GetCardCount(TCG_SAVE_MAX_OWNED_DISTINCT) == 1
+           && !TcgSave_AddCard(TCG_SAVE_MAX_OWNED_DISTINCT + 1, 1),
+              "collection accepts the default+custom deck distinct-card budget and rejects overflow");
+    }
+    {
+        struct TcgCustomDeck deck;
+        u32 i;
+        bool ok = TRUE;
+
+        memset(&deck, 0, sizeof(deck));
+        TcgCustomDeck_SetCard(&deck, 0, 1);
+        TcgCustomDeck_SetCard(&deck, 1, 513);
+        TcgCustomDeck_SetCard(&deck, 19, 723);
+        for (i = 2; i < 19; i++)
+            TcgCustomDeck_SetCard(&deck, i, (u16)(i * 37));
+        for (i = 0; i < DECK_SIZE; i++)
+        {
+            u16 expected = (i == 0) ? 1 : (i == 1) ? 513 : (i == 19) ? 723 : (u16)(i * 37);
+            if (TcgCustomDeck_GetCard(&deck, i) != expected)
+                ok = FALSE;
+        }
+        Check(ok && sizeof(deck.cardBytes) == 25,
+              "custom decks pack twenty 10-bit card IDs into 25 bytes and unpack exactly");
+    }
     TcgSave_ClearCardCounts();
+    TcgSave_AddBattleStat(CARD_BULBASAUR_LV12, FALSE);
+    TcgSave_AddBattleStat(CARD_BULBASAUR_LV12, FALSE);
+    TcgSave_AddBattleStat(CARD_BULBASAUR_LV12, TRUE);
+    Check(TcgSave_GetCardUsedCount(CARD_BULBASAUR_LV12) == 3
+       && TcgSave_GetCardWonCount(CARD_BULBASAUR_LV12) == 1
+       && TcgSave_GetCardUsedCount(CARD_SENTRET) == 0,
+          "sparse battle stats track only used cards and increment used/won independently");
+    {
+        u32 i;
+        for (i = 0; i < 140; i++)
+            TcgSave_AddBattleStat(CARD_SENTRET, TRUE);
+        Check(TcgSave_GetCardUsedCount(CARD_SENTRET) == TCG_SAVE_MAX_BATTLE_COUNT
+           && TcgSave_GetCardWonCount(CARD_SENTRET) == TCG_SAVE_MAX_BATTLE_COUNT,
+              "sparse battle stat counters saturate at the 7-bit maximum");
+    }
     Check(TcgSave_GetCardCount(CARD_BULBASAUR_LV12) == 0 && TcgSave_GetCardCount(CARD_ZIGZAGOON) == 0,
           "clearing the collection resets the full card counter array");
 }
@@ -2026,16 +2079,17 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
         const char *standard = strstr(battleBg, "static const struct WindowTemplate sStandardBattleWindowTemplates[] =");
         const char *pp;
 
-        Check(strstr(battleBg, "static EWRAM_DATA struct WindowTemplate sTcgBattleWindowTemplates[B_WIN_OAK_OLD_MAN + 2];") != NULL
+        Check(strstr(battleBg, "struct WindowTemplate tcgTemplates[B_WIN_OAK_OLD_MAN + 2];") != NULL
+           && strstr(battleBg, "sTcgBattleWindowTemplates") == NULL
            && strstr(battleBg, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL
-           && strstr(battleBg, "sTcgBattleWindowTemplates[B_WIN_PP].width = 8;") != NULL
-           && strstr(battleBg, "sTcgBattleWindowTemplates[B_WIN_DUMMY].baseBlock = 0x02a0;") != NULL
-           && strstr(battleBg, "sTcgBattleWindowTemplates[B_WIN_PP_REMAINING].baseBlock = 0x02a0;") != NULL
-           && strstr(battleBg, "sTcgBattleWindowTemplates[B_WIN_PP_REMAINING].width = 0;") != NULL
-           && strstr(battleBg, "sTcgBattleWindowTemplates[B_WIN_PP_REMAINING].height = 0;") != NULL
-           && strstr(battleBg, "windowTemplates = sTcgBattleWindowTemplates;") != NULL
+           && strstr(battleBg, "tcgTemplates[B_WIN_PP].width = 8;") != NULL
+           && strstr(battleBg, "tcgTemplates[B_WIN_DUMMY].baseBlock = 0x02a0;") != NULL
+           && strstr(battleBg, "tcgTemplates[B_WIN_PP_REMAINING].baseBlock = 0x02a0;") != NULL
+           && strstr(battleBg, "tcgTemplates[B_WIN_PP_REMAINING].width = 0;") != NULL
+           && strstr(battleBg, "tcgTemplates[B_WIN_PP_REMAINING].height = 0;") != NULL
+           && strstr(battleBg, "windowTemplates = tcgTemplates;") != NULL
            && strstr(battleBg, "InitWindows(windowTemplates);") != NULL,
-              "TCG window patches run on a private runtime copy instead of mutating vanilla templates");
+              "TCG window patches run on a private stack copy instead of reserving EWRAM or mutating vanilla templates");
         pp = standard != NULL ? strstr(standard, "[B_WIN_PP] = {") : NULL;
         Check(pp != NULL && strstr(pp, ".width = 4,") != NULL
            && strstr(pp, "sStandardBattleWindowTemplates[B_WIN_PP]") == NULL,
@@ -2110,7 +2164,7 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
         Check(strstr(itemMenu, "max(BAG_TCG_POKEMON_COUNT,") != NULL
            && strstr(itemMenu, "max(BAG_TCG_SUPPORTERS_COUNT,") != NULL
            && strstr(itemMenu, "struct ItemSlot bagPocket_Medicine[BAG_MEDICINE_COUNT];") != NULL
-           && strstr(itemMenu, "u8 bagPocket_TcgCounts[TCG_SAVE_CARD_CAPACITY];") != NULL
+           && strstr(itemMenu, "u8 bagPocket_TcgCounts[TCG_SAVE_CARD_COUNT_BYTES];") != NULL
            && strstr(itemMenu, "bagPocket_TcgCountsExtended") == NULL,
               "item list buffers account for larger TCG pockets and preserve Wally backup");
         Check(strstr(itemMenu, "static bool8 IsTcgPocketId(u8 pocketId)") != NULL
@@ -2401,7 +2455,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS") != NULL
            && strstr(summary, "GetUnlockedDefaultDeckIndexForBox(boxId)") != NULL
            && strstr(summary, "gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS") != NULL
-           && strstr(summary, "tcg->customDecks[boxId].cards[pos]") != NULL
+           && strstr(summary, "TcgCustomDeck_GetCard(&tcg->customDecks[boxId], pos)") != NULL
            && strstr(summary, "tcg->isCurrentDeckDefault") != NULL
            && strstr(summary, "CreateTempMonFromCardId(mon, cardId);") != NULL,
               "box summaries recover legacy deck cards from TcgSaveData using the active PC mode");
@@ -2415,54 +2469,85 @@ static void TestTcgPhase4BSummaryInHost(void)
               "summary frees the heap buffer safely and maps card stats into the skills page");
 
         Check(strstr(summary, "static void ForceSummaryInfoPage(void)") != NULL
-           && strstr(summary, "if (GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_IS_EGG)\n             || SummaryCardIsTrainer(cardInfo))\n                ForceSummaryInfoPage();") != NULL
-           && strstr(summary, "else if (SummaryCardIsTrainer(cardInfo))\n        return;") != NULL
+           && strstr(summary, "UpdateTcgSummaryPageLimit();\n        if (GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_IS_EGG)\n         || sMonSummaryScreen->currPageIndex > sMonSummaryScreen->maxPageIndex)\n            ForceSummaryInfoPage();") != NULL
+           && strstr(summary, "else if (SummaryCardIsTrainer(cardInfo))\n        return;") == NULL
+           && strstr(summary, "sMonSummaryScreen->maxPageIndex = SummaryCardIsTrainer(info) ? PSS_PAGE_SKILLS : PSS_PAGE_BATTLE_MOVES;") != NULL
            && strstr(summary, "if (Tcg_IsModeEnabled())\n    {\n        s8 index = sMonSummaryScreen->curMonIndex + delta;") != NULL
            && strstr(summary, "while (index >= 0 && index <= sMonSummaryScreen->maxMonIndex") != NULL,
-              "Trainer cards stay on the Info page and AdvanceMonIndex skips empty TCG slots");
+              "TCG Trainer cards keep Info/Skills tabs while Pokemon cards stop at Moves and AdvanceMonIndex skips empty slots");
         Check(strstr(summary, "static void ClearSummaryInfoWindow(u8 windowId)") != NULL
            && strstr(summary, "DeactivateTextPrinterOnWindow(windowId);") != NULL
            && strstr(summary, "while (IsDma3ManagerBusyWithBgCopy())\n        ;") != NULL
-           && strstr(summary, "ClearSummaryInfoWindow(otWin);") != NULL
-           && strstr(summary, "ClearSummaryInfoWindow(idWin);") != NULL
            && strstr(summary, "ClearSummaryInfoWindow(abilWin);") != NULL
            && strstr(summary, "ClearSummaryInfoWindow(memoWin);") != NULL
-           && strstr(summary, "ClearSummaryInfoWindow(AddWindowFromTemplateList(sPageInfoTemplate, PSS_DATA_WINDOW_INFO_ABILITY));") != NULL,
+           && strstr(summary, "ClearSummaryInfoWindow(AddWindowFromTemplateList(sPageInfoTemplate, PSS_DATA_WINDOW_INFO_ABILITY));") != NULL
+           && strstr(summary, "FillWindowPixelBuffer(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL, PIXEL_FILL(0));") != NULL
+           && strstr(summary, "FillWindowPixelBuffer(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, PIXEL_FILL(0));") != NULL,
               "Info page clears real window buffers and tilemaps so old glyphs cannot survive card changes");
         Check(strstr(summary, "static const u8 sTcgEnergyNames[][12] = {") != NULL
            && strstr(summary, "static void PrintInfoPageText(void)") != NULL
-           && strstr(summary, "StringCopy(gStringVar1, gText_IDNumber2);\n        TcgFormatCardNumber(cardId, gStringVar2);") != NULL
+           && strstr(summary, "StringCopy(gStringVar1, COMPOUND_STRING(\"TYPE/\"));") != NULL
+           && strstr(summary, "StringCopy(gStringVar1, COMPOUND_STRING(\"WEAKNESS/\"));") != NULL
+           && strstr(summary, "StringAppend(gStringVar1, COMPOUND_STRING(\" +20\"));") != NULL
            && strstr(summary, "PrintTextOnWindow(abilWin, sText_TrainerItem, 0, 1, 0, 1);") != NULL
            && strstr(summary, "PrintTextOnWindow(abilWin, sText_TrainerSupporter, 0, 1, 0, 1);") != NULL
-           && strstr(summary, "if (info->pokemonPowerId != 0 && info->powerName != NULL && info->powerName[0] != EOS)") != NULL
+           && strstr(summary, "PrintTextOnWindow(abilWin, sText_TcgPokemonType, 0, 1, 0, 1);") != NULL
+           && strstr(summary, "PrintTcgCardMemo(memoWin, info);") != NULL
+           && strstr(summary, "static const u8 sText_AbilityHeader[] = _(\"Ability\");") != NULL
+           && strstr(summary, "sText_PkmnPowerHeader") == NULL
            && strstr(summary, "if (GetSummaryCardInfo(&sMonSummaryScreen->currentMon) != NULL)\n    {\n        PrintInfoPageText();\n        DestroyTask(taskId);\n        return;\n    }") != NULL,
-              "card Info page shows card number, Trainer kind/description and Power details without the scripted slide task");
+              "TCG Info page shows TYPE/WEAKNESS profile rows, CARD INFO and Ability/Moves memo without OT/ID");
         Check(strstr(summary, "const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(mon);\n    bool8 isTrainerCard = SummaryCardIsTrainer(cardInfo);") != NULL
            && strstr(summary, "if (cardInfo != NULL)\n    {\n        gStringVar1[0] = CHAR_EXTRA_SYMBOL;\n        gStringVar1[1] = CHAR_NO;\n        TcgFormatCardNumber(GetMonCardId(mon), gStringVar1 + 2);") != NULL
            && strstr(summary, "if (SummaryCardIsTrainer(cardInfo))\n    {\n        PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_SPECIES,") != NULL
            && strstr(summary, "if (Tcg_IsModeEnabled() && GetSummaryCardInfo(mon) != NULL)\n        return; // TCG cards have no gender symbols") != NULL,
               "card portraits replace dex/level with card number and stage/Trainer labels and never print gender symbols");
-        Check(strstr(summary, "if (Tcg_IsModeEnabled())\n    {\n        statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, COMPOUND_STRING(\"MOVE 1\"), 42);") != NULL
-           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_EXP, COMPOUND_STRING(\"CARD ID\"), 6, 1, 0, 1);") != NULL
-           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING(\"DMG\"), 0, 17, 0, 1);") != NULL,
-              "card skills page uses MOVE/RETRT/WEAK/PRIZE and CARD ID/BAG OWN labels");
-        Check(strstr(summary, "if (cardInfo->cardType == CARD_TYPE_POKEMON_BASIC)\n            text = sText_CardKindBasic;") != NULL
-           && strstr(summary, "else if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE1)\n            text = sText_CardKindStage1;") != NULL
-           && strstr(summary, "else if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE2)\n            text = sText_CardKindStage2;") != NULL
-           && strstr(summary, "else\n            text = sText_CardKindTrainer;") != NULL
-           && strstr(summary, "if (cardInfo->weaknessType < NUM_ENERGY_TYPES)\n            text = sTcgEnergyNames[cardInfo->weaknessType];") != NULL,
-              "held-item slot shows card stage/Trainer and ribbon slot shows weakness energy");
-        Check(strstr(summary, "static void PrintExpPointsNextLevel(void)") != NULL
-           && strstr(summary, "u16 cardId = GetMonCardId(&sMonSummaryScreen->currentMon);\n        u32 ownedCount = GetCardQuantityInBag(cardId);") != NULL
-           && strstr(summary, "TcgFormatCardNumber(cardId, gStringVar1 + 2);") != NULL,
-              "card EXP row prints card number and isolated bag-owned count");
+        Check(strstr(summary, "if (tcgInfo != NULL)\n    {\n        statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, sText_TcgHpLabel, 42);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgHpLabel, statsXPos, 1, 0, 2);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgExpanLabel, statsXPos, 17, 0, 3);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgRarityLabel, statsXPos, 33, 0, 4);") != NULL
+           && strstr(summary, "PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING(\"COST\"), 0, 1, 0, 0, FONT_SMALL);") != NULL
+           && strstr(summary, "PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING(\"DAMAGE\"), 0, 17, 0, 0, FONT_SMALL);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING(\"DMG\")") == NULL,
+              "card skills page uses colored HP/EXPAN./RARITY labels and black small COST/DAMAGE move labels");
+        Check(strstr(summary, "if (cardInfo != NULL)\n    {\n        text = gText_None;\n    }\n    else if (sMonSummaryScreen->summary.item == ITEM_ENIGMA_BERRY_E_READER") != NULL
+           && strstr(summary, "if (cardInfo != NULL)\n    {\n        text = gText_None;\n    }\n    else if (sMonSummaryScreen->summary.ribbonCount == 0)") != NULL
+           && strstr(summary, "sText_CardKind") == NULL,
+              "card ITEM and RIBBON slots both display NONE while non-TCG keeps held item/ribbon values");
+        Check(strstr(summary, "static void PrintTcgSkillsExp(const struct TcgCardInfo *info)") != NULL
+           && strstr(summary, "values[0] = GetCardQuantityInBag(info->cardId);") != NULL
+           && strstr(summary, "values[1] = TcgSave_GetCardUsedCount(info->cardId);") != NULL
+           && strstr(summary, "values[2] = TcgSave_GetCardWonCount(info->cardId);") != NULL
+           && strstr(summary, "sText_TcgBagOwnLabel, sText_TcgBattlesUsedLabel, sText_TcgBattlesWonLabel") != NULL
+           && strstr(summary, "if (sMonSummaryScreen->currPageIndex == PSS_PAGE_SKILLS\n     && GetSummaryCardInfo(&sMonSummaryScreen->currentMon) == NULL)\n        DrawExperienceProgressBar") != NULL,
+              "card EXP section prints owned/used/won rows and skips the XP bar in TCG");
         Check(strstr(summary, "static void FormatSummaryAttackCost(const struct TcgAttackCost *cost, u8 *dst)") != NULL
            && strstr(summary, "StringCopy(ptr, COMPOUND_STRING(\"COST/\"));") != NULL
            && strstr(summary, "static void PrintMoveNameAndPP(u8 moveIndex)") != NULL
            && strstr(summary, "if (moveIndex == 0 && cardInfo->pokemonPowerId != 0)") != NULL
            && strstr(summary, "FormatSummaryAttackCost(&cardInfo->move1Cost, costStr);") != NULL
-           && strstr(summary, "FormatSummaryAttackCost(&cardInfo->move2Cost, costStr);") != NULL,
-              "card move list prints Power/move names with per-attack COST strings");
+           && strstr(summary, "FormatSummaryAttackCost(&cardInfo->move2Cost, costStr);") != NULL
+           && strstr(summary, "PrintTcgMoveCost(ppValueWindowId, costStr, moveIndex * 16 + 1);") != NULL
+           && strstr(summary, "ppValueWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_COST_TCG);") != NULL
+           && strstr(summary, "if (cardInfo == NULL && B_SHOW_CATEGORY_ICON == TRUE)\n                ShowCategoryIcon") != NULL
+           && strstr(summary, "int costX = 40 + GetStringCenterAlignXOffset(FONT_NORMAL, costBuf, 32);") != NULL
+           && strstr(summary, "static void PrintTcgMoveCost(u8 windowId, const u8 *costStr, u8 y)") != NULL,
+              "card move list prints black small COST/ values with a centered cost section and no category icon");
+        Check(strstr(summary, "static void TcgPatchSummaryTilemaps(void)") != NULL
+           && strstr(summary, "info[8 * 32 + c] = 0x0088;") != NULL
+           && strstr(summary, "skills[6 * 32 + c] = 0x208D;") != NULL
+           && strstr(summary, "skills[19 * 32 + c] = bottomRow[c - 10];") != NULL
+           && strstr(summary, "if (Tcg_IsModeEnabled())\n            TcgPatchSummaryTilemaps();") != NULL
+           && strstr(summary, "static const u8 sText_CardStageBasic[] = _(\"Basic {PKMN}\");") != NULL
+           && strstr(summary, "static const u8 sText_CardStage1[] = _(\"Stage 1 {PKMN}\");") != NULL
+           && strstr(summary, "static const u8 sText_CardStage2[] = _(\"Stage 2 {PKMN}\");") != NULL
+           && strstr(summary, "Basic Pokémon") == NULL
+           && strstr(summary, "static const u8 sText_TcgPokemonType[] = _(\"Pokémon\");") != NULL
+           && strstr(summary, "case 'S': return sText_TcgExpansionSkyFlying;") != NULL
+           && strstr(summary, "static const u8 sText_TcgExpansionSkyFlying[] = _(\"Sky Flying {PKMN}\");") != NULL
+           && strstr(summary, "if (StringCompare(line, sText_TcgRarityUncommon) == 0)") != NULL
+           && strstr(summary, "if (sMonSummaryScreen->maxPageIndex < sMonSummaryScreen->minPageIndex)") != NULL,
+              "TCG summary patches its cached tilemaps for CARD INFO/STATS/three-row EXP and keeps compact PKMN stage labels");
         Check(strstr(summary, "static enum Type TcgEnergyToBattleType(u8 energyType)") != NULL
            && strstr(summary, "static enum Type TcgMoveDisplayType(const struct TcgCardInfo *info, u8 moveSlot)") != NULL
            && strstr(summary, "const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);\n\n    if (summary->isEgg)") != NULL
@@ -2612,6 +2697,11 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "sStorage->displayMonSprite->x2 = TCG_ITEM_ICON_OFFSET_X;\n            sStorage->displayMonSprite->y2 = TCG_ITEM_ICON_OFFSET_Y;") != NULL
            && strstr(storage, "if (cardInfo != NULL)\n        {\n            if (cardInfo->name != NULL)\n                StringCopyPadded(sStorage->displayMonNameText, cardInfo->name, CHAR_SPACE, 5);") != NULL,
               "displayed box card uses TcgSaveData deck fallback, card labels/card number and item-icon bitmap");
+        Check(strstr(storage, "const u8 *stage = COMPOUND_STRING(\"Basic {PKMN}\");") != NULL
+           && strstr(storage, "stage = COMPOUND_STRING(\"Stage 1 {PKMN}\");") != NULL
+           && strstr(storage, "stage = COMPOUND_STRING(\"Stage 2 {PKMN}\");") != NULL
+           && strstr(storage, "Basic Pokémon") == NULL,
+              "box card labels keep the compact PKMN glyph tokens for Basic/Stage 1/Stage 2");
         Check(strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        u16 cardId = (u16)(GetBoxMonDataAt(boxId, boxPosition, MON_DATA_EXP) & 0xFFFF);\n        if (cardId != 0 && GetTcgCardInfo(cardId) != NULL)") != NULL
            && strstr(storage, "else if (GetCardQuantityInBag(cardId) < copyIdx)\n            {\n                return TRUE;\n            }") != NULL
            && strstr(storage, "else if (sStorage->boxOption == OPTION_MOVE_ITEMS\n          && GetBoxMonDataAt(boxId, boxPosition, MON_DATA_HELD_ITEM) == ITEM_NONE)") != NULL
@@ -4354,7 +4444,8 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && CountSubstring(scriptCmdSrc, "if (Tcg_IsModeEnabled() && CalculatePlayerPartyCount() == 0)") == 2
            && strstr(scriptCmdSrc, "else if (Tcg_IsModeEnabled())\n    {\n        u16 species = GetTcgFollowerSpecies();") != NULL
            && strstr(scriptCmdSrc, "if (reqHmItem != ITEM_NONE && CheckBagHasItem(reqHmItem, 1))") != NULL
-           && strstr(scriptCmdSrc, "const u16 *curDeckCards = NULL;") != NULL
+           && strstr(scriptCmdSrc, "u16 leadSpeciesCard = 0;") != NULL
+           && strstr(scriptCmdSrc, "TcgCustomDeck_GetCard(&tcg->customDecks[deckIndex], 0)") != NULL
            && strstr(scriptCmdSrc, "else if (Tcg_IsModeEnabled())\n        species = GetTcgFollowerSpecies();") != NULL,
               "TCG script name/cry buffers and HM field moves use the saved follower or current deck");
         Check(overworldSrc != NULL
@@ -4525,15 +4616,23 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(tcgMessage, "if (name[0] == 'T' && name[1] == 'h' && name[2] == 'e' && name[3] == ' ')") != NULL,
               "TCG name prefixes follow HnS 'The opposing'/'The wild' battle wording");
 
-        Check(strstr(tcgText, "POKéMON") == NULL
-           && strstr(tcgText, "\"Pokémon Powers\\nare blocked!\"") != NULL
+        Check(strstr(tcgText, "Pokémon Powers\\nare blocked!") == NULL
+           && strstr(tcgText, "Abilities are\\nblocked!") != NULL
+           && strstr(tcgText, "This Ability is\\npassive.") != NULL
+           && strstr(tcgText, "use its Ability!") != NULL
+           && strstr(tcgText, "No valid target for\\nthis Ability!") != NULL
            && strstr(tcgText, "The wild {B_OPPONENT_MON1_NAME}") != NULL
            && strstr(tcgAttackRules, "The opposing Pokémon") != NULL,
-              "TCG battle text uses HnS Pokémon casing and wild/opposing wording");
+              "TCG battle text uses HnS Pokémon casing, Ability naming and wild/opposing wording");
     }
 
     if (tcgSrc != NULL && battleMain != NULL)
     {
+        Check(strstr(tcgSrc, "void TcgSave_RecordBattleStats(bool8 won)") != NULL
+           && strstr(tcgSrc, "TcgRecordDeckCardBattle(gDefaultDecks[deckIndex].cards[i], won, seen, &seenCount);") != NULL
+           && strstr(battleMain, "if (gBattleOutcome != B_OUTCOME_RAN\n             && gBattleOutcome != B_OUTCOME_PLAYER_TELEPORTED)\n                TcgSave_RecordBattleStats(gBattleOutcome == B_OUTCOME_WON);") != NULL,
+              "completed TCG battles record unique deck card usage/wins while fleeing or escaping wild battles is ignored");
+
         Check(strstr(tcgSrc, "bool8 suppressKoText = (side == B_SIDE_OPPONENT && slot == 0 && Tcg_IsWildBattle());") != NULL
            && strstr(tcgSrc, "void Tcg_ShowWildVictory(void)") != NULL
            && strstr(tcgSrc, "COMPOUND_STRING(\"You defeated the wild\\n\")") != NULL,

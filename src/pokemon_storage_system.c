@@ -4601,7 +4601,7 @@ static u16 GetBoxCardIdWithFallback(u8 boxId, u8 pos)
     else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)
     {
         if (boxId < MAX_CUSTOM_DECKS)
-            cardId = tcg->customDecks[boxId].cards[pos];
+            cardId = TcgCustomDeck_GetCard(&tcg->customDecks[boxId], pos);
     }
     else if (tcg->isCurrentDeckDefault)
     {
@@ -4610,7 +4610,7 @@ static u16 GetBoxCardIdWithFallback(u8 boxId, u8 pos)
     }
     else if (tcg->currentDeckIndex < MAX_CUSTOM_DECKS)
     {
-        cardId = tcg->customDecks[tcg->currentDeckIndex].cards[pos];
+        cardId = TcgCustomDeck_GetCard(&tcg->customDecks[tcg->currentDeckIndex], pos);
     }
     return cardId;
 }

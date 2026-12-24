@@ -6314,7 +6314,15 @@ static void HandleEndTurn_FinishBattle(void)
         }
 
         if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        {
+            // Escaping from a wild encounter is not a used battle. Completed
+            // duels count every unique card in the active deck once, and wins
+            // additionally count toward the card's victory tally.
+            if (gBattleOutcome != B_OUTCOME_RAN
+             && gBattleOutcome != B_OUTCOME_PLAYER_TELEPORTED)
+                TcgSave_RecordBattleStats(gBattleOutcome == B_OUTCOME_WON);
             TcgMessage_ResetForBattleEnd();
+        }
         TCG_LOG("[TCG-BOOT] finishBattle outcome=%d flags=%08X tcg=%d ending=%d clearMons=%d/%d",
                 gBattleOutcome, gBattleTypeFlags,
                 (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0,

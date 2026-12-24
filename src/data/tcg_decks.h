@@ -168,6 +168,7 @@ const struct TcgDefaultDeck gDefaultDecks[MAX_DEFAULT_DECKS] = {
 
 const u16 gDefaultDeckCount = 32;
 
+#if !IS_HNS
 const struct TcgDeck gThematicDecks[215] = {
     [0] = {
         .name = _("Bulbasaur Deck"),
@@ -1247,3 +1248,4 @@ const struct TcgDeck gThematicDecks[215] = {
 };
 
 const u16 gThematicDeckCount = 215;
+#endif

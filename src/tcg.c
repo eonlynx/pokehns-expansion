@@ -42,10 +42,12 @@
 
 #include "data/tcg_cards.h"
 #include "data/tcg_decks.h"
-#include "data/trainer_tcg_decks.h"
-#include "data/trainer_variant_decks.h"
 #if IS_HNS
 #include "data/trainer_tcg_decks_hns.h"
+#endif
+#if !IS_HNS
+#include "data/trainer_tcg_decks.h"
+#include "data/trainer_variant_decks.h"
 #endif
 
 EWRAM_DATA struct TcgBattleState gTcgBattleState = {0};
@@ -97,6 +99,10 @@ const struct TcgCardInfo *GetTcgTrainerCardForItem(u16 itemId)
 u8 *TcgFormatCardNumber(u16 cardId, u8 *dest)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+
+    // Callers prepend the {No} glyph, so the separating space belongs before
+    // the set letter: "No B54", never "NoB 54".
+    *dest++ = CHAR_SPACE;
     if (info == NULL)
     {
         *dest++ = CHAR_HYPHEN;
@@ -221,6 +227,45 @@ u16 GetCardIdFromItemId(u16 itemId)
 u16 GetCardQuantityInBag(u16 cardId)
 {
     return TcgSave_GetCardCount(cardId);
+}
+
+static void TcgRecordDeckCardBattle(u16 cardId, bool8 won, u16 *seen, u8 *seenCount)
+{
+    if (cardId == 0)
+        return;
+    for (u8 i = 0; i < *seenCount; i++)
+        if (seen[i] == cardId)
+            return;
+    if (*seenCount < DECK_SIZE)
+        seen[(*seenCount)++] = cardId;
+    TcgSave_AddBattleStat(cardId, won);
+}
+
+void TcgSave_RecordBattleStats(bool8 won)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u16 seen[DECK_SIZE];
+    u8 seenCount = 0;
+    u8 deckIndex;
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return;
+    deckIndex = save->currentDeckIndex;
+    if (save->isCurrentDeckDefault)
+    {
+        if (deckIndex >= MAX_DEFAULT_DECKS)
+            return;
+        for (u8 i = 0; i < DECK_SIZE; i++)
+            TcgRecordDeckCardBattle(gDefaultDecks[deckIndex].cards[i], won, seen, &seenCount);
+    }
+    else
+    {
+        if (deckIndex >= MAX_CUSTOM_DECKS)
+            return;
+        for (u8 i = 0; i < DECK_SIZE; i++)
+            TcgRecordDeckCardBattle(
+                TcgCustomDeck_GetCard(&save->customDecks[deckIndex], i), won, seen, &seenCount);
+    }
 }
 
 static bool8 IsValidTcgDexSpecies(u16 species)
@@ -437,7 +482,14 @@ bool8 ValidateDeck(const struct TcgDeck *deck)
 
 bool8 ValidateCustomDeck(const struct TcgCustomDeck *deck)
 {
-    return deck != NULL && ValidateDeckCards(deck->cards);
+    u16 cards[DECK_SIZE];
+    u32 i;
+
+    if (deck == NULL)
+        return FALSE;
+    for (i = 0; i < DECK_SIZE; i++)
+        cards[i] = TcgCustomDeck_GetCard(deck, i);
+    return ValidateDeckCards(cards);
 }
 
 bool8 ValidateDefaultDeck(const struct TcgDefaultDeck *deck)
@@ -762,9 +814,18 @@ static void PopulateBoxWithDeck(u8 boxId, const struct TcgDeck *deck)
 static void PopulateBoxWithCustomDeck(u8 boxId, const struct TcgCustomDeck *deck)
 {
     if (deck == NULL)
+    {
         PopulateBoxWithDeckData(boxId, NULL, NULL, 0);
+    }
     else
-        PopulateBoxWithDeckData(boxId, deck->name, deck->cards, deck->wallpaper);
+    {
+        u16 cards[DECK_SIZE];
+        u32 i;
+
+        for (i = 0; i < DECK_SIZE; i++)
+            cards[i] = TcgCustomDeck_GetCard(deck, i);
+        PopulateBoxWithDeckData(boxId, deck->name, cards, deck->wallpaper);
+    }
 }
 
 static void PopulateBoxWithDefaultDeck(u8 boxId, const struct TcgDefaultDeck *deck)
@@ -854,16 +915,18 @@ void SaveBoxesToCustomDecks(void)
         deck->name[TCG_DECK_NAME_LENGTH] = EOS;
         deck->wallpaper = gPokemonStoragePtr->boxWallpapers[boxId];
 
+        u16 tempCards[DECK_SIZE] = {0};
         u32 writeIdx = 0;
+
         for (u32 pos = 0; pos < IN_BOX_COUNT; pos++)
         {
             u16 species = GetBoxMonDataAt(boxId, pos, MON_DATA_SPECIES);
             u16 cid = (u16)(GetBoxMonDataAt(boxId, pos, MON_DATA_EXP) & 0xFFFF);
             if (species != SPECIES_NONE && cid != 0 && writeIdx < DECK_SIZE)
-                deck->cards[writeIdx++] = cid;
+                tempCards[writeIdx++] = cid;
         }
-        while (writeIdx < DECK_SIZE)
-            deck->cards[writeIdx++] = 0;
+        for (u32 pos = 0; pos < DECK_SIZE; pos++)
+            TcgCustomDeck_SetCard(deck, pos, tempCards[pos]);
     }
 }
 
@@ -897,7 +960,7 @@ bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)
     u32 sameSpeciesCount = 0;
     for (u32 i = 0; i < DECK_SIZE; i++)
     {
-        u16 cid = deck->cards[i];
+        u16 cid = TcgCustomDeck_GetCard(deck, i);
         if (cid != 0)
         {
             count++;
@@ -920,9 +983,9 @@ bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)
 
     for (u32 i = 0; i < DECK_SIZE; i++)
     {
-        if (deck->cards[i] == 0)
+        if (TcgCustomDeck_GetCard(deck, i) == 0)
         {
-            deck->cards[i] = cardId;
+            TcgCustomDeck_SetCard(deck, i, cardId);
             break;
         }
     }
@@ -1006,6 +1069,7 @@ void InitTcgBattleState(void)
         sPartyIsBackedUp = TRUE;
     }
 
+    u16 customCards[DECK_SIZE];
     const u16 *playerCards;
     if (TcgSave_Get()->isCurrentDeckDefault)
     {
@@ -1020,7 +1084,9 @@ void InitTcgBattleState(void)
         struct TcgCustomDeck *custom = &TcgSave_Get()->customDecks[TcgSave_Get()->currentDeckIndex];
         // Use only the selected deck's cards. Never substitute another default
         // deck on invalid data: the duel deck must never gain foreign cards.
-        playerCards = custom->cards;
+        for (u32 i = 0; i < DECK_SIZE; i++)
+            customCards[i] = TcgCustomDeck_GetCard(custom, i);
+        playerCards = customCards;
     }
 
     for (u32 i = 0; i < DECK_SIZE; i++)
@@ -5194,7 +5260,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         u8 *ptr;
         TcgMessage_GetSlotName(side, slot, name);
         ptr = StringCopy(line, name);
-        ptr = StringCopy(ptr, COMPOUND_STRING("'s Power had\nno effect!"));
+        ptr = StringCopy(ptr, COMPOUND_STRING("'s Ability had\nno effect!"));
         *ptr = EOS;
         TcgEffect_ShowText(line, FALSE);
         return FALSE;
@@ -5866,15 +5932,13 @@ void BuildTemporaryTrainerDeck(u16 trainerId, struct TcgDeck *destDeck)
     if (!destDeck)
         return;
 
-    const struct TcgDeck *chosen;
+    const struct TcgDeck *chosen = NULL;
 #if IS_HNS
     // HnS uses the generated per-trainer decks built from the thematic pool
     // with each trainer's missing species substituted by their own surrogate
     // cards. All 653 IDs (including TRAINER_NONE and retired 330) are covered.
     if (trainerId < TRAINERS_COUNT_HNS)
         chosen = &gTrainerVariantDecksHns[trainerId];
-    else
-        chosen = &gThematicDecks[0];
 #else
     // Every FRLG trainer has its own unique 20-card variant deck. Keep the
     // thematic pool as a fallback for out-of-range/debug trainers.
@@ -5883,6 +5947,15 @@ void BuildTemporaryTrainerDeck(u16 trainerId, struct TcgDeck *destDeck)
     else
         chosen = &gThematicDecks[0];
 #endif
+    if (chosen == NULL)
+    {
+        for (u32 i = 0; i < DECK_SIZE; i++)
+            destDeck->cards[i] = gDefaultDecks[0].cards[i];
+        for (u32 i = 0; i < 16; i++)
+            destDeck->name[i] = gDefaultDecks[0].name[i];
+        destDeck->wallpaper = gDefaultDecks[0].wallpaper;
+        return;
+    }
     for (u32 i = 0; i < DECK_SIZE; i++)
         destDeck->cards[i] = chosen->cards[i];
     for (u32 i = 0; i < 16; i++)

@@ -81,8 +81,10 @@ struct
 // alloted for it in the flash.
 STATIC_ASSERT(sizeof(struct SaveBlock3) <= SAVE_BLOCK_3_CHUNK_SIZE * NUM_SECTORS_PER_SLOT, SaveBlock3FreeSpace);
 STATIC_ASSERT(offsetof(struct SaveBlock3, tcg) + sizeof(struct TcgSaveData) <= SAVE_BLOCK_3_CHUNK_SIZE * NUM_SECTORS_PER_SLOT, TcgSaveCombinedFreeSpace);
-STATIC_ASSERT(sizeof(((struct TcgSaveData *)0)->cardCounts) == TCG_SAVE_CARD_CAPACITY, TcgSaveCardCountsSize);
+STATIC_ASSERT(sizeof(((struct TcgSaveData *)0)->cardCounts) == TCG_SAVE_CARD_COUNT_BYTES, TcgSaveCardCountsSize);
 STATIC_ASSERT(offsetof(struct TcgSaveData, cardCounts) + sizeof(((struct TcgSaveData *)0)->cardCounts) <= sizeof(struct TcgSaveData), TcgSaveCardCountsInBounds);
+STATIC_ASSERT(sizeof(((struct TcgSaveData *)0)->battleStats) == TCG_SAVE_BATTLE_STATS_BYTES, TcgSaveBattleStatsSize);
+STATIC_ASSERT(offsetof(struct TcgSaveData, battleStats) + sizeof(((struct TcgSaveData *)0)->battleStats) <= sizeof(struct TcgSaveData), TcgSaveBattleStatsInBounds);
 
 // ChallengeSettings is a packed bitfield block living in SaveBlock3 ahead of
 // registeredItemHold, so growing it shifts that member and silently corrupts

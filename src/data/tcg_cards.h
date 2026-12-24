@@ -13,27 +13,27 @@ static const u8 sCardM1Name_1[] = _("Tackle");
 static const u8 sCardM1Desc_1[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
 static const u8 sCardM2Name_1[] = _("Razor Leaf");
 static const u8 sCardM2Desc_1[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_2[] = _("Bulbasaur");
+#define sCardName_2 sCardName_1
 static const u8 sCardDesc_2[] = _("Ambition Pokémon\nCommon Rarity");
 static const u8 sCardM1Name_2[] = _("Leech Seed");
 static const u8 sCardM1Desc_2[] = _("Heals 20 HP of damage from\nthis Pokémon.");
-static const u8 sCardName_3[] = _("Bulbasaur");
+#define sCardName_3 sCardName_1
 static const u8 sCardDesc_3[] = _("Sky Flying Pokémon\nUncommon Rarity");
 static const u8 sCardM1Name_3[] = _("First Aid");
-static const u8 sCardM1Desc_3[] = _("Heals 20 HP of damage from\nthis Pokémon.");
+#define sCardM1Desc_3 sCardM1Desc_2
 static const u8 sCardM2Name_3[] = _("Poison Seed");
 static const u8 sCardM2Desc_3[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
 static const u8 sCardName_4[] = _("Ivysaur");
 static const u8 sCardDesc_4[] = _("Psychic Battle\nUncommon Rarity");
 static const u8 sCardM1Name_4[] = _("Vine Whip");
-static const u8 sCardM1Desc_4[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_4 sCardM2Desc_1
 static const u8 sCardM2Name_4[] = _("Poisonpowder");
-static const u8 sCardM2Desc_4[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
-static const u8 sCardName_5[] = _("Ivysaur");
+#define sCardM2Desc_4 sCardM2Desc_3
+#define sCardName_5 sCardName_4
 static const u8 sCardDesc_5[] = _("Beginning Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_5[] = _("Leech Seed");
-static const u8 sCardM1Desc_5[] = _("Heals 20 HP of damage from\nthis Pokémon.");
-static const u8 sCardM2Name_5[] = _("Vine Whip");
+#define sCardM1Name_5 sCardM1Name_2
+#define sCardM1Desc_5 sCardM1Desc_2
+#define sCardM2Name_5 sCardM1Name_4
 static const u8 sCardM2Desc_5[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
 static const u8 sCardName_6[] = _("Dark Ivysaur");
 static const u8 sCardDesc_6[] = _("Ambition Pokémon\nUncommon Rarity");
@@ -46,2143 +46,2143 @@ static const u8 sCardDesc_7[] = _("Promo Pokémon\nRare Rarity");
 static const u8 sCardPwrName_7[] = _("Solar Power");
 static const u8 sCardPwrDesc_7[] = _("Remove all special status\nfrom both Active Pokémon.");
 static const u8 sCardM1Name_7[] = _("Mega Drain");
-static const u8 sCardM1Desc_7[] = _("Heals 20 HP of damage from\nthis Pokémon.");
-static const u8 sCardName_8[] = _("Venusaur");
+#define sCardM1Desc_7 sCardM1Desc_2
+#define sCardName_8 sCardName_7
 static const u8 sCardDesc_8[] = _("Legendary Power\nRare Rarity");
 static const u8 sCardPwrName_8[] = _("Energy Trans");
 static const u8 sCardPwrDesc_8[] = _("Move 1 Grass Energy from\nyour Bench to Active.");
 static const u8 sCardM1Name_8[] = _("Solarbeam");
 static const u8 sCardM1Desc_8[] = _("Deals 60 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_9[] = _("Venusaur");
-static const u8 sCardDesc_9[] = _("Promo Pokémon\nRare Rarity");
-static const u8 sCardPwrName_9[] = _("Energy Trans");
-static const u8 sCardPwrDesc_9[] = _("Move 1 Grass Energy from\nyour Bench to Active.");
-static const u8 sCardM1Name_9[] = _("Solarbeam");
-static const u8 sCardM1Desc_9[] = _("Deals 60 HP damage to the\nDefending Pokémon.");
+#define sCardName_9 sCardName_7
+#define sCardDesc_9 sCardDesc_7
+#define sCardPwrName_9 sCardPwrName_8
+#define sCardPwrDesc_9 sCardPwrDesc_8
+#define sCardM1Name_9 sCardM1Name_8
+#define sCardM1Desc_9 sCardM1Desc_8
 static const u8 sCardName_10[] = _("Dark Venusaur");
 static const u8 sCardDesc_10[] = _("Ambition Pokémon\nRare Rarity");
 static const u8 sCardM1Name_10[] = _("Horrid Pollen");
-static const u8 sCardM1Desc_10[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
+#define sCardM1Desc_10 sCardM2Desc_3
 static const u8 sCardName_11[] = _("Caterpie");
 static const u8 sCardDesc_11[] = _("Legendary Power\nCommon Rarity");
 static const u8 sCardM1Name_11[] = _("String Shot");
 static const u8 sCardM1Desc_11[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
 static const u8 sCardName_12[] = _("Metapod");
-static const u8 sCardDesc_12[] = _("Psychic Battle\nUncommon Rarity");
+#define sCardDesc_12 sCardDesc_4
 static const u8 sCardPwrName_12[] = _("Green Shield");
 static const u8 sCardPwrDesc_12[] = _("Your Grass Pokémon ignore\nWeakness while in play.");
 static const u8 sCardM1Name_12[] = _("Mysterious Powder");
 static const u8 sCardM1Desc_12[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
-static const u8 sCardName_13[] = _("Metapod");
+#define sCardName_13 sCardName_12
 static const u8 sCardDesc_13[] = _("Legendary Power\nUncommon Rarity");
 static const u8 sCardM1Name_13[] = _("Stiffen");
 static const u8 sCardM1Desc_13[] = _("Flip coin. Heads: block\nattack damage next turn.");
 static const u8 sCardM2Name_13[] = _("Stun Spore");
-static const u8 sCardM2Desc_13[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM2Desc_13 sCardM1Desc_11
 static const u8 sCardName_14[] = _("Butterfree");
-static const u8 sCardDesc_14[] = _("Legendary Power\nUncommon Rarity");
+#define sCardDesc_14 sCardDesc_13
 static const u8 sCardM1Name_14[] = _("Whirlwind");
 static const u8 sCardM1Desc_14[] = _("20 HP. Switch foe Active\nwith a Benched mon.");
-static const u8 sCardM2Name_14[] = _("Mega Drain");
-static const u8 sCardM2Desc_14[] = _("Heals 20 HP of damage from\nthis Pokémon.");
+#define sCardM2Name_14 sCardM1Name_7
+#define sCardM2Desc_14 sCardM1Desc_2
 static const u8 sCardName_15[] = _("Weedle");
-static const u8 sCardDesc_15[] = _("Beginning Pokémon\nCommon Rarity");
+#define sCardDesc_15 sCardDesc_1
 static const u8 sCardM1Name_15[] = _("Poison Sting");
 static const u8 sCardM1Desc_15[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
-static const u8 sCardName_16[] = _("Weedle");
+#define sCardName_16 sCardName_15
 static const u8 sCardDesc_16[] = _("Psychic Battle\nCommon Rarity");
 static const u8 sCardM1Name_16[] = _("Peck");
-static const u8 sCardM1Desc_16[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_16 sCardM1Desc_1
 static const u8 sCardM2Name_16[] = _("Poison Horn");
-static const u8 sCardM2Desc_16[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
+#define sCardM2Desc_16 sCardM2Desc_3
 static const u8 sCardName_17[] = _("Kakuna");
-static const u8 sCardDesc_17[] = _("Psychic Battle\nUncommon Rarity");
+#define sCardDesc_17 sCardDesc_4
 static const u8 sCardPwrName_17[] = _("Poison Fluid");
 static const u8 sCardPwrDesc_17[] = _("Poisons attacker when hit\nby an opponent's attack.");
 static const u8 sCardM1Name_17[] = _("Rollout");
-static const u8 sCardM1Desc_17[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_18[] = _("Kakuna");
-static const u8 sCardDesc_18[] = _("Beginning Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_18[] = _("Stiffen");
-static const u8 sCardM1Desc_18[] = _("Flip coin. Heads: block\nattack damage next turn.");
-static const u8 sCardM2Name_18[] = _("Poisonpowder");
-static const u8 sCardM2Desc_18[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
+#define sCardM1Desc_17 sCardM1Desc_1
+#define sCardName_18 sCardName_17
+#define sCardDesc_18 sCardDesc_5
+#define sCardM1Name_18 sCardM1Name_13
+#define sCardM1Desc_18 sCardM1Desc_13
+#define sCardM2Name_18 sCardM2Name_4
+#define sCardM2Desc_18 sCardM1Desc_15
 static const u8 sCardName_19[] = _("Beedrill");
 static const u8 sCardDesc_19[] = _("Beginning Pokémon\nRare Rarity");
 static const u8 sCardM1Name_19[] = _("Twineedle");
 static const u8 sCardM1Desc_19[] = _("Flip 2 coins. Deals 30 HP\ntimes number of heads.");
-static const u8 sCardM2Name_19[] = _("Poison Sting");
-static const u8 sCardM2Desc_19[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
+#define sCardM2Name_19 sCardM1Name_15
+#define sCardM2Desc_19 sCardM1Desc_15
 static const u8 sCardName_20[] = _("Ekans");
 static const u8 sCardDesc_20[] = _("Island of Fossil\nCommon Rarity");
 static const u8 sCardM1Name_20[] = _("Spit Poison");
-static const u8 sCardM1Desc_20[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
+#define sCardM1Desc_20 sCardM1Desc_15
 static const u8 sCardM2Name_20[] = _("Wrap");
-static const u8 sCardM2Desc_20[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_21[] = _("Ekans");
+#define sCardM2Desc_20 sCardM1Desc_11
+#define sCardName_21 sCardName_20
 static const u8 sCardDesc_21[] = _("Team Rocket\nCommon Rarity");
 static const u8 sCardM1Name_21[] = _("Bite");
-static const u8 sCardM1Desc_21[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_21[] = _("Poison Sting");
-static const u8 sCardM2Desc_21[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
+#define sCardM1Desc_21 sCardM1Desc_1
+#define sCardM2Name_21 sCardM1Name_15
+#define sCardM2Desc_21 sCardM1Desc_15
 static const u8 sCardName_22[] = _("Arbok");
-static const u8 sCardDesc_22[] = _("Psychic Battle\nUncommon Rarity");
+#define sCardDesc_22 sCardDesc_4
 static const u8 sCardM1Name_22[] = _("Terror Strike");
 static const u8 sCardM1Desc_22[] = _("Flip a coin. Heads: foe\nswitches with Bench.");
 static const u8 sCardM2Name_22[] = _("Poison Fang");
-static const u8 sCardM2Desc_22[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
-static const u8 sCardName_23[] = _("Arbok");
+#define sCardM2Desc_22 sCardM2Desc_3
+#define sCardName_23 sCardName_22
 static const u8 sCardDesc_23[] = _("Island of Fossil\nRare Rarity");
-static const u8 sCardM1Name_23[] = _("Wrap");
-static const u8 sCardM1Desc_23[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM1Name_23 sCardM2Name_20
+#define sCardM1Desc_23 sCardM1Desc_11
 static const u8 sCardM2Name_23[] = _("Deadly Poison");
 static const u8 sCardM2Desc_23[] = _("Poison foe Active. +10 HP\nif already Poisoned.");
 static const u8 sCardName_24[] = _("Dark Arbok");
 static const u8 sCardDesc_24[] = _("Team Rocket\nRare Rarity");
 static const u8 sCardM1Name_24[] = _("Stare");
-static const u8 sCardM1Desc_24[] = _("10 HP; block foe\nActive Power next turn.");
+static const u8 sCardM1Desc_24[] = _("10 HP; block foe\nActive Ability next turn.");
 static const u8 sCardM2Name_24[] = _("Poison Vapor");
 static const u8 sCardM2Desc_24[] = _("Poison Active. 10 HP to\neach foe Bench mon.");
 static const u8 sCardName_25[] = _("NidoranF");
-static const u8 sCardDesc_25[] = _("Psychic Battle\nCommon Rarity");
+#define sCardDesc_25 sCardDesc_16
 static const u8 sCardM1Name_25[] = _("Tail Wag");
 static const u8 sCardM1Desc_25[] = _("Flip coin. Heads: foe\nActive can't attack.");
-static const u8 sCardM2Name_25[] = _("Poison Sting");
-static const u8 sCardM2Desc_25[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
-static const u8 sCardName_26[] = _("NidoranF");
-static const u8 sCardDesc_26[] = _("Legendary Power\nCommon Rarity");
+#define sCardM2Name_25 sCardM1Name_15
+#define sCardM2Desc_25 sCardM1Desc_15
+#define sCardName_26 sCardName_25
+#define sCardDesc_26 sCardDesc_11
 static const u8 sCardM1Name_26[] = _("Fury Swipes");
 static const u8 sCardM1Desc_26[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
 static const u8 sCardM2Name_26[] = _("Call for Family");
 static const u8 sCardM2Desc_26[] = _("Search deck for Nidoran\nand put it on Bench.");
 static const u8 sCardName_27[] = _("Nidorina");
-static const u8 sCardDesc_27[] = _("Psychic Battle\nUncommon Rarity");
+#define sCardDesc_27 sCardDesc_4
 static const u8 sCardM1Name_27[] = _("Strength in Numbers");
 static const u8 sCardM1Desc_27[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardM2Name_27[] = _("Fury Swipes");
+#define sCardM2Name_27 sCardM1Name_26
 static const u8 sCardM2Desc_27[] = _("Flip coins: deals 30 damage\ntimes number of heads.");
-static const u8 sCardName_28[] = _("Nidorina");
-static const u8 sCardDesc_28[] = _("Legendary Power\nUncommon Rarity");
+#define sCardName_28 sCardName_27
+#define sCardDesc_28 sCardDesc_13
 static const u8 sCardM1Name_28[] = _("Supersonic");
-static const u8 sCardM1Desc_28[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardM1Desc_28 sCardM1Desc_12
 static const u8 sCardM2Name_28[] = _("Double Kick");
-static const u8 sCardM2Desc_28[] = _("Flip coins: deals 30 damage\ntimes number of heads.");
+#define sCardM2Desc_28 sCardM2Desc_27
 static const u8 sCardName_29[] = _("Nidoqueen");
-static const u8 sCardDesc_29[] = _("Island of Fossil\nRare Rarity");
+#define sCardDesc_29 sCardDesc_23
 static const u8 sCardM1Name_29[] = _("Boyfriends");
-static const u8 sCardM1Desc_29[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Desc_29 sCardM1Desc_27
 static const u8 sCardM2Name_29[] = _("Mega Punch");
 static const u8 sCardM2Desc_29[] = _("Deals 50 HP damage to the\nDefending Pokémon.");
 static const u8 sCardName_30[] = _("NidoranM");
-static const u8 sCardDesc_30[] = _("Beginning Pokémon\nCommon Rarity");
+#define sCardDesc_30 sCardDesc_1
 static const u8 sCardM1Name_30[] = _("Horn Hazard");
-static const u8 sCardM1Desc_30[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_31[] = _("NidoranM");
-static const u8 sCardDesc_31[] = _("Psychic Battle\nCommon Rarity");
+#define sCardM1Desc_30 sCardM1Desc_27
+#define sCardName_31 sCardName_30
+#define sCardDesc_31 sCardDesc_16
 static const u8 sCardM1Name_31[] = _("Focus Energy");
 static const u8 sCardM1Desc_31[] = _("Next attack deals\n+40 damage.");
 static const u8 sCardM2Name_31[] = _("Horn Rush");
-static const u8 sCardM2Desc_31[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM2Desc_31 sCardM1Desc_27
 static const u8 sCardName_32[] = _("Nidorino");
-static const u8 sCardDesc_32[] = _("Psychic Battle\nUncommon Rarity");
+#define sCardDesc_32 sCardDesc_4
 static const u8 sCardM1Name_32[] = _("Swift Lunge");
 static const u8 sCardM1Desc_32[] = _("Flip a coin. If tails, this\nPokémon takes 20 HP recoil.");
-static const u8 sCardName_33[] = _("Nidorino");
-static const u8 sCardDesc_33[] = _("Beginning Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_33[] = _("Double Kick");
-static const u8 sCardM1Desc_33[] = _("Flip coins: deals 30 damage\ntimes number of heads.");
+#define sCardName_33 sCardName_32
+#define sCardDesc_33 sCardDesc_5
+#define sCardM1Name_33 sCardM2Name_28
+#define sCardM1Desc_33 sCardM2Desc_27
 static const u8 sCardM2Name_33[] = _("Horn Drill");
-static const u8 sCardM2Desc_33[] = _("Deals 50 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_33 sCardM2Desc_29
 static const u8 sCardName_34[] = _("Nidoking");
-static const u8 sCardDesc_34[] = _("Legendary Power\nRare Rarity");
+#define sCardDesc_34 sCardDesc_8
 static const u8 sCardM1Name_34[] = _("Thrash");
-static const u8 sCardM1Desc_34[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Desc_34 sCardM1Desc_27
 static const u8 sCardM2Name_34[] = _("Toxic");
-static const u8 sCardM2Desc_34[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
+#define sCardM2Desc_34 sCardM2Desc_3
 static const u8 sCardName_35[] = _("Zubat");
-static const u8 sCardDesc_35[] = _("Ambition Pokémon\nCommon Rarity");
+#define sCardDesc_35 sCardDesc_2
 static const u8 sCardM1Name_35[] = _("Ram");
-static const u8 sCardM1Desc_35[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_35[] = _("Bite");
+#define sCardM1Desc_35 sCardM1Desc_1
+#define sCardM2Name_35 sCardM1Name_21
 static const u8 sCardM2Desc_35[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_36[] = _("Zubat");
-static const u8 sCardDesc_36[] = _("Island of Fossil\nCommon Rarity");
-static const u8 sCardM1Name_36[] = _("Supersonic");
-static const u8 sCardM1Desc_36[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardName_36 sCardName_35
+#define sCardDesc_36 sCardDesc_20
+#define sCardM1Name_36 sCardM1Name_28
+#define sCardM1Desc_36 sCardM1Desc_12
 static const u8 sCardM2Name_36[] = _("Leech Life");
-static const u8 sCardM2Desc_36[] = _("Heals 20 HP of damage from\nthis Pokémon.");
-static const u8 sCardName_37[] = _("Zubat");
+#define sCardM2Desc_36 sCardM1Desc_2
+#define sCardName_37 sCardName_35
 static const u8 sCardDesc_37[] = _("Sky Flying Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_37[] = _("Bite");
-static const u8 sCardM1Desc_37[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM1Name_37 sCardM1Name_21
+#define sCardM1Desc_37 sCardM1Desc_1
 static const u8 sCardM2Name_37[] = _("Suspicious Soundwave");
-static const u8 sCardM2Desc_37[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardM2Desc_37 sCardM1Desc_12
 static const u8 sCardName_38[] = _("Golbat");
 static const u8 sCardDesc_38[] = _("Island of Fossil\nUncommon Rarity");
-static const u8 sCardM1Name_38[] = _("Leech Life");
-static const u8 sCardM1Desc_38[] = _("Heals 20 HP of damage from\nthis Pokémon.");
+#define sCardM1Name_38 sCardM2Name_36
+#define sCardM1Desc_38 sCardM1Desc_2
 static const u8 sCardM2Name_38[] = _("Nosedive");
-static const u8 sCardM2Desc_38[] = _("Flip a coin. If tails, this\nPokémon takes 20 HP recoil.");
-static const u8 sCardName_39[] = _("Golbat");
-static const u8 sCardDesc_39[] = _("Sky Flying Pokémon\nUncommon Rarity");
+#define sCardM2Desc_38 sCardM1Desc_32
+#define sCardName_39 sCardName_38
+#define sCardDesc_39 sCardDesc_3
 static const u8 sCardM1Name_39[] = _("Wing Attack");
-static const u8 sCardM1Desc_39[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_39[] = _("Leech Life");
-static const u8 sCardM2Desc_39[] = _("Heals 20 HP of damage from\nthis Pokémon.");
+#define sCardM1Desc_39 sCardM2Desc_1
+#define sCardM2Name_39 sCardM2Name_36
+#define sCardM2Desc_39 sCardM1Desc_2
 static const u8 sCardName_40[] = _("Dark Golbat");
-static const u8 sCardDesc_40[] = _("Ambition Pokémon\nRare Rarity");
+#define sCardDesc_40 sCardDesc_10
 static const u8 sCardPwrName_40[] = _("Sneak Attack");
 static const u8 sCardPwrDesc_40[] = _("Deals 10 HP damage to 1 foe\nPokémon when put in play.");
 static const u8 sCardM1Name_40[] = _("Flitter");
 static const u8 sCardM1Desc_40[] = _("Deal 10 HP to 2 random\nfoe Pokemon.");
 static const u8 sCardName_41[] = _("Oddish");
-static const u8 sCardDesc_41[] = _("Island of Fossil\nCommon Rarity");
-static const u8 sCardM1Name_41[] = _("Stun Spore");
-static const u8 sCardM1Desc_41[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardDesc_41 sCardDesc_20
+#define sCardM1Name_41 sCardM2Name_13
+#define sCardM1Desc_41 sCardM1Desc_11
 static const u8 sCardM2Name_41[] = _("Sprout");
 static const u8 sCardM2Desc_41[] = _("Flip coin. Heads: Bench\na Basic matching this mon.");
-static const u8 sCardName_42[] = _("Oddish");
-static const u8 sCardDesc_42[] = _("Ambition Pokémon\nCommon Rarity");
+#define sCardName_42 sCardName_41
+#define sCardDesc_42 sCardDesc_2
 static const u8 sCardM1Name_42[] = _("Sleep Powder");
 static const u8 sCardM1Desc_42[] = _("The Defending Pokémon is\nnow Asleep.");
-static const u8 sCardM2Name_42[] = _("Poisonpowder");
-static const u8 sCardM2Desc_42[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
+#define sCardM2Name_42 sCardM2Name_4
+#define sCardM2Desc_42 sCardM2Desc_3
 static const u8 sCardName_43[] = _("Gloom");
-static const u8 sCardDesc_43[] = _("Island of Fossil\nUncommon Rarity");
-static const u8 sCardM1Name_43[] = _("Poisonpowder");
-static const u8 sCardM1Desc_43[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
+#define sCardDesc_43 sCardDesc_38
+#define sCardM1Name_43 sCardM2Name_4
+#define sCardM1Desc_43 sCardM2Desc_3
 static const u8 sCardM2Name_43[] = _("Foul Odor");
 static const u8 sCardM2Desc_43[] = _("The Defending Pokémon is\nnow Confused.");
 static const u8 sCardName_44[] = _("Dark Gloom");
-static const u8 sCardDesc_44[] = _("Ambition Pokémon\nUncommon Rarity");
+#define sCardDesc_44 sCardDesc_6
 static const u8 sCardPwrName_44[] = _("Pollen Stench");
 static const u8 sCardPwrDesc_44[] = _("Flip coin: heads Confuses\nföe; tails Confuses yours.");
-static const u8 sCardM1Name_44[] = _("Poisonpowder");
-static const u8 sCardM1Desc_44[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
+#define sCardM1Name_44 sCardM2Name_4
+#define sCardM1Desc_44 sCardM2Desc_3
 static const u8 sCardName_45[] = _("Vileplume");
-static const u8 sCardDesc_45[] = _("Island of Fossil\nRare Rarity");
+#define sCardDesc_45 sCardDesc_23
 static const u8 sCardPwrName_45[] = _("Heal");
 static const u8 sCardPwrDesc_45[] = _("Flip coin: heads heals\n10 HP from 1 of yours.");
 static const u8 sCardM1Name_45[] = _("Petal Dance");
 static const u8 sCardM1Desc_45[] = _("Flip coins: deals 40 damage\ntimes number of heads.");
 static const u8 sCardName_46[] = _("Dark Vileplume");
-static const u8 sCardDesc_46[] = _("Ambition Pokémon\nRare Rarity");
+#define sCardDesc_46 sCardDesc_10
 static const u8 sCardPwrName_46[] = _("Hay Fever");
 static const u8 sCardPwrDesc_46[] = _("Blocks Trainer Item cards\nwhile this Pokémon is up.");
 static const u8 sCardM1Name_46[] = _("Petal Whirlwind");
-static const u8 sCardM1Desc_46[] = _("Flip coins: deals 30 damage\ntimes number of heads.");
+#define sCardM1Desc_46 sCardM2Desc_27
 static const u8 sCardName_47[] = _("Paras");
-static const u8 sCardDesc_47[] = _("Psychic Battle\nCommon Rarity");
+#define sCardDesc_47 sCardDesc_16
 static const u8 sCardM1Name_47[] = _("Scratch");
-static const u8 sCardM1Desc_47[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_47 sCardM2Desc_35
 static const u8 sCardM2Name_47[] = _("Spore");
-static const u8 sCardM2Desc_47[] = _("The Defending Pokémon is\nnow Asleep.");
-static const u8 sCardName_48[] = _("Paras");
-static const u8 sCardDesc_48[] = _("Legendary Power\nCommon Rarity");
-static const u8 sCardM1Name_48[] = _("Scratch");
-static const u8 sCardM1Desc_48[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_47 sCardM1Desc_42
+#define sCardName_48 sCardName_47
+#define sCardDesc_48 sCardDesc_11
+#define sCardM1Name_48 sCardM1Name_47
+#define sCardM1Desc_48 sCardM1Desc_1
 static const u8 sCardM2Name_48[] = _("Scatter Spores");
 static const u8 sCardM2Desc_48[] = _("Search deck for this\nBasic and Bench it.");
 static const u8 sCardName_49[] = _("Parasect");
-static const u8 sCardDesc_49[] = _("Psychic Battle\nUncommon Rarity");
-static const u8 sCardM1Name_49[] = _("Spore");
-static const u8 sCardM1Desc_49[] = _("The Defending Pokémon is\nnow Asleep.");
+#define sCardDesc_49 sCardDesc_4
+#define sCardM1Name_49 sCardM2Name_47
+#define sCardM1Desc_49 sCardM1Desc_42
 static const u8 sCardM2Name_49[] = _("Slash");
-static const u8 sCardM2Desc_49[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_50[] = _("Parasect");
-static const u8 sCardDesc_50[] = _("Legendary Power\nUncommon Rarity");
+#define sCardM2Desc_49 sCardM2Desc_1
+#define sCardName_50 sCardName_49
+#define sCardDesc_50 sCardDesc_13
 static const u8 sCardM1Name_50[] = _("Toxic Spore");
-static const u8 sCardM1Desc_50[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
-static const u8 sCardM2Name_50[] = _("Leech Life");
-static const u8 sCardM2Desc_50[] = _("Heals 20 HP of damage from\nthis Pokémon.");
+#define sCardM1Desc_50 sCardM2Desc_3
+#define sCardM2Name_50 sCardM2Name_36
+#define sCardM2Desc_50 sCardM1Desc_2
 static const u8 sCardName_51[] = _("Venonat");
-static const u8 sCardDesc_51[] = _("Psychic Battle\nCommon Rarity");
-static const u8 sCardM1Name_51[] = _("Stun Spore");
-static const u8 sCardM1Desc_51[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardM2Name_51[] = _("Leech Life");
-static const u8 sCardM2Desc_51[] = _("Heals 20 HP of damage from\nthis Pokémon.");
-static const u8 sCardName_52[] = _("Venonat");
-static const u8 sCardDesc_52[] = _("Beginning Pokémon\nCommon Rarity");
+#define sCardDesc_51 sCardDesc_16
+#define sCardM1Name_51 sCardM2Name_13
+#define sCardM1Desc_51 sCardM1Desc_11
+#define sCardM2Name_51 sCardM2Name_36
+#define sCardM2Desc_51 sCardM1Desc_2
+#define sCardName_52 sCardName_51
+#define sCardDesc_52 sCardDesc_1
 static const u8 sCardM1Name_52[] = _("Disable");
 static const u8 sCardM1Desc_52[] = _("Disables 1 of the foe's\nattacks on their next turn.");
 static const u8 sCardM2Name_52[] = _("Psybeam");
-static const u8 sCardM2Desc_52[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardM2Desc_52 sCardM1Desc_12
 static const u8 sCardName_53[] = _("Venomoth");
-static const u8 sCardDesc_53[] = _("Psychic Battle\nCommon Rarity");
+#define sCardDesc_53 sCardDesc_16
 static const u8 sCardM1Name_53[] = _("Stir Up Twister");
 static const u8 sCardM1Desc_53[] = _("20 HP. Switch foe Active,\nthen switch this mon out.");
 static const u8 sCardM2Name_53[] = _("Rainbow Powder");
 static const u8 sCardM2Desc_53[] = _("Flip coin. Heads: Paralyzed;\ntails: Poisoned.");
-static const u8 sCardName_54[] = _("Venomoth");
-static const u8 sCardDesc_54[] = _("Beginning Pokémon\nRare Rarity");
+#define sCardName_54 sCardName_53
+#define sCardDesc_54 sCardDesc_19
 static const u8 sCardPwrName_54[] = _("Shift");
 static const u8 sCardPwrDesc_54[] = _("Change this Pokémon's type\nto match any Pokémon.");
 static const u8 sCardM1Name_54[] = _("Venom Powder");
 static const u8 sCardM1Desc_54[] = _("Flip coin. Heads: foe is\nConfused and Poisoned.");
 static const u8 sCardName_55[] = _("Bellsprout");
-static const u8 sCardDesc_55[] = _("Sky Flying Pokémon\nCommon Rarity");
+#define sCardDesc_55 sCardDesc_37
 static const u8 sCardM1Name_55[] = _("Sway");
 static const u8 sCardM1Desc_55[] = _("Flip coin. Heads: reduce\nnext damage by 20.");
-static const u8 sCardM2Name_55[] = _("Stun Spore");
-static const u8 sCardM2Desc_55[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_56[] = _("Bellsprout");
-static const u8 sCardDesc_56[] = _("Island of Fossil\nCommon Rarity");
-static const u8 sCardM1Name_56[] = _("Vine Whip");
-static const u8 sCardM1Desc_56[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_56[] = _("Call for Family");
-static const u8 sCardM2Desc_56[] = _("Search deck for this\nBasic and Bench it.");
+#define sCardM2Name_55 sCardM2Name_13
+#define sCardM2Desc_55 sCardM1Desc_11
+#define sCardName_56 sCardName_55
+#define sCardDesc_56 sCardDesc_20
+#define sCardM1Name_56 sCardM1Name_4
+#define sCardM1Desc_56 sCardM1Desc_1
+#define sCardM2Name_56 sCardM2Name_26
+#define sCardM2Desc_56 sCardM2Desc_48
 static const u8 sCardName_57[] = _("Weepinbell");
-static const u8 sCardDesc_57[] = _("Sky Flying Pokémon\nUncommon Rarity");
+#define sCardDesc_57 sCardDesc_3
 static const u8 sCardM1Name_57[] = _("Regeneration");
-static const u8 sCardM1Desc_57[] = _("Heals 20 HP of damage from\nthis Pokémon.");
+#define sCardM1Desc_57 sCardM1Desc_2
 static const u8 sCardM2Name_57[] = _("Dissolve");
 static const u8 sCardM2Desc_57[] = _("Discards 1 Energy attached\nto the Defending Pokémon.");
-static const u8 sCardName_58[] = _("Weepinbell");
-static const u8 sCardDesc_58[] = _("Island of Fossil\nUncommon Rarity");
-static const u8 sCardM1Name_58[] = _("Poisonpowder");
-static const u8 sCardM1Desc_58[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
-static const u8 sCardM2Name_58[] = _("Razor Leaf");
-static const u8 sCardM2Desc_58[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardName_58 sCardName_57
+#define sCardDesc_58 sCardDesc_38
+#define sCardM1Name_58 sCardM2Name_4
+#define sCardM1Desc_58 sCardM1Desc_15
+#define sCardM2Name_58 sCardM2Name_1
+#define sCardM2Desc_58 sCardM2Desc_1
 static const u8 sCardName_59[] = _("Victreebel");
-static const u8 sCardDesc_59[] = _("Island of Fossil\nRare Rarity");
+#define sCardDesc_59 sCardDesc_23
 static const u8 sCardM1Name_59[] = _("Lure");
 static const u8 sCardM1Desc_59[] = _("Switch 1 foe Benched\nPokemon with Active.");
 static const u8 sCardM2Name_59[] = _("Acid");
-static const u8 sCardM2Desc_59[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM2Desc_59 sCardM1Desc_27
 static const u8 sCardName_60[] = _("Grimer");
-static const u8 sCardDesc_60[] = _("Team Rocket\nCommon Rarity");
+#define sCardDesc_60 sCardDesc_21
 static const u8 sCardM1Name_60[] = _("Poison Gas");
-static const u8 sCardM1Desc_60[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
+#define sCardM1Desc_60 sCardM2Desc_3
 static const u8 sCardM2Name_60[] = _("Sticky Hands");
 static const u8 sCardM2Desc_60[] = _("Flip coin. Heads: +20 HP\nand foe is Paralyzed.");
-static const u8 sCardName_61[] = _("Grimer");
-static const u8 sCardDesc_61[] = _("Island of Fossil\nCommon Rarity");
+#define sCardName_61 sCardName_60
+#define sCardDesc_61 sCardDesc_20
 static const u8 sCardM1Name_61[] = _("Nasty Goo");
-static const u8 sCardM1Desc_61[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM1Desc_61 sCardM1Desc_11
 static const u8 sCardM2Name_61[] = _("Minimize");
 static const u8 sCardM2Desc_61[] = _("Reduce next attack\ndamage by 20.");
 static const u8 sCardName_62[] = _("Muk");
-static const u8 sCardDesc_62[] = _("Island of Fossil\nRare Rarity");
+#define sCardDesc_62 sCardDesc_23
 static const u8 sCardPwrName_62[] = _("Toxic Gas");
-static const u8 sCardPwrDesc_62[] = _("Nullifies all other Pokémon\nPowers while Active.");
+static const u8 sCardPwrDesc_62[] = _("Nullifies all other\nAbilities while Active.");
 static const u8 sCardM1Name_62[] = _("Sludge");
-static const u8 sCardM1Desc_62[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
+#define sCardM1Desc_62 sCardM1Desc_15
 static const u8 sCardName_63[] = _("Dark Muk");
 static const u8 sCardDesc_63[] = _("Team Rocket\nUncommon Rarity");
 static const u8 sCardPwrName_63[] = _("Sticky Goo");
 static const u8 sCardPwrDesc_63[] = _("Adds +2 Colorless Energy to\nthe foe's Retreat Cost.");
 static const u8 sCardM1Name_63[] = _("Sludge Punch");
-static const u8 sCardM1Desc_63[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
+#define sCardM1Desc_63 sCardM2Desc_3
 static const u8 sCardName_64[] = _("Exeggcute");
-static const u8 sCardDesc_64[] = _("Legendary Power\nCommon Rarity");
+#define sCardDesc_64 sCardDesc_11
 static const u8 sCardM1Name_64[] = _("Hypnosis");
-static const u8 sCardM1Desc_64[] = _("The Defending Pokémon is\nnow Asleep.");
-static const u8 sCardM2Name_64[] = _("Leech Seed");
-static const u8 sCardM2Desc_64[] = _("Heals 20 HP of damage from\nthis Pokémon.");
+#define sCardM1Desc_64 sCardM1Desc_42
+#define sCardM2Name_64 sCardM1Name_2
+#define sCardM2Desc_64 sCardM1Desc_2
 static const u8 sCardName_65[] = _("Exeggutor");
-static const u8 sCardDesc_65[] = _("Legendary Power\nUncommon Rarity");
+#define sCardDesc_65 sCardDesc_13
 static const u8 sCardM1Name_65[] = _("Teleport");
 static const u8 sCardM1Desc_65[] = _("Switch Exeggutor with\na Benched Pokemon.");
 static const u8 sCardM2Name_65[] = _("Big Eggsplosion");
 static const u8 sCardM2Desc_65[] = _("Flip coin per Energy on\nthis mon. 20 HP per head.");
 static const u8 sCardName_66[] = _("Koffing");
-static const u8 sCardDesc_66[] = _("Ambition Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_66[] = _("Tackle");
-static const u8 sCardM1Desc_66[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_66[] = _("Poison Gas");
-static const u8 sCardM2Desc_66[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
-static const u8 sCardName_67[] = _("Koffing");
-static const u8 sCardDesc_67[] = _("Psychic Battle\nCommon Rarity");
+#define sCardDesc_66 sCardDesc_2
+#define sCardM1Name_66 sCardM1Name_1
+#define sCardM1Desc_66 sCardM1Desc_1
+#define sCardM2Name_66 sCardM1Name_60
+#define sCardM2Desc_66 sCardM1Desc_15
+#define sCardName_67 sCardName_66
+#define sCardDesc_67 sCardDesc_16
 static const u8 sCardM1Name_67[] = _("Foul Gas");
 static const u8 sCardM1Desc_67[] = _("Flip coin. Heads: Poisoned;\ntails: Confused.");
-static const u8 sCardName_68[] = _("Koffing");
-static const u8 sCardDesc_68[] = _("Island of Fossil\nCommon Rarity");
-static const u8 sCardM1Name_68[] = _("Poison Gas");
-static const u8 sCardM1Desc_68[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
+#define sCardName_68 sCardName_66
+#define sCardDesc_68 sCardDesc_20
+#define sCardM1Name_68 sCardM1Name_60
+#define sCardM1Desc_68 sCardM1Desc_15
 static const u8 sCardM2Name_68[] = _("Confusion Gas");
-static const u8 sCardM2Desc_68[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardM2Desc_68 sCardM1Desc_12
 static const u8 sCardName_69[] = _("Weezing");
 static const u8 sCardDesc_69[] = _("Sky Flying Pokémon\nRare Rarity");
 static const u8 sCardPwrName_69[] = _("Poison Mist");
 static const u8 sCardPwrDesc_69[] = _("Flip coin: heads makes\nPoison deal 20 HP.");
 static const u8 sCardM1Name_69[] = _("Gas Explosion");
 static const u8 sCardM1Desc_69[] = _("Powerful strike; user also\ntakes 20 HP recoil damage.");
-static const u8 sCardName_70[] = _("Weezing");
-static const u8 sCardDesc_70[] = _("Island of Fossil\nUncommon Rarity");
+#define sCardName_70 sCardName_69
+#define sCardDesc_70 sCardDesc_38
 static const u8 sCardM1Name_70[] = _("Smog");
-static const u8 sCardM1Desc_70[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
+#define sCardM1Desc_70 sCardM1Desc_15
 static const u8 sCardM2Name_70[] = _("Selfdestruct");
 static const u8 sCardM2Desc_70[] = _("Deals its damage to\nboth Active Pokémon.");
 static const u8 sCardName_71[] = _("Dark Weezing");
-static const u8 sCardDesc_71[] = _("Ambition Pokémon\nRare Rarity");
+#define sCardDesc_71 sCardDesc_10
 static const u8 sCardM1Name_71[] = _("Mass Explosion");
 static const u8 sCardM1Desc_71[] = _("20 HP per Koffing or\nWeezing in play, then 20 each.");
 static const u8 sCardM2Name_71[] = _("Stun Gas");
 static const u8 sCardM2Desc_71[] = _("Flip coin. Heads: Poisoned;\ntails: Paralyzed.");
 static const u8 sCardName_72[] = _("Tangela");
-static const u8 sCardDesc_72[] = _("Beginning Pokémon\nUncommon Rarity");
+#define sCardDesc_72 sCardDesc_5
 static const u8 sCardM1Name_72[] = _("Bind");
-static const u8 sCardM1Desc_72[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardM2Name_72[] = _("Poisonpowder");
-static const u8 sCardM2Desc_72[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
-static const u8 sCardName_73[] = _("Tangela");
-static const u8 sCardDesc_73[] = _("Psychic Battle\nUncommon Rarity");
-static const u8 sCardM1Name_73[] = _("Stun Spore");
-static const u8 sCardM1Desc_73[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM1Desc_72 sCardM1Desc_11
+#define sCardM2Name_72 sCardM2Name_4
+#define sCardM2Desc_72 sCardM2Desc_3
+#define sCardName_73 sCardName_72
+#define sCardDesc_73 sCardDesc_4
+#define sCardM1Name_73 sCardM2Name_13
+#define sCardM1Desc_73 sCardM1Desc_11
 static const u8 sCardM2Name_73[] = _("Poison Whip");
-static const u8 sCardM2Desc_73[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
+#define sCardM2Desc_73 sCardM2Desc_3
 static const u8 sCardName_74[] = _("Scyther");
-static const u8 sCardDesc_74[] = _("Legendary Power\nRare Rarity");
+#define sCardDesc_74 sCardDesc_8
 static const u8 sCardM1Name_74[] = _("Slashing Strike");
-static const u8 sCardM1Desc_74[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_75[] = _("Scyther");
-static const u8 sCardDesc_75[] = _("Team Rocket\nRare Rarity");
+#define sCardM1Desc_74 sCardM2Desc_5
+#define sCardName_75 sCardName_74
+#define sCardDesc_75 sCardDesc_24
 static const u8 sCardM1Name_75[] = _("Swords Dance");
 static const u8 sCardM1Desc_75[] = _("Next attack deals\n+30 damage.");
-static const u8 sCardM2Name_75[] = _("Slash");
-static const u8 sCardM2Desc_75[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM2Name_75 sCardM2Name_49
+#define sCardM2Desc_75 sCardM2Desc_1
 static const u8 sCardName_76[] = _("Pinsir");
-static const u8 sCardDesc_76[] = _("Ambition Pokémon\nUncommon Rarity");
+#define sCardDesc_76 sCardDesc_6
 static const u8 sCardM1Name_76[] = _("Slicing Throw");
-static const u8 sCardM1Desc_76[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardM2Name_76[] = _("Slash");
-static const u8 sCardM2Desc_76[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_77[] = _("Pinsir");
-static const u8 sCardDesc_77[] = _("Island of Fossil\nRare Rarity");
+#define sCardM1Desc_76 sCardM1Desc_27
+#define sCardM2Name_76 sCardM2Name_49
+#define sCardM2Desc_76 sCardM2Desc_1
+#define sCardName_77 sCardName_76
+#define sCardDesc_77 sCardDesc_23
 static const u8 sCardM1Name_77[] = _("Irongrip");
-static const u8 sCardM1Desc_77[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM1Desc_77 sCardM1Desc_11
 static const u8 sCardM2Name_77[] = _("Guillotine");
-static const u8 sCardM2Desc_77[] = _("Deals 50 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_77 sCardM2Desc_29
 static const u8 sCardName_78[] = _("Charmander");
-static const u8 sCardDesc_78[] = _("Team Rocket\nCommon Rarity");
+#define sCardDesc_78 sCardDesc_21
 static const u8 sCardPwrName_78[] = _("Gather Fire");
 static const u8 sCardPwrDesc_78[] = _("Move 1 Fire Energy from a\nBenched mon to Active mon.");
 static const u8 sCardM1Name_78[] = _("Fire Tail");
-static const u8 sCardM1Desc_78[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_79[] = _("Charmander");
-static const u8 sCardDesc_79[] = _("Beginning Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_79[] = _("Scratch");
-static const u8 sCardM1Desc_79[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_78 sCardM2Desc_35
+#define sCardName_79 sCardName_78
+#define sCardDesc_79 sCardDesc_1
+#define sCardM1Name_79 sCardM1Name_47
+#define sCardM1Desc_79 sCardM1Desc_1
 static const u8 sCardM2Name_79[] = _("Ember");
 static const u8 sCardM2Desc_79[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
-static const u8 sCardName_80[] = _("Charmander");
-static const u8 sCardDesc_80[] = _("Psychic Battle\nUncommon Rarity");
+#define sCardName_80 sCardName_78
+#define sCardDesc_80 sCardDesc_4
 static const u8 sCardM1Name_80[] = _("Growl");
 static const u8 sCardM1Desc_80[] = _("Reduce next attack\ndamage by 10.");
-static const u8 sCardM2Name_80[] = _("Fire Tail");
-static const u8 sCardM2Desc_80[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM2Name_80 sCardM1Name_78
+#define sCardM2Desc_80 sCardM2Desc_1
 static const u8 sCardName_81[] = _("Charmeleon");
-static const u8 sCardDesc_81[] = _("Beginning Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_81[] = _("Slash");
-static const u8 sCardM1Desc_81[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_81 sCardDesc_5
+#define sCardM1Name_81 sCardM2Name_49
+#define sCardM1Desc_81 sCardM2Desc_1
 static const u8 sCardM2Name_81[] = _("Flamethrower");
-static const u8 sCardM2Desc_81[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
+#define sCardM2Desc_81 sCardM2Desc_79
 static const u8 sCardName_82[] = _("Dark Charmeleon");
-static const u8 sCardDesc_82[] = _("Team Rocket\nUncommon Rarity");
+#define sCardDesc_82 sCardDesc_63
 static const u8 sCardM1Name_82[] = _("Tail Slap");
-static const u8 sCardM1Desc_82[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_82 sCardM2Desc_35
 static const u8 sCardM2Name_82[] = _("Fireball");
-static const u8 sCardM2Desc_82[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
+#define sCardM2Desc_82 sCardM2Desc_79
 static const u8 sCardName_83[] = _("Charizard");
-static const u8 sCardDesc_83[] = _("Beginning Pokémon\nRare Rarity");
+#define sCardDesc_83 sCardDesc_19
 static const u8 sCardPwrName_83[] = _("Energy Burn");
 static const u8 sCardPwrDesc_83[] = _("Converts all attached Energy\ninto Fire Energy.");
 static const u8 sCardM1Name_83[] = _("Fire Spin");
-static const u8 sCardM1Desc_83[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
-static const u8 sCardName_84[] = _("Charizard");
-static const u8 sCardDesc_84[] = _("Promo Pokémon\nRare Rarity");
-static const u8 sCardPwrName_84[] = _("Energy Burn");
-static const u8 sCardPwrDesc_84[] = _("Converts all attached Energy\ninto Fire Energy.");
-static const u8 sCardM1Name_84[] = _("Fire Spin");
-static const u8 sCardM1Desc_84[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
+#define sCardM1Desc_83 sCardM2Desc_79
+#define sCardName_84 sCardName_83
+#define sCardDesc_84 sCardDesc_7
+#define sCardPwrName_84 sCardPwrName_83
+#define sCardPwrDesc_84 sCardPwrDesc_83
+#define sCardM1Name_84 sCardM1Name_83
+#define sCardM1Desc_84 sCardM2Desc_79
 static const u8 sCardName_85[] = _("Dark Charizard");
-static const u8 sCardDesc_85[] = _("Team Rocket\nRare Rarity");
+#define sCardDesc_85 sCardDesc_24
 static const u8 sCardM1Name_85[] = _("Nail Flick");
-static const u8 sCardM1Desc_85[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_85 sCardM1Desc_1
 static const u8 sCardM2Name_85[] = _("Continuous Fireball");
 static const u8 sCardM2Desc_85[] = _("Flip coins: deals 50 damage\ntimes number of heads.");
 static const u8 sCardName_86[] = _("Vulpix");
-static const u8 sCardDesc_86[] = _("Beginning Pokémon\nCommon Rarity");
+#define sCardDesc_86 sCardDesc_1
 static const u8 sCardM1Name_86[] = _("Confuse Ray");
-static const u8 sCardM1Desc_86[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
-static const u8 sCardName_87[] = _("Vulpix");
-static const u8 sCardDesc_87[] = _("Psychic Battle\nCommon Rarity");
+#define sCardM1Desc_86 sCardM1Desc_12
+#define sCardName_87 sCardName_86
+#define sCardDesc_87 sCardDesc_16
 static const u8 sCardM1Name_87[] = _("Foxfire");
 static const u8 sCardM1Desc_87[] = _("10 HP. Switch foe Bench\nwith Active.");
 static const u8 sCardName_88[] = _("Ninetales");
-static const u8 sCardDesc_88[] = _("Beginning Pokémon\nRare Rarity");
-static const u8 sCardM1Name_88[] = _("Lure");
-static const u8 sCardM1Desc_88[] = _("Switch 1 foe Benched\nPokemon with Active.");
+#define sCardDesc_88 sCardDesc_19
+#define sCardM1Name_88 sCardM1Name_59
+#define sCardM1Desc_88 sCardM1Desc_59
 static const u8 sCardM2Name_88[] = _("Fire Blast");
-static const u8 sCardM2Desc_88[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
-static const u8 sCardName_89[] = _("Ninetales");
+#define sCardM2Desc_88 sCardM2Desc_79
+#define sCardName_89 sCardName_88
 static const u8 sCardDesc_89[] = _("Psychic Battle\nRare Rarity");
 static const u8 sCardM1Name_89[] = _("Mix-Up");
 static const u8 sCardM1Desc_89[] = _("Foe shuffles hand\nPokemon and redraws.");
 static const u8 sCardM2Name_89[] = _("Dancing Embers");
-static const u8 sCardM2Desc_89[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
+#define sCardM2Desc_89 sCardM1Desc_26
 static const u8 sCardName_90[] = _("Dark Ninetales");
-static const u8 sCardDesc_90[] = _("Ambition Pokémon\nRare Rarity");
+#define sCardDesc_90 sCardDesc_10
 static const u8 sCardM1Name_90[] = _("Perplex");
 static const u8 sCardM1Desc_90[] = _("Foe skips their next\ndraw.");
 static const u8 sCardM2Name_90[] = _("Nine Tails");
-static const u8 sCardM2Desc_90[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
+#define sCardM2Desc_90 sCardM1Desc_26
 static const u8 sCardName_91[] = _("Growlithe");
-static const u8 sCardDesc_91[] = _("Beginning Pokémon\nUncommon Rarity");
+#define sCardDesc_91 sCardDesc_5
 static const u8 sCardM1Name_91[] = _("Lunge");
-static const u8 sCardM1Desc_91[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardM2Name_91[] = _("Ember");
-static const u8 sCardM2Desc_91[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
-static const u8 sCardName_92[] = _("Growlithe");
-static const u8 sCardDesc_92[] = _("Ambition Pokémon\nCommon Rarity");
+#define sCardM1Desc_91 sCardM1Desc_27
+#define sCardM2Name_91 sCardM2Name_79
+#define sCardM2Desc_91 sCardM2Desc_79
+#define sCardName_92 sCardName_91
+#define sCardDesc_92 sCardDesc_2
 static const u8 sCardM1Name_92[] = _("Errand-Running");
 static const u8 sCardM1Desc_92[] = _("Flip coin. Heads: search\ndeck for a Trainer.");
-static const u8 sCardM2Name_92[] = _("Ember");
-static const u8 sCardM2Desc_92[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
-static const u8 sCardName_93[] = _("Growlithe");
-static const u8 sCardDesc_93[] = _("Psychic Battle\nUncommon Rarity");
+#define sCardM2Name_92 sCardM2Name_79
+#define sCardM2Desc_92 sCardM2Desc_79
+#define sCardName_93 sCardName_91
+#define sCardDesc_93 sCardDesc_4
 static const u8 sCardM1Name_93[] = _("Flare");
-static const u8 sCardM1Desc_93[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_93 sCardM2Desc_35
 static const u8 sCardName_94[] = _("Arcanine");
 static const u8 sCardDesc_94[] = _("Promo Pokémon\nNo Rarity");
 static const u8 sCardM1Name_94[] = _("Quick Attack");
-static const u8 sCardM1Desc_94[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Desc_94 sCardM1Desc_27
 static const u8 sCardM2Name_94[] = _("Flames of Rage");
 static const u8 sCardM2Desc_94[] = _("Discard 2 Fire Energy.\n+10 HP per damage counter.");
-static const u8 sCardName_95[] = _("Arcanine");
-static const u8 sCardDesc_95[] = _("Beginning Pokémon\nRare Rarity");
+#define sCardName_95 sCardName_94
+#define sCardDesc_95 sCardDesc_19
 static const u8 sCardM1Name_95[] = _("Take Down");
-static const u8 sCardM1Desc_95[] = _("Powerful strike; user also\ntakes 20 HP recoil damage.");
-static const u8 sCardName_96[] = _("Arcanine");
-static const u8 sCardDesc_96[] = _("Legendary Power\nRare Rarity");
-static const u8 sCardM1Name_96[] = _("Flamethrower");
-static const u8 sCardM1Desc_96[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
-static const u8 sCardM2Name_96[] = _("Take Down");
-static const u8 sCardM2Desc_96[] = _("Powerful strike; user also\ntakes 20 HP recoil damage.");
+#define sCardM1Desc_95 sCardM1Desc_69
+#define sCardName_96 sCardName_94
+#define sCardDesc_96 sCardDesc_8
+#define sCardM1Name_96 sCardM2Name_81
+#define sCardM1Desc_96 sCardM2Desc_79
+#define sCardM2Name_96 sCardM1Name_95
+#define sCardM2Desc_96 sCardM1Desc_69
 static const u8 sCardName_97[] = _("Ponyta");
-static const u8 sCardDesc_97[] = _("Sky Flying Pokémon\nCommon Rarity");
+#define sCardDesc_97 sCardDesc_37
 static const u8 sCardM1Name_97[] = _("Smash Kick");
-static const u8 sCardM1Desc_97[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_97 sCardM1Desc_1
 static const u8 sCardM2Name_97[] = _("Fireworks");
-static const u8 sCardM2Desc_97[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
-static const u8 sCardName_98[] = _("Ponyta");
-static const u8 sCardDesc_98[] = _("Beginning Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_98[] = _("Smash Kick");
-static const u8 sCardM1Desc_98[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_97 sCardM2Desc_79
+#define sCardName_98 sCardName_97
+#define sCardDesc_98 sCardDesc_1
+#define sCardM1Name_98 sCardM1Name_97
+#define sCardM1Desc_98 sCardM2Desc_35
 static const u8 sCardM2Name_98[] = _("Flame Tail");
-static const u8 sCardM2Desc_98[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_99[] = _("Ponyta");
-static const u8 sCardDesc_99[] = _("Team Rocket\nCommon Rarity");
-static const u8 sCardM1Name_99[] = _("Ember");
-static const u8 sCardM1Desc_99[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
+#define sCardM2Desc_98 sCardM2Desc_1
+#define sCardName_99 sCardName_97
+#define sCardDesc_99 sCardDesc_21
+#define sCardM1Name_99 sCardM2Name_79
+#define sCardM1Desc_99 sCardM2Desc_79
 static const u8 sCardName_100[] = _("Rapidash");
-static const u8 sCardDesc_100[] = _("Sky Flying Pokémon\nUncommon Rarity");
+#define sCardDesc_100 sCardDesc_3
 static const u8 sCardM1Name_100[] = _("Flame Inferno");
 static const u8 sCardM1Desc_100[] = _("Deals +10 extra damage for\neach extra Energy attached.");
 static const u8 sCardM2Name_100[] = _("Kick Away");
-static const u8 sCardM2Desc_100[] = _("20 HP. Switch foe Active\nwith a Benched mon.");
-static const u8 sCardName_101[] = _("Rapidash");
-static const u8 sCardDesc_101[] = _("Beginning Pokémon\nUncommon Rarity");
+#define sCardM2Desc_100 sCardM1Desc_14
+#define sCardName_101 sCardName_100
+#define sCardDesc_101 sCardDesc_5
 static const u8 sCardM1Name_101[] = _("Stomp");
-static const u8 sCardM1Desc_101[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Desc_101 sCardM1Desc_27
 static const u8 sCardM2Name_101[] = _("Agility");
 static const u8 sCardM2Desc_101[] = _("Flip coin. Heads: block\nall attack effects.");
 static const u8 sCardName_102[] = _("Dark Rapidash");
-static const u8 sCardDesc_102[] = _("Team Rocket\nCommon Rarity");
+#define sCardDesc_102 sCardDesc_21
 static const u8 sCardM1Name_102[] = _("Rear Kick");
-static const u8 sCardM1Desc_102[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_102 sCardM2Desc_35
 static const u8 sCardM2Name_102[] = _("Flame Pillar");
 static const u8 sCardM2Desc_102[] = _("30 HP. Discard Fire\nEnergy: 10 to foe Bench.");
 static const u8 sCardName_103[] = _("Magmar");
-static const u8 sCardDesc_103[] = _("Legendary Power\nUncommon Rarity");
+#define sCardDesc_103 sCardDesc_13
 static const u8 sCardM1Name_103[] = _("Fire Punch");
-static const u8 sCardM1Desc_103[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_103[] = _("Smog");
-static const u8 sCardM2Desc_103[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
-static const u8 sCardName_104[] = _("Magmar");
-static const u8 sCardDesc_104[] = _("Island of Fossil\nUncommon Rarity");
-static const u8 sCardM1Name_104[] = _("Fire Punch");
-static const u8 sCardM1Desc_104[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_104[] = _("Flamethrower");
-static const u8 sCardM2Desc_104[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
-static const u8 sCardName_105[] = _("Magmar");
-static const u8 sCardDesc_105[] = _("Sky Flying Pokémon\nCommon Rarity");
+#define sCardM1Desc_103 sCardM2Desc_35
+#define sCardM2Name_103 sCardM1Name_70
+#define sCardM2Desc_103 sCardM1Desc_15
+#define sCardName_104 sCardName_103
+#define sCardDesc_104 sCardDesc_38
+#define sCardM1Name_104 sCardM1Name_103
+#define sCardM1Desc_104 sCardM2Desc_1
+#define sCardM2Name_104 sCardM2Name_81
+#define sCardM2Desc_104 sCardM2Desc_79
+#define sCardName_105 sCardName_103
+#define sCardDesc_105 sCardDesc_37
 static const u8 sCardM1Name_105[] = _("Burning Fire");
-static const u8 sCardM1Desc_105[] = _("Deals +10 extra damage for\neach extra Energy attached.");
+#define sCardM1Desc_105 sCardM1Desc_100
 static const u8 sCardM2Name_105[] = _("Magma Punch");
-static const u8 sCardM2Desc_105[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_106[] = _("Magmar");
-static const u8 sCardDesc_106[] = _("Team Rocket\nUncommon Rarity");
+#define sCardM2Desc_105 sCardM2Desc_5
+#define sCardName_106 sCardName_103
+#define sCardDesc_106 sCardDesc_63
 static const u8 sCardM1Name_106[] = _("Smokescreen");
 static const u8 sCardM1Desc_106[] = _("Foe must flip a coin to hit\nduring their next turn.");
-static const u8 sCardM2Name_106[] = _("Smog");
-static const u8 sCardM2Desc_106[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
+#define sCardM2Name_106 sCardM1Name_70
+#define sCardM2Desc_106 sCardM1Desc_15
 static const u8 sCardName_107[] = _("Flareon");
-static const u8 sCardDesc_107[] = _("Psychic Battle\nUncommon Rarity");
-static const u8 sCardM1Name_107[] = _("Bite");
-static const u8 sCardM1Desc_107[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_107 sCardDesc_4
+#define sCardM1Name_107 sCardM1Name_21
+#define sCardM1Desc_107 sCardM2Desc_1
 static const u8 sCardM2Name_107[] = _("Rage");
 static const u8 sCardM2Desc_107[] = _("Deals +10 extra damage per\n10 HP damage on this mon.");
-static const u8 sCardName_108[] = _("Flareon");
-static const u8 sCardDesc_108[] = _("Legendary Power\nRare Rarity");
-static const u8 sCardM1Name_108[] = _("Quick Attack");
-static const u8 sCardM1Desc_108[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardM2Name_108[] = _("Flamethrower");
-static const u8 sCardM2Desc_108[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
+#define sCardName_108 sCardName_107
+#define sCardDesc_108 sCardDesc_8
+#define sCardM1Name_108 sCardM1Name_94
+#define sCardM1Desc_108 sCardM1Desc_27
+#define sCardM2Name_108 sCardM2Name_81
+#define sCardM2Desc_108 sCardM2Desc_79
 static const u8 sCardName_109[] = _("Dark Flareon");
-static const u8 sCardDesc_109[] = _("Team Rocket\nUncommon Rarity");
-static const u8 sCardM1Name_109[] = _("Rage");
-static const u8 sCardM1Desc_109[] = _("Deals +10 extra damage per\n10 HP damage on this mon.");
+#define sCardDesc_109 sCardDesc_63
+#define sCardM1Name_109 sCardM2Name_107
+#define sCardM1Desc_109 sCardM2Desc_107
 static const u8 sCardM2Name_109[] = _("Playing with Fire");
 static const u8 sCardM2Desc_109[] = _("Flip coin. Heads: +20 HP and\ndiscard 1 Fire Energy.");
 static const u8 sCardName_110[] = _("Moltres");
-static const u8 sCardDesc_110[] = _("Legendary Power\nRare Rarity");
+#define sCardDesc_110 sCardDesc_8
 static const u8 sCardM1Name_110[] = _("Wildfire");
 static const u8 sCardM1Desc_110[] = _("Discard up to 2 Fire\nEnergy; mill foe deck.");
 static const u8 sCardM2Name_110[] = _("Dive Bomb");
-static const u8 sCardM2Desc_110[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_111[] = _("Moltres");
-static const u8 sCardDesc_111[] = _("Ambition Pokémon\nRare Rarity");
+#define sCardM2Desc_110 sCardM1Desc_27
+#define sCardName_111 sCardName_110
+#define sCardDesc_111 sCardDesc_10
 static const u8 sCardM1Name_111[] = _("Dry Up");
 static const u8 sCardM1Desc_111[] = _("Flip coin. Heads:\ndiscard 1 foe Energy.");
 static const u8 sCardM2Name_111[] = _("Fire Wing");
-static const u8 sCardM2Desc_111[] = _("Deals 50 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_112[] = _("Moltres");
-static const u8 sCardDesc_112[] = _("Promo Pokémon\nRare Rarity");
+#define sCardM2Desc_111 sCardM2Desc_29
+#define sCardName_112 sCardName_110
+#define sCardDesc_112 sCardDesc_7
 static const u8 sCardPwrName_112[] = _("Firegiver");
 static const u8 sCardPwrDesc_112[] = _("On play flip coin: heads\nBurns foe, +1 Fire Energy.");
-static const u8 sCardM1Name_112[] = _("Dive Bomb");
-static const u8 sCardM1Desc_112[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Name_112 sCardM2Name_110
+#define sCardM1Desc_112 sCardM1Desc_27
 static const u8 sCardName_113[] = _("Squirtle");
-static const u8 sCardDesc_113[] = _("Island of Fossil\nCommon Rarity");
+#define sCardDesc_113 sCardDesc_20
 static const u8 sCardM1Name_113[] = _("Bubble");
-static const u8 sCardM1Desc_113[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM1Desc_113 sCardM1Desc_11
 static const u8 sCardM2Name_113[] = _("Withdraw");
 static const u8 sCardM2Desc_113[] = _("Flip coin. Heads: block\nall attack effects next turn.");
-static const u8 sCardName_114[] = _("Squirtle");
-static const u8 sCardDesc_114[] = _("Legendary Power\nCommon Rarity");
-static const u8 sCardM1Name_114[] = _("Bite");
-static const u8 sCardM1Desc_114[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardName_114 sCardName_113
+#define sCardDesc_114 sCardDesc_11
+#define sCardM1Name_114 sCardM1Name_21
+#define sCardM1Desc_114 sCardM1Desc_1
 static const u8 sCardM2Name_114[] = _("Skull Bash");
-static const u8 sCardM2Desc_114[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_115[] = _("Squirtle");
-static const u8 sCardDesc_115[] = _("Sky Flying Pokémon\nUncommon Rarity");
+#define sCardM2Desc_114 sCardM2Desc_35
+#define sCardName_115 sCardName_113
+#define sCardDesc_115 sCardDesc_3
 static const u8 sCardM1Name_115[] = _("Water Power");
 static const u8 sCardM1Desc_115[] = _("Next attack deals\n+20 damage.");
 static const u8 sCardM2Name_115[] = _("Pound");
-static const u8 sCardM2Desc_115[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_116[] = _("Squirtle");
-static const u8 sCardDesc_116[] = _("Team Rocket\nCommon Rarity");
+#define sCardM2Desc_115 sCardM1Desc_1
+#define sCardName_116 sCardName_113
+#define sCardDesc_116 sCardDesc_21
 static const u8 sCardM1Name_116[] = _("Shell Attack");
-static const u8 sCardM1Desc_116[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_116 sCardM2Desc_35
 static const u8 sCardName_117[] = _("Wartortle");
-static const u8 sCardDesc_117[] = _("Island of Fossil\nUncommon Rarity");
-static const u8 sCardM1Name_117[] = _("Withdraw");
-static const u8 sCardM1Desc_117[] = _("Flip coin. Heads: block\nall attack effects next turn.");
-static const u8 sCardM2Name_117[] = _("Bite");
-static const u8 sCardM2Desc_117[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_118[] = _("Wartortle");
-static const u8 sCardDesc_118[] = _("Legendary Power\nUncommon Rarity");
-static const u8 sCardM1Name_118[] = _("Bubble");
-static const u8 sCardM1Desc_118[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardDesc_117 sCardDesc_38
+#define sCardM1Name_117 sCardM2Name_113
+#define sCardM1Desc_117 sCardM2Desc_113
+#define sCardM2Name_117 sCardM1Name_21
+#define sCardM2Desc_117 sCardM2Desc_5
+#define sCardName_118 sCardName_117
+#define sCardDesc_118 sCardDesc_13
+#define sCardM1Name_118 sCardM1Name_113
+#define sCardM1Desc_118 sCardM1Desc_11
 static const u8 sCardM2Name_118[] = _("Surf");
-static const u8 sCardM2Desc_118[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_118 sCardM2Desc_1
 static const u8 sCardName_119[] = _("Dark Wartortle");
-static const u8 sCardDesc_119[] = _("Team Rocket\nUncommon Rarity");
+#define sCardDesc_119 sCardDesc_63
 static const u8 sCardM1Name_119[] = _("Doubleslap");
-static const u8 sCardM1Desc_119[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
+#define sCardM1Desc_119 sCardM1Desc_26
 static const u8 sCardM2Name_119[] = _("Mirror Shell");
-static const u8 sCardM2Desc_119[] = _("Flip coin. Heads: reduce\nnext damage by 20.");
+#define sCardM2Desc_119 sCardM1Desc_55
 static const u8 sCardName_120[] = _("Blastoise");
-static const u8 sCardDesc_120[] = _("Legendary Power\nRare Rarity");
+#define sCardDesc_120 sCardDesc_8
 static const u8 sCardPwrName_120[] = _("Rain Dance");
 static const u8 sCardPwrDesc_120[] = _("Attach 1 Water Energy to\na Water Pokémon.");
 static const u8 sCardM1Name_120[] = _("Hydro Pump");
-static const u8 sCardM1Desc_120[] = _("Deals +10 extra damage for\neach extra Energy attached.");
-static const u8 sCardName_121[] = _("Blastoise");
-static const u8 sCardDesc_121[] = _("Promo Pokémon\nRare Rarity");
-static const u8 sCardPwrName_121[] = _("Rain Dance");
-static const u8 sCardPwrDesc_121[] = _("Attach 1 Water Energy to\na Water Pokémon.");
-static const u8 sCardM1Name_121[] = _("Hydro Pump");
-static const u8 sCardM1Desc_121[] = _("Deals +10 extra damage for\neach extra Energy attached.");
+#define sCardM1Desc_120 sCardM1Desc_100
+#define sCardName_121 sCardName_120
+#define sCardDesc_121 sCardDesc_7
+#define sCardPwrName_121 sCardPwrName_120
+#define sCardPwrDesc_121 sCardPwrDesc_120
+#define sCardM1Name_121 sCardM1Name_120
+#define sCardM1Desc_121 sCardM1Desc_100
 static const u8 sCardName_122[] = _("Dark Blastoise");
-static const u8 sCardDesc_122[] = _("Team Rocket\nRare Rarity");
+#define sCardDesc_122 sCardDesc_24
 static const u8 sCardM1Name_122[] = _("Hydrocannon");
-static const u8 sCardM1Desc_122[] = _("Deals +10 extra damage for\neach extra Energy attached.");
+#define sCardM1Desc_122 sCardM1Desc_100
 static const u8 sCardM2Name_122[] = _("Rocket Tackle");
 static const u8 sCardM2Desc_122[] = _("10 HP to self. Heads: all\ndamage blocked next turn.");
 static const u8 sCardName_123[] = _("Psyduck");
-static const u8 sCardDesc_123[] = _("Island of Fossil\nCommon Rarity");
+#define sCardDesc_123 sCardDesc_20
 static const u8 sCardM1Name_123[] = _("Headache");
 static const u8 sCardM1Desc_123[] = _("Foe can't play Trainer\ncards next turn.");
-static const u8 sCardM2Name_123[] = _("Fury Swipes");
-static const u8 sCardM2Desc_123[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
-static const u8 sCardName_124[] = _("Psyduck");
-static const u8 sCardDesc_124[] = _("Ambition Pokémon\nCommon Rarity");
+#define sCardM2Name_123 sCardM1Name_26
+#define sCardM2Desc_123 sCardM1Desc_26
+#define sCardName_124 sCardName_123
+#define sCardDesc_124 sCardDesc_2
 static const u8 sCardM1Name_124[] = _("Dizziness");
 static const u8 sCardM1Desc_124[] = _("Draw 1 card; draw 2 if\nPsyduck is Confused.");
 static const u8 sCardM2Name_124[] = _("Water Gun");
-static const u8 sCardM2Desc_124[] = _("Deals +10 extra damage for\neach extra Energy attached.");
+#define sCardM2Desc_124 sCardM1Desc_100
 static const u8 sCardName_125[] = _("Golduck");
-static const u8 sCardDesc_125[] = _("Sky Flying Pokémon\nUncommon Rarity");
+#define sCardDesc_125 sCardDesc_3
 static const u8 sCardM1Name_125[] = _("Psyshock");
-static const u8 sCardM1Desc_125[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM1Desc_125 sCardM1Desc_11
 static const u8 sCardM2Name_125[] = _("Hyper Beam");
-static const u8 sCardM2Desc_125[] = _("Discards 1 Energy attached\nto the Defending Pokémon.");
-static const u8 sCardName_126[] = _("Golduck");
-static const u8 sCardDesc_126[] = _("Island of Fossil\nRare Rarity");
+#define sCardM2Desc_125 sCardM2Desc_57
+#define sCardName_126 sCardName_125
+#define sCardDesc_126 sCardDesc_23
 static const u8 sCardM1Name_126[] = _("Psychic");
-static const u8 sCardM1Desc_126[] = _("Deals +10 extra damage for\neach extra Energy attached.");
+#define sCardM1Desc_126 sCardM1Desc_100
 static const u8 sCardM2Name_126[] = _("Wave Splash");
-static const u8 sCardM2Desc_126[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_126 sCardM2Desc_5
 static const u8 sCardName_127[] = _("Dark Golduck");
-static const u8 sCardDesc_127[] = _("Ambition Pokémon\nUncommon Rarity");
+#define sCardDesc_127 sCardDesc_6
 static const u8 sCardM1Name_127[] = _("Third Eye");
 static const u8 sCardM1Desc_127[] = _("Discard 1 Energy:\ndraw 3 cards.");
 static const u8 sCardM2Name_127[] = _("Super Psy");
-static const u8 sCardM2Desc_127[] = _("Deals 50 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_127 sCardM2Desc_29
 static const u8 sCardName_128[] = _("Poliwag");
-static const u8 sCardDesc_128[] = _("Island of Fossil\nCommon Rarity");
-static const u8 sCardM1Name_128[] = _("Water Gun");
-static const u8 sCardM1Desc_128[] = _("Deals +10 extra damage for\neach extra Energy attached.");
-static const u8 sCardName_129[] = _("Poliwag");
-static const u8 sCardDesc_129[] = _("Sky Flying Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_129[] = _("Bubble");
-static const u8 sCardM1Desc_129[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardDesc_128 sCardDesc_20
+#define sCardM1Name_128 sCardM2Name_124
+#define sCardM1Desc_128 sCardM1Desc_100
+#define sCardName_129 sCardName_128
+#define sCardDesc_129 sCardDesc_37
+#define sCardM1Name_129 sCardM1Name_113
+#define sCardM1Desc_129 sCardM1Desc_11
 static const u8 sCardName_130[] = _("Poliwhirl");
-static const u8 sCardDesc_130[] = _("Sky Flying Pokémon\nUncommon Rarity");
+#define sCardDesc_130 sCardDesc_3
 static const u8 sCardM1Name_130[] = _("Amnesia");
-static const u8 sCardM1Desc_130[] = _("Disables 1 of the foe's\nattacks on their next turn.");
-static const u8 sCardM2Name_130[] = _("Doubleslap");
-static const u8 sCardM2Desc_130[] = _("Flip coins: deals 30 damage\ntimes number of heads.");
-static const u8 sCardName_131[] = _("Poliwhirl");
-static const u8 sCardDesc_131[] = _("Island of Fossil\nUncommon Rarity");
+#define sCardM1Desc_130 sCardM1Desc_52
+#define sCardM2Name_130 sCardM1Name_119
+#define sCardM2Desc_130 sCardM2Desc_27
+#define sCardName_131 sCardName_130
+#define sCardDesc_131 sCardDesc_38
 static const u8 sCardM1Name_131[] = _("Twiddle");
 static const u8 sCardM1Desc_131[] = _("Flip coin. Heads: Confused;\ntails: Asleep.");
 static const u8 sCardM2Name_131[] = _("Body Slam");
-static const u8 sCardM2Desc_131[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM2Desc_131 sCardM1Desc_11
 static const u8 sCardName_132[] = _("Poliwrath");
-static const u8 sCardDesc_132[] = _("Island of Fossil\nRare Rarity");
-static const u8 sCardM1Name_132[] = _("Mega Punch");
-static const u8 sCardM1Desc_132[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_132[] = _("Hydro Pump");
-static const u8 sCardM2Desc_132[] = _("Deals +10 extra damage for\neach extra Energy attached.");
-static const u8 sCardName_133[] = _("Poliwrath");
-static const u8 sCardDesc_133[] = _("Sky Flying Pokémon\nRare Rarity");
-static const u8 sCardM1Name_133[] = _("Water Gun");
-static const u8 sCardM1Desc_133[] = _("Deals +10 extra damage for\neach extra Energy attached.");
+#define sCardDesc_132 sCardDesc_23
+#define sCardM1Name_132 sCardM2Name_29
+#define sCardM1Desc_132 sCardM2Desc_1
+#define sCardM2Name_132 sCardM1Name_120
+#define sCardM2Desc_132 sCardM1Desc_100
+#define sCardName_133 sCardName_132
+#define sCardDesc_133 sCardDesc_69
+#define sCardM1Name_133 sCardM2Name_124
+#define sCardM1Desc_133 sCardM1Desc_100
 static const u8 sCardM2Name_133[] = _("Whirlpool");
-static const u8 sCardM2Desc_133[] = _("Discards 1 Energy attached\nto the Defending Pokémon.");
+#define sCardM2Desc_133 sCardM2Desc_57
 static const u8 sCardName_134[] = _("Tentacool");
-static const u8 sCardDesc_134[] = _("Legendary Power\nCommon Rarity");
+#define sCardDesc_134 sCardDesc_11
 static const u8 sCardPwrName_134[] = _("Cowardice");
 static const u8 sCardPwrDesc_134[] = _("Return this Pokémon to your\nhand before attacking.");
-static const u8 sCardM1Name_134[] = _("Acid");
-static const u8 sCardM1Desc_134[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM1Name_134 sCardM2Name_59
+#define sCardM1Desc_134 sCardM1Desc_1
 static const u8 sCardName_135[] = _("Tentacruel");
-static const u8 sCardDesc_135[] = _("Legendary Power\nUncommon Rarity");
-static const u8 sCardM1Name_135[] = _("Supersonic");
-static const u8 sCardM1Desc_135[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardDesc_135 sCardDesc_13
+#define sCardM1Name_135 sCardM1Name_28
+#define sCardM1Desc_135 sCardM1Desc_12
 static const u8 sCardM2Name_135[] = _("Jellyfish Sting");
-static const u8 sCardM2Desc_135[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
+#define sCardM2Desc_135 sCardM2Desc_3
 static const u8 sCardName_136[] = _("Seel");
-static const u8 sCardDesc_136[] = _("Sky Flying Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_136[] = _("Growl");
-static const u8 sCardM1Desc_136[] = _("Reduce next attack\ndamage by 10.");
+#define sCardDesc_136 sCardDesc_37
+#define sCardM1Name_136 sCardM1Name_80
+#define sCardM1Desc_136 sCardM1Desc_80
 static const u8 sCardM2Name_136[] = _("Ice Beam");
-static const u8 sCardM2Desc_136[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_137[] = _("Seel");
-static const u8 sCardDesc_137[] = _("Beginning Pokémon\nCommon Rarity");
+#define sCardM2Desc_136 sCardM1Desc_11
+#define sCardName_137 sCardName_136
+#define sCardDesc_137 sCardDesc_1
 static const u8 sCardM1Name_137[] = _("Headbutt");
-static const u8 sCardM1Desc_137[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_137 sCardM1Desc_1
 static const u8 sCardName_138[] = _("Dewgong");
-static const u8 sCardDesc_138[] = _("Sky Flying Pokémon\nUncommon Rarity");
+#define sCardDesc_138 sCardDesc_3
 static const u8 sCardM1Name_138[] = _("Rest");
-static const u8 sCardM1Desc_138[] = _("Heals 20 HP of damage from\nthis Pokémon.");
+#define sCardM1Desc_138 sCardM1Desc_2
 static const u8 sCardM2Name_138[] = _("Aurora Wave");
-static const u8 sCardM2Desc_138[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
-static const u8 sCardName_139[] = _("Dewgong");
-static const u8 sCardDesc_139[] = _("Beginning Pokémon\nRare Rarity");
+#define sCardM2Desc_138 sCardM1Desc_12
+#define sCardName_139 sCardName_138
+#define sCardDesc_139 sCardDesc_19
 static const u8 sCardM1Name_139[] = _("Aurora Beam");
-static const u8 sCardM1Desc_139[] = _("Deals 50 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_139[] = _("Ice Beam");
-static const u8 sCardM2Desc_139[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM1Desc_139 sCardM2Desc_29
+#define sCardM2Name_139 sCardM2Name_136
+#define sCardM2Desc_139 sCardM1Desc_11
 static const u8 sCardName_140[] = _("Shellder");
-static const u8 sCardDesc_140[] = _("Legendary Power\nCommon Rarity");
-static const u8 sCardM1Name_140[] = _("Supersonic");
-static const u8 sCardM1Desc_140[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardDesc_140 sCardDesc_11
+#define sCardM1Name_140 sCardM1Name_28
+#define sCardM1Desc_140 sCardM1Desc_12
 static const u8 sCardM2Name_140[] = _("Hide in Shell");
-static const u8 sCardM2Desc_140[] = _("Reduce next attack\ndamage by 20.");
-static const u8 sCardName_141[] = _("Shellder");
-static const u8 sCardDesc_141[] = _("Psychic Battle\nCommon Rarity");
+#define sCardM2Desc_140 sCardM2Desc_61
+#define sCardName_141 sCardName_140
+#define sCardDesc_141 sCardDesc_16
 static const u8 sCardM1Name_141[] = _("Water Spout");
-static const u8 sCardM1Desc_141[] = _("Deals +10 extra damage for\neach extra Energy attached.");
+#define sCardM1Desc_141 sCardM1Desc_100
 static const u8 sCardName_142[] = _("Cloyster");
-static const u8 sCardDesc_142[] = _("Legendary Power\nUncommon Rarity");
+#define sCardDesc_142 sCardDesc_13
 static const u8 sCardM1Name_142[] = _("Clamp");
-static const u8 sCardM1Desc_142[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM1Desc_142 sCardM1Desc_11
 static const u8 sCardM2Name_142[] = _("Spike Cannon");
-static const u8 sCardM2Desc_142[] = _("Flip coins: deals 30 damage\ntimes number of heads.");
+#define sCardM2Desc_142 sCardM2Desc_27
 static const u8 sCardName_143[] = _("Krabby");
-static const u8 sCardDesc_143[] = _("Psychic Battle\nCommon Rarity");
-static const u8 sCardM1Name_143[] = _("Bubble");
-static const u8 sCardM1Desc_143[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardM2Name_143[] = _("Guillotine");
-static const u8 sCardM2Desc_143[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_144[] = _("Krabby");
-static const u8 sCardDesc_144[] = _("Beginning Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_144[] = _("Call for Family");
-static const u8 sCardM1Desc_144[] = _("Search deck for this\nBasic and Bench it.");
-static const u8 sCardM2Name_144[] = _("Irongrip");
-static const u8 sCardM2Desc_144[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_143 sCardDesc_16
+#define sCardM1Name_143 sCardM1Name_113
+#define sCardM1Desc_143 sCardM1Desc_11
+#define sCardM2Name_143 sCardM2Name_77
+#define sCardM2Desc_143 sCardM2Desc_1
+#define sCardName_144 sCardName_143
+#define sCardDesc_144 sCardDesc_1
+#define sCardM1Name_144 sCardM2Name_26
+#define sCardM1Desc_144 sCardM2Desc_48
+#define sCardM2Name_144 sCardM1Name_77
+#define sCardM2Desc_144 sCardM2Desc_35
 static const u8 sCardName_145[] = _("Kingler");
-static const u8 sCardDesc_145[] = _("Beginning Pokémon\nUncommon Rarity");
+#define sCardDesc_145 sCardDesc_5
 static const u8 sCardM1Name_145[] = _("Flail");
-static const u8 sCardM1Desc_145[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
+#define sCardM1Desc_145 sCardM1Desc_26
 static const u8 sCardM2Name_145[] = _("Crabhammer");
-static const u8 sCardM2Desc_145[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_146[] = _("Kingler");
-static const u8 sCardDesc_146[] = _("Psychic Battle\nRare Rarity");
+#define sCardM2Desc_145 sCardM2Desc_5
+#define sCardName_146 sCardName_145
+#define sCardDesc_146 sCardDesc_89
 static const u8 sCardM1Name_146[] = _("Salt Water");
 static const u8 sCardM1Desc_146[] = _("Flip coin. Heads: +2\nWater Energy to Kingler.");
 static const u8 sCardM2Name_146[] = _("Double-Edged Pincers");
 static const u8 sCardM2Desc_146[] = _("Deals 80 HP damage to the\nDefending Pokémon.");
 static const u8 sCardName_147[] = _("Horsea");
-static const u8 sCardDesc_147[] = _("Island of Fossil\nCommon Rarity");
-static const u8 sCardM1Name_147[] = _("Smokescreen");
-static const u8 sCardM1Desc_147[] = _("Foe must flip a coin to hit\nduring their next turn.");
-static const u8 sCardName_148[] = _("Horsea");
-static const u8 sCardDesc_148[] = _("Sky Flying Pokémon\nCommon Rarity");
+#define sCardDesc_147 sCardDesc_20
+#define sCardM1Name_147 sCardM1Name_106
+#define sCardM1Desc_147 sCardM1Desc_106
+#define sCardName_148 sCardName_147
+#define sCardDesc_148 sCardDesc_37
 static const u8 sCardM1Name_148[] = _("Hide");
 static const u8 sCardM1Desc_148[] = _("Flip coin. Heads: reduce\nnext damage by 30.");
-static const u8 sCardM2Name_148[] = _("Water Gun");
-static const u8 sCardM2Desc_148[] = _("Deals +10 extra damage for\neach extra Energy attached.");
+#define sCardM2Name_148 sCardM2Name_124
+#define sCardM2Desc_148 sCardM1Desc_100
 static const u8 sCardName_149[] = _("Seadra");
-static const u8 sCardDesc_149[] = _("Island of Fossil\nUncommon Rarity");
-static const u8 sCardM1Name_149[] = _("Water Gun");
-static const u8 sCardM1Desc_149[] = _("Deals +10 extra damage for\neach extra Energy attached.");
-static const u8 sCardM2Name_149[] = _("Agility");
-static const u8 sCardM2Desc_149[] = _("Flip coin. Heads: block\nall attack effects.");
-static const u8 sCardName_150[] = _("Seadra");
-static const u8 sCardDesc_150[] = _("Sky Flying Pokémon\nRare Rarity");
+#define sCardDesc_149 sCardDesc_38
+#define sCardM1Name_149 sCardM2Name_124
+#define sCardM1Desc_149 sCardM1Desc_100
+#define sCardM2Name_149 sCardM2Name_101
+#define sCardM2Desc_149 sCardM2Desc_101
+#define sCardName_150 sCardName_149
+#define sCardDesc_150 sCardDesc_69
 static const u8 sCardM1Name_150[] = _("Water Bomb");
 static const u8 sCardM1Desc_150[] = _("10 HP per extra Water up to\n20 to foe Bench mon.");
 static const u8 sCardName_151[] = _("Goldeen");
-static const u8 sCardDesc_151[] = _("Legendary Power\nCommon Rarity");
+#define sCardDesc_151 sCardDesc_11
 static const u8 sCardM1Name_151[] = _("Horn Attack");
-static const u8 sCardM1Desc_151[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_151 sCardM1Desc_1
 static const u8 sCardName_152[] = _("Seaking");
-static const u8 sCardDesc_152[] = _("Legendary Power\nUncommon Rarity");
-static const u8 sCardM1Name_152[] = _("Horn Attack");
-static const u8 sCardM1Desc_152[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_152 sCardDesc_13
+#define sCardM1Name_152 sCardM1Name_151
+#define sCardM1Desc_152 sCardM1Desc_1
 static const u8 sCardM2Name_152[] = _("Waterfall");
-static const u8 sCardM2Desc_152[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_152 sCardM2Desc_1
 static const u8 sCardName_153[] = _("Staryu");
-static const u8 sCardDesc_153[] = _("Beginning Pokémon\nCommon Rarity");
+#define sCardDesc_153 sCardDesc_1
 static const u8 sCardM1Name_153[] = _("Slap");
-static const u8 sCardM1Desc_153[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_154[] = _("Staryu");
-static const u8 sCardDesc_154[] = _("Psychic Battle\nCommon Rarity");
+#define sCardM1Desc_153 sCardM2Desc_35
+#define sCardName_154 sCardName_153
+#define sCardDesc_154 sCardDesc_16
 static const u8 sCardM1Name_154[] = _("Strange Beam");
-static const u8 sCardM1Desc_154[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_154 sCardM1Desc_1
 static const u8 sCardM2Name_154[] = _("Spinning Attack");
-static const u8 sCardM2Desc_154[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_154 sCardM2Desc_35
 static const u8 sCardName_155[] = _("Starmie");
-static const u8 sCardDesc_155[] = _("Beginning Pokémon\nUncommon Rarity");
+#define sCardDesc_155 sCardDesc_5
 static const u8 sCardM1Name_155[] = _("Recover");
-static const u8 sCardM1Desc_155[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
+#define sCardM1Desc_155 sCardM2Desc_79
 static const u8 sCardM2Name_155[] = _("Star Freeze");
-static const u8 sCardM2Desc_155[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM2Desc_155 sCardM1Desc_11
 static const u8 sCardName_156[] = _("Dark Starmie");
-static const u8 sCardDesc_156[] = _("Ambition Pokémon\nUncommon Rarity");
+#define sCardDesc_156 sCardDesc_6
 static const u8 sCardPwrName_156[] = _("Rebirth");
 static const u8 sCardPwrDesc_156[] = _("Discard this mon; put\nStaryu from deck in place.");
 static const u8 sCardM1Name_156[] = _("Spinning Shower");
 static const u8 sCardM1Desc_156[] = _("Flip coin. Heads: 1-2 foe\nmon take 20 HP and Energy.");
 static const u8 sCardName_157[] = _("Magikarp");
-static const u8 sCardDesc_157[] = _("Team Rocket\nCommon Rarity");
+#define sCardDesc_157 sCardDesc_21
 static const u8 sCardM1Name_157[] = _("Flop");
-static const u8 sCardM1Desc_157[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_157 sCardM1Desc_1
 static const u8 sCardM2Name_157[] = _("Rapid Evolution");
 static const u8 sCardM2Desc_157[] = _("Search deck for a\nGyarados to hand.");
-static const u8 sCardName_158[] = _("Magikarp");
-static const u8 sCardDesc_158[] = _("Beginning Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_158[] = _("Tackle");
-static const u8 sCardM1Desc_158[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_158[] = _("Flail");
-static const u8 sCardM2Desc_158[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
-static const u8 sCardName_159[] = _("Magikarp");
-static const u8 sCardDesc_159[] = _("Promo Pokémon\nNo Rarity");
+#define sCardName_158 sCardName_157
+#define sCardDesc_158 sCardDesc_5
+#define sCardM1Name_158 sCardM1Name_1
+#define sCardM1Desc_158 sCardM1Desc_1
+#define sCardM2Name_158 sCardM1Name_145
+#define sCardM2Desc_158 sCardM1Desc_26
+#define sCardName_159 sCardName_157
+#define sCardDesc_159 sCardDesc_94
 static const u8 sCardM1Name_159[] = _("Trickle");
-static const u8 sCardM1Desc_159[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
+#define sCardM1Desc_159 sCardM1Desc_26
 static const u8 sCardM2Name_159[] = _("Dragon Rage");
 static const u8 sCardM2Desc_159[] = _("Flip 2 coins. Either tails\nmeans this attack does 0.");
 static const u8 sCardName_160[] = _("Gyarados");
-static const u8 sCardDesc_160[] = _("Beginning Pokémon\nRare Rarity");
-static const u8 sCardM1Name_160[] = _("Dragon Rage");
-static const u8 sCardM1Desc_160[] = _("Flip 2 coins. Either tails\nmeans this attack does 0.");
+#define sCardDesc_160 sCardDesc_19
+#define sCardM1Name_160 sCardM2Name_159
+#define sCardM1Desc_160 sCardM2Desc_159
 static const u8 sCardM2Name_160[] = _("Bubblebeam");
-static const u8 sCardM2Desc_160[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM2Desc_160 sCardM1Desc_11
 static const u8 sCardName_161[] = _("Dark Gyarados");
-static const u8 sCardDesc_161[] = _("Team Rocket\nRare Rarity");
+#define sCardDesc_161 sCardDesc_24
 static const u8 sCardPwrName_161[] = _("Final Beam");
 static const u8 sCardPwrDesc_161[] = _("On KO, flip coin. Heads:\n20 HP per Water Energy.");
-static const u8 sCardM1Name_161[] = _("Ice Beam");
-static const u8 sCardM1Desc_161[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM1Name_161 sCardM2Name_136
+#define sCardM1Desc_161 sCardM1Desc_11
 static const u8 sCardName_162[] = _("Lapras");
-static const u8 sCardDesc_162[] = _("Legendary Power\nRare Rarity");
+#define sCardDesc_162 sCardDesc_8
 static const u8 sCardM1Name_162[] = _("Sing");
 static const u8 sCardM1Desc_162[] = _("Flip a coin. If heads, the\nDefending mon is Asleep.");
-static const u8 sCardM2Name_162[] = _("Surf");
-static const u8 sCardM2Desc_162[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_163[] = _("Lapras");
-static const u8 sCardDesc_163[] = _("Sky Flying Pokémon\nRare Rarity");
-static const u8 sCardM1Name_163[] = _("Water Gun");
-static const u8 sCardM1Desc_163[] = _("Deals +10 extra damage for\neach extra Energy attached.");
-static const u8 sCardM2Name_163[] = _("Confuse Ray");
-static const u8 sCardM2Desc_163[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardM2Name_162 sCardM2Name_118
+#define sCardM2Desc_162 sCardM2Desc_1
+#define sCardName_163 sCardName_162
+#define sCardDesc_163 sCardDesc_69
+#define sCardM1Name_163 sCardM2Name_124
+#define sCardM1Desc_163 sCardM1Desc_100
+#define sCardM2Name_163 sCardM1Name_86
+#define sCardM2Desc_163 sCardM1Desc_12
 static const u8 sCardName_164[] = _("Vaporeon");
-static const u8 sCardDesc_164[] = _("Psychic Battle\nUncommon Rarity");
-static const u8 sCardM1Name_164[] = _("Focus Energy");
-static const u8 sCardM1Desc_164[] = _("Next attack deals\n+30 damage.");
-static const u8 sCardM2Name_164[] = _("Bite");
-static const u8 sCardM2Desc_164[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_165[] = _("Vaporeon");
-static const u8 sCardDesc_165[] = _("Legendary Power\nRare Rarity");
-static const u8 sCardM1Name_165[] = _("Quick Attack");
-static const u8 sCardM1Desc_165[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardM2Name_165[] = _("Water Gun");
-static const u8 sCardM2Desc_165[] = _("Deals +10 extra damage for\neach extra Energy attached.");
+#define sCardDesc_164 sCardDesc_4
+#define sCardM1Name_164 sCardM1Name_31
+#define sCardM1Desc_164 sCardM1Desc_75
+#define sCardM2Name_164 sCardM1Name_21
+#define sCardM2Desc_164 sCardM2Desc_1
+#define sCardName_165 sCardName_164
+#define sCardDesc_165 sCardDesc_8
+#define sCardM1Name_165 sCardM1Name_94
+#define sCardM1Desc_165 sCardM1Desc_27
+#define sCardM2Name_165 sCardM2Name_124
+#define sCardM2Desc_165 sCardM1Desc_100
 static const u8 sCardName_166[] = _("Dark Vaporeon");
-static const u8 sCardDesc_166[] = _("Team Rocket\nUncommon Rarity");
-static const u8 sCardM1Name_166[] = _("Bite");
-static const u8 sCardM1Desc_166[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_166[] = _("Whirlpool");
-static const u8 sCardM2Desc_166[] = _("Discards 1 Energy attached\nto the Defending Pokémon.");
+#define sCardDesc_166 sCardDesc_63
+#define sCardM1Name_166 sCardM1Name_21
+#define sCardM1Desc_166 sCardM2Desc_1
+#define sCardM2Name_166 sCardM2Name_133
+#define sCardM2Desc_166 sCardM2Desc_57
 static const u8 sCardName_167[] = _("Omanyte");
-static const u8 sCardDesc_167[] = _("Island of Fossil\nCommon Rarity");
+#define sCardDesc_167 sCardDesc_20
 static const u8 sCardPwrName_167[] = _("Clairvoyance");
 static const u8 sCardPwrDesc_167[] = _("At turn start, draw 1\nextra if foe hand has 5+.");
-static const u8 sCardM1Name_167[] = _("Water Gun");
-static const u8 sCardM1Desc_167[] = _("Deals +10 extra damage for\neach extra Energy attached.");
-static const u8 sCardName_168[] = _("Omanyte");
-static const u8 sCardDesc_168[] = _("Team Rocket\nUncommon Rarity");
+#define sCardM1Name_167 sCardM2Name_124
+#define sCardM1Desc_167 sCardM1Desc_100
+#define sCardName_168 sCardName_167
+#define sCardDesc_168 sCardDesc_63
 static const u8 sCardPwrName_168[] = _("Prehistoric Dream");
 static const u8 sCardPwrDesc_168[] = _("Flip coin: if heads, boosts\nyour Fossil Pokémon +10.");
 static const u8 sCardM1Name_168[] = _("Rolling Tackle");
-static const u8 sCardM1Desc_168[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_169[] = _("Omanyte");
-static const u8 sCardDesc_169[] = _("Sky Flying Pokémon\nUncommon Rarity");
+#define sCardM1Desc_168 sCardM2Desc_35
+#define sCardName_169 sCardName_167
+#define sCardDesc_169 sCardDesc_3
 static const u8 sCardPwrName_169[] = _("Fossil Guidance");
 static const u8 sCardPwrDesc_169[] = _("Flip coin: if heads, recover\n1 Fossil from discard.");
-static const u8 sCardM1Name_169[] = _("Surf");
-static const u8 sCardM1Desc_169[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM1Name_169 sCardM2Name_118
+#define sCardM1Desc_169 sCardM2Desc_1
 static const u8 sCardName_170[] = _("Omastar");
-static const u8 sCardDesc_170[] = _("Island of Fossil\nUncommon Rarity");
-static const u8 sCardM1Name_170[] = _("Water Gun");
-static const u8 sCardM1Desc_170[] = _("Deals +10 extra damage for\neach extra Energy attached.");
-static const u8 sCardM2Name_170[] = _("Spike Cannon");
-static const u8 sCardM2Desc_170[] = _("Flip coins: deals 30 damage\ntimes number of heads.");
-static const u8 sCardName_171[] = _("Omastar");
-static const u8 sCardDesc_171[] = _("Promo Pokémon\nRare Rarity");
+#define sCardDesc_170 sCardDesc_38
+#define sCardM1Name_170 sCardM2Name_124
+#define sCardM1Desc_170 sCardM1Desc_100
+#define sCardM2Name_170 sCardM2Name_142
+#define sCardM2Desc_170 sCardM2Desc_27
+#define sCardName_171 sCardName_170
+#define sCardDesc_171 sCardDesc_7
 static const u8 sCardM1Name_171[] = _("Tentacle Grip");
 static const u8 sCardM1Desc_171[] = _("Flip coin per Water Energy.\nDraw 2 cards per heads.");
 static const u8 sCardM2Name_171[] = _("Corrosive Liquid");
-static const u8 sCardM2Desc_171[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM2Desc_171 sCardM1Desc_11
 static const u8 sCardName_172[] = _("Articuno");
-static const u8 sCardDesc_172[] = _("Ambition Pokémon\nRare Rarity");
+#define sCardDesc_172 sCardDesc_10
 static const u8 sCardPwrName_172[] = _("Aurora Veil");
 static const u8 sCardPwrDesc_172[] = _("Protects your Bench from\nattack damage and effects.");
-static const u8 sCardM1Name_172[] = _("Ice Beam");
-static const u8 sCardM1Desc_172[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_173[] = _("Articuno");
-static const u8 sCardDesc_173[] = _("Island of Fossil\nRare Rarity");
+#define sCardM1Name_172 sCardM2Name_136
+#define sCardM1Desc_172 sCardM1Desc_11
+#define sCardName_173 sCardName_172
+#define sCardDesc_173 sCardDesc_23
 static const u8 sCardM1Name_173[] = _("Freeze Dry");
-static const u8 sCardM1Desc_173[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM1Desc_173 sCardM1Desc_11
 static const u8 sCardM2Name_173[] = _("Blizzard");
 static const u8 sCardM2Desc_173[] = _("Flip coin. Heads: 10 HP\nto foe Bench; tails: yours.");
-static const u8 sCardName_174[] = _("Articuno");
-static const u8 sCardDesc_174[] = _("Promo Pokémon\nRare Rarity");
+#define sCardName_174 sCardName_172
+#define sCardDesc_174 sCardDesc_7
 static const u8 sCardPwrName_174[] = _("Quickfreeze");
 static const u8 sCardPwrDesc_174[] = _("Flip coin on play: if heads,\nParalyzes Defending mon.");
 static const u8 sCardM1Name_174[] = _("Ice Breath");
 static const u8 sCardM1Desc_174[] = _("Deal 40 HP to a random\nof your own Pokemon.");
 static const u8 sCardName_175[] = _("Marill");
-static const u8 sCardDesc_175[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_175[] = _("Water Gun");
-static const u8 sCardM1Desc_175[] = _("Deals +10 extra damage for\neach extra Energy attached.");
+#define sCardDesc_175 sCardDesc_94
+#define sCardM1Name_175 sCardM2Name_124
+#define sCardM1Desc_175 sCardM1Desc_100
 static const u8 sCardName_176[] = _("Pikachu");
-static const u8 sCardDesc_176[] = _("Sky Flying Pokémon\nUncommon Rarity");
+#define sCardDesc_176 sCardDesc_3
 static const u8 sCardM1Name_176[] = _("Thundershock");
-static const u8 sCardM1Desc_176[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardM2Name_176[] = _("Agility");
-static const u8 sCardM2Desc_176[] = _("Flip coin. Heads: block\nall attack effects.");
-static const u8 sCardName_177[] = _("Pikachu");
-static const u8 sCardDesc_177[] = _("Beginning Pokémon\nCommon Rarity");
+#define sCardM1Desc_176 sCardM1Desc_11
+#define sCardM2Name_176 sCardM2Name_101
+#define sCardM2Desc_176 sCardM2Desc_101
+#define sCardName_177 sCardName_176
+#define sCardDesc_177 sCardDesc_1
 static const u8 sCardM1Name_177[] = _("Gnaw");
-static const u8 sCardM1Desc_177[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_177 sCardM1Desc_1
 static const u8 sCardM2Name_177[] = _("Thunder Jolt");
-static const u8 sCardM2Desc_177[] = _("Flip a coin. If tails, this\nPokémon takes 20 HP recoil.");
-static const u8 sCardName_178[] = _("Pikachu");
-static const u8 sCardDesc_178[] = _("Promo Pokémon\nRare Rarity");
+#define sCardM2Desc_177 sCardM1Desc_32
+#define sCardName_178 sCardName_176
+#define sCardDesc_178 sCardDesc_7
 static const u8 sCardM1Name_178[] = _("Recharge");
 static const u8 sCardM1Desc_178[] = _("Attach 1 Lightning\nEnergy to Pikachu.");
 static const u8 sCardM2Name_178[] = _("Thunderbolt");
-static const u8 sCardM2Desc_178[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
-static const u8 sCardName_179[] = _("Pikachu");
-static const u8 sCardDesc_179[] = _("Island of Fossil\nCommon Rarity");
+#define sCardM2Desc_178 sCardM2Desc_79
+#define sCardName_179 sCardName_176
+#define sCardDesc_179 sCardDesc_20
 static const u8 sCardM1Name_179[] = _("Spark");
 static const u8 sCardM1Desc_179[] = _("20 HP. Deals 10 HP to\n1 foe Benched mon.");
-static const u8 sCardName_180[] = _("Pikachu");
-static const u8 sCardDesc_180[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_180[] = _("Growl");
-static const u8 sCardM1Desc_180[] = _("Reduce next attack\ndamage by 10.");
-static const u8 sCardM2Name_180[] = _("Thundershock");
-static const u8 sCardM2Desc_180[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_181[] = _("Pikachu");
-static const u8 sCardDesc_181[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_181[] = _("Growl");
-static const u8 sCardM1Desc_181[] = _("Reduce next attack\ndamage by 10.");
-static const u8 sCardM2Name_181[] = _("Thundershock");
-static const u8 sCardM2Desc_181[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardName_180 sCardName_176
+#define sCardDesc_180 sCardDesc_94
+#define sCardM1Name_180 sCardM1Name_80
+#define sCardM1Desc_180 sCardM1Desc_80
+#define sCardM2Name_180 sCardM1Name_176
+#define sCardM2Desc_180 sCardM1Desc_11
+#define sCardName_181 sCardName_176
+#define sCardDesc_181 sCardDesc_94
+#define sCardM1Name_181 sCardM1Name_80
+#define sCardM1Desc_181 sCardM1Desc_80
+#define sCardM2Name_181 sCardM1Name_176
+#define sCardM2Desc_181 sCardM1Desc_11
 static const u8 sCardName_182[] = _("Flying Pikachu");
-static const u8 sCardDesc_182[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_182[] = _("Thundershock");
-static const u8 sCardM1Desc_182[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardDesc_182 sCardDesc_94
+#define sCardM1Name_182 sCardM1Name_176
+#define sCardM1Desc_182 sCardM1Desc_11
 static const u8 sCardM2Name_182[] = _("Fly");
 static const u8 sCardM2Desc_182[] = _("Flip coin. Heads: 30 HP\nand block all effects.");
-static const u8 sCardName_183[] = _("Flying Pikachu");
-static const u8 sCardDesc_183[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_183[] = _("Thundershock");
-static const u8 sCardM1Desc_183[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardM2Name_183[] = _("Fly");
-static const u8 sCardM2Desc_183[] = _("Flip coin. Heads: 30 HP\nand block all effects.");
+#define sCardName_183 sCardName_182
+#define sCardDesc_183 sCardDesc_94
+#define sCardM1Name_183 sCardM1Name_176
+#define sCardM1Desc_183 sCardM1Desc_11
+#define sCardM2Name_183 sCardM2Name_182
+#define sCardM2Desc_183 sCardM2Desc_182
 static const u8 sCardName_184[] = _("Surfing Pikachu");
-static const u8 sCardDesc_184[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_184[] = _("Surf");
-static const u8 sCardM1Desc_184[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_185[] = _("Surfing Pikachu");
-static const u8 sCardDesc_185[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_185[] = _("Surf");
-static const u8 sCardM1Desc_185[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_184 sCardDesc_94
+#define sCardM1Name_184 sCardM2Name_118
+#define sCardM1Desc_184 sCardM2Desc_1
+#define sCardName_185 sCardName_184
+#define sCardDesc_185 sCardDesc_94
+#define sCardM1Name_185 sCardM2Name_118
+#define sCardM1Desc_185 sCardM2Desc_1
 static const u8 sCardName_186[] = _("Raichu");
-static const u8 sCardDesc_186[] = _("Sky Flying Pokémon\nRare Rarity");
+#define sCardDesc_186 sCardDesc_69
 static const u8 sCardM1Name_186[] = _("Short Circuit");
 static const u8 sCardM1Desc_186[] = _("Deal 10 per Water\nEnergy on foe Active.");
 static const u8 sCardM2Name_186[] = _("Sparking Kick");
-static const u8 sCardM2Desc_186[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_187[] = _("Raichu");
-static const u8 sCardDesc_187[] = _("Beginning Pokémon\nRare Rarity");
-static const u8 sCardM1Name_187[] = _("Quick Attack");
-static const u8 sCardM1Desc_187[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardM2Name_187[] = _("Thunderbolt");
-static const u8 sCardM2Desc_187[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
-static const u8 sCardName_188[] = _("Raichu");
-static const u8 sCardDesc_188[] = _("Psychic Battle\nRare Rarity");
-static const u8 sCardM1Name_188[] = _("Agility");
-static const u8 sCardM1Desc_188[] = _("Flip coin. Heads: block\nall attack effects.");
+#define sCardM2Desc_186 sCardM1Desc_11
+#define sCardName_187 sCardName_186
+#define sCardDesc_187 sCardDesc_19
+#define sCardM1Name_187 sCardM1Name_94
+#define sCardM1Desc_187 sCardM1Desc_27
+#define sCardM2Name_187 sCardM2Name_178
+#define sCardM2Desc_187 sCardM2Desc_79
+#define sCardName_188 sCardName_186
+#define sCardDesc_188 sCardDesc_89
+#define sCardM1Name_188 sCardM2Name_101
+#define sCardM1Desc_188 sCardM2Desc_101
 static const u8 sCardM2Name_188[] = _("Thunder");
-static const u8 sCardM2Desc_188[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_189[] = _("Raichu");
-static const u8 sCardDesc_189[] = _("Island of Fossil\nRare Rarity");
+#define sCardM2Desc_188 sCardM1Desc_27
+#define sCardName_189 sCardName_186
+#define sCardDesc_189 sCardDesc_23
 static const u8 sCardM1Name_189[] = _("Gigashock");
 static const u8 sCardM1Desc_189[] = _("Choose 3 foe Bench mon.\nDeals 10 HP to each.");
 static const u8 sCardName_190[] = _("Dark Raichu");
-static const u8 sCardDesc_190[] = _("Ambition Pokémon\nRare Rarity");
+#define sCardDesc_190 sCardDesc_10
 static const u8 sCardM1Name_190[] = _("Surprise Thunder");
 static const u8 sCardM1Desc_190[] = _("0, 10 or 20 HP to each\nfoe Bench mon at random.");
 static const u8 sCardName_191[] = _("Magnemite");
-static const u8 sCardDesc_191[] = _("Team Rocket\nCommon Rarity");
-static const u8 sCardM1Name_191[] = _("Tackle");
-static const u8 sCardM1Desc_191[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_191 sCardDesc_21
+#define sCardM1Name_191 sCardM1Name_1
+#define sCardM1Desc_191 sCardM2Desc_35
 static const u8 sCardM2Name_191[] = _("Magnetism");
-static const u8 sCardM2Desc_191[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_192[] = _("Magnemite");
-static const u8 sCardDesc_192[] = _("Psychic Battle\nCommon Rarity");
+#define sCardM2Desc_191 sCardM1Desc_27
+#define sCardName_192 sCardName_191
+#define sCardDesc_192 sCardDesc_16
 static const u8 sCardM1Name_192[] = _("Thunder Wave");
-static const u8 sCardM1Desc_192[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardM2Name_192[] = _("Selfdestruct");
-static const u8 sCardM2Desc_192[] = _("Deals its damage to\nboth Active Pokémon.");
-static const u8 sCardName_193[] = _("Magnemite");
-static const u8 sCardDesc_193[] = _("Legendary Power\nCommon Rarity");
-static const u8 sCardM1Name_193[] = _("Tackle");
-static const u8 sCardM1Desc_193[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_192 sCardM1Desc_11
+#define sCardM2Name_192 sCardM2Name_70
+#define sCardM2Desc_192 sCardM2Desc_70
+#define sCardName_193 sCardName_191
+#define sCardDesc_193 sCardDesc_11
+#define sCardM1Name_193 sCardM1Name_1
+#define sCardM1Desc_193 sCardM1Desc_1
 static const u8 sCardM2Name_193[] = _("Magnetic Storm");
-static const u8 sCardM2Desc_193[] = _("Heals 20 HP of damage from\nthis Pokémon.");
-static const u8 sCardName_194[] = _("Magnemite");
-static const u8 sCardDesc_194[] = _("Sky Flying Pokémon\nCommon Rarity");
+#define sCardM2Desc_193 sCardM1Desc_2
+#define sCardName_194 sCardName_191
+#define sCardDesc_194 sCardDesc_37
 static const u8 sCardPwrName_194[] = _("Magnet");
 static const u8 sCardPwrDesc_194[] = _("Flip coin: if heads, search\ndeck for 1 Magnemite.");
 static const u8 sCardM1Name_194[] = _("Superconductivity");
 static const u8 sCardM1Desc_194[] = _("10 HP to foe Active;\n20 if it has Energy.");
 static const u8 sCardName_195[] = _("Magneton");
-static const u8 sCardDesc_195[] = _("Psychic Battle\nRare Rarity");
-static const u8 sCardM1Name_195[] = _("Thunder Wave");
-static const u8 sCardM1Desc_195[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardM2Name_195[] = _("Selfdestruct");
-static const u8 sCardM2Desc_195[] = _("Deals its damage to\nboth Active Pokémon.");
-static const u8 sCardName_196[] = _("Magneton");
-static const u8 sCardDesc_196[] = _("Legendary Power\nRare Rarity");
+#define sCardDesc_195 sCardDesc_89
+#define sCardM1Name_195 sCardM1Name_192
+#define sCardM1Desc_195 sCardM1Desc_11
+#define sCardM2Name_195 sCardM2Name_70
+#define sCardM2Desc_195 sCardM2Desc_70
+#define sCardName_196 sCardName_195
+#define sCardDesc_196 sCardDesc_8
 static const u8 sCardM1Name_196[] = _("Microwave");
 static const u8 sCardM1Desc_196[] = _("20 HP to foe Active.\nFlip coin: discard Energy.");
-static const u8 sCardName_197[] = _("Magneton");
-static const u8 sCardDesc_197[] = _("Sky Flying Pokémon\nRare Rarity");
+#define sCardName_197 sCardName_195
+#define sCardDesc_197 sCardDesc_69
 static const u8 sCardM1Name_197[] = _("Sonicboom");
-static const u8 sCardM1Desc_197[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_197[] = _("Selfdestruct");
-static const u8 sCardM2Desc_197[] = _("Deals its damage to\nboth Active Pokémon.");
+#define sCardM1Desc_197 sCardM2Desc_35
+#define sCardM2Name_197 sCardM2Name_70
+#define sCardM2Desc_197 sCardM2Desc_70
 static const u8 sCardName_198[] = _("Dark Magneton");
-static const u8 sCardDesc_198[] = _("Team Rocket\nRare Rarity");
-static const u8 sCardM1Name_198[] = _("Sonicboom");
-static const u8 sCardM1Desc_198[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_198 sCardDesc_24
+#define sCardM1Name_198 sCardM1Name_197
+#define sCardM1Desc_198 sCardM2Desc_35
 static const u8 sCardM2Name_198[] = _("Magnetic Lines");
 static const u8 sCardM2Desc_198[] = _("30 HP. Discard 1 Energy\nfrom foe Active.");
 static const u8 sCardName_199[] = _("Voltorb");
-static const u8 sCardDesc_199[] = _("Sky Flying Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_199[] = _("Thundershock");
-static const u8 sCardM1Desc_199[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardDesc_199 sCardDesc_37
+#define sCardM1Name_199 sCardM1Name_176
+#define sCardM1Desc_199 sCardM1Desc_11
 static const u8 sCardM2Name_199[] = _("Group Spark");
-static const u8 sCardM2Desc_199[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_200[] = _("Voltorb");
-static const u8 sCardDesc_200[] = _("Island of Fossil\nCommon Rarity");
-static const u8 sCardM1Name_200[] = _("Tackle");
-static const u8 sCardM1Desc_200[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_201[] = _("Voltorb");
-static const u8 sCardDesc_201[] = _("Team Rocket\nCommon Rarity");
+#define sCardM2Desc_199 sCardM1Desc_27
+#define sCardName_200 sCardName_199
+#define sCardDesc_200 sCardDesc_20
+#define sCardM1Name_200 sCardM1Name_1
+#define sCardM1Desc_200 sCardM1Desc_1
+#define sCardName_201 sCardName_199
+#define sCardDesc_201 sCardDesc_21
 static const u8 sCardM1Name_201[] = _("Speed Ball");
-static const u8 sCardM1Desc_201[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_201 sCardM2Desc_35
 static const u8 sCardName_202[] = _("Electrode");
-static const u8 sCardDesc_202[] = _("Island of Fossil\nRare Rarity");
-static const u8 sCardM1Name_202[] = _("Sonicboom");
-static const u8 sCardM1Desc_202[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_202 sCardDesc_23
+#define sCardM1Name_202 sCardM1Name_197
+#define sCardM1Desc_202 sCardM2Desc_1
 static const u8 sCardM2Name_202[] = _("Energy Spike");
 static const u8 sCardM2Desc_202[] = _("Attach 1 Lightning\nEnergy to a Bench mon.");
-static const u8 sCardName_203[] = _("Electrode");
-static const u8 sCardDesc_203[] = _("Sky Flying Pokémon\nRare Rarity");
-static const u8 sCardM1Name_203[] = _("Tackle");
-static const u8 sCardM1Desc_203[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardName_203 sCardName_202
+#define sCardDesc_203 sCardDesc_69
+#define sCardM1Name_203 sCardM1Name_1
+#define sCardM1Desc_203 sCardM2Desc_35
 static const u8 sCardM2Name_203[] = _("Chain Lightning");
 static const u8 sCardM2Desc_203[] = _("10 HP to each Bench mon\nof foe Active type.");
 static const u8 sCardName_204[] = _("Dark Electrode");
-static const u8 sCardDesc_204[] = _("Team Rocket\nUncommon Rarity");
-static const u8 sCardM1Name_204[] = _("Rolling Tackle");
-static const u8 sCardM1Desc_204[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_204 sCardDesc_63
+#define sCardM1Name_204 sCardM1Name_168
+#define sCardM1Desc_204 sCardM1Desc_1
 static const u8 sCardM2Name_204[] = _("Energy Bomb");
 static const u8 sCardM2Desc_204[] = _("30 HP. Move all Energy\nto a Bench Pokemon.");
 static const u8 sCardName_205[] = _("Electabuzz");
-static const u8 sCardDesc_205[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_205 sCardDesc_94
 static const u8 sCardM1Name_205[] = _("Light Screen");
 static const u8 sCardM1Desc_205[] = _("Halve the damage of\nthe next attack.");
-static const u8 sCardM2Name_205[] = _("Quick Attack");
-static const u8 sCardM2Desc_205[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_206[] = _("Electabuzz");
-static const u8 sCardDesc_206[] = _("Beginning Pokémon\nRare Rarity");
-static const u8 sCardM1Name_206[] = _("Thundershock");
-static const u8 sCardM1Desc_206[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_207[] = _("Electabuzz");
-static const u8 sCardDesc_207[] = _("Legendary Power\nRare Rarity");
-static const u8 sCardM1Name_207[] = _("Thundershock");
-static const u8 sCardM1Desc_207[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM2Name_205 sCardM1Name_94
+#define sCardM2Desc_205 sCardM1Desc_27
+#define sCardName_206 sCardName_205
+#define sCardDesc_206 sCardDesc_19
+#define sCardM1Name_206 sCardM1Name_176
+#define sCardM1Desc_206 sCardM1Desc_11
+#define sCardName_207 sCardName_205
+#define sCardDesc_207 sCardDesc_8
+#define sCardM1Name_207 sCardM1Name_176
+#define sCardM1Desc_207 sCardM1Desc_11
 static const u8 sCardM2Name_207[] = _("Thunderpunch");
-static const u8 sCardM2Desc_207[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM2Desc_207 sCardM1Desc_27
 static const u8 sCardName_208[] = _("Jolteon");
-static const u8 sCardDesc_208[] = _("Psychic Battle\nUncommon Rarity");
-static const u8 sCardM1Name_208[] = _("Double Kick");
+#define sCardDesc_208 sCardDesc_4
+#define sCardM1Name_208 sCardM2Name_28
 static const u8 sCardM1Desc_208[] = _("Flip coins: deals 20 damage\ntimes number of heads.");
 static const u8 sCardM2Name_208[] = _("Stun Needle");
-static const u8 sCardM2Desc_208[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_209[] = _("Jolteon");
-static const u8 sCardDesc_209[] = _("Legendary Power\nRare Rarity");
-static const u8 sCardM1Name_209[] = _("Quick Attack");
-static const u8 sCardM1Desc_209[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM2Desc_208 sCardM1Desc_11
+#define sCardName_209 sCardName_208
+#define sCardDesc_209 sCardDesc_8
+#define sCardM1Name_209 sCardM1Name_94
+#define sCardM1Desc_209 sCardM1Desc_27
 static const u8 sCardM2Name_209[] = _("Pin Missile");
-static const u8 sCardM2Desc_209[] = _("Flip coins: deals 20 damage\ntimes number of heads.");
+#define sCardM2Desc_209 sCardM1Desc_208
 static const u8 sCardName_210[] = _("Dark Jolteon");
-static const u8 sCardDesc_210[] = _("Team Rocket\nUncommon Rarity");
+#define sCardDesc_210 sCardDesc_63
 static const u8 sCardM1Name_210[] = _("Lightning Flash");
-static const u8 sCardM1Desc_210[] = _("Foe must flip a coin to hit\nduring their next turn.");
+#define sCardM1Desc_210 sCardM1Desc_106
 static const u8 sCardM2Name_210[] = _("Thunder Attack");
-static const u8 sCardM2Desc_210[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM2Desc_210 sCardM1Desc_11
 static const u8 sCardName_211[] = _("Zapdos");
-static const u8 sCardDesc_211[] = _("Ambition Pokémon\nRare Rarity");
+#define sCardDesc_211 sCardDesc_10
 static const u8 sCardM1Name_211[] = _("Raging Thunder");
-static const u8 sCardM1Desc_211[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Desc_211 sCardM1Desc_27
 static const u8 sCardM2Name_211[] = _("Thunder Crash");
-static const u8 sCardM2Desc_211[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_212[] = _("Zapdos");
-static const u8 sCardDesc_212[] = _("Sky Flying Pokémon\nRare Rarity");
+#define sCardM2Desc_211 sCardM1Desc_27
+#define sCardName_212 sCardName_211
+#define sCardDesc_212 sCardDesc_69
 static const u8 sCardM1Name_212[] = _("Thunderstorm");
 static const u8 sCardM1Desc_212[] = _("Flip coin per foe Bench.\nHeads: 20 HP; tails: 10 self.");
-static const u8 sCardName_213[] = _("Zapdos");
-static const u8 sCardDesc_213[] = _("Beginning Pokémon\nRare Rarity");
-static const u8 sCardM1Name_213[] = _("Thunder");
-static const u8 sCardM1Desc_213[] = _("Flip a coin. If tails, this\nPokémon takes 20 HP recoil.");
-static const u8 sCardM2Name_213[] = _("Thunderbolt");
-static const u8 sCardM2Desc_213[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
-static const u8 sCardName_214[] = _("Zapdos");
-static const u8 sCardDesc_214[] = _("Promo Pokémon\nRare Rarity");
+#define sCardName_213 sCardName_211
+#define sCardDesc_213 sCardDesc_19
+#define sCardM1Name_213 sCardM2Name_188
+#define sCardM1Desc_213 sCardM1Desc_32
+#define sCardM2Name_213 sCardM2Name_178
+#define sCardM2Desc_213 sCardM2Desc_79
+#define sCardName_214 sCardName_211
+#define sCardDesc_214 sCardDesc_7
 static const u8 sCardPwrName_214[] = _("Peal of Thunder");
 static const u8 sCardPwrDesc_214[] = _("Deals 30 HP damage to a\nrandom mon when played.");
 static const u8 sCardM1Name_214[] = _("Big Thunder");
 static const u8 sCardM1Desc_214[] = _("70 HP to 1 random\nother Pokemon.");
 static const u8 sCardName_215[] = _("Sandshrew");
-static const u8 sCardDesc_215[] = _("Legendary Power\nCommon Rarity");
+#define sCardDesc_215 sCardDesc_11
 static const u8 sCardM1Name_215[] = _("Sand-attack");
-static const u8 sCardM1Desc_215[] = _("Foe must flip a coin to hit\nduring their next turn.");
-static const u8 sCardName_216[] = _("Sandshrew");
-static const u8 sCardDesc_216[] = _("Sky Flying Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_216[] = _("Poison Sting");
-static const u8 sCardM1Desc_216[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
+#define sCardM1Desc_215 sCardM1Desc_106
+#define sCardName_216 sCardName_215
+#define sCardDesc_216 sCardDesc_37
+#define sCardM1Name_216 sCardM1Name_15
+#define sCardM1Desc_216 sCardM1Desc_15
 static const u8 sCardM2Name_216[] = _("Swift");
-static const u8 sCardM2Desc_216[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_216 sCardM2Desc_35
 static const u8 sCardName_217[] = _("Sandslash");
-static const u8 sCardDesc_217[] = _("Legendary Power\nUncommon Rarity");
-static const u8 sCardM1Name_217[] = _("Slash");
-static const u8 sCardM1Desc_217[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_217[] = _("Fury Swipes");
-static const u8 sCardM2Desc_217[] = _("Flip coins: deals 20 damage\ntimes number of heads.");
-static const u8 sCardName_218[] = _("Sandslash");
-static const u8 sCardDesc_218[] = _("Sky Flying Pokémon\nUncommon Rarity");
+#define sCardDesc_217 sCardDesc_13
+#define sCardM1Name_217 sCardM2Name_49
+#define sCardM1Desc_217 sCardM2Desc_35
+#define sCardM2Name_217 sCardM1Name_26
+#define sCardM2Desc_217 sCardM1Desc_208
+#define sCardName_218 sCardName_217
+#define sCardDesc_218 sCardDesc_3
 static const u8 sCardM1Name_218[] = _("Sand Veil");
 static const u8 sCardM1Desc_218[] = _("Flip coin. Heads: prevent\nall damage next turn.");
 static const u8 sCardM2Name_218[] = _("Rolling Needle");
 static const u8 sCardM2Desc_218[] = _("Flip 3 coins. +10 HP per\nhead; 10 HP to self per head.");
 static const u8 sCardName_219[] = _("Diglett");
-static const u8 sCardDesc_219[] = _("Beginning Pokémon\nCommon Rarity");
+#define sCardDesc_219 sCardDesc_1
 static const u8 sCardM1Name_219[] = _("Dig");
-static const u8 sCardM1Desc_219[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_219 sCardM1Desc_1
 static const u8 sCardM2Name_219[] = _("Mud Slap");
-static const u8 sCardM2Desc_219[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_220[] = _("Diglett");
-static const u8 sCardDesc_220[] = _("Team Rocket\nCommon Rarity");
+#define sCardM2Desc_219 sCardM2Desc_1
+#define sCardName_220 sCardName_219
+#define sCardDesc_220 sCardDesc_21
 static const u8 sCardM1Name_220[] = _("Dig Under");
 static const u8 sCardM1Desc_220[] = _("Deal 10 HP to a chosen\nfoe Bench Pokemon.");
-static const u8 sCardM2Name_220[] = _("Scratch");
-static const u8 sCardM2Desc_220[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_221[] = _("Diglett");
-static const u8 sCardDesc_221[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_221[] = _("Peck");
-static const u8 sCardM1Desc_221[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardM2Name_220 sCardM1Name_47
+#define sCardM2Desc_220 sCardM2Desc_35
+#define sCardName_221 sCardName_219
+#define sCardDesc_221 sCardDesc_94
+#define sCardM1Name_221 sCardM1Name_16
+#define sCardM1Desc_221 sCardM1Desc_1
 static const u8 sCardM2Name_221[] = _("Trip Over");
-static const u8 sCardM2Desc_221[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM2Desc_221 sCardM1Desc_27
 static const u8 sCardName_222[] = _("Dugtrio");
-static const u8 sCardDesc_222[] = _("Beginning Pokémon\nRare Rarity");
-static const u8 sCardM1Name_222[] = _("Slash");
-static const u8 sCardM1Desc_222[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_222 sCardDesc_19
+#define sCardM1Name_222 sCardM2Name_49
+#define sCardM1Desc_222 sCardM2Desc_5
 static const u8 sCardM2Name_222[] = _("Earthquake");
 static const u8 sCardM2Desc_222[] = _("Deals 10 HP to each of\nyour own Benched mon.");
-static const u8 sCardName_223[] = _("Dugtrio");
-static const u8 sCardDesc_223[] = _("Promo Pokémon\nNo Rarity");
+#define sCardName_223 sCardName_222
+#define sCardDesc_223 sCardDesc_94
 static const u8 sCardPwrName_223[] = _("Go Underground");
 static const u8 sCardPwrDesc_223[] = _("Prevents all attack damage\nwhile on your Bench.");
 static const u8 sCardM1Name_223[] = _("Earth Wave");
 static const u8 sCardM1Desc_223[] = _("Choose up to 2 foe Bench.\nDeals 10 HP to each.");
 static const u8 sCardName_224[] = _("Dark Dugtrio");
-static const u8 sCardDesc_224[] = _("Team Rocket\nRare Rarity");
+#define sCardDesc_224 sCardDesc_24
 static const u8 sCardPwrName_224[] = _("Sinkhole");
 static const u8 sCardPwrDesc_224[] = _("Foe flips coin on retreat:\ntails deals 20 HP damage.");
 static const u8 sCardM1Name_224[] = _("Knock Down");
-static const u8 sCardM1Desc_224[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Desc_224 sCardM1Desc_27
 static const u8 sCardName_225[] = _("Mankey");
-static const u8 sCardDesc_225[] = _("Island of Fossil\nCommon Rarity");
+#define sCardDesc_225 sCardDesc_20
 static const u8 sCardPwrName_225[] = _("Peek");
 static const u8 sCardPwrDesc_225[] = _("Reveal top card:\nBench a Basic, else bottom.");
-static const u8 sCardM1Name_225[] = _("Scratch");
-static const u8 sCardM1Desc_225[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_226[] = _("Mankey");
-static const u8 sCardDesc_226[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardPwrName_226[] = _("Peek");
-static const u8 sCardPwrDesc_226[] = _("Reveal top card:\nBench a Basic, else bottom.");
-static const u8 sCardM1Name_226[] = _("Scratch");
-static const u8 sCardM1Desc_226[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_227[] = _("Mankey");
-static const u8 sCardDesc_227[] = _("Team Rocket\nCommon Rarity");
+#define sCardM1Name_225 sCardM1Name_47
+#define sCardM1Desc_225 sCardM1Desc_1
+#define sCardName_226 sCardName_225
+#define sCardDesc_226 sCardDesc_94
+#define sCardPwrName_226 sCardPwrName_225
+#define sCardPwrDesc_226 sCardPwrDesc_225
+#define sCardM1Name_226 sCardM1Name_47
+#define sCardM1Desc_226 sCardM1Desc_1
+#define sCardName_227 sCardName_225
+#define sCardDesc_227 sCardDesc_21
 static const u8 sCardM1Name_227[] = _("Mischief");
 static const u8 sCardM1Desc_227[] = _("Foe shuffles hand\nand draws 3 cards.");
 static const u8 sCardM2Name_227[] = _("Anger");
-static const u8 sCardM2Desc_227[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM2Desc_227 sCardM1Desc_27
 static const u8 sCardName_228[] = _("Primeape");
-static const u8 sCardDesc_228[] = _("Island of Fossil\nUncommon Rarity");
-static const u8 sCardM1Name_228[] = _("Fury Swipes");
-static const u8 sCardM1Desc_228[] = _("Flip coins: deals 20 damage\ntimes number of heads.");
+#define sCardDesc_228 sCardDesc_38
+#define sCardM1Name_228 sCardM1Name_26
+#define sCardM1Desc_228 sCardM1Desc_208
 static const u8 sCardM2Name_228[] = _("Tantrum");
-static const u8 sCardM2Desc_228[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardM2Desc_228 sCardM1Desc_12
 static const u8 sCardName_229[] = _("Dark Primeape");
-static const u8 sCardDesc_229[] = _("Team Rocket\nUncommon Rarity");
+#define sCardDesc_229 sCardDesc_63
 static const u8 sCardPwrName_229[] = _("Frenzy");
 static const u8 sCardPwrDesc_229[] = _("Deals +30 damage whenever\nthis Pokémon is Confused.");
 static const u8 sCardM1Name_229[] = _("Frenzied Attack");
-static const u8 sCardM1Desc_229[] = _("The Defending Pokémon is\nnow Confused.");
+#define sCardM1Desc_229 sCardM2Desc_43
 static const u8 sCardName_230[] = _("Machop");
-static const u8 sCardDesc_230[] = _("Sky Flying Pokémon\nCommon Rarity");
+#define sCardDesc_230 sCardDesc_37
 static const u8 sCardM1Name_230[] = _("Focused One Shot");
 static const u8 sCardM1Desc_230[] = _("Flip coin. Heads: next\nattack deals +30.");
 static const u8 sCardM2Name_230[] = _("Corkscrew Punch");
-static const u8 sCardM2Desc_230[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_231[] = _("Machop");
-static const u8 sCardDesc_231[] = _("Beginning Pokémon\nCommon Rarity");
+#define sCardM2Desc_230 sCardM2Desc_1
+#define sCardName_231 sCardName_230
+#define sCardDesc_231 sCardDesc_1
 static const u8 sCardM1Name_231[] = _("Low Kick");
-static const u8 sCardM1Desc_231[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_232[] = _("Machop");
-static const u8 sCardDesc_232[] = _("Team Rocket\nCommon Rarity");
+#define sCardM1Desc_231 sCardM2Desc_35
+#define sCardName_232 sCardName_230
+#define sCardDesc_232 sCardDesc_21
 static const u8 sCardM1Name_232[] = _("Punch");
-static const u8 sCardM1Desc_232[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_232 sCardM2Desc_35
 static const u8 sCardM2Name_232[] = _("Kick");
-static const u8 sCardM2Desc_232[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_232 sCardM2Desc_1
 static const u8 sCardName_233[] = _("Machoke");
-static const u8 sCardDesc_233[] = _("Island of Fossil\nUncommon Rarity");
+#define sCardDesc_233 sCardDesc_38
 static const u8 sCardM1Name_233[] = _("Wicked Jab");
-static const u8 sCardM1Desc_233[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM1Desc_233 sCardM1Desc_11
 static const u8 sCardM2Name_233[] = _("Focus Blast");
 static const u8 sCardM2Desc_233[] = _("Flip coin. Heads: 20 HP\nto foe Active.");
-static const u8 sCardName_234[] = _("Machoke");
-static const u8 sCardDesc_234[] = _("Sky Flying Pokémon\nUncommon Rarity");
+#define sCardName_234 sCardName_233
+#define sCardDesc_234 sCardDesc_3
 static const u8 sCardM1Name_234[] = _("Mega Kick");
-static const u8 sCardM1Desc_234[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_234 sCardM2Desc_1
 static const u8 sCardM2Name_234[] = _("Steady Punch");
-static const u8 sCardM2Desc_234[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_235[] = _("Machoke");
-static const u8 sCardDesc_235[] = _("Beginning Pokémon\nUncommon Rarity");
+#define sCardM2Desc_234 sCardM1Desc_27
+#define sCardName_235 sCardName_233
+#define sCardDesc_235 sCardDesc_5
 static const u8 sCardM1Name_235[] = _("Karate Chop");
-static const u8 sCardM1Desc_235[] = _("Deals 50 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_235 sCardM2Desc_29
 static const u8 sCardM2Name_235[] = _("Submission");
-static const u8 sCardM2Desc_235[] = _("Powerful strike; user also\ntakes 20 HP recoil damage.");
+#define sCardM2Desc_235 sCardM1Desc_69
 static const u8 sCardName_236[] = _("Dark Machoke");
-static const u8 sCardDesc_236[] = _("Team Rocket\nUncommon Rarity");
+#define sCardDesc_236 sCardDesc_63
 static const u8 sCardM1Name_236[] = _("Drag Off");
 static const u8 sCardM1Desc_236[] = _("20 HP. Switch foe Bench\nwith Active.");
 static const u8 sCardM2Name_236[] = _("Knock Back");
 static const u8 sCardM2Desc_236[] = _("30 HP. Switch foe Active\nwith a Benched mon.");
 static const u8 sCardName_237[] = _("Machamp");
-static const u8 sCardDesc_237[] = _("Promo Pokémon\nRare Rarity");
+#define sCardDesc_237 sCardDesc_7
 static const u8 sCardM1Name_237[] = _("Seething Anger");
 static const u8 sCardM1Desc_237[] = _("Flip coin per damage\ncounter. +10 HP per head.");
 static const u8 sCardM2Name_237[] = _("Fling");
 static const u8 sCardM2Desc_237[] = _("50 HP. Switch foe Active\nwith a Benched mon.");
-static const u8 sCardName_238[] = _("Machamp");
-static const u8 sCardDesc_238[] = _("Beginning Pokémon\nRare Rarity");
+#define sCardName_238 sCardName_237
+#define sCardDesc_238 sCardDesc_19
 static const u8 sCardPwrName_238[] = _("Strikes Back");
 static const u8 sCardPwrDesc_238[] = _("Deals 10 HP counter damage\nwhen hit by an attack.");
 static const u8 sCardM1Name_238[] = _("Seismic Toss");
-static const u8 sCardM1Desc_238[] = _("Deals 60 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_238 sCardM1Desc_8
 static const u8 sCardName_239[] = _("Dark Machamp");
-static const u8 sCardDesc_239[] = _("Team Rocket\nRare Rarity");
-static const u8 sCardM1Name_239[] = _("Mega Punch");
-static const u8 sCardM1Desc_239[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_239[] = _("Fling");
+#define sCardDesc_239 sCardDesc_24
+#define sCardM1Name_239 sCardM2Name_29
+#define sCardM1Desc_239 sCardM2Desc_1
+#define sCardM2Name_239 sCardM2Name_237
 static const u8 sCardM2Desc_239[] = _("Return foe Active to\nhand (needs Bench).");
 static const u8 sCardName_240[] = _("Geodude");
-static const u8 sCardDesc_240[] = _("Legendary Power\nCommon Rarity");
-static const u8 sCardM1Name_240[] = _("Tackle");
-static const u8 sCardM1Desc_240[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_240 sCardDesc_11
+#define sCardM1Name_240 sCardM1Name_1
+#define sCardM1Desc_240 sCardM1Desc_1
 static const u8 sCardM2Name_240[] = _("Harden");
-static const u8 sCardM2Desc_240[] = _("Reduce next attack\ndamage by 20.");
-static const u8 sCardName_241[] = _("Geodude");
-static const u8 sCardDesc_241[] = _("Sky Flying Pokémon\nCommon Rarity");
+#define sCardM2Desc_240 sCardM2Desc_61
+#define sCardName_241 sCardName_240
+#define sCardDesc_241 sCardDesc_37
 static const u8 sCardM1Name_241[] = _("Stone Barrage");
-static const u8 sCardM1Desc_241[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
+#define sCardM1Desc_241 sCardM1Desc_26
 static const u8 sCardName_242[] = _("Graveler");
-static const u8 sCardDesc_242[] = _("Psychic Battle\nUncommon Rarity");
+#define sCardDesc_242 sCardDesc_4
 static const u8 sCardM1Name_242[] = _("Boulder Smash");
 static const u8 sCardM1Desc_242[] = _("Flip 2 coins. Heads: 10 HP\nto chosen foe Bench mon.");
-static const u8 sCardName_243[] = _("Graveler");
-static const u8 sCardDesc_243[] = _("Sky Flying Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_243[] = _("Stone Barrage");
-static const u8 sCardM1Desc_243[] = _("Flip coins: deals 20 damage\ntimes number of heads.");
-static const u8 sCardM2Name_243[] = _("Earthquake");
-static const u8 sCardM2Desc_243[] = _("Deals 10 HP to each of\nyour own Benched mon.");
-static const u8 sCardName_244[] = _("Graveler");
-static const u8 sCardDesc_244[] = _("Legendary Power\nUncommon Rarity");
-static const u8 sCardM1Name_244[] = _("Harden");
+#define sCardName_243 sCardName_242
+#define sCardDesc_243 sCardDesc_3
+#define sCardM1Name_243 sCardM1Name_241
+#define sCardM1Desc_243 sCardM1Desc_208
+#define sCardM2Name_243 sCardM2Name_222
+#define sCardM2Desc_243 sCardM2Desc_222
+#define sCardName_244 sCardName_242
+#define sCardDesc_244 sCardDesc_13
+#define sCardM1Name_244 sCardM2Name_240
 static const u8 sCardM1Desc_244[] = _("Reduce next attack\ndamage by 30.");
 static const u8 sCardM2Name_244[] = _("Rock Throw");
-static const u8 sCardM2Desc_244[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_244 sCardM2Desc_5
 static const u8 sCardName_245[] = _("Golem");
-static const u8 sCardDesc_245[] = _("Island of Fossil\nUncommon Rarity");
+#define sCardDesc_245 sCardDesc_38
 static const u8 sCardM1Name_245[] = _("Avalanche");
-static const u8 sCardM1Desc_245[] = _("Deals 60 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_245[] = _("Selfdestruct");
-static const u8 sCardM2Desc_245[] = _("Deals its damage to\nboth Active Pokémon.");
-static const u8 sCardName_246[] = _("Golem");
-static const u8 sCardDesc_246[] = _("Promo Pokémon\nRare Rarity");
-static const u8 sCardM1Name_246[] = _("Rollout");
-static const u8 sCardM1Desc_246[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_245 sCardM1Desc_8
+#define sCardM2Name_245 sCardM2Name_70
+#define sCardM2Desc_245 sCardM2Desc_70
+#define sCardName_246 sCardName_245
+#define sCardDesc_246 sCardDesc_7
+#define sCardM1Name_246 sCardM1Name_17
+#define sCardM1Desc_246 sCardM2Desc_35
 static const u8 sCardM2Name_246[] = _("Rock Blast");
 static const u8 sCardM2Desc_246[] = _("Discard up to 2 Fighting\nEnergy; hit Bench 20.");
 static const u8 sCardName_247[] = _("Onix");
-static const u8 sCardDesc_247[] = _("Beginning Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_247[] = _("Rock Throw");
-static const u8 sCardM1Desc_247[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_247[] = _("Harden");
-static const u8 sCardM2Desc_247[] = _("Reduce next attack\ndamage by 30.");
-static const u8 sCardName_248[] = _("Onix");
-static const u8 sCardDesc_248[] = _("Ambition Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_248[] = _("Bind");
-static const u8 sCardM1Desc_248[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardDesc_247 sCardDesc_1
+#define sCardM1Name_247 sCardM2Name_244
+#define sCardM1Desc_247 sCardM1Desc_1
+#define sCardM2Name_247 sCardM2Name_240
+#define sCardM2Desc_247 sCardM1Desc_244
+#define sCardName_248 sCardName_247
+#define sCardDesc_248 sCardDesc_6
+#define sCardM1Name_248 sCardM1Name_72
+#define sCardM1Desc_248 sCardM1Desc_11
 static const u8 sCardM2Name_248[] = _("Rock Seal");
-static const u8 sCardM2Desc_248[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM2Desc_248 sCardM1Desc_27
 static const u8 sCardName_249[] = _("Cubone");
-static const u8 sCardDesc_249[] = _("Sky Flying Pokémon\nCommon Rarity");
+#define sCardDesc_249 sCardDesc_37
 static const u8 sCardM1Name_249[] = _("Snivel");
-static const u8 sCardM1Desc_249[] = _("Reduce next attack\ndamage by 20.");
-static const u8 sCardM2Name_249[] = _("Rage");
-static const u8 sCardM2Desc_249[] = _("Deals +10 extra damage per\n10 HP damage on this mon.");
-static const u8 sCardName_250[] = _("Cubone");
-static const u8 sCardDesc_250[] = _("Legendary Power\nCommon Rarity");
+#define sCardM1Desc_249 sCardM2Desc_61
+#define sCardM2Name_249 sCardM2Name_107
+#define sCardM2Desc_249 sCardM2Desc_107
+#define sCardName_250 sCardName_249
+#define sCardDesc_250 sCardDesc_11
 static const u8 sCardM1Name_250[] = _("Bone Toss");
 static const u8 sCardM1Desc_250[] = _("Flip coin. Heads: 30 HP;\ntails: 10 to foe Bench.");
 static const u8 sCardName_251[] = _("Marowak");
-static const u8 sCardDesc_251[] = _("Sky Flying Pokémon\nUncommon Rarity");
+#define sCardDesc_251 sCardDesc_3
 static const u8 sCardM1Name_251[] = _("Bonemerang");
-static const u8 sCardM1Desc_251[] = _("Flip coins: deals 30 damage\ntimes number of heads.");
+#define sCardM1Desc_251 sCardM2Desc_27
 static const u8 sCardM2Name_251[] = _("Call for Friend");
 static const u8 sCardM2Desc_251[] = _("Search deck for a\nFighting Basic to Bench.");
-static const u8 sCardName_252[] = _("Marowak");
-static const u8 sCardDesc_252[] = _("Legendary Power\nUncommon Rarity");
+#define sCardName_252 sCardName_251
+#define sCardDesc_252 sCardDesc_13
 static const u8 sCardM1Name_252[] = _("Bone Attack");
-static const u8 sCardM1Desc_252[] = _("Flip coin. Heads: foe\nActive can't attack.");
+#define sCardM1Desc_252 sCardM1Desc_25
 static const u8 sCardM2Name_252[] = _("Wail");
 static const u8 sCardM2Desc_252[] = _("Each player adds 1 Basic\nfrom deck to Bench.");
 static const u8 sCardName_253[] = _("Dark Marowak");
-static const u8 sCardDesc_253[] = _("Ambition Pokémon\nUncommon Rarity");
+#define sCardDesc_253 sCardDesc_6
 static const u8 sCardM1Name_253[] = _("Bone Headbutt");
 static const u8 sCardM1Desc_253[] = _("0-20 HP to each foe Bench,\nthen switch foe Active.");
 static const u8 sCardName_254[] = _("Hitmonlee");
-static const u8 sCardDesc_254[] = _("Legendary Power\nRare Rarity");
-static const u8 sCardM1Name_254[] = _("Double Kick");
-static const u8 sCardM1Desc_254[] = _("Flip coins: deals 30 damage\ntimes number of heads.");
+#define sCardDesc_254 sCardDesc_8
+#define sCardM1Name_254 sCardM2Name_28
+#define sCardM1Desc_254 sCardM2Desc_27
 static const u8 sCardM2Name_254[] = _("Rolling Kick");
-static const u8 sCardM2Desc_254[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_255[] = _("Hitmonlee");
-static const u8 sCardDesc_255[] = _("Sky Flying Pokémon\nRare Rarity");
+#define sCardM2Desc_254 sCardM1Desc_11
+#define sCardName_255 sCardName_254
+#define sCardDesc_255 sCardDesc_69
 static const u8 sCardM1Name_255[] = _("Stretch Kick");
 static const u8 sCardM1Desc_255[] = _("Deal 20 HP to a chosen\nfoe Bench Pokemon.");
 static const u8 sCardM2Name_255[] = _("High Jump Kick");
-static const u8 sCardM2Desc_255[] = _("Deals 50 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_255 sCardM2Desc_29
 static const u8 sCardName_256[] = _("Hitmonchan");
-static const u8 sCardDesc_256[] = _("Sky Flying Pokémon\nRare Rarity");
+#define sCardDesc_256 sCardDesc_69
 static const u8 sCardM1Name_256[] = _("Mach Punch");
 static const u8 sCardM1Desc_256[] = _("Flip coin. Heads: 10 HP\nto chosen foe Bench.");
-static const u8 sCardName_257[] = _("Hitmonchan");
-static const u8 sCardDesc_257[] = _("Beginning Pokémon\nRare Rarity");
+#define sCardName_257 sCardName_256
+#define sCardDesc_257 sCardDesc_19
 static const u8 sCardM1Name_257[] = _("Jab");
-static const u8 sCardM1Desc_257[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_257 sCardM2Desc_35
 static const u8 sCardM2Name_257[] = _("Special Punch");
-static const u8 sCardM2Desc_257[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_257 sCardM2Desc_5
 static const u8 sCardName_258[] = _("Rhyhorn");
-static const u8 sCardDesc_258[] = _("Legendary Power\nCommon Rarity");
+#define sCardDesc_258 sCardDesc_11
 static const u8 sCardM1Name_258[] = _("Leer");
-static const u8 sCardM1Desc_258[] = _("Reduce next attack\ndamage by 20.");
-static const u8 sCardM2Name_258[] = _("Horn Attack");
-static const u8 sCardM2Desc_258[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_258 sCardM2Desc_61
+#define sCardM2Name_258 sCardM1Name_151
+#define sCardM2Desc_258 sCardM2Desc_1
 static const u8 sCardName_259[] = _("Rhydon");
-static const u8 sCardDesc_259[] = _("Psychic Battle\nRare Rarity");
+#define sCardDesc_259 sCardDesc_89
 static const u8 sCardM1Name_259[] = _("Mountain Breaker");
 static const u8 sCardM1Desc_259[] = _("Discard top 5 deck cards.\nAdd Fighting Energy to hand.");
 static const u8 sCardM2Name_259[] = _("One-Two Strike");
-static const u8 sCardM2Desc_259[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_260[] = _("Rhydon");
-static const u8 sCardDesc_260[] = _("Legendary Power\nUncommon Rarity");
-static const u8 sCardM1Name_260[] = _("Horn Attack");
-static const u8 sCardM1Desc_260[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_260[] = _("Ram");
+#define sCardM2Desc_259 sCardM1Desc_27
+#define sCardName_260 sCardName_259
+#define sCardDesc_260 sCardDesc_13
+#define sCardM1Name_260 sCardM1Name_151
+#define sCardM1Desc_260 sCardM2Desc_1
+#define sCardM2Name_260 sCardM1Name_35
 static const u8 sCardM2Desc_260[] = _("20 HP to self. Switch foe\nActive even if this mon is KOed.");
 static const u8 sCardName_261[] = _("Kabuto");
-static const u8 sCardDesc_261[] = _("Island of Fossil\nCommon Rarity");
+#define sCardDesc_261 sCardDesc_20
 static const u8 sCardPwrName_261[] = _("Kabuto Armor");
 static const u8 sCardPwrDesc_261[] = _("Halves all attack damage\ndone to this Pokémon.");
-static const u8 sCardM1Name_261[] = _("Scratch");
-static const u8 sCardM1Desc_261[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_262[] = _("Kabuto");
-static const u8 sCardDesc_262[] = _("Team Rocket\nUncommon Rarity");
+#define sCardM1Name_261 sCardM1Name_47
+#define sCardM1Desc_261 sCardM1Desc_1
+#define sCardName_262 sCardName_261
+#define sCardDesc_262 sCardDesc_63
 static const u8 sCardPwrName_262[] = _("Fossilize");
 static const u8 sCardPwrDesc_262[] = _("Flip coin: heads devolves 1\nevolved Fossil Pokémon.");
 static const u8 sCardM1Name_262[] = _("Sharp Claws");
-static const u8 sCardM1Desc_262[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Desc_262 sCardM1Desc_27
 static const u8 sCardName_263[] = _("Kabutops");
-static const u8 sCardDesc_263[] = _("Psychic Battle\nRare Rarity");
+#define sCardDesc_263 sCardDesc_89
 static const u8 sCardM1Name_263[] = _("Sharp Sickle");
-static const u8 sCardM1Desc_263[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_263 sCardM2Desc_1
 static const u8 sCardM2Name_263[] = _("Absorb");
-static const u8 sCardM2Desc_263[] = _("Heals 20 HP of damage from\nthis Pokémon.");
+#define sCardM2Desc_263 sCardM1Desc_2
 static const u8 sCardName_264[] = _("Aerodactyl");
-static const u8 sCardDesc_264[] = _("Team Rocket\nRare Rarity");
+#define sCardDesc_264 sCardDesc_24
 static const u8 sCardPwrName_264[] = _("Prehistoric Power");
 static const u8 sCardPwrDesc_264[] = _("Prevents playing Evolution\ncards while in play.");
-static const u8 sCardM1Name_264[] = _("Wing Attack");
-static const u8 sCardM1Desc_264[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_265[] = _("Aerodactyl");
-static const u8 sCardDesc_265[] = _("Island of Fossil\nUncommon Rarity");
-static const u8 sCardM1Name_265[] = _("Supersonic");
-static const u8 sCardM1Desc_265[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardM1Name_264 sCardM1Name_39
+#define sCardM1Desc_264 sCardM2Desc_1
+#define sCardName_265 sCardName_264
+#define sCardDesc_265 sCardDesc_38
+#define sCardM1Name_265 sCardM1Name_28
+#define sCardM1Desc_265 sCardM1Desc_12
 static const u8 sCardM2Name_265[] = _("Tailspin Attack");
-static const u8 sCardM2Desc_265[] = _("Powerful strike; user also\ntakes 20 HP recoil damage.");
+#define sCardM2Desc_265 sCardM1Desc_69
 static const u8 sCardName_266[] = _("Abra");
-static const u8 sCardDesc_266[] = _("Sky Flying Pokémon\nCommon Rarity");
+#define sCardDesc_266 sCardDesc_37
 static const u8 sCardM1Name_266[] = _("Psychic Beam");
 static const u8 sCardM1Desc_266[] = _("10 HP to foe Active.\nFlip coin: discard Energy.");
-static const u8 sCardName_267[] = _("Abra");
-static const u8 sCardDesc_267[] = _("Legendary Power\nCommon Rarity");
-static const u8 sCardM1Name_267[] = _("Psyshock");
-static const u8 sCardM1Desc_267[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_268[] = _("Abra");
-static const u8 sCardDesc_268[] = _("Team Rocket\nCommon Rarity");
+#define sCardName_267 sCardName_266
+#define sCardDesc_267 sCardDesc_11
+#define sCardM1Name_267 sCardM1Name_125
+#define sCardM1Desc_267 sCardM1Desc_11
+#define sCardName_268 sCardName_266
+#define sCardDesc_268 sCardDesc_21
 static const u8 sCardM1Name_268[] = _("Vanish");
 static const u8 sCardM1Desc_268[] = _("Return Abra to hand\n(requires a Bench).");
-static const u8 sCardM2Name_268[] = _("Psyshock");
-static const u8 sCardM2Desc_268[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM2Name_268 sCardM1Name_125
+#define sCardM2Desc_268 sCardM1Desc_11
 static const u8 sCardName_269[] = _("Kadabra");
-static const u8 sCardDesc_269[] = _("Legendary Power\nUncommon Rarity");
-static const u8 sCardM1Name_269[] = _("Recover");
-static const u8 sCardM1Desc_269[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
-static const u8 sCardM2Name_269[] = _("Super Psy");
-static const u8 sCardM2Desc_269[] = _("Deals 50 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_270[] = _("Kadabra");
-static const u8 sCardDesc_270[] = _("Sky Flying Pokémon\nRare Rarity");
+#define sCardDesc_269 sCardDesc_13
+#define sCardM1Name_269 sCardM1Name_155
+#define sCardM1Desc_269 sCardM2Desc_79
+#define sCardM2Name_269 sCardM2Name_127
+#define sCardM2Desc_269 sCardM2Desc_29
+#define sCardName_270 sCardName_269
+#define sCardDesc_270 sCardDesc_69
 static const u8 sCardM1Name_270[] = _("Psycho Panic");
-static const u8 sCardM1Desc_270[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_270 sCardM2Desc_1
 static const u8 sCardM2Name_270[] = _("Blink");
 static const u8 sCardM2Desc_270[] = _("30 HP. Reduce next\ndamage by 20.");
 static const u8 sCardName_271[] = _("Dark Kadabra");
-static const u8 sCardDesc_271[] = _("Team Rocket\nUncommon Rarity");
+#define sCardDesc_271 sCardDesc_63
 static const u8 sCardPwrName_271[] = _("Matter Exchange");
 static const u8 sCardPwrDesc_271[] = _("Discard 1 card. Draw 2\nif it was a Pokémon.");
 static const u8 sCardM1Name_271[] = _("Mind Shock");
-static const u8 sCardM1Desc_271[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_271 sCardM2Desc_1
 static const u8 sCardName_272[] = _("Alakazam");
-static const u8 sCardDesc_272[] = _("Island of Fossil\nRare Rarity");
+#define sCardDesc_272 sCardDesc_23
 static const u8 sCardPwrName_272[] = _("Damage Swap");
 static const u8 sCardPwrDesc_272[] = _("Move 10 HP damage between\nyour Pokémon in play.");
-static const u8 sCardM1Name_272[] = _("Confuse Ray");
-static const u8 sCardM1Desc_272[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
-static const u8 sCardName_273[] = _("Alakazam");
-static const u8 sCardDesc_273[] = _("Promo Pokémon\nRare Rarity");
-static const u8 sCardM1Name_273[] = _("Psycho Panic");
-static const u8 sCardM1Desc_273[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM1Name_272 sCardM1Name_86
+#define sCardM1Desc_272 sCardM1Desc_12
+#define sCardName_273 sCardName_272
+#define sCardDesc_273 sCardDesc_7
+#define sCardM1Name_273 sCardM1Name_270
+#define sCardM1Desc_273 sCardM2Desc_1
 static const u8 sCardM2Name_273[] = _("Trans Damage");
-static const u8 sCardM2Desc_273[] = _("Discards 1 Energy attached\nto the Defending Pokémon.");
+#define sCardM2Desc_273 sCardM2Desc_57
 static const u8 sCardName_274[] = _("Dark Alakazam");
-static const u8 sCardDesc_274[] = _("Team Rocket\nRare Rarity");
+#define sCardDesc_274 sCardDesc_24
 static const u8 sCardM1Name_274[] = _("Teleport Blast");
 static const u8 sCardM1Desc_274[] = _("30 HP. Switch this mon\nwith a Bench Pokemon.");
-static const u8 sCardM2Name_274[] = _("Mind Shock");
-static const u8 sCardM2Desc_274[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
+#define sCardM2Name_274 sCardM1Name_271
+#define sCardM2Desc_274 sCardM2Desc_5
 static const u8 sCardName_275[] = _("Slowpoke");
-static const u8 sCardDesc_275[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_275[] = _("Headbutt");
-static const u8 sCardM1Desc_275[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_275[] = _("Amnesia");
-static const u8 sCardM2Desc_275[] = _("Disables 1 of the foe's\nattacks on their next turn.");
-static const u8 sCardName_276[] = _("Slowpoke");
-static const u8 sCardDesc_276[] = _("Ambition Pokémon\nCommon Rarity");
+#define sCardDesc_275 sCardDesc_94
+#define sCardM1Name_275 sCardM1Name_137
+#define sCardM1Desc_275 sCardM1Desc_1
+#define sCardM2Name_275 sCardM1Name_130
+#define sCardM2Desc_275 sCardM1Desc_52
+#define sCardName_276 sCardName_275
+#define sCardDesc_276 sCardDesc_2
 static const u8 sCardM1Name_276[] = _("Afternoon Nap");
 static const u8 sCardM1Desc_276[] = _("Attach 1 Psychic Energy\nto Slowpoke; heal 10.");
-static const u8 sCardM2Name_276[] = _("Headbutt");
-static const u8 sCardM2Desc_276[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_277[] = _("Slowpoke");
-static const u8 sCardDesc_277[] = _("Island of Fossil\nCommon Rarity");
+#define sCardM2Name_276 sCardM1Name_137
+#define sCardM2Desc_276 sCardM1Desc_1
+#define sCardName_277 sCardName_275
+#define sCardDesc_277 sCardDesc_20
 static const u8 sCardM1Name_277[] = _("Spacing Out");
-static const u8 sCardM1Desc_277[] = _("Heals 20 HP of damage from\nthis Pokémon.");
+#define sCardM1Desc_277 sCardM1Desc_2
 static const u8 sCardM2Name_277[] = _("Scavenge");
-static const u8 sCardM2Desc_277[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
+#define sCardM2Desc_277 sCardM2Desc_79
 static const u8 sCardName_278[] = _("Slowbro");
-static const u8 sCardDesc_278[] = _("Island of Fossil\nUncommon Rarity");
+#define sCardDesc_278 sCardDesc_38
 static const u8 sCardPwrName_278[] = _("Strange Behavior");
 static const u8 sCardPwrDesc_278[] = _("Transfer 10 HP damage from\nyour Pokémon to Slowbro.");
-static const u8 sCardM1Name_278[] = _("Psyshock");
-static const u8 sCardM1Desc_278[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_279[] = _("Slowbro");
-static const u8 sCardDesc_279[] = _("Sky Flying Pokémon\nCommon Rarity");
+#define sCardM1Name_278 sCardM1Name_125
+#define sCardM1Desc_278 sCardM1Desc_11
+#define sCardName_279 sCardName_278
+#define sCardDesc_279 sCardDesc_37
 static const u8 sCardM1Name_279[] = _("Big Yawn");
-static const u8 sCardM1Desc_279[] = _("The Defending Pokémon is\nnow Asleep.");
+#define sCardM1Desc_279 sCardM1Desc_42
 static const u8 sCardM2Name_279[] = _("Big Snore");
-static const u8 sCardM2Desc_279[] = _("The Defending Pokémon is\nnow Asleep.");
+#define sCardM2Desc_279 sCardM1Desc_42
 static const u8 sCardName_280[] = _("Dark Slowbro");
-static const u8 sCardDesc_280[] = _("Ambition Pokémon\nRare Rarity");
+#define sCardDesc_280 sCardDesc_10
 static const u8 sCardPwrName_280[] = _("Reel In");
 static const u8 sCardPwrDesc_280[] = _("On play: recover up to 3\nPokemon from discard.");
 static const u8 sCardM1Name_280[] = _("Fickle Attack");
-static const u8 sCardM1Desc_280[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Desc_280 sCardM1Desc_27
 static const u8 sCardName_281[] = _("Gastly");
-static const u8 sCardDesc_281[] = _("Beginning Pokémon\nCommon Rarity");
+#define sCardDesc_281 sCardDesc_1
 static const u8 sCardM1Name_281[] = _("Sleeping Gas");
-static const u8 sCardM1Desc_281[] = _("Flip a coin. If heads, the\nDefending mon is Asleep.");
+#define sCardM1Desc_281 sCardM1Desc_162
 static const u8 sCardM2Name_281[] = _("Destiny Bond");
 static const u8 sCardM2Desc_281[] = _("Discard 1 Energy: reduce\nnext hit; deal 10.");
-static const u8 sCardName_282[] = _("Gastly");
-static const u8 sCardDesc_282[] = _("Island of Fossil\nCommon Rarity");
+#define sCardName_282 sCardName_281
+#define sCardDesc_282 sCardDesc_20
 static const u8 sCardM1Name_282[] = _("Spookify");
 static const u8 sCardM1Desc_282[] = _("Foe Active can't\nattack next turn.");
 static const u8 sCardM2Name_282[] = _("Fade to Black");
-static const u8 sCardM2Desc_282[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
-static const u8 sCardName_283[] = _("Gastly");
-static const u8 sCardDesc_283[] = _("Psychic Battle\nUncommon Rarity");
+#define sCardM2Desc_282 sCardM1Desc_12
+#define sCardName_283 sCardName_281
+#define sCardDesc_283 sCardDesc_4
 static const u8 sCardM1Name_283[] = _("Lick");
-static const u8 sCardM1Desc_283[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM1Desc_283 sCardM1Desc_11
 static const u8 sCardM2Name_283[] = _("Energy Conversion");
 static const u8 sCardM2Desc_283[] = _("Discard 1 Energy: draw 2;\nGastly takes 10.");
 static const u8 sCardName_284[] = _("Haunter");
-static const u8 sCardDesc_284[] = _("Psychic Battle\nRare Rarity");
+#define sCardDesc_284 sCardDesc_89
 static const u8 sCardPwrName_284[] = _("Transparency");
 static const u8 sCardPwrDesc_284[] = _("Flip coin when attacked: if\nheads, prevent all damage.");
 static const u8 sCardM1Name_284[] = _("Nightmare");
-static const u8 sCardM1Desc_284[] = _("The Defending Pokémon is\nnow Asleep.");
-static const u8 sCardName_285[] = _("Haunter");
-static const u8 sCardDesc_285[] = _("Beginning Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_285[] = _("Hypnosis");
-static const u8 sCardM1Desc_285[] = _("The Defending Pokémon is\nnow Asleep.");
+#define sCardM1Desc_284 sCardM1Desc_42
+#define sCardName_285 sCardName_284
+#define sCardDesc_285 sCardDesc_5
+#define sCardM1Name_285 sCardM1Name_64
+#define sCardM1Desc_285 sCardM1Desc_42
 static const u8 sCardM2Name_285[] = _("Dream Eater");
-static const u8 sCardM2Desc_285[] = _("The Defending Pokémon is\nnow Asleep.");
-static const u8 sCardName_286[] = _("Haunter");
-static const u8 sCardDesc_286[] = _("Sky Flying Pokémon\nRare Rarity");
+#define sCardM2Desc_285 sCardM1Desc_42
+#define sCardName_286 sCardName_284
+#define sCardDesc_286 sCardDesc_69
 static const u8 sCardM1Name_286[] = _("Eerie Light");
-static const u8 sCardM1Desc_286[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardM1Desc_286 sCardM1Desc_12
 static const u8 sCardM2Name_286[] = _("Grudge");
-static const u8 sCardM2Desc_286[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_287[] = _("Haunter");
-static const u8 sCardDesc_287[] = _("Island of Fossil\nUncommon Rarity");
+#define sCardM2Desc_286 sCardM1Desc_27
+#define sCardName_287 sCardName_284
+#define sCardDesc_287 sCardDesc_38
 static const u8 sCardM1Name_287[] = _("Poltergeist");
 static const u8 sCardM1Desc_287[] = _("10 HP per Trainer card\nin the foe hand.");
 static const u8 sCardM2Name_287[] = _("Bad Dreams");
 static const u8 sCardM2Desc_287[] = _("Flip coin. Heads: Asleep;\ntails: Confused.");
 static const u8 sCardName_288[] = _("Dark Haunter");
-static const u8 sCardDesc_288[] = _("Ambition Pokémon\nUncommon Rarity");
+#define sCardDesc_288 sCardDesc_6
 static const u8 sCardM1Name_288[] = _("Bother");
-static const u8 sCardM1Desc_288[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Desc_288 sCardM1Desc_27
 static const u8 sCardName_289[] = _("Gengar");
-static const u8 sCardDesc_289[] = _("Island of Fossil\nRare Rarity");
+#define sCardDesc_289 sCardDesc_23
 static const u8 sCardPwrName_289[] = _("Curse");
 static const u8 sCardPwrDesc_289[] = _("Move 10 HP damage between 2\nof opponent's Pokémon.");
 static const u8 sCardM1Name_289[] = _("Dark Mind");
 static const u8 sCardM1Desc_289[] = _("30 HP. Deals 10 HP to\n1 foe Benched mon.");
-static const u8 sCardName_290[] = _("Gengar");
-static const u8 sCardDesc_290[] = _("Promo Pokémon\nRare Rarity");
+#define sCardName_290 sCardName_289
+#define sCardDesc_290 sCardDesc_7
 static const u8 sCardPwrName_290[] = _("Power of Darkness");
 static const u8 sCardPwrDesc_290[] = _("Flip coin on play: heads\nreturns 1 foe mon to hand.");
 static const u8 sCardM1Name_290[] = _("Psy Horror");
-static const u8 sCardM1Desc_290[] = _("Flip coin. Heads: Asleep;\ntails: Confused.");
+#define sCardM1Desc_290 sCardM2Desc_287
 static const u8 sCardName_291[] = _("Dark Gengar");
-static const u8 sCardDesc_291[] = _("Ambition Pokémon\nRare Rarity");
+#define sCardDesc_291 sCardDesc_10
 static const u8 sCardPwrName_291[] = _("Play Tricks");
 static const u8 sCardPwrDesc_291[] = _("Redistribute damage among\nopponent's Pokémon.");
 static const u8 sCardM1Name_291[] = _("Push Aside");
 static const u8 sCardM1Desc_291[] = _("Flip coin. Heads: foe\nshuffles 1 card away.");
 static const u8 sCardName_292[] = _("Drowzee");
-static const u8 sCardDesc_292[] = _("Ambition Pokémon\nCommon Rarity");
+#define sCardDesc_292 sCardDesc_2
 static const u8 sCardPwrName_292[] = _("Long-Distance Hypnosis");
 static const u8 sCardPwrDesc_292[] = _("Flip coin: heads puts foe\nto Sleep; tails sleeps you.");
-static const u8 sCardM1Name_292[] = _("Nightmare");
-static const u8 sCardM1Desc_292[] = _("The Defending Pokémon is\nnow Asleep.");
-static const u8 sCardName_293[] = _("Drowzee");
-static const u8 sCardDesc_293[] = _("Beginning Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_293[] = _("Pound");
-static const u8 sCardM1Desc_293[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_293[] = _("Confuse Ray");
-static const u8 sCardM2Desc_293[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardM1Name_292 sCardM1Name_284
+#define sCardM1Desc_292 sCardM1Desc_42
+#define sCardName_293 sCardName_292
+#define sCardDesc_293 sCardDesc_1
+#define sCardM1Name_293 sCardM2Name_115
+#define sCardM1Desc_293 sCardM1Desc_1
+#define sCardM2Name_293 sCardM1Name_86
+#define sCardM2Desc_293 sCardM1Desc_12
 static const u8 sCardName_294[] = _("Hypno");
-static const u8 sCardDesc_294[] = _("Island of Fossil\nUncommon Rarity");
+#define sCardDesc_294 sCardDesc_38
 static const u8 sCardPwrName_294[] = _("Puppet Master");
 static const u8 sCardPwrDesc_294[] = _("Allows Clefairy Doll to use\nHypno's attacks.");
-static const u8 sCardM1Name_294[] = _("Mind Shock");
-static const u8 sCardM1Desc_294[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_295[] = _("Hypno");
-static const u8 sCardDesc_295[] = _("Beginning Pokémon\nRare Rarity");
+#define sCardM1Name_294 sCardM1Name_271
+#define sCardM1Desc_294 sCardM2Desc_1
+#define sCardName_295 sCardName_294
+#define sCardDesc_295 sCardDesc_19
 static const u8 sCardM1Name_295[] = _("Prophecy");
 static const u8 sCardM1Desc_295[] = _("Reorder top 3 deck\ncards, Trainers first.");
-static const u8 sCardM2Name_295[] = _("Dark Mind");
-static const u8 sCardM2Desc_295[] = _("30 HP. Deals 10 HP to\n1 foe Benched mon.");
+#define sCardM2Name_295 sCardM1Name_289
+#define sCardM2Desc_295 sCardM1Desc_289
 static const u8 sCardName_296[] = _("Dark Hypno");
-static const u8 sCardDesc_296[] = _("Ambition Pokémon\nRare Rarity");
+#define sCardDesc_296 sCardDesc_10
 static const u8 sCardM1Name_296[] = _("Psypunch");
-static const u8 sCardM1Desc_296[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_296 sCardM2Desc_35
 static const u8 sCardM2Name_296[] = _("Bench Manipulation");
-static const u8 sCardM2Desc_296[] = _("Flip coins: deals 20 damage\ntimes number of heads.");
+#define sCardM2Desc_296 sCardM1Desc_208
 static const u8 sCardName_297[] = _("Mr. Mime");
-static const u8 sCardDesc_297[] = _("Team Rocket\nRare Rarity");
+#define sCardDesc_297 sCardDesc_24
 static const u8 sCardPwrName_297[] = _("Dampening Shield");
 static const u8 sCardPwrDesc_297[] = _("Negates Weakness for all\nmon in play while Bench.");
 static const u8 sCardM1Name_297[] = _("Juggling");
-static const u8 sCardM1Desc_297[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
-static const u8 sCardName_298[] = _("Mr. Mime");
-static const u8 sCardDesc_298[] = _("Psychic Battle\nRare Rarity");
+#define sCardM1Desc_297 sCardM1Desc_26
+#define sCardName_298 sCardName_297
+#define sCardDesc_298 sCardDesc_89
 static const u8 sCardPwrName_298[] = _("Invisible Wall");
 static const u8 sCardPwrDesc_298[] = _("Blocks attacks that deal\n30 or more HP damage.");
 static const u8 sCardM1Name_298[] = _("Meditate");
-static const u8 sCardM1Desc_298[] = _("Deals +10 extra damage per\n10 HP damage on this mon.");
+#define sCardM1Desc_298 sCardM2Desc_107
 static const u8 sCardName_299[] = _("Jynx");
-static const u8 sCardDesc_299[] = _("Team Rocket\nRare Rarity");
+#define sCardDesc_299 sCardDesc_24
 static const u8 sCardM1Name_299[] = _("Ice Punch");
-static const u8 sCardM1Desc_299[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardM1Desc_299 sCardM1Desc_11
 static const u8 sCardM2Name_299[] = _("Cold Breath");
-static const u8 sCardM2Desc_299[] = _("Flip a coin. If heads, the\nDefending mon is Asleep.");
-static const u8 sCardName_300[] = _("Jynx");
-static const u8 sCardDesc_300[] = _("Island of Fossil\nUncommon Rarity");
-static const u8 sCardM1Name_300[] = _("Doubleslap");
-static const u8 sCardM1Desc_300[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
-static const u8 sCardM2Name_300[] = _("Meditate");
-static const u8 sCardM2Desc_300[] = _("Deals +10 extra damage per\n10 HP damage on this mon.");
-static const u8 sCardName_301[] = _("Jynx");
-static const u8 sCardDesc_301[] = _("Beginning Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_301[] = _("Pound");
-static const u8 sCardM1Desc_301[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_301[] = _("Doubleslap");
-static const u8 sCardM2Desc_301[] = _("Flip coins: deals 20 damage\ntimes number of heads.");
+#define sCardM2Desc_299 sCardM1Desc_162
+#define sCardName_300 sCardName_299
+#define sCardDesc_300 sCardDesc_38
+#define sCardM1Name_300 sCardM1Name_119
+#define sCardM1Desc_300 sCardM1Desc_26
+#define sCardM2Name_300 sCardM1Name_298
+#define sCardM2Desc_300 sCardM2Desc_107
+#define sCardName_301 sCardName_299
+#define sCardDesc_301 sCardDesc_5
+#define sCardM1Name_301 sCardM2Name_115
+#define sCardM1Desc_301 sCardM1Desc_1
+#define sCardM2Name_301 sCardM1Name_119
+#define sCardM2Desc_301 sCardM1Desc_208
 static const u8 sCardName_302[] = _("Mewtwo");
-static const u8 sCardDesc_302[] = _("Promo Pokémon\nRare Rarity");
-static const u8 sCardM1Name_302[] = _("Energy Spike");
+#define sCardDesc_302 sCardDesc_7
+#define sCardM1Name_302 sCardM2Name_202
 static const u8 sCardM1Desc_302[] = _("Attach 1 Psychic Energy\nto Mewtwo and draw 1.");
 static const u8 sCardM2Name_302[] = _("Telekinesis");
 static const u8 sCardM2Desc_302[] = _("Deal 30 HP to foe\nActive, ignore Weakness.");
-static const u8 sCardName_303[] = _("Mewtwo");
-static const u8 sCardDesc_303[] = _("Team Rocket\nRare Rarity");
-static const u8 sCardM1Name_303[] = _("Psychic");
-static const u8 sCardM1Desc_303[] = _("Deals +10 extra damage for\neach extra Energy attached.");
+#define sCardName_303 sCardName_302
+#define sCardDesc_303 sCardDesc_24
+#define sCardM1Name_303 sCardM1Name_126
+#define sCardM1Desc_303 sCardM1Desc_100
 static const u8 sCardM2Name_303[] = _("Barrier");
 static const u8 sCardM2Desc_303[] = _("Discard Psychic Energy.\nPrevent foe effects next turn.");
-static const u8 sCardName_304[] = _("Mewtwo");
-static const u8 sCardDesc_304[] = _("Legendary Power\nRare Rarity");
+#define sCardName_304 sCardName_302
+#define sCardDesc_304 sCardDesc_8
 static const u8 sCardM1Name_304[] = _("Psycrush");
-static const u8 sCardM1Desc_304[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
-static const u8 sCardM2Name_304[] = _("Super Psy");
-static const u8 sCardM2Desc_304[] = _("Deals 50 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_305[] = _("Mewtwo");
-static const u8 sCardDesc_305[] = _("Promo Pokémon\nNo Rarity");
+#define sCardM1Desc_304 sCardM1Desc_26
+#define sCardM2Name_304 sCardM2Name_127
+#define sCardM2Desc_304 sCardM2Desc_29
+#define sCardName_305 sCardName_302
+#define sCardDesc_305 sCardDesc_94
 static const u8 sCardM1Name_305[] = _("Energy Absorption");
 static const u8 sCardM1Desc_305[] = _("Attach 2 Psychic\nEnergy to Mewtwo.");
 static const u8 sCardM2Name_305[] = _("Psyburn");
-static const u8 sCardM2Desc_305[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_306[] = _("Mewtwo");
-static const u8 sCardDesc_306[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_306[] = _("Energy Absorption");
-static const u8 sCardM1Desc_306[] = _("Attach 2 Psychic\nEnergy to Mewtwo.");
-static const u8 sCardM2Name_306[] = _("Psyburn");
-static const u8 sCardM2Desc_306[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_307[] = _("Mewtwo");
-static const u8 sCardDesc_307[] = _("Psychic Battle\nRare Rarity");
+#define sCardM2Desc_305 sCardM2Desc_5
+#define sCardName_306 sCardName_302
+#define sCardDesc_306 sCardDesc_94
+#define sCardM1Name_306 sCardM1Name_305
+#define sCardM1Desc_306 sCardM1Desc_305
+#define sCardM2Name_306 sCardM2Name_305
+#define sCardM2Desc_306 sCardM2Desc_5
+#define sCardName_307 sCardName_302
+#define sCardDesc_307 sCardDesc_89
 static const u8 sCardM1Name_307[] = _("Complete Recovery");
-static const u8 sCardM1Desc_307[] = _("Heals 20 HP of damage from\nthis Pokémon.");
+#define sCardM1Desc_307 sCardM1Desc_2
 static const u8 sCardM2Name_307[] = _("Psycho Blast");
-static const u8 sCardM2Desc_307[] = _("Discards 1 Energy attached\nto the Defending Pokémon.");
+#define sCardM2Desc_307 sCardM2Desc_57
 static const u8 sCardName_308[] = _("Team GR's Mewtwo");
-static const u8 sCardDesc_308[] = _("Promo Pokémon\nRare Rarity");
+#define sCardDesc_308 sCardDesc_7
 static const u8 sCardPwrName_308[] = _("Dark Wave");
 static const u8 sCardPwrDesc_308[] = _("Your Dark Pokemon deal\n+0, +10 or +20 damage.");
 static const u8 sCardM1Name_308[] = _("Dark Amplification");
 static const u8 sCardM1Desc_308[] = _("Flip coin per Dark Bench\nmon. +20 HP per head.");
 static const u8 sCardName_309[] = _("Mew");
-static const u8 sCardDesc_309[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_309 sCardDesc_94
 static const u8 sCardPwrName_309[] = _("Neutralizing Shield");
 static const u8 sCardPwrDesc_309[] = _("Blocks attacks from evolved\nPokémon completely.");
-static const u8 sCardM1Name_309[] = _("Psyshock");
-static const u8 sCardM1Desc_309[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_310[] = _("Mew");
-static const u8 sCardDesc_310[] = _("Promo Pokémon\nRare Rarity");
+#define sCardM1Name_309 sCardM1Name_125
+#define sCardM1Desc_309 sCardM1Desc_11
+#define sCardName_310 sCardName_309
+#define sCardDesc_310 sCardDesc_7
 static const u8 sCardM1Name_310[] = _("Mystery Attack");
 static const u8 sCardM1Desc_310[] = _("Random 10-30 HP and\na random condition.");
-static const u8 sCardName_311[] = _("Mew");
-static const u8 sCardDesc_311[] = _("Psychic Battle\nRare Rarity");
+#define sCardName_311 sCardName_309
+#define sCardDesc_311 sCardDesc_89
 static const u8 sCardM1Name_311[] = _("Psywave");
-static const u8 sCardM1Desc_311[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
+#define sCardM1Desc_311 sCardM1Desc_26
 static const u8 sCardM2Name_311[] = _("Devolution Beam");
 static const u8 sCardM2Desc_311[] = _("Devolve foe Active\nand return its top card.");
 static const u8 sCardName_312[] = _("Pidgey");
-static const u8 sCardDesc_312[] = _("Psychic Battle\nCommon Rarity");
-static const u8 sCardM1Name_312[] = _("Whirlwind");
+#define sCardDesc_312 sCardDesc_16
+#define sCardM1Name_312 sCardM1Name_14
 static const u8 sCardM1Desc_312[] = _("10 HP. Switch foe Active\nwith a Benched mon.");
-static const u8 sCardName_313[] = _("Pidgey");
-static const u8 sCardDesc_313[] = _("Sky Flying Pokémon\nCommon Rarity");
+#define sCardName_313 sCardName_312
+#define sCardDesc_313 sCardDesc_37
 static const u8 sCardM1Name_313[] = _("Gust");
-static const u8 sCardM1Desc_313[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_313[] = _("Quick Attack");
-static const u8 sCardM2Desc_313[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Desc_313 sCardM1Desc_1
+#define sCardM2Name_313 sCardM1Name_94
+#define sCardM2Desc_313 sCardM1Desc_27
 static const u8 sCardName_314[] = _("Pidgeotto");
-static const u8 sCardDesc_314[] = _("Sky Flying Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_314[] = _("Whirlwind");
-static const u8 sCardM1Desc_314[] = _("20 HP. Switch foe Active\nwith a Benched mon.");
+#define sCardDesc_314 sCardDesc_3
+#define sCardM1Name_314 sCardM1Name_14
+#define sCardM1Desc_314 sCardM1Desc_14
 static const u8 sCardM2Name_314[] = _("Mirror Move");
 static const u8 sCardM2Desc_314[] = _("Equal to own damage,\nup to 40 HP.");
-static const u8 sCardName_315[] = _("Pidgeotto");
-static const u8 sCardDesc_315[] = _("Psychic Battle\nUncommon Rarity");
+#define sCardName_315 sCardName_314
+#define sCardDesc_315 sCardDesc_4
 static const u8 sCardM1Name_315[] = _("Twister");
-static const u8 sCardM1Desc_315[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardM2Name_315[] = _("Fly");
-static const u8 sCardM2Desc_315[] = _("Flip coin. Heads: 30 HP\nand block all effects.");
+#define sCardM1Desc_315 sCardM1Desc_27
+#define sCardM2Name_315 sCardM2Name_182
+#define sCardM2Desc_315 sCardM2Desc_182
 static const u8 sCardName_316[] = _("Pidgeot");
-static const u8 sCardDesc_316[] = _("Psychic Battle\nRare Rarity");
+#define sCardDesc_316 sCardDesc_89
 static const u8 sCardM1Name_316[] = _("Slicing Wind");
 static const u8 sCardM1Desc_316[] = _("Deal 30 HP to a random\nfoe Pokemon.");
 static const u8 sCardM2Name_316[] = _("Gale");
 static const u8 sCardM2Desc_316[] = _("Switch this mon and foe\nActive with random Bench.");
-static const u8 sCardName_317[] = _("Pidgeot");
-static const u8 sCardDesc_317[] = _("Sky Flying Pokémon\nRare Rarity");
-static const u8 sCardM1Name_317[] = _("Wing Attack");
-static const u8 sCardM1Desc_317[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardName_317 sCardName_316
+#define sCardDesc_317 sCardDesc_69
+#define sCardM1Name_317 sCardM1Name_39
+#define sCardM1Desc_317 sCardM2Desc_35
 static const u8 sCardM2Name_317[] = _("Hurricane");
-static const u8 sCardM2Desc_317[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_317 sCardM2Desc_1
 static const u8 sCardName_318[] = _("Rattata");
-static const u8 sCardDesc_318[] = _("Beginning Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_318[] = _("Bite");
-static const u8 sCardM1Desc_318[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_319[] = _("Rattata");
-static const u8 sCardDesc_319[] = _("Team Rocket\nCommon Rarity");
+#define sCardDesc_318 sCardDesc_1
+#define sCardM1Name_318 sCardM1Name_21
+#define sCardM1Desc_318 sCardM2Desc_35
+#define sCardName_319 sCardName_318
+#define sCardDesc_319 sCardDesc_21
 static const u8 sCardPwrName_319[] = _("Trickery");
 static const u8 sCardPwrDesc_319[] = _("Reveal top 2: take a\nTrainer; bottom the rest.");
-static const u8 sCardM1Name_319[] = _("Quick Attack");
-static const u8 sCardM1Desc_319[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_320[] = _("Rattata");
-static const u8 sCardDesc_320[] = _("Sky Flying Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_320[] = _("Scratch");
-static const u8 sCardM1Desc_320[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_320[] = _("Tail Wag");
-static const u8 sCardM2Desc_320[] = _("Flip coin. Heads: foe\nActive can't attack.");
+#define sCardM1Name_319 sCardM1Name_94
+#define sCardM1Desc_319 sCardM1Desc_27
+#define sCardName_320 sCardName_318
+#define sCardDesc_320 sCardDesc_37
+#define sCardM1Name_320 sCardM1Name_47
+#define sCardM1Desc_320 sCardM1Desc_1
+#define sCardM2Name_320 sCardM1Name_25
+#define sCardM2Desc_320 sCardM1Desc_25
 static const u8 sCardName_321[] = _("Raticate");
-static const u8 sCardDesc_321[] = _("Beginning Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_321[] = _("Bite");
-static const u8 sCardM1Desc_321[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_321 sCardDesc_5
+#define sCardM1Name_321 sCardM1Name_21
+#define sCardM1Desc_321 sCardM2Desc_35
 static const u8 sCardM2Name_321[] = _("Super Fang");
 static const u8 sCardM2Desc_321[] = _("Deal half foe Active's\nHP, round up to 10.");
 static const u8 sCardName_322[] = _("Dark Raticate");
-static const u8 sCardDesc_322[] = _("Team Rocket\nCommon Rarity");
-static const u8 sCardM1Name_322[] = _("Gnaw");
-static const u8 sCardM1Desc_322[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_322 sCardDesc_21
+#define sCardM1Name_322 sCardM1Name_177
+#define sCardM1Desc_322 sCardM2Desc_35
 static const u8 sCardM2Name_322[] = _("Hyper Fang");
-static const u8 sCardM2Desc_322[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM2Desc_322 sCardM1Desc_27
 static const u8 sCardName_323[] = _("Spearow");
-static const u8 sCardDesc_323[] = _("Legendary Power\nCommon Rarity");
-static const u8 sCardM1Name_323[] = _("Peck");
-static const u8 sCardM1Desc_323[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_323[] = _("Wing Attack");
-static const u8 sCardM2Desc_323[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_324[] = _("Spearow");
-static const u8 sCardDesc_324[] = _("Psychic Battle\nCommon Rarity");
+#define sCardDesc_323 sCardDesc_11
+#define sCardM1Name_323 sCardM1Name_16
+#define sCardM1Desc_323 sCardM1Desc_1
+#define sCardM2Name_323 sCardM1Name_39
+#define sCardM2Desc_323 sCardM2Desc_35
+#define sCardName_324 sCardName_323
+#define sCardDesc_324 sCardDesc_16
 static const u8 sCardM1Name_324[] = _("Fury Attack");
-static const u8 sCardM1Desc_324[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
-static const u8 sCardM2Name_324[] = _("Gust");
-static const u8 sCardM2Desc_324[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_325[] = _("Spearow");
-static const u8 sCardDesc_325[] = _("Sky Flying Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_325[] = _("Peck");
-static const u8 sCardM1Desc_325[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_325[] = _("Mirror Move");
-static const u8 sCardM2Desc_325[] = _("Equal to own damage,\nup to 40 HP.");
+#define sCardM1Desc_324 sCardM1Desc_26
+#define sCardM2Name_324 sCardM1Name_313
+#define sCardM2Desc_324 sCardM1Desc_1
+#define sCardName_325 sCardName_323
+#define sCardDesc_325 sCardDesc_37
+#define sCardM1Name_325 sCardM1Name_16
+#define sCardM1Desc_325 sCardM1Desc_1
+#define sCardM2Name_325 sCardM2Name_314
+#define sCardM2Desc_325 sCardM2Desc_314
 static const u8 sCardName_326[] = _("Fearow");
-static const u8 sCardDesc_326[] = _("Sky Flying Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_326[] = _("Quick Attack");
-static const u8 sCardM1Desc_326[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardDesc_326 sCardDesc_3
+#define sCardM1Name_326 sCardM1Name_94
+#define sCardM1Desc_326 sCardM1Desc_27
 static const u8 sCardM2Name_326[] = _("Drill Descent");
-static const u8 sCardM2Desc_326[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_327[] = _("Fearow");
-static const u8 sCardDesc_327[] = _("Psychic Battle\nUncommon Rarity");
-static const u8 sCardM1Name_327[] = _("Agility");
-static const u8 sCardM1Desc_327[] = _("Flip coin. Heads: block\nall attack effects.");
+#define sCardM2Desc_326 sCardM1Desc_27
+#define sCardName_327 sCardName_326
+#define sCardDesc_327 sCardDesc_4
+#define sCardM1Name_327 sCardM2Name_101
+#define sCardM1Desc_327 sCardM2Desc_101
 static const u8 sCardM2Name_327[] = _("Drill Peck");
-static const u8 sCardM2Desc_327[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_327 sCardM2Desc_5
 static const u8 sCardName_328[] = _("Dark Fearow");
-static const u8 sCardDesc_328[] = _("Ambition Pokémon\nUncommon Rarity");
+#define sCardDesc_328 sCardDesc_6
 static const u8 sCardM1Name_328[] = _("Fly High");
-static const u8 sCardM1Desc_328[] = _("Next attack deals\n+40 damage.");
+#define sCardM1Desc_328 sCardM1Desc_31
 static const u8 sCardM2Name_328[] = _("Drill Dive");
-static const u8 sCardM2Desc_328[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_328 sCardM2Desc_5
 static const u8 sCardName_329[] = _("Clefairy");
-static const u8 sCardDesc_329[] = _("Psychic Battle\nRare Rarity");
-static const u8 sCardM1Name_329[] = _("Sing");
-static const u8 sCardM1Desc_329[] = _("Flip a coin. If heads, the\nDefending mon is Asleep.");
+#define sCardDesc_329 sCardDesc_89
+#define sCardM1Name_329 sCardM1Name_162
+#define sCardM1Desc_329 sCardM1Desc_162
 static const u8 sCardM2Name_329[] = _("Metronome");
 static const u8 sCardM2Desc_329[] = _("Deal foe Active's\nstrongest attack damage.");
-static const u8 sCardName_330[] = _("Clefairy");
-static const u8 sCardDesc_330[] = _("Legendary Power\nUncommon Rarity");
+#define sCardName_330 sCardName_329
+#define sCardDesc_330 sCardDesc_13
 static const u8 sCardM1Name_330[] = _("Follow Me");
 static const u8 sCardM1Desc_330[] = _("Switch foe's Bench\nwith its Active.");
 static const u8 sCardM2Name_330[] = _("Shining Fingers");
-static const u8 sCardM2Desc_330[] = _("The Defending Pokémon is\nnow Asleep.");
+#define sCardM2Desc_330 sCardM1Desc_42
 static const u8 sCardName_331[] = _("Clefable");
-static const u8 sCardDesc_331[] = _("Island of Fossil\nRare Rarity");
-static const u8 sCardM1Name_331[] = _("Metronome");
-static const u8 sCardM1Desc_331[] = _("Deal foe Active's\nstrongest attack damage.");
-static const u8 sCardM2Name_331[] = _("Minimize");
-static const u8 sCardM2Desc_331[] = _("Reduce next attack\ndamage by 20.");
+#define sCardDesc_331 sCardDesc_23
+#define sCardM1Name_331 sCardM2Name_329
+#define sCardM1Desc_331 sCardM2Desc_329
+#define sCardM2Name_331 sCardM2Name_61
+#define sCardM2Desc_331 sCardM2Desc_61
 static const u8 sCardName_332[] = _("Dark Clefable");
-static const u8 sCardDesc_332[] = _("Ambition Pokémon\nRare Rarity");
+#define sCardDesc_332 sCardDesc_10
 static const u8 sCardPwrName_332[] = _("Darkness Veil");
 static const u8 sCardPwrDesc_332[] = _("Dark Active takes 0, 10\nor 20 less damage.");
 static const u8 sCardM1Name_332[] = _("Dark Song");
 static const u8 sCardM1Desc_332[] = _("Flip coin. Heads: foe Asleep\nand 10 HP to foe Bench.");
 static const u8 sCardName_333[] = _("Jigglypuff");
-static const u8 sCardDesc_333[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_333[] = _("First Aid");
-static const u8 sCardM1Desc_333[] = _("Heals 20 HP of damage from\nthis Pokémon.");
+#define sCardDesc_333 sCardDesc_94
+#define sCardM1Name_333 sCardM1Name_3
+#define sCardM1Desc_333 sCardM1Desc_2
 static const u8 sCardM2Name_333[] = _("Double-edge");
 static const u8 sCardM2Desc_333[] = _("This mon does 40 HP\ndamage to itself.");
-static const u8 sCardName_334[] = _("Jigglypuff");
-static const u8 sCardDesc_334[] = _("Psychic Battle\nCommon Rarity");
+#define sCardName_334 sCardName_333
+#define sCardDesc_334 sCardDesc_16
 static const u8 sCardM1Name_334[] = _("Friendship Song");
 static const u8 sCardM1Desc_334[] = _("Flip coin. Heads: put a\nrandom Basic on Bench.");
 static const u8 sCardM2Name_334[] = _("Expand");
-static const u8 sCardM2Desc_334[] = _("Reduce next attack\ndamage by 10.");
-static const u8 sCardName_335[] = _("Jigglypuff");
-static const u8 sCardDesc_335[] = _("Legendary Power\nCommon Rarity");
+#define sCardM2Desc_334 sCardM1Desc_80
+#define sCardName_335 sCardName_333
+#define sCardDesc_335 sCardDesc_11
 static const u8 sCardM1Name_335[] = _("Lullaby");
-static const u8 sCardM1Desc_335[] = _("The Defending Pokémon is\nnow Asleep.");
-static const u8 sCardM2Name_335[] = _("Pound");
-static const u8 sCardM2Desc_335[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardM1Desc_335 sCardM1Desc_42
+#define sCardM2Name_335 sCardM2Name_115
+#define sCardM2Desc_335 sCardM2Desc_35
 static const u8 sCardName_336[] = _("Wigglytuff");
-static const u8 sCardDesc_336[] = _("Legendary Power\nRare Rarity");
-static const u8 sCardM1Name_336[] = _("Lullaby");
-static const u8 sCardM1Desc_336[] = _("The Defending Pokémon is\nnow Asleep.");
+#define sCardDesc_336 sCardDesc_8
+#define sCardM1Name_336 sCardM1Name_335
+#define sCardM1Desc_336 sCardM1Desc_42
 static const u8 sCardM2Name_336[] = _("Do the Wave");
-static const u8 sCardM2Desc_336[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_337[] = _("Wigglytuff");
-static const u8 sCardDesc_337[] = _("Sky Flying Pokémon\nRare Rarity");
+#define sCardM2Desc_336 sCardM1Desc_27
+#define sCardName_337 sCardName_336
+#define sCardDesc_337 sCardDesc_69
 static const u8 sCardPwrName_337[] = _("Helping Hand");
 static const u8 sCardPwrDesc_337[] = _("Flip coin on Bench: heads\ncures Active mon status.");
-static const u8 sCardM1Name_337[] = _("Expand");
-static const u8 sCardM1Desc_337[] = _("Reduce next attack\ndamage by 10.");
+#define sCardM1Name_337 sCardM2Name_334
+#define sCardM1Desc_337 sCardM1Desc_80
 static const u8 sCardName_338[] = _("Meowth");
-static const u8 sCardDesc_338[] = _("Ambition Pokémon\nCommon Rarity");
+#define sCardDesc_338 sCardDesc_2
 static const u8 sCardM1Name_338[] = _("Coin Hurl");
 static const u8 sCardM1Desc_338[] = _("Flip coin. Heads: 20 HP\nto chosen foe Bench.");
-static const u8 sCardName_339[] = _("Meowth");
-static const u8 sCardDesc_339[] = _("Team Rocket\nUncommon Rarity");
+#define sCardName_339 sCardName_338
+#define sCardDesc_339 sCardDesc_63
 static const u8 sCardM1Name_339[] = _("Cat Punch");
 static const u8 sCardM1Desc_339[] = _("Deal 20 HP to a random\nfoe Pokemon.");
-static const u8 sCardName_340[] = _("Meowth");
-static const u8 sCardDesc_340[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_340[] = _("Scratch");
-static const u8 sCardM1Desc_340[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardName_340 sCardName_338
+#define sCardDesc_340 sCardDesc_94
+#define sCardM1Name_340 sCardM1Name_47
+#define sCardM1Desc_340 sCardM1Desc_1
 static const u8 sCardM2Name_340[] = _("Clear Profit");
 static const u8 sCardM2Desc_340[] = _("Flip until tails: draw\n1 per head (max 4).");
-static const u8 sCardName_341[] = _("Meowth");
-static const u8 sCardDesc_341[] = _("Island of Fossil\nCommon Rarity");
+#define sCardName_341 sCardName_338
+#define sCardDesc_341 sCardDesc_20
 static const u8 sCardM1Name_341[] = _("Pay Day");
 static const u8 sCardM1Desc_341[] = _("Flip coin. Heads: draw\n1 card.");
-static const u8 sCardName_342[] = _("Meowth");
-static const u8 sCardDesc_342[] = _("Beginning Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_342[] = _("Bite");
-static const u8 sCardM1Desc_342[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_342[] = _("Fury Swipes");
-static const u8 sCardM2Desc_342[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
+#define sCardName_342 sCardName_338
+#define sCardDesc_342 sCardDesc_1
+#define sCardM1Name_342 sCardM1Name_21
+#define sCardM1Desc_342 sCardM1Desc_1
+#define sCardM2Name_342 sCardM1Name_26
+#define sCardM2Desc_342 sCardM1Desc_26
 static const u8 sCardName_343[] = _("Persian");
-static const u8 sCardDesc_343[] = _("Island of Fossil\nUncommon Rarity");
-static const u8 sCardM1Name_343[] = _("Scratch");
-static const u8 sCardM1Desc_343[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_343 sCardDesc_38
+#define sCardM1Name_343 sCardM1Name_47
+#define sCardM1Desc_343 sCardM2Desc_35
 static const u8 sCardM2Name_343[] = _("Pounce");
-static const u8 sCardM2Desc_343[] = _("Reduce next attack\ndamage by 10.");
+#define sCardM2Desc_343 sCardM1Desc_80
 static const u8 sCardName_344[] = _("Dark Persian");
-static const u8 sCardDesc_344[] = _("Ambition Pokémon\nCommon Rarity");
+#define sCardDesc_344 sCardDesc_2
 static const u8 sCardM1Name_344[] = _("Fascinate");
 static const u8 sCardM1Desc_344[] = _("Flip coin. Heads: switch\nfoe Bench with Active.");
 static const u8 sCardM2Name_344[] = _("Poison Claws");
-static const u8 sCardM2Desc_344[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
-static const u8 sCardName_345[] = _("Dark Persian");
+#define sCardM2Desc_344 sCardM1Desc_15
+#define sCardName_345 sCardName_344
 static const u8 sCardDesc_345[] = _("Promo Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_345[] = _("Fascinate");
-static const u8 sCardM1Desc_345[] = _("Flip coin. Heads: switch\nfoe Bench with Active.");
-static const u8 sCardM2Name_345[] = _("Poison Claws");
-static const u8 sCardM2Desc_345[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
+#define sCardM1Name_345 sCardM1Name_344
+#define sCardM1Desc_345 sCardM1Desc_344
+#define sCardM2Name_345 sCardM2Name_344
+#define sCardM2Desc_345 sCardM1Desc_15
 static const u8 sCardName_346[] = _("Farfetch'd");
-static const u8 sCardDesc_346[] = _("Legendary Power\nUncommon Rarity");
+#define sCardDesc_346 sCardDesc_13
 static const u8 sCardM1Name_346[] = _("Leek Slap");
-static const u8 sCardM1Desc_346[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Desc_346 sCardM1Desc_27
 static const u8 sCardM2Name_346[] = _("Pot Smash");
-static const u8 sCardM2Desc_346[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_347[] = _("Farfetch'd");
-static const u8 sCardDesc_347[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_347[] = _("Leek Slap");
-static const u8 sCardM1Desc_347[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardM2Name_347[] = _("Pot Smash");
-static const u8 sCardM2Desc_347[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
+#define sCardM2Desc_346 sCardM2Desc_1
+#define sCardName_347 sCardName_346
+#define sCardDesc_347 sCardDesc_94
+#define sCardM1Name_347 sCardM1Name_346
+#define sCardM1Desc_347 sCardM1Desc_27
+#define sCardM2Name_347 sCardM2Name_346
+#define sCardM2Desc_347 sCardM2Desc_1
 static const u8 sCardName_348[] = _("Doduo");
-static const u8 sCardDesc_348[] = _("Sky Flying Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_348[] = _("Growl");
-static const u8 sCardM1Desc_348[] = _("Reduce next attack\ndamage by 10.");
-static const u8 sCardM2Name_348[] = _("Peck");
-static const u8 sCardM2Desc_348[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_349[] = _("Doduo");
-static const u8 sCardDesc_349[] = _("Psychic Battle\nCommon Rarity");
-static const u8 sCardM1Name_349[] = _("Fury Attack");
-static const u8 sCardM1Desc_349[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
+#define sCardDesc_348 sCardDesc_37
+#define sCardM1Name_348 sCardM1Name_80
+#define sCardM1Desc_348 sCardM1Desc_80
+#define sCardM2Name_348 sCardM1Name_16
+#define sCardM2Desc_348 sCardM2Desc_35
+#define sCardName_349 sCardName_348
+#define sCardDesc_349 sCardDesc_16
+#define sCardM1Name_349 sCardM1Name_324
+#define sCardM1Desc_349 sCardM1Desc_26
 static const u8 sCardName_350[] = _("Dodrio");
-static const u8 sCardDesc_350[] = _("Sky Flying Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_350[] = _("Smash Kick");
-static const u8 sCardM1Desc_350[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_350 sCardDesc_3
+#define sCardM1Name_350 sCardM1Name_97
+#define sCardM1Desc_350 sCardM2Desc_35
 static const u8 sCardM2Name_350[] = _("Tri Attack");
-static const u8 sCardM2Desc_350[] = _("Flip coins: deals 20 damage\ntimes number of heads.");
-static const u8 sCardName_351[] = _("Dodrio");
-static const u8 sCardDesc_351[] = _("Psychic Battle\nUncommon Rarity");
+#define sCardM2Desc_350 sCardM1Desc_208
+#define sCardName_351 sCardName_350
+#define sCardDesc_351 sCardDesc_4
 static const u8 sCardPwrName_351[] = _("Retreat Aid");
 static const u8 sCardPwrDesc_351[] = _("Reduces Active Pokémon's\nRetreat Cost by 1 Energy.");
-static const u8 sCardM1Name_351[] = _("Rage");
-static const u8 sCardM1Desc_351[] = _("Deals +10 extra damage per\n10 HP damage on this mon.");
+#define sCardM1Name_351 sCardM2Name_107
+#define sCardM1Desc_351 sCardM2Desc_107
 static const u8 sCardName_352[] = _("Lickitung");
-static const u8 sCardDesc_352[] = _("Island of Fossil\nUncommon Rarity");
-static const u8 sCardM1Name_352[] = _("Lick");
-static const u8 sCardM1Desc_352[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardM2Name_352[] = _("Stomp");
-static const u8 sCardM2Desc_352[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_353[] = _("Lickitung");
-static const u8 sCardDesc_353[] = _("Ambition Pokémon\nUncommon Rarity");
+#define sCardDesc_352 sCardDesc_38
+#define sCardM1Name_352 sCardM1Name_283
+#define sCardM1Desc_352 sCardM1Desc_11
+#define sCardM2Name_352 sCardM1Name_101
+#define sCardM2Desc_352 sCardM1Desc_27
+#define sCardName_353 sCardName_352
+#define sCardDesc_353 sCardDesc_6
 static const u8 sCardM1Name_353[] = _("Tongue Wrap");
-static const u8 sCardM1Desc_353[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardM2Name_353[] = _("Supersonic");
-static const u8 sCardM2Desc_353[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardM1Desc_353 sCardM1Desc_11
+#define sCardM2Name_353 sCardM1Name_28
+#define sCardM2Desc_353 sCardM1Desc_12
 static const u8 sCardName_354[] = _("Chansey");
-static const u8 sCardDesc_354[] = _("Ambition Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_354[] = _("Sing");
-static const u8 sCardM1Desc_354[] = _("Flip a coin. If heads, the\nDefending mon is Asleep.");
-static const u8 sCardM2Name_354[] = _("Doubleslap");
-static const u8 sCardM2Desc_354[] = _("Flip coins: deals 20 damage\ntimes number of heads.");
-static const u8 sCardName_355[] = _("Chansey");
-static const u8 sCardDesc_355[] = _("Beginning Pokémon\nRare Rarity");
+#define sCardDesc_354 sCardDesc_6
+#define sCardM1Name_354 sCardM1Name_162
+#define sCardM1Desc_354 sCardM1Desc_162
+#define sCardM2Name_354 sCardM1Name_119
+#define sCardM2Desc_354 sCardM1Desc_208
+#define sCardName_355 sCardName_354
+#define sCardDesc_355 sCardDesc_19
 static const u8 sCardM1Name_355[] = _("Scrunch");
-static const u8 sCardM1Desc_355[] = _("Reduce next attack\ndamage by 30.");
-static const u8 sCardM2Name_355[] = _("Double-edge");
+#define sCardM1Desc_355 sCardM1Desc_244
+#define sCardM2Name_355 sCardM2Name_333
 static const u8 sCardM2Desc_355[] = _("This mon does 80 HP\ndamage to itself.");
 static const u8 sCardName_356[] = _("Kangaskhan");
-static const u8 sCardDesc_356[] = _("Ambition Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_356[] = _("Bite");
-static const u8 sCardM1Desc_356[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_356 sCardDesc_6
+#define sCardM1Name_356 sCardM1Name_21
+#define sCardM1Desc_356 sCardM2Desc_35
 static const u8 sCardM2Name_356[] = _("Tail Drop");
 static const u8 sCardM2Desc_356[] = _("Flip 2 coins. Both must be\nheads or attack does 0.");
-static const u8 sCardName_357[] = _("Kangaskhan");
-static const u8 sCardDesc_357[] = _("Promo Pokémon\nNo Rarity");
+#define sCardName_357 sCardName_356
+#define sCardDesc_357 sCardDesc_94
 static const u8 sCardM1Name_357[] = _("Dizzy Punch");
-static const u8 sCardM1Desc_357[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
-static const u8 sCardM2Name_357[] = _("Mega Punch");
-static const u8 sCardM2Desc_357[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_358[] = _("Kangaskhan");
-static const u8 sCardDesc_358[] = _("Legendary Power\nRare Rarity");
+#define sCardM1Desc_357 sCardM1Desc_26
+#define sCardM2Name_357 sCardM2Name_29
+#define sCardM2Desc_357 sCardM2Desc_1
+#define sCardName_358 sCardName_356
+#define sCardDesc_358 sCardDesc_8
 static const u8 sCardM1Name_358[] = _("Fetch");
 static const u8 sCardM1Desc_358[] = _("Draw 1 card; draw 2 at\nfull HP.");
 static const u8 sCardM2Name_358[] = _("Comet Punch");
-static const u8 sCardM2Desc_358[] = _("Flip coins: deals 20 damage\ntimes number of heads.");
+#define sCardM2Desc_358 sCardM1Desc_208
 static const u8 sCardName_359[] = _("Tauros");
-static const u8 sCardDesc_359[] = _("Team Rocket\nUncommon Rarity");
-static const u8 sCardM1Name_359[] = _("Stomp");
-static const u8 sCardM1Desc_359[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardDesc_359 sCardDesc_63
+#define sCardM1Name_359 sCardM1Name_101
+#define sCardM1Desc_359 sCardM1Desc_27
 static const u8 sCardM2Name_359[] = _("Rampage");
-static const u8 sCardM2Desc_359[] = _("Deals +10 extra damage per\n10 HP damage on this mon.");
-static const u8 sCardName_360[] = _("Tauros");
-static const u8 sCardDesc_360[] = _("Island of Fossil\nCommon Rarity");
+#define sCardM2Desc_359 sCardM2Desc_107
+#define sCardName_360 sCardName_359
+#define sCardDesc_360 sCardDesc_20
 static const u8 sCardM1Name_360[] = _("Kicking and Stamping");
 static const u8 sCardM1Desc_360[] = _("Flip coin. Heads: +10 HP;\ntails: switch foe Active.");
 static const u8 sCardName_361[] = _("Ditto");
-static const u8 sCardDesc_361[] = _("Psychic Battle\nRare Rarity");
-static const u8 sCardM1Name_361[] = _("Pound");
-static const u8 sCardM1Desc_361[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
+#define sCardDesc_361 sCardDesc_89
+#define sCardM1Name_361 sCardM2Name_115
+#define sCardM1Desc_361 sCardM1Desc_1
 static const u8 sCardM2Name_361[] = _("Morph");
-static const u8 sCardM2Desc_361[] = _("Heals 20 HP of damage from\nthis Pokémon.");
+#define sCardM2Desc_361 sCardM1Desc_2
 static const u8 sCardName_362[] = _("Eevee");
-static const u8 sCardDesc_362[] = _("Psychic Battle\nUncommon Rarity");
-static const u8 sCardM1Name_362[] = _("Gnaw");
-static const u8 sCardM1Desc_362[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_362[] = _("Lunge");
-static const u8 sCardM2Desc_362[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_363[] = _("Eevee");
-static const u8 sCardDesc_363[] = _("Team Rocket\nCommon Rarity");
-static const u8 sCardM1Name_363[] = _("Tackle");
-static const u8 sCardM1Desc_363[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_363[] = _("Sand-attack");
-static const u8 sCardM2Desc_363[] = _("Foe must flip a coin to hit\nduring their next turn.");
-static const u8 sCardName_364[] = _("Eevee");
-static const u8 sCardDesc_364[] = _("Beginning Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_364[] = _("Tail Wag");
-static const u8 sCardM1Desc_364[] = _("Flip coin. Heads: foe\nActive can't attack.");
-static const u8 sCardM2Name_364[] = _("Quick Attack");
-static const u8 sCardM2Desc_364[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardDesc_362 sCardDesc_4
+#define sCardM1Name_362 sCardM1Name_177
+#define sCardM1Desc_362 sCardM1Desc_1
+#define sCardM2Name_362 sCardM1Name_91
+#define sCardM2Desc_362 sCardM1Desc_27
+#define sCardName_363 sCardName_362
+#define sCardDesc_363 sCardDesc_21
+#define sCardM1Name_363 sCardM1Name_1
+#define sCardM1Desc_363 sCardM1Desc_1
+#define sCardM2Name_363 sCardM1Name_215
+#define sCardM2Desc_363 sCardM1Desc_106
+#define sCardName_364 sCardName_362
+#define sCardDesc_364 sCardDesc_1
+#define sCardM1Name_364 sCardM1Name_25
+#define sCardM1Desc_364 sCardM1Desc_25
+#define sCardM2Name_364 sCardM1Name_94
+#define sCardM2Desc_364 sCardM1Desc_27
 static const u8 sCardName_365[] = _("Porygon");
-static const u8 sCardDesc_365[] = _("Beginning Pokémon\nUncommon Rarity");
+#define sCardDesc_365 sCardDesc_5
 static const u8 sCardM1Name_365[] = _("Conversion 1");
 static const u8 sCardM1Desc_365[] = _("Change Porygon's type\nto the foe's type.");
 static const u8 sCardM2Name_365[] = _("Conversion 2");
 static const u8 sCardM2Desc_365[] = _("Change type; reduce\nnext damage by 10.");
-static const u8 sCardName_366[] = _("Porygon");
-static const u8 sCardDesc_366[] = _("Island of Fossil\nUncommon Rarity");
+#define sCardName_366 sCardName_365
+#define sCardDesc_366 sCardDesc_38
 static const u8 sCardM1Name_366[] = _("3-D Attack");
-static const u8 sCardM1Desc_366[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
-static const u8 sCardM2Name_366[] = _("Conversion 2");
-static const u8 sCardM2Desc_366[] = _("Change type; reduce\nnext damage by 10.");
-static const u8 sCardName_367[] = _("Porygon");
-static const u8 sCardDesc_367[] = _("Ambition Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_367[] = _("Conversion 1");
-static const u8 sCardM1Desc_367[] = _("Change Porygon's type\nto the foe's type.");
-static const u8 sCardM2Name_367[] = _("Psybeam");
-static const u8 sCardM2Desc_367[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
+#define sCardM1Desc_366 sCardM1Desc_26
+#define sCardM2Name_366 sCardM2Name_365
+#define sCardM2Desc_366 sCardM2Desc_365
+#define sCardName_367 sCardName_365
+#define sCardDesc_367 sCardDesc_2
+#define sCardM1Name_367 sCardM1Name_365
+#define sCardM1Desc_367 sCardM1Desc_365
+#define sCardM2Name_367 sCardM2Name_52
+#define sCardM2Desc_367 sCardM1Desc_12
 static const u8 sCardName_368[] = _("Cool Porygon");
-static const u8 sCardDesc_368[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_368 sCardDesc_94
 static const u8 sCardM1Name_368[] = _("Texture Magic");
 static const u8 sCardM1Desc_368[] = _("Copy foe's type, then\ndraw 1 card.");
-static const u8 sCardM2Name_368[] = _("3-D Attack");
-static const u8 sCardM2Desc_368[] = _("Flip coins: deals 20 damage\ntimes number of heads.");
+#define sCardM2Name_368 sCardM1Name_366
+#define sCardM2Desc_368 sCardM1Desc_208
 static const u8 sCardName_369[] = _("Snorlax");
-static const u8 sCardDesc_369[] = _("Beginning Pokémon\nRare Rarity");
+#define sCardDesc_369 sCardDesc_19
 static const u8 sCardPwrName_369[] = _("Thick Skinned");
 static const u8 sCardPwrDesc_369[] = _("Immune to Asleep, Confused,\nParalyzed, and Poisoned.");
-static const u8 sCardM1Name_369[] = _("Body Slam");
-static const u8 sCardM1Desc_369[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_370[] = _("Snorlax");
-static const u8 sCardDesc_370[] = _("Sky Flying Pokémon\nRare Rarity");
+#define sCardM1Name_369 sCardM2Name_131
+#define sCardM1Desc_369 sCardM1Desc_11
+#define sCardName_370 sCardName_369
+#define sCardDesc_370 sCardDesc_69
 static const u8 sCardPwrName_370[] = _("Guard");
 static const u8 sCardPwrDesc_370[] = _("Prevents Defending Pokémon\nfrom retreating.");
 static const u8 sCardM1Name_370[] = _("Roll Over");
-static const u8 sCardM1Desc_370[] = _("Flip a coin. If heads, the\nDefending mon is Asleep.");
+#define sCardM1Desc_370 sCardM1Desc_162
 static const u8 sCardName_371[] = _("Hungry Snorlax");
-static const u8 sCardDesc_371[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_371 sCardDesc_94
 static const u8 sCardM1Name_371[] = _("Eat");
 static const u8 sCardM1Desc_371[] = _("Heal 20 HP; if full,\ndeal 20 to foe Active.");
-static const u8 sCardM2Name_371[] = _("Rollout");
-static const u8 sCardM2Desc_371[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM2Name_371 sCardM1Name_17
+#define sCardM2Desc_371 sCardM1Desc_27
 static const u8 sCardName_372[] = _("Dratini");
-static const u8 sCardDesc_372[] = _("Legendary Power\nCommon Rarity");
-static const u8 sCardM1Name_372[] = _("Pound");
-static const u8 sCardM1Desc_372[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_373[] = _("Dratini");
-static const u8 sCardDesc_373[] = _("Ambition Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_373[] = _("Wrap");
-static const u8 sCardM1Desc_373[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
+#define sCardDesc_372 sCardDesc_11
+#define sCardM1Name_372 sCardM2Name_115
+#define sCardM1Desc_372 sCardM1Desc_1
+#define sCardName_373 sCardName_372
+#define sCardDesc_373 sCardDesc_2
+#define sCardM1Name_373 sCardM2Name_20
+#define sCardM1Desc_373 sCardM1Desc_11
 static const u8 sCardName_374[] = _("Dragonair");
-static const u8 sCardDesc_374[] = _("Legendary Power\nRare Rarity");
+#define sCardDesc_374 sCardDesc_8
 static const u8 sCardM1Name_374[] = _("Slam");
-static const u8 sCardM1Desc_374[] = _("Flip coins: deals 30 damage\ntimes number of heads.");
-static const u8 sCardM2Name_374[] = _("Hyper Beam");
-static const u8 sCardM2Desc_374[] = _("Discards 1 Energy attached\nto the Defending Pokémon.");
+#define sCardM1Desc_374 sCardM2Desc_27
+#define sCardM2Name_374 sCardM2Name_125
+#define sCardM2Desc_374 sCardM2Desc_57
 static const u8 sCardName_375[] = _("Dark Dragonair");
-static const u8 sCardDesc_375[] = _("Ambition Pokémon\nUncommon Rarity");
+#define sCardDesc_375 sCardDesc_6
 static const u8 sCardPwrName_375[] = _("Evolutionary Light");
 static const u8 sCardPwrDesc_375[] = _("Search deck for 1 Evolution\ncard once per turn.");
 static const u8 sCardM1Name_375[] = _("Tail Strike");
-static const u8 sCardM1Desc_375[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Desc_375 sCardM1Desc_27
 static const u8 sCardName_376[] = _("Dragonite");
-static const u8 sCardDesc_376[] = _("Promo Pokémon\nRare Rarity");
+#define sCardDesc_376 sCardDesc_7
 static const u8 sCardPwrName_376[] = _("Healing Wind");
 static const u8 sCardPwrDesc_376[] = _("Heals 20 HP from each of\nyour Pokémon when played.");
-static const u8 sCardM1Name_376[] = _("Slam");
-static const u8 sCardM1Desc_376[] = _("Flip coins: deals 30 damage\ntimes number of heads.");
-static const u8 sCardName_377[] = _("Dragonite");
-static const u8 sCardDesc_377[] = _("Promo Pokémon\nNo Rarity");
+#define sCardM1Name_376 sCardM1Name_374
+#define sCardM1Desc_376 sCardM2Desc_27
+#define sCardName_377 sCardName_376
+#define sCardDesc_377 sCardDesc_94
 static const u8 sCardPwrName_377[] = _("Special Delivery");
 static const u8 sCardPwrDesc_377[] = _("Put 1 hand card on top\nof deck, then draw 2.");
 static const u8 sCardM1Name_377[] = _("Supersonic Flight");
-static const u8 sCardM1Desc_377[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-static const u8 sCardName_378[] = _("Dragonite");
-static const u8 sCardDesc_378[] = _("Legendary Power\nRare Rarity");
+#define sCardM1Desc_377 sCardM1Desc_27
+#define sCardName_378 sCardName_376
+#define sCardDesc_378 sCardDesc_8
 static const u8 sCardPwrName_378[] = _("Step In");
 static const u8 sCardPwrDesc_378[] = _("Switch this Benched Pokémon\ninto the Active Spot.");
-static const u8 sCardM1Name_378[] = _("Slam");
-static const u8 sCardM1Desc_378[] = _("Flip coins: deals 40 damage\ntimes number of heads.");
+#define sCardM1Name_378 sCardM1Name_374
+#define sCardM1Desc_378 sCardM1Desc_45
 static const u8 sCardName_379[] = _("Dark Dragonite");
-static const u8 sCardDesc_379[] = _("Ambition Pokémon\nRare Rarity");
+#define sCardDesc_379 sCardDesc_10
 static const u8 sCardPwrName_379[] = _("Summon Minions");
 static const u8 sCardPwrDesc_379[] = _("Put up to 2 Basic Pokémon\nfrom deck onto Bench.");
 static const u8 sCardM1Name_379[] = _("Giant Tail");
-static const u8 sCardM1Desc_379[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
+#define sCardM1Desc_379 sCardM1Desc_27
 static const u8 sCardName_380[] = _("Togepi");
-static const u8 sCardDesc_380[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_380[] = _("Snivel");
-static const u8 sCardM1Desc_380[] = _("Reduce next attack\ndamage by 20.");
+#define sCardDesc_380 sCardDesc_94
+#define sCardM1Name_380 sCardM1Name_249
+#define sCardM1Desc_380 sCardM2Desc_61
 static const u8 sCardM2Name_380[] = _("Mini-Metronome");
 static const u8 sCardM2Desc_380[] = _("Flip coin. Heads: copy\nfoe Active's attack.");
 static const u8 sCardName_381[] = _("Lugia");
-static const u8 sCardDesc_381[] = _("Promo Pokémon\nRare Rarity");
+#define sCardDesc_381 sCardDesc_7
 static const u8 sCardM1Name_381[] = _("Aeroblast");
 static const u8 sCardM1Desc_381[] = _("Flip 2 coins. Deals +20 HP\nfor each head.");
 static const u8 sCardName_382[] = _("Super Potion");
@@ -2260,7 +2260,7 @@ static const u8 sCardDesc_417[] = _("Put 1 Basic from\nfoe discard onto\nfoe's B
 static const u8 sCardName_418[] = _("The Boss's Way");
 static const u8 sCardDesc_418[] = _("Search deck for\n1 Dark Evolution\ncard to hand.");
 static const u8 sCardName_419[] = _("Goop Gas Attack");
-static const u8 sCardDesc_419[] = _("Blocks all\nPokémon Powers\nfor 1 full turn.");
+static const u8 sCardDesc_419[] = _("Blocks all\nAbilities\nfor 1 full turn.");
 static const u8 sCardName_420[] = _("Bill");
 static const u8 sCardDesc_420[] = _("Draw 2 cards from\nyour deck into\nyour hand.");
 static const u8 sCardName_421[] = _("Bill's Teleporter");
@@ -2288,589 +2288,589 @@ static const u8 sCardDesc_431[] = _("Flip a coin.\nIf heads, shuffle\n3 foe hand
 
 // TCG species surrogates
 static const u8 sCardName_432[] = _("Absol");
-static const u8 sCardDesc_432[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_432 sCardDesc_94
 static const u8 sCardName_433[] = _("Aggron");
-static const u8 sCardDesc_433[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_433 sCardDesc_94
 static const u8 sCardName_434[] = _("Aipom");
-static const u8 sCardDesc_434[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_434 sCardDesc_94
 static const u8 sCardName_435[] = _("Altaria");
-static const u8 sCardDesc_435[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_435 sCardDesc_94
 static const u8 sCardName_436[] = _("Ambipom");
-static const u8 sCardDesc_436[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_436 sCardDesc_94
 static const u8 sCardName_437[] = _("Ampharos");
-static const u8 sCardDesc_437[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_437 sCardDesc_94
 static const u8 sCardName_438[] = _("Annihilape");
-static const u8 sCardDesc_438[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_438 sCardDesc_94
 static const u8 sCardName_439[] = _("Anorith");
-static const u8 sCardDesc_439[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_439 sCardDesc_94
 static const u8 sCardName_440[] = _("Hisuian Arcanine");
-static const u8 sCardDesc_440[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_440 sCardDesc_94
 static const u8 sCardName_441[] = _("Ariados");
-static const u8 sCardDesc_441[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_441 sCardDesc_94
 static const u8 sCardName_442[] = _("Aron");
-static const u8 sCardDesc_442[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_442 sCardDesc_94
 static const u8 sCardName_443[] = _("Azumarill");
-static const u8 sCardDesc_443[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_443 sCardDesc_94
 static const u8 sCardName_444[] = _("Azurill");
-static const u8 sCardDesc_444[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_444 sCardDesc_94
 static const u8 sCardName_445[] = _("Bagon");
-static const u8 sCardDesc_445[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_445 sCardDesc_94
 static const u8 sCardName_446[] = _("Baltoy");
-static const u8 sCardDesc_446[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_446 sCardDesc_94
 static const u8 sCardName_447[] = _("Barboach");
-static const u8 sCardDesc_447[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_447 sCardDesc_94
 static const u8 sCardName_448[] = _("Bayleef");
-static const u8 sCardDesc_448[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_448 sCardDesc_94
 static const u8 sCardName_449[] = _("Beautifly");
-static const u8 sCardDesc_449[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_449 sCardDesc_94
 static const u8 sCardName_450[] = _("Beldum");
-static const u8 sCardDesc_450[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_450 sCardDesc_94
 static const u8 sCardName_451[] = _("Bellossom");
-static const u8 sCardDesc_451[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_451 sCardDesc_94
 static const u8 sCardName_452[] = _("Blaziken");
-static const u8 sCardDesc_452[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_452 sCardDesc_94
 static const u8 sCardName_453[] = _("Blissey");
-static const u8 sCardDesc_453[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_453 sCardDesc_94
 static const u8 sCardName_454[] = _("Breloom");
-static const u8 sCardDesc_454[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_454 sCardDesc_94
 static const u8 sCardName_455[] = _("Cacnea");
-static const u8 sCardDesc_455[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_455 sCardDesc_94
 static const u8 sCardName_456[] = _("Camerupt");
-static const u8 sCardDesc_456[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_456 sCardDesc_94
 static const u8 sCardName_457[] = _("Carvanha");
-static const u8 sCardDesc_457[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_457 sCardDesc_94
 static const u8 sCardName_458[] = _("Castform");
-static const u8 sCardDesc_458[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_459[] = _("Castform");
-static const u8 sCardDesc_459[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_458 sCardDesc_94
+#define sCardName_459 sCardName_458
+#define sCardDesc_459 sCardDesc_94
 static const u8 sCardName_460[] = _("Chikorita");
-static const u8 sCardDesc_460[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_460 sCardDesc_94
 static const u8 sCardName_461[] = _("Chimecho");
-static const u8 sCardDesc_461[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_461 sCardDesc_94
 static const u8 sCardName_462[] = _("Chinchou");
-static const u8 sCardDesc_462[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_462 sCardDesc_94
 static const u8 sCardName_463[] = _("Clamperl");
-static const u8 sCardDesc_463[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_463 sCardDesc_94
 static const u8 sCardName_464[] = _("Claydol");
-static const u8 sCardDesc_464[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_464 sCardDesc_94
 static const u8 sCardName_465[] = _("Clodsire");
-static const u8 sCardDesc_465[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_465 sCardDesc_94
 static const u8 sCardName_466[] = _("Corphish");
-static const u8 sCardDesc_466[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_466 sCardDesc_94
 static const u8 sCardName_467[] = _("Corsola");
-static const u8 sCardDesc_467[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_467 sCardDesc_94
 static const u8 sCardName_468[] = _("Crawdaunt");
-static const u8 sCardDesc_468[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_468 sCardDesc_94
 static const u8 sCardName_469[] = _("Crobat");
-static const u8 sCardDesc_469[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_469 sCardDesc_94
 static const u8 sCardName_470[] = _("Croconaw");
-static const u8 sCardDesc_470[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_470 sCardDesc_94
 static const u8 sCardName_471[] = _("Cyndaquil");
-static const u8 sCardDesc_471[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_471 sCardDesc_94
 static const u8 sCardName_472[] = _("Delcatty");
-static const u8 sCardDesc_472[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_472 sCardDesc_94
 static const u8 sCardName_473[] = _("Delibird");
-static const u8 sCardDesc_473[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_473 sCardDesc_94
 static const u8 sCardName_474[] = _("Alolan Diglett");
-static const u8 sCardDesc_474[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_474 sCardDesc_94
 static const u8 sCardName_475[] = _("Donphan");
-static const u8 sCardDesc_475[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_475 sCardDesc_94
 static const u8 sCardName_476[] = _("Dudunsparce");
-static const u8 sCardDesc_476[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_477[] = _("Dudunsparce");
-static const u8 sCardDesc_477[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_476 sCardDesc_94
+#define sCardName_477 sCardName_476
+#define sCardDesc_477 sCardDesc_94
 static const u8 sCardName_478[] = _("Alolan Dugtrio");
-static const u8 sCardDesc_478[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_478 sCardDesc_94
 static const u8 sCardName_479[] = _("Dunsparce");
-static const u8 sCardDesc_479[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_479 sCardDesc_94
 static const u8 sCardName_480[] = _("Dusclops");
-static const u8 sCardDesc_480[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_480 sCardDesc_94
 static const u8 sCardName_481[] = _("Dusknoir");
-static const u8 sCardDesc_481[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_481 sCardDesc_94
 static const u8 sCardName_482[] = _("Duskull");
-static const u8 sCardDesc_482[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_482 sCardDesc_94
 static const u8 sCardName_483[] = _("Dustox");
-static const u8 sCardDesc_483[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_483 sCardDesc_94
 static const u8 sCardName_484[] = _("Electivire");
-static const u8 sCardDesc_484[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_484 sCardDesc_94
 static const u8 sCardName_485[] = _("Electrike");
-static const u8 sCardDesc_485[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_485 sCardDesc_94
 static const u8 sCardName_486[] = _("Hisuian Electrode");
-static const u8 sCardDesc_486[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_486 sCardDesc_94
 static const u8 sCardName_487[] = _("Elekid");
-static const u8 sCardDesc_487[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_487 sCardDesc_94
 static const u8 sCardName_488[] = _("Espeon");
-static const u8 sCardDesc_488[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_488 sCardDesc_94
 static const u8 sCardName_489[] = _("Alolan Exeggutor");
-static const u8 sCardDesc_489[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_489 sCardDesc_94
 static const u8 sCardName_490[] = _("Feebas");
-static const u8 sCardDesc_490[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_490 sCardDesc_94
 static const u8 sCardName_491[] = _("Feraligatr");
-static const u8 sCardDesc_491[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_491 sCardDesc_94
 static const u8 sCardName_492[] = _("Flaaffy");
-static const u8 sCardDesc_492[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_492 sCardDesc_94
 static const u8 sCardName_493[] = _("Flygon");
-static const u8 sCardDesc_493[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_493 sCardDesc_94
 static const u8 sCardName_494[] = _("Forretress");
-static const u8 sCardDesc_494[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_494 sCardDesc_94
 static const u8 sCardName_495[] = _("Froslass");
-static const u8 sCardDesc_495[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_495 sCardDesc_94
 static const u8 sCardName_496[] = _("Furret");
-static const u8 sCardDesc_496[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_496 sCardDesc_94
 static const u8 sCardName_497[] = _("Gallade");
-static const u8 sCardDesc_497[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_497 sCardDesc_94
 static const u8 sCardName_498[] = _("Gardevoir");
-static const u8 sCardDesc_498[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_498 sCardDesc_94
 static const u8 sCardName_499[] = _("Alolan Geodude");
-static const u8 sCardDesc_499[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_499 sCardDesc_94
 static const u8 sCardName_500[] = _("Girafarig");
-static const u8 sCardDesc_500[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_500 sCardDesc_94
 static const u8 sCardName_501[] = _("Glaceon");
-static const u8 sCardDesc_501[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_501 sCardDesc_94
 static const u8 sCardName_502[] = _("Glalie");
-static const u8 sCardDesc_502[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_502 sCardDesc_94
 static const u8 sCardName_503[] = _("Gligar");
-static const u8 sCardDesc_503[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_503 sCardDesc_94
 static const u8 sCardName_504[] = _("Gliscor");
-static const u8 sCardDesc_504[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_504 sCardDesc_94
 static const u8 sCardName_505[] = _("Alolan Golem");
-static const u8 sCardDesc_505[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_505 sCardDesc_94
 static const u8 sCardName_506[] = _("Gorebyss");
-static const u8 sCardDesc_506[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_506 sCardDesc_94
 static const u8 sCardName_507[] = _("Granbull");
-static const u8 sCardDesc_507[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_507 sCardDesc_94
 static const u8 sCardName_508[] = _("Alolan Graveler");
-static const u8 sCardDesc_508[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_508 sCardDesc_94
 static const u8 sCardName_509[] = _("Alolan Grimer");
-static const u8 sCardDesc_509[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_509 sCardDesc_94
 static const u8 sCardName_510[] = _("Hisuian Growlithe");
-static const u8 sCardDesc_510[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_510 sCardDesc_94
 static const u8 sCardName_511[] = _("Grumpig");
-static const u8 sCardDesc_511[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_511 sCardDesc_94
 static const u8 sCardName_512[] = _("Gulpin");
-static const u8 sCardDesc_512[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_512 sCardDesc_94
 static const u8 sCardName_513[] = _("Happiny");
-static const u8 sCardDesc_513[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_513 sCardDesc_94
 static const u8 sCardName_514[] = _("Hariyama");
-static const u8 sCardDesc_514[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_514 sCardDesc_94
 static const u8 sCardName_515[] = _("Heracross");
-static const u8 sCardDesc_515[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_515 sCardDesc_94
 static const u8 sCardName_516[] = _("Hitmontop");
-static const u8 sCardDesc_516[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_516 sCardDesc_94
 static const u8 sCardName_517[] = _("Honchkrow");
-static const u8 sCardDesc_517[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_517 sCardDesc_94
 static const u8 sCardName_518[] = _("Hoothoot");
-static const u8 sCardDesc_518[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_518 sCardDesc_94
 static const u8 sCardName_519[] = _("Hoppip");
-static const u8 sCardDesc_519[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_519 sCardDesc_94
 static const u8 sCardName_520[] = _("Houndoom");
-static const u8 sCardDesc_520[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_520 sCardDesc_94
 static const u8 sCardName_521[] = _("Houndour");
-static const u8 sCardDesc_521[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_521 sCardDesc_94
 static const u8 sCardName_522[] = _("Huntail");
-static const u8 sCardDesc_522[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_522 sCardDesc_94
 static const u8 sCardName_523[] = _("Igglybuff");
-static const u8 sCardDesc_523[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_523 sCardDesc_94
 static const u8 sCardName_524[] = _("Illumise");
-static const u8 sCardDesc_524[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_524 sCardDesc_94
 static const u8 sCardName_525[] = _("Jumpluff");
-static const u8 sCardDesc_525[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_525 sCardDesc_94
 static const u8 sCardName_526[] = _("Kecleon");
-static const u8 sCardDesc_526[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_526 sCardDesc_94
 static const u8 sCardName_527[] = _("Kingdra");
-static const u8 sCardDesc_527[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_527 sCardDesc_94
 static const u8 sCardName_528[] = _("Kleavor");
-static const u8 sCardDesc_528[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_528 sCardDesc_94
 static const u8 sCardName_529[] = _("Lanturn");
-static const u8 sCardDesc_529[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_529 sCardDesc_94
 static const u8 sCardName_530[] = _("Larvitar");
-static const u8 sCardDesc_530[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_530 sCardDesc_94
 static const u8 sCardName_531[] = _("Leafeon");
-static const u8 sCardDesc_531[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_531 sCardDesc_94
 static const u8 sCardName_532[] = _("Ledian");
-static const u8 sCardDesc_532[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_532 sCardDesc_94
 static const u8 sCardName_533[] = _("Ledyba");
-static const u8 sCardDesc_533[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_533 sCardDesc_94
 static const u8 sCardName_534[] = _("Lickilicky");
-static const u8 sCardDesc_534[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_534 sCardDesc_94
 static const u8 sCardName_535[] = _("Lileep");
-static const u8 sCardDesc_535[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_535 sCardDesc_94
 static const u8 sCardName_536[] = _("Lombre");
-static const u8 sCardDesc_536[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_536 sCardDesc_94
 static const u8 sCardName_537[] = _("Lotad");
-static const u8 sCardDesc_537[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_537 sCardDesc_94
 static const u8 sCardName_538[] = _("Loudred");
-static const u8 sCardDesc_538[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_538 sCardDesc_94
 static const u8 sCardName_539[] = _("Ludicolo");
-static const u8 sCardDesc_539[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_539 sCardDesc_94
 static const u8 sCardName_540[] = _("Lunatone");
-static const u8 sCardDesc_540[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_540 sCardDesc_94
 static const u8 sCardName_541[] = _("Luvdisc");
-static const u8 sCardDesc_541[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_541 sCardDesc_94
 static const u8 sCardName_542[] = _("Magby");
-static const u8 sCardDesc_542[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_542 sCardDesc_94
 static const u8 sCardName_543[] = _("Magcargo");
-static const u8 sCardDesc_543[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_543 sCardDesc_94
 static const u8 sCardName_544[] = _("Magmortar");
-static const u8 sCardDesc_544[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_544 sCardDesc_94
 static const u8 sCardName_545[] = _("Magnezone");
-static const u8 sCardDesc_545[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_545 sCardDesc_94
 static const u8 sCardName_546[] = _("Makuhita");
-static const u8 sCardDesc_546[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_546 sCardDesc_94
 static const u8 sCardName_547[] = _("Mamoswine");
-static const u8 sCardDesc_547[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_547 sCardDesc_94
 static const u8 sCardName_548[] = _("Manectric");
-static const u8 sCardDesc_548[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_548 sCardDesc_94
 static const u8 sCardName_549[] = _("Mantine");
-static const u8 sCardDesc_549[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_549 sCardDesc_94
 static const u8 sCardName_550[] = _("Mantyke");
-static const u8 sCardDesc_550[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_550 sCardDesc_94
 static const u8 sCardName_551[] = _("Mareep");
-static const u8 sCardDesc_551[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_551 sCardDesc_94
 static const u8 sCardName_552[] = _("Alolan Marowak");
-static const u8 sCardDesc_552[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_552 sCardDesc_94
 static const u8 sCardName_553[] = _("Masquerain");
-static const u8 sCardDesc_553[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_553 sCardDesc_94
 static const u8 sCardName_554[] = _("Mawile");
-static const u8 sCardDesc_554[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_554 sCardDesc_94
 static const u8 sCardName_555[] = _("Medicham");
-static const u8 sCardDesc_555[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_555 sCardDesc_94
 static const u8 sCardName_556[] = _("Meditite");
-static const u8 sCardDesc_556[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_556 sCardDesc_94
 static const u8 sCardName_557[] = _("Meganium");
-static const u8 sCardDesc_557[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_557 sCardDesc_94
 static const u8 sCardName_558[] = _("Alolan Meowth");
-static const u8 sCardDesc_558[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_558 sCardDesc_94
 static const u8 sCardName_559[] = _("Metagross");
-static const u8 sCardDesc_559[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_559 sCardDesc_94
 static const u8 sCardName_560[] = _("Mightyena");
-static const u8 sCardDesc_560[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_560 sCardDesc_94
 static const u8 sCardName_561[] = _("Milotic");
-static const u8 sCardDesc_561[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_561 sCardDesc_94
 static const u8 sCardName_562[] = _("Miltank");
-static const u8 sCardDesc_562[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_562 sCardDesc_94
 static const u8 sCardName_563[] = _("Minun");
-static const u8 sCardDesc_563[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_563 sCardDesc_94
 static const u8 sCardName_564[] = _("Misdreavus");
-static const u8 sCardDesc_564[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_564 sCardDesc_94
 static const u8 sCardName_565[] = _("Mismagius");
-static const u8 sCardDesc_565[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_565 sCardDesc_94
 static const u8 sCardName_566[] = _("Galarian Mr Mime");
-static const u8 sCardDesc_566[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_566 sCardDesc_94
 static const u8 sCardName_567[] = _("Mr. Rime");
-static const u8 sCardDesc_567[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_567 sCardDesc_94
 static const u8 sCardName_568[] = _("Mudkip");
-static const u8 sCardDesc_568[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_568 sCardDesc_94
 static const u8 sCardName_569[] = _("Alolan Muk");
-static const u8 sCardDesc_569[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_569 sCardDesc_94
 static const u8 sCardName_570[] = _("Munchlax");
-static const u8 sCardDesc_570[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_570 sCardDesc_94
 static const u8 sCardName_571[] = _("Murkrow");
-static const u8 sCardDesc_571[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_571 sCardDesc_94
 static const u8 sCardName_572[] = _("Natu");
-static const u8 sCardDesc_572[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_572 sCardDesc_94
 static const u8 sCardName_573[] = _("Nincada");
-static const u8 sCardDesc_573[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_573 sCardDesc_94
 static const u8 sCardName_574[] = _("Alolan Ninetales");
-static const u8 sCardDesc_574[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_574 sCardDesc_94
 static const u8 sCardName_575[] = _("Noctowl");
-static const u8 sCardDesc_575[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_575 sCardDesc_94
 static const u8 sCardName_576[] = _("Noivern");
-static const u8 sCardDesc_576[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_576 sCardDesc_94
 static const u8 sCardName_577[] = _("Nosepass");
-static const u8 sCardDesc_577[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_577 sCardDesc_94
 static const u8 sCardName_578[] = _("Numel");
-static const u8 sCardDesc_578[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_578 sCardDesc_94
 static const u8 sCardName_579[] = _("Obstagoon");
-static const u8 sCardDesc_579[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_579 sCardDesc_94
 static const u8 sCardName_580[] = _("Octillery");
-static const u8 sCardDesc_580[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_580 sCardDesc_94
 static const u8 sCardName_581[] = _("Overqwil");
-static const u8 sCardDesc_581[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_581 sCardDesc_94
 static const u8 sCardName_582[] = _("Pelipper");
-static const u8 sCardDesc_582[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_582 sCardDesc_94
 static const u8 sCardName_583[] = _("Perrserker");
-static const u8 sCardDesc_583[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_583 sCardDesc_94
 static const u8 sCardName_584[] = _("Alolan Persian");
-static const u8 sCardDesc_584[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_584 sCardDesc_94
 static const u8 sCardName_585[] = _("Phanpy");
-static const u8 sCardDesc_585[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_585 sCardDesc_94
 static const u8 sCardName_586[] = _("Pichu");
-static const u8 sCardDesc_586[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_587[] = _("Pikachu");
-static const u8 sCardDesc_587[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_586 sCardDesc_94
+#define sCardName_587 sCardName_176
+#define sCardDesc_587 sCardDesc_94
 static const u8 sCardName_588[] = _("Piloswine");
-static const u8 sCardDesc_588[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_588 sCardDesc_94
 static const u8 sCardName_589[] = _("Pineco");
-static const u8 sCardDesc_589[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_589 sCardDesc_94
 static const u8 sCardName_590[] = _("Plusle");
-static const u8 sCardDesc_590[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_590 sCardDesc_94
 static const u8 sCardName_591[] = _("Politoed");
-static const u8 sCardDesc_591[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_591 sCardDesc_94
 static const u8 sCardName_592[] = _("Poochyena");
-static const u8 sCardDesc_592[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_592 sCardDesc_94
 static const u8 sCardName_593[] = _("Porygon2");
-static const u8 sCardDesc_593[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_594[] = _("Porygon");
-static const u8 sCardDesc_594[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_593 sCardDesc_94
+#define sCardName_594 sCardName_365
+#define sCardDesc_594 sCardDesc_94
 static const u8 sCardName_595[] = _("Probopass");
-static const u8 sCardDesc_595[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_595 sCardDesc_94
 static const u8 sCardName_596[] = _("Pupitar");
-static const u8 sCardDesc_596[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_596 sCardDesc_94
 static const u8 sCardName_597[] = _("Quagsire");
-static const u8 sCardDesc_597[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_597 sCardDesc_94
 static const u8 sCardName_598[] = _("Quilava");
-static const u8 sCardDesc_598[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_598 sCardDesc_94
 static const u8 sCardName_599[] = _("Qwilfish");
-static const u8 sCardDesc_599[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_599 sCardDesc_94
 static const u8 sCardName_600[] = _("Hisuian Qwilfish");
-static const u8 sCardDesc_600[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_600 sCardDesc_94
 static const u8 sCardName_601[] = _("Alolan Raichu");
-static const u8 sCardDesc_601[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_601 sCardDesc_94
 static const u8 sCardName_602[] = _("Ralts");
-static const u8 sCardDesc_602[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_602 sCardDesc_94
 static const u8 sCardName_603[] = _("Galarian Rapidash");
-static const u8 sCardDesc_603[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_603 sCardDesc_94
 static const u8 sCardName_604[] = _("Alolan Raticate");
-static const u8 sCardDesc_604[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_604 sCardDesc_94
 static const u8 sCardName_605[] = _("Alolan Rattata");
-static const u8 sCardDesc_605[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_605 sCardDesc_94
 static const u8 sCardName_606[] = _("Relicanth");
-static const u8 sCardDesc_606[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_606 sCardDesc_94
 static const u8 sCardName_607[] = _("Remoraid");
-static const u8 sCardDesc_607[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_607 sCardDesc_94
 static const u8 sCardName_608[] = _("Rhyperior");
-static const u8 sCardDesc_608[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_608 sCardDesc_94
 static const u8 sCardName_609[] = _("Roselia");
-static const u8 sCardDesc_609[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_609 sCardDesc_94
 static const u8 sCardName_610[] = _("Roserade");
-static const u8 sCardDesc_610[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_610 sCardDesc_94
 static const u8 sCardName_611[] = _("Sableye");
-static const u8 sCardDesc_611[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_611 sCardDesc_94
 static const u8 sCardName_612[] = _("Salamence");
-static const u8 sCardDesc_612[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_612 sCardDesc_94
 static const u8 sCardName_613[] = _("Alolan Sandshrew");
-static const u8 sCardDesc_613[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_613 sCardDesc_94
 static const u8 sCardName_614[] = _("Alolan Sandslash");
-static const u8 sCardDesc_614[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_614 sCardDesc_94
 static const u8 sCardName_615[] = _("Scizor");
-static const u8 sCardDesc_615[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_615 sCardDesc_94
 static const u8 sCardName_616[] = _("Seedot");
-static const u8 sCardDesc_616[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_616 sCardDesc_94
 static const u8 sCardName_617[] = _("Sentret");
-static const u8 sCardDesc_617[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_617 sCardDesc_94
 static const u8 sCardName_618[] = _("Seviper");
-static const u8 sCardDesc_618[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_618 sCardDesc_94
 static const u8 sCardName_619[] = _("Sharpedo");
-static const u8 sCardDesc_619[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_619 sCardDesc_94
 static const u8 sCardName_620[] = _("Shedinja");
-static const u8 sCardDesc_620[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_620 sCardDesc_94
 static const u8 sCardName_621[] = _("Shelgon");
-static const u8 sCardDesc_621[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_621 sCardDesc_94
 static const u8 sCardName_622[] = _("Shroomish");
-static const u8 sCardDesc_622[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_622 sCardDesc_94
 static const u8 sCardName_623[] = _("Shuckle");
-static const u8 sCardDesc_623[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_623 sCardDesc_94
 static const u8 sCardName_624[] = _("Shuppet");
-static const u8 sCardDesc_624[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_624 sCardDesc_94
 static const u8 sCardName_625[] = _("Sirfetch'D");
-static const u8 sCardDesc_625[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_625 sCardDesc_94
 static const u8 sCardName_626[] = _("Skarmory");
-static const u8 sCardDesc_626[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_626 sCardDesc_94
 static const u8 sCardName_627[] = _("Skiploom");
-static const u8 sCardDesc_627[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_627 sCardDesc_94
 static const u8 sCardName_628[] = _("Skitty");
-static const u8 sCardDesc_628[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_628 sCardDesc_94
 static const u8 sCardName_629[] = _("Slaking");
-static const u8 sCardDesc_629[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_629 sCardDesc_94
 static const u8 sCardName_630[] = _("Slakoth");
-static const u8 sCardDesc_630[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_630 sCardDesc_94
 static const u8 sCardName_631[] = _("Galarian Slowbro");
-static const u8 sCardDesc_631[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_631 sCardDesc_94
 static const u8 sCardName_632[] = _("Slowking");
-static const u8 sCardDesc_632[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_632 sCardDesc_94
 static const u8 sCardName_633[] = _("Galarian Slowking");
-static const u8 sCardDesc_633[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_633 sCardDesc_94
 static const u8 sCardName_634[] = _("Slugma");
-static const u8 sCardDesc_634[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_634 sCardDesc_94
 static const u8 sCardName_635[] = _("Smeargle");
-static const u8 sCardDesc_635[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_635 sCardDesc_94
 static const u8 sCardName_636[] = _("Smoochum");
-static const u8 sCardDesc_636[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_636 sCardDesc_94
 static const u8 sCardName_637[] = _("Sneasel");
-static const u8 sCardDesc_637[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_637 sCardDesc_94
 static const u8 sCardName_638[] = _("Hisuian Sneasel");
-static const u8 sCardDesc_638[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_638 sCardDesc_94
 static const u8 sCardName_639[] = _("Sneasler");
-static const u8 sCardDesc_639[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_639 sCardDesc_94
 static const u8 sCardName_640[] = _("Snorunt");
-static const u8 sCardDesc_640[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_640 sCardDesc_94
 static const u8 sCardName_641[] = _("Snubbull");
-static const u8 sCardDesc_641[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_641 sCardDesc_94
 static const u8 sCardName_642[] = _("Solrock");
-static const u8 sCardDesc_642[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_642 sCardDesc_94
 static const u8 sCardName_643[] = _("Spheal");
-static const u8 sCardDesc_643[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_643 sCardDesc_94
 static const u8 sCardName_644[] = _("Spinarak");
-static const u8 sCardDesc_644[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_644 sCardDesc_94
 static const u8 sCardName_645[] = _("Spinda");
-static const u8 sCardDesc_645[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_645 sCardDesc_94
 static const u8 sCardName_646[] = _("Spoink");
-static const u8 sCardDesc_646[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_646 sCardDesc_94
 static const u8 sCardName_647[] = _("Stantler");
-static const u8 sCardDesc_647[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_647 sCardDesc_94
 static const u8 sCardName_648[] = _("Steelix");
-static const u8 sCardDesc_648[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_648 sCardDesc_94
 static const u8 sCardName_649[] = _("Sudowoodo");
-static const u8 sCardDesc_649[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_649 sCardDesc_94
 static const u8 sCardName_650[] = _("Sunflora");
-static const u8 sCardDesc_650[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_650 sCardDesc_94
 static const u8 sCardName_651[] = _("Sunkern");
-static const u8 sCardDesc_651[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_651 sCardDesc_94
 static const u8 sCardName_652[] = _("Surskit");
-static const u8 sCardDesc_652[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_652 sCardDesc_94
 static const u8 sCardName_653[] = _("Swablu");
-static const u8 sCardDesc_653[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_653 sCardDesc_94
 static const u8 sCardName_654[] = _("Swalot");
-static const u8 sCardDesc_654[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_654 sCardDesc_94
 static const u8 sCardName_655[] = _("Swampert");
-static const u8 sCardDesc_655[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_655 sCardDesc_94
 static const u8 sCardName_656[] = _("Swellow");
-static const u8 sCardDesc_656[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_656 sCardDesc_94
 static const u8 sCardName_657[] = _("Swinub");
-static const u8 sCardDesc_657[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_657 sCardDesc_94
 static const u8 sCardName_658[] = _("Sylveon");
-static const u8 sCardDesc_658[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_658 sCardDesc_94
 static const u8 sCardName_659[] = _("Taillow");
-static const u8 sCardDesc_659[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_659 sCardDesc_94
 static const u8 sCardName_660[] = _("Tangrowth");
-static const u8 sCardDesc_660[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_660 sCardDesc_94
 static const u8 sCardName_661[] = _("Paldean Tauros");
-static const u8 sCardDesc_661[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_662[] = _("Paldean Tauros");
-static const u8 sCardDesc_662[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_661 sCardDesc_94
+#define sCardName_662 sCardName_661
+#define sCardDesc_662 sCardDesc_94
 static const u8 sCardName_663[] = _("Teddiursa");
-static const u8 sCardDesc_663[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_663 sCardDesc_94
 static const u8 sCardName_664[] = _("Togekiss");
-static const u8 sCardDesc_664[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_664 sCardDesc_94
 static const u8 sCardName_665[] = _("Togetic");
-static const u8 sCardDesc_665[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_665 sCardDesc_94
 static const u8 sCardName_666[] = _("Torchic");
-static const u8 sCardDesc_666[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_666 sCardDesc_94
 static const u8 sCardName_667[] = _("Torkoal");
-static const u8 sCardDesc_667[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_667 sCardDesc_94
 static const u8 sCardName_668[] = _("Totodile");
-static const u8 sCardDesc_668[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_668 sCardDesc_94
 static const u8 sCardName_669[] = _("Trapinch");
-static const u8 sCardDesc_669[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_669 sCardDesc_94
 static const u8 sCardName_670[] = _("Treecko");
-static const u8 sCardDesc_670[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_670 sCardDesc_94
 static const u8 sCardName_671[] = _("Tropius");
-static const u8 sCardDesc_671[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_671 sCardDesc_94
 static const u8 sCardName_672[] = _("Typhlosion");
-static const u8 sCardDesc_672[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_672 sCardDesc_94
 static const u8 sCardName_673[] = _("Hisuian Typhlosion");
-static const u8 sCardDesc_673[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_673 sCardDesc_94
 static const u8 sCardName_674[] = _("Tyranitar");
-static const u8 sCardDesc_674[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_674 sCardDesc_94
 static const u8 sCardName_675[] = _("Tyrogue");
-static const u8 sCardDesc_675[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_675 sCardDesc_94
 static const u8 sCardName_676[] = _("Umbreon");
-static const u8 sCardDesc_676[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_676 sCardDesc_94
 static const u8 sCardName_677[] = _("Unown");
-static const u8 sCardDesc_677[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_678[] = _("Unown");
-static const u8 sCardDesc_678[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_679[] = _("Unown");
-static const u8 sCardDesc_679[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_680[] = _("Unown");
-static const u8 sCardDesc_680[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_681[] = _("Unown");
-static const u8 sCardDesc_681[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_682[] = _("Unown");
-static const u8 sCardDesc_682[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_683[] = _("Unown");
-static const u8 sCardDesc_683[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_684[] = _("Unown");
-static const u8 sCardDesc_684[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_685[] = _("Unown");
-static const u8 sCardDesc_685[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_686[] = _("Unown");
-static const u8 sCardDesc_686[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_687[] = _("Unown");
-static const u8 sCardDesc_687[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_688[] = _("Unown");
-static const u8 sCardDesc_688[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_689[] = _("Unown");
-static const u8 sCardDesc_689[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_690[] = _("Unown");
-static const u8 sCardDesc_690[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_691[] = _("Unown");
-static const u8 sCardDesc_691[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_692[] = _("Unown");
-static const u8 sCardDesc_692[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_693[] = _("Unown");
-static const u8 sCardDesc_693[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_694[] = _("Unown");
-static const u8 sCardDesc_694[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_695[] = _("Unown");
-static const u8 sCardDesc_695[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_696[] = _("Unown");
-static const u8 sCardDesc_696[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_697[] = _("Unown");
-static const u8 sCardDesc_697[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_698[] = _("Unown");
-static const u8 sCardDesc_698[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_699[] = _("Unown");
-static const u8 sCardDesc_699[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_677 sCardDesc_94
+#define sCardName_678 sCardName_677
+#define sCardDesc_678 sCardDesc_94
+#define sCardName_679 sCardName_677
+#define sCardDesc_679 sCardDesc_94
+#define sCardName_680 sCardName_677
+#define sCardDesc_680 sCardDesc_94
+#define sCardName_681 sCardName_677
+#define sCardDesc_681 sCardDesc_94
+#define sCardName_682 sCardName_677
+#define sCardDesc_682 sCardDesc_94
+#define sCardName_683 sCardName_677
+#define sCardDesc_683 sCardDesc_94
+#define sCardName_684 sCardName_677
+#define sCardDesc_684 sCardDesc_94
+#define sCardName_685 sCardName_677
+#define sCardDesc_685 sCardDesc_94
+#define sCardName_686 sCardName_677
+#define sCardDesc_686 sCardDesc_94
+#define sCardName_687 sCardName_677
+#define sCardDesc_687 sCardDesc_94
+#define sCardName_688 sCardName_677
+#define sCardDesc_688 sCardDesc_94
+#define sCardName_689 sCardName_677
+#define sCardDesc_689 sCardDesc_94
+#define sCardName_690 sCardName_677
+#define sCardDesc_690 sCardDesc_94
+#define sCardName_691 sCardName_677
+#define sCardDesc_691 sCardDesc_94
+#define sCardName_692 sCardName_677
+#define sCardDesc_692 sCardDesc_94
+#define sCardName_693 sCardName_677
+#define sCardDesc_693 sCardDesc_94
+#define sCardName_694 sCardName_677
+#define sCardDesc_694 sCardDesc_94
+#define sCardName_695 sCardName_677
+#define sCardDesc_695 sCardDesc_94
+#define sCardName_696 sCardName_677
+#define sCardDesc_696 sCardDesc_94
+#define sCardName_697 sCardName_677
+#define sCardDesc_697 sCardDesc_94
+#define sCardName_698 sCardName_677
+#define sCardDesc_698 sCardDesc_94
+#define sCardName_699 sCardName_677
+#define sCardDesc_699 sCardDesc_94
 static const u8 sCardName_700[] = _("Ursaluna");
-static const u8 sCardDesc_700[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardName_701[] = _("Ursaluna");
-static const u8 sCardDesc_701[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_700 sCardDesc_94
+#define sCardName_701 sCardName_700
+#define sCardDesc_701 sCardDesc_94
 static const u8 sCardName_702[] = _("Ursaring");
-static const u8 sCardDesc_702[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_702 sCardDesc_94
 static const u8 sCardName_703[] = _("Vibrava");
-static const u8 sCardDesc_703[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_703 sCardDesc_94
 static const u8 sCardName_704[] = _("Volbeat");
-static const u8 sCardDesc_704[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_704 sCardDesc_94
 static const u8 sCardName_705[] = _("Hisuian Voltorb");
-static const u8 sCardDesc_705[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_705 sCardDesc_94
 static const u8 sCardName_706[] = _("Alolan Vulpix");
-static const u8 sCardDesc_706[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_706 sCardDesc_94
 static const u8 sCardName_707[] = _("Wailmer");
-static const u8 sCardDesc_707[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_707 sCardDesc_94
 static const u8 sCardName_708[] = _("Wailord");
-static const u8 sCardDesc_708[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_708 sCardDesc_94
 static const u8 sCardName_709[] = _("Weavile");
-static const u8 sCardDesc_709[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_709 sCardDesc_94
 static const u8 sCardName_710[] = _("Galarian Weezing");
-static const u8 sCardDesc_710[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_710 sCardDesc_94
 static const u8 sCardName_711[] = _("Whiscash");
-static const u8 sCardDesc_711[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_711 sCardDesc_94
 static const u8 sCardName_712[] = _("Whismur");
-static const u8 sCardDesc_712[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_712 sCardDesc_94
 static const u8 sCardName_713[] = _("Wingull");
-static const u8 sCardDesc_713[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_713 sCardDesc_94
 static const u8 sCardName_714[] = _("Wobbuffet");
-static const u8 sCardDesc_714[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_714 sCardDesc_94
 static const u8 sCardName_715[] = _("Wooper");
-static const u8 sCardDesc_715[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_715 sCardDesc_94
 static const u8 sCardName_716[] = _("Wurmple");
-static const u8 sCardDesc_716[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_716 sCardDesc_94
 static const u8 sCardName_717[] = _("Wynaut");
-static const u8 sCardDesc_717[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_717 sCardDesc_94
 static const u8 sCardName_718[] = _("Wyrdeer");
-static const u8 sCardDesc_718[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_718 sCardDesc_94
 static const u8 sCardName_719[] = _("Xatu");
-static const u8 sCardDesc_719[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_719 sCardDesc_94
 static const u8 sCardName_720[] = _("Yanma");
-static const u8 sCardDesc_720[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_720 sCardDesc_94
 static const u8 sCardName_721[] = _("Yanmega");
-static const u8 sCardDesc_721[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_721 sCardDesc_94
 static const u8 sCardName_722[] = _("Zangoose");
-static const u8 sCardDesc_722[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_722 sCardDesc_94
 static const u8 sCardName_723[] = _("Zigzagoon");
-static const u8 sCardDesc_723[] = _("Promo Pokémon\nNo Rarity");
+#define sCardDesc_723 sCardDesc_94
 
 const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
     [0] = {0},

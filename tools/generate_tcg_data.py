@@ -192,7 +192,7 @@ TRAINER_CARD_META = {
     ),
     'GoopGasAttack': (
         'Goop Gas Attack', 'ITEM_TOXIC_ORB', 'CARD_TYPE_TRAINER_ITEM',
-        'Blocks all\nPokémon Powers\nfor 1 full turn.'
+        'Blocks all\nAbilities\nfor 1 full turn.'
     ),
     'Bill': (
         'Bill', 'ITEM_EXP_SHARE', 'CARD_TYPE_TRAINER_SUPPORTER',
@@ -266,7 +266,7 @@ POWER_DESCRIPTIONS = {
     'Heal': 'Flip a coin: heads heals\n10 HP from this mon.',
     'Hay Fever': 'Blocks Trainer Item cards\nwhile this Pokémon is up.',
     'Shift': 'Change this Pokémon\'s type\nto match any Pokémon.',
-    'Toxic Gas': 'Nullifies all other Pokémon\nPowers while Active.',
+    'Toxic Gas': 'Nullifies all other\nAbilities while Active.',
     'Sticky Goo': 'Adds +2 Colorless Energy to\nthe foe\'s Retreat Cost.',
     'Poison Mist': 'Flip coin: if heads, poisons\nthe Defending Pokémon.',
     'Gather Fire': 'Move 1 Fire Energy from a\nBenched mon to Active mon.',
@@ -1118,19 +1118,29 @@ def main():
         f.write('#include "constants/battle_move_effects.h"\n')
         f.write('#include "constants/tcg_cards.h"\n\n')
 
+        emitted_strings = {}
+        def write_card_string(prefix, cid, text):
+            key = esc_c(text)
+            name = f'{prefix}_{cid}'
+            if key in emitted_strings:
+                f.write(f'#define {name} {emitted_strings[key]}\n')
+            else:
+                emitted_strings[key] = name
+                f.write(f'static const u8 {name}[] = _("{key}");\n')
+
         for c in cards_out:
             cid = c['cardId']
-            f.write(f'static const u8 sCardName_{cid}[] = _("{esc_c(c["name"])}");\n')
-            f.write(f'static const u8 sCardDesc_{cid}[] = _("{esc_c(c["description"])}");\n')
+            write_card_string('sCardName', cid, c['name'])
+            write_card_string('sCardDesc', cid, c['description'])
             if c['powerName']:
-                f.write(f'static const u8 sCardPwrName_{cid}[] = _("{esc_c(c["powerName"])}");\n')
-                f.write(f'static const u8 sCardPwrDesc_{cid}[] = _("{esc_c(c["powerDesc"])}");\n')
+                write_card_string('sCardPwrName', cid, c['powerName'])
+                write_card_string('sCardPwrDesc', cid, c['powerDesc'])
             if c['move1Name']:
-                f.write(f'static const u8 sCardM1Name_{cid}[] = _("{esc_c(c["move1Name"])}");\n')
-                f.write(f'static const u8 sCardM1Desc_{cid}[] = _("{esc_c(c["move1Desc"])}");\n')
+                write_card_string('sCardM1Name', cid, c['move1Name'])
+                write_card_string('sCardM1Desc', cid, c['move1Desc'])
             if c['move2Name']:
-                f.write(f'static const u8 sCardM2Name_{cid}[] = _("{esc_c(c["move2Name"])}");\n')
-                f.write(f'static const u8 sCardM2Desc_{cid}[] = _("{esc_c(c["move2Desc"])}");\n')
+                write_card_string('sCardM2Name', cid, c['move2Name'])
+                write_card_string('sCardM2Desc', cid, c['move2Desc'])
 
         f.write('\nconst struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {\n')
         f.write('    [0] = {0},\n')

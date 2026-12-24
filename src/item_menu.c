@@ -139,7 +139,7 @@ struct ListBuffer2 {
 struct TempWallyBag {
     struct ItemSlot bagPocket_Medicine[BAG_MEDICINE_COUNT];
     struct ItemSlot bagPocket_PokeBalls[BAG_POKEBALLS_COUNT];
-    u8 bagPocket_TcgCounts[TCG_SAVE_CARD_CAPACITY];
+    u8 bagPocket_TcgCounts[TCG_SAVE_CARD_COUNT_BYTES];
     u16 cursorPosition[POCKETS_COUNT];
     u16 scrollPosition[POCKETS_COUNT];
     u16 unused;

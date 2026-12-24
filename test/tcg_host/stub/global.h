@@ -48,15 +48,55 @@ struct TcgDeck
 };
 
 #define TCG_DECK_NAME_LENGTH 8
+
+#define TCG_SAVE_MAGIC 0x54434731
+#define TCG_SAVE_CARD_CAPACITY (NUM_TCG_CARDS + 1)
+#define TCG_SAVE_CARD_COUNT_BYTES ((TCG_SAVE_CARD_CAPACITY + 1) / 2)
+#define TCG_SAVE_MAX_CARD_COUNT 15
+#define TCG_SAVE_MAX_OWNED_DISTINCT 546
+#define TCG_SAVE_BATTLE_STATS_CAP 210
+#define TCG_SAVE_BATTLE_STATS_BYTES (TCG_SAVE_BATTLE_STATS_CAP * 3)
+#define TCG_SAVE_MAX_BATTLE_COUNT 127
+#define TCG_SAVE_DECK_CARD_BITS 10
+#define TCG_SAVE_DECK_CARD_BYTES ((TCG_DECK_SIZE * TCG_SAVE_DECK_CARD_BITS + 7) / 8)
+
 struct TcgCustomDeck
 {
     u8 name[TCG_DECK_NAME_LENGTH + 1];
     u8 wallpaper;
-    u16 cards[DECK_SIZE];
+    u8 cardBytes[TCG_SAVE_DECK_CARD_BYTES];
 };
 
-#define TCG_SAVE_MAGIC 0x54434731
-#define TCG_SAVE_CARD_CAPACITY (NUM_TCG_CARDS + 1)
+static inline u16 TcgCustomDeck_GetCard(const struct TcgCustomDeck *deck, u32 index)
+{
+    u32 bitPos;
+    u16 word;
+
+    if (deck == (const struct TcgCustomDeck *)0 || index >= TCG_DECK_SIZE)
+        return 0;
+    bitPos = index * TCG_SAVE_DECK_CARD_BITS;
+    word = deck->cardBytes[bitPos >> 3]
+         | (deck->cardBytes[(bitPos >> 3) + 1] << 8);
+    return (word >> (bitPos & 7)) & 0x3FF;
+}
+
+static inline void TcgCustomDeck_SetCard(struct TcgCustomDeck *deck, u32 index, u16 cardId)
+{
+    u32 bitPos;
+    u32 shift;
+    u16 word;
+
+    if (deck == (struct TcgCustomDeck *)0 || index >= TCG_DECK_SIZE)
+        return;
+    bitPos = index * TCG_SAVE_DECK_CARD_BITS;
+    shift = bitPos & 7;
+    word = deck->cardBytes[bitPos >> 3]
+         | (deck->cardBytes[(bitPos >> 3) + 1] << 8);
+    word = (word & ~(u16)(0x3FF << shift))
+         | (u16)((cardId & 0x3FF) << shift);
+    deck->cardBytes[bitPos >> 3] = word & 0xFF;
+    deck->cardBytes[(bitPos >> 3) + 1] = word >> 8;
+}
 
 struct TcgSaveData
 {
@@ -68,7 +108,8 @@ struct TcgSaveData
     u8 modeEnabled;
     u8 isCurrentDeckDefault;
     u8 currentDeckIndex;
-    u8 cardCounts[TCG_SAVE_CARD_CAPACITY];
+    u8 cardCounts[TCG_SAVE_CARD_COUNT_BYTES];
+    u8 battleStats[TCG_SAVE_BATTLE_STATS_BYTES];
 };
 
 struct SaveBlock3

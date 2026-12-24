@@ -10,6 +10,7 @@
 #include "global.h"
 #include "constants/opponents_hns.h"
 
+#if !defined(POKEMON_HNS)
 const u16 gTrainerToDeckMapHns[TRAINERS_COUNT_HNS] = {
     [TRAINER_NONE] = 48,
     [TRAINER_SAWYER_1_HNS] = 124,
@@ -665,6 +666,7 @@ const u16 gTrainerToDeckMapHns[TRAINERS_COUNT_HNS] = {
     [TRAINER_MISTY_POSTOBC_HNS] = 123,
     [TRAINER_ERIKA_POSTOBC_HNS] = 194,
 };
+#endif
 
 const struct TcgDeck gTrainerVariantDecksHns[TRAINERS_COUNT_HNS] = {
     [TRAINER_NONE] = {

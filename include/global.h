@@ -344,10 +344,27 @@ struct ChallengeSettings
 // TCG Portable save state. Kept in SaveBlock3 alongside the HnS fields.
 #define TCG_SAVE_MAGIC 0x54434731 /* 'TCG1' */
 #define TCG_SAVE_CARD_CAPACITY (NUM_TCG_CARDS + 1)
+// Packed collection counts: 4 bits per card (0..15 copies). Keeping the full
+// card-ID space addressable costs half of the old byte-per-card table and
+// avoids sparse linear searches on every bag/deck lookup.
+#define TCG_SAVE_CARD_COUNT_BYTES ((TCG_SAVE_CARD_CAPACITY + 1) / 2)
+#define TCG_SAVE_MAX_CARD_COUNT 15
+// Maximum distinct owned cards: every unique card used by the 32 default
+// decks (266) plus the worst case of 14 custom decks with 20 unique cards each
+// (280). Collection growth past this point is rejected cleanly by the bag.
+#define TCG_SAVE_MAX_OWNED_DISTINCT 546
+// Sparse per-card battle history (only cards seen in a recorded battle).
+// 10-bit card ID + 7-bit battles used + 7-bit battles won = 3 bytes/entry.
+#define TCG_SAVE_BATTLE_STATS_CAP 210
+#define TCG_SAVE_BATTLE_STATS_BYTES (TCG_SAVE_BATTLE_STATS_CAP * 3)
+#define TCG_SAVE_MAX_BATTLE_COUNT 127
+// Custom decks store their 20 ten-bit card IDs in 25 bytes instead of 40.
+#define TCG_SAVE_DECK_CARD_BITS 10
+#define TCG_SAVE_DECK_CARD_BYTES ((TCG_DECK_SIZE * TCG_SAVE_DECK_CARD_BITS + 7) / 8)
 
 // Runtime pool decks may carry long display names, while custom decks are
 // edited from the 8-character PC box names. Keep the save-only custom deck
-// layout compact so the full collection counter array fits SaveBlock3/EWRAM.
+// layout compact so the sparse battle stats fit inside SaveBlock3.
 struct TcgDeck
 {
     u8 name[16];
@@ -359,8 +376,39 @@ struct TcgCustomDeck
 {
     u8 name[TCG_DECK_NAME_LENGTH + 1];
     u8 wallpaper;
-    u16 cards[TCG_DECK_SIZE];
+    u8 cardBytes[TCG_SAVE_DECK_CARD_BYTES];
 };
+
+static inline u16 TcgCustomDeck_GetCard(const struct TcgCustomDeck *deck, u32 index)
+{
+    u32 bitPos;
+    u16 word;
+
+    if (deck == NULL || index >= TCG_DECK_SIZE)
+        return 0;
+    bitPos = index * TCG_SAVE_DECK_CARD_BITS;
+    word = deck->cardBytes[bitPos >> 3]
+         | (deck->cardBytes[(bitPos >> 3) + 1] << 8);
+    return (word >> (bitPos & 7)) & 0x3FF;
+}
+
+static inline void TcgCustomDeck_SetCard(struct TcgCustomDeck *deck, u32 index, u16 cardId)
+{
+    u32 bitPos;
+    u32 shift;
+    u16 word;
+
+    if (deck == NULL || index >= TCG_DECK_SIZE)
+        return;
+    bitPos = index * TCG_SAVE_DECK_CARD_BITS;
+    shift = bitPos & 7;
+    word = deck->cardBytes[bitPos >> 3]
+         | (deck->cardBytes[(bitPos >> 3) + 1] << 8);
+    word = (word & ~(u16)(0x3FF << shift))
+         | (u16)((cardId & 0x3FF) << shift);
+    deck->cardBytes[bitPos >> 3] = word & 0xFF;
+    deck->cardBytes[(bitPos >> 3) + 1] = word >> 8;
+}
 
 struct TcgSaveData
 {
@@ -372,7 +420,8 @@ struct TcgSaveData
     u8 modeEnabled;            // runtime mode selector; default FALSE
     u8 isCurrentDeckDefault;
     u8 currentDeckIndex;
-    u8 cardCounts[TCG_SAVE_CARD_CAPACITY];
+    u8 cardCounts[TCG_SAVE_CARD_COUNT_BYTES];
+    u8 battleStats[TCG_SAVE_BATTLE_STATS_BYTES];
 };
 
 struct SaveBlock3

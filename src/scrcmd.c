@@ -3107,7 +3107,7 @@ bool8 ScrCmd_checkfieldmove(struct ScriptContext *ctx)
         {
             struct TcgSaveData *tcg = TcgSave_Get();
             u16 leadSpecies = SPECIES_BULBASAUR;
-            const u16 *curDeckCards = NULL;
+            u16 leadSpeciesCard = 0;
 
             if (tcg != NULL && tcg->magic == TCG_SAVE_MAGIC)
             {
@@ -3117,19 +3117,19 @@ bool8 ScrCmd_checkfieldmove(struct ScriptContext *ctx)
                 {
                     if (deckIndex >= MAX_DEFAULT_DECKS)
                         deckIndex = 0;
-                    curDeckCards = gDefaultDecks[deckIndex].cards;
+                    leadSpeciesCard = gDefaultDecks[deckIndex].cards[0];
                 }
                 else
                 {
                     if (deckIndex >= MAX_CUSTOM_DECKS)
                         deckIndex = 0;
-                    curDeckCards = tcg->customDecks[deckIndex].cards;
+                    leadSpeciesCard = TcgCustomDeck_GetCard(&tcg->customDecks[deckIndex], 0);
                 }
             }
 
-            if (curDeckCards != NULL && curDeckCards[0] != 0)
+            if (leadSpeciesCard != 0)
             {
-                const struct TcgCardInfo *info = GetTcgCardInfo(curDeckCards[0]);
+                const struct TcgCardInfo *info = GetTcgCardInfo(leadSpeciesCard);
                 if (info != NULL && info->species != SPECIES_NONE)
                     leadSpecies = info->species;
             }

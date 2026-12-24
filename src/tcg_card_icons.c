@@ -8,6 +8,7 @@
 #include "pokemon.h"
 #include "pokemon_icon.h"
 #include "sprite.h"
+#include "malloc.h"
 #include "constants/items.h"
 #include "constants/pokemon_icon.h"
 
@@ -64,8 +65,6 @@ struct TcgPaletteBox
 };
 
 EWRAM_DATA static u16 sSharedItemPalette[TCG_ITEM_PALETTE_COLORS];
-EWRAM_DATA static u16 sPaletteSamples[TCG_ITEM_PALETTE_MAX_SAMPLES];
-static struct TcgPaletteBox sPaletteBoxes[TCG_ITEM_PALETTE_COLORS];
 static bool8 sSharedPaletteBuilt;
 
 static u8 TcgPaletteChannel(u16 color, u8 axis)
@@ -77,7 +76,7 @@ static u8 TcgPaletteChannel(u16 color, u8 axis)
     return (color >> 10) & 0x1F;
 }
 
-static void TcgPaletteBoxUpdateBounds(struct TcgPaletteBox *box)
+static void TcgPaletteBoxUpdateBounds(struct TcgPaletteBox *box, const u16 *samples)
 {
     u16 i;
 
@@ -86,7 +85,7 @@ static void TcgPaletteBoxUpdateBounds(struct TcgPaletteBox *box)
 
     for (i = 0; i < box->count; i++)
     {
-        u16 color = sPaletteSamples[box->start + i];
+        u16 color = samples[box->start + i];
         u8 r = TcgPaletteChannel(color, 0);
         u8 g = TcgPaletteChannel(color, 1);
         u8 b = TcgPaletteChannel(color, 2);
@@ -126,22 +125,22 @@ static u32 TcgPaletteBoxScore(const struct TcgPaletteBox *box)
     return (u32)maxRange * box->count;
 }
 
-static void TcgPaletteSortBox(const struct TcgPaletteBox *box, u8 axis)
+static void TcgPaletteSortBox(const struct TcgPaletteBox *box, u8 axis, u16 *samples)
 {
     u16 i;
 
     for (i = 1; i < box->count; i++)
     {
-        u16 value = sPaletteSamples[box->start + i];
+        u16 value = samples[box->start + i];
         u8 key = TcgPaletteChannel(value, axis);
         s16 j = (s16)i - 1;
 
-        while (j >= 0 && TcgPaletteChannel(sPaletteSamples[box->start + j], axis) > key)
+        while (j >= 0 && TcgPaletteChannel(samples[box->start + j], axis) > key)
         {
-            sPaletteSamples[box->start + j + 1] = sPaletteSamples[box->start + j];
+            samples[box->start + j + 1] = samples[box->start + j];
             j--;
         }
-        sPaletteSamples[box->start + j + 1] = value;
+        samples[box->start + j + 1] = value;
     }
 }
 
@@ -151,9 +150,21 @@ static void TcgCardIcon_BuildSharedPalette(void)
     u32 sampleCount = 0;
     u16 boxCount = 1;
     u16 i;
+    u16 *samples;
+    struct TcgPaletteBox boxes[TCG_ITEM_PALETTE_OPAQUE_COLORS];
 
     if (sSharedPaletteBuilt)
         return;
+
+    samples = Alloc(TCG_ITEM_PALETTE_MAX_SAMPLES * sizeof(u16));
+    if (samples == NULL)
+    {
+        sSharedItemPalette[0] = 0;
+        for (i = 1; i < TCG_ITEM_PALETTE_COLORS; i++)
+            sSharedItemPalette[i] = TCG_RGB15(i * 2, i * 2, i * 2);
+        sSharedPaletteBuilt = TRUE;
+        return;
+    }
 
     for (cardId = 1; cardId <= gTcgCardCount && sampleCount + 15 <= TCG_ITEM_PALETTE_MAX_SAMPLES; cardId++)
     {
@@ -174,12 +185,13 @@ static void TcgCardIcon_BuildSharedPalette(void)
         {
             if (sampleCount >= TCG_ITEM_PALETTE_MAX_SAMPLES)
                 break;
-            sPaletteSamples[sampleCount++] = pal[c] & 0x7FFF;
+            samples[sampleCount++] = pal[c] & 0x7FFF;
         }
     }
 
     if (sampleCount == 0)
     {
+        Free(samples);
         // Safe grayscale fallback if the card table is unavailable.
         sSharedItemPalette[0] = 0;
         for (i = 1; i < TCG_ITEM_PALETTE_COLORS; i++)
@@ -188,9 +200,9 @@ static void TcgCardIcon_BuildSharedPalette(void)
         return;
     }
 
-    sPaletteBoxes[0].start = 0;
-    sPaletteBoxes[0].count = sampleCount;
-    TcgPaletteBoxUpdateBounds(&sPaletteBoxes[0]);
+    boxes[0].start = 0;
+    boxes[0].count = sampleCount;
+    TcgPaletteBoxUpdateBounds(&boxes[0], samples);
 
     while (boxCount < TCG_ITEM_PALETTE_OPAQUE_COLORS)
     {
@@ -202,10 +214,10 @@ static void TcgCardIcon_BuildSharedPalette(void)
         {
             u32 score;
 
-            if (sPaletteBoxes[b].count < 2)
+            if (boxes[b].count < 2)
                 continue;
 
-            score = TcgPaletteBoxScore(&sPaletteBoxes[b]);
+            score = TcgPaletteBoxScore(&boxes[b]);
             if (score > bestScore)
             {
                 bestScore = score;
@@ -217,20 +229,20 @@ static void TcgCardIcon_BuildSharedPalette(void)
             break;
 
         {
-            struct TcgPaletteBox *box = &sPaletteBoxes[bestBox];
+            struct TcgPaletteBox *box = &boxes[bestBox];
             u8 axis = TcgPaletteBoxLongestAxis(box);
             u16 mid;
 
-            TcgPaletteSortBox(box, axis);
+            TcgPaletteSortBox(box, axis, samples);
             mid = box->count / 2;
             if (mid == 0 || mid >= box->count)
                 break;
 
-            sPaletteBoxes[boxCount].start = box->start + mid;
-            sPaletteBoxes[boxCount].count = box->count - mid;
+            boxes[boxCount].start = box->start + mid;
+            boxes[boxCount].count = box->count - mid;
             box->count = mid;
-            TcgPaletteBoxUpdateBounds(box);
-            TcgPaletteBoxUpdateBounds(&sPaletteBoxes[boxCount]);
+            TcgPaletteBoxUpdateBounds(box, samples);
+            TcgPaletteBoxUpdateBounds(&boxes[boxCount], samples);
             boxCount++;
         }
     }
@@ -243,21 +255,22 @@ static void TcgCardIcon_BuildSharedPalette(void)
 
         if (i < boxCount)
         {
-            for (j = 0; j < sPaletteBoxes[i].count; j++)
+            for (j = 0; j < boxes[i].count; j++)
             {
-                u16 color = sPaletteSamples[sPaletteBoxes[i].start + j];
+                u16 color = samples[boxes[i].start + j];
                 r += color & 0x1F;
                 g += (color >> 5) & 0x1F;
                 b += (color >> 10) & 0x1F;
             }
-            r /= sPaletteBoxes[i].count;
-            g /= sPaletteBoxes[i].count;
-            b /= sPaletteBoxes[i].count;
+            r /= boxes[i].count;
+            g /= boxes[i].count;
+            b /= boxes[i].count;
         }
 
         sSharedItemPalette[i + 1] = TCG_RGB15(r, g, b);
     }
 
+    Free(samples);
     sSharedPaletteBuilt = TRUE;
 }
 
