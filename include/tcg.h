@@ -274,6 +274,7 @@ extern const u16 gThematicDeckCount;
 const struct TcgCardInfo *GetTcgCardInfo(u16 cardId);
 const struct TcgCardInfo *GetTcgTrainerCardForItem(u16 itemId);
 bool8 Tcg_IsWildBattle(void);
+void Tcg_ShowWildVictory(void);
 void CreateTempMonFromCardId(struct Pokemon *mon, u16 cardId);
 u16 GetMonCardId(const struct Pokemon *mon);
 void SetMonCardId(struct Pokemon *mon, u16 cardId);
@@ -283,6 +284,13 @@ void SetMonCardId(struct Pokemon *mon, u16 cardId);
 void TcgCard_SetHp(struct Pokemon *mon, u16 hp);
 void TcgCard_Heal(struct Pokemon *mon, u16 amount);
 void TcgCard_Damage(struct Pokemon *mon, u16 amount);
+// TCG-owned health-bar animation for direct HP mutations outside the engine
+// battle script (Pokemon Powers, Trainer cards, item effects, recoil, etc.).
+// A single task drives the engine bar renderer from the pre-change HP to the
+// post-change HP while updating the HP label and keeping bench labels in sync.
+bool32 TcgHpAnim_IsAnimating(enum BattlerId battler);
+void TcgHpAnim_OnMonHpChanged(struct Pokemon *mon, u16 oldHp, u16 newHp);
+void TcgHpAnim_Reset(void);
 u16 GetCardIdFromSpecies(u16 species);
 u16 GetRandomCardIdFromSpecies(u16 species);
 u16 GetCardIdFromItemId(u16 itemId);

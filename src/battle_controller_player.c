@@ -1137,12 +1137,16 @@ static void Task_TcgTrainerActivate(u8 taskId)
         if (TcgMessage_IsBusy())
             return;
         TcgPlayerFlow_SetStage(TCG_FLOW_STAGE_RUNNING);
+        data[7] = 0;
         {
             u8 targetBattler = Tcg_TrainerAnimationTarget(cardId, battler, target);
 
             if (targetBattler != 0xFF)
+            {
                 TcgAnim_StartTablePair(battler, targetBattler,
                                            TcgTrainerRules_GetAnimation(cardId));
+                data[7] = 1;
+            }
         }
         data[3] = 0;
         data[0] = 5;
@@ -1157,7 +1161,11 @@ static void Task_TcgTrainerActivate(u8 taskId)
             // Only animations that actually change the background reload the
             // textbox. The helper also rebuilds B_WIN_MSG after a background
             // reload so its window tiles never become a black interior.
-            TcgAnim_RestoreBattleLayerForAnimation(animId);
+            // Bench-target Trainer cards skip the table animation entirely
+            // (the target battler is 0xFF); restoring the battle layer here
+            // without an animation corrupts the live textbox.
+            if (data[7] != 0)
+                TcgAnim_RestoreBattleLayerForAnimation(animId);
             TcgBattlerVisual_Settle(B_SIDE_PLAYER);
             TcgBattlerVisual_Settle(B_SIDE_OPPONENT);
             TcgMessage_PrepareWindow(B_WIN_MSG);
@@ -1385,7 +1393,10 @@ static void Task_OpenSummaryAfterFade(enum BattlerId battler)
         u8 side = gTcgBattleState.selectedFieldSide;
         u8 slot = gTcgBattleState.selectedFieldSlot;
         enum BattleTrainer trainer = (side == B_SIDE_PLAYER) ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A;
-        u8 maxSlot = (gPartiesCount[trainer] > 0) ? (gPartiesCount[trainer] - 1) : 0;
+        // TCG field slots are sparse: a Benched Pokémon can live in slot 3
+        // while slot 2 is empty and gPartiesCount is lower than the selected
+        // index. Never clamp the player's selected bench mon back to Active.
+        u8 maxSlot = MAX_FIELD_POKEMON - 1;
         if (slot > maxSlot)
             slot = maxSlot;
         ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, gParties[trainer], slot, maxSlot, CB2_SetUpReshowBattleScreenAfterMenu2);
@@ -1478,10 +1489,12 @@ static void Task_TcgPlayerPowerAnimation(u8 taskId)
     case 0:
         TcgPlayerFlow_SetStage(TCG_FLOW_STAGE_RUNNING);
         gBattlerControllerFuncs[battler] = BattleControllerDummy;
+        data[10] = 0;
         if (slot == 0)
         {
             // data[4] already holds the mapped Power animation id.
             TcgAnim_StartTablePair(battler, battler, data[4]);
+            data[10] = 1;
         }
         else
         {
@@ -1501,7 +1514,8 @@ static void Task_TcgPlayerPowerAnimation(u8 taskId)
             TcgAnim_Reset();
             data[5] = 0;
         }
-        TcgAnim_RestoreBattleLayerForAnimation(data[4]);
+        if (data[10] != 0)
+            TcgAnim_RestoreBattleLayerForAnimation(data[4]);
         TcgField_RefreshVisuals();
         if (TcgPower_SelectionRequired(TcgPlayer_TaskPowerId(taskId)))
         {

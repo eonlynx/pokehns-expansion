@@ -142,6 +142,14 @@ void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon);
 
 bool32 TcgBench_IsVisible(u8 side);
 void TcgBattle_ResetAllRuntimeState(void);
+// Invalidate only the TCG sprite/bench runtime ids after ReshowBattleScreen's
+// ResetSpriteData(). The menu close already destroyed the old bench icons/HP
+// sheets; leaving their old sprite ids around made them alias whichever new
+// active healthbox/battler sprite reused the slot.
+void TcgBattle_ResetSpriteRuntimeState(void);
 void TcgBattle_EnsureHealthboxPriority(void);
+// Bench icon/HP labels live in dynamic OBJ tiles; after an animation boundary
+// their tile data and cached digit text are reloaded from the party state.
+void TcgBench_InvalidateVisualCaches(void);
 
 #endif // GUARD_BATTLE_INTERFACE_H

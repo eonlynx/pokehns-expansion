@@ -4,9 +4,9 @@
 #include "global.h"
 
 // Single source of truth for every TCG battle string and formatter.
-// Player, rival-trainer and wild encounters use the same FireRed prefixes:
-// the player is addressed by name, trainers by name, and wild Pokémon
-// with "Wild" when a sentence needs a subject.
+// Player, rival-trainer and wild encounters use the HnS battle prefixes:
+// the player is addressed by name, trainers by name, and opponent Pokémon as
+// "The opposing <name>" / "The wild <name>" when a sentence needs a subject.
 // Centralised TCG Pocket battle text.
 //
 // Every player-visible battle literal belongs in this file so translators and

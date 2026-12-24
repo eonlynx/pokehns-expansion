@@ -76,10 +76,221 @@ static void Task_TcgAnimQueue(u8 taskId);
 static void Task_TcgVisualSettle(u8 taskId);
 static void Task_TcgEnergySettle(u8 taskId);
 static void Task_TcgSwitchSmoke(u8 taskId);
+static void Task_TcgHpBarAnim(u8 taskId);
 static bool32 TcgBattlerSpriteIsValid(enum BattlerId battler);
 static void TcgRestoreActiveSprite(enum BattlerId battler);
 static void TcgRestoreAllActiveSprites(void);
 static void TcgAnim_ResetForTimeout(void);
+
+// Direct TCG HP mutations (card effects, Powers, Trainer cards, recoil, Bench
+// damage) do not pass through the engine's healthbarupdate battle-script
+// command. Keep one TCG-owned visual owner that animates the existing engine
+// bar renderer from the pre-change HP to the post-change HP while updating the
+// numeric label every frame. Multiple mutations to the same Active before the
+// task's first tick coalesce into one animation. TCG singles has exactly two
+// active battlers (one per side), so compact per-side arrays keep EWRAM small.
+#define TCG_HP_ANIM_SLOTS 2
+static EWRAM_DATA u8 sTcgHpBarActiveMask;
+static EWRAM_DATA u8 sTcgHpBarStartedMask;
+static EWRAM_DATA u16 sTcgHpBarStartHp[TCG_HP_ANIM_SLOTS];
+static EWRAM_DATA u16 sTcgHpBarTargetHp[TCG_HP_ANIM_SLOTS];
+static EWRAM_DATA u8 sTcgHpBarTaskId;
+
+static void TcgHpBarAnim_CancelBattler(enum BattlerId battler)
+{
+    if (battler < TCG_HP_ANIM_SLOTS)
+    {
+        sTcgHpBarActiveMask &= ~(1u << battler);
+        sTcgHpBarStartedMask &= ~(1u << battler);
+    }
+}
+
+void TcgHpAnim_Reset(void)
+{
+    if (sTcgHpBarTaskId < NUM_TASKS
+     && gTasks[sTcgHpBarTaskId].isActive
+     && gTasks[sTcgHpBarTaskId].func == Task_TcgHpBarAnim)
+        DestroyTask(sTcgHpBarTaskId);
+    sTcgHpBarTaskId = TASK_NONE;
+    sTcgHpBarActiveMask = 0;
+    sTcgHpBarStartedMask = 0;
+    memset(sTcgHpBarStartHp, 0, sizeof(sTcgHpBarStartHp));
+    memset(sTcgHpBarTargetHp, 0, sizeof(sTcgHpBarTargetHp));
+}
+
+bool32 TcgHpAnim_IsAnimating(enum BattlerId battler)
+{
+    return battler < TCG_HP_ANIM_SLOTS
+        && (sTcgHpBarActiveMask & (1u << battler)) != 0;
+}
+
+static bool32 TcgHpBarAnim_Start(enum BattlerId battler)
+{
+    u8 healthboxId;
+    u16 maxHp;
+    s16 delta;
+
+    if (battler >= TCG_HP_ANIM_SLOTS || battler >= gBattlersCount)
+        return FALSE;
+    healthboxId = gHealthboxSpriteIds[battler];
+    if (healthboxId >= MAX_SPRITES || !gSprites[healthboxId].inUse)
+        return FALSE;
+
+    LoadBattleBarGfx(0);
+    maxHp = GetMonData(GetBattlerMon(battler), MON_DATA_MAX_HP);
+    delta = (s16)((s32)sTcgHpBarStartHp[battler] - (s32)sTcgHpBarTargetHp[battler]);
+    SetBattleBarStruct(battler, healthboxId, maxHp,
+                       sTcgHpBarStartHp[battler], delta);
+    sTcgHpBarStartedMask |= (1u << battler);
+    return TRUE;
+}
+
+static void Task_TcgHpBarAnim(u8 taskId)
+{
+    bool32 any = FALSE;
+
+    if (gMain.callback2 != BattleMainCB2
+     || gTcgBattleState.phase != TCG_PHASE_BATTLE
+     || gBattleOutcome != 0)
+    {
+        TcgHpAnim_Reset();
+        return;
+    }
+
+    for (enum BattlerId b = 0; b < gBattlersCount && b < TCG_HP_ANIM_SLOTS; b++)
+    {
+        u8 healthboxId;
+        s16 hpValue;
+
+        if (!(sTcgHpBarActiveMask & (1u << b)))
+            continue;
+        if (gHealthboxSpriteIds[b] >= MAX_SPRITES
+         || !gSprites[gHealthboxSpriteIds[b]].inUse)
+        {
+            sTcgHpBarActiveMask &= ~(1u << b);
+            sTcgHpBarStartedMask &= ~(1u << b);
+            continue;
+        }
+        if (!(sTcgHpBarStartedMask & (1u << b)) && !TcgHpBarAnim_Start(b))
+        {
+            sTcgHpBarActiveMask &= ~(1u << b);
+            continue;
+        }
+
+        healthboxId = gHealthboxSpriteIds[b];
+        hpValue = MoveBattleBar(b, healthboxId, HEALTH_BAR, 0);
+        if (hpValue != -1)
+        {
+            UpdateHpTextInHealthbox(healthboxId, HP_CURRENT, hpValue,
+                                    GetMonData(GetBattlerMon(b), MON_DATA_MAX_HP));
+            any = TRUE;
+        }
+        else
+        {
+            UpdateHpTextInHealthbox(healthboxId, HP_CURRENT,
+                                    sTcgHpBarTargetHp[b],
+                                    GetMonData(GetBattlerMon(b), MON_DATA_MAX_HP));
+            sTcgHpBarActiveMask &= ~(1u << b);
+            sTcgHpBarStartedMask &= ~(1u << b);
+        }
+    }
+
+    if (!any)
+    {
+        sTcgHpBarTaskId = TASK_NONE;
+        DestroyTask(taskId);
+    }
+}
+
+void TcgHpAnim_OnMonHpChanged(struct Pokemon *mon, u16 oldHp, u16 newHp)
+{
+    enum BattlerId battler = MAX_BATTLERS_COUNT;
+    u8 slot = 0xFF;
+
+    if (mon == NULL || oldHp == newHp)
+        return;
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || gBattleSpritesDataPtr == NULL)
+        return;
+
+    for (u8 s = 0; s < NUM_BATTLE_SIDES; s++)
+    {
+        enum BattleTrainer trainer = (s == B_SIDE_PLAYER) ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A;
+        for (u8 i = 0; i < MAX_FIELD_POKEMON; i++)
+        {
+            if (mon != &gParties[trainer][i])
+                continue;
+            slot = i;
+            if (i == 0)
+                battler = GetBattlerAtPosition(s == B_SIDE_PLAYER
+                    ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT);
+            break;
+        }
+        if (slot != 0xFF)
+            break;
+    }
+    if (slot == 0xFF)
+        return;
+
+    if (slot > 0)
+    {
+        if (gMain.callback2 == BattleMainCB2
+         && (gTcgBattleState.phase == TCG_PHASE_BATTLE
+          || gTcgBattleState.phase == TCG_PHASE_CHOOSE_ACTIVE))
+            UpdateTcgBenchHealthboxes();
+        return;
+    }
+
+    if (battler >= TCG_HP_ANIM_SLOTS
+     || battler >= gBattlersCount
+     || gMain.callback2 != BattleMainCB2
+     || gTcgBattleState.phase != TCG_PHASE_BATTLE)
+        return;
+    if (gHealthboxSpriteIds[battler] >= MAX_SPRITES
+     || !gSprites[gHealthboxSpriteIds[battler]].inUse)
+        return;
+
+    if (!(sTcgHpBarActiveMask & (1u << battler))
+     || (sTcgHpBarStartedMask & (1u << battler)))
+    {
+        sTcgHpBarStartHp[battler] = oldHp;
+        sTcgHpBarStartedMask &= ~(1u << battler);
+    }
+    sTcgHpBarTargetHp[battler] = newHp;
+    sTcgHpBarActiveMask |= (1u << battler);
+
+    if (sTcgHpBarTaskId < NUM_TASKS
+     && gTasks[sTcgHpBarTaskId].isActive
+     && gTasks[sTcgHpBarTaskId].func == Task_TcgHpBarAnim)
+        return;
+
+    {
+        u8 taskId = CreateTask(Task_TcgHpBarAnim, 1);
+
+        if (taskId >= NUM_TASKS
+         || !gTasks[taskId].isActive
+         || gTasks[taskId].func != Task_TcgHpBarAnim)
+        {
+            // No task slot: still snap the bar and label to the final HP so
+            // state and presentation stay consistent.
+            u8 healthboxId = gHealthboxSpriteIds[battler];
+            u16 maxHp = GetMonData(mon, MON_DATA_MAX_HP);
+
+            sTcgHpBarTaskId = TASK_NONE;
+            if (healthboxId < MAX_SPRITES && gSprites[healthboxId].inUse)
+            {
+                LoadBattleBarGfx(0);
+                SetBattleBarStruct(battler, healthboxId,
+                    maxHp, sTcgHpBarTargetHp[battler], 0);
+                MoveBattleBar(battler, healthboxId, HEALTH_BAR, 0);
+                UpdateHpTextInHealthbox(healthboxId, HP_CURRENT,
+                    sTcgHpBarTargetHp[battler], maxHp);
+            }
+            TcgHpBarAnim_CancelBattler(battler);
+            return;
+        }
+        sTcgHpBarTaskId = taskId;
+    }
+}
 
 #if TCG_DEBUG_LOGS
 static void TcgAnim_LogActiveOwners(const char *reason)
@@ -206,6 +417,7 @@ void TcgAnim_Reset(void)
     SetGpuReg(REG_OFFSET_BLDALPHA, 0);
     SetGpuReg(REG_OFFSET_BLDY, 0);
     TcgRestoreAllActiveSprites();
+    TcgBench_InvalidateVisualCaches();
     UpdateTcgBenchHealthboxes();
     TcgBattle_EnsureHealthboxPriority();
     TcgUi_RestoreBattlePalettes();
@@ -338,6 +550,7 @@ void TcgAnim_RestoreBattleVisuals(void)
     // The bench group lives on its own lower-healthbox layer. A full-screen
     // move animation may have hidden or freed its icons/palettes; rebuild the
     // complete group as soon as the animation layer is idle.
+    TcgBench_InvalidateVisualCaches();
     UpdateTcgBenchHealthboxes();
     TcgBattle_EnsureHealthboxPriority();
     TcgUi_RestoreBattlePalettes();
@@ -358,6 +571,7 @@ void TcgAnim_EnsureActiveVisible(void)
     SetGpuReg(REG_OFFSET_BLDALPHA, 0);
     SetGpuReg(REG_OFFSET_BLDY, 0);
     TcgRestoreAllActiveSprites();
+    TcgBench_InvalidateVisualCaches();
     UpdateTcgBenchHealthboxes();
     TcgBattle_EnsureHealthboxPriority();
     TcgUi_RestoreBattlePalettes();
@@ -465,6 +679,7 @@ void TcgField_RefreshVisuals(void)
     {
         struct Pokemon *mon;
         u16 species, hp;
+        bool32 switching;
 
         if (gBattlerPartyIndexes[b] >= PARTY_SIZE)
             continue;
@@ -484,7 +699,10 @@ void TcgField_RefreshVisuals(void)
             gSprites[gBattlerSpriteIds[b]].x2 = 0;
             gSprites[gBattlerSpriteIds[b]].y2 = 0;
         }
-        if (gHealthboxSpriteIds[b] < MAX_SPRITES && gSprites[gHealthboxSpriteIds[b]].inUse)
+        switching = (sTcgSwitchSmokeMask & (1u << GetBattlerSide(b))) != 0;
+        if (!switching
+         && gHealthboxSpriteIds[b] < MAX_SPRITES
+         && gSprites[gHealthboxSpriteIds[b]].inUse)
         {
             UpdateHealthboxAttribute(gHealthboxSpriteIds[b], mon, HEALTHBOX_ALL);
             if (GetBattlerSide(b) == B_SIDE_PLAYER || gTcgBattleState.opponentActiveRevealed)
@@ -594,6 +812,8 @@ static void TcgSettleBattlerVisual(u8 side)
 
     if (side >= NUM_BATTLE_SIDES)
         return;
+    if (sTcgSwitchSmokeMask & (1u << side))
+        return; // the switch task commits the incoming Active and healthbox
 
     battler = GetBattlerAtPosition(side == B_SIDE_PLAYER
         ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT);
@@ -944,6 +1164,7 @@ void TcgBattlerVisual_SwitchChange(u8 side)
 
     if (TcgBattlerSpriteIsValid(battler))
     {
+        TcgHpBarAnim_CancelBattler(battler);
         // Use the exact evolution path: decompress the new species into the
         // EWRAM frame buffer, copy frame 0 to the existing OAM tiles, load the
         // OBJ palette and restart the sprite animation at frame 0. This is the

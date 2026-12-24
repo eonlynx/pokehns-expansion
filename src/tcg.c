@@ -50,6 +50,9 @@
 
 EWRAM_DATA struct TcgBattleState gTcgBattleState = {0};
 
+static EWRAM_DATA u8 sTcgDefeatedWildName[POKEMON_NAME_LENGTH + 1];
+static EWRAM_DATA bool8 sTcgWildVictoryShown;
+
 static struct Pokemon *TcgPowerParty(u8 side);
 static bool8 TcgPowerBenchAlive(u8 side);
 static u8 TcgPowerHandCount(u8 side);
@@ -125,9 +128,16 @@ void SetMonCardId(struct Pokemon *mon, u16 cardId)
 
 void TcgCard_SetHp(struct Pokemon *mon, u16 hp)
 {
+    u16 oldHp;
+
     if (mon == NULL)
         return;
+    oldHp = GetMonData(mon, MON_DATA_HP);
+    if (oldHp == hp)
+        return;
     SetMonData(mon, MON_DATA_HP, &hp);
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgHpAnim_OnMonHpChanged(mon, oldHp, hp);
 }
 
 void TcgCard_Heal(struct Pokemon *mon, u16 amount)
@@ -966,6 +976,8 @@ void InitTcgBattleState(void)
     memset(&gTcgBattleState, 0, sizeof(gTcgBattleState));
     gTcgBattleState.phase = TCG_PHASE_INTRO;
     gTcgBattleState.pendingPromotionSide = 0xFF;
+    sTcgDefeatedWildName[0] = EOS;
+    sTcgWildVictoryShown = FALSE;
     TcgMessage_BeginBattle();
     TcgTurn_Reset();
     TcgStatus_Reset();
@@ -2199,6 +2211,25 @@ void RecordDiscardedCard(u8 side, u16 cardId)
     }
 }
 
+void Tcg_ShowWildVictory(void)
+{
+    u8 line[64];
+    u8 *ptr;
+
+    if (sTcgWildVictoryShown)
+        return;
+    sTcgWildVictoryShown = TRUE;
+
+    ptr = StringCopy(line, COMPOUND_STRING("You defeated the wild\n"));
+    if (sTcgDefeatedWildName[0] != EOS)
+        ptr = StringCopy(ptr, sTcgDefeatedWildName);
+    else
+        ptr = StringCopy(ptr, COMPOUND_STRING("Pokémon"));
+    *ptr++ = CHAR_EXCL_MARK;
+    *ptr = EOS;
+    TcgUi_ShowMessage(B_WIN_MSG, line);
+}
+
 static void TcgDiscardFaintedSlot(u8 side, u8 slot, struct Pokemon *party)
 {
     u16 cardId = GetMonCardId(&party[slot]);
@@ -2208,17 +2239,27 @@ static void TcgDiscardFaintedSlot(u8 side, u8 slot, struct Pokemon *party)
     u8 nickname[POKEMON_NAME_LENGTH + 1];
     u8 line[40];
     u8 *ptr;
+    bool8 suppressKoText = (side == B_SIDE_OPPONENT && slot == 0 && Tcg_IsWildBattle());
     u8 finalBeamWater = (side < NUM_BATTLE_SIDES && slot < PARTY_SIZE)
         ? gTcgBattleState.slotEnergyByType[side][slot][ENERGY_WATER] : 0;
 
     GetMonData(&party[slot], MON_DATA_NICKNAME, nickname);
     StringGet_Nickname(nickname);
-    ptr = StringCopy(line, nickname);
-    ptr = StringCopy(ptr, TCG_TEXT_KNOCKED_OUT);
-    *ptr = EOS;
+    if (suppressKoText)
+    {
+        // The engine already printed "The wild <name> fainted!". Keep the
+        // name for the wild victory line instead of duplicating the KO.
+        StringCopy(sTcgDefeatedWildName, nickname);
+    }
+    else
+    {
+        ptr = StringCopy(line, nickname);
+        ptr = StringCopy(ptr, TCG_TEXT_KNOCKED_OUT);
+        *ptr = EOS;
+        TcgUi_ShowMessage(B_WIN_MSG, line);
+    }
     TCG_LOG("[TCG-FAINT] knockedOut side=%d slot=%d card=%d nick=%s ending=%d outcome=%d",
             side, slot, cardId, nickname, TcgMessage_BattleIsEnding(), gBattleOutcome);
-    TcgUi_ShowMessage(B_WIN_MSG, line);
 
     // Discard the whole evolution stack, not only the top card.
     u8 depth = gTcgBattleState.fieldCardDepth[side][slot];
@@ -2512,7 +2553,7 @@ static bool8 TcgResolveFaintSlot(u8 side, u8 slot, bool8 queueAnimation)
             u8 *ptr;
             TcgMessage_GetSideName(B_SIDE_OPPONENT, line);
             ptr = line + StringLength(line);
-            ptr = StringCopy(ptr, COMPOUND_STRING(" has no\nBenched POKéMON!"));
+            ptr = StringCopy(ptr, COMPOUND_STRING(" has no\nBenched Pokémon!"));
             *ptr = EOS;
             TCG_LOG("[TCG-FAINT] benchOut side=%d active=%d text=%s", side, activeBattler, line);
             TcgUi_ShowMessage(B_WIN_MSG, line);
@@ -4142,7 +4183,7 @@ void TcgTriggerOnPlayPower(u8 side, u8 slot, u16 cardId)
         for (u8 s = 0; s < MAX_FIELD_POKEMON; s++)
             TcgPowerHealSlot(side, s, 20);
         SyncBattlerStructFromPartyMon(battler);
-        TcgEffect_ShowText(COMPOUND_STRING("Healing Wind healed\n20 HP from each POKéMON!"), FALSE);
+        TcgEffect_ShowText(COMPOUND_STRING("Healing Wind healed\n20 HP from each Pokémon!"), FALSE);
         return;
     case 6:  // Dark Golbat: Sneak Attack
     case 16: // Moltres: Firegiver
@@ -4606,7 +4647,7 @@ static bool8 ExecutePokemonPowerInternal(u16 cardId, u8 slot, u8 battler)
                 UpdateTcgBenchHealthboxes();
                 if (benchSlot >= gPartiesCount[ownTrainer])
                     gPartiesCount[ownTrainer] = benchSlot + 1;
-                TcgEffect_ShowText(COMPOUND_STRING("Basic POKéMON placed\non the Bench!"), FALSE);
+                TcgEffect_ShowText(COMPOUND_STRING("Basic Pokémon placed\non the Bench!"), FALSE);
             }
             else
             {
@@ -5316,7 +5357,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
             u8 *ptr;
             TcgMessage_GetSlotName(side, slot, name);
             ptr = StringCopy(line, name);
-            ptr = StringCopy(ptr, COMPOUND_STRING(" recovered\nPOKéMON!"));
+            ptr = StringCopy(ptr, COMPOUND_STRING(" recovered\nPokémon!"));
             *ptr = EOS;
             TcgEffect_ShowText(line, FALSE);
         }
@@ -5403,7 +5444,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         }
         else
         {
-            TcgEffect_ShowText(COMPOUND_STRING("Placed a POKéMON\non the Bench!"), FALSE);
+            TcgEffect_ShowText(COMPOUND_STRING("Placed a Pokémon\non the Bench!"), FALSE);
         }
         sTcgSummonedCount = 0;
         break;
@@ -5487,11 +5528,12 @@ void TcgEffect_ShowHeal(u8 side, u8 slot, u16 amount, bool8 deferred)
     u8 line[64];
     u8 *ptr = line;
 
+    // Match HnS battle wording ("<name>'s HP was restored!") instead of the
+    // FireRed-style "recovered N HP!" line.
+    (void)amount;
     TcgEffect_GetSlotNickname(side, slot, line);
     ptr = line + StringLength(line);
-    ptr = StringCopy(ptr, COMPOUND_STRING(" recovered "));
-    ptr = TcgEffect_AppendNumber(ptr, amount);
-    ptr = StringCopy(ptr, COMPOUND_STRING(" HP!"));
+    ptr = StringCopy(ptr, COMPOUND_STRING("'s HP\nwas restored!"));
     *ptr = EOS;
     TcgEffect_ShowText(line, deferred);
 }

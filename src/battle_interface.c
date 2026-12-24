@@ -724,6 +724,8 @@ static void CreateTcgBenchHealthboxPair(u8 benchIdx, bool8 isPlayer)
 static EWRAM_DATA u8 sTcgBenchIconSpriteIds[NUM_BATTLE_SIDES][3];
 static EWRAM_DATA u16 sTcgBenchIconSpecies[NUM_BATTLE_SIDES][3] = {0};
 static EWRAM_DATA u32 sTcgBenchIconPersonality[NUM_BATTLE_SIDES][3] = {0};
+static EWRAM_DATA u8 sTcgBenchIconDirtyMask;
+#define TCG_BENCH_ICON_DIRTY_BIT(side, slot) (1u << ((side) * 3 + ((slot) - 1)))
 static EWRAM_DATA bool8 sTcgBenchIconsInitialized = FALSE;
 static EWRAM_DATA bool8 sTcgBenchPriorityOverrideActive = FALSE;
 static EWRAM_DATA u8 sTcgBenchPriorityOverrideValue;
@@ -983,6 +985,54 @@ static void TcgBenchHpTextCache_Reset(void)
     memset(sTcgBenchHpTextCache, 0, sizeof(sTcgBenchHpTextCache));
 }
 
+void TcgBench_InvalidateVisualCaches(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+    TcgBenchHpTextCache_Reset();
+    sTcgBenchIconDirtyMask = 0x3F;
+}
+
+// After ReshowBattleScreen's ResetSpriteData() every old sprite slot is free
+// and its tile ranges are gone. Drop all cached TCG ids/caches so the first
+// bench refresh rebuilds the pair instead of aliasing an active healthbox or
+// battler sprite that reused the old id.
+void TcgBattle_ResetSpriteRuntimeState(void)
+{
+    if (!((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))
+        return;
+
+    TcgHealthboxNickCache_Reset();
+    TcgHealthboxCardCache_Reset();
+    TcgBenchHpTextCache_Reset();
+    TcgHpAnim_Reset();
+    for (u8 b = 0; b < MAX_BATTLERS_COUNT; b++)
+    {
+        gHealthboxSpriteIds[b] = MAX_SPRITES;
+        gBattlerSpriteIds[b] = MAX_SPRITES;
+    }
+    for (u8 side = 0; side < NUM_BATTLE_SIDES; side++)
+    {
+        sTcgBenchRightSpriteIds[side] = MAX_SPRITES;
+        sTcgWildShortcutSpriteIds[side] = MAX_SPRITES;
+        for (u8 slot = 0; slot < 3; slot++)
+        {
+            sTcgBenchIconSpriteIds[side][slot] = MAX_SPRITES;
+            sTcgBenchIconSpecies[side][slot] = 0;
+            sTcgBenchIconPersonality[side][slot] = 0;
+            sTcgBenchIconDirtyMask &= ~TCG_BENCH_ICON_DIRTY_BIT(side, slot + 1);
+            sTcgBenchHpSpriteIds[side][slot] = MAX_SPRITES;
+            sTcgBenchHpSheetLoaded[side][slot] = FALSE;
+        }
+    }
+    sTcgBenchIconsInitialized = TRUE;
+    sTcgBenchHpInitialized = TRUE;
+    sTcgWildShortcutInitialized = FALSE;
+    sTcgBenchPriorityOverrideActive = FALSE;
+    sTcgBenchPriorityOverrideValue = 0;
+    sTcgBenchGroupPriority = 1;
+}
+
 // H3.78b/H3.80: battle-boundary cleanup for every TCG-owned healthbox/bench
 // sprite id. ResetTcgBenchIcons() intentionally preserves the bench pair while
 // a menu temporarily closes the battle screen; this function is the one that
@@ -998,6 +1048,8 @@ void TcgBattle_ResetAllRuntimeState(void)
     TcgHealthboxNickCache_Reset();
     TcgHealthboxCardCache_Reset();
     TcgBenchHpTextCache_Reset();
+    TcgHpAnim_Reset();
+    sTcgBenchIconDirtyMask = 0;
     for (u8 b = 0; b < MAX_BATTLERS_COUNT; b++)
     {
         if (tcg)
@@ -1169,6 +1221,7 @@ void ResetTcgBenchIcons(void)
             sTcgBenchIconSpriteIds[side][slot] = MAX_SPRITES;
             sTcgBenchIconSpecies[side][slot] = 0;
             sTcgBenchIconPersonality[side][slot] = 0;
+            sTcgBenchIconDirtyMask &= ~TCG_BENCH_ICON_DIRTY_BIT(side, slot + 1);
 
             if (sTcgBenchHpInitialized)
                 DestroyTcgBenchHpSprite(side, slot + 1);
@@ -1232,6 +1285,7 @@ static void UpdateTcgBenchIcon(u8 side, u8 slot, struct Pokemon *mon, u8 healthb
         sTcgBenchIconSpriteIds[side][slot - 1] = MAX_SPRITES;
         sTcgBenchIconSpecies[side][slot - 1] = 0;
         sTcgBenchIconPersonality[side][slot - 1] = 0;
+        sTcgBenchIconDirtyMask &= ~TCG_BENCH_ICON_DIRTY_BIT(side, slot);
         return;
     }
 
@@ -1246,6 +1300,18 @@ static void UpdateTcgBenchIcon(u8 side, u8 slot, struct Pokemon *mon, u8 healthb
         // the species icon palette and rebind the OAM bank only when the bank
         // exists; never write the failed 0xFF sentinel (it truncates to bank 15).
         u8 palNum;
+
+        // The icon owns private dynamically allocated OBJ tiles. If a move or
+        // special animation reused them, the cached sprite id still looks
+        // valid; restore the frame pixels from the immutable species data.
+        if ((sTcgBenchIconDirtyMask & TCG_BENCH_ICON_DIRTY_BIT(side, slot))
+         && gSprites[iconId].oam.tileNum * TILE_SIZE_4BPP < VRAM_SIZE)
+        {
+            CpuCopy32((const void *)GetMonIconPtr(species, personality),
+                      (void *)(OBJ_VRAM0 + gSprites[iconId].oam.tileNum * TILE_SIZE_4BPP),
+                      32 * 32 / 2);
+            sTcgBenchIconDirtyMask &= ~TCG_BENCH_ICON_DIRTY_BIT(side, slot);
+        }
 
         LoadMonIconPalettePersonality(species, personality);
         palNum = IndexOfSpritePaletteTag(TcgBenchIconPaletteTag(species, personality));
@@ -1280,6 +1346,7 @@ static void UpdateTcgBenchIcon(u8 side, u8 slot, struct Pokemon *mon, u8 healthb
     sTcgBenchIconSpriteIds[side][slot - 1] = iconId;
     sTcgBenchIconSpecies[side][slot - 1] = species;
     sTcgBenchIconPersonality[side][slot - 1] = personality;
+    sTcgBenchIconDirtyMask &= ~TCG_BENCH_ICON_DIRTY_BIT(side, slot);
     if (iconId < MAX_SPRITES)
     {
         TcgBenchUi_PlaceIcon(&gSprites[iconId], layout.iconX, layout.iconY);
@@ -3385,6 +3452,8 @@ void UpdateHealthboxAttribute(u8 healthboxSpriteId, struct Pokemon *mon, u8 elem
     enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
     s32 maxHp = GetMonData(mon, MON_DATA_MAX_HP);
     s32 currHp = GetMonData(mon, MON_DATA_HP);
+    bool8 tcgHpAnimating = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        && TcgHpAnim_IsAnimating(battler);
 
     if (IsOnPlayerSide(battler))
     {
@@ -3393,18 +3462,21 @@ void UpdateHealthboxAttribute(u8 healthboxSpriteId, struct Pokemon *mon, u8 elem
         if (elementId == HEALTHBOX_LEVEL || elementId == HEALTHBOX_ALL)
             UpdateLvlInHealthbox(healthboxSpriteId, GetMonData(mon, MON_DATA_LEVEL));
 
-        if (elementId == HEALTHBOX_ALL)
-            UpdateHpTextInHealthbox(healthboxSpriteId, HP_BOTH, currHp, maxHp);
-        else if (elementId == HEALTHBOX_MAX_HP)
-            UpdateHpTextInHealthbox(healthboxSpriteId, HP_MAX, currHp, maxHp);
-        else if (elementId == HEALTHBOX_CURRENT_HP)
-            UpdateHpTextInHealthbox(healthboxSpriteId, HP_CURRENT, currHp, maxHp);
-
-        if (elementId == HEALTHBOX_HEALTH_BAR || elementId == HEALTHBOX_ALL)
+        if (!tcgHpAnimating)
         {
-            LoadBattleBarGfx(0);
-            SetBattleBarStruct(battler, healthboxSpriteId, maxHp, currHp, 0);
-            MoveBattleBar(battler, healthboxSpriteId, HEALTH_BAR, 0);
+            if (elementId == HEALTHBOX_ALL)
+                UpdateHpTextInHealthbox(healthboxSpriteId, HP_BOTH, currHp, maxHp);
+            else if (elementId == HEALTHBOX_MAX_HP)
+                UpdateHpTextInHealthbox(healthboxSpriteId, HP_MAX, currHp, maxHp);
+            else if (elementId == HEALTHBOX_CURRENT_HP)
+                UpdateHpTextInHealthbox(healthboxSpriteId, HP_CURRENT, currHp, maxHp);
+
+            if (elementId == HEALTHBOX_HEALTH_BAR || elementId == HEALTHBOX_ALL)
+            {
+                LoadBattleBarGfx(0);
+                SetBattleBarStruct(battler, healthboxSpriteId, maxHp, currHp, 0);
+                MoveBattleBar(battler, healthboxSpriteId, HEALTH_BAR, 0);
+            }
         }
 
         if (!isDoubles && (elementId == HEALTHBOX_EXP_BAR || elementId == HEALTHBOX_ALL))
@@ -3438,7 +3510,7 @@ void UpdateHealthboxAttribute(u8 healthboxSpriteId, struct Pokemon *mon, u8 elem
     {
         if (elementId == HEALTHBOX_LEVEL || elementId == HEALTHBOX_ALL)
             UpdateLvlInHealthbox(healthboxSpriteId, GetMonData(mon, MON_DATA_LEVEL));
-        if (gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars)
+        if (gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars && !tcgHpAnimating)
         {
             if (elementId == HEALTHBOX_ALL)
                 UpdateHpTextInHealthbox(healthboxSpriteId, HP_BOTH, currHp, maxHp);
@@ -3447,7 +3519,8 @@ void UpdateHealthboxAttribute(u8 healthboxSpriteId, struct Pokemon *mon, u8 elem
             else if (elementId == HEALTHBOX_CURRENT_HP)
                 UpdateHpTextInHealthbox(healthboxSpriteId, HP_CURRENT, currHp, maxHp);
         }
-        if (elementId == HEALTHBOX_HEALTH_BAR || elementId == HEALTHBOX_ALL)
+        if (!tcgHpAnimating
+         && (elementId == HEALTHBOX_HEALTH_BAR || elementId == HEALTHBOX_ALL))
         {
             LoadBattleBarGfx(0);
             SetBattleBarStruct(battler, healthboxSpriteId, maxHp, currHp, 0);

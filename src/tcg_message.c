@@ -712,8 +712,10 @@ static void Task_TcgMessage(u8 taskId)
 }
 
 // --- Shared TCG name/prefix helpers -----------------------------------------
-// FireRed addresses a rival trainer's Pokémon as "Foe <name>" and a wild
-// Pokémon as "Wild <name>". The player is addressed by name without a prefix.
+// HnS battle wording addresses a rival trainer's Pokémon as "The opposing
+// <name>" (mid-sentence "the opposing <name>") and a wild Pokémon as
+// "The wild <name>"/"the wild <name>". The player is addressed by name without
+// a prefix.
 
 void TcgMessage_GetSideName(u8 side, u8 *out)
 {
@@ -761,9 +763,9 @@ void TcgMessage_GetSlotNameEx(u8 side, u8 slot, u8 *out, bool8 capitalizePrefix)
     }
 
     if (Tcg_IsWildBattle())
-        StringCopy(out, capitalizePrefix ? COMPOUND_STRING("Wild ") : COMPOUND_STRING("wild "));
+        StringCopy(out, capitalizePrefix ? COMPOUND_STRING("The wild ") : COMPOUND_STRING("the wild "));
     else
-        StringCopy(out, capitalizePrefix ? COMPOUND_STRING("Foe ") : COMPOUND_STRING("foe "));
+        StringCopy(out, capitalizePrefix ? COMPOUND_STRING("The opposing ") : COMPOUND_STRING("the opposing "));
     StringCopy(out + StringLength(out), nickname);
 }
 
@@ -772,8 +774,8 @@ void TcgMessage_GetSlotName(u8 side, u8 slot, u8 *out)
     TcgMessage_GetSlotNameEx(side, slot, out, TRUE);
 }
 
-// Mid-sentence form: "foe Wartortle" / "wild Caterpie". Only the sentence-start
-// form capitalizes the prefix.
+// Mid-sentence form: "the opposing Wartortle" / "the wild Caterpie". Only the
+// sentence-start form capitalizes the HnS prefix.
 void TcgMessage_GetSlotNameMid(u8 side, u8 slot, u8 *out)
 {
     TcgMessage_GetSlotNameEx(side, slot, out, FALSE);
@@ -783,7 +785,11 @@ void TcgMessage_LowercaseSidePrefix(u8 *name)
 {
     if (name == NULL)
         return;
-    if (name[0] == 'F' && name[1] == 'o' && name[2] == 'e' && name[3] == ' ')
+    // HnS sentence-start prefixes are "The opposing " and "The wild "; lower
+    // just the article when the name is used mid-sentence.
+    if (name[0] == 'T' && name[1] == 'h' && name[2] == 'e' && name[3] == ' ')
+        name[0] = 't';
+    else if (name[0] == 'F' && name[1] == 'o' && name[2] == 'e' && name[3] == ' ')
         name[0] = 'f';
     else if (name[0] == 'W' && name[1] == 'i' && name[2] == 'l' && name[3] == 'd' && name[4] == ' ')
         name[0] = 'w';
@@ -850,7 +856,8 @@ void TcgMessage_BuildOpponentRetreat(u8 benchSlot, u8 *withdrew, u8 *sentOut)
 
     if (Tcg_IsWildBattle())
     {
-        // Use the shared prefix formatter instead of rebuilding "Wild " here.
+        // Use the shared prefix formatter instead of rebuilding the wild
+        // prefix here.
         TcgMessage_GetSlotName(B_SIDE_OPPONENT, benchSlot, withdrew);
         ptr = withdrew + StringLength(withdrew);
         ptr = StringCopy(ptr, COMPOUND_STRING("\nwas switched out!"));
@@ -910,12 +917,12 @@ void TcgMessage_BuildPlayerTrainerResult(u16 cardId, u8 target, const u8 *target
         break;
     case CARD_POKEMON_CENTER:
         ptr = StringCopy(ptr, subject);
-        ptr = StringCopy(ptr, COMPOUND_STRING(" healed\nall POKéMON!"));
+        ptr = StringCopy(ptr, COMPOUND_STRING(" healed\nall Pokémon!"));
         break;
     case CARD_REVIVE:
     case CARD_MAX_REVIVE:
         ptr = StringCopy(ptr, subject);
-        ptr = StringCopy(ptr, COMPOUND_STRING(" placed\na POKéMON!"));
+        ptr = StringCopy(ptr, COMPOUND_STRING(" placed\na Pokémon!"));
         break;
     case CARD_POKEMON_FLUTE:
         ptr = StringCopy(ptr, targetNick);
@@ -1037,7 +1044,7 @@ void TcgMessage_BuildPlayerTrainerResult(u16 cardId, u8 target, const u8 *target
         break;
     case CARD_MASTER_BALL:
         ptr = StringCopy(ptr, subject);
-        ptr = StringCopy(ptr, COMPOUND_STRING(" took\na POKéMON!"));
+        ptr = StringCopy(ptr, COMPOUND_STRING(" took\na Pokémon!"));
         break;
     case CARD_BILLS_PC:
         ptr = StringCopy(ptr, subject);
@@ -1061,7 +1068,7 @@ void TcgMessage_BuildPlayerTrainerResult(u16 cardId, u8 target, const u8 *target
         break;
     case CARD_NIGHTLY_GARBAGE_RUN:
         ptr = StringCopy(ptr, subject);
-        ptr = StringCopy(ptr, COMPOUND_STRING(" recovered\na POKéMON!"));
+        ptr = StringCopy(ptr, COMPOUND_STRING(" recovered\na Pokémon!"));
         break;
     case CARD_POKEMON_TRADER:
         ptr = StringCopy(ptr, subject);
@@ -1157,11 +1164,11 @@ void TcgMessage_BuildOpponentTrainerResult(u16 cardId, u8 *line)
         break;
     case CARD_POKE_RECEIVER:
         ptr = StringCopy(ptr, sideName);
-        ptr = StringCopy(ptr, COMPOUND_STRING(" got a\nBasic POKéMON!"));
+        ptr = StringCopy(ptr, COMPOUND_STRING(" got a\nBasic Pokémon!"));
         break;
     case CARD_MASTER_BALL:
         ptr = StringCopy(ptr, sideName);
-        ptr = StringCopy(ptr, COMPOUND_STRING(" took\na POKéMON!"));
+        ptr = StringCopy(ptr, COMPOUND_STRING(" took\na Pokémon!"));
         break;
     case CARD_BILLS_PC:
         ptr = StringCopy(ptr, sideName);
@@ -1185,7 +1192,7 @@ void TcgMessage_BuildOpponentTrainerResult(u16 cardId, u8 *line)
         break;
     case CARD_NIGHTLY_GARBAGE_RUN:
         ptr = StringCopy(ptr, sideName);
-        ptr = StringCopy(ptr, COMPOUND_STRING(" recovered\na POKéMON!"));
+        ptr = StringCopy(ptr, COMPOUND_STRING(" recovered\na Pokémon!"));
         break;
     case CARD_POTION:
     case CARD_SUPER_POTION:
@@ -1202,12 +1209,12 @@ void TcgMessage_BuildOpponentTrainerResult(u16 cardId, u8 *line)
         break;
     case CARD_POKEMON_CENTER:
         ptr = StringCopy(ptr, sideName);
-        ptr = StringCopy(ptr, COMPOUND_STRING(" healed\nall its POKéMON!"));
+        ptr = StringCopy(ptr, COMPOUND_STRING(" healed\nall its Pokémon!"));
         break;
     case CARD_REVIVE:
     case CARD_MAX_REVIVE:
         ptr = StringCopy(ptr, sideName);
-        ptr = StringCopy(ptr, COMPOUND_STRING(" placed\na Basic POKéMON!"));
+        ptr = StringCopy(ptr, COMPOUND_STRING(" placed\na Basic Pokémon!"));
         break;
     case CARD_SWITCH:
         ptr = StringCopy(ptr, sideName);
@@ -1217,7 +1224,7 @@ void TcgMessage_BuildOpponentTrainerResult(u16 cardId, u8 *line)
         break;
     case CARD_GUST_OF_WIND:
         ptr = StringCopy(ptr, sideName);
-        ptr = StringCopy(ptr, COMPOUND_STRING(" dragged out\na POKéMON!"));
+        ptr = StringCopy(ptr, COMPOUND_STRING(" dragged out\na Pokémon!"));
         break;
     case CARD_SCOOP_UP:
     case CARD_SUPER_SCOOP_UP:
@@ -1265,7 +1272,7 @@ void TcgMessage_BuildOpponentTrainerResult(u16 cardId, u8 *line)
         break;
     case CARD_POKEMON_FLUTE:
         ptr = StringCopy(ptr, sideName);
-        ptr = StringCopy(ptr, COMPOUND_STRING(" placed\na POKéMON!"));
+        ptr = StringCopy(ptr, COMPOUND_STRING(" placed\na Pokémon!"));
         break;
     case CARD_POKEMON_TRADER:
         ptr = StringCopy(ptr, sideName);

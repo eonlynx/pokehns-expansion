@@ -6042,6 +6042,16 @@ static void HandleEndTurn_BattleWon(void)
     }
     else
     {
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        {
+            BattleStopLowHpSound();
+        #if IS_HNS
+            PlayBGM(MUS_HG_VICTORY_WILD);
+        #else
+            PlayBGM(MUS_VICTORY_WILD);
+        #endif
+            Tcg_ShowWildVictory();
+        }
         gBattlescriptCurrInstr = BattleScript_PayDayMoneyAndPickUpItems;
         TCG_LOG("[TCG-BOOT] battleWon wild outcome=%d flags=%08X hp=%d/%d species=%d/%d",
                 gBattleOutcome, gBattleTypeFlags,

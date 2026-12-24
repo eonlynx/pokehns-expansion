@@ -1630,6 +1630,7 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
                 }
                 break;
             case OPP_FIELD_POWER:
+                data[12] = 0;
                 if (!gTcgBattleState.opponentOpeningTurnActive)
                 {
                     if (slot == 0)
@@ -1637,6 +1638,7 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
                         gBattlerControllerFuncs[0] = BattleControllerDummy;
                         TcgAnim_StartTablePair(B_BATTLER_1, B_BATTLER_1,
                                                    TcgPowerAnimation(info ? info->pokemonPowerId : 0));
+                        data[12] = 1;
                     }
                     else if (gHealthboxSpriteIds[3] < MAX_SPRITES
                           && gSprites[gHealthboxSpriteIds[3]].inUse)
@@ -1720,8 +1722,9 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
             const struct TcgCardInfo *powerInfo = GetTcgCardInfo(cardId);
             bool8 powerSuccess;
 
-            TcgAnim_RestoreBattleLayerForAnimation(
-                TcgPowerAnimation(powerInfo != NULL ? powerInfo->pokemonPowerId : 0));
+            if (data[12] != 0)
+                TcgAnim_RestoreBattleLayerForAnimation(
+                    TcgPowerAnimation(powerInfo != NULL ? powerInfo->pokemonPowerId : 0));
             gBattlerControllerFuncs[0] = Tcg_PlayerBufferRunCommand;
             TcgField_RefreshVisuals();
 

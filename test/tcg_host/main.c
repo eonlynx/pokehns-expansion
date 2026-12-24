@@ -4452,6 +4452,132 @@ static void TestTcgBattleIntegrationParityInHost(void)
     free(playerController);
 }
 
+// Regression coverage for the latest playtest fixes: centralized HP-bar
+// animation, bench summary selection, HnS battle wording, wild victory flow,
+// reshow sprite-id invalidation and Gust/Tailwind layer guards.
+static void TestTcgBattleTextAndPresentationFixesInHost(void)
+{
+    char *tcgSrc = ReadSourceFile("src/tcg.c");
+    char *tcgText = ReadSourceFile("src/tcg_text.c");
+    char *tcgMessage = ReadSourceFile("src/tcg_message.c");
+    char *tcgAttackRules = ReadSourceFile("src/tcg_attack_rules.c");
+    char *tcgVisual = ReadSourceFile("src/tcg_visual.c");
+    char *battleInterface = ReadSourceFile("src/battle_interface.c");
+    char *battleUtil = ReadSourceFile("src/battle_util.c");
+    char *battleMain = ReadSourceFile("src/battle_main.c");
+    char *playerController = ReadSourceFile("src/battle_controller_player.c");
+    char *opponentController = ReadSourceFile("src/battle_controller_opponent.c");
+    char *reshow = ReadSourceFile("src/reshow_battle_screen.c");
+
+    Check(tcgSrc != NULL && tcgText != NULL && tcgMessage != NULL
+       && tcgAttackRules != NULL && tcgVisual != NULL
+       && battleInterface != NULL && battleUtil != NULL
+       && battleMain != NULL && playerController != NULL
+       && opponentController != NULL && reshow != NULL,
+          "battle text/presentation fix sources are readable");
+
+    if (tcgSrc != NULL && tcgVisual != NULL && battleUtil != NULL
+     && battleInterface != NULL)
+    {
+        Check(strstr(tcgSrc, "TcgHpAnim_OnMonHpChanged(mon, oldHp, hp);") != NULL
+           && strstr(tcgSrc, "void TcgCard_SetHp(struct Pokemon *mon, u16 hp)") != NULL
+           && strstr(tcgVisual, "void TcgHpAnim_OnMonHpChanged(struct Pokemon *mon, u16 oldHp, u16 newHp)") != NULL
+           && strstr(tcgVisual, "static void Task_TcgHpBarAnim(u8 taskId)") != NULL
+           && strstr(tcgVisual, "MoveBattleBar(b, healthboxId, HEALTH_BAR, 0)") != NULL
+           && strstr(tcgVisual, "UpdateHpTextInHealthbox(healthboxId, HP_CURRENT, hpValue,\n                                    GetMonData(GetBattlerMon(b), MON_DATA_MAX_HP));") != NULL,
+              "direct TCG HP mutations animate the engine health bar through the TCG HP task");
+
+        Check(strstr(battleUtil, "BtlController_EmitHealthBarUpdate(battlerAtk") == NULL
+           && strstr(battleUtil, "TcgCard_SetHp(GetBattlerMon(battlerAtk), gBattleMons[battlerAtk].hp);") != NULL,
+              "Recover-style Energy discard relies on the centralized TCG HP bar update");
+
+        Check(strstr(battleInterface, "bool8 tcgHpAnimating = (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL
+           && strstr(battleInterface, "&& TcgHpAnim_IsAnimating(battler);") != NULL
+           && strstr(battleInterface, "if (!tcgHpAnimating)") != NULL,
+              "field/healthbox refreshes do not snap the bar while the TCG HP animation is active");
+
+        Check(strstr(tcgSrc, "void TcgEffect_ShowHeal(u8 side, u8 slot, u16 amount, bool8 deferred)") != NULL
+           && strstr(tcgSrc, "COMPOUND_STRING(\"'s HP\\nwas restored!\")") != NULL,
+              "TCG healing narration uses the HnS restored-HP wording");
+    }
+
+    if (playerController != NULL)
+    {
+        Check(strstr(playerController, "u8 maxSlot = MAX_FIELD_POKEMON - 1;") != NULL
+           && strstr(playerController, "u8 maxSlot = (gPartiesCount[trainer] > 0)") == NULL
+           && strstr(playerController, "ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, gParties[trainer], slot, maxSlot, CB2_SetUpReshowBattleScreenAfterMenu2);") != NULL,
+              "bench summary opens the selected sparse bench slot instead of clamping to Active");
+
+        Check(strstr(playerController, "data[7] = 0;") != NULL
+           && strstr(playerController, "if (data[7] != 0)\n                TcgAnim_RestoreBattleLayerForAnimation(animId);") != NULL
+           && strstr(opponentController, "if (data[12] != 0)") != NULL,
+              "Trainer/Power tasks restore the battle layer only after an animation actually starts");
+    }
+
+    if (tcgMessage != NULL && tcgText != NULL && tcgAttackRules != NULL)
+    {
+        Check(strstr(tcgMessage, "COMPOUND_STRING(\"The opposing \")") != NULL
+           && strstr(tcgMessage, "COMPOUND_STRING(\"the opposing \")") != NULL
+           && strstr(tcgMessage, "COMPOUND_STRING(\"The wild \")") != NULL
+           && strstr(tcgMessage, "COMPOUND_STRING(\"the wild \")") != NULL
+           && strstr(tcgMessage, "COMPOUND_STRING(\"Foe \")") == NULL
+           && strstr(tcgMessage, "COMPOUND_STRING(\"Wild \")") == NULL
+           && strstr(tcgMessage, "if (name[0] == 'T' && name[1] == 'h' && name[2] == 'e' && name[3] == ' ')") != NULL,
+              "TCG name prefixes follow HnS 'The opposing'/'The wild' battle wording");
+
+        Check(strstr(tcgText, "POKéMON") == NULL
+           && strstr(tcgText, "\"Pokémon Powers\\nare blocked!\"") != NULL
+           && strstr(tcgText, "The wild {B_OPPONENT_MON1_NAME}") != NULL
+           && strstr(tcgAttackRules, "The opposing Pokémon") != NULL,
+              "TCG battle text uses HnS Pokémon casing and wild/opposing wording");
+    }
+
+    if (tcgSrc != NULL && battleMain != NULL)
+    {
+        Check(strstr(tcgSrc, "bool8 suppressKoText = (side == B_SIDE_OPPONENT && slot == 0 && Tcg_IsWildBattle());") != NULL
+           && strstr(tcgSrc, "void Tcg_ShowWildVictory(void)") != NULL
+           && strstr(tcgSrc, "COMPOUND_STRING(\"You defeated the wild\\n\")") != NULL,
+              "wild opponent KOs suppress the redundant TCG KO line and keep the wild victory name");
+
+        Check(strstr(battleMain, "PlayBGM(MUS_HG_VICTORY_WILD);") != NULL
+           && strstr(battleMain, "Tcg_ShowWildVictory();") != NULL
+           && strstr(battleMain, "gBattlescriptCurrInstr = BattleScript_PayDayMoneyAndPickUpItems;\n        TCG_LOG") != NULL,
+              "TCG wild victory plays the non-TCG wild victory BGM and displays the defeated wild message");
+    }
+
+    if (reshow != NULL && battleInterface != NULL && tcgVisual != NULL)
+    {
+        Check(reshow != NULL
+           && CountSubstring(reshow, "TcgBattle_ResetSpriteRuntimeState();") == 2
+           && strstr(battleInterface, "void TcgBattle_ResetSpriteRuntimeState(void)") != NULL
+           && strstr(battleInterface, "gHealthboxSpriteIds[b] = MAX_SPRITES;\n        gBattlerSpriteIds[b] = MAX_SPRITES;") != NULL,
+              "menu reshow invalidates stale TCG bench/healthbox sprite ids after ResetSpriteData");
+
+        Check(strstr(battleInterface, "void TcgBench_InvalidateVisualCaches(void)") != NULL
+           && strstr(battleInterface, "sTcgBenchIconDirtyMask & TCG_BENCH_ICON_DIRTY_BIT(side, slot)") != NULL
+           && strstr(battleInterface, "GetMonIconPtr(species, personality)") != NULL
+           && CountSubstring(tcgVisual, "TcgBench_InvalidateVisualCaches();") >= 3
+           && strstr(tcgVisual, "if (!switching") != NULL,
+              "post-animation refreshes reload Bench icon/HP digit tiles and skip switching Actives");
+
+        Check(strstr(tcgVisual, "if (sTcgSwitchSmokeMask & (1u << side))\n        return; // the switch task commits the incoming Active and healthbox") != NULL
+           && strstr(tcgVisual, "TcgHpBarAnim_CancelBattler(battler);") != NULL,
+              "deferred visual settle leaves the in-progress switch to its owner task");
+    }
+
+    free(tcgSrc);
+    free(tcgText);
+    free(tcgMessage);
+    free(tcgAttackRules);
+    free(tcgVisual);
+    free(battleInterface);
+    free(battleUtil);
+    free(battleMain);
+    free(playerController);
+    free(opponentController);
+    free(reshow);
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -4487,6 +4613,7 @@ int main(void)
     RUN_TEST(TestTcgPhase6HnsStarterAndWorldInHost);
     RUN_TEST(TestVanillaModeDataIsolationInHost);
     RUN_TEST(TestTcgBattleIntegrationParityInHost);
+    RUN_TEST(TestTcgBattleTextAndPresentationFixesInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

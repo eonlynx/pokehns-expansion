@@ -878,7 +878,7 @@ static void RulePostMixUp(u8 atk, u8 def)
     RuleShuffleDeck(defSide);
     for (u8 i = 0; i < movedCount; i++)
         RuleDrawCards(defSide, 1);
-    TcgEffect_ShowText(COMPOUND_STRING("Foe shuffled hand\nPokemon into deck!"), TRUE);
+    TcgEffect_ShowText(COMPOUND_STRING("The opposing Pokémon\nshuffled its hand away!"), TRUE);
 }
 
 static void RulePostHandReset(const struct TcgAttackRule *rule, u8 atk, u8 def)
@@ -900,7 +900,7 @@ static void RulePostHandReset(const struct TcgAttackRule *rule, u8 atk, u8 def)
     }
     RuleShuffleDeck(defSide);
     RuleDrawCards(defSide, rule->pp[0]);
-    TcgEffect_ShowText(COMPOUND_STRING("Foe shuffled hand\nand redrew!"), TRUE);
+    TcgEffect_ShowText(COMPOUND_STRING("The opposing Pokémon\nshuffled and redrew!"), TRUE);
 }
 
 static void RulePostDiscardRandomFoeHand(const struct TcgAttackRule *rule, u8 atk, u8 def)
@@ -932,7 +932,7 @@ static void RulePostDiscardRandomFoeHand(const struct TcgAttackRule *rule, u8 at
     else
         RecordDiscardedCard(defSide, cid);
     RuleShuffleDeck(defSide);
-    TcgEffect_ShowText(COMPOUND_STRING("Foe card was\nshuffled into deck!"), TRUE);
+    TcgEffect_ShowText(COMPOUND_STRING("The opposing card was\nshuffled into its deck!"), TRUE);
 }
 
 static void RulePostReorderTop(const struct TcgAttackRule *rule, u8 atk)
@@ -1000,7 +1000,7 @@ static void RulePostChangeTypeFoe(u8 atk, u8 def)
         return;
     }
     gTcgBattleState.slotTypeOverride[atkSide][0] = newType + 1;
-    TcgEffect_ShowText(COMPOUND_STRING("Type copied from\nthe foe!"), TRUE);
+    TcgEffect_ShowText(COMPOUND_STRING("Type copied from\nthe opposing Pokémon!"), TRUE);
 }
 
 static void RulePostChangeTypeResist(const struct TcgAttackRule *rule, u8 atk, u8 def)
@@ -1406,7 +1406,7 @@ static void RulePostSearchDeck(const struct TcgAttackRule *rule, u8 atk)
         if (toBench && rule->pp[3] == 0)
         {
             RulePlaceBasicOnBench(side, benchSlot, cid);
-            TcgEffect_ShowText(COMPOUND_STRING("A Basic POKéMON\nwas placed!"), TRUE);
+            TcgEffect_ShowText(COMPOUND_STRING("A Basic Pokémon\nwas placed!"), TRUE);
         }
         else
         {
@@ -1507,7 +1507,7 @@ static void RulePostReturnFoeActive(u8 atk, u8 def)
 {
     u8 defSide = RuleBattlerSide(def);
     if (TcgReturnSlotToHand(defSide, 0))
-        TcgEffect_ShowText(COMPOUND_STRING("Foe Active was\nreturned to hand!"), TRUE);
+        TcgEffect_ShowText(COMPOUND_STRING("The opposing Active\nwas returned to hand!"), TRUE);
     else
         TcgEffect_ShowNoEffect(RuleBattlerSide(atk), 0, TRUE);
 }
@@ -2232,7 +2232,7 @@ void TcgAttackRules_ApplyPost(const struct TcgAttackRule *rule, u8 battlerAtk,
                 RuleAddHandCard(defSide, topCard);
                 SyncBattlerStructFromPartyMon(RuleActiveBattler(defSide));
                 UpdateTcgBenchHealthboxes();
-                TcgEffect_ShowText(COMPOUND_STRING("Foe Active was\ndevolved!"), TRUE);
+                TcgEffect_ShowText(COMPOUND_STRING("The opposing Active\nwas devolved!"), TRUE);
             }
         }
         break;

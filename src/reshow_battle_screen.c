@@ -118,6 +118,8 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
         break;
     case 3:
         ResetSpriteData();
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+            TcgBattle_ResetSpriteRuntimeState();
         break;
     case 4:
         FreeAllSpritePalettes();
@@ -261,6 +263,8 @@ static void CB2_ReshowBlankBattleScreenAfterMenu(void)
         break;
     case 3:
         ResetSpriteData();
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+            TcgBattle_ResetSpriteRuntimeState();
         break;
     case 4:
         FreeAllSpritePalettes();

@@ -8141,14 +8141,11 @@ void TcgMove_ApplyPostAnimationEffect(enum BattlerId battlerAtk, enum BattlerId 
                 u16 oldHp = gBattleMons[battlerAtk].hp;
 
                 gBattleMons[battlerAtk].hp = maxHp;
+                // TcgCard_SetHp records the old/new HP and drives the
+                // TCG-owned health-bar animation (Recover-style effects).
                 TcgCard_SetHp(GetBattlerMon(battlerAtk), gBattleMons[battlerAtk].hp);
                 if (maxHp > oldHp)
-                {
-                    BtlController_EmitHealthBarUpdate(battlerAtk, B_COMM_TO_CONTROLLER,
-                        (u16)(0 - (maxHp - oldHp)));
-                    MarkBattlerForControllerExec(battlerAtk);
                     TcgEffect_ShowHeal(atkSide, 0, maxHp - oldHp, TRUE);
-                }
             }
         }
         break;
