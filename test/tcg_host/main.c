@@ -2314,22 +2314,29 @@ static void TestTcgBagBinderModesInHost(void)
 
     if (itemMenu != NULL)
     {
-        Check(strstr(itemMenu, "static const u8 sText_BagModeHeader[] = _(\"{L_BUTTON}BAG {R_BUTTON}BINDER\");") != NULL
-           && strstr(itemMenu, "[WIN_BAG_MODE] = {\n        .bg = 0,\n        .tilemapLeft = 0,\n        .tilemapTop = 0,\n        .width = 13,\n        .height = 2,\n        .paletteNum = 1,\n        .baseBlock = 0x280,\n    },") != NULL
-           && strstr(itemMenu, "[WIN_POCKET_NAME] = {\n        .bg = 0,\n        .tilemapLeft = 4,\n        .tilemapTop = 2,\n        .width = 8,\n        .height = 2,") != NULL
-           && strstr(itemMenu, "BagMenu_Print(WIN_BAG_MODE, FONT_SMALL, sText_BagModeHeader, offset, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);") != NULL
-           && strstr(itemMenu, "CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);") != NULL,
-              "bag header shows real L/R button icons above the pocket name using the moved pocket-name window");
-        Check(strstr(itemMenu, ".firstY = 24,") != NULL
-           && strstr(itemMenu, ".secondY = 24,") != NULL
-           && strstr(itemMenu, "for (col = 0; col < 13; col++)\n    {\n        tilemap[4 * 32 + col] = tilemap[3 * 32 + col];\n        tilemap[3 * 32 + col] = tilemap[2 * 32 + col];\n        tilemap[2 * 32 + col] = tilemap[1 * 32 + col];\n        tilemap[1 * 32 + col] = 0x0002;\n    }") != NULL
-           && strstr(itemMenu, "DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            ShiftBagBannerRowsForModeHeader();") != NULL,
-              "bag banner shifts down one tile, freed row 1 hosts the mode header and arrows follow the banner");
+        Check(strstr(itemMenu, "static const u8 sText_BagModeBag[] = _(\"{L_BUTTON} BAG\");") != NULL
+           && strstr(itemMenu, "static const u8 sText_BagModeBinder[] = _(\"{R_BUTTON} BINDER\");") != NULL
+           && strstr(itemMenu, "static const u16 sBagModeHeaderPalette[] = INCBIN_U16(\"graphics/interface/option_menu_text_custom.gbapal\");") != NULL
+           && strstr(itemMenu, "[WIN_BAG_MODE] = {\n        .bg = 0,\n        .tilemapLeft = 0,\n        .tilemapTop = 4,\n        .width = 6,\n        .height = 3,\n        .paletteNum = 2,\n        .baseBlock = 0x280,\n    },") != NULL
+           && strstr(itemMenu, "[WIN_POCKET_NAME] = {\n        .bg = 0,\n        .tilemapLeft = 4,\n        .tilemapTop = 1,\n        .width = 8,\n        .height = 2,") != NULL
+           && strstr(itemMenu, "BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeBag, 0, 0, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);") != NULL
+           && strstr(itemMenu, "BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeBinder, 0, 12, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);") != NULL
+           && strstr(itemMenu, "CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);") != NULL
+           && strstr(itemMenu, "LoadPalette(sBagModeHeaderPalette, BG_PLTT_ID(2), PLTT_SIZE_4BPP);") != NULL,
+              "bag mode header stacks L BAG over R BINDER above the selected item icon with white button backgrounds");
+        Check(strstr(itemMenu, ".firstY = 16,") != NULL
+           && strstr(itemMenu, ".secondY = 16,") != NULL
+           && strstr(itemMenu, "ShiftBagBannerRowsForModeHeader") == NULL
+           && strstr(itemMenu, "DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            gBagMenu->graphicsLoadState++;") != NULL,
+              "bag banner and pocket title stay in their original top position above the pocket indicators");
         Check(strstr(itemMenu, "startCol = (mode == BAG_MODE_BINDER) ? 3 : 5;") != NULL
-           && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 4, 8, 1);") != NULL
+           && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);") != NULL
            && strstr(itemMenu, "u16 tile = (firstPocket + i == pocketId) ? 0x102B : 0x1017;") != NULL
-           && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, tile, startCol + i, 4, 1, 1);") != NULL,
-              "pocket indicators moved to row 4 and redraw 6 normal or 8 binder dots");
+           && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, tile, startCol + i, 3, 1, 1);") != NULL,
+              "pocket indicators stay on row 3 and redraw 6 normal or 8 binder dots");
+        Check(strstr(itemMenu, "TcgCard_BuildMemoText(cardInfo, gStringVar4, WindowWidthPx(WIN_DESCRIPTION) - 8);") != NULL
+           && strstr(itemMenu, "cardInfo->cardType == CARD_TYPE_TRAINER_ITEM\n                 || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER") != NULL,
+              "bag descriptions show the summary ability/moves memo for Pokemon cards and effect text for Trainer cards");
         Check(strstr(itemMenu, "return mode == BAG_MODE_BINDER ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
            && strstr(itemMenu, "*lastPocket = (mode == BAG_MODE_BINDER) ? POCKET_BINDER_TRAINER : POCKET_KEY_ITEMS;") != NULL
            && strstr(itemMenu, "if (JOY_NEW(L_BUTTON) && isBinder)\n            {\n                PlaySECursorMove(SE_SELECT);\n                SwitchBagPocketMode(taskId, BAG_MODE_BAG);") != NULL
@@ -2568,9 +2575,20 @@ static void TestTcgPhase4BSummaryInHost(void)
 {
     char *summary = ReadSourceFile("src/pokemon_summary_screen.c");
     char *tcgHeader = ReadSourceFile("include/tcg.h");
+    char *tcgSrc = ReadSourceFile("src/tcg.c");
 
-    Check(summary != NULL && tcgHeader != NULL,
+    Check(summary != NULL && tcgHeader != NULL && tcgSrc != NULL,
           "Phase 4B summary-screen sources are readable by the host harness");
+
+    if (tcgSrc != NULL)
+    {
+        Check(strstr(tcgSrc, "const u8 *TcgCard_GetMoveName(const struct TcgCardInfo *info, u8 slot)") != NULL
+           && strstr(tcgSrc, "void TcgCard_BuildMemoText(const struct TcgCardInfo *info, u8 *dst, u32 maxWidthPx)") != NULL
+           && strstr(tcgSrc, "StringAppend(movesLine, COMPOUND_STRING(\" and \"));") != NULL
+           && strstr(tcgSrc, "StringAppend(dst, COMPOUND_STRING(\"\\nand \"));") != NULL
+           && strstr(tcgSrc, "if (GetStringWidth(FONT_NORMAL, movesLine, 0) <= maxWidthPx || move2 == NULL)") != NULL,
+              "shared TCG memo text builds Ability/Moves lines with a single and when wrapped");
+    }
 
     if (summary != NULL)
     {
@@ -2621,32 +2639,41 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "FillWindowPixelBuffer(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL, PIXEL_FILL(0));") != NULL
            && strstr(summary, "FillWindowPixelBuffer(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, PIXEL_FILL(0));") != NULL,
               "Info page clears real window buffers and tilemaps so old glyphs cannot survive card changes");
-        Check(strstr(summary, "static const u8 sTcgEnergyNames[][12] = {") != NULL
+        Check(strstr(summary, "static const u8 sTcgEnergyNames[][12] = {") == NULL
            && strstr(summary, "static void PrintInfoPageText(void)") != NULL
-           && strstr(summary, "StringCopy(gStringVar1, COMPOUND_STRING(\"TYPE/\"));") != NULL
-           && strstr(summary, "StringCopy(gStringVar1, COMPOUND_STRING(\"WEAKNESS/\"));") != NULL
-           && strstr(summary, "StringAppend(gStringVar1, COMPOUND_STRING(\" +20\"));") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL, COMPOUND_STRING(\"TYPE/\"), 0, 1, 0, 0);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, COMPOUND_STRING(\"WEAKNESS/\"), 0, 1, 0, 0);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, COMPOUND_STRING(\" +20\"), weakLabelWidth + 32, 1, 0, 0);") != NULL
            && strstr(summary, "PrintTextOnWindow(abilWin, sText_TrainerItem, 0, 1, 0, 1);") != NULL
            && strstr(summary, "PrintTextOnWindow(abilWin, sText_TrainerSupporter, 0, 1, 0, 1);") != NULL
            && strstr(summary, "PrintTextOnWindow(abilWin, sText_TcgPokemonType, 0, 1, 0, 1);") != NULL
            && strstr(summary, "PrintTcgCardMemo(memoWin, info);") != NULL
+           && strstr(summary, "TcgCard_BuildMemoText(info, gStringVar2, WindowWidthPx(windowId));") != NULL
            && strstr(summary, "static const u8 sText_AbilityHeader[] = _(\"Ability\");") != NULL
            && strstr(summary, "sText_PkmnPowerHeader") == NULL
            && strstr(summary, "if (GetSummaryCardInfo(&sMonSummaryScreen->currentMon) != NULL)\n    {\n        PrintInfoPageText();\n        DestroyTask(taskId);\n        return;\n    }") != NULL,
-              "TCG Info page shows TYPE/WEAKNESS profile rows, CARD INFO and Ability/Moves memo without OT/ID");
-        Check(strstr(summary, "const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(mon);\n    bool8 isTrainerCard = SummaryCardIsTrainer(cardInfo);") != NULL
+              "TCG Info page uses type/weakness badge icons, CARD INFO image and shared Ability/Moves memo");
+        Check(strstr(summary, "const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(mon);\n    u16 dexNum = SpeciesToPokedexNum(summary->species);") != NULL
+           && strstr(summary, "if (cardInfo != NULL)\n    {\n        ClearWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER);\n        SetMonPicBackgroundPalette(IsMonShiny(mon));\n    }") != NULL
            && strstr(summary, "if (cardInfo != NULL)\n    {\n        gStringVar1[0] = CHAR_EXTRA_SYMBOL;\n        gStringVar1[1] = CHAR_NO;\n        TcgFormatCardNumber(GetMonCardId(mon), gStringVar1 + 2);") != NULL
            && strstr(summary, "if (SummaryCardIsTrainer(cardInfo))\n    {\n        PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_SPECIES,") != NULL
            && strstr(summary, "if (Tcg_IsModeEnabled() && GetSummaryCardInfo(mon) != NULL)\n        return; // TCG cards have no gender symbols") != NULL,
-              "card portraits replace dex/level with card number and stage/Trainer labels and never print gender symbols");
+              "card portraits hide the dex number, show card number/stage labels and never print gender symbols");
         Check(strstr(summary, "if (tcgInfo != NULL)\n    {\n        statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, sText_TcgHpLabel, 42);") != NULL
-           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgHpLabel, statsXPos, 1, 0, 2);") != NULL
-           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgExpanLabel, statsXPos, 17, 0, 3);") != NULL
-           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgRarityLabel, statsXPos, 33, 0, 4);") != NULL
-           && strstr(summary, "PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING(\"COST\"), 0, 1, 0, 0, FONT_SMALL);") != NULL
-           && strstr(summary, "PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING(\"DAMAGE\"), 0, 17, 0, 0, FONT_SMALL);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgHpLabel, statsXPos, 1, 0, 1);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgExpanLabel, statsXPos, 17, 0, 1);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgRarityLabel, statsXPos, 33, 0, 1);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING(\"COST\"), 0, 1, 0, 1);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING(\"DAMAGE\"), 0, 17, 0, 1);") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, COMPOUND_STRING(\"DMG\")") == NULL,
-              "card skills page uses colored HP/EXPAN./RARITY labels and black small COST/DAMAGE move labels");
+              "card skills page uses white HP/EXPAN./RARITY labels and normal-font COST/DAMAGE labels");
+        Check(strstr(summary, "StringAppend(gStringVar1, COMPOUND_STRING(\"/ \"));") != NULL
+           && strstr(summary, "PSS_DATA_WINDOW_SKILLS_TCG_HEADER") == NULL
+           && strstr(summary, "sText_TcgStatsHeader") == NULL
+           && strstr(summary, "PrintTextOnWindow(windowId, labels[i], 6, y, 0, 1);") != NULL
+           && strstr(summary, "skills[6 * 32 + 12] = 0x20A9;") != NULL
+           && strstr(summary, "skills[6 * 32 + 15] = 0x20AC;") != NULL,
+              "HP shows the spaced 60/ 60 format, EXP labels align with vanilla and STATS is a baked image header");
         Check(strstr(summary, "if (cardInfo != NULL)\n    {\n        text = gText_None;\n    }\n    else if (sMonSummaryScreen->summary.item == ITEM_ENIGMA_BERRY_E_READER") != NULL
            && strstr(summary, "if (cardInfo != NULL)\n    {\n        text = gText_None;\n    }\n    else if (sMonSummaryScreen->summary.ribbonCount == 0)") != NULL
            && strstr(summary, "sText_CardKind") == NULL,
@@ -2667,10 +2694,17 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "PrintTcgMoveCost(ppValueWindowId, costStr, moveIndex * 16 + 1);") != NULL
            && strstr(summary, "ppValueWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_COST_TCG);") != NULL
            && strstr(summary, "if (cardInfo == NULL && B_SHOW_CATEGORY_ICON == TRUE)\n                ShowCategoryIcon") != NULL
-           && strstr(summary, "int costX = 40 + GetStringCenterAlignXOffset(FONT_NORMAL, costBuf, 32);") != NULL
-           && strstr(summary, "static void PrintTcgMoveCost(u8 windowId, const u8 *costStr, u8 y)") != NULL,
-              "card move list prints black small COST/ values with a centered cost section and no category icon");
+           && strstr(summary, "*(ptr)++ = CHAR_PLUS;") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, costBuf, 41, 1, 0, 0);") != NULL
+           && strstr(summary, "ConvertIntToDecimalStringN(gStringVar1, power, STR_CONV_MODE_LEFT_ALIGN, 3);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, gStringVar1, 41, 17, 0, 0);") != NULL
+           && strstr(summary, "static void PrintTcgMoveCost(u8 windowId, const u8 *costStr, u8 y)") != NULL
+           && strstr(summary, "PrintTextOnWindowWithFont(windowId, costStr, 0, y, 0, 0, FONT_SMALL);") != NULL
+           && strstr(summary, "int costX = 40 + GetStringCenterAlignXOffset(FONT_NORMAL, costBuf, 32);") == NULL,
+              "card move list left-aligns full-width COST/1G+1C strings in one font and aligns bottom cost/damage values");
         Check(strstr(summary, "static void TcgPatchSummaryTilemaps(void)") != NULL
+           && strstr(summary, "0x00F0, 0x00F1, 0x00F2, 0x00F3, 0x00F4, 0x00F5, 0x00F6") != NULL
+           && strstr(summary, "info[8 * 32 + 12 + c] = sCardInfoHeaderTiles[c];") != NULL
            && strstr(summary, "info[8 * 32 + c] = 0x0088;") != NULL
            && strstr(summary, "skills[6 * 32 + c] = 0x208D;") != NULL
            && strstr(summary, "skills[19 * 32 + c] = bottomRow[c - 10];") != NULL
@@ -2684,13 +2718,14 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "static const u8 sText_TcgExpansionSkyFlying[] = _(\"Sky Flying {PKMN}\");") != NULL
            && strstr(summary, "if (StringCompare(line, sText_TcgRarityUncommon) == 0)") != NULL
            && strstr(summary, "if (sMonSummaryScreen->maxPageIndex < sMonSummaryScreen->minPageIndex)") != NULL,
-              "TCG summary patches its cached tilemaps for CARD INFO/STATS/three-row EXP and keeps compact PKMN stage labels");
+              "TCG summary patches cached tilemaps for image CARD INFO/STATS headers, three-row EXP and compact PKMN labels");
         Check(strstr(summary, "static enum Type TcgEnergyToBattleType(u8 energyType)") != NULL
            && strstr(summary, "static enum Type TcgMoveDisplayType(const struct TcgCardInfo *info, u8 moveSlot)") != NULL
            && strstr(summary, "const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);\n\n    if (summary->isEgg)") != NULL
-           && strstr(summary, "SetTypeSpritePosAndPal(cardType, 120, 48, SPRITE_ARR_ID_TYPE);") != NULL
+           && strstr(summary, "SetTypeSpritePosAndPal(cardType, typeX, 32, SPRITE_ARR_ID_TYPE);") != NULL
+           && strstr(summary, "SetTypeSpritePosAndPal(TcgEnergyToBattleType(cardInfo->weaknessType), weakX, 48, SPRITE_ARR_ID_TYPE + 1);") != NULL
            && strstr(summary, "type = TcgMoveDisplayType(cardInfo, 0);") != NULL,
-              "card type and attack-cost type icons map TCG energy to battle types");
+              "card type and weakness badges use mapped battle types positioned after TYPE/ and WEAKNESS/ labels");
         Check(strstr(summary, "u8 *dest = NULL;\n\n            if (gMonSpritesGfxPtr != NULL)\n                dest = gMonSpritesGfxPtr->spritesGfx[B_POSITION_OPPONENT_LEFT];\n            else\n                dest = MonSpritesGfxManager_GetSpritePtr(MON_SPR_GFX_MANAGER_A, B_POSITION_OPPONENT_LEFT);") != NULL
            && strstr(summary, "if (dest != NULL)\n                HandleLoadSpecialPokePicIsEgg(TRUE, dest, summary->species, summary->pid, summary->isEgg);") != NULL
            && strstr(summary, "if (SummaryCardIsTrainer(GetSummaryCardInfo(&sMonSummaryScreen->currentMon)))\n        return;") != NULL
@@ -2706,6 +2741,7 @@ static void TestTcgPhase4BSummaryInHost(void)
 
     free(summary);
     free(tcgHeader);
+    free(tcgSrc);
 }
 
 static void TestTcgPhase4BStorageDeckPcInHost(void)

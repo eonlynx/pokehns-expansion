@@ -170,7 +170,6 @@ static void PrintPocketNames(const u8 *, const u8 *);
 static void CopyPocketNameToWindow(u32);
 static void PrintBagModeHeader(void);
 static void DrawPocketIndicators(u8);
-static void ShiftBagBannerRowsForModeHeader(void);
 static void CreatePocketScrollArrowPair(void);
 static void CreatePocketSwitchArrowPair(void);
 static void DestroyPocketSwitchArrowPair(void);
@@ -266,7 +265,9 @@ static const u8 sText_DepositHowManyVar1[] = _("Deposit how many\n{STR_VAR_1}?")
 static const u8 sText_DepositedVar2Var1s[] = _("Deposited {STR_VAR_2}\n{STR_VAR_1}.");
 static const u8 sText_NoRoomForItems[] = _("There's no room to\nstore items.");
 static const u8 sText_CantStoreImportantItems[] = _("Important items\ncan't be stored in\nthe PC!");
-static const u8 sText_BagModeHeader[] = _("{L_BUTTON}BAG {R_BUTTON}BINDER");
+static const u8 sText_BagModeBag[] = _("{L_BUTTON} BAG");
+static const u8 sText_BagModeBinder[] = _("{R_BUTTON} BINDER");
+static const u16 sBagModeHeaderPalette[] = INCBIN_U16("graphics/interface/option_menu_text_custom.gbapal");
 
 static void Task_LoadBagSortOptions(u8 taskId);
 static void ItemMenu_SortByName(u8 taskId);
@@ -480,10 +481,10 @@ static const struct YesNoFuncTable sYesNoSellItemFunctions = {ConfirmSell, Cance
 static const struct ScrollArrowsTemplate sBagScrollArrowsTemplate = {
     .firstArrowType = SCROLL_ARROW_LEFT,
     .firstX = 28,
-    .firstY = 24,
+    .firstY = 16,
     .secondArrowType = SCROLL_ARROW_RIGHT,
     .secondX = 100,
-    .secondY = 24,
+    .secondY = 16,
     .fullyUpThreshold = -1,
     .fullyDownThreshold = -1,
     .tileTag = TAG_BAG_SCROLL_ARROW,
@@ -510,8 +511,7 @@ static const u8 sFontColorTable[][3] = {
     [COLORID_GRAY_CURSOR] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_GRAY, TEXT_COLOR_GREEN},
     [COLORID_UNUSED]      = {TEXT_COLOR_DARK_GRAY,   TEXT_COLOR_WHITE,      TEXT_COLOR_LIGHT_GRAY},
     [COLORID_TMHM_INFO]   = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5,  TEXT_DYNAMIC_COLOR_1},
-    // Bag palette bank 1 maps index 2 to white and index 1 to black.
-    [COLORID_BAG_MODE]    = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY,  TEXT_COLOR_WHITE}
+    [COLORID_BAG_MODE]    = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_DARK_GRAY}
 };
 
 static const struct WindowTemplate sDefaultBagWindows[] =
@@ -537,7 +537,7 @@ static const struct WindowTemplate sDefaultBagWindows[] =
     [WIN_POCKET_NAME] = {
         .bg = 0,
         .tilemapLeft = 4,
-        .tilemapTop = 2,
+        .tilemapTop = 1,
         .width = 8,
         .height = 2,
         .paletteNum = 1,
@@ -573,10 +573,10 @@ static const struct WindowTemplate sDefaultBagWindows[] =
     [WIN_BAG_MODE] = {
         .bg = 0,
         .tilemapLeft = 0,
-        .tilemapTop = 0,
-        .width = 13,
-        .height = 2,
-        .paletteNum = 1,
+        .tilemapTop = 4,
+        .width = 6,
+        .height = 3,
+        .paletteNum = 2,
         .baseBlock = 0x280,
     },
     DUMMY_WIN_TEMPLATE,
@@ -947,22 +947,6 @@ static void BagMenu_InitBGs(void)
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
 }
 
-static void ShiftBagBannerRowsForModeHeader(void)
-{
-    u16 *tilemap = (u16 *)gBagMenu->tilemapBuffer;
-    u8 col;
-
-    // Free row 1 for the L/R mode header by shifting the pocket banner down
-    // one tile and the pocket indicators to row 4 (left panel cols 0..12).
-    for (col = 0; col < 13; col++)
-    {
-        tilemap[4 * 32 + col] = tilemap[3 * 32 + col];
-        tilemap[3 * 32 + col] = tilemap[2 * 32 + col];
-        tilemap[2 * 32 + col] = tilemap[1 * 32 + col];
-        tilemap[1 * 32 + col] = 0x0002;
-    }
-}
-
 static bool8 LoadBagMenu_Graphics(void)
 {
     switch (gBagMenu->graphicsLoadState)
@@ -976,7 +960,6 @@ static bool8 LoadBagMenu_Graphics(void)
         if (FreeTempTileDataBuffersIfPossible() != TRUE)
         {
             DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);
-            ShiftBagBannerRowsForModeHeader();
             gBagMenu->graphicsLoadState++;
         }
         break;
@@ -1184,10 +1167,23 @@ static void PrintItemDescription(int itemIndex)
         if (IsBinderBagPocket(gBagPosition.pocket))
         {
             const struct TcgCardInfo *cardInfo = GetTcgCardInfo(itemId);
-            if (cardInfo != NULL && cardInfo->description != NULL)
-                str = cardInfo->description;
+            if (cardInfo != NULL)
+            {
+                if (cardInfo->cardType == CARD_TYPE_TRAINER_ITEM
+                 || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+                {
+                    str = (cardInfo->description != NULL) ? cardInfo->description : GetItemDescription(itemId);
+                }
+                else
+                {
+                    TcgCard_BuildMemoText(cardInfo, gStringVar4, WindowWidthPx(WIN_DESCRIPTION) - 8);
+                    str = gStringVar4;
+                }
+            }
             else
+            {
                 str = GetItemDescription(itemId);
+            }
         }
         else
         {
@@ -1721,11 +1717,11 @@ static void DrawPocketIndicators(u8 pocketId)
 
     // Clear the full indicator strip (normal uses 6 dots at cols 5..10,
     // binder uses 8 dots at cols 3..10) before drawing the current mode.
-    FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 4, 8, 1);
+    FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);
     for (i = 0; i < count; i++)
     {
         u16 tile = (firstPocket + i == pocketId) ? 0x102B : 0x1017;
-        FillBgTilemapBufferRect_Palette0(2, tile, startCol + i, 4, 1, 1);
+        FillBgTilemapBufferRect_Palette0(2, tile, startCol + i, 3, 1, 1);
     }
     ScheduleBgCopyTilemapToVram(2);
 }
@@ -2982,10 +2978,9 @@ static void CopyPocketNameToWindow(u32 a)
 
 static void PrintBagModeHeader(void)
 {
-    int offset = GetStringCenterAlignXOffset(FONT_SMALL, sText_BagModeHeader, 13 * 8);
-
     FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));
-    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL, sText_BagModeHeader, offset, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);
+    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeBag, 0, 0, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);
+    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeBinder, 0, 12, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);
     CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);
 }
 
@@ -2999,6 +2994,7 @@ static void LoadBagMenuTextWindows(void)
     LoadMessageBoxGfx(0, 10, BG_PLTT_ID(13));
     ListMenuLoadStdPalAt(BG_PLTT_ID(12), 1);
     LoadPalette(&gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
+    LoadPalette(sBagModeHeaderPalette, BG_PLTT_ID(2), PLTT_SIZE_4BPP);
     for (i = 0; i <= WIN_POCKET_NAME; i++)
     {
         FillWindowPixelBuffer(i, PIXEL_FILL(0));

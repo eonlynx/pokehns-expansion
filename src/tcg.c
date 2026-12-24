@@ -26,6 +26,8 @@
 #include "constants/battle_anim.h"
 #include "battle_util.h"
 #include "battle_setup.h"
+#include "move.h"
+#include "text.h"
 #include "random.h"
 #include "event_data.h"
 #include "pokemon_storage_system.h"
@@ -94,6 +96,65 @@ const struct TcgCardInfo *GetTcgTrainerCardForItem(u16 itemId)
             return info;
     }
     return NULL;
+}
+
+const u8 *TcgCard_GetMoveName(const struct TcgCardInfo *info, u8 slot)
+{
+    u16 move = (slot == 0) ? info->move1 : info->move2;
+    const u8 *name = (slot == 0) ? info->move1Name : info->move2Name;
+
+    if (move == MOVE_NONE)
+        return NULL;
+    if (name != NULL && name[0] != EOS)
+        return name;
+    return GetMoveName(move);
+}
+
+void TcgCard_BuildMemoText(const struct TcgCardInfo *info, u8 *dst, u32 maxWidthPx)
+{
+    const u8 *move1 = TcgCard_GetMoveName(info, 0);
+    const u8 *move2 = TcgCard_GetMoveName(info, 1);
+    u8 movesLine[64];
+
+    if (info->pokemonPowerId != 0 && info->powerName != NULL && info->powerName[0] != EOS)
+    {
+        StringCopy(dst, COMPOUND_STRING("Ability: "));
+        StringAppend(dst, info->powerName);
+        StringAppend(dst, COMPOUND_STRING("."));
+    }
+    else
+    {
+        StringCopy(dst, COMPOUND_STRING("No ability."));
+    }
+    StringAppend(dst, COMPOUND_STRING("\n"));
+
+    if (move1 == NULL)
+    {
+        StringAppend(dst, COMPOUND_STRING("Moves: None."));
+        return;
+    }
+
+    StringCopy(movesLine, COMPOUND_STRING("Moves: "));
+    StringAppend(movesLine, move1);
+    if (move2 != NULL)
+    {
+        StringAppend(movesLine, COMPOUND_STRING(" and "));
+        StringAppend(movesLine, move2);
+    }
+    StringAppend(movesLine, COMPOUND_STRING("."));
+
+    if (GetStringWidth(FONT_NORMAL, movesLine, 0) <= maxWidthPx || move2 == NULL)
+    {
+        StringAppend(dst, movesLine);
+    }
+    else
+    {
+        StringAppend(dst, COMPOUND_STRING("Moves: "));
+        StringAppend(dst, move1);
+        StringAppend(dst, COMPOUND_STRING("\nand "));
+        StringAppend(dst, move2);
+        StringAppend(dst, COMPOUND_STRING("."));
+    }
 }
 
 u8 *TcgFormatCardNumber(u16 cardId, u8 *dest)
