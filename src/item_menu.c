@@ -50,6 +50,7 @@
 #include "apprentice.h"
 #include "battle_pike.h"
 #include "constants/items.h"
+#include "constants/pokemon.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
 
@@ -170,6 +171,10 @@ static void PrintPocketNames(const u8 *, const u8 *);
 static void CopyPocketNameToWindow(u32);
 static void PrintBagModeHeader(void);
 static void DrawPocketIndicators(u8);
+static bool8 IsBinderPocketName(const u8 *);
+static void CreateBagPocketTypeIcon(u8);
+static void SetBagPocketTypeIcon(u8);
+static void HideBagPocketTypeIcon(void);
 static void CreatePocketScrollArrowPair(void);
 static void CreatePocketSwitchArrowPair(void);
 static void DestroyPocketSwitchArrowPair(void);
@@ -573,7 +578,7 @@ static const struct WindowTemplate sDefaultBagWindows[] =
     [WIN_BAG_MODE] = {
         .bg = 0,
         .tilemapLeft = 0,
-        .tilemapTop = 4,
+        .tilemapTop = 5,
         .width = 6,
         .height = 3,
         .paletteNum = 2,
@@ -899,6 +904,7 @@ static bool8 SetupBagMenu(void)
         break;
     case 15:
         AddBagVisualSprite(gBagPosition.pocket);
+        CreateBagPocketTypeIcon(gBagPosition.pocket);
         gMain.state++;
         break;
     case 16:
@@ -979,6 +985,14 @@ static bool8 LoadBagMenu_Graphics(void)
         break;
     case 4:
         LoadSpritePalette(&gBagPaletteTable);
+        gBagMenu->graphicsLoadState++;
+        break;
+    case 5:
+        LoadCompressedSpriteSheet(&gSpriteSheet_MoveTypes);
+        gBagMenu->graphicsLoadState++;
+        break;
+    case 6:
+        LoadPalette(gMoveTypes_Pal, OBJ_PLTT_ID(13), 3 * PLTT_SIZE_4BPP);
         gBagMenu->graphicsLoadState++;
         break;
     default:
@@ -1589,6 +1603,7 @@ static void SwitchBagPocketTo(u8 taskId, u8 newPocket, s16 direction, bool16 ski
     if (newPocket >= POCKETS_COUNT || newPocket == gBagPosition.pocket)
         return;
 
+    HideBagPocketTypeIcon();
     tPocketSwitchState = 0;
     tPocketSwitchTimer = 0;
     tPocketSwitchDir = direction;
@@ -1687,6 +1702,7 @@ static void Task_SwitchBagPocket(u8 taskId)
         break;
     case 1:
         gBagPosition.pocket = gBagMenu->pocketSwitchTarget;
+        SetBagPocketTypeIcon(gBagPosition.pocket);
         LoadBagItemListBuffers(gBagPosition.pocket);
         tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, gBagPosition.scrollPosition[gBagPosition.pocket], gBagPosition.cursorPosition[gBagPosition.pocket]);
         PutWindowTilemap(WIN_DESCRIPTION);
@@ -1713,9 +1729,11 @@ static void DrawPocketIndicators(u8 pocketId)
 
     GetBagPocketBounds(mode, &firstPocket, &lastPocket);
     count = lastPocket - firstPocket + 1;
-    startCol = (mode == BAG_MODE_BINDER) ? 3 : 5;
+    // 6 dots (cols 4..9) and 8 dots (cols 3..10) are both centered on the
+    // 14-column left panel.
+    startCol = (mode == BAG_MODE_BINDER) ? 3 : 4;
 
-    // Clear the full indicator strip (normal uses 6 dots at cols 5..10,
+    // Clear the full indicator strip (normal uses 6 dots at cols 4..9,
     // binder uses 8 dots at cols 3..10) before drawing the current mode.
     FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);
     for (i = 0; i < count; i++)
@@ -2940,6 +2958,20 @@ static void CB2_QuizLadyExitBagMenu(void)
     SetMainCallback2(CB2_ReturnToField);
 }
 
+static bool8 IsBinderPocketName(const u8 *name)
+{
+    u32 i;
+
+    if (name == NULL)
+        return FALSE;
+    for (i = POCKET_BINDER_GRASS; i <= POCKET_BINDER_TRAINER; i++)
+    {
+        if (name == gPocketNamesStringsTable[i])
+            return TRUE;
+    }
+    return FALSE;
+}
+
 static void PrintPocketNames(const u8 *pocketName1, const u8 *pocketName2)
 {
     struct WindowTemplate window = {0};
@@ -2950,9 +2982,13 @@ static void PrintPocketNames(const u8 *pocketName1, const u8 *pocketName2)
     window.height = 2;
     windowId = AddWindow(&window);
     FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
-    offset = GetStringCenterAlignXOffset(FONT_NORMAL, pocketName1, 0x40);
-    BagMenu_Print(windowId, FONT_NORMAL, pocketName1, offset, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_POCKET_NAME);
-    if (pocketName2)
+    // Binder pockets show their type badge (OAM) inside the header ribbon.
+    if (!IsBinderPocketName(pocketName1))
+    {
+        offset = GetStringCenterAlignXOffset(FONT_NORMAL, pocketName1, 0x40);
+        BagMenu_Print(windowId, FONT_NORMAL, pocketName1, offset, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_POCKET_NAME);
+    }
+    if (pocketName2 != NULL && !IsBinderPocketName(pocketName2))
     {
         offset = GetStringCenterAlignXOffset(FONT_NORMAL, pocketName2, 0x40);
         BagMenu_Print(windowId, FONT_NORMAL, pocketName2, offset + 0x40, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_POCKET_NAME);
@@ -2974,6 +3010,67 @@ static void CopyPocketNameToWindow(u32 a)
     b = a + 16;
     CpuCopy32(&tileDataBuffer[0][b], windowTileData + 0x100, 0x100); // Bottom half of pocket name
     CopyWindowToVram(WIN_POCKET_NAME, COPYWIN_GFX);
+}
+
+static bool8 GetBagPocketTypeIcon(u8 pocketId, u8 *frame, u8 *palette)
+{
+    static const u8 sFrames[POCKET_BINDER_TRAINER - POCKET_BINDER_GRASS + 1] =
+    {
+        TYPE_GRASS, TYPE_FIRE, TYPE_WATER, TYPE_ELECTRIC,
+        TYPE_FIGHTING, TYPE_PSYCHIC, TYPE_NORMAL, TYPE_ICON_FRAME_TRAINER,
+    };
+    static const u8 sPalettes[POCKET_BINDER_TRAINER - POCKET_BINDER_GRASS + 1] =
+    {
+        15, 13, 14, 13, 13, 14, 13, 15,
+    };
+    u32 index;
+
+    if (pocketId < POCKET_BINDER_GRASS || pocketId > POCKET_BINDER_TRAINER)
+        return FALSE;
+    index = pocketId - POCKET_BINDER_GRASS;
+    *frame = sFrames[index];
+    *palette = sPalettes[index];
+    return TRUE;
+}
+
+static void SetBagPocketTypeIcon(u8 pocketId)
+{
+    u8 spriteId = gBagMenu->spriteIds[ITEMMENUSPRITE_BAG_TYPE];
+    struct Sprite *sprite;
+    u8 frame, palette;
+
+    if (spriteId == SPRITE_NONE)
+        return;
+    sprite = &gSprites[spriteId];
+    if (!GetBagPocketTypeIcon(pocketId, &frame, &palette))
+    {
+        sprite->invisible = TRUE;
+        return;
+    }
+    StartSpriteAnim(sprite, frame);
+    sprite->oam.paletteNum = palette;
+    sprite->invisible = FALSE;
+}
+
+static void HideBagPocketTypeIcon(void)
+{
+    u8 spriteId = gBagMenu->spriteIds[ITEMMENUSPRITE_BAG_TYPE];
+
+    if (spriteId != SPRITE_NONE)
+        gSprites[spriteId].invisible = TRUE;
+}
+
+static void CreateBagPocketTypeIcon(u8 pocketId)
+{
+    u8 spriteId = CreateSprite(&gSpriteTemplate_MoveTypes, 64, 16, 0);
+
+    gBagMenu->spriteIds[ITEMMENUSPRITE_BAG_TYPE] = spriteId;
+    if (spriteId != MAX_SPRITES)
+    {
+        gSprites[spriteId].callback = SpriteCallbackDummy;
+        gSprites[spriteId].oam.paletteNum = 0;
+        SetBagPocketTypeIcon(pocketId);
+    }
 }
 
 static void PrintBagModeHeader(void)

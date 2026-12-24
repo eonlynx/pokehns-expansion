@@ -2317,7 +2317,7 @@ static void TestTcgBagBinderModesInHost(void)
         Check(strstr(itemMenu, "static const u8 sText_BagModeBag[] = _(\"{L_BUTTON} BAG\");") != NULL
            && strstr(itemMenu, "static const u8 sText_BagModeBinder[] = _(\"{R_BUTTON} BINDER\");") != NULL
            && strstr(itemMenu, "static const u16 sBagModeHeaderPalette[] = INCBIN_U16(\"graphics/interface/option_menu_text_custom.gbapal\");") != NULL
-           && strstr(itemMenu, "[WIN_BAG_MODE] = {\n        .bg = 0,\n        .tilemapLeft = 0,\n        .tilemapTop = 4,\n        .width = 6,\n        .height = 3,\n        .paletteNum = 2,\n        .baseBlock = 0x280,\n    },") != NULL
+           && strstr(itemMenu, "[WIN_BAG_MODE] = {\n        .bg = 0,\n        .tilemapLeft = 0,\n        .tilemapTop = 5,\n        .width = 6,\n        .height = 3,\n        .paletteNum = 2,\n        .baseBlock = 0x280,\n    },") != NULL
            && strstr(itemMenu, "[WIN_POCKET_NAME] = {\n        .bg = 0,\n        .tilemapLeft = 4,\n        .tilemapTop = 1,\n        .width = 8,\n        .height = 2,") != NULL
            && strstr(itemMenu, "BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeBag, 0, 0, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);") != NULL
            && strstr(itemMenu, "BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeBinder, 0, 12, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);") != NULL
@@ -2329,11 +2329,24 @@ static void TestTcgBagBinderModesInHost(void)
            && strstr(itemMenu, "ShiftBagBannerRowsForModeHeader") == NULL
            && strstr(itemMenu, "DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            gBagMenu->graphicsLoadState++;") != NULL,
               "bag banner and pocket title stay in their original top position above the pocket indicators");
-        Check(strstr(itemMenu, "startCol = (mode == BAG_MODE_BINDER) ? 3 : 5;") != NULL
+        Check(strstr(itemMenu, "startCol = (mode == BAG_MODE_BINDER) ? 3 : 4;") != NULL
            && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);") != NULL
            && strstr(itemMenu, "u16 tile = (firstPocket + i == pocketId) ? 0x102B : 0x1017;") != NULL
            && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, tile, startCol + i, 3, 1, 1);") != NULL,
-              "pocket indicators stay on row 3 and redraw 6 normal or 8 binder dots");
+              "pocket indicators stay on row 3 and center 6 normal dots (cols 4..9) and 8 binder dots (cols 3..10)");
+        Check(strstr(itemMenu, "LoadCompressedSpriteSheet(&gSpriteSheet_MoveTypes);") != NULL
+           && strstr(itemMenu, "LoadPalette(gMoveTypes_Pal, OBJ_PLTT_ID(13), 3 * PLTT_SIZE_4BPP);") != NULL
+           && strstr(itemMenu, "CreateBagPocketTypeIcon(gBagPosition.pocket);") != NULL
+           && strstr(itemMenu, "SetBagPocketTypeIcon(gBagPosition.pocket);") != NULL
+           && strstr(itemMenu, "HideBagPocketTypeIcon();") != NULL
+           && strstr(itemMenu, "TYPE_GRASS, TYPE_FIRE, TYPE_WATER, TYPE_ELECTRIC,") != NULL
+           && strstr(itemMenu, "TYPE_FIGHTING, TYPE_PSYCHIC, TYPE_NORMAL, TYPE_ICON_FRAME_TRAINER,") != NULL
+           && strstr(itemMenu, "CreateSprite(&gSpriteTemplate_MoveTypes, 64, 16, 0)") != NULL
+           && strstr(itemMenu, "if (!IsBinderPocketName(pocketName1))") != NULL
+           && strstr(itemMenu, "if (pocketName2 != NULL && !IsBinderPocketName(pocketName2))") != NULL,
+              "binder header replaces pocket names with type badge sprites including the new Trainer badge");
+        Check(strstr(itemMenuIcons, "CreateSprite(&sBagSpriteTemplate, 80, 66, 0);") != NULL,
+              "bag backpack sprite shifts right clear of the lowered L BAG/R BINDER labels");
         Check(strstr(itemMenu, "TcgCard_BuildMemoText(cardInfo, gStringVar4, WindowWidthPx(WIN_DESCRIPTION) - 8);") != NULL
            && strstr(itemMenu, "cardInfo->cardType == CARD_TYPE_TRAINER_ITEM\n                 || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER") != NULL,
               "bag descriptions show the summary ability/moves memo for Pokemon cards and effect text for Trainer cards");
@@ -2576,6 +2589,8 @@ static void TestTcgPhase4BSummaryInHost(void)
     char *summary = ReadSourceFile("src/pokemon_summary_screen.c");
     char *tcgHeader = ReadSourceFile("include/tcg.h");
     char *tcgSrc = ReadSourceFile("src/tcg.c");
+    char *tcgCards = ReadSourceFile("src/data/tcg_cards.h");
+    char *gfxRules = ReadSourceFile("graphics_file_rules.mk");
 
     Check(summary != NULL && tcgHeader != NULL && tcgSrc != NULL,
           "Phase 4B summary-screen sources are readable by the host harness");
@@ -2695,13 +2710,16 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "ppValueWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_COST_TCG);") != NULL
            && strstr(summary, "if (cardInfo == NULL && B_SHOW_CATEGORY_ICON == TRUE)\n                ShowCategoryIcon") != NULL
            && strstr(summary, "*(ptr)++ = CHAR_PLUS;") != NULL
-           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, costBuf, 41, 1, 0, 0);") != NULL
-           && strstr(summary, "ConvertIntToDecimalStringN(gStringVar1, power, STR_CONV_MODE_LEFT_ALIGN, 3);") != NULL
-           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_MOVES_POWER_ACC, gStringVar1, 41, 17, 0, 0);") != NULL
            && strstr(summary, "static void PrintTcgMoveCost(u8 windowId, const u8 *costStr, u8 y)") != NULL
-           && strstr(summary, "PrintTextOnWindowWithFont(windowId, costStr, 0, y, 0, 0, FONT_SMALL);") != NULL
-           && strstr(summary, "int costX = 40 + GetStringCenterAlignXOffset(FONT_NORMAL, costBuf, 32);") == NULL,
-              "card move list left-aligns full-width COST/1G+1C strings in one font and aligns bottom cost/damage values");
+           && strstr(summary, "StringCopy(rowCost + 3, costStr + 4);") != NULL
+           && strstr(summary, "x = (textWidth < windowWidth) ? (windowWidth - textWidth) / 2 : 0;") != NULL
+           && strstr(summary, "PrintTextOnWindowWithFont(windowId, text, x, y, 0, 0, FONT_SMALL);") != NULL
+           && strstr(summary, "static void PrintCenteredTcgMoveStatValue(u8 windowId, const u8 *text, u8 y)") != NULL
+           && strstr(summary, "const int whiteLeft = 42;") != NULL
+           && strstr(summary, "const int whiteWidth = 30;") != NULL
+           && strstr(summary, "PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, costBuf, 1);") != NULL
+           && strstr(summary, "PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, gStringVar1, 17);") != NULL,
+              "move rows abbreviate CST/ and center costs, while bottom cost/damage values center in the widened white area");
         Check(strstr(summary, "static void TcgPatchSummaryTilemaps(void)") != NULL
            && strstr(summary, "0x00F0, 0x00F1, 0x00F2, 0x00F3, 0x00F4, 0x00F5, 0x00F6") != NULL
            && strstr(summary, "info[8 * 32 + 12 + c] = sCardInfoHeaderTiles[c];") != NULL
@@ -2713,19 +2731,45 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "static const u8 sText_CardStage1[] = _(\"Stage 1 {PKMN}\");") != NULL
            && strstr(summary, "static const u8 sText_CardStage2[] = _(\"Stage 2 {PKMN}\");") != NULL
            && strstr(summary, "Basic Pokémon") == NULL
-           && strstr(summary, "static const u8 sText_TcgPokemonType[] = _(\"Pokémon\");") != NULL
+           && strstr(summary, "sText_TcgPokemonType[] = _(\"Pokémon\")") == NULL
+           && strstr(summary, "sText_TcgTypeTrainer") == NULL
+           && strstr(summary, "sText_TcgNone") == NULL
+           && strstr(summary, "static const u8 sText_TcgPokemonType[] = _(\"POKéMON\");") != NULL
            && strstr(summary, "case 'S': return sText_TcgExpansionSkyFlying;") != NULL
            && strstr(summary, "static const u8 sText_TcgExpansionSkyFlying[] = _(\"Sky Flying {PKMN}\");") != NULL
-           && strstr(summary, "if (StringCompare(line, sText_TcgRarityUncommon) == 0)") != NULL
+           && strstr(summary, "for (c = 19; c <= 29; c++)\n        skills[6 * 32 + c] = skills[13 * 32 + c];") != NULL
+           && strstr(summary, "switch (info->rarity)") != NULL
+           && strstr(summary, "case TCG_RARITY_UNCOMMON: return sText_TcgRarityUncommonShort;") != NULL
+           && strstr(summary, "battleMoves[16 * 32 + 6] = 0x346D;") != NULL
+           && strstr(summary, "battleMoves[16 * 32 + 7] = 0x3027;") != NULL
+           && strstr(summary, "StringAppend(gStringVar1, sText_Dash);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, sText_Dash, weakLabelWidth, 1, 0, 0);") != NULL
            && strstr(summary, "if (sMonSummaryScreen->maxPageIndex < sMonSummaryScreen->minPageIndex)") != NULL,
-              "TCG summary patches cached tilemaps for image CARD INFO/STATS headers, three-row EXP and compact PKMN labels");
+              "TCG summary patches CARD INFO/STATS headers, matches EXP header width, uses explicit rarity and WEAKNESS/-");
         Check(strstr(summary, "static enum Type TcgEnergyToBattleType(u8 energyType)") != NULL
            && strstr(summary, "static enum Type TcgMoveDisplayType(const struct TcgCardInfo *info, u8 moveSlot)") != NULL
            && strstr(summary, "const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);\n\n    if (summary->isEgg)") != NULL
            && strstr(summary, "SetTypeSpritePosAndPal(cardType, typeX, 32, SPRITE_ARR_ID_TYPE);") != NULL
            && strstr(summary, "SetTypeSpritePosAndPal(TcgEnergyToBattleType(cardInfo->weaknessType), weakX, 48, SPRITE_ARR_ID_TYPE + 1);") != NULL
-           && strstr(summary, "type = TcgMoveDisplayType(cardInfo, 0);") != NULL,
+           && strstr(summary, "type = TcgMoveDisplayType(cardInfo, 0);") != NULL
+           && strstr(summary, "case ENERGY_COLORLESS: return TYPE_NORMAL;") != NULL,
               "card type and weakness badges use mapped battle types positioned after TYPE/ and WEAKNESS/ labels");
+        Check(strstr(summary, "static const union AnimCmd sSpriteAnim_TypeTrainer[]") != NULL
+           && strstr(summary, "ANIMCMD_FRAME(TYPE_ICON_FRAME_TRAINER * 8, 0, FALSE, FALSE),") != NULL
+           && strstr(summary, "sSpriteAnimTable_MoveTypes[TYPE_ICON_FRAME_COUNT]") != NULL
+           && strstr(summary, "[TYPE_ICON_FRAME_TRAINER] = sSpriteAnim_TypeTrainer,") != NULL
+           && strstr(summary, ".size = TYPE_ICON_FRAME_COUNT * 0x100,") != NULL
+           && strstr(summary, "static void SetTrainerTypeSpritePosAndPal(u8 x, u8 y, u8 spriteArrayId)") != NULL
+           && strstr(summary, "StartSpriteAnim(sprite, TYPE_ICON_FRAME_TRAINER);") != NULL
+           && strstr(summary, "sprite->oam.paletteNum = 15;") != NULL
+           && strstr(summary, "SetTrainerTypeSpritePosAndPal(typeX, 32, SPRITE_ARR_ID_TYPE);") != NULL,
+              "Trainer cards draw a dedicated palette-15 TRAINER badge frame instead of TYPE/TRAINER text");
+        Check(strstr(summary, "if (Tcg_IsModeEnabled() && SummaryCardIsTrainer(GetSummaryCardInfo(&sMonSummaryScreen->currentMon)))\n        return FALSE;") != NULL,
+              "Trainer cards hide the A Pokédex prompt and cannot open the Pokédex screen");
+        Check(strstr(summary, "if (GetSummaryCardInfo(mon) != NULL)\n    {\n        sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_BALL] = SPRITE_NONE;\n        return;\n    }") != NULL
+           && strstr(summary, "if (sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_BALL] != SPRITE_NONE)") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_SPECIES, gStringVar1, (cardInfo != NULL) ? 4 : 24, 17, 0, 1);") != NULL,
+              "TCG summaries hide the Poké Ball icon and align No B52 with the deck panel");
         Check(strstr(summary, "u8 *dest = NULL;\n\n            if (gMonSpritesGfxPtr != NULL)\n                dest = gMonSpritesGfxPtr->spritesGfx[B_POSITION_OPPONENT_LEFT];\n            else\n                dest = MonSpritesGfxManager_GetSpritePtr(MON_SPR_GFX_MANAGER_A, B_POSITION_OPPONENT_LEFT);") != NULL
            && strstr(summary, "if (dest != NULL)\n                HandleLoadSpecialPokePicIsEgg(TRUE, dest, summary->species, summary->pid, summary->isEgg);") != NULL
            && strstr(summary, "if (SummaryCardIsTrainer(GetSummaryCardInfo(&sMonSummaryScreen->currentMon)))\n        return;") != NULL
@@ -2739,9 +2783,21 @@ static void TestTcgPhase4BSummaryInHost(void)
               "summary move/details windows and selector sprites fail closed instead of writing out of bounds");
     }
 
+    if (tcgCards != NULL && gfxRules != NULL)
+    {
+        Check(strstr(gfxRules, "$(TYPESGFXDIR)/move_types.4bpp: $(types:%=$(TYPESGFXDIR)/%.4bpp) $(contest_types:%=$(TYPESGFXDIR)/contest_%.4bpp) $(TYPESGFXDIR)/trainer.4bpp") != NULL
+           && strstr(tcgCards, ".cardType = CARD_TYPE_TRAINER_ITEM,\n        .rarity = TCG_RARITY_") != NULL
+           && strstr(tcgCards, ".cardType = CARD_TYPE_TRAINER_SUPPORTER,\n        .rarity = TCG_RARITY_") != NULL
+           && strstr(tcgCards, ".cardType = CARD_TYPE_TRAINER_ITEM,\n        .energyType") == NULL
+           && strstr(tcgCards, ".cardType = CARD_TYPE_TRAINER_SUPPORTER,\n        .energyType") == NULL,
+              "Trainer Item/Supporter cards store explicit rarity data and trainer badge art is appended to move_types");
+    }
+
     free(summary);
     free(tcgHeader);
     free(tcgSrc);
+    free(tcgCards);
+    free(gfxRules);
 }
 
 static void TestTcgPhase4BStorageDeckPcInHost(void)
@@ -2875,6 +2931,12 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "stage = COMPOUND_STRING(\"Stage 2 {PKMN}\");") != NULL
            && strstr(storage, "Basic Pokémon") == NULL,
               "box card labels keep the compact PKMN glyph tokens for Basic/Stage 1/Stage 2");
+        Check(strstr(storage, "static u32 GetDisplayMonSpeciesFont(void)") != NULL
+           && strstr(storage, "return FONT_SHORT;\n    }\n    return GetFontIdToFit(sStorage->displayMonSpeciesName, FONT_SHORT, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 12);") != NULL
+           && strstr(storage, "GetFontIdToFit(sStorage->displayMonNameText, FONT_SHORT, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 12), sStorage->displayMonSpeciesName") == NULL
+           && strstr(storage, "AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetDisplayMonSpeciesFont(), sStorage->displayMonSpeciesName, 6, 15, TEXT_SKIP_DRAW, NULL);") != NULL
+           && strstr(storage, "AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetDisplayMonSpeciesFont(), sStorage->displayMonSpeciesName, 6, 28, TEXT_SKIP_DRAW, NULL);") != NULL,
+              "box card sprite info fits the species/stage line from its own text while Trainer /ITEM and /SUPPORTER keep the regular short font");
         Check(strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        u16 cardId = (u16)(GetBoxMonDataAt(boxId, boxPosition, MON_DATA_EXP) & 0xFFFF);\n        if (cardId != 0 && GetTcgCardInfo(cardId) != NULL)") != NULL
            && strstr(storage, "else if (GetCardQuantityInBag(cardId) < copyIdx)\n            {\n                return TRUE;\n            }") != NULL
            && strstr(storage, "else if (sStorage->boxOption == OPTION_MOVE_ITEMS\n          && GetBoxMonDataAt(boxId, boxPosition, MON_DATA_HELD_ITEM) == ITEM_NONE)") != NULL

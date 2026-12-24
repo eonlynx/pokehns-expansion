@@ -896,6 +896,13 @@ def main():
 
         raw_name = texts.get(rc['name_lbl'], label).replace('♂', 'M').replace('♀', 'F').replace('$', 'F').strip()
 
+        rarity_enum = {
+            'CIRCLE': 'TCG_RARITY_COMMON',
+            'DIAMOND': 'TCG_RARITY_UNCOMMON',
+            'STAR': 'TCG_RARITY_RARE',
+            'PROMOSTAR': 'TCG_RARITY_NONE',
+        }.get(rc.get('rarity', ''), 'TCG_RARITY_NONE')
+
         if rc['type'] == 'TYPE_TRAINER':
             meta = TRAINER_CARD_META.get(label)
             if meta:
@@ -915,6 +922,7 @@ def main():
                 'preEvoSpecies': 'SPECIES_NONE',
                 'equivItemId': equiv_item,
                 'cardType': ctype,
+                'rarity': rarity_enum,
                 'energyType': 'ENERGY_COLORLESS',
                 'weaknessType': 'NUM_ENERGY_TYPES',
                 'retreatCost': 0,
@@ -1041,6 +1049,7 @@ def main():
             'preEvoSpecies': pre_evo_species,
             'equivItemId': 'ITEM_NONE',
             'cardType': ctype,
+            'rarity': rarity_enum,
             'energyType': energy,
             'weaknessType': weakness,
             'retreatCost': retreat,
@@ -1155,6 +1164,7 @@ def main():
             f.write(f'        .preEvoSpecies = {c["preEvoSpecies"]},\n')
             f.write(f'        .equivItemId = {c["equivItemId"]},\n')
             f.write(f'        .cardType = {c["cardType"]},\n')
+            f.write(f'        .rarity = {c["rarity"]},\n')
             f.write(f'        .energyType = {c["energyType"]},\n')
             f.write(f'        .weaknessType = {c["weaknessType"]},\n')
             f.write(f'        .retreatCost = {c["retreatCost"]},\n')

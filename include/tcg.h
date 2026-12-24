@@ -63,6 +63,13 @@ enum TcgCardType {
     CARD_TYPE_TRAINER_SUPPORTER,
 };
 
+enum TcgRarity {
+    TCG_RARITY_NONE,
+    TCG_RARITY_COMMON,
+    TCG_RARITY_UNCOMMON,
+    TCG_RARITY_RARE,
+};
+
 enum TcgEnergyType {
     ENERGY_GRASS,     // 'G'
     ENERGY_FIRE,      // 'R' (Red / Fire)
@@ -89,6 +96,7 @@ struct TcgCardInfo {
     u16 preEvoSpecies;       // Required pre-evolution species on field (Stage 1/2)
     u16 equivItemId;         // Equivalent overworld / bag item ID (e.g. ITEM_POTION)
     u8 cardType;             // enum TcgCardType
+    u8 rarity;               // enum TcgRarity
     u8 energyType;           // Elemental energy type of the card
     u8 weaknessType;         // Elemental weakness type (+20 damage)
     u8 retreatCost;          // Retreat cost in colorless energy

@@ -9,6 +9,9 @@ extern u8 gLastViewedMonIndex;
 
 extern const struct SpriteTemplate gSpriteTemplate_MoveTypes;
 extern const struct CompressedSpriteSheet gSpriteSheet_MoveTypes;
+// Type badge frames: types 0..NUMBER_OF_MON_TYPES-1, contest 21..25, Trainer 26.
+#define TYPE_ICON_FRAME_TRAINER (NUMBER_OF_MON_TYPES + CONTEST_CATEGORIES_COUNT)
+#define TYPE_ICON_FRAME_COUNT (TYPE_ICON_FRAME_TRAINER + 1)
 extern const struct CompressedSpriteSheet gSpriteSheet_CategoryIcons;
 extern const struct SpritePalette gSpritePal_CategoryIcons;
 extern const struct SpriteTemplate gSpriteTemplate_CategoryIcons;
