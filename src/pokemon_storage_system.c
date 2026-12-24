@@ -899,6 +899,9 @@ void UpdateSpeciesSpritePSS(struct BoxPokemon *boxmon);
 static const u8 gText_JustOnePkmn[] = _("There is just one POKéMON with you.");
 static const u8 gText_PartyFull[] = _("Your party is full!");
 static const u8 gText_Box[] = _("BOX");
+static const u8 sText_CardStageBasic[] = _("Basic {PKMN}");
+static const u8 sText_CardStage1[] = _("Stage 1 {PKMN}");
+static const u8 sText_CardStage2[] = _("Stage 2 {PKMN}");
 
 struct {
     const u8 *text;
@@ -8023,14 +8026,14 @@ static void SetDisplayMonData(void *pokemon, u8 mode)
             }
             else
             {
-                const u8 *stage = COMPOUND_STRING("Basic {PKMN}");
+                const u8 *stage = sText_CardStageBasic;
 
                 txtPtr = sStorage->displayMonSpeciesName;
                 *(txtPtr++) = CHAR_SLASH;
                 if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE1)
-                    stage = COMPOUND_STRING("Stage 1 {PKMN}");
+                    stage = sText_CardStage1;
                 else if (cardInfo->cardType == CARD_TYPE_POKEMON_STAGE2)
-                    stage = COMPOUND_STRING("Stage 2 {PKMN}");
+                    stage = sText_CardStage2;
                 StringCopy(txtPtr, stage);
 
                 txtPtr = sStorage->displayMonGenderLvlText;

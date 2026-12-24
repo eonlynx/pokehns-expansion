@@ -854,8 +854,11 @@ static const u8 sText_CardStage1[] = _("Stage 1 {PKMN}");
 static const u8 sText_CardStage2[] = _("Stage 2 {PKMN}");
 static const u8 sText_CardRetreat[] = _("Retreat");
 static const u8 sText_CardRetreatDescription[] = _("Switch Active Pokémon with\na Bench Pokémon.");
+static const u8 sText_TcgTrainerLabel[] = _("TRAINER");
 static const u8 sText_TcgPokemonType[] = _("POKéMON");
-static const u8 sText_TcgSameName[] = _("Up to 2 cards with the same name.");
+static const u8 sText_TcgItemEffect[] = _("Play during your turn\nbefore attacking.");
+static const u8 sText_TcgSupporterEffect[] = _("Limit 1 Supporter\ncard per turn.");
+static const u8 sText_TcgSameName[] = _("Up to 2 cards with\nthe same name.");
 static const u8 sText_TcgHpLabel[] = _("HP");
 static const u8 sText_TcgExpanLabel[] = _("EXPAN.");
 static const u8 sText_TcgRarityLabel[] = _("RARITY");
@@ -2058,6 +2061,13 @@ static void SetFriendshipSprite(void)
     u8 *spriteId = &sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_FRIENDSHIP];
     u16 friendship = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_FRIENDSHIP);
     u8 level = 0;
+
+    if (GetSummaryCardInfo(&sMonSummaryScreen->currentMon) != NULL)
+    {
+        if (*spriteId != SPRITE_NONE)
+            SetSpriteInvisibility(SPRITE_ARR_ID_FRIENDSHIP, TRUE);
+        return;
+    }
 
     while (level + 1 < FRIENDSHIP_LEVEL_COUNT
         && friendship >= sFriendshipLevelToThreshold[level + 1])
@@ -3695,7 +3705,11 @@ static void PrintNotEggInfo(void)
 
     if (cardInfo != NULL)
     {
-        ClearWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER);
+        const u8 *kindLabel = SummaryCardIsTrainer(cardInfo) ? sText_TcgTrainerLabel : sText_TcgPokemonType;
+
+        FillWindowPixelBuffer(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER, PIXEL_FILL(0));
+        PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER, kindLabel, 0, 1, 0, 1, WindowWidthPx(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER));
+        PutWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER);
         SetMonPicBackgroundPalette(IsMonShiny(mon));
     }
     else if (dexNum != 0xFFFF && dexNum != 0)
@@ -4034,8 +4048,6 @@ static void CreateTextPrinterTask(u8 pageIndex)
     CreateTask(sTextPrinterTasks[pageIndex], 16);
 }
 
-static const u8 sText_TrainerItem[] = _("TRAINER - ITEM");
-static const u8 sText_TrainerSupporter[] = _("TRAINER - SUPPORTER");
 static const u8 sText_AbilityHeader[] = _("Ability");
 static const u8 sText_Dash[] = _("-");
 
@@ -4057,6 +4069,12 @@ static void TcgPatchSummaryTilemaps(void)
         info[8 * 32 + 12 + c] = sCardInfoHeaderTiles[c];
     for (c = 12 + ARRAY_COUNT(sCardInfoHeaderTiles); c <= 21; c++)
         info[8 * 32 + c] = 0x0088;
+    // The CARD INFO description takes both text rows; keep both rows white.
+    for (c = 10; c <= 29; c++)
+    {
+        info[9 * 32 + c] = info[11 * 32 + c];
+        info[10 * 32 + c] = info[12 * 32 + c];
+    }
 
     // Restore the baked STATS header image and clear the old prompt text.
     for (c = 12; c <= 28; c++)
@@ -4284,23 +4302,16 @@ static void PrintInfoPageText(void)
         if (SummaryCardIsTrainer(info))
         {
             if (info->cardType == CARD_TYPE_TRAINER_ITEM)
-            {
-                PrintTextOnWindow(abilWin, sText_TrainerItem, 0, 1, 0, 1);
-                PrintTextOnWindowToFit(abilWin, COMPOUND_STRING("Play during your turn before attacking."), 0, 17, 0, 0);
-            }
+                PrintTextOnWindow(abilWin, sText_TcgItemEffect, 0, 1, 0, 0);
             else
-            {
-                PrintTextOnWindow(abilWin, sText_TrainerSupporter, 0, 1, 0, 1);
-                PrintTextOnWindowToFit(abilWin, COMPOUND_STRING("Limit 1 Supporter card per turn."), 0, 17, 0, 0);
-            }
+                PrintTextOnWindow(abilWin, sText_TcgSupporterEffect, 0, 1, 0, 0);
 
             if (info->description != NULL)
                 PrintTextOnWindow(memoWin, info->description, 0, 1, 0, 0);
         }
         else
         {
-            PrintTextOnWindow(abilWin, sText_TcgPokemonType, 0, 1, 0, 1);
-            PrintTextOnWindowToFit(abilWin, sText_TcgSameName, 0, 17, 0, 0);
+            PrintTextOnWindow(abilWin, sText_TcgSameName, 0, 1, 0, 0);
             PrintTcgCardMemo(memoWin, info);
         }
 
@@ -5828,8 +5839,15 @@ static void StopPokemonAnimations(void)  // A subtle effect, this function stops
 
 static void CreateMonMarkingsSprite(struct Pokemon *mon)
 {
-    struct Sprite *sprite = CreateMonMarkingAllCombosSprite(TAG_MON_MARKINGS, TAG_MON_MARKINGS, sMarkings_Pal);
+    struct Sprite *sprite;
 
+    if (SummaryCardIsTrainer(GetSummaryCardInfo(mon)))
+    {
+        sMonSummaryScreen->markingsSprite = NULL;
+        return;
+    }
+
+    sprite = CreateMonMarkingAllCombosSprite(TAG_MON_MARKINGS, TAG_MON_MARKINGS, sMarkings_Pal);
     sMonSummaryScreen->markingsSprite = sprite;
     if (sprite != NULL)
     {
@@ -5842,7 +5860,11 @@ static void CreateMonMarkingsSprite(struct Pokemon *mon)
 
 static void RemoveAndCreateMonMarkingsSprite(struct Pokemon *mon)
 {
-    DestroySprite(sMonSummaryScreen->markingsSprite);
+    if (sMonSummaryScreen->markingsSprite != NULL)
+    {
+        DestroySprite(sMonSummaryScreen->markingsSprite);
+        sMonSummaryScreen->markingsSprite = NULL;
+    }
     FreeSpriteTilesByTag(TAG_MON_MARKINGS);
     CreateMonMarkingsSprite(mon);
 }

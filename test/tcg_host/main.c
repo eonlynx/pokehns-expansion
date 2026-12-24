@@ -2659,17 +2659,25 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL, COMPOUND_STRING(\"TYPE/\"), 0, 1, 0, 0);") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, COMPOUND_STRING(\"WEAKNESS/\"), 0, 1, 0, 0);") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, COMPOUND_STRING(\" +20\"), weakLabelWidth + 32, 1, 0, 0);") != NULL
-           && strstr(summary, "PrintTextOnWindow(abilWin, sText_TrainerItem, 0, 1, 0, 1);") != NULL
-           && strstr(summary, "PrintTextOnWindow(abilWin, sText_TrainerSupporter, 0, 1, 0, 1);") != NULL
-           && strstr(summary, "PrintTextOnWindow(abilWin, sText_TcgPokemonType, 0, 1, 0, 1);") != NULL
+           && strstr(summary, "PrintTextOnWindow(abilWin, sText_TcgItemEffect, 0, 1, 0, 0);") != NULL
+           && strstr(summary, "PrintTextOnWindow(abilWin, sText_TcgSupporterEffect, 0, 1, 0, 0);") != NULL
+           && strstr(summary, "PrintTextOnWindow(abilWin, sText_TcgSameName, 0, 1, 0, 0);") != NULL
+           && strstr(summary, "sText_TrainerItem") == NULL
+           && strstr(summary, "sText_TrainerSupporter") == NULL
+           && strstr(summary, "PrintTextOnWindow(abilWin, sText_TcgPokemonType, 0, 1, 0, 1);") == NULL
+           && strstr(summary, "static const u8 sText_TcgItemEffect[] = _(\"Play during your turn\\nbefore attacking.\");") != NULL
+           && strstr(summary, "static const u8 sText_TcgSupporterEffect[] = _(\"Limit 1 Supporter\\ncard per turn.\");") != NULL
+           && strstr(summary, "static const u8 sText_TcgSameName[] = _(\"Up to 2 cards with\\nthe same name.\");") != NULL
            && strstr(summary, "PrintTcgCardMemo(memoWin, info);") != NULL
            && strstr(summary, "TcgCard_BuildMemoText(info, gStringVar2, WindowWidthPx(windowId));") != NULL
            && strstr(summary, "static const u8 sText_AbilityHeader[] = _(\"Ability\");") != NULL
            && strstr(summary, "sText_PkmnPowerHeader") == NULL
            && strstr(summary, "if (GetSummaryCardInfo(&sMonSummaryScreen->currentMon) != NULL)\n    {\n        PrintInfoPageText();\n        DestroyTask(taskId);\n        return;\n    }") != NULL,
-              "TCG Info page uses type/weakness badge icons, CARD INFO image and shared Ability/Moves memo");
+              "TCG Info page puts two-line white CARD INFO text in both rows and moves the card kind above the sprite");
         Check(strstr(summary, "const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(mon);\n    u16 dexNum = SpeciesToPokedexNum(summary->species);") != NULL
-           && strstr(summary, "if (cardInfo != NULL)\n    {\n        ClearWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER);\n        SetMonPicBackgroundPalette(IsMonShiny(mon));\n    }") != NULL
+           && strstr(summary, "if (cardInfo != NULL)\n    {\n        const u8 *kindLabel = SummaryCardIsTrainer(cardInfo) ? sText_TcgTrainerLabel : sText_TcgPokemonType;") != NULL
+           && strstr(summary, "PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER, kindLabel, 0, 1, 0, 1, WindowWidthPx(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER));") != NULL
+           && strstr(summary, "PutWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER);") != NULL
            && strstr(summary, "if (cardInfo != NULL)\n    {\n        gStringVar1[0] = CHAR_EXTRA_SYMBOL;\n        gStringVar1[1] = CHAR_NO;\n        TcgFormatCardNumber(GetMonCardId(mon), gStringVar1 + 2);") != NULL
            && strstr(summary, "if (SummaryCardIsTrainer(cardInfo))\n    {\n        PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_SPECIES,") != NULL
            && strstr(summary, "if (Tcg_IsModeEnabled() && GetSummaryCardInfo(mon) != NULL)\n        return; // TCG cards have no gender symbols") != NULL,
@@ -2724,6 +2732,9 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "0x00F0, 0x00F1, 0x00F2, 0x00F3, 0x00F4, 0x00F5, 0x00F6") != NULL
            && strstr(summary, "info[8 * 32 + 12 + c] = sCardInfoHeaderTiles[c];") != NULL
            && strstr(summary, "info[8 * 32 + c] = 0x0088;") != NULL
+           && strstr(summary, "info[9 * 32 + c] = info[11 * 32 + c];") != NULL
+           && strstr(summary, "info[10 * 32 + c] = info[12 * 32 + c];") != NULL
+           && strstr(summary, "static const u8 sText_TcgTrainerLabel[] = _(\"TRAINER\");") != NULL
            && strstr(summary, "skills[6 * 32 + c] = 0x208D;") != NULL
            && strstr(summary, "skills[19 * 32 + c] = bottomRow[c - 10];") != NULL
            && strstr(summary, "if (Tcg_IsModeEnabled())\n            TcgPatchSummaryTilemaps();") != NULL
@@ -2768,8 +2779,11 @@ static void TestTcgPhase4BSummaryInHost(void)
               "Trainer cards hide the A Pokédex prompt and cannot open the Pokédex screen");
         Check(strstr(summary, "if (GetSummaryCardInfo(mon) != NULL)\n    {\n        sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_BALL] = SPRITE_NONE;\n        return;\n    }") != NULL
            && strstr(summary, "if (sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_BALL] != SPRITE_NONE)") != NULL
-           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_SPECIES, gStringVar1, (cardInfo != NULL) ? 4 : 24, 17, 0, 1);") != NULL,
-              "TCG summaries hide the Poké Ball icon and align No B52 with the deck panel");
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_SPECIES, gStringVar1, (cardInfo != NULL) ? 4 : 24, 17, 0, 1);") != NULL
+           && strstr(summary, "if (GetSummaryCardInfo(&sMonSummaryScreen->currentMon) != NULL)\n    {\n        if (*spriteId != SPRITE_NONE)\n            SetSpriteInvisibility(SPRITE_ARR_ID_FRIENDSHIP, TRUE);\n        return;\n    }") != NULL
+           && strstr(summary, "if (SummaryCardIsTrainer(GetSummaryCardInfo(mon)))\n    {\n        sMonSummaryScreen->markingsSprite = NULL;\n        return;\n    }") != NULL
+           && strstr(summary, "if (sMonSummaryScreen->markingsSprite != NULL)\n    {\n        DestroySprite(sMonSummaryScreen->markingsSprite);\n        sMonSummaryScreen->markingsSprite = NULL;\n    }") != NULL,
+              "TCG summaries hide the Poké Ball, friendship heart and Trainer card markings icons and align No B52 with the deck panel");
         Check(strstr(summary, "u8 *dest = NULL;\n\n            if (gMonSpritesGfxPtr != NULL)\n                dest = gMonSpritesGfxPtr->spritesGfx[B_POSITION_OPPONENT_LEFT];\n            else\n                dest = MonSpritesGfxManager_GetSpritePtr(MON_SPR_GFX_MANAGER_A, B_POSITION_OPPONENT_LEFT);") != NULL
            && strstr(summary, "if (dest != NULL)\n                HandleLoadSpecialPokePicIsEgg(TRUE, dest, summary->species, summary->pid, summary->isEgg);") != NULL
            && strstr(summary, "if (SummaryCardIsTrainer(GetSummaryCardInfo(&sMonSummaryScreen->currentMon)))\n        return;") != NULL
@@ -2926,11 +2940,15 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "sStorage->displayMonSprite->x2 = TCG_ITEM_ICON_OFFSET_X;\n            sStorage->displayMonSprite->y2 = TCG_ITEM_ICON_OFFSET_Y;") != NULL
            && strstr(storage, "if (cardInfo != NULL)\n        {\n            if (cardInfo->name != NULL)\n                StringCopyPadded(sStorage->displayMonNameText, cardInfo->name, CHAR_SPACE, 5);") != NULL,
               "displayed box card uses TcgSaveData deck fallback, card labels/card number and item-icon bitmap");
-        Check(strstr(storage, "const u8 *stage = COMPOUND_STRING(\"Basic {PKMN}\");") != NULL
-           && strstr(storage, "stage = COMPOUND_STRING(\"Stage 1 {PKMN}\");") != NULL
-           && strstr(storage, "stage = COMPOUND_STRING(\"Stage 2 {PKMN}\");") != NULL
+        Check(strstr(storage, "static const u8 sText_CardStageBasic[] = _(\"Basic {PKMN}\");") != NULL
+           && strstr(storage, "static const u8 sText_CardStage1[] = _(\"Stage 1 {PKMN}\");") != NULL
+           && strstr(storage, "static const u8 sText_CardStage2[] = _(\"Stage 2 {PKMN}\");") != NULL
+           && strstr(storage, "const u8 *stage = sText_CardStageBasic;") != NULL
+           && strstr(storage, "stage = sText_CardStage1;") != NULL
+           && strstr(storage, "stage = sText_CardStage2;") != NULL
+           && strstr(storage, "COMPOUND_STRING(\"Stage 1 {PKMN}\")") == NULL
            && strstr(storage, "Basic Pokémon") == NULL,
-              "box card labels keep the compact PKMN glyph tokens for Basic/Stage 1/Stage 2");
+              "box card labels use static charmap strings for compact PKMN Basic/Stage 1/Stage 2 glyphs");
         Check(strstr(storage, "static u32 GetDisplayMonSpeciesFont(void)") != NULL
            && strstr(storage, "return FONT_SHORT;\n    }\n    return GetFontIdToFit(sStorage->displayMonSpeciesName, FONT_SHORT, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 12);") != NULL
            && strstr(storage, "GetFontIdToFit(sStorage->displayMonNameText, FONT_SHORT, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 12), sStorage->displayMonSpeciesName") == NULL
