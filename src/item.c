@@ -64,9 +64,30 @@ const struct TmHmIndexKey gTMHMItemMoveIds[NUM_ALL_MACHINES + 1] =
 
 static bool8 IsTcgBagPocket(enum Pocket pocketId)
 {
-    return pocketId == POCKET_TCG_POKEMON
-        || pocketId == POCKET_TCG_ITEMS
-        || pocketId == POCKET_TCG_SUPPORTERS;
+    return IsBinderBagPocket(pocketId);
+}
+
+static enum Pocket TcgEnergyTypeToBinderPocket(u8 energyType)
+{
+    switch (energyType)
+    {
+    case ENERGY_GRASS:
+        return POCKET_BINDER_GRASS;
+    case ENERGY_FIRE:
+        return POCKET_BINDER_FIRE;
+    case ENERGY_WATER:
+        return POCKET_BINDER_WATER;
+    case ENERGY_LIGHTNING:
+        return POCKET_BINDER_LIGHTNING;
+    case ENERGY_FIGHTING:
+        return POCKET_BINDER_FIGHTING;
+    case ENERGY_PSYCHIC:
+        return POCKET_BINDER_PSYCHIC;
+    case ENERGY_COLORLESS:
+    default:
+        // Metal/Darkness and unknown energies fall back to Colorless.
+        return POCKET_BINDER_COLORLESS;
+    }
 }
 
 static bool8 TcgCardMatchesBagPocket(u16 cardId, enum Pocket pocketId)
@@ -75,14 +96,14 @@ static bool8 TcgCardMatchesBagPocket(u16 cardId, enum Pocket pocketId)
 
     if (info == NULL)
         return FALSE;
-    if (pocketId == POCKET_TCG_POKEMON)
-        return info->cardType == CARD_TYPE_POKEMON_BASIC
-            || info->cardType == CARD_TYPE_POKEMON_STAGE1
-            || info->cardType == CARD_TYPE_POKEMON_STAGE2;
-    if (pocketId == POCKET_TCG_ITEMS)
-        return info->cardType == CARD_TYPE_TRAINER_ITEM;
-    if (pocketId == POCKET_TCG_SUPPORTERS)
-        return info->cardType == CARD_TYPE_TRAINER_SUPPORTER;
+    if (pocketId == POCKET_BINDER_TRAINER)
+        return info->cardType == CARD_TYPE_TRAINER_ITEM
+            || info->cardType == CARD_TYPE_TRAINER_SUPPORTER;
+    if (pocketId >= POCKET_BINDER_GRASS && pocketId <= POCKET_BINDER_COLORLESS)
+        return (info->cardType == CARD_TYPE_POKEMON_BASIC
+             || info->cardType == CARD_TYPE_POKEMON_STAGE1
+             || info->cardType == CARD_TYPE_POKEMON_STAGE2)
+            && TcgEnergyTypeToBinderPocket(info->energyType) == pocketId;
     return FALSE;
 }
 
@@ -92,11 +113,14 @@ static enum Pocket TcgCardBagPocket(u16 cardId)
 
     if (info == NULL)
         return POCKETS_COUNT;
-    if (info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
-        return POCKET_TCG_SUPPORTERS;
-    if (info->cardType == CARD_TYPE_TRAINER_ITEM)
-        return POCKET_TCG_ITEMS;
-    return POCKET_TCG_POKEMON;
+    if (info->cardType == CARD_TYPE_TRAINER_ITEM
+     || info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+        return POCKET_BINDER_TRAINER;
+    if (info->cardType == CARD_TYPE_POKEMON_BASIC
+     || info->cardType == CARD_TYPE_POKEMON_STAGE1
+     || info->cardType == CARD_TYPE_POKEMON_STAGE2)
+        return TcgEnergyTypeToBinderPocket(info->energyType);
+    return POCKET_BINDER_COLORLESS;
 }
 
 static struct ItemSlot BagPocket_GetTcgSlotData(enum Pocket pocketId, u32 pocketPos)
@@ -183,9 +207,14 @@ struct ItemSlot NONNULL BagPocket_GetSlotData(struct BagPocket *pocket, u32 pock
 {
     switch (pocket->id)
     {
-    case POCKET_TCG_POKEMON:
-    case POCKET_TCG_ITEMS:
-    case POCKET_TCG_SUPPORTERS:
+    case POCKET_BINDER_GRASS:
+    case POCKET_BINDER_FIRE:
+    case POCKET_BINDER_WATER:
+    case POCKET_BINDER_LIGHTNING:
+    case POCKET_BINDER_FIGHTING:
+    case POCKET_BINDER_PSYCHIC:
+    case POCKET_BINDER_COLORLESS:
+    case POCKET_BINDER_TRAINER:
         return (pocketPos < pocket->capacity)
             ? BagPocket_GetTcgSlotData(pocket->id, pocketPos)
             : (struct ItemSlot){ ITEM_NONE, 0 };
@@ -217,9 +246,14 @@ void NONNULL BagPocket_SetSlotData(struct BagPocket *pocket, u32 pocketPos, stru
 
     switch (pocket->id)
     {
-    case POCKET_TCG_POKEMON:
-    case POCKET_TCG_ITEMS:
-    case POCKET_TCG_SUPPORTERS:
+    case POCKET_BINDER_GRASS:
+    case POCKET_BINDER_FIRE:
+    case POCKET_BINDER_WATER:
+    case POCKET_BINDER_LIGHTNING:
+    case POCKET_BINDER_FIGHTING:
+    case POCKET_BINDER_PSYCHIC:
+    case POCKET_BINDER_COLORLESS:
+    case POCKET_BINDER_TRAINER:
         if (pocketPos < pocket->capacity)
             BagPocket_SetTcgSlotData(pocket->id, pocketPos, newSlot);
         break;
@@ -256,19 +290,39 @@ void ApplyNewEncryptionKeyToBagItems(u32 newKey)
 
 void SetBagItemsPointers(void)
 {
-    // TCG pockets are virtual views over TcgSaveData.cardCounts; their
+    // Binder pockets are virtual views over TcgSaveData.cardCounts; their
     // itemSlots stay NULL and BagPocket_*Data route through the TCG helpers.
-    gBagPockets[POCKET_TCG_POKEMON].itemSlots = NULL;
-    gBagPockets[POCKET_TCG_POKEMON].capacity = BAG_TCG_POKEMON_COUNT;
-    gBagPockets[POCKET_TCG_POKEMON].id = POCKET_TCG_POKEMON;
+    gBagPockets[POCKET_BINDER_GRASS].itemSlots = NULL;
+    gBagPockets[POCKET_BINDER_GRASS].capacity = BAG_TCG_POCKET_CAPACITY;
+    gBagPockets[POCKET_BINDER_GRASS].id = POCKET_BINDER_GRASS;
 
-    gBagPockets[POCKET_TCG_ITEMS].itemSlots = NULL;
-    gBagPockets[POCKET_TCG_ITEMS].capacity = BAG_TCG_ITEMS_COUNT;
-    gBagPockets[POCKET_TCG_ITEMS].id = POCKET_TCG_ITEMS;
+    gBagPockets[POCKET_BINDER_FIRE].itemSlots = NULL;
+    gBagPockets[POCKET_BINDER_FIRE].capacity = BAG_TCG_POCKET_CAPACITY;
+    gBagPockets[POCKET_BINDER_FIRE].id = POCKET_BINDER_FIRE;
 
-    gBagPockets[POCKET_TCG_SUPPORTERS].itemSlots = NULL;
-    gBagPockets[POCKET_TCG_SUPPORTERS].capacity = BAG_TCG_SUPPORTERS_COUNT;
-    gBagPockets[POCKET_TCG_SUPPORTERS].id = POCKET_TCG_SUPPORTERS;
+    gBagPockets[POCKET_BINDER_WATER].itemSlots = NULL;
+    gBagPockets[POCKET_BINDER_WATER].capacity = BAG_TCG_POCKET_CAPACITY;
+    gBagPockets[POCKET_BINDER_WATER].id = POCKET_BINDER_WATER;
+
+    gBagPockets[POCKET_BINDER_LIGHTNING].itemSlots = NULL;
+    gBagPockets[POCKET_BINDER_LIGHTNING].capacity = BAG_TCG_POCKET_CAPACITY;
+    gBagPockets[POCKET_BINDER_LIGHTNING].id = POCKET_BINDER_LIGHTNING;
+
+    gBagPockets[POCKET_BINDER_FIGHTING].itemSlots = NULL;
+    gBagPockets[POCKET_BINDER_FIGHTING].capacity = BAG_TCG_POCKET_CAPACITY;
+    gBagPockets[POCKET_BINDER_FIGHTING].id = POCKET_BINDER_FIGHTING;
+
+    gBagPockets[POCKET_BINDER_PSYCHIC].itemSlots = NULL;
+    gBagPockets[POCKET_BINDER_PSYCHIC].capacity = BAG_TCG_POCKET_CAPACITY;
+    gBagPockets[POCKET_BINDER_PSYCHIC].id = POCKET_BINDER_PSYCHIC;
+
+    gBagPockets[POCKET_BINDER_COLORLESS].itemSlots = NULL;
+    gBagPockets[POCKET_BINDER_COLORLESS].capacity = BAG_TCG_POCKET_CAPACITY;
+    gBagPockets[POCKET_BINDER_COLORLESS].id = POCKET_BINDER_COLORLESS;
+
+    gBagPockets[POCKET_BINDER_TRAINER].itemSlots = NULL;
+    gBagPockets[POCKET_BINDER_TRAINER].capacity = BAG_TCG_POCKET_CAPACITY;
+    gBagPockets[POCKET_BINDER_TRAINER].id = POCKET_BINDER_TRAINER;
 
     gBagPockets[POCKET_ITEMS].itemSlots = gSaveBlock1Ptr->bag.items;
     gBagPockets[POCKET_ITEMS].capacity = BAG_ITEMS_COUNT;
@@ -722,8 +776,8 @@ void SwapRegisteredBike(void)
 
 void CompactItemsInBagPocket(enum Pocket pocketId)
 {
-    if (Tcg_IsModeEnabled() && IsTcgBagPocket(pocketId))
-        return; // virtual pocket views compact automatically
+    if (IsTcgBagPocket(pocketId))
+        return; // virtual binder pockets compact automatically
     BagPocket_CompactItems(&gBagPockets[pocketId]);
 }
 
@@ -749,8 +803,8 @@ static inline void NONNULL BagPocket_MoveItemSlot(struct BagPocket *pocket, u32 
 
 void MoveItemSlotInPocket(enum Pocket pocketId, u32 from, u32 to)
 {
-    if (Tcg_IsModeEnabled() && IsTcgBagPocket(pocketId))
-        return; // TCG pockets have no manual swap/sort ordering
+    if (IsTcgBagPocket(pocketId))
+        return; // TCG binder pockets have no manual swap/sort ordering
     BagPocket_MoveItemSlot(&gBagPockets[pocketId], from, to);
 }
 

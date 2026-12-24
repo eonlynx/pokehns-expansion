@@ -163,15 +163,20 @@ static const union AnimCmd sSpriteAnim_Bag_Treasures[] =
 
 static const union AnimCmd *const sBagSpriteAnimTable[] =
 {
-    [POCKET_TCG_POKEMON]    = sSpriteAnim_Bag_Items,
-    [POCKET_TCG_ITEMS]      = sSpriteAnim_Bag_Items,
-    [POCKET_TCG_SUPPORTERS] = sSpriteAnim_Bag_Items,
     [POCKET_ITEMS]        = sSpriteAnim_Bag_Items,
     [POCKET_POKE_BALLS]   = sSpriteAnim_Bag_Pokeballs,
     [POCKET_TM_HM]        = sSpriteAnim_Bag_TMsHMs,
     [POCKET_BERRIES]      = sSpriteAnim_Bag_Berries,
     [POCKET_KEY_ITEMS]    = sSpriteAnim_Bag_KeyItems,
     [POCKET_MEDICINE]     = sSpriteAnim_Bag_Medicine,
+    [POCKET_BINDER_GRASS]     = sSpriteAnim_Bag_Items,
+    [POCKET_BINDER_FIRE]      = sSpriteAnim_Bag_Items,
+    [POCKET_BINDER_WATER]     = sSpriteAnim_Bag_Items,
+    [POCKET_BINDER_LIGHTNING] = sSpriteAnim_Bag_Items,
+    [POCKET_BINDER_FIGHTING]  = sSpriteAnim_Bag_Items,
+    [POCKET_BINDER_PSYCHIC]   = sSpriteAnim_Bag_Items,
+    [POCKET_BINDER_COLORLESS] = sSpriteAnim_Bag_Items,
+    [POCKET_BINDER_TRAINER]   = sSpriteAnim_Bag_Items,
 #if I_COMBINE_BAG_POCKETS == FALSE
     [POCKET_BATTLE_ITEMS] = sSpriteAnim_Bag_BattleItems,   
     [POCKET_TREASURES]    = sSpriteAnim_Bag_Treasures,
@@ -632,7 +637,9 @@ void AddBagItemIconSprite(enum Item itemId, u8 id)
         FreeSpriteTilesByTag(id + TAG_ITEM_ICON);
         FreeSpritePaletteByTag(id + TAG_ITEM_ICON);
 
-        if (Tcg_IsModeEnabled() && itemId != ITEM_LIST_END && gBagPosition.pocket == POCKET_TCG_POKEMON)
+        if (Tcg_IsModeEnabled() && itemId != ITEM_LIST_END
+         && IsBinderBagPocket(gBagPosition.pocket)
+         && gBagPosition.pocket != POCKET_BINDER_TRAINER)
         {
             const struct TcgCardInfo *cardInfo = GetTcgCardInfo(itemId);
             if (cardInfo != NULL && cardInfo->species != SPECIES_NONE)
@@ -688,7 +695,7 @@ void AddBagItemIconSprite(enum Item itemId, u8 id)
         }
         else if (Tcg_IsModeEnabled()
               && itemId != ITEM_LIST_END
-              && (gBagPosition.pocket == POCKET_TCG_ITEMS || gBagPosition.pocket == POCKET_TCG_SUPPORTERS))
+              && IsBinderBagPocket(gBagPosition.pocket))
         {
             const struct TcgCardInfo *cardInfo = GetTcgCardInfo(itemId);
             if (cardInfo != NULL && cardInfo->equivItemId != ITEM_NONE)

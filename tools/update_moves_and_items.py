@@ -253,8 +253,8 @@ def manifest_report_updates(manifest):
 def update_items_content(items_content, use_tcg_pockets):
     trainer_item_map = {}
     for _lbl, (disp_name, item_const, ctype, desc_str) in generate_tcg_data.TRAINER_CARD_META.items():
-        pocket = 'POCKET_TCG_SUPPORTERS' if ctype == 'CARD_TYPE_TRAINER_SUPPORTER' else 'POCKET_TCG_ITEMS'
-        trainer_item_map[item_const] = (disp_name[:19], pocket, desc_str)
+        pocket = 'POCKET_BINDER_TRAINER'
+        trainer_item_map[item_const] = (disp_name[:19], pocket, ctype, desc_str)
 
     # Ensure 100% unique 1-to-1 iconPic across Trainer items when overrides are needed.
     unique_icon_overrides = {
@@ -272,8 +272,8 @@ def update_items_content(items_content, use_tcg_pockets):
     for full_block, item_const, body in blocks:
         if item_const in trainer_item_map:
             missing.discard(item_const)
-            disp_name, tcg_pocket, desc_str = trainer_item_map[item_const]
-            status = 'TCG_SUPPORTER_CARD' if tcg_pocket == 'POCKET_TCG_SUPPORTERS' else 'TCG_ITEM_CARD'
+            disp_name, tcg_pocket, ctype, desc_str = trainer_item_map[item_const]
+            status = 'TCG_SUPPORTER_CARD' if ctype == 'CARD_TYPE_TRAINER_SUPPORTER' else 'TCG_ITEM_CARD'
             esc_name = disp_name.replace('"', '\\"')
             new_body = re.sub(r'\.name\s*=\s*ITEM_NAME\("[^"]*"\),',
                               f'.name = ITEM_NAME("{esc_name}"),', body)
@@ -334,10 +334,10 @@ def build_reports(move_updates, vanilla_vs_tcg_report, moves_modified):
             'logic_impl': m_data['special_impl'],
         })
     for item_const, pocket, status in vanilla_vs_tcg_report:
-        if pocket.startswith('POCKET_TCG_'):
+        if pocket.startswith('POCKET_BINDER_'):
             status_rows.append({
                 'id': item_const,
-                'type': 'SUPPORTER' if pocket == 'POCKET_TCG_SUPPORTERS' else 'ITEM',
+                'type': 'SUPPORTER' if status == 'TCG_SUPPORTER_CARD' else 'ITEM',
                 'processed': 'YES',
                 'name_changed': f'YES [{item_const}]',
                 'desc_changed': 'YES',
@@ -400,7 +400,7 @@ def main():
         raise SystemExit('TCG moves missing from moves_info.h: ' + ', '.join(sorted(missing_moves)))
 
     if args.tcg_pockets == 'auto':
-        use_tcg_pockets = 'POCKET_TCG_ITEMS' in ITEM_CONSTANTS_PATH.read_text(encoding='utf-8')
+        use_tcg_pockets = 'POCKET_BINDER_TRAINER' in ITEM_CONSTANTS_PATH.read_text(encoding='utf-8')
     else:
         use_tcg_pockets = args.tcg_pockets == 'yes'
 

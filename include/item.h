@@ -99,6 +99,11 @@ struct TmHmIndexKey
     enum Move moveId;
 };
 
+static inline bool8 IsBinderBagPocket(enum Pocket pocketId)
+{
+    return pocketId >= POCKET_BINDER_GRASS && pocketId <= POCKET_BINDER_TRAINER;
+}
+
 extern const u8 gQuestionMarksItemName[];
 extern const struct ItemInfo gItemsInfo[];
 extern const struct ItemInfo gVanillaItemsInfo[ITEMS_COUNT];

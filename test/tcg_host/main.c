@@ -2127,78 +2127,97 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
 
     if (itemConst != NULL && globalConst != NULL)
     {
-        Check(strstr(itemConst, "POCKET_TCG_POKEMON,") != NULL
-           && strstr(itemConst, "POCKET_TCG_ITEMS,") != NULL
-           && strstr(itemConst, "POCKET_TCG_SUPPORTERS,") != NULL
+        Check(strstr(itemConst, "POCKET_TCG_") == NULL
+           && strstr(itemConst, "    POCKET_ITEMS,\n    POCKET_MEDICINE,\n    POCKET_POKE_BALLS,\n    POCKET_TM_HM,\n    POCKET_BERRIES,\n    POCKET_KEY_ITEMS,\n    POCKET_BINDER_GRASS,\n    POCKET_BINDER_FIRE,\n    POCKET_BINDER_WATER,\n    POCKET_BINDER_LIGHTNING,\n    POCKET_BINDER_FIGHTING,\n    POCKET_BINDER_PSYCHIC,\n    POCKET_BINDER_COLORLESS,\n    POCKET_BINDER_TRAINER,") != NULL
            && strstr(itemConst, "#define POCKET_ITEMS_LEG POCKET_ITEMS") != NULL,
-              "bag pocket enum exposes TCG pockets without removing HnS pockets");
-        Check(strstr(globalConst, "#define BAG_TCG_POKEMON_COUNT 100") != NULL
-           && strstr(globalConst, "#define BAG_TCG_ITEMS_COUNT 50") != NULL
-           && strstr(globalConst, "#define BAG_TCG_SUPPORTERS_COUNT 50") != NULL,
-              "TCG bag pocket capacities are defined");
+              "bag pocket enum preserves HnS pockets first and appends the 8 ordered binder pockets");
+        Check(strstr(globalConst, "#define BAG_TCG_POCKET_CAPACITY 180") != NULL
+           && strstr(globalConst, "BAG_TCG_POKEMON_COUNT") == NULL
+           && strstr(globalConst, "BAG_TCG_ITEMS_COUNT") == NULL
+           && strstr(globalConst, "BAG_TCG_SUPPORTERS_COUNT") == NULL,
+              "binder pocket capacity replaces the old TCG pocket capacities");
     }
 
     if (itemSrc != NULL)
     {
         Check(strstr(itemSrc, "static bool8 IsTcgBagPocket(enum Pocket pocketId)") != NULL
+           && strstr(itemSrc, "return IsBinderBagPocket(pocketId);") != NULL
+           && strstr(itemSrc, "static enum Pocket TcgEnergyTypeToBinderPocket(u8 energyType)") != NULL
+           && strstr(itemSrc, "case ENERGY_GRASS:\n        return POCKET_BINDER_GRASS;") != NULL
+           && strstr(itemSrc, "case ENERGY_FIRE:\n        return POCKET_BINDER_FIRE;") != NULL
+           && strstr(itemSrc, "case ENERGY_WATER:\n        return POCKET_BINDER_WATER;") != NULL
+           && strstr(itemSrc, "case ENERGY_LIGHTNING:\n        return POCKET_BINDER_LIGHTNING;") != NULL
+           && strstr(itemSrc, "case ENERGY_FIGHTING:\n        return POCKET_BINDER_FIGHTING;") != NULL
+           && strstr(itemSrc, "case ENERGY_PSYCHIC:\n        return POCKET_BINDER_PSYCHIC;") != NULL
+           && strstr(itemSrc, "case ENERGY_COLORLESS:\n    default:\n        // Metal/Darkness and unknown energies fall back to Colorless.\n        return POCKET_BINDER_COLORLESS;") != NULL,
+              "binder pockets split Pokemon by TCG energy type with Colorless fallback");
+        Check(strstr(itemSrc, "if (pocketId == POCKET_BINDER_TRAINER)\n        return info->cardType == CARD_TYPE_TRAINER_ITEM\n            || info->cardType == CARD_TYPE_TRAINER_SUPPORTER;") != NULL
+           && strstr(itemSrc, "return POCKET_BINDER_TRAINER;") != NULL
            && strstr(itemSrc, "static struct ItemSlot BagPocket_GetTcgSlotData(enum Pocket pocketId, u32 pocketPos)") != NULL
            && strstr(itemSrc, "static void BagPocket_SetTcgSlotData(enum Pocket pocketId, u32 pocketPos, struct ItemSlot newSlot)") != NULL
            && strstr(itemSrc, "u16 count = TcgSave_GetCardCount(cardId);") != NULL
            && strstr(itemSrc, "TcgSave_SetCardCount((u16)newSlot.itemId, newSlot.quantity);") != NULL
            && strstr(itemSrc, "TcgPokedex_MarkOwnedCard((u16)newSlot.itemId);") != NULL,
-              "TCG pockets are virtual views over isolated TcgSaveData card counts");
-        Check(strstr(itemSrc, "gBagPockets[POCKET_TCG_POKEMON].itemSlots = NULL;") != NULL
+              "Trainer binder pocket merges item/supporter cards and all binder pockets are virtual card-count views");
+        Check(strstr(itemSrc, "gBagPockets[POCKET_BINDER_GRASS].itemSlots = NULL;") != NULL
+           && strstr(itemSrc, "gBagPockets[POCKET_BINDER_FIRE].itemSlots = NULL;") != NULL
+           && strstr(itemSrc, "gBagPockets[POCKET_BINDER_WATER].itemSlots = NULL;") != NULL
+           && strstr(itemSrc, "gBagPockets[POCKET_BINDER_LIGHTNING].itemSlots = NULL;") != NULL
+           && strstr(itemSrc, "gBagPockets[POCKET_BINDER_FIGHTING].itemSlots = NULL;") != NULL
+           && strstr(itemSrc, "gBagPockets[POCKET_BINDER_PSYCHIC].itemSlots = NULL;") != NULL
+           && strstr(itemSrc, "gBagPockets[POCKET_BINDER_COLORLESS].itemSlots = NULL;") != NULL
+           && strstr(itemSrc, "gBagPockets[POCKET_BINDER_TRAINER].itemSlots = NULL;") != NULL
+           && strstr(itemSrc, "gBagPockets[POCKET_BINDER_GRASS].capacity = BAG_TCG_POCKET_CAPACITY;") != NULL
+           && strstr(itemSrc, "gBagPockets[POCKET_BINDER_TRAINER].capacity = BAG_TCG_POCKET_CAPACITY;") != NULL
            && strstr(itemSrc, "if (IsTcgBagPocket(pocketId) || gBagPockets[pocketId].itemSlots == NULL)") != NULL
-           && strstr(itemSrc, "if (Tcg_IsModeEnabled() && IsTcgBagPocket(pocketId))") != NULL,
-              "encryption/compaction skip virtual TCG pockets instead of dereferencing NULL slots");
+           && strstr(itemSrc, "if (IsTcgBagPocket(pocketId))\n        return; // virtual binder pockets compact automatically") != NULL,
+              "all 8 binder pockets are virtual pockets that skip encryption/compaction");
         Check(strstr(itemSrc, "if (Tcg_IsModeEnabled())\n    {\n        enum Pocket itemPocket = GetItemPocket(itemId);") != NULL
            && strstr(itemSrc, "tcgCardId = GetCardIdFromItemId(itemId);") != NULL
            && strstr(itemSrc, "return TcgSave_GetCardCount(cardId) >= count;") != NULL
-           && strstr(itemSrc, "if (Tcg_IsModeEnabled() && IsTcgBagPocket(pocketId))") != NULL
            && strstr(itemSrc, "TcgSave_ClearCardCounts();") != NULL,
               "AddBagItem conversion, checks and ClearBag are isolated behind Tcg_IsModeEnabled");
     }
 
     if (itemMenu != NULL)
     {
-        Check(strstr(itemMenu, "max(BAG_TCG_POKEMON_COUNT,") != NULL
-           && strstr(itemMenu, "max(BAG_TCG_SUPPORTERS_COUNT,") != NULL
+        Check(strstr(itemMenu, "max(BAG_TCG_POCKET_CAPACITY,") != NULL
            && strstr(itemMenu, "struct ItemSlot bagPocket_Medicine[BAG_MEDICINE_COUNT];") != NULL
            && strstr(itemMenu, "u8 bagPocket_TcgCounts[TCG_SAVE_CARD_COUNT_BYTES];") != NULL
            && strstr(itemMenu, "bagPocket_TcgCountsExtended") == NULL,
-              "item list buffers account for larger TCG pockets and preserve Wally backup");
-        Check(strstr(itemMenu, "static bool8 IsTcgPocketId(u8 pocketId)") != NULL
-           && strstr(itemMenu, "return Tcg_IsModeEnabled() ? POCKET_TCG_POKEMON : POCKET_ITEMS;") != NULL
-           && strstr(itemMenu, "gBagPosition.pocket = Tcg_IsModeEnabled() ? POCKET_TCG_POKEMON : POCKET_ITEMS;") != NULL
+              "item list buffers account for the larger binder pockets and preserve Wally backup");
+        Check(strstr(itemMenu, "return Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
+           && strstr(itemMenu, "gBagPosition.pocket = DefaultBagPocketForGame();") != NULL
+           && strstr(itemMenu, "GoToBagMenu(ITEMMENULOCATION_FIELD, DefaultBagPocketForGame(), CB2_ReturnToFieldWithOpenMenu);") != NULL
            && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n        SyncTcgPokedexFlags();") != NULL
-           && strstr(itemMenu, "else if (!Tcg_IsModeEnabled() && IsTcgPocketId(gBagPosition.pocket))\n            gBagPosition.pocket = POCKET_ITEMS;") != NULL,
-              "TCG bag entry and pocket cycling are gated by Tcg_IsModeEnabled");
+           && strstr(itemMenu, "if (gBagPosition.pocket >= POCKETS_COUNT)\n            gBagPosition.pocket = DefaultBagPocketForGame();") != NULL,
+              "TCG opens on the Binder Grass pocket and non-TCG opens on normal Items");
         Check(strstr(itemMenu, "[ACTION_SUMMARY]           = {COMPOUND_STRING(\"SUMMARY\"),   {ItemMenu_Summary}},") != NULL
            && strstr(itemMenu, "[ACTION_ADD_CARD]          = {COMPOUND_STRING(\"ADD\"),       {ItemMenu_AddCard}},") != NULL
            && strstr(itemMenu, "static const u8 sContextMenuItems_TcgCardsPocket[] = {") != NULL
            && strstr(itemMenu, "static const u8 sContextMenuItems_TcgCardsBattle[] = {") != NULL
            && strstr(itemMenu, "static const u8 sContextMenuItems_TcgCardsPcBox[] = {") != NULL,
-              "TCG pocket summary/toss/battle/PC context menus are present");
-        Check(strstr(itemMenu, "case POCKET_TCG_POKEMON:\n    case POCKET_TCG_ITEMS:\n    case POCKET_TCG_SUPPORTERS:") != NULL
+              "binder card summary/toss/battle/PC context menus are present");
+        Check(strstr(itemMenu, "if (IsBinderBagPocket(gBagPosition.pocket))\n    {\n        const struct TcgCardInfo *cardInfo = GetTcgCardInfo(itemId);") != NULL
            && strstr(itemMenu, "end = TcgFormatCardNumber(cardInfo->cardId, end);") != NULL
            && strstr(itemMenu, "cardInfo->description") != NULL
            && strstr(itemMenu, "CreateTempMonFromCardId(&sBagSummaryMon, gSpecialVar_ItemId);") != NULL
            && strstr(itemMenu, "ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, &sBagSummaryMon, 0, 0, CB2_ReturnToBagMenuPocket);") != NULL,
-              "TCG card names include set numbers, descriptions and summary screen entry");
-        Check(strstr(itemMenu, "if (IsTcgPocketId(gBagPosition.pocket))\n    {\n        if (gBagPosition.location == ITEMMENULOCATION_BATTLE") != NULL
-           && strstr(itemMenu, "static void Task_ItemContext_GiveToPC(u8 taskId)\n{\n    if (IsTcgPocketId(gBagPosition.pocket))") != NULL
+              "binder card names include set numbers, descriptions and summary screen entry");
+        Check(strstr(itemMenu, "if (IsBinderBagPocket(gBagPosition.pocket))\n    {\n        if (gBagPosition.location == ITEMMENULOCATION_BATTLE") != NULL
+           && strstr(itemMenu, "static void Task_ItemContext_GiveToPC(u8 taskId)\n{\n    if (IsBinderBagPocket(gBagPosition.pocket))") != NULL
            && strstr(itemMenu, "GetItemNameFromPocket(gStringVar1, gSpecialVar_ItemId);") != NULL,
-              "TCG cards never route through vanilla battle-use or item-give item logic");
+              "binder cards never route through vanilla battle-use or item-give item logic");
     }
 
     if (itemMenuIcons != NULL && itemIcon != NULL)
     {
         Check(strstr(itemMenuIcons, "static EWRAM_DATA struct SpriteTemplate sBagIconTemplates[MAX_SPRITES];") != NULL
-           && strstr(itemMenuIcons, "if (Tcg_IsModeEnabled() && itemId != ITEM_LIST_END && gBagPosition.pocket == POCKET_TCG_POKEMON)") != NULL
+           && strstr(itemMenuIcons, "if (Tcg_IsModeEnabled() && itemId != ITEM_LIST_END\n         && IsBinderBagPocket(gBagPosition.pocket)\n         && gBagPosition.pocket != POCKET_BINDER_TRAINER)") != NULL
            && strstr(itemMenuIcons, "GetMonIconTiles(cardInfo->species, FALSE)") != NULL
            && strstr(itemMenuIcons, "gSprites[iconSpriteId].template = &sBagIconTemplates[iconSpriteId];") != NULL
            && strstr(itemMenuIcons, "gSprites[iconSpriteId].x2 = isMonIcon ? 20 : 24;") != NULL,
-              "bag previews draw real Pokémon card icons and shared item icons for TCG cards");
+              "binder previews draw real Pokemon card icons and shared item icons for trainer cards");
         Check(strstr(itemIcon, "memset(dest, 0, 0x200);") != NULL
            && strstr(itemIcon, "EWRAM_DATA static struct SpriteTemplate sItemIconTemplates[MAX_SPRITES];") != NULL
            && strstr(itemIcon, "if (IndexOfSpriteTileTag(tilesTag) == 0xFF)") != NULL
@@ -2222,10 +2241,16 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
 
     if (strings != NULL && tcgSave != NULL)
     {
-        Check(strstr(strings, "[POCKET_TCG_POKEMON] =    COMPOUND_STRING(\"POKéMON\"),") != NULL
-           && strstr(strings, "[POCKET_TCG_ITEMS] =      COMPOUND_STRING(\"ITEMS\"),") != NULL
-           && strstr(strings, "[POCKET_TCG_SUPPORTERS] = COMPOUND_STRING(\"SUPPORTERS\"),") != NULL,
-              "bag pocket labels include TCG Pokémon, Items and Supporters pockets");
+        Check(strstr(strings, "POCKET_TCG_") == NULL
+           && strstr(strings, "[POCKET_BINDER_GRASS] =     COMPOUND_STRING(\"GRASS\"),") != NULL
+           && strstr(strings, "[POCKET_BINDER_FIRE] =      COMPOUND_STRING(\"FIRE\"),") != NULL
+           && strstr(strings, "[POCKET_BINDER_WATER] =     COMPOUND_STRING(\"WATER\"),") != NULL
+           && strstr(strings, "[POCKET_BINDER_LIGHTNING] = COMPOUND_STRING(\"LIGHTNING\"),") != NULL
+           && strstr(strings, "[POCKET_BINDER_FIGHTING] =  COMPOUND_STRING(\"FIGHTING\"),") != NULL
+           && strstr(strings, "[POCKET_BINDER_PSYCHIC] =   COMPOUND_STRING(\"PSYCHIC\"),") != NULL
+           && strstr(strings, "[POCKET_BINDER_COLORLESS] = COMPOUND_STRING(\"COLORLESS\"),") != NULL
+           && strstr(strings, "[POCKET_BINDER_TRAINER] =   COMPOUND_STRING(\"TRAINER\"),") != NULL,
+              "bag pocket labels preserve normal pockets and name all 8 binder pockets");
         Check(strstr(tcgSave, "bool32 AddCardToBag(u16 cardId, u16 count)") != NULL
            && strstr(tcgSave, "TcgPokedex_MarkOwnedCard(cardId);") != NULL,
               "AddCardToBag marks owned species in the Pokedex");
@@ -2242,6 +2267,118 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
     free(tcgSave);
 }
 
+
+static void TestTcgBagBinderModesInHost(void)
+{
+    char *itemHeader = ReadSourceFile("include/item.h");
+    char *itemConst = ReadSourceFile("include/constants/item.h");
+    char *itemSrc = ReadSourceFile("src/item.c");
+    char *itemMenu = ReadSourceFile("src/item_menu.c");
+    char *itemMenuHeader = ReadSourceFile("include/item_menu.h");
+    char *itemMenuIcons = ReadSourceFile("src/item_menu_icons.c");
+    char *strings = ReadSourceFile("src/strings.c");
+
+    Check(itemHeader != NULL && itemConst != NULL && itemSrc != NULL && itemMenu != NULL
+       && itemMenuHeader != NULL && itemMenuIcons != NULL && strings != NULL,
+          "binder-mode bag sources are readable by the host harness");
+
+    if (itemHeader != NULL)
+    {
+        Check(strstr(itemHeader, "static inline bool8 IsBinderBagPocket(enum Pocket pocketId)") != NULL
+           && strstr(itemHeader, "return pocketId >= POCKET_BINDER_GRASS && pocketId <= POCKET_BINDER_TRAINER;") != NULL,
+              "shared binder predicate covers the contiguous 8-pocket binder range");
+    }
+
+    if (itemConst != NULL && itemSrc != NULL && strings != NULL)
+    {
+        Check(strstr(itemConst, "    POCKET_BINDER_GRASS,\n    POCKET_BINDER_FIRE,\n    POCKET_BINDER_WATER,\n    POCKET_BINDER_LIGHTNING,\n    POCKET_BINDER_FIGHTING,\n    POCKET_BINDER_PSYCHIC,\n    POCKET_BINDER_COLORLESS,\n    POCKET_BINDER_TRAINER,") != NULL,
+              "binder pockets follow the exact GRASS/FIRE/WATER/LIGHTNING/FIGHTING/PSYCHIC/COLORLESS/TRAINER order");
+        Check(strstr(itemSrc, "if (pocketId == POCKET_BINDER_TRAINER)\n        return info->cardType == CARD_TYPE_TRAINER_ITEM\n            || info->cardType == CARD_TYPE_TRAINER_SUPPORTER;") != NULL
+           && strstr(itemSrc, "if (pocketId >= POCKET_BINDER_GRASS && pocketId <= POCKET_BINDER_COLORLESS)\n        return (info->cardType == CARD_TYPE_POKEMON_BASIC\n             || info->cardType == CARD_TYPE_POKEMON_STAGE1\n             || info->cardType == CARD_TYPE_POKEMON_STAGE2)\n            && TcgEnergyTypeToBinderPocket(info->energyType) == pocketId;") != NULL
+           && strstr(itemSrc, "// Metal/Darkness and unknown energies fall back to Colorless.") != NULL,
+              "binder matching merges trainer item/supporter cards and routes Pokemon to their energy pocket");
+        Check(strstr(strings, "[POCKET_ITEMS] =        COMPOUND_STRING(\"ITEMS\"),") != NULL
+           && strstr(strings, "[POCKET_MEDICINE] =     COMPOUND_STRING(\"MEDICINE\"),") != NULL
+           && strstr(strings, "[POCKET_POKE_BALLS] =   COMPOUND_STRING(\"POKé BALLS\"),") != NULL
+           && strstr(strings, "[POCKET_TM_HM]  =       COMPOUND_STRING(\"TMs & HMs\"),") != NULL
+           && strstr(strings, "[POCKET_BERRIES] =      COMPOUND_STRING(\"BERRIES\"),") != NULL
+           && strstr(strings, "[POCKET_KEY_ITEMS] =    COMPOUND_STRING(\"KEY ITEMS\"),") != NULL,
+              "all original HnS pocket labels remain intact");
+    }
+
+    if (itemMenuHeader != NULL)
+    {
+        Check(strstr(itemMenuHeader, "u8 pocketSwitchTarget;") != NULL,
+              "bag menu stores the in-flight pocket switch target for mode transitions");
+    }
+
+    if (itemMenu != NULL)
+    {
+        Check(strstr(itemMenu, "static const u8 sText_BagModeHeader[] = _(\"{L_BUTTON}BAG {R_BUTTON}BINDER\");") != NULL
+           && strstr(itemMenu, "[WIN_BAG_MODE] = {\n        .bg = 0,\n        .tilemapLeft = 0,\n        .tilemapTop = 0,\n        .width = 13,\n        .height = 2,\n        .paletteNum = 1,\n        .baseBlock = 0x280,\n    },") != NULL
+           && strstr(itemMenu, "[WIN_POCKET_NAME] = {\n        .bg = 0,\n        .tilemapLeft = 4,\n        .tilemapTop = 2,\n        .width = 8,\n        .height = 2,") != NULL
+           && strstr(itemMenu, "BagMenu_Print(WIN_BAG_MODE, FONT_SMALL, sText_BagModeHeader, offset, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);") != NULL
+           && strstr(itemMenu, "CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);") != NULL,
+              "bag header shows real L/R button icons above the pocket name using the moved pocket-name window");
+        Check(strstr(itemMenu, ".firstY = 24,") != NULL
+           && strstr(itemMenu, ".secondY = 24,") != NULL
+           && strstr(itemMenu, "for (col = 0; col < 13; col++)\n    {\n        tilemap[4 * 32 + col] = tilemap[3 * 32 + col];\n        tilemap[3 * 32 + col] = tilemap[2 * 32 + col];\n        tilemap[2 * 32 + col] = tilemap[1 * 32 + col];\n        tilemap[1 * 32 + col] = 0x0002;\n    }") != NULL
+           && strstr(itemMenu, "DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            ShiftBagBannerRowsForModeHeader();") != NULL,
+              "bag banner shifts down one tile, freed row 1 hosts the mode header and arrows follow the banner");
+        Check(strstr(itemMenu, "startCol = (mode == BAG_MODE_BINDER) ? 3 : 5;") != NULL
+           && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 4, 8, 1);") != NULL
+           && strstr(itemMenu, "u16 tile = (firstPocket + i == pocketId) ? 0x102B : 0x1017;") != NULL
+           && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, tile, startCol + i, 4, 1, 1);") != NULL,
+              "pocket indicators moved to row 4 and redraw 6 normal or 8 binder dots");
+        Check(strstr(itemMenu, "return mode == BAG_MODE_BINDER ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
+           && strstr(itemMenu, "*lastPocket = (mode == BAG_MODE_BINDER) ? POCKET_BINDER_TRAINER : POCKET_KEY_ITEMS;") != NULL
+           && strstr(itemMenu, "if (JOY_NEW(L_BUTTON) && isBinder)\n            {\n                PlaySECursorMove(SE_SELECT);\n                SwitchBagPocketMode(taskId, BAG_MODE_BAG);") != NULL
+           && strstr(itemMenu, "if (JOY_NEW(R_BUTTON) && !isBinder)\n            {\n                PlaySECursorMove(SE_SELECT);\n                SwitchBagPocketMode(taskId, BAG_MODE_BINDER);") != NULL
+           && strstr(itemMenu, "if (JOY_NEW(DPAD_LEFT))\n    {\n        PlaySECursorMove(SE_SELECT);\n        return SWITCH_POCKET_LEFT;\n    }\n    if (JOY_NEW(DPAD_RIGHT))\n    {\n        PlaySECursorMove(SE_SELECT);\n        return SWITCH_POCKET_RIGHT;\n    }\n    return SWITCH_POCKET_NONE;") != NULL,
+              "raw L/R switch BAG/BINDER modes and DPAD left/right cycles only within the active mode range");
+        Check(strstr(itemMenu, "newPocket = FirstBagPocketForMode(mode);") != NULL
+           && strstr(itemMenu, "return Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
+           && strstr(itemMenu, "GoToBagMenu(ITEMMENULOCATION_FIELD, DefaultBagPocketForGame(), CB2_ReturnToFieldWithOpenMenu);") != NULL
+           && strstr(itemMenu, "gBagPosition.pocket = DefaultBagPocketForGame();") != NULL,
+              "default open is normal BAG for non-TCG and BINDER (Grass) for TCG");
+        Check(strstr(itemMenu, "Tcg_IsModeEnabled() ? POCKET_BINDER_TRAINER : POCKET_MEDICINE,") != NULL
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n                SwitchBagPocketTo(taskId, POCKET_POKE_BALLS, MENU_CURSOR_DELTA_RIGHT, FALSE);") != NULL
+           && strstr(itemMenu, "static void SwitchBagPocketTo(u8 taskId, u8 newPocket, s16 direction, bool16 skipEraseList)") != NULL
+           && strstr(itemMenu, "gBagPosition.pocket = gBagMenu->pocketSwitchTarget;") != NULL,
+              "Wally/Old Man tutorial routes TCG Potion card to Trainer and explicitly switches to Poke Balls");
+        Check(strstr(itemMenu, "IsBinderBagPocket(gBagPosition.pocket)") != NULL
+           && strstr(itemMenu, "POCKET_TCG_") == NULL,
+              "bag UI routes all binder pockets through the binder predicate without old TCG pocket ids");
+    }
+
+    if (itemSrc != NULL)
+    {
+        Check(strstr(itemSrc, "POCKET_TCG_") == NULL,
+              "item storage no longer references the old TCG pocket ids");
+    }
+
+    if (itemMenuIcons != NULL)
+    {
+        Check(strstr(itemMenuIcons, "[POCKET_BINDER_GRASS]     = sSpriteAnim_Bag_Items,") != NULL
+           && strstr(itemMenuIcons, "[POCKET_BINDER_FIRE]      = sSpriteAnim_Bag_Items,") != NULL
+           && strstr(itemMenuIcons, "[POCKET_BINDER_WATER]     = sSpriteAnim_Bag_Items,") != NULL
+           && strstr(itemMenuIcons, "[POCKET_BINDER_LIGHTNING] = sSpriteAnim_Bag_Items,") != NULL
+           && strstr(itemMenuIcons, "[POCKET_BINDER_FIGHTING]  = sSpriteAnim_Bag_Items,") != NULL
+           && strstr(itemMenuIcons, "[POCKET_BINDER_PSYCHIC]   = sSpriteAnim_Bag_Items,") != NULL
+           && strstr(itemMenuIcons, "[POCKET_BINDER_COLORLESS] = sSpriteAnim_Bag_Items,") != NULL
+           && strstr(itemMenuIcons, "[POCKET_BINDER_TRAINER]   = sSpriteAnim_Bag_Items,") != NULL
+           && strstr(itemMenuIcons, "POCKET_TCG_") == NULL,
+              "all binder pockets have bag visual animations and drop old TCG pocket checks");
+    }
+
+    free(itemHeader);
+    free(itemConst);
+    free(itemSrc);
+    free(itemMenu);
+    free(itemMenuHeader);
+    free(itemMenuIcons);
+    free(strings);
+}
 
 static void TestTcgPhase4BPartyHandInHost(void)
 {
@@ -4703,6 +4840,7 @@ int main(void)
     RUN_TEST(TestCatalogAndPowerSourceInvariants);
     RUN_TEST(TestTcgPhase4AUiInvariantsInHost);
     RUN_TEST(TestTcgPhase4BBagAndPokedexInHost);
+    RUN_TEST(TestTcgBagBinderModesInHost);
     RUN_TEST(TestTcgPhase4BPartyHandInHost);
     RUN_TEST(TestTcgPhase4BSummaryInHost);
     RUN_TEST(TestTcgPhase4BStorageDeckPcInHost);
