@@ -7704,8 +7704,53 @@ static bool32 ShouldShowTypeEffectiveness(u32 targetId)
     return TRUE;
 }
 
+// TCG Pocket has no RPG type chart; instead a card's printed Weakness adds
+// +20 flat damage when the attacker's effective type matches it. Mirror the
+// exact eligibility checks from ApplyTcgModifiersAfterDmgRoll() so the move
+// info indicator only marks moves that will actually receive the bonus.
+static u32 CheckTcgWeaknessEffectiveness(enum BattlerId battlerAtk, enum BattlerId battlerDef)
+{
+    const struct TcgCardInfo *infoAtk;
+    const struct TcgCardInfo *infoDef;
+    u8 atkSide;
+    u8 defSide;
+    u8 atkType;
+
+    if (!ShouldShowTypeEffectiveness(battlerDef))
+        return EFFECTIVENESS_CANNOT_VIEW;
+
+    // A damage shield prevents the attack (and therefore Weakness) entirely.
+    if (gTcgBattleState.attackShield[battlerDef] != 0)
+        return EFFECTIVENESS_NORMAL;
+
+    infoAtk = GetTcgEffectiveBattleCard(battlerAtk);
+    infoDef = GetTcgCardInfo(GetMonCardId(GetBattlerMon(battlerDef)));
+    if (infoAtk == NULL || infoDef == NULL
+     || infoDef->weaknessType == NUM_ENERGY_TYPES)
+        return EFFECTIVENESS_NORMAL;
+
+    // Mr. Mime: Dampening Shield disables Weakness on both sides.
+    if (TcgSideHasPowerOnField(B_SIDE_PLAYER, 46)
+     || TcgSideHasPowerOnField(B_SIDE_OPPONENT, 46))
+        return EFFECTIVENESS_NORMAL;
+
+    // Metapod: Green Shield ignores Weakness while it is Grass-typed.
+    atkSide = GetBattlerSide(battlerAtk);
+    defSide = GetBattlerSide(battlerDef);
+    if (TcgSideHasPowerOnField(defSide, 4)
+     && TcgSlotEffectiveType(defSide, 0) == ENERGY_GRASS)
+        return EFFECTIVENESS_NORMAL;
+
+    atkType = TcgSlotEffectiveType(atkSide, 0);
+    return (atkType == infoDef->weaknessType)
+        ? EFFECTIVENESS_SUPER_EFFECTIVE : EFFECTIVENESS_NORMAL;
+}
+
 static u32 CheckTypeEffectiveness(enum BattlerId battlerAtk, enum BattlerId battlerDef)
 {
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        return CheckTcgWeaknessEffectiveness(battlerAtk, battlerDef);
+
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battlerAtk][4]);
     struct BattleContext ctx = {0};
     ctx.battlerAtk = battlerAtk;

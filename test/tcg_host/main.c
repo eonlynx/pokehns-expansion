@@ -4974,6 +4974,16 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(playerController, "u8 *ptr = StringCopy(gDisplayedStringBattle, TCG_TEXT_DAMAGE_PREFIX);\n        StringCopy(ptr, sText_Dash);") != NULL
            && strstr(playerController, "MoveSelectionDisplayMoveType(battler);\n        return;") != NULL,
               "TCG move info shows only the description and formats right panel as COST/ and DAMAGE/ plus effectiveness icon");
+
+        Check(strstr(playerController, "static u32 CheckTcgWeaknessEffectiveness(") != NULL
+           && strstr(playerController, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        return CheckTcgWeaknessEffectiveness(battlerAtk, battlerDef);") != NULL
+           && strstr(playerController, "infoDef->weaknessType == NUM_ENERGY_TYPES") != NULL
+           && strstr(playerController, "if (gTcgBattleState.attackShield[battlerDef] != 0)") != NULL
+           && strstr(playerController, "TcgSideHasPowerOnField(B_SIDE_PLAYER, 46)") != NULL
+           && strstr(playerController, "TcgSideHasPowerOnField(defSide, 4)") != NULL
+           && strstr(playerController, "atkType = TcgSlotEffectiveType(atkSide, 0);") != NULL
+           && strstr(playerController, "return (atkType == infoDef->weaknessType)\n        ? EFFECTIVENESS_SUPER_EFFECTIVE : EFFECTIVENESS_NORMAL;") != NULL,
+              "TCG move info marks the Weakness +20 damage bonus as super effective and mirrors its shield exceptions");
     }
 
     if (tcgText != NULL)
