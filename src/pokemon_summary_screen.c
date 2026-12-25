@@ -4327,8 +4327,11 @@ static void PrintInfoPageText(void)
             else
                 PrintTextOnWindow(abilWin, sText_TcgSupporterEffect, 0, 1, 0, 0);
 
-            if (info->description != NULL)
-                PrintTextOnWindow(memoWin, info->description, 0, 1, 0, 0);
+            {
+                const u8 *description = TcgCard_GetDescription(info);
+                if (description != NULL)
+                    PrintTextOnWindow(memoWin, description, 0, 1, 0, 0);
+            }
         }
         else
         {

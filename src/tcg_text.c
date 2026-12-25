@@ -2,11 +2,13 @@
 #include "tcg.h"
 #include "tcg_message.h"
 #include "pokemon.h"
+#include "item.h"
 #include "constants/characters.h"
 
-// Cards that just show their species name keep .name = NULL in the catalog.
-// Derive a title-cased TCG display name from gSpeciesInfo[].speciesName so the
-// text is not stored a second time; variant cards keep explicit name strings.
+// Cards that only show their species name or their mapped item name keep
+// .name = NULL in the catalog. Derive a title-cased TCG display name from
+// gSpeciesInfo[].speciesName or gItemsInfo[].name so the text is not stored a
+// second time; variant cards keep explicit name strings.
 const u8 *TcgCard_GetName(const struct TcgCardInfo *info)
 {
     static u8 sNameBuffer[4][POKEMON_NAME_LENGTH + 1];
@@ -19,6 +21,12 @@ const u8 *TcgCard_GetName(const struct TcgCardInfo *info)
         return NULL;
     if (info->name != NULL)
         return info->name;
+    if (info->species == SPECIES_NONE)
+    {
+        if (info->equivItemId != ITEM_NONE)
+            return GetItemName((enum Item)info->equivItemId);
+        return NULL;
+    }
 
     speciesName = GetSpeciesName(info->species);
     name = sNameBuffer[sNameBufferIndex++ % ARRAY_COUNT(sNameBuffer)];
@@ -31,6 +39,19 @@ const u8 *TcgCard_GetName(const struct TcgCardInfo *info)
     }
     name[i] = EOS;
     return name;
+}
+
+// Trainer cards whose text exactly matches their mapped item row keep
+// .description = NULL and read the canonical item description at runtime.
+const u8 *TcgCard_GetDescription(const struct TcgCardInfo *info)
+{
+    if (info == NULL)
+        return NULL;
+    if (info->description != NULL)
+        return info->description;
+    if (info->equivItemId != ITEM_NONE)
+        return GetItemDescription((enum Item)info->equivItemId);
+    return NULL;
 }
 
 // Static-lifetime TCG message strings. Keeping these as real arrays (rather

@@ -162,7 +162,7 @@ def apply_surrogates(cards_text, const_text):
         body = re.sub(r"\.cardType\s*=\s*CARD_TYPE_[A-Z0-9_]+,", f".cardType = {STAGE_TO_CARD_TYPE[info['stage']]},", body)
         body = re.sub(r"\.encounterWeight\s*=\s*\d+,", ".encounterWeight = 0,", body)
         body = re.sub(r"\.isRareShiny\s*=\s*(TRUE|FALSE),", ".isRareShiny = FALSE,", body)
-        body = re.sub(r"\.description\s*=\s*sCardDesc_\d+,", f".description = sCardDesc_{cid},", body)
+        body = re.sub(r"\.description\s*=\s*(?:NULL|sCardDesc_\d+),", f".description = sCardDesc_{cid},", body)
 
         new_entries.append(f"    // {info['name']} (surrogate for {info['base']}, donor card {donor_id})")
         new_entries.append(f"    [{cid}] = {{\n{body}\n    }},")

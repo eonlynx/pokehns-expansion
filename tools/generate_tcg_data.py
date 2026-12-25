@@ -27,6 +27,11 @@ from tcg_move_text import (
     can_use_move_table_name,
     load_move_text,
 )
+from tcg_item_text import (
+    can_use_item_description,
+    can_use_item_name,
+    load_items,
+)
 
 OUTPUTS = {}
 
@@ -1135,6 +1140,7 @@ def main():
 
         species_names = load_species_names(ROOT)
         move_text = load_move_text(ROOT)
+        item_text = load_items(ROOT)
         emitted_strings = {}
         def write_card_string(prefix, cid, text):
             key = esc_c(text)
@@ -1147,10 +1153,17 @@ def main():
 
         for c in cards_out:
             cid = c['cardId']
-            c['deriveName'] = is_species_derived_card_name(c['species'], c['name'], species_names)
+            c['deriveName'] = (
+                is_species_derived_card_name(c['species'], c['name'], species_names)
+                or can_use_item_name(c['equivItemId'], c['name'], item_text)
+            )
+            c['deriveDescription'] = can_use_item_description(
+                c['equivItemId'], c['description'], item_text
+            )
             if not c['deriveName']:
                 write_card_string('sCardName', cid, c['name'])
-            write_card_string('sCardDesc', cid, c['description'])
+            if not c['deriveDescription']:
+                write_card_string('sCardDesc', cid, c['description'])
             if c['powerName']:
                 write_card_string('sCardPwrName', cid, c['powerName'])
                 write_card_string('sCardPwrDesc', cid, c['powerDesc'])
@@ -1216,7 +1229,10 @@ def main():
             f.write(f'        .move2Cost = {{ .energyCount = {{ {c2_str} }} }},\n')
             f.write(f'        .encounterWeight = {c["encounterWeight"]},\n')
             f.write(f'        .isRareShiny = {c["isRareShiny"]},\n')
-            f.write(f'        .description = sCardDesc_{cid},\n')
+            if c['deriveDescription']:
+                f.write('        .description = NULL,\n')
+            else:
+                f.write(f'        .description = sCardDesc_{cid},\n')
             f.write('    },\n')
         f.write('};\n\n')
         f.write('const u16 gTcgCardCount = NUM_TCG_CARDS;\n')

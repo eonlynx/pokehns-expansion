@@ -1289,8 +1289,9 @@ static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, s
         if (sMartInfo.martType == MART_TYPE_TCG)
         {
             const struct TcgCardInfo *info = GetTcgCardInfo(item);
-            description = (info != NULL && info->description != NULL)
-                ? info->description
+            const u8 *cardDescription = TcgCard_GetDescription(info);
+            description = (cardDescription != NULL)
+                ? cardDescription
                 : COMPOUND_STRING("A TCG card.");
         }
         else

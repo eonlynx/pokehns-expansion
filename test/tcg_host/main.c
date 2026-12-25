@@ -16,6 +16,7 @@
 #include "tcg_turn.h"
 #include "tcg_world.h"
 #include "pokemon.h"
+#include "item.h"
 #include "random.h"
 #include "string_util.h"
 #include "sound.h"
@@ -442,6 +443,17 @@ const u8 *GetSpeciesName(u16 species)
     case SPECIES_NIDORAN_M: return sNidoranM;
     default: return sUnknown;
     }
+}
+
+static const u8 sStubItemName[] = "Potion";
+static const u8 sStubItemDescription[] = "Heals 20 HP.";
+const u8 *GetItemName(enum Item itemId)
+{
+    return (itemId == ITEM_POTION) ? sStubItemName : NULL;
+}
+const u8 *GetItemDescription(enum Item itemId)
+{
+    return (itemId == ITEM_POTION) ? sStubItemDescription : NULL;
 }
 void *memset_stub_unused;
 struct Pokemon *GetBattlerMon(int battler) { return &gParties[battler == B_BATTLER_0 ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A][0]; }
@@ -2839,6 +2851,12 @@ static void TestTcgPhase4BSummaryInHost(void)
               "summary move/details windows and selector sprites fail closed instead of writing out of bounds");
     }
 
+    if (summary != NULL)
+    {
+        Check(strstr(summary, "const u8 *description = TcgCard_GetDescription(info);") != NULL,
+              "Trainer summary memo reads shared item descriptions at runtime");
+    }
+
     if (tcgCards != NULL && gfxRules != NULL)
     {
         Check(strstr(gfxRules, "$(TYPESGFXDIR)/move_types.4bpp: $(types:%=$(TYPESGFXDIR)/%.4bpp) $(contest_types:%=$(TYPESGFXDIR)/contest_%.4bpp) $(TYPESGFXDIR)/trainer.4bpp") != NULL
@@ -4435,6 +4453,7 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(shopSrc, "if (Tcg_IsModeEnabled())\n    {\n        CreateShopMenu(MART_TYPE_TCG);") != NULL
        && strstr(shopSrc, "SetTcgCardShopInventory();") != NULL
        && strstr(shopSrc, "TcgWorld_GetShopTier") != NULL
+       && strstr(shopSrc, "const u8 *cardDescription = TcgCard_GetDescription(info);") != NULL
        && strstr(shopSrc, "AddCardToBag(tItemId, tItemCount)") != NULL,
           "HnS marts switch to the audited Gen 1 TCG card shop only when TCG mode is enabled");
     Check(strstr(storySrc, "TcgHns_Script_OnGymVictory") != NULL
@@ -4974,8 +4993,12 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(tcgText, "if (info->name != NULL)\n        return info->name;") != NULL
            && strstr(tcgText, "speciesName = GetSpeciesName(info->species);") != NULL
            && strstr(tcgText, "ch >= CHAR_A && ch <= CHAR_Z") != NULL
+           && strstr(tcgText, "return GetItemName((enum Item)info->equivItemId);") != NULL
            && strstr(tcgText, "name[i] = EOS;") != NULL,
-              "TcgCard_GetName derives title-cased names from canonical species text while preserving explicit overrides");
+              "TcgCard_GetName derives title-cased names from canonical species text and mapped item names");
+        Check(strstr(tcgText, "const u8 *TcgCard_GetDescription(const struct TcgCardInfo *info)") != NULL
+           && strstr(tcgText, "return GetItemDescription((enum Item)info->equivItemId);") != NULL,
+              "TcgCard_GetDescription falls back to the mapped item description");
     }
 
     if (battleUtil != NULL)
@@ -5046,6 +5069,23 @@ static void TestTcgCardNameDerivationInHost(void)
     Check(memcmp(nidoranF, sExpectedNidoranF, sizeof(sExpectedNidoranF)) == 0
        && memcmp(nidoranM, sExpectedNidoranM, sizeof(sExpectedNidoranM)) == 0,
           "Nidoran card names derive the same gender glyphs as species names");
+
+    memset(&info, 0, sizeof(info));
+    info.species = SPECIES_NONE;
+    info.equivItemId = ITEM_POTION;
+    Check(TcgCard_GetName(&info) == sStubItemName,
+          "Trainer/item cards reuse the mapped item name when no species exists");
+    Check(TcgCard_GetDescription(&info) == sStubItemDescription,
+          "Trainer/item cards fall back to the mapped item description");
+    info.description = sExplicitName;
+    Check(TcgCard_GetDescription(&info) == sExplicitName,
+          "an explicit card description still overrides the item fallback");
+    info.description = NULL;
+    info.equivItemId = ITEM_NONE;
+    Check(TcgCard_GetName(&info) == NULL && TcgCard_GetDescription(&info) == NULL,
+          "missing species and item mappings return NULL text instead of stale data");
+    Check(TcgCard_GetDescription(NULL) == NULL,
+          "TcgCard_GetDescription handles a NULL card safely");
 }
 
 int main(void)

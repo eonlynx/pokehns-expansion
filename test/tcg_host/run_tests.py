@@ -38,7 +38,7 @@ HOST_SOURCES = [
     "src/tcg_text.c",
 ]
 
-MIN_CHECKS = 2157
+MIN_CHECKS = 2164
 
 
 def find_compiler():
@@ -323,11 +323,13 @@ def verify_hns_tcg_world():
 
 
 def verify_tcg_card_name_dedup():
-    """Audit species-derived card names and explicit variant/Trainer overrides."""
+    """Audit species/item-derived card names and explicit variant/Trainer overrides."""
     sys.path.insert(0, str(ROOT / "tools"))
     from tcg_species_names import load_species_names, normalize_gender_glyphs, tcg_species_title
+    from tcg_item_text import can_use_item_name, load_items
 
     species_names = load_species_names(ROOT)
+    items = load_items(ROOT)
     cards_text = (ROOT / "src/data/tcg_cards.h").read_text(encoding="utf-8", errors="replace")
     constants_text = (ROOT / "include/constants/tcg_cards.h").read_text(encoding="utf-8", errors="replace")
     num_match = re.search(r"#define\s+NUM_TCG_CARDS\s+(\d+)", constants_text)
@@ -369,7 +371,8 @@ def verify_tcg_card_name_dedup():
     if len(blocks) != expected_cards:
         raise SystemExit(f"ERROR: parsed {len(blocks)} card rows, expected {expected_cards}")
 
-    derived_ids = set()
+    species_derived_ids = set()
+    item_derived_ids = set()
     derived_species = set()
     explicit_names = {}
     used_symbols = set()
@@ -379,24 +382,30 @@ def verify_tcg_card_name_dedup():
         name_match = re.search(r"\.name = ([^,]+),", body)
         species_match = re.search(r"\.species = ([^,]+),", body)
         type_match = re.search(r"\.cardType = ([^,]+),", body)
-        if not (name_match and species_match and type_match):
-            raise SystemExit(f"ERROR: card {cid} missing name/species/cardType")
+        item_match = re.search(r"\.equivItemId = ([^,]+),", body)
+        if not (name_match and species_match and type_match and item_match):
+            raise SystemExit(f"ERROR: card {cid} missing name/species/type/equivItemId")
         symbol = name_match.group(1).strip()
         species = species_match.group(1).strip()
         card_type = type_match.group(1).strip()
+        item_const = item_match.group(1).strip()
         is_trainer = card_type.startswith("CARD_TYPE_TRAINER")
 
         if symbol == "NULL":
-            if is_trainer or species == "SPECIES_NONE":
-                raise SystemExit(f"ERROR: card {cid} derives a name without a species")
-            species_name = species_names.get(species)
-            if not species_name:
-                raise SystemExit(f"ERROR: card {cid} species {species} has no speciesName")
-            derived = tcg_species_title(species_name)
-            if not derived or derived.startswith("?"):
-                raise SystemExit(f"ERROR: card {cid} has unusable speciesName {species_name!r}")
-            derived_ids.add(cid)
-            derived_species.add(species)
+            species_name = species_names.get(species) if species != "SPECIES_NONE" else None
+            if species_name:
+                derived = tcg_species_title(species_name)
+                if not derived or derived.startswith("?"):
+                    raise SystemExit(f"ERROR: card {cid} has unusable speciesName {species_name!r}")
+                species_derived_ids.add(cid)
+                derived_species.add(species)
+            elif item_const != "ITEM_NONE":
+                item = items.get(item_const)
+                if item is None or not item.get("name") or item["name"].startswith("?"):
+                    raise SystemExit(f"ERROR: card {cid} maps to item {item_const} without a name")
+                item_derived_ids.add(cid)
+            else:
+                raise SystemExit(f"ERROR: card {cid} derives a name without a species or item mapping")
         else:
             chain, raw_name = resolve_chain(symbol)
             display = unescape(raw_name)
@@ -404,37 +413,50 @@ def verify_tcg_card_name_dedup():
             explicit_names[cid] = display
             if is_trainer:
                 trainer_explicit += 1
-            species_name = species_names.get(species)
+            species_name = species_names.get(species) if species != "SPECIES_NONE" else None
             if species_name:
                 title = tcg_species_title(species_name)
-                if display == title or display == normalize_gender_glyphs(title) and display != title:
+                if display == title or (display == normalize_gender_glyphs(title) and display != title):
                     raise SystemExit(
                         f"ERROR: card {cid} keeps duplicate species name {display!r}; use .name = NULL"
                     )
+            item = items.get(item_const)
+            if item and item.get("name") and can_use_item_name(item_const, display, items):
+                raise SystemExit(
+                    f"ERROR: card {cid} keeps duplicate item name {display!r}; use .name = NULL"
+                )
 
     all_symbols = set(raw_names) | set(aliases)
     unused_symbols = sorted(all_symbols - used_symbols)
     if unused_symbols:
         raise SystemExit(f"ERROR: unreferenced sCardName symbols remain: {unused_symbols[:8]}")
 
-    if not {25, 26, 30, 31}.issubset(derived_ids):
+    if not {25, 26, 30, 31}.issubset(species_derived_ids):
         raise SystemExit("ERROR: Nidoran cards must derive species names with gender glyphs")
     for cid, glyph in ((25, "♀"), (26, "♀"), (30, "♂"), (31, "♂")):
         body = dict(blocks)[str(cid)]
         species = re.search(r"\.species = ([^,]+),", body).group(1).strip()
         if not tcg_species_title(species_names[species]).endswith(glyph):
             raise SystemExit(f"ERROR: card {cid} does not derive expected Nidoran glyph {glyph}")
+    if not {382, 383, 387, 399, 407}.issubset(item_derived_ids):
+        raise SystemExit("ERROR: mapped Trainer/special cards must derive item names")
+    if explicit_names.get(384) != "Energy Removal" or explicit_names.get(385) != "Professor Oak":
+        raise SystemExit("ERROR: mismatched Trainer card/item rows must keep explicit card names")
+    if explicit_names.get(395) != "Super Energy Rem." or explicit_names.get(398) != "Gust of Wind":
+        raise SystemExit("ERROR: mismatched Trainer card/item rows must keep explicit card names")
+    if explicit_names.get(410) != "Switch" or explicit_names.get(412) != "Pokémon Trader":
+        raise SystemExit("ERROR: mismatched Trainer card/item rows must keep explicit card names")
     if explicit_names.get(6) != "Dark Ivysaur" or explicit_names.get(85) != "Dark Charizard":
         raise SystemExit("ERROR: Dark variant cards must keep their explicit card names")
     if explicit_names.get(297) != "Mr. Mime":
         raise SystemExit("ERROR: special-capitalization Mr. Mime must keep its explicit card name")
     if trainer_explicit == 0:
-        raise SystemExit("ERROR: Trainer cards must keep explicit card names")
+        raise SystemExit("ERROR: unmatched Trainer cards must keep explicit card names")
 
     print(
-        f"[TCG CARD NAMES PASS] {len(derived_ids)} species-derived card names "
-        f"({len(derived_species)} species), {len(explicit_names)} explicit "
-        f"variant/Trainer names, {len(raw_names)} stored name strings"
+        f"[TCG CARD NAMES PASS] {len(species_derived_ids)} species-derived card names "
+        f"({len(derived_species)} species), {len(item_derived_ids)} item-derived names, "
+        f"{len(explicit_names)} explicit variant/Trainer names, {len(raw_names)} stored name strings"
     )
 
 
@@ -566,6 +588,123 @@ def verify_tcg_move_text_dedup():
     )
 
 
+def verify_tcg_item_text_dedup():
+    """Audit Trainer/item card text shared with gItemsInfo."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from tcg_item_text import can_use_item_description, can_use_item_name, load_items
+    from tcg_species_names import load_species_names
+    from tcg_move_text import unescape_c
+
+    items = load_items(ROOT)
+    species_names = load_species_names(ROOT)
+    cards_text = (ROOT / "src/data/tcg_cards.h").read_text(encoding="utf-8", errors="replace")
+    raw = {
+        match.group(1): match.group(2)
+        for match in re.finditer(
+            r'static const u8 (sCard(?:Name|Desc)_\d+)\[\] = _\("((?:\\.|[^"\\])*)"\);',
+            cards_text,
+        )
+    }
+    aliases = {
+        match.group(1): match.group(2)
+        for match in re.finditer(
+            r"^#define (sCard(?:Name|Desc)_\d+) (sCard(?:Name|Desc)_\d+)\s*$", cards_text, re.M
+        )
+    }
+
+    def resolve(symbol):
+        chain = []
+        seen = set()
+        current = symbol
+        while True:
+            if current in seen:
+                raise SystemExit(f"ERROR: cyclic card/item alias chain at {symbol}")
+            seen.add(current)
+            chain.append(current)
+            if current in raw:
+                return chain, raw[current], unescape_c(raw[current])
+            if current not in aliases:
+                raise SystemExit(f"ERROR: dangling card/item symbol {current} (from {symbol})")
+            current = aliases[current]
+
+    blocks = re.findall(r"\[(\d+)\] = \{(.*?)\n    \},", cards_text, re.S)
+    cards = {int(sid): body for sid, body in blocks}
+    used_symbols = set()
+    item_name_null = 0
+    item_desc_null = 0
+    explicit_name = 0
+    explicit_desc = 0
+
+    for cid, body in sorted(cards.items()):
+        item_match = re.search(r"\.equivItemId = ([^,]+),", body)
+        species_match = re.search(r"\.species = ([^,]+),", body)
+        name_match = re.search(r"\.name = ([^,]+),", body)
+        desc_match = re.search(r"\.description = ([^,]+),", body)
+        if not (item_match and species_match and name_match and desc_match):
+            raise SystemExit(f"ERROR: card {cid} missing item text fields")
+        item_const = item_match.group(1).strip()
+        species = species_match.group(1).strip()
+        name_symbol = name_match.group(1).strip()
+        desc_symbol = desc_match.group(1).strip()
+        item = items.get(item_const) if item_const != "ITEM_NONE" else None
+
+        if name_symbol == "NULL":
+            if species == "SPECIES_NONE":
+                if item is None or not item.get("name") or item["name"].startswith("?"):
+                    raise SystemExit(f"ERROR: card {cid} has no derived item name")
+                item_name_null += 1
+        else:
+            chain, _, display = resolve(name_symbol)
+            used_symbols.update(chain)
+            explicit_name += 1
+            if item is not None and can_use_item_name(item_const, display, items):
+                raise SystemExit(f"ERROR: card {cid} still duplicates item name {display!r}")
+
+        if desc_symbol == "NULL":
+            if item is None or item.get("description") is None or item["description"].startswith("?"):
+                raise SystemExit(f"ERROR: card {cid} has no item description fallback")
+            item_desc_null += 1
+        else:
+            chain, raw_body, display = resolve(desc_symbol)
+            used_symbols.update(chain)
+            explicit_desc += 1
+            if item is not None and can_use_item_description(item_const, raw_body, items):
+                raise SystemExit(f"ERROR: card {cid} still duplicates item description {display!r}")
+
+    all_symbols = set(raw) | set(aliases)
+    unused_symbols = sorted(all_symbols - used_symbols)
+    if unused_symbols:
+        raise SystemExit(f"ERROR: unreferenced sCardName/sCardDesc symbols remain: {unused_symbols[:8]}")
+
+    for cid in (382, 383, 387, 399, 407):
+        body = cards[cid]
+        if ".name = NULL," not in body or ".description = NULL," not in body:
+            raise SystemExit(f"ERROR: card {cid} should reuse mapped item name and description")
+    for cid, expected in (
+        (384, "Energy Removal"),
+        (385, "Professor Oak"),
+        (395, "Super Energy Rem."),
+        (398, "Gust of Wind"),
+        (410, "Switch"),
+        (412, "Pokémon Trader"),
+    ):
+        body = cards[cid]
+        name_symbol = re.search(r"\.name = ([^,]+),", body).group(1).strip()
+        if name_symbol == "NULL":
+            raise SystemExit(f"ERROR: card {cid} must keep explicit name {expected!r}")
+        _, _, display = resolve(name_symbol)
+        if display != expected:
+            raise SystemExit(f"ERROR: card {cid} explicit name changed to {display!r}")
+    if items["ITEM_SUPER_POTION"]["name"] != "Super Potion":
+        raise SystemExit("ERROR: canonical Super Potion item name changed unexpectedly")
+
+    print(
+        f"[TCG ITEM TEXT PASS] {item_name_null} Trainer/special names and "
+        f"{item_desc_null} descriptions reuse gItemsInfo ({explicit_name} explicit names, "
+        f"{explicit_desc} explicit descriptions, {len(raw)} stored name/desc strings)"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clean", action="store_true", help="remove build output before building")
@@ -583,6 +722,7 @@ def main():
     verify_hns_tcg_world()
     verify_tcg_card_name_dedup()
     verify_tcg_move_text_dedup()
+    verify_tcg_item_text_dedup()
     return 0
 
 

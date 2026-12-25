@@ -307,6 +307,7 @@ u16 GetRandomCardIdFromSpecies(u16 species);
 u16 GetCardIdFromItemId(u16 itemId);
 u8 *TcgFormatCardNumber(u16 cardId, u8 *dest);
 const u8 *TcgCard_GetName(const struct TcgCardInfo *info);
+const u8 *TcgCard_GetDescription(const struct TcgCardInfo *info);
 const u8 *TcgCard_GetMoveName(const struct TcgCardInfo *info, u8 slot);
 void TcgCard_BuildMemoText(const struct TcgCardInfo *info, u8 *dst, u32 maxWidthPx);
 

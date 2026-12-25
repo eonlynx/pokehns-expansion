@@ -870,106 +870,23 @@ static const u8 sCardM2Name_380[] = _("Mini-Metronome");
 static const u8 sCardM2Desc_380[] = _("Flip coin. Heads: copy\nfoe Active's attack.");
 #define sCardDesc_381 sCardDesc_7
 static const u8 sCardM1Desc_381[] = _("Flip 2 coins. Deals +20 HP\nfor each head.");
-static const u8 sCardName_382[] = _("Super Potion");
-static const u8 sCardDesc_382[] = _("Discard 1 Energy\nto heal 40 HP\nfrom your Pokémon.");
-static const u8 sCardName_383[] = _("Imakuni?");
-static const u8 sCardDesc_383[] = _("Confuses your own\nActive Pokémon.\nPlay with care!");
 static const u8 sCardName_384[] = _("Energy Removal");
 static const u8 sCardDesc_384[] = _("Discard 1 Energy\nattached to 1 foe\nPokémon.");
 static const u8 sCardName_385[] = _("Professor Oak");
 static const u8 sCardDesc_385[] = _("Discard your hand\nand draw up to 5\ncards from deck.");
-static const u8 sCardName_386[] = _("Fossil Excavation");
-static const u8 sCardDesc_386[] = _("Recover 1 Fossil\ncard from deck or\ndiscard to hand.");
-static const u8 sCardName_387[] = _("Potion");
-static const u8 sCardDesc_387[] = _("Heal 20 HP damage\nfrom 1 of your\nPokémon.");
-static const u8 sCardName_388[] = _("Gambler");
-static const u8 sCardDesc_388[] = _("Shuffle hand in.\nHeads: draw 8.\nTails: draw 1.");
-static const u8 sCardName_389[] = _("Revive");
-static const u8 sCardDesc_389[] = _("Put 1 Basic from\ndiscard onto your\nBench at 50% HP.");
-static const u8 sCardName_390[] = _("Max Revive");
-static const u8 sCardDesc_390[] = _("Put 1 Basic from\ndiscard onto your\nBench at full HP.");
-static const u8 sCardName_391[] = _("Super Scoop Up");
-static const u8 sCardDesc_391[] = _("Flip a coin.\nIf heads, return\n1 mon to hand.");
-static const u8 sCardName_392[] = _("Devolution Spray");
-static const u8 sCardDesc_392[] = _("Devolve 1 evolved\nPokémon and cure\nits conditions.");
-static const u8 sCardName_393[] = _("Item Finder");
-static const u8 sCardDesc_393[] = _("Discard 2 cards\nto recover 1 Item\nfrom discard.");
-static const u8 sCardName_394[] = _("Challenge!");
 static const u8 sCardDesc_394[] = _("Discard 1 Energy\nfrom foe Active.\nIf none, draw 2.");
 static const u8 sCardName_395[] = _("Super Energy Rem.");
 static const u8 sCardDesc_395[] = _("Discard 1 of your\nEnergy and 2 from\n1 foe Pokémon.");
-static const u8 sCardName_396[] = _("Moon Stone");
-static const u8 sCardDesc_396[] = _("Search your deck\nfor 1 Colorless\nEvolution card.");
-static const u8 sCardName_397[] = _("Defender");
-static const u8 sCardDesc_397[] = _("Reduces next foe\nattack damage to\nActive by 20 HP.");
 static const u8 sCardName_398[] = _("Gust of Wind");
 static const u8 sCardDesc_398[] = _("Switch 1 of foe's\nBenched Pokémon\nto Active Spot.");
-static const u8 sCardName_399[] = _("Mysterious Fossil");
-static const u8 sCardDesc_399[] = _("Play as a 10 HP\nBasic Pokémon.\nEvolves to Fossil.");
-static const u8 sCardName_400[] = _("Full Heal");
-static const u8 sCardDesc_400[] = _("Cure all Special\nConditions from\nActive Pokémon.");
-static const u8 sCardName_401[] = _("Imposter Revenge");
-static const u8 sCardDesc_401[] = _("Discard 1 card.\nFoe shuffles hand\nand draws 4.");
-static const u8 sCardName_402[] = _("Imposter Prof Oak");
-static const u8 sCardDesc_402[] = _("Foe shuffles hand\ninto deck and\ndraws 5.");
-static const u8 sCardName_403[] = _("Sleep!");
-static const u8 sCardDesc_403[] = _("Flip a coin.\nIf heads, foe is\nnow Asleep.");
-static const u8 sCardName_404[] = _("Computer Error");
-static const u8 sCardDesc_404[] = _("Both players draw\n5 cards; turn\nends after.");
-static const u8 sCardName_405[] = _("Computer Search");
-static const u8 sCardDesc_405[] = _("Discard 2 cards\nfrom hand to find\nany 1 deck card.");
-static const u8 sCardName_406[] = _("Digger");
-static const u8 sCardDesc_406[] = _("Flip coins in turn\nuntil tails; that\nActive takes 10.");
-static const u8 sCardName_407[] = _("Clefairy Doll");
-static const u8 sCardDesc_407[] = _("Play as a 10 HP\nBasic Pokémon.\nGives 0 Prizes.");
-static const u8 sCardName_408[] = _("Mr. Fuji");
-static const u8 sCardDesc_408[] = _("Shuffle 1 of your\nBenched Pokémon\ninto your deck.");
-static const u8 sCardName_409[] = _("PlusPower");
-static const u8 sCardDesc_409[] = _("Active Pokémon's\nattack deals +10\ndamage this turn.");
 static const u8 sCardName_410[] = _("Switch");
 static const u8 sCardDesc_410[] = _("Switch Active mon\nwith 1 Benched\nPokémon for free.");
-static const u8 sCardName_411[] = _("Scoop Up");
-static const u8 sCardDesc_411[] = _("Return 1 of your\nBenched Pokémon\nto your hand.");
 static const u8 sCardName_412[] = _("Pokémon Trader");
 static const u8 sCardDesc_412[] = _("Swap 1 Pokémon in\nyour hand for 1\nin your deck.");
-static const u8 sCardName_413[] = _("Pokémon Retransfer");
 static const u8 sCardDesc_413[] = _("Shuffle Evolution\ninto deck, then\ndraw 1 card.");
-static const u8 sCardName_414[] = _("Pokédex");
 static const u8 sCardDesc_414[] = _("Look at top 4.\nTake a Basic;\nbottom the rest.");
-static const u8 sCardName_415[] = _("Pokémon Center");
-static const u8 sCardDesc_415[] = _("Heal all HP from\nyour Pokémon and\ndiscard Energy.");
-static const u8 sCardName_416[] = _("Pokémon Breeder");
-static const u8 sCardDesc_416[] = _("Evolve a Basic\nPokémon directly\nto Stage 2.");
-static const u8 sCardName_417[] = _("Pokémon Flute");
-static const u8 sCardDesc_417[] = _("Put 1 Basic from\nfoe discard onto\nfoe's Bench.");
-static const u8 sCardName_418[] = _("The Boss's Way");
-static const u8 sCardDesc_418[] = _("Search deck for\n1 Dark Evolution\ncard to hand.");
-static const u8 sCardName_419[] = _("Goop Gas Attack");
 static const u8 sCardDesc_419[] = _("Blocks all\nAbilities\nfor 1 full turn.");
-static const u8 sCardName_420[] = _("Bill");
-static const u8 sCardDesc_420[] = _("Draw 2 cards from\nyour deck into\nyour hand.");
-static const u8 sCardName_421[] = _("Bill's Teleporter");
-static const u8 sCardDesc_421[] = _("Flip a coin.\nIf heads, draw 4\ncards from deck.");
-static const u8 sCardName_422[] = _("Bill's PC");
-static const u8 sCardDesc_422[] = _("Search your deck\nfor 1 Evolution\nPokémon card.");
-static const u8 sCardName_423[] = _("Master Receiver");
-static const u8 sCardDesc_423[] = _("Look at top 7\ndeck cards; take\n1 Pokémon found.");
-static const u8 sCardName_424[] = _("Lass");
-static const u8 sCardDesc_424[] = _("Both players\nshuffle Trainer\ncards into deck.");
-static const u8 sCardName_425[] = _("Maintenance");
-static const u8 sCardDesc_425[] = _("Shuffle 2 cards\nfrom hand to deck\nand draw 1 card.");
-static const u8 sCardName_426[] = _("Poké Receiver");
-static const u8 sCardDesc_426[] = _("Flip a coin.\nIf heads, draw 1\nBasic from deck.");
-static const u8 sCardName_427[] = _("Nightly Garbage Run");
-static const u8 sCardDesc_427[] = _("Shuffle up to 3\ndiscarded Pokémon\ninto your deck.");
-static const u8 sCardName_428[] = _("Recycle");
-static const u8 sCardDesc_428[] = _("Flip a coin. If\nheads, put 1 card\non top of deck.");
-static const u8 sCardName_429[] = _("Rocket Sneak Atk");
-static const u8 sCardDesc_429[] = _("Shuffle 1 Trainer\ncard from foe's\nhand into deck.");
-static const u8 sCardName_430[] = _("Team Rocket!");
 static const u8 sCardDesc_430[] = _("Draw 1 per Dark\nPokémon you have\nin play (max 4).");
-static const u8 sCardName_431[] = _("The Rocket's Trap");
-static const u8 sCardDesc_431[] = _("Flip a coin.\nIf heads, shuffle\n3 foe hand cards.");
 
 // TCG species surrogates
 #define sCardDesc_432 sCardDesc_94
@@ -13879,7 +13796,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 382,
         .setCode = 'B',
         .setNumber = 51,
-        .name = sCardName_382,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_SUPER_POTION,
@@ -13906,13 +13823,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_382,
+        .description = NULL,
     },
     [383] = {
         .cardId = 383,
         .setCode = 'M',
         .setNumber = 45,
-        .name = sCardName_383,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_FOCUS_BAND,
@@ -13939,7 +13856,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_383,
+        .description = NULL,
     },
     [384] = {
         .cardId = 384,
@@ -14011,7 +13928,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 386,
         .setCode = 'P',
         .setNumber = 49,
-        .name = sCardName_386,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_CLAW_FOSSIL,
@@ -14038,13 +13955,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_386,
+        .description = NULL,
     },
     [387] = {
         .cardId = 387,
         .setCode = 'B',
         .setNumber = 53,
-        .name = sCardName_387,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_POTION,
@@ -14071,13 +13988,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_387,
+        .description = NULL,
     },
     [388] = {
         .cardId = 388,
         .setCode = 'P',
         .setNumber = 50,
-        .name = sCardName_388,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_LUCKY_EGG,
@@ -14104,13 +14021,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_388,
+        .description = NULL,
     },
     [389] = {
         .cardId = 389,
         .setCode = 'L',
         .setNumber = 54,
-        .name = sCardName_389,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_REVIVE,
@@ -14137,13 +14054,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_389,
+        .description = NULL,
     },
     [390] = {
         .cardId = 390,
         .setCode = 'R',
         .setNumber = 45,
-        .name = sCardName_390,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_MAX_REVIVE,
@@ -14170,13 +14087,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_390,
+        .description = NULL,
     },
     [391] = {
         .cardId = 391,
         .setCode = 'A',
         .setNumber = 40,
-        .name = sCardName_391,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_AIR_BALLOON,
@@ -14203,13 +14120,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_391,
+        .description = NULL,
     },
     [392] = {
         .cardId = 392,
         .setCode = 'R',
         .setNumber = 46,
-        .name = sCardName_392,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_EVERSTONE,
@@ -14236,13 +14153,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_392,
+        .description = NULL,
     },
     [393] = {
         .cardId = 393,
         .setCode = 'F',
         .setNumber = 54,
-        .name = sCardName_393,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_SCOPE_LENS,
@@ -14269,13 +14186,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_393,
+        .description = NULL,
     },
     [394] = {
         .cardId = 394,
         .setCode = 'A',
         .setNumber = 41,
-        .name = sCardName_394,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_BLACK_BELT,
@@ -14341,7 +14258,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 396,
         .setCode = 'P',
         .setNumber = 51,
-        .name = sCardName_396,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_MOON_STONE,
@@ -14368,13 +14285,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_396,
+        .description = NULL,
     },
     [397] = {
         .cardId = 397,
         .setCode = 'L',
         .setNumber = 55,
-        .name = sCardName_397,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_X_DEFENSE,
@@ -14401,7 +14318,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_397,
+        .description = NULL,
     },
     [398] = {
         .cardId = 398,
@@ -14440,7 +14357,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 399,
         .setCode = 'F',
         .setNumber = 56,
-        .name = sCardName_399,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_ROOT_FOSSIL,
@@ -14467,13 +14384,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_399,
+        .description = NULL,
     },
     [400] = {
         .cardId = 400,
         .setCode = 'B',
         .setNumber = 54,
-        .name = sCardName_400,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_FULL_HEAL,
@@ -14500,13 +14417,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_400,
+        .description = NULL,
     },
     [401] = {
         .cardId = 401,
         .setCode = 'A',
         .setNumber = 42,
-        .name = sCardName_401,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_SMOKE_BALL,
@@ -14533,13 +14450,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_401,
+        .description = NULL,
     },
     [402] = {
         .cardId = 402,
         .setCode = 'P',
         .setNumber = 52,
-        .name = sCardName_402,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_ODD_INCENSE,
@@ -14566,13 +14483,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_402,
+        .description = NULL,
     },
     [403] = {
         .cardId = 403,
         .setCode = 'A',
         .setNumber = 43,
-        .name = sCardName_403,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_AWAKENING,
@@ -14599,13 +14516,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_403,
+        .description = NULL,
     },
     [404] = {
         .cardId = 404,
         .setCode = 'M',
         .setNumber = 46,
-        .name = sCardName_404,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_RED_CARD,
@@ -14632,13 +14549,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_404,
+        .description = NULL,
     },
     [405] = {
         .cardId = 405,
         .setCode = 'F',
         .setNumber = 57,
-        .name = sCardName_405,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_UPGRADE,
@@ -14665,13 +14582,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_405,
+        .description = NULL,
     },
     [406] = {
         .cardId = 406,
         .setCode = 'A',
         .setNumber = 44,
-        .name = sCardName_406,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_SOFT_SAND,
@@ -14698,13 +14615,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_406,
+        .description = NULL,
     },
     [407] = {
         .cardId = 407,
         .setCode = 'F',
         .setNumber = 58,
-        .name = sCardName_407,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_POKE_DOLL,
@@ -14731,13 +14648,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_407,
+        .description = NULL,
     },
     [408] = {
         .cardId = 408,
         .setCode = 'S',
         .setNumber = 52,
-        .name = sCardName_408,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_SACRED_ASH,
@@ -14764,13 +14681,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_408,
+        .description = NULL,
     },
     [409] = {
         .cardId = 409,
         .setCode = 'L',
         .setNumber = 57,
-        .name = sCardName_409,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_X_ATTACK,
@@ -14797,7 +14714,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_409,
+        .description = NULL,
     },
     [410] = {
         .cardId = 410,
@@ -14836,7 +14753,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 411,
         .setCode = 'B',
         .setNumber = 56,
-        .name = sCardName_411,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_EJECT_PACK,
@@ -14863,7 +14780,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_411,
+        .description = NULL,
     },
     [412] = {
         .cardId = 412,
@@ -14902,7 +14819,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 413,
         .setCode = 'S',
         .setNumber = 53,
-        .name = sCardName_413,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_METAL_COAT,
@@ -14935,7 +14852,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 414,
         .setCode = 'B',
         .setNumber = 57,
-        .name = sCardName_414,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_DEEP_SEA_TOOTH,
@@ -14968,7 +14885,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 415,
         .setCode = 'L',
         .setNumber = 59,
-        .name = sCardName_415,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_FULL_RESTORE,
@@ -14995,13 +14912,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_415,
+        .description = NULL,
     },
     [416] = {
         .cardId = 416,
         .setCode = 'L',
         .setNumber = 60,
-        .name = sCardName_416,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_RARE_CANDY,
@@ -15028,13 +14945,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_416,
+        .description = NULL,
     },
     [417] = {
         .cardId = 417,
         .setCode = 'S',
         .setNumber = 54,
-        .name = sCardName_417,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_BLUE_FLUTE,
@@ -15061,13 +14978,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_417,
+        .description = NULL,
     },
     [418] = {
         .cardId = 418,
         .setCode = 'R',
         .setNumber = 47,
-        .name = sCardName_418,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_DARK_MEMORY,
@@ -15094,13 +15011,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_418,
+        .description = NULL,
     },
     [419] = {
         .cardId = 419,
         .setCode = 'A',
         .setNumber = 45,
-        .name = sCardName_419,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_TOXIC_ORB,
@@ -15133,7 +15050,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 420,
         .setCode = 'B',
         .setNumber = 58,
-        .name = sCardName_420,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_EXP_SHARE,
@@ -15160,13 +15077,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_420,
+        .description = NULL,
     },
     [421] = {
         .cardId = 421,
         .setCode = 'A',
         .setNumber = 46,
-        .name = sCardName_421,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_AMULET_COIN,
@@ -15193,13 +15110,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_421,
+        .description = NULL,
     },
     [422] = {
         .cardId = 422,
         .setCode = 'M',
         .setNumber = 47,
-        .name = sCardName_422,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_DUBIOUS_DISC,
@@ -15226,13 +15143,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_422,
+        .description = NULL,
     },
     [423] = {
         .cardId = 423,
         .setCode = 'S',
         .setNumber = 55,
-        .name = sCardName_423,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_DEEP_SEA_SCALE,
@@ -15259,13 +15176,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_423,
+        .description = NULL,
     },
     [424] = {
         .cardId = 424,
         .setCode = 'P',
         .setNumber = 53,
-        .name = sCardName_424,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_DESTINY_KNOT,
@@ -15292,13 +15209,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_424,
+        .description = NULL,
     },
     [425] = {
         .cardId = 425,
         .setCode = 'S',
         .setNumber = 56,
-        .name = sCardName_425,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_LEFTOVERS,
@@ -15325,13 +15242,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_425,
+        .description = NULL,
     },
     [426] = {
         .cardId = 426,
         .setCode = 'F',
         .setNumber = 59,
-        .name = sCardName_426,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_LIGHT_BALL,
@@ -15358,13 +15275,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_426,
+        .description = NULL,
     },
     [427] = {
         .cardId = 427,
         .setCode = 'A',
         .setNumber = 47,
-        .name = sCardName_427,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_RELIC_VASE,
@@ -15391,13 +15308,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_427,
+        .description = NULL,
     },
     [428] = {
         .cardId = 428,
         .setCode = 'P',
         .setNumber = 54,
-        .name = sCardName_428,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_ETHER,
@@ -15424,13 +15341,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_428,
+        .description = NULL,
     },
     [429] = {
         .cardId = 429,
         .setCode = 'A',
         .setNumber = 48,
-        .name = sCardName_429,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_BLACK_GLASSES,
@@ -15457,13 +15374,13 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_429,
+        .description = NULL,
     },
     [430] = {
         .cardId = 430,
         .setCode = 'M',
         .setNumber = 48,
-        .name = sCardName_430,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_RAZOR_CLAW,
@@ -15496,7 +15413,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 431,
         .setCode = 'A',
         .setNumber = 49,
-        .name = sCardName_431,
+        .name = NULL,
         .species = SPECIES_NONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_IRON_BALL,
@@ -15523,7 +15440,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
         .isRareShiny = FALSE,
-        .description = sCardDesc_431,
+        .description = NULL,
     },
 // TCG species surrogate cards
     // Absol (surrogate for SPECIES_PERSIAN, donor card 343)
