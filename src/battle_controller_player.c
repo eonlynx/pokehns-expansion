@@ -149,6 +149,7 @@ static const u8 sText_Free[] = _("FREE");
 static const u8 sText_CostSlash[] = _("COST/");
 static const u8 sText_Dash[] = _("-");
 static const u8 sText_Colorless[] = _("C");
+static const u8 sText_TcgRetreatDescription[] = _("Switch Active POKéMON with\na Bench POKéMON.");
 static const u8 sEnergyLabels[NUM_ENERGY_TYPES][3] = {
     [ENERGY_GRASS]     = _("G"),
     [ENERGY_FIRE]      = _("F"),
@@ -5348,7 +5349,7 @@ static void TcgMoveSelectionDisplayMoveDescription(enum BattlerId battler)
     {
         pwr = 0;
         acc = 0;
-        desc = COMPOUND_STRING("Switch Active POKéMON with\na Bench POKéMON.");
+        desc = sText_TcgRetreatDescription;
     }
     else if (info != NULL && move != MOVE_NONE)
     {

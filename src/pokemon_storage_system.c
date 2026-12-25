@@ -925,6 +925,13 @@ static bool8 IsPcMainMenuExit(u8 option)
     return Tcg_IsModeEnabled() ? option == 3 : option == OPTION_EXIT;
 }
 
+static const u8 sPcMenuTextDefaultDecks[] = _("DEFAULT DECKS");
+static const u8 sPcMenuTextCustomDecks[] = _("CUSTOM DECKS");
+static const u8 sPcMenuTextCurrentDeck[] = _("CURRENT DECK");
+static const u8 sPcMenuDescDefaultDecks[] = _("View and select unlocked\ndefault decks.");
+static const u8 sPcMenuDescCustomDecks[] = _("Build and edit your own\n20-card custom decks.");
+static const u8 sPcMenuDescCurrentDeck[] = _("View the 20 cards in your\ncurrent active deck.");
+
 static const u8 *GetPcMainMenuText(u8 option)
 {
     if (!Tcg_IsModeEnabled())
@@ -932,9 +939,9 @@ static const u8 *GetPcMainMenuText(u8 option)
 
     switch (option)
     {
-    case OPTION_WITHDRAW:   return COMPOUND_STRING("DEFAULT DECKS");
-    case OPTION_DEPOSIT:    return COMPOUND_STRING("CUSTOM DECKS");
-    case OPTION_MOVE_MONS:  return COMPOUND_STRING("CURRENT DECK");
+    case OPTION_WITHDRAW:   return sPcMenuTextDefaultDecks;
+    case OPTION_DEPOSIT:    return sPcMenuTextCustomDecks;
+    case OPTION_MOVE_MONS:  return sPcMenuTextCurrentDeck;
     default:                return sMainMenuTexts[OPTION_EXIT].text;
     }
 }
@@ -946,9 +953,9 @@ static const u8 *GetPcMainMenuDesc(u8 option)
 
     switch (option)
     {
-    case OPTION_WITHDRAW:   return COMPOUND_STRING("View and select unlocked\ndefault decks.");
-    case OPTION_DEPOSIT:    return COMPOUND_STRING("Build and edit your own\n20-card custom decks.");
-    case OPTION_MOVE_MONS:  return COMPOUND_STRING("View the 20 cards in your\ncurrent active deck.");
+    case OPTION_WITHDRAW:   return sPcMenuDescDefaultDecks;
+    case OPTION_DEPOSIT:    return sPcMenuDescCustomDecks;
+    case OPTION_MOVE_MONS:  return sPcMenuDescCurrentDeck;
     default:                return sMainMenuTexts[OPTION_EXIT].desc;
     }
 }

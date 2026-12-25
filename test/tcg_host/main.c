@@ -2848,11 +2848,15 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
               "storage adapts a 5x4/20-slot deck grid inside the unchanged 6x5/30-slot storage layout");
         Check(strstr(storage, "static u8 GetPcMainMenuOptionCount(void)\n{\n    return Tcg_IsModeEnabled() ? 4 : OPTIONS_COUNT;\n}") != NULL
            && strstr(storage, "static bool8 IsPcMainMenuExit(u8 option)") != NULL
-           && strstr(storage, "case OPTION_WITHDRAW:   return COMPOUND_STRING(\"DEFAULT DECKS\");") != NULL
-           && strstr(storage, "case OPTION_DEPOSIT:    return COMPOUND_STRING(\"CUSTOM DECKS\");") != NULL
-           && strstr(storage, "case OPTION_MOVE_MONS:  return COMPOUND_STRING(\"CURRENT DECK\");") != NULL
-           && strstr(storage, "Build and edit your own\\n20-card custom decks.") != NULL,
-              "TCG mode replaces the PC main menu with four deck options without changing vanilla labels");
+           && strstr(storage, "static const u8 sPcMenuTextDefaultDecks[] = _(\"DEFAULT DECKS\");") != NULL
+           && strstr(storage, "static const u8 sPcMenuTextCustomDecks[] = _(\"CUSTOM DECKS\");") != NULL
+           && strstr(storage, "static const u8 sPcMenuTextCurrentDeck[] = _(\"CURRENT DECK\");") != NULL
+           && strstr(storage, "case OPTION_WITHDRAW:   return sPcMenuTextDefaultDecks;") != NULL
+           && strstr(storage, "case OPTION_DEPOSIT:    return sPcMenuTextCustomDecks;") != NULL
+           && strstr(storage, "case OPTION_MOVE_MONS:  return sPcMenuTextCurrentDeck;") != NULL
+           && strstr(storage, "static const u8 sPcMenuDescCustomDecks[] = _(\"Build and edit your own\\n20-card custom decks.\");") != NULL
+           && strstr(storage, "case OPTION_WITHDRAW:   return COMPOUND_STRING") == NULL,
+              "TCG mode replaces the PC main menu with four deck options using persistent strings without changing vanilla labels");
         Check(strstr(storage, "if (Tcg_IsModeEnabled())\n            {\n                SyncTcgPokedexFlags();\n                if (task->tInput == OPTION_WITHDRAW)") != NULL
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_DEFAULT_DECKS;\n                    SyncDefaultDecksToBoxes();\n                    SetCurrentBox(gTcgBattleState.pcDefaultBox);\n                    EnterPokeStorage(OPTION_SELECT_MON);") != NULL
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_CUSTOM_DECKS;\n                    SyncCustomDecksToBoxes();\n                    SetCurrentBox(gTcgBattleState.pcCustomBox);\n                    EnterPokeStorage(OPTION_MOVE_MONS);") != NULL
@@ -4864,6 +4868,11 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(playerController, "if (data[7] != 0)\n                TcgAnim_RestoreBattleLayerForAnimation(animId);") != NULL
            && strstr(opponentController, "if (data[12] != 0)") != NULL,
               "Trainer/Power tasks restore the battle layer only after an animation actually starts");
+
+        Check(strstr(playerController, "static const u8 sText_TcgRetreatDescription[] = _(\"Switch Active POKéMON with\\na Bench POKéMON.\");") != NULL
+           && strstr(playerController, "desc = sText_TcgRetreatDescription;") != NULL
+           && strstr(playerController, "desc = COMPOUND_STRING(") == NULL,
+              "battle move info Retreat uses the persistent charmap description instead of a dead compound-literal pointer");
     }
 
     if (tcgMessage != NULL && tcgText != NULL && tcgAttackRules != NULL)
