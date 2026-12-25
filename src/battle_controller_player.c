@@ -146,7 +146,6 @@ static bool8 TcgPlayer_TryUsePower(enum BattlerId battler, u8 slot);
 #define TCG_POWER_PICKER_MAX 20
 static EWRAM_DATA u16 sTcgPowerPickerCards[TCG_POWER_PICKER_MAX];
 static const u8 sText_Free[] = _("FREE");
-static const u8 sText_CostSlash[] = _("COST/");
 static const u8 sText_Dash[] = _("-");
 static const u8 sText_Colorless[] = _("C");
 static const u8 sText_TcgRetreatDescription[] = _("Switch Active POKéMON with\na Bench POKéMON.");
@@ -230,6 +229,7 @@ static void ReloadMoveNames(enum BattlerId battler);
 static u32 CheckTypeEffectiveness(enum BattlerId battlerAtk, enum BattlerId battlerDef);
 static u32 CheckTargetTypeEffectiveness(enum BattlerId battler);
 static void MoveSelectionDisplayMoveEffectiveness(u32 foeEffectiveness, enum BattlerId battler);
+static const u8 *GetMoveEffectivenessIcon(u32 foeEffectiveness);
 
 static void (*const sPlayerBufferCommands[CONTROLLER_CMDS_COUNT])(enum BattlerId battler) =
 {
@@ -5324,12 +5324,32 @@ static void TcgMoveSelectionDisplayMoveType(enum BattlerId battler)
 
     if (dmg > 0)
     {
-        u8 *ptr = ConvertIntToDecimalStringN(gDisplayedStringBattle, dmg, STR_CONV_MODE_LEFT_ALIGN, 3);
-        StringCopy(ptr, TCG_TEXT_DAMAGE_SUFFIX);
+        u8 *ptr = StringCopy(gDisplayedStringBattle, TCG_TEXT_DAMAGE_PREFIX);
+        ptr = ConvertIntToDecimalStringN(ptr, dmg, STR_CONV_MODE_LEFT_ALIGN, 3);
+        if (B_SHOW_EFFECTIVENESS && !bench
+         && gTcgBattleState.opponentActiveRevealed)
+        {
+            const u8 *icon = GetMoveEffectivenessIcon(CheckTargetTypeEffectiveness(battler));
+
+            if (icon[0] != EOS)
+            {
+                *ptr++ = CHAR_SPACE;
+                StringCopy(ptr, icon);
+            }
+            else
+            {
+                *ptr = EOS;
+            }
+        }
+        else
+        {
+            *ptr = EOS;
+        }
     }
     else
     {
-        StringCopy(gDisplayedStringBattle, sText_Dash);
+        u8 *ptr = StringCopy(gDisplayedStringBattle, TCG_TEXT_DAMAGE_PREFIX);
+        StringCopy(ptr, sText_Dash);
     }
 
     BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_TYPE);
@@ -5346,18 +5366,14 @@ static void TcgMoveSelectionDisplayMoveDescription(enum BattlerId battler)
         ? GetTcgCardInfo(GetMonCardId(&gParties[B_TRAINER_PLAYER][sTcgBenchMoveSlot]))
         : TcgPlayer_GetMoveInfo(&costEnergySlot, &puppetMaster);
     enum Move move = bench ? TcgBenchMoveAt(info, slot) : moveInfo->moves[slot];
-    u16 pwr = GetMovePower(move);
-    u16 acc = GetMoveAccuracy(move);
-    enum DamageCategory cat = GetBattleMoveCategory(move);
     const u8 *desc = GetMoveDescription(move);
+    u8 *descEnd;
 
     (void)costEnergySlot;
     (void)puppetMaster;
 
     if (move == MOVE_RETREAT)
     {
-        pwr = 0;
-        acc = 0;
         desc = sText_TcgRetreatDescription;
     }
     else if (info != NULL && move != MOVE_NONE)
@@ -5373,59 +5389,33 @@ static void TcgMoveSelectionDisplayMoveDescription(enum BattlerId battler)
         // if their projected move list does not follow that layout.
         if (slot == 0 && hasPower)
         {
-            pwr = 0;
             if (info->powerDescription != NULL && info->powerDescription[0] != EOS)
                 desc = info->powerDescription;
         }
         else if (slot == move1Slot || move == info->move1)
         {
-            pwr = info->move1Damage;
             if (info->move1Description != NULL && info->move1Description[0] != EOS)
                 desc = info->move1Description;
         }
         else if (slot == move2Slot || move == info->move2)
         {
-            pwr = info->move2Damage;
             if (info->move2Description != NULL && info->move2Description[0] != EOS)
                 desc = info->move2Description;
         }
     }
 
-    u8 pwr_num[3], acc_num[3];
-    u8 cat_desc[7] = _("CAT: ");
-    u8 pwr_desc[7] = _("DMG: ");
-    u8 acc_desc[7] = _("ACC: ");
-    u8 cat_start[] = _("{CLEAR_TO 3}");
-    u8 pwr_start[] = _("{CLEAR_TO 56}");
-    u8 acc_start[] = _("{CLEAR_TO 108}");
+    if (gCategoryIconSpriteId != 0xFF)
+    {
+        if (gCategoryIconSpriteId < MAX_SPRITES && gSprites[gCategoryIconSpriteId].inUse)
+            DestroySprite(&gSprites[gCategoryIconSpriteId]);
+        gCategoryIconSpriteId = 0xFF;
+    }
+
     LoadMessageBoxAndBorderGfx();
     DrawStdWindowFrame(B_WIN_MOVE_DESCRIPTION, FALSE);
-    if (pwr == 0)
-        StringCopy(pwr_num, gText_BattleSwitchWhich5);
-    else
-        ConvertIntToDecimalStringN(pwr_num, pwr, STR_CONV_MODE_LEFT_ALIGN, 3);
-    if (acc < 2)
-        StringCopy(acc_num, gText_BattleSwitchWhich5);
-    else
-        ConvertIntToDecimalStringN(acc_num, acc, STR_CONV_MODE_LEFT_ALIGN, 3);
-    StringCopy(gDisplayedStringBattle, cat_start);
-    StringAppend(gDisplayedStringBattle, cat_desc);
-    StringAppend(gDisplayedStringBattle, pwr_start);
-    StringAppend(gDisplayedStringBattle, pwr_desc);
-    StringAppend(gDisplayedStringBattle, pwr_num);
-    StringAppend(gDisplayedStringBattle, acc_start);
-    StringAppend(gDisplayedStringBattle, acc_desc);
-    StringAppend(gDisplayedStringBattle, acc_num);
-    u8 *descStart = StringAppend(gDisplayedStringBattle, gText_NewLine);
-    u8 *descEnd = StringAppend(gDisplayedStringBattle, desc);
-    WrapFontIdToFit(descStart, descEnd, FONT_NORMAL, WindowWidthPx(B_WIN_MOVE_DESCRIPTION));
+    descEnd = StringCopy(gDisplayedStringBattle, desc);
+    WrapFontIdToFit(gDisplayedStringBattle, descEnd, FONT_NORMAL, WindowWidthPx(B_WIN_MOVE_DESCRIPTION));
     BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_DESCRIPTION);
-
-    if (gCategoryIconSpriteId == 0xFF)
-        gCategoryIconSpriteId = CreateSprite(&gSpriteTemplate_CategoryIcons, 38, 64, 1);
-
-    StartSpriteAnim(&gSprites[gCategoryIconSpriteId], cat);
-
     CopyWindowToVram(B_WIN_MOVE_DESCRIPTION, COPYWIN_FULL);
 }
 
@@ -7760,43 +7750,47 @@ static u32 CheckTargetTypeEffectiveness(enum BattlerId battler)
     return foeEffectiveness; // fallthrough for any other circumstance
 }
 
-static void MoveSelectionDisplayMoveEffectiveness(u32 foeEffectiveness, enum BattlerId battler)
+static const u8 *GetMoveEffectivenessIcon(u32 foeEffectiveness)
 {
     static const u8 noIcon[] =  _("");
     static const u8 effectiveIcon[] =  _("{CIRCLE_HOLLOW}");
     static const u8 superEffectiveIcon[] =  _("{COLOR_HIGHLIGHT_SHADOW 6 14 0}{CIRCLE_DOT}");
     static const u8 notVeryEffectiveIcon[] =  _("{COLOR_HIGHLIGHT_SHADOW 3 14 4}{TRIANGLE}");
     static const u8 immuneIcon[] =  _("{COLOR_HIGHLIGHT_SHADOW 1 14 2}{BIG_MULT_X}");
-    struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
+
+    switch (foeEffectiveness)
+    {
+    case EFFECTIVENESS_SUPER_EFFECTIVE:
+        return superEffectiveIcon;
+    case EFFECTIVENESS_NOT_VERY_EFFECTIVE:
+        return notVeryEffectiveIcon;
+    case EFFECTIVENESS_NO_EFFECT:
+        return immuneIcon;
+    case EFFECTIVENESS_NORMAL:
+        return effectiveIcon;
+    default:
+    case EFFECTIVENESS_CANNOT_VIEW:
+        return noIcon;
+    }
+}
+
+static void MoveSelectionDisplayMoveEffectiveness(u32 foeEffectiveness, enum BattlerId battler)
+{
+    struct ChooseMoveStruct *moveInfo;
     u8 *txtPtr;
 
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
-        txtPtr = StringCopy(gDisplayedStringBattle, sText_CostSlash);
-    else
-        txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfacePP);
+    {
+        // TCG shows the indicator next to DAMAGE/ in the lower info line.
+        MoveSelectionDisplayMoveType(battler);
+        return;
+    }
+
+    moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
+    txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfacePP);
 
     if (!IsBattleMoveStatus(moveInfo->moves[gMoveSelectionCursor[battler]]))
-    {
-        switch (foeEffectiveness)
-        {
-        case EFFECTIVENESS_SUPER_EFFECTIVE:
-            StringCopy(txtPtr, superEffectiveIcon);
-            break;
-        case EFFECTIVENESS_NOT_VERY_EFFECTIVE:
-            StringCopy(txtPtr, notVeryEffectiveIcon);
-            break;
-        case EFFECTIVENESS_NO_EFFECT:
-            StringCopy(txtPtr, immuneIcon);
-            break;
-        case EFFECTIVENESS_NORMAL:
-            StringCopy(txtPtr, effectiveIcon);
-            break;
-        default:
-        case EFFECTIVENESS_CANNOT_VIEW:
-            StringCopy(txtPtr, noIcon);
-            break;
-        }
-    }
+        StringCopy(txtPtr, GetMoveEffectivenessIcon(foeEffectiveness));
 
     BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_PP);
 }

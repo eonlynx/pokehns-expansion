@@ -142,7 +142,7 @@ extern const u8 TCG_TEXT_ACTION_MENU_BENCH_BOTH_GRAY[];
 extern const u8 TCG_TEXT_ACTION_MENU_FOE[];
 extern const u8 TCG_TEXT_RETREAT_LABEL[];
 extern const u8 TCG_TEXT_COST_PREFIX[];
-extern const u8 TCG_TEXT_DAMAGE_SUFFIX[];
+extern const u8 TCG_TEXT_DAMAGE_PREFIX[];
 extern const u8 TCG_TEXT_PARTNER_PREFIX[];
 
 // --- Trainer target selection ------------------------------------------------

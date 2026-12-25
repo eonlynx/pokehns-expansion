@@ -4962,6 +4962,24 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(playerController, "if (GetBattlerSide(b) == B_SIDE_OPPONENT\n             && !gTcgBattleState.opponentActiveRevealed)\n                continue;") != NULL
            && strstr(opponentController, "gTcgBattleState.opponentActiveRevealed = TRUE;\n    gBattleResources->bufferA[battler][1] = gBattlerPartyIndexes[battler];") != NULL,
               "player-first setup keeps the rival Active healthbox and sprite hidden until the rival send-out reveal");
+
+        Check(CountSubstring(playerController, "u8 cat_desc[7] = _(\"CAT: \");") == 1
+           && CountSubstring(playerController, "u8 pwr_desc[7] = _(\"DMG: \");") == 0
+           && CountSubstring(playerController, "u8 acc_desc[7] = _(\"ACC: \");") == 1
+           && strstr(playerController, "descEnd = StringCopy(gDisplayedStringBattle, desc);") != NULL
+           && strstr(playerController, "WrapFontIdToFit(gDisplayedStringBattle, descEnd, FONT_NORMAL, WindowWidthPx(B_WIN_MOVE_DESCRIPTION));") != NULL
+           && strstr(playerController, "ptr = StringCopy(gDisplayedStringBattle, TCG_TEXT_DAMAGE_PREFIX);") != NULL
+           && strstr(playerController, "GetMoveEffectivenessIcon(CheckTargetTypeEffectiveness(battler))") != NULL
+           && strstr(playerController, "u8 *ptr = StringCopy(gDisplayedStringBattle, TCG_TEXT_DAMAGE_PREFIX);\n        StringCopy(ptr, sText_Dash);") != NULL
+           && strstr(playerController, "MoveSelectionDisplayMoveType(battler);\n        return;") != NULL,
+              "TCG move info shows only the description and formats right panel as COST/ and DAMAGE/ plus effectiveness icon");
+    }
+
+    if (tcgText != NULL)
+    {
+        Check(strstr(tcgText, "const u8 TCG_TEXT_DAMAGE_PREFIX[] = _(\"DAMAGE/\");") != NULL
+           && strstr(tcgText, "TCG_TEXT_DAMAGE_SUFFIX") == NULL,
+              "TCG damage label uses the DAMAGE/ prefix");
     }
 
     if (tcgMessage != NULL && tcgText != NULL && tcgAttackRules != NULL)
