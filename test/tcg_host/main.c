@@ -2701,7 +2701,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "skills[6 * 32 + 12 + c] = sCardDataHeaderTiles[c];") != NULL
            && strstr(summary, "skills[13 * 32 + 12 + c] = sRecordHeaderTiles[c];") != NULL
            && strstr(summary, "info[13 * 32 + 12 + c] = sCardMemoHeaderTiles[c];") != NULL,
-              "HP shows the spaced 60/ 60 format, EXP labels align with vanilla and CARD DATA/RECORD are baked image headers");
+              "HP shows the spaced 60/ 60 format, EXP labels align with vanilla and DATA/RECORD are baked image headers");
         Check(strstr(summary, "if (cardInfo != NULL)\n    {\n        text = gText_None;\n    }\n    else if (sMonSummaryScreen->summary.item == ITEM_ENIGMA_BERRY_E_READER") != NULL
            && strstr(summary, "if (cardInfo != NULL)\n    {\n        text = gText_None;\n    }\n    else if (sMonSummaryScreen->summary.ribbonCount == 0)") != NULL
            && strstr(summary, "sText_CardKind") == NULL,

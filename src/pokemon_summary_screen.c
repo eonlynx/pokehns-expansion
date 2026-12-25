@@ -4086,11 +4086,11 @@ static void TcgPatchSummaryTilemaps(void)
         info[10 * 32 + c] = info[15 * 32 + c];
     }
 
-    // Rename the card memo header now that it is shared by Pokémon and Trainer cards.
+    // Rename the memo and data headers now that they apply to all cards.
     for (c = 0; c < (int)ARRAY_COUNT(sCardMemoHeaderTiles); c++)
         info[13 * 32 + 12 + c] = sCardMemoHeaderTiles[c];
 
-    // Rename the card stats and collection/record headers.
+    // Rename the data and collection/record headers.
     for (c = 12; c <= 18; c++)
         skills[13 * 32 + c] = 0x208D;
     for (c = 0; c < (int)ARRAY_COUNT(sRecordHeaderTiles); c++)
