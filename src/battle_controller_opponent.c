@@ -1192,6 +1192,9 @@ static void TcgOpponent_BeginActiveReveal(enum BattlerId battler)
 {
     u8 trainerId = gBattleStruct->trainerSlideSpriteIds[battler];
 
+    // The actual send-out starts here; from this point restoring sprites or
+    // healthboxes during the reveal animation is allowed to show this side.
+    gTcgBattleState.opponentActiveRevealed = TRUE;
     gBattleResources->bufferA[battler][1] = gBattlerPartyIndexes[battler];
 
     // Reuse the exact intro send-out: slide the rival Trainer, throw the Ball
@@ -1219,6 +1222,7 @@ static void TcgOpponent_BeginActiveReveal(enum BattlerId battler)
 
 static void TcgOpponent_FinishActiveReveal(enum BattlerId battler)
 {
+    gTcgBattleState.opponentActiveRevealed = TRUE;
     if (gHealthboxSpriteIds[battler] < MAX_SPRITES
      && gSprites[gHealthboxSpriteIds[battler]].inUse)
     {

@@ -1825,15 +1825,34 @@ void SetHealthboxSpriteVisible(u8 healthboxSpriteId)
     {
         u8 rightId;
         u8 barId;
+        u8 activeBattler;
 
         if (healthboxSpriteId >= MAX_SPRITES || !gSprites[healthboxSpriteId].inUse)
             return;
 
+        // Player-first setup keeps the rival Trainer on screen until the rival
+        // Active is actually sent out after Turn 1. No animation/item restore
+        // may reveal its pre-built healthbox before that handshake.
+        activeBattler = gSprites[healthboxSpriteId].hMain_Battler;
+        if (activeBattler < MAX_BATTLERS_COUNT
+         && GetBattlerSide(activeBattler) == B_SIDE_OPPONENT
+         && !gTcgBattleState.opponentActiveRevealed)
+        {
+            rightId = gSprites[healthboxSpriteId].oam.affineParam;
+            barId = gSprites[healthboxSpriteId].hMain_HealthBarSpriteId;
+            gSprites[healthboxSpriteId].invisible = TRUE;
+            if (rightId < MAX_SPRITES && gSprites[rightId].inUse)
+                gSprites[rightId].invisible = TRUE;
+            if (barId < MAX_SPRITES && gSprites[barId].inUse)
+                gSprites[barId].invisible = TRUE;
+            return;
+        }
+
         TCG_LOG("[TCG-HPBOX] visible id=%d battler=%d wasInv=%d hp=%d revealed=%d benchP=%d benchO=%d",
-                healthboxSpriteId, gSprites[healthboxSpriteId].hMain_Battler,
+                healthboxSpriteId, activeBattler,
                 gSprites[healthboxSpriteId].invisible,
-                gSprites[healthboxSpriteId].hMain_Battler < MAX_BATTLERS_COUNT
-                    ? gBattleMons[gSprites[healthboxSpriteId].hMain_Battler].hp : -1,
+                activeBattler < MAX_BATTLERS_COUNT
+                    ? gBattleMons[activeBattler].hp : -1,
                 gTcgBattleState.opponentActiveRevealed,
                 TcgBench_IsVisible(B_SIDE_PLAYER), TcgBench_IsVisible(B_SIDE_OPPONENT));
         gSprites[healthboxSpriteId].invisible = FALSE;

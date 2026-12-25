@@ -453,6 +453,9 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
     }
     if (TcgBattlerVisual_IsSwitchHeld(GetBattlerSide(battler)))
         return; // the retreat hold owns the two switch halves
+    if (GetBattlerSide(battler) == B_SIDE_OPPONENT
+     && !gTcgBattleState.opponentActiveRevealed)
+        return; // the rival Active/Trainer reveal owns that box until sent out
 
     spriteId = gBattlerSpriteIds[battler];
     if (gBattleStruct != NULL
@@ -692,6 +695,9 @@ void TcgField_RefreshVisuals(void)
 
         if (species == SPECIES_NONE || hp == 0)
             continue;
+        if (GetBattlerSide(b) == B_SIDE_OPPONENT
+         && !gTcgBattleState.opponentActiveRevealed)
+            continue;
 
         if (gBattlerSpriteIds[b] < MAX_SPRITES && gSprites[gBattlerSpriteIds[b]].inUse)
         {
@@ -818,6 +824,9 @@ static void TcgSettleBattlerVisual(u8 side)
     battler = GetBattlerAtPosition(side == B_SIDE_PLAYER
         ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT);
     if (battler >= gBattlersCount)
+        return;
+    if (GetBattlerSide(battler) == B_SIDE_OPPONENT
+     && !gTcgBattleState.opponentActiveRevealed)
         return;
 
     SyncBattlerStructFromPartyMon(battler);
@@ -1534,6 +1543,9 @@ void TcgBattlerVisual_Refresh(u8 side, u8 mode)
         return;
 
     SyncBattlerStructFromPartyMon(battler);
+    if (GetBattlerSide(battler) == B_SIDE_OPPONENT
+     && !gTcgBattleState.opponentActiveRevealed)
+        return;
     if (mode == TCG_VISUAL_EVOLVE || mode == TCG_VISUAL_DEVOLVE)
         TcgClearBattlerEffects(battler);
     mon = GetBattlerMon(battler);

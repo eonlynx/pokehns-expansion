@@ -452,6 +452,9 @@ static void CompleteWhenUsedHand(enum BattlerId battler)
         for (u8 b = 0; b < gBattlersCount; b++)
         {
             SyncBattlerStructFromPartyMon(b);
+            if (GetBattlerSide(b) == B_SIDE_OPPONENT
+             && !gTcgBattleState.opponentActiveRevealed)
+                continue;
             if (gBattlerSpriteIds[b] < MAX_SPRITES && gSprites[gBattlerSpriteIds[b]].inUse)
             {
                 BattleLoadMonSpriteGfx(GetBattlerMon(b), b);

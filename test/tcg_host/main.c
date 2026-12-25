@@ -4954,6 +4954,14 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(playerController, "desc = sText_TcgRetreatDescription;") != NULL
            && strstr(playerController, "desc = COMPOUND_STRING(") == NULL,
               "battle move info Retreat uses the persistent charmap description instead of a dead compound-literal pointer");
+
+        Check(strstr(battleInterface, "activeBattler = gSprites[healthboxSpriteId].hMain_Battler;") != NULL
+           && strstr(battleInterface, "&& GetBattlerSide(activeBattler) == B_SIDE_OPPONENT\n         && !gTcgBattleState.opponentActiveRevealed)") != NULL
+           && strstr(tcgVisual, "if (GetBattlerSide(battler) == B_SIDE_OPPONENT\n     && !gTcgBattleState.opponentActiveRevealed)\n        return;") != NULL
+           && strstr(tcgVisual, "if (GetBattlerSide(b) == B_SIDE_OPPONENT\n         && !gTcgBattleState.opponentActiveRevealed)\n            continue;") != NULL
+           && strstr(playerController, "if (GetBattlerSide(b) == B_SIDE_OPPONENT\n             && !gTcgBattleState.opponentActiveRevealed)\n                continue;") != NULL
+           && strstr(opponentController, "gTcgBattleState.opponentActiveRevealed = TRUE;\n    gBattleResources->bufferA[battler][1] = gBattlerPartyIndexes[battler];") != NULL,
+              "player-first setup keeps the rival Active healthbox and sprite hidden until the rival send-out reveal");
     }
 
     if (tcgMessage != NULL && tcgText != NULL && tcgAttackRules != NULL)
