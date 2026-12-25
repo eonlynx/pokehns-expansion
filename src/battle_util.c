@@ -7936,6 +7936,14 @@ static s8 TcgMoveCoinRequirement(struct BattleContext *ctx, const struct TcgCard
         desc = info->move1Description;
     else if (slot == 1 && info->move2Description != NULL)
         desc = info->move2Description;
+    if (desc == NULL || desc[0] == EOS)
+    {
+        // Shared descriptions store NULL on the card and use the move table.
+        if (slot == 0 && info->move1 != MOVE_NONE)
+            desc = GetMoveDescription(info->move1);
+        else if (slot == 1 && info->move2 != MOVE_NONE)
+            desc = GetMoveDescription(info->move2);
+    }
 
     if (desc == NULL || desc[0] == EOS)
         return -1; // No text: keep the legacy per-effect default.

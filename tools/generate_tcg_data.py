@@ -22,6 +22,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import tcg_asm_parser
 from tcg_species_names import is_species_derived_card_name, load_species_names
+from tcg_move_text import (
+    can_use_move_table_description,
+    can_use_move_table_name,
+    load_move_text,
+)
 
 OUTPUTS = {}
 
@@ -1129,6 +1134,7 @@ def main():
         f.write('#include "constants/tcg_cards.h"\n\n')
 
         species_names = load_species_names(ROOT)
+        move_text = load_move_text(ROOT)
         emitted_strings = {}
         def write_card_string(prefix, cid, text):
             key = esc_c(text)
@@ -1148,12 +1154,20 @@ def main():
             if c['powerName']:
                 write_card_string('sCardPwrName', cid, c['powerName'])
                 write_card_string('sCardPwrDesc', cid, c['powerDesc'])
-            if c['move1Name']:
-                write_card_string('sCardM1Name', cid, c['move1Name'])
-                write_card_string('sCardM1Desc', cid, c['move1Desc'])
-            if c['move2Name']:
-                write_card_string('sCardM2Name', cid, c['move2Name'])
-                write_card_string('sCardM2Desc', cid, c['move2Desc'])
+            for slot in (1, 2):
+                move_field = f'move{slot}'
+                name_field = f'{move_field}Name'
+                desc_field = f'{move_field}Desc'
+                move_name = c[name_field]
+                move_desc = c[desc_field]
+                derive_move_name = can_use_move_table_name(c[move_field], move_name, move_text)
+                derive_move_desc = can_use_move_table_description(c[move_field], move_desc, move_text)
+                c[f'{move_field}NameFromTable'] = derive_move_name
+                c[f'{move_field}DescFromTable'] = derive_move_desc
+                if move_name and not derive_move_name:
+                    write_card_string(f'sCardM{slot}Name', cid, move_name)
+                if move_name and move_desc and not derive_move_desc:
+                    write_card_string(f'sCardM{slot}Desc', cid, move_desc)
 
         f.write('\nconst struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {\n')
         f.write('    [0] = {0},\n')
@@ -1185,10 +1199,16 @@ def main():
             f.write(f'        .move2Damage = {c["move2Damage"]},\n')
             f.write(f'        .move1Effect = {c["move1Effect"]},\n')
             f.write(f'        .move2Effect = {c["move2Effect"]},\n')
-            f.write(f'        .move1Name = {f"sCardM1Name_{cid}" if c["move1Name"] else "NULL"},\n')
-            f.write(f'        .move1Description = {f"sCardM1Desc_{cid}" if c["move1Name"] else "NULL"},\n')
-            f.write(f'        .move2Name = {f"sCardM2Name_{cid}" if c["move2Name"] else "NULL"},\n')
-            f.write(f'        .move2Description = {f"sCardM2Desc_{cid}" if c["move2Name"] else "NULL"},\n')
+            for slot in (1, 2):
+                move_field = f'move{slot}'
+                move_name = c[f'{move_field}Name']
+                move_desc = c[f'{move_field}Desc']
+                name_expr = (f'sCardM{slot}Name_{cid}'
+                             if move_name and not c[f'{move_field}NameFromTable'] else 'NULL')
+                desc_expr = (f'sCardM{slot}Desc_{cid}'
+                             if move_name and move_desc and not c[f'{move_field}DescFromTable'] else 'NULL')
+                f.write(f'        .{move_field}Name = {name_expr},\n')
+                f.write(f'        .{move_field}Description = {desc_expr},\n')
 
             c1_str = ', '.join(f'[{k}] = {v}' for k, v in c['move1Cost'].items())
             c2_str = ', '.join(f'[{k}] = {v}' for k, v in c['move2Cost'].items())

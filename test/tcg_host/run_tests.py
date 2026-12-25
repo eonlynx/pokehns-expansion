@@ -38,7 +38,7 @@ HOST_SOURCES = [
     "src/tcg_text.c",
 ]
 
-MIN_CHECKS = 2158
+MIN_CHECKS = 2157
 
 
 def find_compiler():
@@ -438,6 +438,134 @@ def verify_tcg_card_name_dedup():
     )
 
 
+def verify_tcg_move_text_dedup():
+    """Audit move-name/description sharing while preserving distinct card text."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from tcg_move_text import (
+        can_use_move_table_description,
+        can_use_move_table_name,
+        load_move_text,
+        unescape_c,
+    )
+
+    moves = load_move_text(ROOT)
+    cards_text = (ROOT / "src/data/tcg_cards.h").read_text(encoding="utf-8", errors="replace")
+    raw = {
+        match.group(1): match.group(2)
+        for match in re.finditer(
+            r'static const u8 (sCardM[12](?:Name|Desc)_\d+)\[\] = _\("((?:\\.|[^"\\])*)"\);',
+            cards_text,
+        )
+    }
+    aliases = {
+        match.group(1): match.group(2)
+        for match in re.finditer(
+            r"^#define (sCardM[12](?:Name|Desc)_\d+) (sCardM[12](?:Name|Desc)_\d+)\s*$",
+            cards_text,
+            re.M,
+        )
+    }
+
+    def resolve(symbol):
+        chain = []
+        seen = set()
+        current = symbol
+        while True:
+            if current in seen:
+                raise SystemExit(f"ERROR: cyclic move text alias chain at {symbol}")
+            seen.add(current)
+            chain.append(current)
+            if current in raw:
+                return chain, unescape_c(raw[current])
+            if current not in aliases:
+                raise SystemExit(f"ERROR: dangling move text symbol {current} (from {symbol})")
+            current = aliases[current]
+
+    blocks = re.findall(r"\[(\d+)\] = \{(.*?)\n    \},", cards_text, re.S)
+    cards = {int(sid): body for sid, body in blocks}
+    used_symbols = set()
+    name_null = 0
+    name_explicit = 0
+    desc_null = 0
+    desc_explicit = 0
+
+    for cid, body in sorted(cards.items()):
+        for slot in (1, 2):
+            move_match = re.search(rf"\.move{slot} = ([^,\n]+),", body)
+            name_match = re.search(rf"\.move{slot}Name = ([^,\n]+),", body)
+            desc_match = re.search(rf"\.move{slot}Description = ([^,\n]+),", body)
+            if not (move_match and name_match and desc_match):
+                raise SystemExit(f"ERROR: card {cid} slot {slot} missing move fields")
+            move = move_match.group(1).strip()
+            name_symbol = name_match.group(1).strip()
+            desc_symbol = desc_match.group(1).strip()
+            move_info = moves.get(move)
+            if move == "MOVE_NONE":
+                if name_symbol != "NULL" or desc_symbol != "NULL":
+                    raise SystemExit(f"ERROR: inactive card {cid} slot {slot} stores move text")
+                continue
+            if move_info is None or not move_info.get("name"):
+                raise SystemExit(f"ERROR: card {cid} slot {slot} move {move} missing from moves_info.h")
+
+            if name_symbol == "NULL":
+                name_null += 1
+            else:
+                chain, display = resolve(name_symbol)
+                used_symbols.update(chain)
+                if can_use_move_table_name(move, display, moves):
+                    raise SystemExit(
+                        f"ERROR: card {cid} slot {slot} still duplicates move name {display!r}"
+                    )
+                name_explicit += 1
+
+            if desc_symbol == "NULL":
+                if move_info.get("description") is None:
+                    raise SystemExit(
+                        f"ERROR: card {cid} slot {slot} has no move description fallback for {move}"
+                    )
+                desc_null += 1
+            else:
+                chain, display = resolve(desc_symbol)
+                used_symbols.update(chain)
+                if can_use_move_table_description(move, display, moves):
+                    raise SystemExit(
+                        f"ERROR: card {cid} slot {slot} still duplicates move description {display!r}"
+                    )
+                desc_explicit += 1
+
+    all_symbols = set(raw) | set(aliases)
+    unused_symbols = sorted(all_symbols - used_symbols)
+    if unused_symbols:
+        raise SystemExit(f"ERROR: unreferenced sCardM*Name/Desc symbols remain: {unused_symbols[:8]}")
+
+    def card_body(cid):
+        return dict(blocks)[str(cid)]
+
+    if moves["MOVE_POISON_POWDER"]["name"] != "Poisonpowder":
+        raise SystemExit("ERROR: canonical Poisonpowder move name changed unexpectedly")
+    if moves["MOVE_WHIRLWIND"]["name"] != "Whirlwind":
+        raise SystemExit("ERROR: canonical Whirlwind move name changed unexpectedly")
+    for cid, slot in ((4, 1), (4, 2), (14, 1), (111, 1), (111, 2), (255, 1), (340, 2)):
+        body = card_body(cid)
+        if f".move{slot}Name = NULL," not in body:
+            raise SystemExit(f"ERROR: card {cid} slot {slot} should reuse the move-table name")
+    body14 = card_body(14)
+    if ".move1Description = sCardM1Desc_14," not in body14:
+        raise SystemExit("ERROR: card 14 keeps its distinct Whirlwind description")
+    if ".move1Description = NULL," not in card_body(4):
+        raise SystemExit("ERROR: card 4 shares its identical Vine Whip description")
+    if str(card_body(194)).find(".move1Name = sCardM1Name_194,") < 0:
+        raise SystemExit("ERROR: long Magnemite attack name must remain explicit")
+    if str(card_body(255)).find(".move2Name = sCardM2Name_255,") < 0:
+        raise SystemExit("ERROR: long High Jump Kick name must remain explicit")
+
+    print(
+        f"[TCG MOVE TEXT PASS] {name_null} move names from moves_info ({name_explicit} explicit "
+        f"overrides), {desc_null} descriptions from moves_info ({desc_explicit} distinct card "
+        f"descriptions), {len(raw)} stored strings"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clean", action="store_true", help="remove build output before building")
@@ -454,6 +582,7 @@ def main():
     verify_hns_map_coverage()
     verify_hns_tcg_world()
     verify_tcg_card_name_dedup()
+    verify_tcg_move_text_dedup()
     return 0
 
 

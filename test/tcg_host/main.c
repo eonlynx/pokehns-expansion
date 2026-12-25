@@ -1402,15 +1402,20 @@ static void TestCatalogAndPowerSourceInvariants(void)
     Check(CountSubstring(cards, "EFFECT_TCG_SHIELD_NEXT_TURN") == 0, "legacy shield approximation was removed");
     Check(CountSubstring(cards, "EFFECT_TCG_DRAW_CARD") == 0, "legacy draw-1 approximation was removed");
     Check(CountEffectSlots(cards, "EFFECT_HIT")
-        - CountSubstring(cards, ".move1Name = NULL,")
-        - CountSubstring(cards, ".move2Name = NULL,") == 153,
-          "catalog has 153 plain hit slots");
+        - CountSubstring(cards, ".move1 = MOVE_NONE,")
+        - CountSubstring(cards, ".move2 = MOVE_NONE,") == 153,
+          "catalog has 153 active plain hit slots");
 
-    // TCG2 data differences.
-    Check(strstr(cards, "sCardM1Name_111[] = _(\"Dry Up\")") != NULL, "Moltres Lv37 uses Dry Up");
-    Check(strstr(cards, "sCardM2Name_111[] = _(\"Fire Wing\")") != NULL, "Moltres Lv37 uses Fire Wing");
-    Check(strstr(cards, "sCardM1Name_194[] = _(\"Superconductivity\")") != NULL, "Magnemite Lv15 uses Superconductivity");
-    Check(strstr(cards, "sCardM2Name_340[] = _(\"Clear Profit\")") != NULL, "Meowth Lv14 uses Clear Profit");
+    // TCG2 data differences. Short attack names come from the move table;
+    // names longer than the move-table's 12-byte entries stay on the card.
+    Check(strstr(moves, ".name = COMPOUND_STRING(\"Dry Up\"),") != NULL
+       && strstr(moves, ".name = COMPOUND_STRING(\"Fire Wing\"),") != NULL
+       && strstr(moves, ".name = COMPOUND_STRING(\"Clear Profit\"),") != NULL
+       && strstr(cards, "sCardM1Name_111[]") == NULL
+       && strstr(cards, "sCardM2Name_340[]") == NULL,
+          "Moltres Lv37 and Meowth Lv14 reuse canonical move-table attack names");
+    Check(strstr(cards, "sCardM1Name_194[] = _(\"Superconductivity\")") != NULL,
+          "long Magnemite Lv15 attack name remains an explicit card override");
 
     // Animation remaps are present in the catalog and move table.
     Check(CountSubstring(cards, ".move1 = MOVE_TEARFUL_LOOK,") == 3, "Sonicboom cards use Tearful Look's animation move");
@@ -2626,6 +2631,7 @@ static void TestTcgPhase4BSummaryInHost(void)
     if (tcgSrc != NULL)
     {
         Check(strstr(tcgSrc, "const u8 *TcgCard_GetMoveName(const struct TcgCardInfo *info, u8 slot)") != NULL
+           && strstr(tcgSrc, "if (move == MOVE_NONE)\n        return NULL;\n    if (name != NULL && name[0] != EOS)\n        return name;\n    return GetMoveName(move);") != NULL
            && strstr(tcgSrc, "void TcgCard_BuildMemoText(const struct TcgCardInfo *info, u8 *dst, u32 maxWidthPx)") != NULL
            && strstr(tcgSrc, "static u32 TcgWrapMemoPiece(u8 *dst, const u8 *src, u32 maxWidthPx, u32 fontId)") != NULL
            && strstr(tcgSrc, "static u32 TcgWrapMemoVariant(u8 *dst, const u8 *ability, const u8 *moves, u32 maxWidthPx, u32 fontId, bool8 join)") != NULL
@@ -4970,6 +4976,13 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(tcgText, "ch >= CHAR_A && ch <= CHAR_Z") != NULL
            && strstr(tcgText, "name[i] = EOS;") != NULL,
               "TcgCard_GetName derives title-cased names from canonical species text while preserving explicit overrides");
+    }
+
+    if (battleUtil != NULL)
+    {
+        Check(strstr(battleUtil, "if (slot == 0 && info->move1 != MOVE_NONE)\n            desc = GetMoveDescription(info->move1);") != NULL
+           && strstr(battleUtil, "else if (slot == 1 && info->move2 != MOVE_NONE)\n            desc = GetMoveDescription(info->move2);") != NULL,
+              "coin-flip text detection falls back to the canonical move description when the card shares it");
     }
 
     free(tcgSrc);

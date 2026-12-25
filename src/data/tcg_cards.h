@@ -8,1851 +8,867 @@
 #include "constants/tcg_cards.h"
 
 static const u8 sCardDesc_1[] = _("Beginning Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_1[] = _("Tackle");
 static const u8 sCardM1Desc_1[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
-static const u8 sCardM2Name_1[] = _("Razor Leaf");
 static const u8 sCardM2Desc_1[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
 static const u8 sCardDesc_2[] = _("Ambition Pokémon\nCommon Rarity");
-static const u8 sCardM1Name_2[] = _("Leech Seed");
-static const u8 sCardM1Desc_2[] = _("Heals 20 HP of damage from\nthis Pokémon.");
 static const u8 sCardDesc_3[] = _("Sky Flying Pokémon\nUncommon Rarity");
-static const u8 sCardM1Name_3[] = _("First Aid");
-#define sCardM1Desc_3 sCardM1Desc_2
-static const u8 sCardM2Name_3[] = _("Poison Seed");
-static const u8 sCardM2Desc_3[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
 static const u8 sCardDesc_4[] = _("Psychic Battle\nUncommon Rarity");
-static const u8 sCardM1Name_4[] = _("Vine Whip");
-#define sCardM1Desc_4 sCardM2Desc_1
-static const u8 sCardM2Name_4[] = _("Poisonpowder");
-#define sCardM2Desc_4 sCardM2Desc_3
 static const u8 sCardDesc_5[] = _("Beginning Pokémon\nUncommon Rarity");
-#define sCardM1Name_5 sCardM1Name_2
-#define sCardM1Desc_5 sCardM1Desc_2
-#define sCardM2Name_5 sCardM1Name_4
 static const u8 sCardM2Desc_5[] = _("Deals 40 HP damage to the\nDefending Pokémon.");
 static const u8 sCardName_6[] = _("Dark Ivysaur");
 static const u8 sCardDesc_6[] = _("Ambition Pokémon\nUncommon Rarity");
 static const u8 sCardPwrName_6[] = _("Vine Pull");
 static const u8 sCardPwrDesc_6[] = _("Switch 1 foe Benched Pokémon\nto Active when retreating.");
-static const u8 sCardM1Name_6[] = _("Fury Strikes");
 static const u8 sCardM1Desc_6[] = _("Deal 10 HP to 3 random\nfoe Pokemon.");
 static const u8 sCardDesc_7[] = _("Promo Pokémon\nRare Rarity");
 static const u8 sCardPwrName_7[] = _("Solar Power");
 static const u8 sCardPwrDesc_7[] = _("Remove all special status\nfrom both Active Pokémon.");
-static const u8 sCardM1Name_7[] = _("Mega Drain");
-#define sCardM1Desc_7 sCardM1Desc_2
 static const u8 sCardDesc_8[] = _("Legendary Power\nRare Rarity");
 static const u8 sCardPwrName_8[] = _("Energy Trans");
 static const u8 sCardPwrDesc_8[] = _("Move 1 Grass Energy from\nyour Bench to Active.");
-static const u8 sCardM1Name_8[] = _("Solarbeam");
-static const u8 sCardM1Desc_8[] = _("Deals 60 HP damage to the\nDefending Pokémon.");
 #define sCardDesc_9 sCardDesc_7
 #define sCardPwrName_9 sCardPwrName_8
 #define sCardPwrDesc_9 sCardPwrDesc_8
-#define sCardM1Name_9 sCardM1Name_8
-#define sCardM1Desc_9 sCardM1Desc_8
 static const u8 sCardName_10[] = _("Dark Venusaur");
 static const u8 sCardDesc_10[] = _("Ambition Pokémon\nRare Rarity");
 static const u8 sCardM1Name_10[] = _("Horrid Pollen");
-#define sCardM1Desc_10 sCardM2Desc_3
 static const u8 sCardDesc_11[] = _("Legendary Power\nCommon Rarity");
-static const u8 sCardM1Name_11[] = _("String Shot");
-static const u8 sCardM1Desc_11[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
 #define sCardDesc_12 sCardDesc_4
 static const u8 sCardPwrName_12[] = _("Green Shield");
 static const u8 sCardPwrDesc_12[] = _("Your Grass Pokémon ignore\nWeakness while in play.");
 static const u8 sCardM1Name_12[] = _("Mysterious Powder");
-static const u8 sCardM1Desc_12[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
 static const u8 sCardDesc_13[] = _("Legendary Power\nUncommon Rarity");
-static const u8 sCardM1Name_13[] = _("Stiffen");
 static const u8 sCardM1Desc_13[] = _("Flip coin. Heads: block\nattack damage next turn.");
-static const u8 sCardM2Name_13[] = _("Stun Spore");
-#define sCardM2Desc_13 sCardM1Desc_11
 #define sCardDesc_14 sCardDesc_13
-static const u8 sCardM1Name_14[] = _("Whirlwind");
 static const u8 sCardM1Desc_14[] = _("20 HP. Switch foe Active\nwith a Benched mon.");
-#define sCardM2Name_14 sCardM1Name_7
-#define sCardM2Desc_14 sCardM1Desc_2
 #define sCardDesc_15 sCardDesc_1
-static const u8 sCardM1Name_15[] = _("Poison Sting");
 static const u8 sCardM1Desc_15[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
 static const u8 sCardDesc_16[] = _("Psychic Battle\nCommon Rarity");
-static const u8 sCardM1Name_16[] = _("Peck");
-#define sCardM1Desc_16 sCardM1Desc_1
-static const u8 sCardM2Name_16[] = _("Poison Horn");
-#define sCardM2Desc_16 sCardM2Desc_3
 #define sCardDesc_17 sCardDesc_4
 static const u8 sCardPwrName_17[] = _("Poison Fluid");
 static const u8 sCardPwrDesc_17[] = _("Poisons attacker when hit\nby an opponent's attack.");
-static const u8 sCardM1Name_17[] = _("Rollout");
-#define sCardM1Desc_17 sCardM1Desc_1
 #define sCardDesc_18 sCardDesc_5
-#define sCardM1Name_18 sCardM1Name_13
 #define sCardM1Desc_18 sCardM1Desc_13
-#define sCardM2Name_18 sCardM2Name_4
 #define sCardM2Desc_18 sCardM1Desc_15
 static const u8 sCardDesc_19[] = _("Beginning Pokémon\nRare Rarity");
-static const u8 sCardM1Name_19[] = _("Twineedle");
 static const u8 sCardM1Desc_19[] = _("Flip 2 coins. Deals 30 HP\ntimes number of heads.");
-#define sCardM2Name_19 sCardM1Name_15
-#define sCardM2Desc_19 sCardM1Desc_15
 static const u8 sCardDesc_20[] = _("Island of Fossil\nCommon Rarity");
-static const u8 sCardM1Name_20[] = _("Spit Poison");
-#define sCardM1Desc_20 sCardM1Desc_15
-static const u8 sCardM2Name_20[] = _("Wrap");
-#define sCardM2Desc_20 sCardM1Desc_11
 static const u8 sCardDesc_21[] = _("Team Rocket\nCommon Rarity");
-static const u8 sCardM1Name_21[] = _("Bite");
-#define sCardM1Desc_21 sCardM1Desc_1
-#define sCardM2Name_21 sCardM1Name_15
-#define sCardM2Desc_21 sCardM1Desc_15
 #define sCardDesc_22 sCardDesc_4
-static const u8 sCardM1Name_22[] = _("Terror Strike");
 static const u8 sCardM1Desc_22[] = _("Flip a coin. Heads: foe\nswitches with Bench.");
-static const u8 sCardM2Name_22[] = _("Poison Fang");
-#define sCardM2Desc_22 sCardM2Desc_3
 static const u8 sCardDesc_23[] = _("Island of Fossil\nRare Rarity");
-#define sCardM1Name_23 sCardM2Name_20
-#define sCardM1Desc_23 sCardM1Desc_11
-static const u8 sCardM2Name_23[] = _("Deadly Poison");
 static const u8 sCardM2Desc_23[] = _("Poison foe Active. +10 HP\nif already Poisoned.");
 static const u8 sCardName_24[] = _("Dark Arbok");
 static const u8 sCardDesc_24[] = _("Team Rocket\nRare Rarity");
-static const u8 sCardM1Name_24[] = _("Stare");
 static const u8 sCardM1Desc_24[] = _("10 HP; block foe\nActive Ability next turn.");
-static const u8 sCardM2Name_24[] = _("Poison Vapor");
 static const u8 sCardM2Desc_24[] = _("Poison Active. 10 HP to\neach foe Bench mon.");
 #define sCardDesc_25 sCardDesc_16
-static const u8 sCardM1Name_25[] = _("Tail Wag");
 static const u8 sCardM1Desc_25[] = _("Flip coin. Heads: foe\nActive can't attack.");
-#define sCardM2Name_25 sCardM1Name_15
-#define sCardM2Desc_25 sCardM1Desc_15
 #define sCardDesc_26 sCardDesc_11
-static const u8 sCardM1Name_26[] = _("Fury Swipes");
-static const u8 sCardM1Desc_26[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
 static const u8 sCardM2Name_26[] = _("Call for Family");
 static const u8 sCardM2Desc_26[] = _("Search deck for Nidoran\nand put it on Bench.");
 #define sCardDesc_27 sCardDesc_4
 static const u8 sCardM1Name_27[] = _("Strength in Numbers");
-static const u8 sCardM1Desc_27[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
-#define sCardM2Name_27 sCardM1Name_26
 static const u8 sCardM2Desc_27[] = _("Flip coins: deals 30 damage\ntimes number of heads.");
 #define sCardDesc_28 sCardDesc_13
-static const u8 sCardM1Name_28[] = _("Supersonic");
-#define sCardM1Desc_28 sCardM1Desc_12
-static const u8 sCardM2Name_28[] = _("Double Kick");
 #define sCardM2Desc_28 sCardM2Desc_27
 #define sCardDesc_29 sCardDesc_23
-static const u8 sCardM1Name_29[] = _("Boyfriends");
-#define sCardM1Desc_29 sCardM1Desc_27
-static const u8 sCardM2Name_29[] = _("Mega Punch");
-static const u8 sCardM2Desc_29[] = _("Deals 50 HP damage to the\nDefending Pokémon.");
 #define sCardDesc_30 sCardDesc_1
-static const u8 sCardM1Name_30[] = _("Horn Hazard");
-#define sCardM1Desc_30 sCardM1Desc_27
 #define sCardDesc_31 sCardDesc_16
-static const u8 sCardM1Name_31[] = _("Focus Energy");
 static const u8 sCardM1Desc_31[] = _("Next attack deals\n+40 damage.");
-static const u8 sCardM2Name_31[] = _("Horn Rush");
-#define sCardM2Desc_31 sCardM1Desc_27
 #define sCardDesc_32 sCardDesc_4
-static const u8 sCardM1Name_32[] = _("Swift Lunge");
-static const u8 sCardM1Desc_32[] = _("Flip a coin. If tails, this\nPokémon takes 20 HP recoil.");
 #define sCardDesc_33 sCardDesc_5
-#define sCardM1Name_33 sCardM2Name_28
 #define sCardM1Desc_33 sCardM2Desc_27
-static const u8 sCardM2Name_33[] = _("Horn Drill");
-#define sCardM2Desc_33 sCardM2Desc_29
 #define sCardDesc_34 sCardDesc_8
-static const u8 sCardM1Name_34[] = _("Thrash");
-#define sCardM1Desc_34 sCardM1Desc_27
-static const u8 sCardM2Name_34[] = _("Toxic");
-#define sCardM2Desc_34 sCardM2Desc_3
 #define sCardDesc_35 sCardDesc_2
-static const u8 sCardM1Name_35[] = _("Ram");
-#define sCardM1Desc_35 sCardM1Desc_1
-#define sCardM2Name_35 sCardM1Name_21
 static const u8 sCardM2Desc_35[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
 #define sCardDesc_36 sCardDesc_20
-#define sCardM1Name_36 sCardM1Name_28
-#define sCardM1Desc_36 sCardM1Desc_12
-static const u8 sCardM2Name_36[] = _("Leech Life");
-#define sCardM2Desc_36 sCardM1Desc_2
 static const u8 sCardDesc_37[] = _("Sky Flying Pokémon\nCommon Rarity");
-#define sCardM1Name_37 sCardM1Name_21
-#define sCardM1Desc_37 sCardM1Desc_1
 static const u8 sCardM2Name_37[] = _("Suspicious Soundwave");
-#define sCardM2Desc_37 sCardM1Desc_12
 static const u8 sCardDesc_38[] = _("Island of Fossil\nUncommon Rarity");
-#define sCardM1Name_38 sCardM2Name_36
-#define sCardM1Desc_38 sCardM1Desc_2
-static const u8 sCardM2Name_38[] = _("Nosedive");
-#define sCardM2Desc_38 sCardM1Desc_32
 #define sCardDesc_39 sCardDesc_3
-static const u8 sCardM1Name_39[] = _("Wing Attack");
-#define sCardM1Desc_39 sCardM2Desc_1
-#define sCardM2Name_39 sCardM2Name_36
-#define sCardM2Desc_39 sCardM1Desc_2
 static const u8 sCardName_40[] = _("Dark Golbat");
 #define sCardDesc_40 sCardDesc_10
 static const u8 sCardPwrName_40[] = _("Sneak Attack");
 static const u8 sCardPwrDesc_40[] = _("Deals 10 HP damage to 1 foe\nPokémon when put in play.");
-static const u8 sCardM1Name_40[] = _("Flitter");
 static const u8 sCardM1Desc_40[] = _("Deal 10 HP to 2 random\nfoe Pokemon.");
 #define sCardDesc_41 sCardDesc_20
-#define sCardM1Name_41 sCardM2Name_13
-#define sCardM1Desc_41 sCardM1Desc_11
-static const u8 sCardM2Name_41[] = _("Sprout");
 static const u8 sCardM2Desc_41[] = _("Flip coin. Heads: Bench\na Basic matching this mon.");
 #define sCardDesc_42 sCardDesc_2
-static const u8 sCardM1Name_42[] = _("Sleep Powder");
-static const u8 sCardM1Desc_42[] = _("The Defending Pokémon is\nnow Asleep.");
-#define sCardM2Name_42 sCardM2Name_4
-#define sCardM2Desc_42 sCardM2Desc_3
 #define sCardDesc_43 sCardDesc_38
-#define sCardM1Name_43 sCardM2Name_4
-#define sCardM1Desc_43 sCardM2Desc_3
-static const u8 sCardM2Name_43[] = _("Foul Odor");
-static const u8 sCardM2Desc_43[] = _("The Defending Pokémon is\nnow Confused.");
 static const u8 sCardName_44[] = _("Dark Gloom");
 #define sCardDesc_44 sCardDesc_6
 static const u8 sCardPwrName_44[] = _("Pollen Stench");
 static const u8 sCardPwrDesc_44[] = _("Flip coin: heads Confuses\nföe; tails Confuses yours.");
-#define sCardM1Name_44 sCardM2Name_4
-#define sCardM1Desc_44 sCardM2Desc_3
 #define sCardDesc_45 sCardDesc_23
 static const u8 sCardPwrName_45[] = _("Heal");
 static const u8 sCardPwrDesc_45[] = _("Flip coin: heads heals\n10 HP from 1 of yours.");
-static const u8 sCardM1Name_45[] = _("Petal Dance");
 static const u8 sCardM1Desc_45[] = _("Flip coins: deals 40 damage\ntimes number of heads.");
 static const u8 sCardName_46[] = _("Dark Vileplume");
 #define sCardDesc_46 sCardDesc_10
 static const u8 sCardPwrName_46[] = _("Hay Fever");
 static const u8 sCardPwrDesc_46[] = _("Blocks Trainer Item cards\nwhile this Pokémon is up.");
 static const u8 sCardM1Name_46[] = _("Petal Whirlwind");
-#define sCardM1Desc_46 sCardM2Desc_27
 #define sCardDesc_47 sCardDesc_16
-static const u8 sCardM1Name_47[] = _("Scratch");
-#define sCardM1Desc_47 sCardM2Desc_35
-static const u8 sCardM2Name_47[] = _("Spore");
-#define sCardM2Desc_47 sCardM1Desc_42
 #define sCardDesc_48 sCardDesc_11
-#define sCardM1Name_48 sCardM1Name_47
 #define sCardM1Desc_48 sCardM1Desc_1
 static const u8 sCardM2Name_48[] = _("Scatter Spores");
 static const u8 sCardM2Desc_48[] = _("Search deck for this\nBasic and Bench it.");
 #define sCardDesc_49 sCardDesc_4
-#define sCardM1Name_49 sCardM2Name_47
-#define sCardM1Desc_49 sCardM1Desc_42
-static const u8 sCardM2Name_49[] = _("Slash");
-#define sCardM2Desc_49 sCardM2Desc_1
 #define sCardDesc_50 sCardDesc_13
-static const u8 sCardM1Name_50[] = _("Toxic Spore");
-#define sCardM1Desc_50 sCardM2Desc_3
-#define sCardM2Name_50 sCardM2Name_36
-#define sCardM2Desc_50 sCardM1Desc_2
 #define sCardDesc_51 sCardDesc_16
-#define sCardM1Name_51 sCardM2Name_13
-#define sCardM1Desc_51 sCardM1Desc_11
-#define sCardM2Name_51 sCardM2Name_36
-#define sCardM2Desc_51 sCardM1Desc_2
 #define sCardDesc_52 sCardDesc_1
-static const u8 sCardM1Name_52[] = _("Disable");
-static const u8 sCardM1Desc_52[] = _("Disables 1 of the foe's\nattacks on their next turn.");
-static const u8 sCardM2Name_52[] = _("Psybeam");
-#define sCardM2Desc_52 sCardM1Desc_12
 #define sCardDesc_53 sCardDesc_16
-static const u8 sCardM1Name_53[] = _("Stir Up Twister");
 static const u8 sCardM1Desc_53[] = _("20 HP. Switch foe Active,\nthen switch this mon out.");
-static const u8 sCardM2Name_53[] = _("Rainbow Powder");
 static const u8 sCardM2Desc_53[] = _("Flip coin. Heads: Paralyzed;\ntails: Poisoned.");
 #define sCardDesc_54 sCardDesc_19
 static const u8 sCardPwrName_54[] = _("Shift");
 static const u8 sCardPwrDesc_54[] = _("Change this Pokémon's type\nto match any Pokémon.");
-static const u8 sCardM1Name_54[] = _("Venom Powder");
 static const u8 sCardM1Desc_54[] = _("Flip coin. Heads: foe is\nConfused and Poisoned.");
 #define sCardDesc_55 sCardDesc_37
-static const u8 sCardM1Name_55[] = _("Sway");
 static const u8 sCardM1Desc_55[] = _("Flip coin. Heads: reduce\nnext damage by 20.");
-#define sCardM2Name_55 sCardM2Name_13
-#define sCardM2Desc_55 sCardM1Desc_11
 #define sCardDesc_56 sCardDesc_20
-#define sCardM1Name_56 sCardM1Name_4
 #define sCardM1Desc_56 sCardM1Desc_1
 #define sCardM2Name_56 sCardM2Name_26
 #define sCardM2Desc_56 sCardM2Desc_48
 #define sCardDesc_57 sCardDesc_3
-static const u8 sCardM1Name_57[] = _("Regeneration");
-#define sCardM1Desc_57 sCardM1Desc_2
-static const u8 sCardM2Name_57[] = _("Dissolve");
-static const u8 sCardM2Desc_57[] = _("Discards 1 Energy attached\nto the Defending Pokémon.");
 #define sCardDesc_58 sCardDesc_38
-#define sCardM1Name_58 sCardM2Name_4
 #define sCardM1Desc_58 sCardM1Desc_15
-#define sCardM2Name_58 sCardM2Name_1
-#define sCardM2Desc_58 sCardM2Desc_1
 #define sCardDesc_59 sCardDesc_23
-static const u8 sCardM1Name_59[] = _("Lure");
 static const u8 sCardM1Desc_59[] = _("Switch 1 foe Benched\nPokemon with Active.");
-static const u8 sCardM2Name_59[] = _("Acid");
-#define sCardM2Desc_59 sCardM1Desc_27
 #define sCardDesc_60 sCardDesc_21
-static const u8 sCardM1Name_60[] = _("Poison Gas");
-#define sCardM1Desc_60 sCardM2Desc_3
-static const u8 sCardM2Name_60[] = _("Sticky Hands");
 static const u8 sCardM2Desc_60[] = _("Flip coin. Heads: +20 HP\nand foe is Paralyzed.");
 #define sCardDesc_61 sCardDesc_20
-static const u8 sCardM1Name_61[] = _("Nasty Goo");
-#define sCardM1Desc_61 sCardM1Desc_11
-static const u8 sCardM2Name_61[] = _("Minimize");
 static const u8 sCardM2Desc_61[] = _("Reduce next attack\ndamage by 20.");
 #define sCardDesc_62 sCardDesc_23
 static const u8 sCardPwrName_62[] = _("Toxic Gas");
 static const u8 sCardPwrDesc_62[] = _("Nullifies all other\nAbilities while Active.");
-static const u8 sCardM1Name_62[] = _("Sludge");
-#define sCardM1Desc_62 sCardM1Desc_15
 static const u8 sCardName_63[] = _("Dark Muk");
 static const u8 sCardDesc_63[] = _("Team Rocket\nUncommon Rarity");
 static const u8 sCardPwrName_63[] = _("Sticky Goo");
 static const u8 sCardPwrDesc_63[] = _("Adds +2 Colorless Energy to\nthe foe's Retreat Cost.");
-static const u8 sCardM1Name_63[] = _("Sludge Punch");
-#define sCardM1Desc_63 sCardM2Desc_3
 #define sCardDesc_64 sCardDesc_11
-static const u8 sCardM1Name_64[] = _("Hypnosis");
-#define sCardM1Desc_64 sCardM1Desc_42
-#define sCardM2Name_64 sCardM1Name_2
-#define sCardM2Desc_64 sCardM1Desc_2
 #define sCardDesc_65 sCardDesc_13
-static const u8 sCardM1Name_65[] = _("Teleport");
 static const u8 sCardM1Desc_65[] = _("Switch Exeggutor with\na Benched Pokemon.");
-static const u8 sCardM2Name_65[] = _("Big Eggsplosion");
 static const u8 sCardM2Desc_65[] = _("Flip coin per Energy on\nthis mon. 20 HP per head.");
 #define sCardDesc_66 sCardDesc_2
-#define sCardM1Name_66 sCardM1Name_1
-#define sCardM1Desc_66 sCardM1Desc_1
-#define sCardM2Name_66 sCardM1Name_60
 #define sCardM2Desc_66 sCardM1Desc_15
 #define sCardDesc_67 sCardDesc_16
-static const u8 sCardM1Name_67[] = _("Foul Gas");
 static const u8 sCardM1Desc_67[] = _("Flip coin. Heads: Poisoned;\ntails: Confused.");
 #define sCardDesc_68 sCardDesc_20
-#define sCardM1Name_68 sCardM1Name_60
 #define sCardM1Desc_68 sCardM1Desc_15
 static const u8 sCardM2Name_68[] = _("Confusion Gas");
-#define sCardM2Desc_68 sCardM1Desc_12
 static const u8 sCardDesc_69[] = _("Sky Flying Pokémon\nRare Rarity");
 static const u8 sCardPwrName_69[] = _("Poison Mist");
 static const u8 sCardPwrDesc_69[] = _("Flip coin: heads makes\nPoison deal 20 HP.");
 static const u8 sCardM1Name_69[] = _("Gas Explosion");
-static const u8 sCardM1Desc_69[] = _("Powerful strike; user also\ntakes 20 HP recoil damage.");
 #define sCardDesc_70 sCardDesc_38
-static const u8 sCardM1Name_70[] = _("Smog");
-#define sCardM1Desc_70 sCardM1Desc_15
-static const u8 sCardM2Name_70[] = _("Selfdestruct");
 static const u8 sCardM2Desc_70[] = _("Deals its damage to\nboth Active Pokémon.");
 static const u8 sCardName_71[] = _("Dark Weezing");
 #define sCardDesc_71 sCardDesc_10
-static const u8 sCardM1Name_71[] = _("Mass Explosion");
 static const u8 sCardM1Desc_71[] = _("20 HP per Koffing or\nWeezing in play, then 20 each.");
-static const u8 sCardM2Name_71[] = _("Stun Gas");
 static const u8 sCardM2Desc_71[] = _("Flip coin. Heads: Poisoned;\ntails: Paralyzed.");
 #define sCardDesc_72 sCardDesc_5
-static const u8 sCardM1Name_72[] = _("Bind");
-#define sCardM1Desc_72 sCardM1Desc_11
-#define sCardM2Name_72 sCardM2Name_4
-#define sCardM2Desc_72 sCardM2Desc_3
 #define sCardDesc_73 sCardDesc_4
-#define sCardM1Name_73 sCardM2Name_13
-#define sCardM1Desc_73 sCardM1Desc_11
-static const u8 sCardM2Name_73[] = _("Poison Whip");
-#define sCardM2Desc_73 sCardM2Desc_3
 #define sCardDesc_74 sCardDesc_8
 static const u8 sCardM1Name_74[] = _("Slashing Strike");
-#define sCardM1Desc_74 sCardM2Desc_5
 #define sCardDesc_75 sCardDesc_24
-static const u8 sCardM1Name_75[] = _("Swords Dance");
 static const u8 sCardM1Desc_75[] = _("Next attack deals\n+30 damage.");
-#define sCardM2Name_75 sCardM2Name_49
-#define sCardM2Desc_75 sCardM2Desc_1
 #define sCardDesc_76 sCardDesc_6
 static const u8 sCardM1Name_76[] = _("Slicing Throw");
-#define sCardM1Desc_76 sCardM1Desc_27
-#define sCardM2Name_76 sCardM2Name_49
-#define sCardM2Desc_76 sCardM2Desc_1
 #define sCardDesc_77 sCardDesc_23
-static const u8 sCardM1Name_77[] = _("Irongrip");
-#define sCardM1Desc_77 sCardM1Desc_11
-static const u8 sCardM2Name_77[] = _("Guillotine");
-#define sCardM2Desc_77 sCardM2Desc_29
 #define sCardDesc_78 sCardDesc_21
 static const u8 sCardPwrName_78[] = _("Gather Fire");
 static const u8 sCardPwrDesc_78[] = _("Move 1 Fire Energy from a\nBenched mon to Active mon.");
-static const u8 sCardM1Name_78[] = _("Fire Tail");
-#define sCardM1Desc_78 sCardM2Desc_35
 #define sCardDesc_79 sCardDesc_1
-#define sCardM1Name_79 sCardM1Name_47
 #define sCardM1Desc_79 sCardM1Desc_1
-static const u8 sCardM2Name_79[] = _("Ember");
-static const u8 sCardM2Desc_79[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
 #define sCardDesc_80 sCardDesc_4
-static const u8 sCardM1Name_80[] = _("Growl");
 static const u8 sCardM1Desc_80[] = _("Reduce next attack\ndamage by 10.");
-#define sCardM2Name_80 sCardM1Name_78
 #define sCardM2Desc_80 sCardM2Desc_1
 #define sCardDesc_81 sCardDesc_5
-#define sCardM1Name_81 sCardM2Name_49
-#define sCardM1Desc_81 sCardM2Desc_1
-static const u8 sCardM2Name_81[] = _("Flamethrower");
-#define sCardM2Desc_81 sCardM2Desc_79
 static const u8 sCardName_82[] = _("Dark Charmeleon");
 #define sCardDesc_82 sCardDesc_63
-static const u8 sCardM1Name_82[] = _("Tail Slap");
-#define sCardM1Desc_82 sCardM2Desc_35
-static const u8 sCardM2Name_82[] = _("Fireball");
-#define sCardM2Desc_82 sCardM2Desc_79
 #define sCardDesc_83 sCardDesc_19
 static const u8 sCardPwrName_83[] = _("Energy Burn");
 static const u8 sCardPwrDesc_83[] = _("Converts all attached Energy\ninto Fire Energy.");
-static const u8 sCardM1Name_83[] = _("Fire Spin");
-#define sCardM1Desc_83 sCardM2Desc_79
 #define sCardDesc_84 sCardDesc_7
 #define sCardPwrName_84 sCardPwrName_83
 #define sCardPwrDesc_84 sCardPwrDesc_83
-#define sCardM1Name_84 sCardM1Name_83
-#define sCardM1Desc_84 sCardM2Desc_79
 static const u8 sCardName_85[] = _("Dark Charizard");
 #define sCardDesc_85 sCardDesc_24
-static const u8 sCardM1Name_85[] = _("Nail Flick");
-#define sCardM1Desc_85 sCardM1Desc_1
 static const u8 sCardM2Name_85[] = _("Continuous Fireball");
-static const u8 sCardM2Desc_85[] = _("Flip coins: deals 50 damage\ntimes number of heads.");
 #define sCardDesc_86 sCardDesc_1
-static const u8 sCardM1Name_86[] = _("Confuse Ray");
-#define sCardM1Desc_86 sCardM1Desc_12
 #define sCardDesc_87 sCardDesc_16
-static const u8 sCardM1Name_87[] = _("Foxfire");
 static const u8 sCardM1Desc_87[] = _("10 HP. Switch foe Bench\nwith Active.");
 #define sCardDesc_88 sCardDesc_19
-#define sCardM1Name_88 sCardM1Name_59
 #define sCardM1Desc_88 sCardM1Desc_59
-static const u8 sCardM2Name_88[] = _("Fire Blast");
-#define sCardM2Desc_88 sCardM2Desc_79
 static const u8 sCardDesc_89[] = _("Psychic Battle\nRare Rarity");
-static const u8 sCardM1Name_89[] = _("Mix-Up");
 static const u8 sCardM1Desc_89[] = _("Foe shuffles hand\nPokemon and redraws.");
 static const u8 sCardM2Name_89[] = _("Dancing Embers");
-#define sCardM2Desc_89 sCardM1Desc_26
 static const u8 sCardName_90[] = _("Dark Ninetales");
 #define sCardDesc_90 sCardDesc_10
-static const u8 sCardM1Name_90[] = _("Perplex");
 static const u8 sCardM1Desc_90[] = _("Foe skips their next\ndraw.");
-static const u8 sCardM2Name_90[] = _("Nine Tails");
-#define sCardM2Desc_90 sCardM1Desc_26
 #define sCardDesc_91 sCardDesc_5
-static const u8 sCardM1Name_91[] = _("Lunge");
-#define sCardM1Desc_91 sCardM1Desc_27
-#define sCardM2Name_91 sCardM2Name_79
-#define sCardM2Desc_91 sCardM2Desc_79
 #define sCardDesc_92 sCardDesc_2
 static const u8 sCardM1Name_92[] = _("Errand-Running");
 static const u8 sCardM1Desc_92[] = _("Flip coin. Heads: search\ndeck for a Trainer.");
-#define sCardM2Name_92 sCardM2Name_79
-#define sCardM2Desc_92 sCardM2Desc_79
 #define sCardDesc_93 sCardDesc_4
-static const u8 sCardM1Name_93[] = _("Flare");
-#define sCardM1Desc_93 sCardM2Desc_35
 static const u8 sCardDesc_94[] = _("Promo Pokémon\nNo Rarity");
-static const u8 sCardM1Name_94[] = _("Quick Attack");
-#define sCardM1Desc_94 sCardM1Desc_27
-static const u8 sCardM2Name_94[] = _("Flames of Rage");
 static const u8 sCardM2Desc_94[] = _("Discard 2 Fire Energy.\n+10 HP per damage counter.");
 #define sCardDesc_95 sCardDesc_19
-static const u8 sCardM1Name_95[] = _("Take Down");
-#define sCardM1Desc_95 sCardM1Desc_69
 #define sCardDesc_96 sCardDesc_8
-#define sCardM1Name_96 sCardM2Name_81
-#define sCardM1Desc_96 sCardM2Desc_79
-#define sCardM2Name_96 sCardM1Name_95
-#define sCardM2Desc_96 sCardM1Desc_69
 #define sCardDesc_97 sCardDesc_37
-static const u8 sCardM1Name_97[] = _("Smash Kick");
-#define sCardM1Desc_97 sCardM1Desc_1
-static const u8 sCardM2Name_97[] = _("Fireworks");
-#define sCardM2Desc_97 sCardM2Desc_79
 #define sCardDesc_98 sCardDesc_1
-#define sCardM1Name_98 sCardM1Name_97
 #define sCardM1Desc_98 sCardM2Desc_35
-static const u8 sCardM2Name_98[] = _("Flame Tail");
-#define sCardM2Desc_98 sCardM2Desc_1
 #define sCardDesc_99 sCardDesc_21
-#define sCardM1Name_99 sCardM2Name_79
-#define sCardM1Desc_99 sCardM2Desc_79
 #define sCardDesc_100 sCardDesc_3
-static const u8 sCardM1Name_100[] = _("Flame Inferno");
-static const u8 sCardM1Desc_100[] = _("Deals +10 extra damage for\neach extra Energy attached.");
-static const u8 sCardM2Name_100[] = _("Kick Away");
 #define sCardM2Desc_100 sCardM1Desc_14
 #define sCardDesc_101 sCardDesc_5
-static const u8 sCardM1Name_101[] = _("Stomp");
-#define sCardM1Desc_101 sCardM1Desc_27
-static const u8 sCardM2Name_101[] = _("Agility");
 static const u8 sCardM2Desc_101[] = _("Flip coin. Heads: block\nall attack effects.");
 static const u8 sCardName_102[] = _("Dark Rapidash");
 #define sCardDesc_102 sCardDesc_21
-static const u8 sCardM1Name_102[] = _("Rear Kick");
-#define sCardM1Desc_102 sCardM2Desc_35
-static const u8 sCardM2Name_102[] = _("Flame Pillar");
 static const u8 sCardM2Desc_102[] = _("30 HP. Discard Fire\nEnergy: 10 to foe Bench.");
 #define sCardDesc_103 sCardDesc_13
-static const u8 sCardM1Name_103[] = _("Fire Punch");
-#define sCardM1Desc_103 sCardM2Desc_35
-#define sCardM2Name_103 sCardM1Name_70
-#define sCardM2Desc_103 sCardM1Desc_15
 #define sCardDesc_104 sCardDesc_38
-#define sCardM1Name_104 sCardM1Name_103
 #define sCardM1Desc_104 sCardM2Desc_1
-#define sCardM2Name_104 sCardM2Name_81
-#define sCardM2Desc_104 sCardM2Desc_79
 #define sCardDesc_105 sCardDesc_37
-static const u8 sCardM1Name_105[] = _("Burning Fire");
-#define sCardM1Desc_105 sCardM1Desc_100
-static const u8 sCardM2Name_105[] = _("Magma Punch");
-#define sCardM2Desc_105 sCardM2Desc_5
 #define sCardDesc_106 sCardDesc_63
-static const u8 sCardM1Name_106[] = _("Smokescreen");
-static const u8 sCardM1Desc_106[] = _("Foe must flip a coin to hit\nduring their next turn.");
-#define sCardM2Name_106 sCardM1Name_70
-#define sCardM2Desc_106 sCardM1Desc_15
 #define sCardDesc_107 sCardDesc_4
-#define sCardM1Name_107 sCardM1Name_21
 #define sCardM1Desc_107 sCardM2Desc_1
-static const u8 sCardM2Name_107[] = _("Rage");
-static const u8 sCardM2Desc_107[] = _("Deals +10 extra damage per\n10 HP damage on this mon.");
 #define sCardDesc_108 sCardDesc_8
-#define sCardM1Name_108 sCardM1Name_94
-#define sCardM1Desc_108 sCardM1Desc_27
-#define sCardM2Name_108 sCardM2Name_81
-#define sCardM2Desc_108 sCardM2Desc_79
 static const u8 sCardName_109[] = _("Dark Flareon");
 #define sCardDesc_109 sCardDesc_63
-#define sCardM1Name_109 sCardM2Name_107
-#define sCardM1Desc_109 sCardM2Desc_107
-static const u8 sCardM2Name_109[] = _("Playing with Fire");
 static const u8 sCardM2Desc_109[] = _("Flip coin. Heads: +20 HP and\ndiscard 1 Fire Energy.");
 #define sCardDesc_110 sCardDesc_8
-static const u8 sCardM1Name_110[] = _("Wildfire");
 static const u8 sCardM1Desc_110[] = _("Discard up to 2 Fire\nEnergy; mill foe deck.");
-static const u8 sCardM2Name_110[] = _("Dive Bomb");
-#define sCardM2Desc_110 sCardM1Desc_27
 #define sCardDesc_111 sCardDesc_10
-static const u8 sCardM1Name_111[] = _("Dry Up");
 static const u8 sCardM1Desc_111[] = _("Flip coin. Heads:\ndiscard 1 foe Energy.");
-static const u8 sCardM2Name_111[] = _("Fire Wing");
-#define sCardM2Desc_111 sCardM2Desc_29
 #define sCardDesc_112 sCardDesc_7
 static const u8 sCardPwrName_112[] = _("Firegiver");
 static const u8 sCardPwrDesc_112[] = _("On play flip coin: heads\nBurns foe, +1 Fire Energy.");
-#define sCardM1Name_112 sCardM2Name_110
-#define sCardM1Desc_112 sCardM1Desc_27
 #define sCardDesc_113 sCardDesc_20
-static const u8 sCardM1Name_113[] = _("Bubble");
-#define sCardM1Desc_113 sCardM1Desc_11
-static const u8 sCardM2Name_113[] = _("Withdraw");
 static const u8 sCardM2Desc_113[] = _("Flip coin. Heads: block\nall attack effects next turn.");
 #define sCardDesc_114 sCardDesc_11
-#define sCardM1Name_114 sCardM1Name_21
-#define sCardM1Desc_114 sCardM1Desc_1
-static const u8 sCardM2Name_114[] = _("Skull Bash");
-#define sCardM2Desc_114 sCardM2Desc_35
 #define sCardDesc_115 sCardDesc_3
-static const u8 sCardM1Name_115[] = _("Water Power");
 static const u8 sCardM1Desc_115[] = _("Next attack deals\n+20 damage.");
-static const u8 sCardM2Name_115[] = _("Pound");
-#define sCardM2Desc_115 sCardM1Desc_1
 #define sCardDesc_116 sCardDesc_21
-static const u8 sCardM1Name_116[] = _("Shell Attack");
-#define sCardM1Desc_116 sCardM2Desc_35
 #define sCardDesc_117 sCardDesc_38
-#define sCardM1Name_117 sCardM2Name_113
 #define sCardM1Desc_117 sCardM2Desc_113
-#define sCardM2Name_117 sCardM1Name_21
 #define sCardM2Desc_117 sCardM2Desc_5
 #define sCardDesc_118 sCardDesc_13
-#define sCardM1Name_118 sCardM1Name_113
-#define sCardM1Desc_118 sCardM1Desc_11
-static const u8 sCardM2Name_118[] = _("Surf");
-#define sCardM2Desc_118 sCardM2Desc_1
 static const u8 sCardName_119[] = _("Dark Wartortle");
 #define sCardDesc_119 sCardDesc_63
-static const u8 sCardM1Name_119[] = _("Doubleslap");
-#define sCardM1Desc_119 sCardM1Desc_26
-static const u8 sCardM2Name_119[] = _("Mirror Shell");
 #define sCardM2Desc_119 sCardM1Desc_55
 #define sCardDesc_120 sCardDesc_8
 static const u8 sCardPwrName_120[] = _("Rain Dance");
 static const u8 sCardPwrDesc_120[] = _("Attach 1 Water Energy to\na Water Pokémon.");
-static const u8 sCardM1Name_120[] = _("Hydro Pump");
-#define sCardM1Desc_120 sCardM1Desc_100
 #define sCardDesc_121 sCardDesc_7
 #define sCardPwrName_121 sCardPwrName_120
 #define sCardPwrDesc_121 sCardPwrDesc_120
-#define sCardM1Name_121 sCardM1Name_120
-#define sCardM1Desc_121 sCardM1Desc_100
 static const u8 sCardName_122[] = _("Dark Blastoise");
 #define sCardDesc_122 sCardDesc_24
-static const u8 sCardM1Name_122[] = _("Hydrocannon");
-#define sCardM1Desc_122 sCardM1Desc_100
-static const u8 sCardM2Name_122[] = _("Rocket Tackle");
 static const u8 sCardM2Desc_122[] = _("10 HP to self. Heads: all\ndamage blocked next turn.");
 #define sCardDesc_123 sCardDesc_20
-static const u8 sCardM1Name_123[] = _("Headache");
 static const u8 sCardM1Desc_123[] = _("Foe can't play Trainer\ncards next turn.");
-#define sCardM2Name_123 sCardM1Name_26
-#define sCardM2Desc_123 sCardM1Desc_26
 #define sCardDesc_124 sCardDesc_2
-static const u8 sCardM1Name_124[] = _("Dizziness");
 static const u8 sCardM1Desc_124[] = _("Draw 1 card; draw 2 if\nPsyduck is Confused.");
-static const u8 sCardM2Name_124[] = _("Water Gun");
-#define sCardM2Desc_124 sCardM1Desc_100
 #define sCardDesc_125 sCardDesc_3
-static const u8 sCardM1Name_125[] = _("Psyshock");
-#define sCardM1Desc_125 sCardM1Desc_11
-static const u8 sCardM2Name_125[] = _("Hyper Beam");
-#define sCardM2Desc_125 sCardM2Desc_57
 #define sCardDesc_126 sCardDesc_23
-static const u8 sCardM1Name_126[] = _("Psychic");
-#define sCardM1Desc_126 sCardM1Desc_100
-static const u8 sCardM2Name_126[] = _("Wave Splash");
-#define sCardM2Desc_126 sCardM2Desc_5
 static const u8 sCardName_127[] = _("Dark Golduck");
 #define sCardDesc_127 sCardDesc_6
-static const u8 sCardM1Name_127[] = _("Third Eye");
 static const u8 sCardM1Desc_127[] = _("Discard 1 Energy:\ndraw 3 cards.");
-static const u8 sCardM2Name_127[] = _("Super Psy");
-#define sCardM2Desc_127 sCardM2Desc_29
 #define sCardDesc_128 sCardDesc_20
-#define sCardM1Name_128 sCardM2Name_124
-#define sCardM1Desc_128 sCardM1Desc_100
 #define sCardDesc_129 sCardDesc_37
-#define sCardM1Name_129 sCardM1Name_113
-#define sCardM1Desc_129 sCardM1Desc_11
 #define sCardDesc_130 sCardDesc_3
-static const u8 sCardM1Name_130[] = _("Amnesia");
-#define sCardM1Desc_130 sCardM1Desc_52
-#define sCardM2Name_130 sCardM1Name_119
 #define sCardM2Desc_130 sCardM2Desc_27
 #define sCardDesc_131 sCardDesc_38
-static const u8 sCardM1Name_131[] = _("Twiddle");
 static const u8 sCardM1Desc_131[] = _("Flip coin. Heads: Confused;\ntails: Asleep.");
-static const u8 sCardM2Name_131[] = _("Body Slam");
-#define sCardM2Desc_131 sCardM1Desc_11
 #define sCardDesc_132 sCardDesc_23
-#define sCardM1Name_132 sCardM2Name_29
 #define sCardM1Desc_132 sCardM2Desc_1
-#define sCardM2Name_132 sCardM1Name_120
-#define sCardM2Desc_132 sCardM1Desc_100
 #define sCardDesc_133 sCardDesc_69
-#define sCardM1Name_133 sCardM2Name_124
-#define sCardM1Desc_133 sCardM1Desc_100
-static const u8 sCardM2Name_133[] = _("Whirlpool");
-#define sCardM2Desc_133 sCardM2Desc_57
 #define sCardDesc_134 sCardDesc_11
 static const u8 sCardPwrName_134[] = _("Cowardice");
 static const u8 sCardPwrDesc_134[] = _("Return this Pokémon to your\nhand before attacking.");
-#define sCardM1Name_134 sCardM2Name_59
-#define sCardM1Desc_134 sCardM1Desc_1
 #define sCardDesc_135 sCardDesc_13
-#define sCardM1Name_135 sCardM1Name_28
-#define sCardM1Desc_135 sCardM1Desc_12
 static const u8 sCardM2Name_135[] = _("Jellyfish Sting");
-#define sCardM2Desc_135 sCardM2Desc_3
 #define sCardDesc_136 sCardDesc_37
-#define sCardM1Name_136 sCardM1Name_80
 #define sCardM1Desc_136 sCardM1Desc_80
-static const u8 sCardM2Name_136[] = _("Ice Beam");
-#define sCardM2Desc_136 sCardM1Desc_11
 #define sCardDesc_137 sCardDesc_1
-static const u8 sCardM1Name_137[] = _("Headbutt");
-#define sCardM1Desc_137 sCardM1Desc_1
 #define sCardDesc_138 sCardDesc_3
-static const u8 sCardM1Name_138[] = _("Rest");
-#define sCardM1Desc_138 sCardM1Desc_2
-static const u8 sCardM2Name_138[] = _("Aurora Wave");
-#define sCardM2Desc_138 sCardM1Desc_12
 #define sCardDesc_139 sCardDesc_19
-static const u8 sCardM1Name_139[] = _("Aurora Beam");
-#define sCardM1Desc_139 sCardM2Desc_29
-#define sCardM2Name_139 sCardM2Name_136
-#define sCardM2Desc_139 sCardM1Desc_11
 #define sCardDesc_140 sCardDesc_11
-#define sCardM1Name_140 sCardM1Name_28
-#define sCardM1Desc_140 sCardM1Desc_12
 static const u8 sCardM2Name_140[] = _("Hide in Shell");
 #define sCardM2Desc_140 sCardM2Desc_61
 #define sCardDesc_141 sCardDesc_16
-static const u8 sCardM1Name_141[] = _("Water Spout");
-#define sCardM1Desc_141 sCardM1Desc_100
 #define sCardDesc_142 sCardDesc_13
-static const u8 sCardM1Name_142[] = _("Clamp");
-#define sCardM1Desc_142 sCardM1Desc_11
-static const u8 sCardM2Name_142[] = _("Spike Cannon");
-#define sCardM2Desc_142 sCardM2Desc_27
 #define sCardDesc_143 sCardDesc_16
-#define sCardM1Name_143 sCardM1Name_113
-#define sCardM1Desc_143 sCardM1Desc_11
-#define sCardM2Name_143 sCardM2Name_77
 #define sCardM2Desc_143 sCardM2Desc_1
 #define sCardDesc_144 sCardDesc_1
 #define sCardM1Name_144 sCardM2Name_26
 #define sCardM1Desc_144 sCardM2Desc_48
-#define sCardM2Name_144 sCardM1Name_77
-#define sCardM2Desc_144 sCardM2Desc_35
 #define sCardDesc_145 sCardDesc_5
-static const u8 sCardM1Name_145[] = _("Flail");
-#define sCardM1Desc_145 sCardM1Desc_26
-static const u8 sCardM2Name_145[] = _("Crabhammer");
-#define sCardM2Desc_145 sCardM2Desc_5
 #define sCardDesc_146 sCardDesc_89
-static const u8 sCardM1Name_146[] = _("Salt Water");
 static const u8 sCardM1Desc_146[] = _("Flip coin. Heads: +2\nWater Energy to Kingler.");
 static const u8 sCardM2Name_146[] = _("Double-Edged Pincers");
-static const u8 sCardM2Desc_146[] = _("Deals 80 HP damage to the\nDefending Pokémon.");
 #define sCardDesc_147 sCardDesc_20
-#define sCardM1Name_147 sCardM1Name_106
-#define sCardM1Desc_147 sCardM1Desc_106
 #define sCardDesc_148 sCardDesc_37
-static const u8 sCardM1Name_148[] = _("Hide");
 static const u8 sCardM1Desc_148[] = _("Flip coin. Heads: reduce\nnext damage by 30.");
-#define sCardM2Name_148 sCardM2Name_124
-#define sCardM2Desc_148 sCardM1Desc_100
 #define sCardDesc_149 sCardDesc_38
-#define sCardM1Name_149 sCardM2Name_124
-#define sCardM1Desc_149 sCardM1Desc_100
-#define sCardM2Name_149 sCardM2Name_101
 #define sCardM2Desc_149 sCardM2Desc_101
 #define sCardDesc_150 sCardDesc_69
-static const u8 sCardM1Name_150[] = _("Water Bomb");
 static const u8 sCardM1Desc_150[] = _("10 HP per extra Water up to\n20 to foe Bench mon.");
 #define sCardDesc_151 sCardDesc_11
-static const u8 sCardM1Name_151[] = _("Horn Attack");
-#define sCardM1Desc_151 sCardM1Desc_1
 #define sCardDesc_152 sCardDesc_13
-#define sCardM1Name_152 sCardM1Name_151
-#define sCardM1Desc_152 sCardM1Desc_1
-static const u8 sCardM2Name_152[] = _("Waterfall");
-#define sCardM2Desc_152 sCardM2Desc_1
 #define sCardDesc_153 sCardDesc_1
-static const u8 sCardM1Name_153[] = _("Slap");
-#define sCardM1Desc_153 sCardM2Desc_35
 #define sCardDesc_154 sCardDesc_16
-static const u8 sCardM1Name_154[] = _("Strange Beam");
-#define sCardM1Desc_154 sCardM1Desc_1
 static const u8 sCardM2Name_154[] = _("Spinning Attack");
-#define sCardM2Desc_154 sCardM2Desc_35
 #define sCardDesc_155 sCardDesc_5
-static const u8 sCardM1Name_155[] = _("Recover");
-#define sCardM1Desc_155 sCardM2Desc_79
-static const u8 sCardM2Name_155[] = _("Star Freeze");
-#define sCardM2Desc_155 sCardM1Desc_11
 static const u8 sCardName_156[] = _("Dark Starmie");
 #define sCardDesc_156 sCardDesc_6
 static const u8 sCardPwrName_156[] = _("Rebirth");
 static const u8 sCardPwrDesc_156[] = _("Discard this mon; put\nStaryu from deck in place.");
-static const u8 sCardM1Name_156[] = _("Spinning Shower");
 static const u8 sCardM1Desc_156[] = _("Flip coin. Heads: 1-2 foe\nmon take 20 HP and Energy.");
 #define sCardDesc_157 sCardDesc_21
-static const u8 sCardM1Name_157[] = _("Flop");
-#define sCardM1Desc_157 sCardM1Desc_1
 static const u8 sCardM2Name_157[] = _("Rapid Evolution");
 static const u8 sCardM2Desc_157[] = _("Search deck for a\nGyarados to hand.");
 #define sCardDesc_158 sCardDesc_5
-#define sCardM1Name_158 sCardM1Name_1
-#define sCardM1Desc_158 sCardM1Desc_1
-#define sCardM2Name_158 sCardM1Name_145
-#define sCardM2Desc_158 sCardM1Desc_26
 #define sCardDesc_159 sCardDesc_94
-static const u8 sCardM1Name_159[] = _("Trickle");
-#define sCardM1Desc_159 sCardM1Desc_26
-static const u8 sCardM2Name_159[] = _("Dragon Rage");
 static const u8 sCardM2Desc_159[] = _("Flip 2 coins. Either tails\nmeans this attack does 0.");
 #define sCardDesc_160 sCardDesc_19
-#define sCardM1Name_160 sCardM2Name_159
 #define sCardM1Desc_160 sCardM2Desc_159
-static const u8 sCardM2Name_160[] = _("Bubblebeam");
-#define sCardM2Desc_160 sCardM1Desc_11
 static const u8 sCardName_161[] = _("Dark Gyarados");
 #define sCardDesc_161 sCardDesc_24
 static const u8 sCardPwrName_161[] = _("Final Beam");
 static const u8 sCardPwrDesc_161[] = _("On KO, flip coin. Heads:\n20 HP per Water Energy.");
-#define sCardM1Name_161 sCardM2Name_136
-#define sCardM1Desc_161 sCardM1Desc_11
 #define sCardDesc_162 sCardDesc_8
-static const u8 sCardM1Name_162[] = _("Sing");
-static const u8 sCardM1Desc_162[] = _("Flip a coin. If heads, the\nDefending mon is Asleep.");
-#define sCardM2Name_162 sCardM2Name_118
-#define sCardM2Desc_162 sCardM2Desc_1
 #define sCardDesc_163 sCardDesc_69
-#define sCardM1Name_163 sCardM2Name_124
-#define sCardM1Desc_163 sCardM1Desc_100
-#define sCardM2Name_163 sCardM1Name_86
-#define sCardM2Desc_163 sCardM1Desc_12
 #define sCardDesc_164 sCardDesc_4
-#define sCardM1Name_164 sCardM1Name_31
 #define sCardM1Desc_164 sCardM1Desc_75
-#define sCardM2Name_164 sCardM1Name_21
 #define sCardM2Desc_164 sCardM2Desc_1
 #define sCardDesc_165 sCardDesc_8
-#define sCardM1Name_165 sCardM1Name_94
-#define sCardM1Desc_165 sCardM1Desc_27
-#define sCardM2Name_165 sCardM2Name_124
-#define sCardM2Desc_165 sCardM1Desc_100
 static const u8 sCardName_166[] = _("Dark Vaporeon");
 #define sCardDesc_166 sCardDesc_63
-#define sCardM1Name_166 sCardM1Name_21
 #define sCardM1Desc_166 sCardM2Desc_1
-#define sCardM2Name_166 sCardM2Name_133
-#define sCardM2Desc_166 sCardM2Desc_57
 #define sCardDesc_167 sCardDesc_20
 static const u8 sCardPwrName_167[] = _("Clairvoyance");
 static const u8 sCardPwrDesc_167[] = _("At turn start, draw 1\nextra if foe hand has 5+.");
-#define sCardM1Name_167 sCardM2Name_124
-#define sCardM1Desc_167 sCardM1Desc_100
 #define sCardDesc_168 sCardDesc_63
 static const u8 sCardPwrName_168[] = _("Prehistoric Dream");
 static const u8 sCardPwrDesc_168[] = _("Flip coin: if heads, boosts\nyour Fossil Pokémon +10.");
 static const u8 sCardM1Name_168[] = _("Rolling Tackle");
-#define sCardM1Desc_168 sCardM2Desc_35
 #define sCardDesc_169 sCardDesc_3
 static const u8 sCardPwrName_169[] = _("Fossil Guidance");
 static const u8 sCardPwrDesc_169[] = _("Flip coin: if heads, recover\n1 Fossil from discard.");
-#define sCardM1Name_169 sCardM2Name_118
-#define sCardM1Desc_169 sCardM2Desc_1
 #define sCardDesc_170 sCardDesc_38
-#define sCardM1Name_170 sCardM2Name_124
-#define sCardM1Desc_170 sCardM1Desc_100
-#define sCardM2Name_170 sCardM2Name_142
-#define sCardM2Desc_170 sCardM2Desc_27
 #define sCardDesc_171 sCardDesc_7
-static const u8 sCardM1Name_171[] = _("Tentacle Grip");
 static const u8 sCardM1Desc_171[] = _("Flip coin per Water Energy.\nDraw 2 cards per heads.");
-static const u8 sCardM2Name_171[] = _("Corrosive Liquid");
-#define sCardM2Desc_171 sCardM1Desc_11
 #define sCardDesc_172 sCardDesc_10
 static const u8 sCardPwrName_172[] = _("Aurora Veil");
 static const u8 sCardPwrDesc_172[] = _("Protects your Bench from\nattack damage and effects.");
-#define sCardM1Name_172 sCardM2Name_136
-#define sCardM1Desc_172 sCardM1Desc_11
 #define sCardDesc_173 sCardDesc_23
-static const u8 sCardM1Name_173[] = _("Freeze Dry");
-#define sCardM1Desc_173 sCardM1Desc_11
-static const u8 sCardM2Name_173[] = _("Blizzard");
 static const u8 sCardM2Desc_173[] = _("Flip coin. Heads: 10 HP\nto foe Bench; tails: yours.");
 #define sCardDesc_174 sCardDesc_7
 static const u8 sCardPwrName_174[] = _("Quickfreeze");
 static const u8 sCardPwrDesc_174[] = _("Flip coin on play: if heads,\nParalyzes Defending mon.");
-static const u8 sCardM1Name_174[] = _("Ice Breath");
 static const u8 sCardM1Desc_174[] = _("Deal 40 HP to a random\nof your own Pokemon.");
 #define sCardDesc_175 sCardDesc_94
-#define sCardM1Name_175 sCardM2Name_124
-#define sCardM1Desc_175 sCardM1Desc_100
 #define sCardDesc_176 sCardDesc_3
-static const u8 sCardM1Name_176[] = _("Thundershock");
-#define sCardM1Desc_176 sCardM1Desc_11
-#define sCardM2Name_176 sCardM2Name_101
 #define sCardM2Desc_176 sCardM2Desc_101
 #define sCardDesc_177 sCardDesc_1
-static const u8 sCardM1Name_177[] = _("Gnaw");
-#define sCardM1Desc_177 sCardM1Desc_1
-static const u8 sCardM2Name_177[] = _("Thunder Jolt");
-#define sCardM2Desc_177 sCardM1Desc_32
 #define sCardDesc_178 sCardDesc_7
-static const u8 sCardM1Name_178[] = _("Recharge");
 static const u8 sCardM1Desc_178[] = _("Attach 1 Lightning\nEnergy to Pikachu.");
-static const u8 sCardM2Name_178[] = _("Thunderbolt");
-#define sCardM2Desc_178 sCardM2Desc_79
 #define sCardDesc_179 sCardDesc_20
-static const u8 sCardM1Name_179[] = _("Spark");
 static const u8 sCardM1Desc_179[] = _("20 HP. Deals 10 HP to\n1 foe Benched mon.");
 #define sCardDesc_180 sCardDesc_94
-#define sCardM1Name_180 sCardM1Name_80
 #define sCardM1Desc_180 sCardM1Desc_80
-#define sCardM2Name_180 sCardM1Name_176
-#define sCardM2Desc_180 sCardM1Desc_11
 #define sCardDesc_181 sCardDesc_94
-#define sCardM1Name_181 sCardM1Name_80
 #define sCardM1Desc_181 sCardM1Desc_80
-#define sCardM2Name_181 sCardM1Name_176
-#define sCardM2Desc_181 sCardM1Desc_11
 static const u8 sCardName_182[] = _("Flying Pikachu");
 #define sCardDesc_182 sCardDesc_94
-#define sCardM1Name_182 sCardM1Name_176
-#define sCardM1Desc_182 sCardM1Desc_11
-static const u8 sCardM2Name_182[] = _("Fly");
 static const u8 sCardM2Desc_182[] = _("Flip coin. Heads: 30 HP\nand block all effects.");
 #define sCardName_183 sCardName_182
 #define sCardDesc_183 sCardDesc_94
-#define sCardM1Name_183 sCardM1Name_176
-#define sCardM1Desc_183 sCardM1Desc_11
-#define sCardM2Name_183 sCardM2Name_182
 #define sCardM2Desc_183 sCardM2Desc_182
 static const u8 sCardName_184[] = _("Surfing Pikachu");
 #define sCardDesc_184 sCardDesc_94
-#define sCardM1Name_184 sCardM2Name_118
-#define sCardM1Desc_184 sCardM2Desc_1
 #define sCardName_185 sCardName_184
 #define sCardDesc_185 sCardDesc_94
-#define sCardM1Name_185 sCardM2Name_118
-#define sCardM1Desc_185 sCardM2Desc_1
 #define sCardDesc_186 sCardDesc_69
 static const u8 sCardM1Name_186[] = _("Short Circuit");
 static const u8 sCardM1Desc_186[] = _("Deal 10 per Water\nEnergy on foe Active.");
 static const u8 sCardM2Name_186[] = _("Sparking Kick");
-#define sCardM2Desc_186 sCardM1Desc_11
 #define sCardDesc_187 sCardDesc_19
-#define sCardM1Name_187 sCardM1Name_94
-#define sCardM1Desc_187 sCardM1Desc_27
-#define sCardM2Name_187 sCardM2Name_178
-#define sCardM2Desc_187 sCardM2Desc_79
 #define sCardDesc_188 sCardDesc_89
-#define sCardM1Name_188 sCardM2Name_101
 #define sCardM1Desc_188 sCardM2Desc_101
-static const u8 sCardM2Name_188[] = _("Thunder");
-#define sCardM2Desc_188 sCardM1Desc_27
 #define sCardDesc_189 sCardDesc_23
-static const u8 sCardM1Name_189[] = _("Gigashock");
 static const u8 sCardM1Desc_189[] = _("Choose 3 foe Bench mon.\nDeals 10 HP to each.");
 static const u8 sCardName_190[] = _("Dark Raichu");
 #define sCardDesc_190 sCardDesc_10
-static const u8 sCardM1Name_190[] = _("Surprise Thunder");
 static const u8 sCardM1Desc_190[] = _("0, 10 or 20 HP to each\nfoe Bench mon at random.");
 #define sCardDesc_191 sCardDesc_21
-#define sCardM1Name_191 sCardM1Name_1
 #define sCardM1Desc_191 sCardM2Desc_35
-static const u8 sCardM2Name_191[] = _("Magnetism");
-#define sCardM2Desc_191 sCardM1Desc_27
 #define sCardDesc_192 sCardDesc_16
-static const u8 sCardM1Name_192[] = _("Thunder Wave");
-#define sCardM1Desc_192 sCardM1Desc_11
-#define sCardM2Name_192 sCardM2Name_70
 #define sCardM2Desc_192 sCardM2Desc_70
 #define sCardDesc_193 sCardDesc_11
-#define sCardM1Name_193 sCardM1Name_1
-#define sCardM1Desc_193 sCardM1Desc_1
 static const u8 sCardM2Name_193[] = _("Magnetic Storm");
-#define sCardM2Desc_193 sCardM1Desc_2
 #define sCardDesc_194 sCardDesc_37
 static const u8 sCardPwrName_194[] = _("Magnet");
 static const u8 sCardPwrDesc_194[] = _("Flip coin: if heads, search\ndeck for 1 Magnemite.");
 static const u8 sCardM1Name_194[] = _("Superconductivity");
 static const u8 sCardM1Desc_194[] = _("10 HP to foe Active;\n20 if it has Energy.");
 #define sCardDesc_195 sCardDesc_89
-#define sCardM1Name_195 sCardM1Name_192
-#define sCardM1Desc_195 sCardM1Desc_11
-#define sCardM2Name_195 sCardM2Name_70
 #define sCardM2Desc_195 sCardM2Desc_70
 #define sCardDesc_196 sCardDesc_8
-static const u8 sCardM1Name_196[] = _("Microwave");
 static const u8 sCardM1Desc_196[] = _("20 HP to foe Active.\nFlip coin: discard Energy.");
 #define sCardDesc_197 sCardDesc_69
-static const u8 sCardM1Name_197[] = _("Sonicboom");
-#define sCardM1Desc_197 sCardM2Desc_35
-#define sCardM2Name_197 sCardM2Name_70
 #define sCardM2Desc_197 sCardM2Desc_70
 static const u8 sCardName_198[] = _("Dark Magneton");
 #define sCardDesc_198 sCardDesc_24
-#define sCardM1Name_198 sCardM1Name_197
-#define sCardM1Desc_198 sCardM2Desc_35
-static const u8 sCardM2Name_198[] = _("Magnetic Lines");
 static const u8 sCardM2Desc_198[] = _("30 HP. Discard 1 Energy\nfrom foe Active.");
 #define sCardDesc_199 sCardDesc_37
-#define sCardM1Name_199 sCardM1Name_176
-#define sCardM1Desc_199 sCardM1Desc_11
-static const u8 sCardM2Name_199[] = _("Group Spark");
-#define sCardM2Desc_199 sCardM1Desc_27
 #define sCardDesc_200 sCardDesc_20
-#define sCardM1Name_200 sCardM1Name_1
-#define sCardM1Desc_200 sCardM1Desc_1
 #define sCardDesc_201 sCardDesc_21
-static const u8 sCardM1Name_201[] = _("Speed Ball");
-#define sCardM1Desc_201 sCardM2Desc_35
 #define sCardDesc_202 sCardDesc_23
-#define sCardM1Name_202 sCardM1Name_197
 #define sCardM1Desc_202 sCardM2Desc_1
-static const u8 sCardM2Name_202[] = _("Energy Spike");
 static const u8 sCardM2Desc_202[] = _("Attach 1 Lightning\nEnergy to a Bench mon.");
 #define sCardDesc_203 sCardDesc_69
-#define sCardM1Name_203 sCardM1Name_1
 #define sCardM1Desc_203 sCardM2Desc_35
-static const u8 sCardM2Name_203[] = _("Chain Lightning");
 static const u8 sCardM2Desc_203[] = _("10 HP to each Bench mon\nof foe Active type.");
 static const u8 sCardName_204[] = _("Dark Electrode");
 #define sCardDesc_204 sCardDesc_63
 #define sCardM1Name_204 sCardM1Name_168
 #define sCardM1Desc_204 sCardM1Desc_1
-static const u8 sCardM2Name_204[] = _("Energy Bomb");
 static const u8 sCardM2Desc_204[] = _("30 HP. Move all Energy\nto a Bench Pokemon.");
 #define sCardDesc_205 sCardDesc_94
-static const u8 sCardM1Name_205[] = _("Light Screen");
 static const u8 sCardM1Desc_205[] = _("Halve the damage of\nthe next attack.");
-#define sCardM2Name_205 sCardM1Name_94
-#define sCardM2Desc_205 sCardM1Desc_27
 #define sCardDesc_206 sCardDesc_19
-#define sCardM1Name_206 sCardM1Name_176
-#define sCardM1Desc_206 sCardM1Desc_11
 #define sCardDesc_207 sCardDesc_8
-#define sCardM1Name_207 sCardM1Name_176
-#define sCardM1Desc_207 sCardM1Desc_11
-static const u8 sCardM2Name_207[] = _("Thunderpunch");
-#define sCardM2Desc_207 sCardM1Desc_27
 #define sCardDesc_208 sCardDesc_4
-#define sCardM1Name_208 sCardM2Name_28
 static const u8 sCardM1Desc_208[] = _("Flip coins: deals 20 damage\ntimes number of heads.");
-static const u8 sCardM2Name_208[] = _("Stun Needle");
-#define sCardM2Desc_208 sCardM1Desc_11
 #define sCardDesc_209 sCardDesc_8
-#define sCardM1Name_209 sCardM1Name_94
-#define sCardM1Desc_209 sCardM1Desc_27
-static const u8 sCardM2Name_209[] = _("Pin Missile");
-#define sCardM2Desc_209 sCardM1Desc_208
 static const u8 sCardName_210[] = _("Dark Jolteon");
 #define sCardDesc_210 sCardDesc_63
 static const u8 sCardM1Name_210[] = _("Lightning Flash");
-#define sCardM1Desc_210 sCardM1Desc_106
 static const u8 sCardM2Name_210[] = _("Thunder Attack");
-#define sCardM2Desc_210 sCardM1Desc_11
 #define sCardDesc_211 sCardDesc_10
 static const u8 sCardM1Name_211[] = _("Raging Thunder");
-#define sCardM1Desc_211 sCardM1Desc_27
 static const u8 sCardM2Name_211[] = _("Thunder Crash");
-#define sCardM2Desc_211 sCardM1Desc_27
 #define sCardDesc_212 sCardDesc_69
-static const u8 sCardM1Name_212[] = _("Thunderstorm");
 static const u8 sCardM1Desc_212[] = _("Flip coin per foe Bench.\nHeads: 20 HP; tails: 10 self.");
 #define sCardDesc_213 sCardDesc_19
-#define sCardM1Name_213 sCardM2Name_188
-#define sCardM1Desc_213 sCardM1Desc_32
-#define sCardM2Name_213 sCardM2Name_178
-#define sCardM2Desc_213 sCardM2Desc_79
 #define sCardDesc_214 sCardDesc_7
 static const u8 sCardPwrName_214[] = _("Peal of Thunder");
 static const u8 sCardPwrDesc_214[] = _("Deals 30 HP damage to a\nrandom mon when played.");
-static const u8 sCardM1Name_214[] = _("Big Thunder");
 static const u8 sCardM1Desc_214[] = _("70 HP to 1 random\nother Pokemon.");
 #define sCardDesc_215 sCardDesc_11
-static const u8 sCardM1Name_215[] = _("Sand-attack");
-#define sCardM1Desc_215 sCardM1Desc_106
 #define sCardDesc_216 sCardDesc_37
-#define sCardM1Name_216 sCardM1Name_15
-#define sCardM1Desc_216 sCardM1Desc_15
-static const u8 sCardM2Name_216[] = _("Swift");
-#define sCardM2Desc_216 sCardM2Desc_35
 #define sCardDesc_217 sCardDesc_13
-#define sCardM1Name_217 sCardM2Name_49
 #define sCardM1Desc_217 sCardM2Desc_35
-#define sCardM2Name_217 sCardM1Name_26
 #define sCardM2Desc_217 sCardM1Desc_208
 #define sCardDesc_218 sCardDesc_3
-static const u8 sCardM1Name_218[] = _("Sand Veil");
 static const u8 sCardM1Desc_218[] = _("Flip coin. Heads: prevent\nall damage next turn.");
-static const u8 sCardM2Name_218[] = _("Rolling Needle");
 static const u8 sCardM2Desc_218[] = _("Flip 3 coins. +10 HP per\nhead; 10 HP to self per head.");
 #define sCardDesc_219 sCardDesc_1
-static const u8 sCardM1Name_219[] = _("Dig");
-#define sCardM1Desc_219 sCardM1Desc_1
-static const u8 sCardM2Name_219[] = _("Mud Slap");
-#define sCardM2Desc_219 sCardM2Desc_1
 #define sCardDesc_220 sCardDesc_21
-static const u8 sCardM1Name_220[] = _("Dig Under");
 static const u8 sCardM1Desc_220[] = _("Deal 10 HP to a chosen\nfoe Bench Pokemon.");
-#define sCardM2Name_220 sCardM1Name_47
-#define sCardM2Desc_220 sCardM2Desc_35
 #define sCardDesc_221 sCardDesc_94
-#define sCardM1Name_221 sCardM1Name_16
-#define sCardM1Desc_221 sCardM1Desc_1
-static const u8 sCardM2Name_221[] = _("Trip Over");
-#define sCardM2Desc_221 sCardM1Desc_27
 #define sCardDesc_222 sCardDesc_19
-#define sCardM1Name_222 sCardM2Name_49
 #define sCardM1Desc_222 sCardM2Desc_5
-static const u8 sCardM2Name_222[] = _("Earthquake");
 static const u8 sCardM2Desc_222[] = _("Deals 10 HP to each of\nyour own Benched mon.");
 #define sCardDesc_223 sCardDesc_94
 static const u8 sCardPwrName_223[] = _("Go Underground");
 static const u8 sCardPwrDesc_223[] = _("Prevents all attack damage\nwhile on your Bench.");
-static const u8 sCardM1Name_223[] = _("Earth Wave");
 static const u8 sCardM1Desc_223[] = _("Choose up to 2 foe Bench.\nDeals 10 HP to each.");
 static const u8 sCardName_224[] = _("Dark Dugtrio");
 #define sCardDesc_224 sCardDesc_24
 static const u8 sCardPwrName_224[] = _("Sinkhole");
 static const u8 sCardPwrDesc_224[] = _("Foe flips coin on retreat:\ntails deals 20 HP damage.");
-static const u8 sCardM1Name_224[] = _("Knock Down");
-#define sCardM1Desc_224 sCardM1Desc_27
 #define sCardDesc_225 sCardDesc_20
 static const u8 sCardPwrName_225[] = _("Peek");
 static const u8 sCardPwrDesc_225[] = _("Reveal top card:\nBench a Basic, else bottom.");
-#define sCardM1Name_225 sCardM1Name_47
 #define sCardM1Desc_225 sCardM1Desc_1
 #define sCardDesc_226 sCardDesc_94
 #define sCardPwrName_226 sCardPwrName_225
 #define sCardPwrDesc_226 sCardPwrDesc_225
-#define sCardM1Name_226 sCardM1Name_47
 #define sCardM1Desc_226 sCardM1Desc_1
 #define sCardDesc_227 sCardDesc_21
-static const u8 sCardM1Name_227[] = _("Mischief");
 static const u8 sCardM1Desc_227[] = _("Foe shuffles hand\nand draws 3 cards.");
-static const u8 sCardM2Name_227[] = _("Anger");
-#define sCardM2Desc_227 sCardM1Desc_27
 #define sCardDesc_228 sCardDesc_38
-#define sCardM1Name_228 sCardM1Name_26
 #define sCardM1Desc_228 sCardM1Desc_208
-static const u8 sCardM2Name_228[] = _("Tantrum");
-#define sCardM2Desc_228 sCardM1Desc_12
 static const u8 sCardName_229[] = _("Dark Primeape");
 #define sCardDesc_229 sCardDesc_63
 static const u8 sCardPwrName_229[] = _("Frenzy");
 static const u8 sCardPwrDesc_229[] = _("Deals +30 damage whenever\nthis Pokémon is Confused.");
 static const u8 sCardM1Name_229[] = _("Frenzied Attack");
-#define sCardM1Desc_229 sCardM2Desc_43
 #define sCardDesc_230 sCardDesc_37
 static const u8 sCardM1Name_230[] = _("Focused One Shot");
 static const u8 sCardM1Desc_230[] = _("Flip coin. Heads: next\nattack deals +30.");
 static const u8 sCardM2Name_230[] = _("Corkscrew Punch");
-#define sCardM2Desc_230 sCardM2Desc_1
 #define sCardDesc_231 sCardDesc_1
-static const u8 sCardM1Name_231[] = _("Low Kick");
-#define sCardM1Desc_231 sCardM2Desc_35
 #define sCardDesc_232 sCardDesc_21
-static const u8 sCardM1Name_232[] = _("Punch");
-#define sCardM1Desc_232 sCardM2Desc_35
-static const u8 sCardM2Name_232[] = _("Kick");
-#define sCardM2Desc_232 sCardM2Desc_1
 #define sCardDesc_233 sCardDesc_38
-static const u8 sCardM1Name_233[] = _("Wicked Jab");
-#define sCardM1Desc_233 sCardM1Desc_11
-static const u8 sCardM2Name_233[] = _("Focus Blast");
 static const u8 sCardM2Desc_233[] = _("Flip coin. Heads: 20 HP\nto foe Active.");
 #define sCardDesc_234 sCardDesc_3
-static const u8 sCardM1Name_234[] = _("Mega Kick");
-#define sCardM1Desc_234 sCardM2Desc_1
-static const u8 sCardM2Name_234[] = _("Steady Punch");
-#define sCardM2Desc_234 sCardM1Desc_27
 #define sCardDesc_235 sCardDesc_5
-static const u8 sCardM1Name_235[] = _("Karate Chop");
-#define sCardM1Desc_235 sCardM2Desc_29
-static const u8 sCardM2Name_235[] = _("Submission");
-#define sCardM2Desc_235 sCardM1Desc_69
 static const u8 sCardName_236[] = _("Dark Machoke");
 #define sCardDesc_236 sCardDesc_63
-static const u8 sCardM1Name_236[] = _("Drag Off");
 static const u8 sCardM1Desc_236[] = _("20 HP. Switch foe Bench\nwith Active.");
-static const u8 sCardM2Name_236[] = _("Knock Back");
 static const u8 sCardM2Desc_236[] = _("30 HP. Switch foe Active\nwith a Benched mon.");
 #define sCardDesc_237 sCardDesc_7
-static const u8 sCardM1Name_237[] = _("Seething Anger");
 static const u8 sCardM1Desc_237[] = _("Flip coin per damage\ncounter. +10 HP per head.");
-static const u8 sCardM2Name_237[] = _("Fling");
 static const u8 sCardM2Desc_237[] = _("50 HP. Switch foe Active\nwith a Benched mon.");
 #define sCardDesc_238 sCardDesc_19
 static const u8 sCardPwrName_238[] = _("Strikes Back");
 static const u8 sCardPwrDesc_238[] = _("Deals 10 HP counter damage\nwhen hit by an attack.");
-static const u8 sCardM1Name_238[] = _("Seismic Toss");
-#define sCardM1Desc_238 sCardM1Desc_8
 static const u8 sCardName_239[] = _("Dark Machamp");
 #define sCardDesc_239 sCardDesc_24
-#define sCardM1Name_239 sCardM2Name_29
 #define sCardM1Desc_239 sCardM2Desc_1
-#define sCardM2Name_239 sCardM2Name_237
 static const u8 sCardM2Desc_239[] = _("Return foe Active to\nhand (needs Bench).");
 #define sCardDesc_240 sCardDesc_11
-#define sCardM1Name_240 sCardM1Name_1
-#define sCardM1Desc_240 sCardM1Desc_1
-static const u8 sCardM2Name_240[] = _("Harden");
 #define sCardM2Desc_240 sCardM2Desc_61
 #define sCardDesc_241 sCardDesc_37
-static const u8 sCardM1Name_241[] = _("Stone Barrage");
-#define sCardM1Desc_241 sCardM1Desc_26
 #define sCardDesc_242 sCardDesc_4
-static const u8 sCardM1Name_242[] = _("Boulder Smash");
 static const u8 sCardM1Desc_242[] = _("Flip 2 coins. Heads: 10 HP\nto chosen foe Bench mon.");
 #define sCardDesc_243 sCardDesc_3
-#define sCardM1Name_243 sCardM1Name_241
 #define sCardM1Desc_243 sCardM1Desc_208
-#define sCardM2Name_243 sCardM2Name_222
 #define sCardM2Desc_243 sCardM2Desc_222
 #define sCardDesc_244 sCardDesc_13
-#define sCardM1Name_244 sCardM2Name_240
 static const u8 sCardM1Desc_244[] = _("Reduce next attack\ndamage by 30.");
-static const u8 sCardM2Name_244[] = _("Rock Throw");
-#define sCardM2Desc_244 sCardM2Desc_5
 #define sCardDesc_245 sCardDesc_38
-static const u8 sCardM1Name_245[] = _("Avalanche");
-#define sCardM1Desc_245 sCardM1Desc_8
-#define sCardM2Name_245 sCardM2Name_70
 #define sCardM2Desc_245 sCardM2Desc_70
 #define sCardDesc_246 sCardDesc_7
-#define sCardM1Name_246 sCardM1Name_17
 #define sCardM1Desc_246 sCardM2Desc_35
-static const u8 sCardM2Name_246[] = _("Rock Blast");
 static const u8 sCardM2Desc_246[] = _("Discard up to 2 Fighting\nEnergy; hit Bench 20.");
 #define sCardDesc_247 sCardDesc_1
-#define sCardM1Name_247 sCardM2Name_244
 #define sCardM1Desc_247 sCardM1Desc_1
-#define sCardM2Name_247 sCardM2Name_240
 #define sCardM2Desc_247 sCardM1Desc_244
 #define sCardDesc_248 sCardDesc_6
-#define sCardM1Name_248 sCardM1Name_72
-#define sCardM1Desc_248 sCardM1Desc_11
-static const u8 sCardM2Name_248[] = _("Rock Seal");
-#define sCardM2Desc_248 sCardM1Desc_27
 #define sCardDesc_249 sCardDesc_37
-static const u8 sCardM1Name_249[] = _("Snivel");
 #define sCardM1Desc_249 sCardM2Desc_61
-#define sCardM2Name_249 sCardM2Name_107
-#define sCardM2Desc_249 sCardM2Desc_107
 #define sCardDesc_250 sCardDesc_11
-static const u8 sCardM1Name_250[] = _("Bone Toss");
 static const u8 sCardM1Desc_250[] = _("Flip coin. Heads: 30 HP;\ntails: 10 to foe Bench.");
 #define sCardDesc_251 sCardDesc_3
-static const u8 sCardM1Name_251[] = _("Bonemerang");
-#define sCardM1Desc_251 sCardM2Desc_27
 static const u8 sCardM2Name_251[] = _("Call for Friend");
 static const u8 sCardM2Desc_251[] = _("Search deck for a\nFighting Basic to Bench.");
 #define sCardDesc_252 sCardDesc_13
-static const u8 sCardM1Name_252[] = _("Bone Attack");
 #define sCardM1Desc_252 sCardM1Desc_25
-static const u8 sCardM2Name_252[] = _("Wail");
 static const u8 sCardM2Desc_252[] = _("Each player adds 1 Basic\nfrom deck to Bench.");
 static const u8 sCardName_253[] = _("Dark Marowak");
 #define sCardDesc_253 sCardDesc_6
-static const u8 sCardM1Name_253[] = _("Bone Headbutt");
 static const u8 sCardM1Desc_253[] = _("0-20 HP to each foe Bench,\nthen switch foe Active.");
 #define sCardDesc_254 sCardDesc_8
-#define sCardM1Name_254 sCardM2Name_28
 #define sCardM1Desc_254 sCardM2Desc_27
-static const u8 sCardM2Name_254[] = _("Rolling Kick");
-#define sCardM2Desc_254 sCardM1Desc_11
 #define sCardDesc_255 sCardDesc_69
-static const u8 sCardM1Name_255[] = _("Stretch Kick");
 static const u8 sCardM1Desc_255[] = _("Deal 20 HP to a chosen\nfoe Bench Pokemon.");
 static const u8 sCardM2Name_255[] = _("High Jump Kick");
-#define sCardM2Desc_255 sCardM2Desc_29
 #define sCardDesc_256 sCardDesc_69
-static const u8 sCardM1Name_256[] = _("Mach Punch");
 static const u8 sCardM1Desc_256[] = _("Flip coin. Heads: 10 HP\nto chosen foe Bench.");
 #define sCardDesc_257 sCardDesc_19
-static const u8 sCardM1Name_257[] = _("Jab");
-#define sCardM1Desc_257 sCardM2Desc_35
 static const u8 sCardM2Name_257[] = _("Special Punch");
-#define sCardM2Desc_257 sCardM2Desc_5
 #define sCardDesc_258 sCardDesc_11
-static const u8 sCardM1Name_258[] = _("Leer");
 #define sCardM1Desc_258 sCardM2Desc_61
-#define sCardM2Name_258 sCardM1Name_151
 #define sCardM2Desc_258 sCardM2Desc_1
 #define sCardDesc_259 sCardDesc_89
-static const u8 sCardM1Name_259[] = _("Mountain Breaker");
 static const u8 sCardM1Desc_259[] = _("Discard top 5 deck cards.\nAdd Fighting Energy to hand.");
-static const u8 sCardM2Name_259[] = _("One-Two Strike");
-#define sCardM2Desc_259 sCardM1Desc_27
 #define sCardDesc_260 sCardDesc_13
-#define sCardM1Name_260 sCardM1Name_151
 #define sCardM1Desc_260 sCardM2Desc_1
-#define sCardM2Name_260 sCardM1Name_35
 static const u8 sCardM2Desc_260[] = _("20 HP to self. Switch foe\nActive even if this mon is KOed.");
 #define sCardDesc_261 sCardDesc_20
 static const u8 sCardPwrName_261[] = _("Kabuto Armor");
 static const u8 sCardPwrDesc_261[] = _("Halves all attack damage\ndone to this Pokémon.");
-#define sCardM1Name_261 sCardM1Name_47
 #define sCardM1Desc_261 sCardM1Desc_1
 #define sCardDesc_262 sCardDesc_63
 static const u8 sCardPwrName_262[] = _("Fossilize");
 static const u8 sCardPwrDesc_262[] = _("Flip coin: heads devolves 1\nevolved Fossil Pokémon.");
-static const u8 sCardM1Name_262[] = _("Sharp Claws");
-#define sCardM1Desc_262 sCardM1Desc_27
 #define sCardDesc_263 sCardDesc_89
-static const u8 sCardM1Name_263[] = _("Sharp Sickle");
-#define sCardM1Desc_263 sCardM2Desc_1
-static const u8 sCardM2Name_263[] = _("Absorb");
-#define sCardM2Desc_263 sCardM1Desc_2
 #define sCardDesc_264 sCardDesc_24
 static const u8 sCardPwrName_264[] = _("Prehistoric Power");
 static const u8 sCardPwrDesc_264[] = _("Prevents playing Evolution\ncards while in play.");
-#define sCardM1Name_264 sCardM1Name_39
-#define sCardM1Desc_264 sCardM2Desc_1
 #define sCardDesc_265 sCardDesc_38
-#define sCardM1Name_265 sCardM1Name_28
-#define sCardM1Desc_265 sCardM1Desc_12
 static const u8 sCardM2Name_265[] = _("Tailspin Attack");
-#define sCardM2Desc_265 sCardM1Desc_69
 #define sCardDesc_266 sCardDesc_37
-static const u8 sCardM1Name_266[] = _("Psychic Beam");
 static const u8 sCardM1Desc_266[] = _("10 HP to foe Active.\nFlip coin: discard Energy.");
 #define sCardDesc_267 sCardDesc_11
-#define sCardM1Name_267 sCardM1Name_125
-#define sCardM1Desc_267 sCardM1Desc_11
 #define sCardDesc_268 sCardDesc_21
-static const u8 sCardM1Name_268[] = _("Vanish");
 static const u8 sCardM1Desc_268[] = _("Return Abra to hand\n(requires a Bench).");
-#define sCardM2Name_268 sCardM1Name_125
-#define sCardM2Desc_268 sCardM1Desc_11
 #define sCardDesc_269 sCardDesc_13
-#define sCardM1Name_269 sCardM1Name_155
-#define sCardM1Desc_269 sCardM2Desc_79
-#define sCardM2Name_269 sCardM2Name_127
-#define sCardM2Desc_269 sCardM2Desc_29
 #define sCardDesc_270 sCardDesc_69
-static const u8 sCardM1Name_270[] = _("Psycho Panic");
-#define sCardM1Desc_270 sCardM2Desc_1
-static const u8 sCardM2Name_270[] = _("Blink");
 static const u8 sCardM2Desc_270[] = _("30 HP. Reduce next\ndamage by 20.");
 static const u8 sCardName_271[] = _("Dark Kadabra");
 #define sCardDesc_271 sCardDesc_63
 static const u8 sCardPwrName_271[] = _("Matter Exchange");
 static const u8 sCardPwrDesc_271[] = _("Discard 1 card. Draw 2\nif it was a Pokémon.");
-static const u8 sCardM1Name_271[] = _("Mind Shock");
-#define sCardM1Desc_271 sCardM2Desc_1
 #define sCardDesc_272 sCardDesc_23
 static const u8 sCardPwrName_272[] = _("Damage Swap");
 static const u8 sCardPwrDesc_272[] = _("Move 10 HP damage between\nyour Pokémon in play.");
-#define sCardM1Name_272 sCardM1Name_86
-#define sCardM1Desc_272 sCardM1Desc_12
 #define sCardDesc_273 sCardDesc_7
-#define sCardM1Name_273 sCardM1Name_270
-#define sCardM1Desc_273 sCardM2Desc_1
-static const u8 sCardM2Name_273[] = _("Trans Damage");
-#define sCardM2Desc_273 sCardM2Desc_57
 static const u8 sCardName_274[] = _("Dark Alakazam");
 #define sCardDesc_274 sCardDesc_24
 static const u8 sCardM1Name_274[] = _("Teleport Blast");
 static const u8 sCardM1Desc_274[] = _("30 HP. Switch this mon\nwith a Bench Pokemon.");
-#define sCardM2Name_274 sCardM1Name_271
 #define sCardM2Desc_274 sCardM2Desc_5
 #define sCardDesc_275 sCardDesc_94
-#define sCardM1Name_275 sCardM1Name_137
-#define sCardM1Desc_275 sCardM1Desc_1
-#define sCardM2Name_275 sCardM1Name_130
-#define sCardM2Desc_275 sCardM1Desc_52
 #define sCardDesc_276 sCardDesc_2
 static const u8 sCardM1Name_276[] = _("Afternoon Nap");
 static const u8 sCardM1Desc_276[] = _("Attach 1 Psychic Energy\nto Slowpoke; heal 10.");
-#define sCardM2Name_276 sCardM1Name_137
-#define sCardM2Desc_276 sCardM1Desc_1
 #define sCardDesc_277 sCardDesc_20
-static const u8 sCardM1Name_277[] = _("Spacing Out");
-#define sCardM1Desc_277 sCardM1Desc_2
-static const u8 sCardM2Name_277[] = _("Scavenge");
-#define sCardM2Desc_277 sCardM2Desc_79
 #define sCardDesc_278 sCardDesc_38
 static const u8 sCardPwrName_278[] = _("Strange Behavior");
 static const u8 sCardPwrDesc_278[] = _("Transfer 10 HP damage from\nyour Pokémon to Slowbro.");
-#define sCardM1Name_278 sCardM1Name_125
-#define sCardM1Desc_278 sCardM1Desc_11
 #define sCardDesc_279 sCardDesc_37
-static const u8 sCardM1Name_279[] = _("Big Yawn");
-#define sCardM1Desc_279 sCardM1Desc_42
-static const u8 sCardM2Name_279[] = _("Big Snore");
-#define sCardM2Desc_279 sCardM1Desc_42
 static const u8 sCardName_280[] = _("Dark Slowbro");
 #define sCardDesc_280 sCardDesc_10
 static const u8 sCardPwrName_280[] = _("Reel In");
 static const u8 sCardPwrDesc_280[] = _("On play: recover up to 3\nPokemon from discard.");
 static const u8 sCardM1Name_280[] = _("Fickle Attack");
-#define sCardM1Desc_280 sCardM1Desc_27
 #define sCardDesc_281 sCardDesc_1
-static const u8 sCardM1Name_281[] = _("Sleeping Gas");
-#define sCardM1Desc_281 sCardM1Desc_162
-static const u8 sCardM2Name_281[] = _("Destiny Bond");
 static const u8 sCardM2Desc_281[] = _("Discard 1 Energy: reduce\nnext hit; deal 10.");
 #define sCardDesc_282 sCardDesc_20
-static const u8 sCardM1Name_282[] = _("Spookify");
 static const u8 sCardM1Desc_282[] = _("Foe Active can't\nattack next turn.");
 static const u8 sCardM2Name_282[] = _("Fade to Black");
-#define sCardM2Desc_282 sCardM1Desc_12
 #define sCardDesc_283 sCardDesc_4
-static const u8 sCardM1Name_283[] = _("Lick");
-#define sCardM1Desc_283 sCardM1Desc_11
 static const u8 sCardM2Name_283[] = _("Energy Conversion");
 static const u8 sCardM2Desc_283[] = _("Discard 1 Energy: draw 2;\nGastly takes 10.");
 #define sCardDesc_284 sCardDesc_89
 static const u8 sCardPwrName_284[] = _("Transparency");
 static const u8 sCardPwrDesc_284[] = _("Flip coin when attacked: if\nheads, prevent all damage.");
-static const u8 sCardM1Name_284[] = _("Nightmare");
-#define sCardM1Desc_284 sCardM1Desc_42
 #define sCardDesc_285 sCardDesc_5
-#define sCardM1Name_285 sCardM1Name_64
-#define sCardM1Desc_285 sCardM1Desc_42
-static const u8 sCardM2Name_285[] = _("Dream Eater");
-#define sCardM2Desc_285 sCardM1Desc_42
 #define sCardDesc_286 sCardDesc_69
-static const u8 sCardM1Name_286[] = _("Eerie Light");
-#define sCardM1Desc_286 sCardM1Desc_12
-static const u8 sCardM2Name_286[] = _("Grudge");
-#define sCardM2Desc_286 sCardM1Desc_27
 #define sCardDesc_287 sCardDesc_38
-static const u8 sCardM1Name_287[] = _("Poltergeist");
 static const u8 sCardM1Desc_287[] = _("10 HP per Trainer card\nin the foe hand.");
-static const u8 sCardM2Name_287[] = _("Bad Dreams");
 static const u8 sCardM2Desc_287[] = _("Flip coin. Heads: Asleep;\ntails: Confused.");
 static const u8 sCardName_288[] = _("Dark Haunter");
 #define sCardDesc_288 sCardDesc_6
-static const u8 sCardM1Name_288[] = _("Bother");
-#define sCardM1Desc_288 sCardM1Desc_27
 #define sCardDesc_289 sCardDesc_23
 static const u8 sCardPwrName_289[] = _("Curse");
 static const u8 sCardPwrDesc_289[] = _("Move 10 HP damage between 2\nof opponent's Pokémon.");
-static const u8 sCardM1Name_289[] = _("Dark Mind");
 static const u8 sCardM1Desc_289[] = _("30 HP. Deals 10 HP to\n1 foe Benched mon.");
 #define sCardDesc_290 sCardDesc_7
 static const u8 sCardPwrName_290[] = _("Power of Darkness");
 static const u8 sCardPwrDesc_290[] = _("Flip coin on play: heads\nreturns 1 foe mon to hand.");
-static const u8 sCardM1Name_290[] = _("Psy Horror");
 #define sCardM1Desc_290 sCardM2Desc_287
 static const u8 sCardName_291[] = _("Dark Gengar");
 #define sCardDesc_291 sCardDesc_10
 static const u8 sCardPwrName_291[] = _("Play Tricks");
 static const u8 sCardPwrDesc_291[] = _("Redistribute damage among\nopponent's Pokémon.");
-static const u8 sCardM1Name_291[] = _("Push Aside");
 static const u8 sCardM1Desc_291[] = _("Flip coin. Heads: foe\nshuffles 1 card away.");
 #define sCardDesc_292 sCardDesc_2
 static const u8 sCardPwrName_292[] = _("Long-Distance Hypnosis");
 static const u8 sCardPwrDesc_292[] = _("Flip coin: heads puts foe\nto Sleep; tails sleeps you.");
-#define sCardM1Name_292 sCardM1Name_284
-#define sCardM1Desc_292 sCardM1Desc_42
 #define sCardDesc_293 sCardDesc_1
-#define sCardM1Name_293 sCardM2Name_115
-#define sCardM1Desc_293 sCardM1Desc_1
-#define sCardM2Name_293 sCardM1Name_86
-#define sCardM2Desc_293 sCardM1Desc_12
 #define sCardDesc_294 sCardDesc_38
 static const u8 sCardPwrName_294[] = _("Puppet Master");
 static const u8 sCardPwrDesc_294[] = _("Allows Clefairy Doll to use\nHypno's attacks.");
-#define sCardM1Name_294 sCardM1Name_271
-#define sCardM1Desc_294 sCardM2Desc_1
 #define sCardDesc_295 sCardDesc_19
-static const u8 sCardM1Name_295[] = _("Prophecy");
 static const u8 sCardM1Desc_295[] = _("Reorder top 3 deck\ncards, Trainers first.");
-#define sCardM2Name_295 sCardM1Name_289
 #define sCardM2Desc_295 sCardM1Desc_289
 static const u8 sCardName_296[] = _("Dark Hypno");
 #define sCardDesc_296 sCardDesc_10
-static const u8 sCardM1Name_296[] = _("Psypunch");
-#define sCardM1Desc_296 sCardM2Desc_35
 static const u8 sCardM2Name_296[] = _("Bench Manipulation");
-#define sCardM2Desc_296 sCardM1Desc_208
 static const u8 sCardName_297[] = _("Mr. Mime");
 #define sCardDesc_297 sCardDesc_24
 static const u8 sCardPwrName_297[] = _("Dampening Shield");
 static const u8 sCardPwrDesc_297[] = _("Negates Weakness for all\nmon in play while Bench.");
-static const u8 sCardM1Name_297[] = _("Juggling");
-#define sCardM1Desc_297 sCardM1Desc_26
 #define sCardName_298 sCardName_297
 #define sCardDesc_298 sCardDesc_89
 static const u8 sCardPwrName_298[] = _("Invisible Wall");
 static const u8 sCardPwrDesc_298[] = _("Blocks attacks that deal\n30 or more HP damage.");
-static const u8 sCardM1Name_298[] = _("Meditate");
-#define sCardM1Desc_298 sCardM2Desc_107
 #define sCardDesc_299 sCardDesc_24
-static const u8 sCardM1Name_299[] = _("Ice Punch");
-#define sCardM1Desc_299 sCardM1Desc_11
-static const u8 sCardM2Name_299[] = _("Cold Breath");
-#define sCardM2Desc_299 sCardM1Desc_162
 #define sCardDesc_300 sCardDesc_38
-#define sCardM1Name_300 sCardM1Name_119
-#define sCardM1Desc_300 sCardM1Desc_26
-#define sCardM2Name_300 sCardM1Name_298
-#define sCardM2Desc_300 sCardM2Desc_107
 #define sCardDesc_301 sCardDesc_5
-#define sCardM1Name_301 sCardM2Name_115
-#define sCardM1Desc_301 sCardM1Desc_1
-#define sCardM2Name_301 sCardM1Name_119
 #define sCardM2Desc_301 sCardM1Desc_208
 #define sCardDesc_302 sCardDesc_7
-#define sCardM1Name_302 sCardM2Name_202
 static const u8 sCardM1Desc_302[] = _("Attach 1 Psychic Energy\nto Mewtwo and draw 1.");
-static const u8 sCardM2Name_302[] = _("Telekinesis");
 static const u8 sCardM2Desc_302[] = _("Deal 30 HP to foe\nActive, ignore Weakness.");
 #define sCardDesc_303 sCardDesc_24
-#define sCardM1Name_303 sCardM1Name_126
-#define sCardM1Desc_303 sCardM1Desc_100
-static const u8 sCardM2Name_303[] = _("Barrier");
 static const u8 sCardM2Desc_303[] = _("Discard Psychic Energy.\nPrevent foe effects next turn.");
 #define sCardDesc_304 sCardDesc_8
-static const u8 sCardM1Name_304[] = _("Psycrush");
-#define sCardM1Desc_304 sCardM1Desc_26
-#define sCardM2Name_304 sCardM2Name_127
-#define sCardM2Desc_304 sCardM2Desc_29
 #define sCardDesc_305 sCardDesc_94
 static const u8 sCardM1Name_305[] = _("Energy Absorption");
 static const u8 sCardM1Desc_305[] = _("Attach 2 Psychic\nEnergy to Mewtwo.");
-static const u8 sCardM2Name_305[] = _("Psyburn");
-#define sCardM2Desc_305 sCardM2Desc_5
 #define sCardDesc_306 sCardDesc_94
 #define sCardM1Name_306 sCardM1Name_305
 #define sCardM1Desc_306 sCardM1Desc_305
-#define sCardM2Name_306 sCardM2Name_305
-#define sCardM2Desc_306 sCardM2Desc_5
 #define sCardDesc_307 sCardDesc_89
 static const u8 sCardM1Name_307[] = _("Complete Recovery");
-#define sCardM1Desc_307 sCardM1Desc_2
-static const u8 sCardM2Name_307[] = _("Psycho Blast");
-#define sCardM2Desc_307 sCardM2Desc_57
 static const u8 sCardName_308[] = _("Team GR's Mewtwo");
 #define sCardDesc_308 sCardDesc_7
 static const u8 sCardPwrName_308[] = _("Dark Wave");
 static const u8 sCardPwrDesc_308[] = _("Your Dark Pokemon deal\n+0, +10 or +20 damage.");
-static const u8 sCardM1Name_308[] = _("Dark Amplification");
 static const u8 sCardM1Desc_308[] = _("Flip coin per Dark Bench\nmon. +20 HP per head.");
 #define sCardDesc_309 sCardDesc_94
 static const u8 sCardPwrName_309[] = _("Neutralizing Shield");
 static const u8 sCardPwrDesc_309[] = _("Blocks attacks from evolved\nPokémon completely.");
-#define sCardM1Name_309 sCardM1Name_125
-#define sCardM1Desc_309 sCardM1Desc_11
 #define sCardDesc_310 sCardDesc_7
 static const u8 sCardM1Name_310[] = _("Mystery Attack");
 static const u8 sCardM1Desc_310[] = _("Random 10-30 HP and\na random condition.");
 #define sCardDesc_311 sCardDesc_89
-static const u8 sCardM1Name_311[] = _("Psywave");
-#define sCardM1Desc_311 sCardM1Desc_26
 static const u8 sCardM2Name_311[] = _("Devolution Beam");
 static const u8 sCardM2Desc_311[] = _("Devolve foe Active\nand return its top card.");
 #define sCardDesc_312 sCardDesc_16
-#define sCardM1Name_312 sCardM1Name_14
 static const u8 sCardM1Desc_312[] = _("10 HP. Switch foe Active\nwith a Benched mon.");
 #define sCardDesc_313 sCardDesc_37
-static const u8 sCardM1Name_313[] = _("Gust");
-#define sCardM1Desc_313 sCardM1Desc_1
-#define sCardM2Name_313 sCardM1Name_94
-#define sCardM2Desc_313 sCardM1Desc_27
 #define sCardDesc_314 sCardDesc_3
-#define sCardM1Name_314 sCardM1Name_14
 #define sCardM1Desc_314 sCardM1Desc_14
-static const u8 sCardM2Name_314[] = _("Mirror Move");
 static const u8 sCardM2Desc_314[] = _("Equal to own damage,\nup to 40 HP.");
 #define sCardDesc_315 sCardDesc_4
-static const u8 sCardM1Name_315[] = _("Twister");
-#define sCardM1Desc_315 sCardM1Desc_27
-#define sCardM2Name_315 sCardM2Name_182
 #define sCardM2Desc_315 sCardM2Desc_182
 #define sCardDesc_316 sCardDesc_89
-static const u8 sCardM1Name_316[] = _("Slicing Wind");
 static const u8 sCardM1Desc_316[] = _("Deal 30 HP to a random\nfoe Pokemon.");
-static const u8 sCardM2Name_316[] = _("Gale");
 static const u8 sCardM2Desc_316[] = _("Switch this mon and foe\nActive with random Bench.");
 #define sCardDesc_317 sCardDesc_69
-#define sCardM1Name_317 sCardM1Name_39
 #define sCardM1Desc_317 sCardM2Desc_35
-static const u8 sCardM2Name_317[] = _("Hurricane");
-#define sCardM2Desc_317 sCardM2Desc_1
 #define sCardDesc_318 sCardDesc_1
-#define sCardM1Name_318 sCardM1Name_21
 #define sCardM1Desc_318 sCardM2Desc_35
 #define sCardDesc_319 sCardDesc_21
 static const u8 sCardPwrName_319[] = _("Trickery");
 static const u8 sCardPwrDesc_319[] = _("Reveal top 2: take a\nTrainer; bottom the rest.");
-#define sCardM1Name_319 sCardM1Name_94
-#define sCardM1Desc_319 sCardM1Desc_27
 #define sCardDesc_320 sCardDesc_37
-#define sCardM1Name_320 sCardM1Name_47
 #define sCardM1Desc_320 sCardM1Desc_1
-#define sCardM2Name_320 sCardM1Name_25
 #define sCardM2Desc_320 sCardM1Desc_25
 #define sCardDesc_321 sCardDesc_5
-#define sCardM1Name_321 sCardM1Name_21
 #define sCardM1Desc_321 sCardM2Desc_35
-static const u8 sCardM2Name_321[] = _("Super Fang");
 static const u8 sCardM2Desc_321[] = _("Deal half foe Active's\nHP, round up to 10.");
 static const u8 sCardName_322[] = _("Dark Raticate");
 #define sCardDesc_322 sCardDesc_21
-#define sCardM1Name_322 sCardM1Name_177
 #define sCardM1Desc_322 sCardM2Desc_35
-static const u8 sCardM2Name_322[] = _("Hyper Fang");
-#define sCardM2Desc_322 sCardM1Desc_27
 #define sCardDesc_323 sCardDesc_11
-#define sCardM1Name_323 sCardM1Name_16
-#define sCardM1Desc_323 sCardM1Desc_1
-#define sCardM2Name_323 sCardM1Name_39
 #define sCardM2Desc_323 sCardM2Desc_35
 #define sCardDesc_324 sCardDesc_16
-static const u8 sCardM1Name_324[] = _("Fury Attack");
-#define sCardM1Desc_324 sCardM1Desc_26
-#define sCardM2Name_324 sCardM1Name_313
-#define sCardM2Desc_324 sCardM1Desc_1
 #define sCardDesc_325 sCardDesc_37
-#define sCardM1Name_325 sCardM1Name_16
-#define sCardM1Desc_325 sCardM1Desc_1
-#define sCardM2Name_325 sCardM2Name_314
 #define sCardM2Desc_325 sCardM2Desc_314
 #define sCardDesc_326 sCardDesc_3
-#define sCardM1Name_326 sCardM1Name_94
-#define sCardM1Desc_326 sCardM1Desc_27
 static const u8 sCardM2Name_326[] = _("Drill Descent");
-#define sCardM2Desc_326 sCardM1Desc_27
 #define sCardDesc_327 sCardDesc_4
-#define sCardM1Name_327 sCardM2Name_101
 #define sCardM1Desc_327 sCardM2Desc_101
-static const u8 sCardM2Name_327[] = _("Drill Peck");
-#define sCardM2Desc_327 sCardM2Desc_5
 static const u8 sCardName_328[] = _("Dark Fearow");
 #define sCardDesc_328 sCardDesc_6
-static const u8 sCardM1Name_328[] = _("Fly High");
 #define sCardM1Desc_328 sCardM1Desc_31
-static const u8 sCardM2Name_328[] = _("Drill Dive");
-#define sCardM2Desc_328 sCardM2Desc_5
 #define sCardDesc_329 sCardDesc_89
-#define sCardM1Name_329 sCardM1Name_162
-#define sCardM1Desc_329 sCardM1Desc_162
-static const u8 sCardM2Name_329[] = _("Metronome");
 static const u8 sCardM2Desc_329[] = _("Deal foe Active's\nstrongest attack damage.");
 #define sCardDesc_330 sCardDesc_13
-static const u8 sCardM1Name_330[] = _("Follow Me");
 static const u8 sCardM1Desc_330[] = _("Switch foe's Bench\nwith its Active.");
 static const u8 sCardM2Name_330[] = _("Shining Fingers");
-#define sCardM2Desc_330 sCardM1Desc_42
 #define sCardDesc_331 sCardDesc_23
-#define sCardM1Name_331 sCardM2Name_329
 #define sCardM1Desc_331 sCardM2Desc_329
-#define sCardM2Name_331 sCardM2Name_61
 #define sCardM2Desc_331 sCardM2Desc_61
 static const u8 sCardName_332[] = _("Dark Clefable");
 #define sCardDesc_332 sCardDesc_10
 static const u8 sCardPwrName_332[] = _("Darkness Veil");
 static const u8 sCardPwrDesc_332[] = _("Dark Active takes 0, 10\nor 20 less damage.");
-static const u8 sCardM1Name_332[] = _("Dark Song");
 static const u8 sCardM1Desc_332[] = _("Flip coin. Heads: foe Asleep\nand 10 HP to foe Bench.");
 #define sCardDesc_333 sCardDesc_94
-#define sCardM1Name_333 sCardM1Name_3
-#define sCardM1Desc_333 sCardM1Desc_2
-static const u8 sCardM2Name_333[] = _("Double-edge");
 static const u8 sCardM2Desc_333[] = _("This mon does 40 HP\ndamage to itself.");
 #define sCardDesc_334 sCardDesc_16
 static const u8 sCardM1Name_334[] = _("Friendship Song");
 static const u8 sCardM1Desc_334[] = _("Flip coin. Heads: put a\nrandom Basic on Bench.");
-static const u8 sCardM2Name_334[] = _("Expand");
 #define sCardM2Desc_334 sCardM1Desc_80
 #define sCardDesc_335 sCardDesc_11
-static const u8 sCardM1Name_335[] = _("Lullaby");
-#define sCardM1Desc_335 sCardM1Desc_42
-#define sCardM2Name_335 sCardM2Name_115
 #define sCardM2Desc_335 sCardM2Desc_35
 #define sCardDesc_336 sCardDesc_8
-#define sCardM1Name_336 sCardM1Name_335
-#define sCardM1Desc_336 sCardM1Desc_42
-static const u8 sCardM2Name_336[] = _("Do the Wave");
-#define sCardM2Desc_336 sCardM1Desc_27
 #define sCardDesc_337 sCardDesc_69
 static const u8 sCardPwrName_337[] = _("Helping Hand");
 static const u8 sCardPwrDesc_337[] = _("Flip coin on Bench: heads\ncures Active mon status.");
-#define sCardM1Name_337 sCardM2Name_334
 #define sCardM1Desc_337 sCardM1Desc_80
 #define sCardDesc_338 sCardDesc_2
-static const u8 sCardM1Name_338[] = _("Coin Hurl");
 static const u8 sCardM1Desc_338[] = _("Flip coin. Heads: 20 HP\nto chosen foe Bench.");
 #define sCardDesc_339 sCardDesc_63
-static const u8 sCardM1Name_339[] = _("Cat Punch");
 static const u8 sCardM1Desc_339[] = _("Deal 20 HP to a random\nfoe Pokemon.");
 #define sCardDesc_340 sCardDesc_94
-#define sCardM1Name_340 sCardM1Name_47
 #define sCardM1Desc_340 sCardM1Desc_1
-static const u8 sCardM2Name_340[] = _("Clear Profit");
 static const u8 sCardM2Desc_340[] = _("Flip until tails: draw\n1 per head (max 4).");
 #define sCardDesc_341 sCardDesc_20
-static const u8 sCardM1Name_341[] = _("Pay Day");
 static const u8 sCardM1Desc_341[] = _("Flip coin. Heads: draw\n1 card.");
 #define sCardDesc_342 sCardDesc_1
-#define sCardM1Name_342 sCardM1Name_21
-#define sCardM1Desc_342 sCardM1Desc_1
-#define sCardM2Name_342 sCardM1Name_26
-#define sCardM2Desc_342 sCardM1Desc_26
 #define sCardDesc_343 sCardDesc_38
-#define sCardM1Name_343 sCardM1Name_47
-#define sCardM1Desc_343 sCardM2Desc_35
-static const u8 sCardM2Name_343[] = _("Pounce");
 #define sCardM2Desc_343 sCardM1Desc_80
 static const u8 sCardName_344[] = _("Dark Persian");
 #define sCardDesc_344 sCardDesc_2
-static const u8 sCardM1Name_344[] = _("Fascinate");
 static const u8 sCardM1Desc_344[] = _("Flip coin. Heads: switch\nfoe Bench with Active.");
-static const u8 sCardM2Name_344[] = _("Poison Claws");
-#define sCardM2Desc_344 sCardM1Desc_15
 #define sCardName_345 sCardName_344
 static const u8 sCardDesc_345[] = _("Promo Pokémon\nCommon Rarity");
-#define sCardM1Name_345 sCardM1Name_344
 #define sCardM1Desc_345 sCardM1Desc_344
-#define sCardM2Name_345 sCardM2Name_344
-#define sCardM2Desc_345 sCardM1Desc_15
 #define sCardDesc_346 sCardDesc_13
-static const u8 sCardM1Name_346[] = _("Leek Slap");
-#define sCardM1Desc_346 sCardM1Desc_27
-static const u8 sCardM2Name_346[] = _("Pot Smash");
-#define sCardM2Desc_346 sCardM2Desc_1
 #define sCardDesc_347 sCardDesc_94
-#define sCardM1Name_347 sCardM1Name_346
-#define sCardM1Desc_347 sCardM1Desc_27
-#define sCardM2Name_347 sCardM2Name_346
-#define sCardM2Desc_347 sCardM2Desc_1
 #define sCardDesc_348 sCardDesc_37
-#define sCardM1Name_348 sCardM1Name_80
 #define sCardM1Desc_348 sCardM1Desc_80
-#define sCardM2Name_348 sCardM1Name_16
 #define sCardM2Desc_348 sCardM2Desc_35
 #define sCardDesc_349 sCardDesc_16
-#define sCardM1Name_349 sCardM1Name_324
-#define sCardM1Desc_349 sCardM1Desc_26
 #define sCardDesc_350 sCardDesc_3
-#define sCardM1Name_350 sCardM1Name_97
 #define sCardM1Desc_350 sCardM2Desc_35
-static const u8 sCardM2Name_350[] = _("Tri Attack");
-#define sCardM2Desc_350 sCardM1Desc_208
 #define sCardDesc_351 sCardDesc_4
 static const u8 sCardPwrName_351[] = _("Retreat Aid");
 static const u8 sCardPwrDesc_351[] = _("Reduces Active Pokémon's\nRetreat Cost by 1 Energy.");
-#define sCardM1Name_351 sCardM2Name_107
-#define sCardM1Desc_351 sCardM2Desc_107
 #define sCardDesc_352 sCardDesc_38
-#define sCardM1Name_352 sCardM1Name_283
-#define sCardM1Desc_352 sCardM1Desc_11
-#define sCardM2Name_352 sCardM1Name_101
-#define sCardM2Desc_352 sCardM1Desc_27
 #define sCardDesc_353 sCardDesc_6
-static const u8 sCardM1Name_353[] = _("Tongue Wrap");
-#define sCardM1Desc_353 sCardM1Desc_11
-#define sCardM2Name_353 sCardM1Name_28
-#define sCardM2Desc_353 sCardM1Desc_12
 #define sCardDesc_354 sCardDesc_6
-#define sCardM1Name_354 sCardM1Name_162
-#define sCardM1Desc_354 sCardM1Desc_162
-#define sCardM2Name_354 sCardM1Name_119
 #define sCardM2Desc_354 sCardM1Desc_208
 #define sCardDesc_355 sCardDesc_19
-static const u8 sCardM1Name_355[] = _("Scrunch");
 #define sCardM1Desc_355 sCardM1Desc_244
-#define sCardM2Name_355 sCardM2Name_333
 static const u8 sCardM2Desc_355[] = _("This mon does 80 HP\ndamage to itself.");
 #define sCardDesc_356 sCardDesc_6
-#define sCardM1Name_356 sCardM1Name_21
 #define sCardM1Desc_356 sCardM2Desc_35
-static const u8 sCardM2Name_356[] = _("Tail Drop");
 static const u8 sCardM2Desc_356[] = _("Flip 2 coins. Both must be\nheads or attack does 0.");
 #define sCardDesc_357 sCardDesc_94
-static const u8 sCardM1Name_357[] = _("Dizzy Punch");
-#define sCardM1Desc_357 sCardM1Desc_26
-#define sCardM2Name_357 sCardM2Name_29
 #define sCardM2Desc_357 sCardM2Desc_1
 #define sCardDesc_358 sCardDesc_8
-static const u8 sCardM1Name_358[] = _("Fetch");
 static const u8 sCardM1Desc_358[] = _("Draw 1 card; draw 2 at\nfull HP.");
-static const u8 sCardM2Name_358[] = _("Comet Punch");
-#define sCardM2Desc_358 sCardM1Desc_208
 #define sCardDesc_359 sCardDesc_63
-#define sCardM1Name_359 sCardM1Name_101
-#define sCardM1Desc_359 sCardM1Desc_27
-static const u8 sCardM2Name_359[] = _("Rampage");
-#define sCardM2Desc_359 sCardM2Desc_107
 #define sCardDesc_360 sCardDesc_20
-static const u8 sCardM1Name_360[] = _("Kicking and Stamping");
 static const u8 sCardM1Desc_360[] = _("Flip coin. Heads: +10 HP;\ntails: switch foe Active.");
 #define sCardDesc_361 sCardDesc_89
-#define sCardM1Name_361 sCardM2Name_115
-#define sCardM1Desc_361 sCardM1Desc_1
-static const u8 sCardM2Name_361[] = _("Morph");
-#define sCardM2Desc_361 sCardM1Desc_2
 #define sCardDesc_362 sCardDesc_4
-#define sCardM1Name_362 sCardM1Name_177
-#define sCardM1Desc_362 sCardM1Desc_1
-#define sCardM2Name_362 sCardM1Name_91
-#define sCardM2Desc_362 sCardM1Desc_27
 #define sCardDesc_363 sCardDesc_21
-#define sCardM1Name_363 sCardM1Name_1
-#define sCardM1Desc_363 sCardM1Desc_1
-#define sCardM2Name_363 sCardM1Name_215
-#define sCardM2Desc_363 sCardM1Desc_106
 #define sCardDesc_364 sCardDesc_1
-#define sCardM1Name_364 sCardM1Name_25
 #define sCardM1Desc_364 sCardM1Desc_25
-#define sCardM2Name_364 sCardM1Name_94
-#define sCardM2Desc_364 sCardM1Desc_27
 #define sCardDesc_365 sCardDesc_5
-static const u8 sCardM1Name_365[] = _("Conversion 1");
 static const u8 sCardM1Desc_365[] = _("Change Porygon's type\nto the foe's type.");
-static const u8 sCardM2Name_365[] = _("Conversion 2");
 static const u8 sCardM2Desc_365[] = _("Change type; reduce\nnext damage by 10.");
 #define sCardDesc_366 sCardDesc_38
-static const u8 sCardM1Name_366[] = _("3-D Attack");
-#define sCardM1Desc_366 sCardM1Desc_26
-#define sCardM2Name_366 sCardM2Name_365
 #define sCardM2Desc_366 sCardM2Desc_365
 #define sCardDesc_367 sCardDesc_2
-#define sCardM1Name_367 sCardM1Name_365
 #define sCardM1Desc_367 sCardM1Desc_365
-#define sCardM2Name_367 sCardM2Name_52
-#define sCardM2Desc_367 sCardM1Desc_12
 static const u8 sCardName_368[] = _("Cool Porygon");
 #define sCardDesc_368 sCardDesc_94
 static const u8 sCardM1Name_368[] = _("Texture Magic");
 static const u8 sCardM1Desc_368[] = _("Copy foe's type, then\ndraw 1 card.");
-#define sCardM2Name_368 sCardM1Name_366
 #define sCardM2Desc_368 sCardM1Desc_208
 #define sCardDesc_369 sCardDesc_19
 static const u8 sCardPwrName_369[] = _("Thick Skinned");
 static const u8 sCardPwrDesc_369[] = _("Immune to Asleep, Confused,\nParalyzed, and Poisoned.");
-#define sCardM1Name_369 sCardM2Name_131
-#define sCardM1Desc_369 sCardM1Desc_11
 #define sCardDesc_370 sCardDesc_69
 static const u8 sCardPwrName_370[] = _("Guard");
 static const u8 sCardPwrDesc_370[] = _("Prevents Defending Pokémon\nfrom retreating.");
-static const u8 sCardM1Name_370[] = _("Roll Over");
-#define sCardM1Desc_370 sCardM1Desc_162
 static const u8 sCardName_371[] = _("Hungry Snorlax");
 #define sCardDesc_371 sCardDesc_94
-static const u8 sCardM1Name_371[] = _("Eat");
 static const u8 sCardM1Desc_371[] = _("Heal 20 HP; if full,\ndeal 20 to foe Active.");
-#define sCardM2Name_371 sCardM1Name_17
-#define sCardM2Desc_371 sCardM1Desc_27
 #define sCardDesc_372 sCardDesc_11
-#define sCardM1Name_372 sCardM2Name_115
-#define sCardM1Desc_372 sCardM1Desc_1
 #define sCardDesc_373 sCardDesc_2
-#define sCardM1Name_373 sCardM2Name_20
-#define sCardM1Desc_373 sCardM1Desc_11
 #define sCardDesc_374 sCardDesc_8
-static const u8 sCardM1Name_374[] = _("Slam");
-#define sCardM1Desc_374 sCardM2Desc_27
-#define sCardM2Name_374 sCardM2Name_125
-#define sCardM2Desc_374 sCardM2Desc_57
 static const u8 sCardName_375[] = _("Dark Dragonair");
 #define sCardDesc_375 sCardDesc_6
 static const u8 sCardPwrName_375[] = _("Evolutionary Light");
 static const u8 sCardPwrDesc_375[] = _("Search deck for 1 Evolution\ncard once per turn.");
-static const u8 sCardM1Name_375[] = _("Tail Strike");
-#define sCardM1Desc_375 sCardM1Desc_27
 #define sCardDesc_376 sCardDesc_7
 static const u8 sCardPwrName_376[] = _("Healing Wind");
 static const u8 sCardPwrDesc_376[] = _("Heals 20 HP from each of\nyour Pokémon when played.");
-#define sCardM1Name_376 sCardM1Name_374
-#define sCardM1Desc_376 sCardM2Desc_27
 #define sCardDesc_377 sCardDesc_94
 static const u8 sCardPwrName_377[] = _("Special Delivery");
 static const u8 sCardPwrDesc_377[] = _("Put 1 hand card on top\nof deck, then draw 2.");
 static const u8 sCardM1Name_377[] = _("Supersonic Flight");
-#define sCardM1Desc_377 sCardM1Desc_27
 #define sCardDesc_378 sCardDesc_8
 static const u8 sCardPwrName_378[] = _("Step In");
 static const u8 sCardPwrDesc_378[] = _("Switch this Benched Pokémon\ninto the Active Spot.");
-#define sCardM1Name_378 sCardM1Name_374
 #define sCardM1Desc_378 sCardM1Desc_45
 static const u8 sCardName_379[] = _("Dark Dragonite");
 #define sCardDesc_379 sCardDesc_10
 static const u8 sCardPwrName_379[] = _("Summon Minions");
 static const u8 sCardPwrDesc_379[] = _("Put up to 2 Basic Pokémon\nfrom deck onto Bench.");
-static const u8 sCardM1Name_379[] = _("Giant Tail");
-#define sCardM1Desc_379 sCardM1Desc_27
 #define sCardDesc_380 sCardDesc_94
-#define sCardM1Name_380 sCardM1Name_249
 #define sCardM1Desc_380 sCardM2Desc_61
 static const u8 sCardM2Name_380[] = _("Mini-Metronome");
 static const u8 sCardM2Desc_380[] = _("Flip coin. Heads: copy\nfoe Active's attack.");
 #define sCardDesc_381 sCardDesc_7
-static const u8 sCardM1Name_381[] = _("Aeroblast");
 static const u8 sCardM1Desc_381[] = _("Flip 2 coins. Deals +20 HP\nfor each head.");
 static const u8 sCardName_382[] = _("Super Potion");
 static const u8 sCardDesc_382[] = _("Discard 1 Energy\nto heal 40 HP\nfrom your Pokémon.");
@@ -2309,10 +1325,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_1,
-        .move1Description = sCardM1Desc_1,
-        .move2Name = sCardM2Name_1,
-        .move2Description = sCardM2Desc_1,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
@@ -2342,8 +1358,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_2,
-        .move1Description = sCardM1Desc_2,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -2375,10 +1391,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_3,
-        .move1Description = sCardM1Desc_3,
-        .move2Name = sCardM2Name_3,
-        .move2Description = sCardM2Desc_3,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 50,
@@ -2408,10 +1424,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_4,
-        .move1Description = sCardM1Desc_4,
-        .move2Name = sCardM2Name_4,
-        .move2Description = sCardM2Desc_4,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 20,
@@ -2441,9 +1457,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_5,
-        .move1Description = sCardM1Desc_5,
-        .move2Name = sCardM2Name_5,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_5,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
@@ -2474,7 +1490,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_6,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_6,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -2507,8 +1523,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_7,
-        .move1Description = sCardM1Desc_7,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
@@ -2540,8 +1556,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_8,
-        .move1Description = sCardM1Desc_8,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
@@ -2573,8 +1589,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_9,
-        .move1Description = sCardM1Desc_9,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
@@ -2607,7 +1623,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_10,
-        .move1Description = sCardM1Desc_10,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -2639,8 +1655,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_11,
-        .move1Description = sCardM1Desc_11,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
@@ -2673,7 +1689,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_12,
-        .move1Description = sCardM1Desc_12,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -2705,10 +1721,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_13,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_13,
-        .move2Name = sCardM2Name_13,
-        .move2Description = sCardM2Desc_13,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 20,
@@ -2738,10 +1754,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_14,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_14,
-        .move2Name = sCardM2Name_14,
-        .move2Description = sCardM2Desc_14,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
         .encounterWeight = 10,
@@ -2771,8 +1787,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_15,
-        .move1Description = sCardM1Desc_15,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
@@ -2804,10 +1820,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_16,
-        .move1Description = sCardM1Desc_16,
-        .move2Name = sCardM2Name_16,
-        .move2Description = sCardM2Desc_16,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 50,
@@ -2837,8 +1853,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_17,
-        .move1Description = sCardM1Desc_17,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -2870,9 +1886,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_18,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_18,
-        .move2Name = sCardM2Name_18,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_18,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -2903,10 +1919,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_19,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_19,
-        .move2Name = sCardM2Name_19,
-        .move2Description = sCardM2Desc_19,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 10,
@@ -2936,10 +1952,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_20,
-        .move1Description = sCardM1Desc_20,
-        .move2Name = sCardM2Name_20,
-        .move2Description = sCardM2Desc_20,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -2969,10 +1985,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_21,
-        .move1Description = sCardM1Desc_21,
-        .move2Name = sCardM2Name_21,
-        .move2Description = sCardM2Desc_21,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
@@ -3002,10 +2018,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_22,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_22,
-        .move2Name = sCardM2Name_22,
-        .move2Description = sCardM2Desc_22,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -3035,9 +2051,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_23,
-        .move1Description = sCardM1Desc_23,
-        .move2Name = sCardM2Name_23,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_23,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -3068,9 +2084,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_24,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_24,
-        .move2Name = sCardM2Name_24,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_24,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -3101,10 +2117,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_25,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_25,
-        .move2Name = sCardM2Name_25,
-        .move2Description = sCardM2Desc_25,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 50,
@@ -3134,8 +2150,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_26,
-        .move1Description = sCardM1Desc_26,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_26,
         .move2Description = sCardM2Desc_26,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
@@ -3168,8 +2184,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move1Name = sCardM1Name_27,
-        .move1Description = sCardM1Desc_27,
-        .move2Name = sCardM2Name_27,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_27,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
@@ -3200,9 +2216,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_28,
-        .move1Description = sCardM1Desc_28,
-        .move2Name = sCardM2Name_28,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_28,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 2 } },
@@ -3233,10 +2249,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_29,
-        .move1Description = sCardM1Desc_29,
-        .move2Name = sCardM2Name_29,
-        .move2Description = sCardM2Desc_29,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 10,
@@ -3266,8 +2282,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_30,
-        .move1Description = sCardM1Desc_30,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
@@ -3299,10 +2315,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_31,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_31,
-        .move2Name = sCardM2Name_31,
-        .move2Description = sCardM2Desc_31,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -3332,8 +2348,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_SELF_DAMAGE_COIN,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_32,
-        .move1Description = sCardM1Desc_32,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -3365,10 +2381,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_33,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_33,
-        .move2Name = sCardM2Name_33,
-        .move2Description = sCardM2Desc_33,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
@@ -3398,10 +2414,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_34,
-        .move1Description = sCardM1Desc_34,
-        .move2Name = sCardM2Name_34,
-        .move2Description = sCardM2Desc_34,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 10,
@@ -3431,9 +2447,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_35,
-        .move1Description = sCardM1Desc_35,
-        .move2Name = sCardM2Name_35,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_35,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -3464,10 +2480,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_36,
-        .move1Description = sCardM1Desc_36,
-        .move2Name = sCardM2Name_36,
-        .move2Description = sCardM2Desc_36,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -3497,10 +2513,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_37,
-        .move1Description = sCardM1Desc_37,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_37,
-        .move2Description = sCardM2Desc_37,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -3530,10 +2546,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 60,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_SELF_DAMAGE_COIN,
-        .move1Name = sCardM1Name_38,
-        .move1Description = sCardM1Desc_38,
-        .move2Name = sCardM2Name_38,
-        .move2Description = sCardM2Desc_38,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
@@ -3563,10 +2579,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_39,
-        .move1Description = sCardM1Desc_39,
-        .move2Name = sCardM2Name_39,
-        .move2Description = sCardM2Desc_39,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -3596,7 +2612,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_40,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_40,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -3629,9 +2645,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_41,
-        .move1Description = sCardM1Desc_41,
-        .move2Name = sCardM2Name_41,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_41,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -3662,10 +2678,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_42,
-        .move1Description = sCardM1Desc_42,
-        .move2Name = sCardM2Name_42,
-        .move2Description = sCardM2Desc_42,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 50,
@@ -3695,10 +2711,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_43,
-        .move1Description = sCardM1Desc_43,
-        .move2Name = sCardM2Name_43,
-        .move2Description = sCardM2Desc_43,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 20,
@@ -3728,8 +2744,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_44,
-        .move1Description = sCardM1Desc_44,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -3761,8 +2777,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_45,
-        .move1Description = sCardM1Desc_45,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -3795,7 +2811,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_46,
-        .move1Description = sCardM1Desc_46,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -3827,10 +2843,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_SLEEP,
-        .move1Name = sCardM1Name_47,
-        .move1Description = sCardM1Desc_47,
-        .move2Name = sCardM2Name_47,
-        .move2Description = sCardM2Desc_47,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
@@ -3860,7 +2876,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_48,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_48,
         .move2Name = sCardM2Name_48,
         .move2Description = sCardM2Desc_48,
@@ -3893,10 +2909,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_49,
-        .move1Description = sCardM1Desc_49,
-        .move2Name = sCardM2Name_49,
-        .move2Description = sCardM2Desc_49,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
@@ -3926,10 +2942,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_50,
-        .move1Description = sCardM1Desc_50,
-        .move2Name = sCardM2Name_50,
-        .move2Description = sCardM2Desc_50,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -3959,10 +2975,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_51,
-        .move1Description = sCardM1Desc_51,
-        .move2Name = sCardM2Name_51,
-        .move2Description = sCardM2Desc_51,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -3992,10 +3008,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_DISABLE_MOVE,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_52,
-        .move1Description = sCardM1Desc_52,
-        .move2Name = sCardM2Name_52,
-        .move2Description = sCardM2Desc_52,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
@@ -4025,9 +3041,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_53,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_53,
-        .move2Name = sCardM2Name_53,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_53,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
@@ -4058,7 +3074,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_54,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_54,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -4091,10 +3107,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_55,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_55,
-        .move2Name = sCardM2Name_55,
-        .move2Description = sCardM2Desc_55,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 50,
@@ -4124,7 +3140,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_56,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_56,
         .move2Name = sCardM2Name_56,
         .move2Description = sCardM2Desc_56,
@@ -4157,10 +3173,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_DISCARD_TARGET_ENERGY,
-        .move1Name = sCardM1Name_57,
-        .move1Description = sCardM1Desc_57,
-        .move2Name = sCardM2Name_57,
-        .move2Description = sCardM2Desc_57,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 20,
@@ -4190,10 +3206,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_58,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_58,
-        .move2Name = sCardM2Name_58,
-        .move2Description = sCardM2Desc_58,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 20,
@@ -4223,10 +3239,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_59,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_59,
-        .move2Name = sCardM2Name_59,
-        .move2Description = sCardM2Desc_59,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 10,
@@ -4256,9 +3272,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_60,
-        .move1Description = sCardM1Desc_60,
-        .move2Name = sCardM2Name_60,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_60,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -4289,9 +3305,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_61,
-        .move1Description = sCardM1Desc_61,
-        .move2Name = sCardM2Name_61,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_61,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
@@ -4322,8 +3338,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_62,
-        .move1Description = sCardM1Desc_62,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -4355,8 +3371,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_63,
-        .move1Description = sCardM1Desc_63,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -4388,10 +3404,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_64,
-        .move1Description = sCardM1Desc_64,
-        .move2Name = sCardM2Name_64,
-        .move2Description = sCardM2Desc_64,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
@@ -4421,9 +3437,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_65,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_65,
-        .move2Name = sCardM2Name_65,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_65,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -4454,9 +3470,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_66,
-        .move1Description = sCardM1Desc_66,
-        .move2Name = sCardM2Name_66,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_66,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -4487,7 +3503,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_67,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_67,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -4520,10 +3536,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_68,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_68,
         .move2Name = sCardM2Name_68,
-        .move2Description = sCardM2Desc_68,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
@@ -4554,7 +3570,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_SELF_DAMAGE_COIN,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_69,
-        .move1Description = sCardM1Desc_69,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -4586,9 +3602,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 60,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_TCG_SELFDESTRUCT,
-        .move1Name = sCardM1Name_70,
-        .move1Description = sCardM1Desc_70,
-        .move2Name = sCardM2Name_70,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_70,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
@@ -4619,9 +3635,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_71,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_71,
-        .move2Name = sCardM2Name_71,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_71,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -4652,10 +3668,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_72,
-        .move1Description = sCardM1Desc_72,
-        .move2Name = sCardM2Name_72,
-        .move2Description = sCardM2Desc_72,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 50,
@@ -4685,10 +3701,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_73,
-        .move1Description = sCardM1Desc_73,
-        .move2Name = sCardM2Name_73,
-        .move2Description = sCardM2Desc_73,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -4719,7 +3735,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_74,
-        .move1Description = sCardM1Desc_74,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -4751,10 +3767,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_75,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_75,
-        .move2Name = sCardM2Name_75,
-        .move2Description = sCardM2Desc_75,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
@@ -4785,9 +3801,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_76,
-        .move1Description = sCardM1Desc_76,
-        .move2Name = sCardM2Name_76,
-        .move2Description = sCardM2Desc_76,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
@@ -4817,10 +3833,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_77,
-        .move1Description = sCardM1Desc_77,
-        .move2Name = sCardM2Name_77,
-        .move2Description = sCardM2Desc_77,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
@@ -4850,8 +3866,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_78,
-        .move1Description = sCardM1Desc_78,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
@@ -4883,10 +3899,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_79,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_79,
-        .move2Name = sCardM2Name_79,
-        .move2Description = sCardM2Desc_79,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -4916,9 +3932,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_80,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_80,
-        .move2Name = sCardM2Name_80,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_80,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
@@ -4949,10 +3965,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_81,
-        .move1Description = sCardM1Desc_81,
-        .move2Name = sCardM2Name_81,
-        .move2Description = sCardM2Desc_81,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -4982,10 +3998,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 70,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_82,
-        .move1Description = sCardM1Desc_82,
-        .move2Name = sCardM2Name_82,
-        .move2Description = sCardM2Desc_82,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 3 } },
         .encounterWeight = 20,
@@ -5015,8 +4031,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_83,
-        .move1Description = sCardM1Desc_83,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
@@ -5048,8 +4064,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_84,
-        .move1Description = sCardM1Desc_84,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
@@ -5081,10 +4097,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_85,
-        .move1Description = sCardM1Desc_85,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_85,
-        .move2Description = sCardM2Desc_85,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 10,
@@ -5114,8 +4130,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_86,
-        .move1Description = sCardM1Desc_86,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
@@ -5147,7 +4163,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_87,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_87,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -5180,10 +4196,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 80,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_88,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_88,
-        .move2Name = sCardM2Name_88,
-        .move2Description = sCardM2Desc_88,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
         .encounterWeight = 20,
@@ -5213,10 +4229,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_89,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_89,
         .move2Name = sCardM2Name_89,
-        .move2Description = sCardM2Desc_89,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 3 } },
         .encounterWeight = 20,
@@ -5246,10 +4262,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_90,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_90,
-        .move2Name = sCardM2Name_90,
-        .move2Description = sCardM2Desc_90,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -5279,10 +4295,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_91,
-        .move1Description = sCardM1Desc_91,
-        .move2Name = sCardM2Name_91,
-        .move2Description = sCardM2Desc_91,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -5314,8 +4330,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move1Name = sCardM1Name_92,
         .move1Description = sCardM1Desc_92,
-        .move2Name = sCardM2Name_92,
-        .move2Description = sCardM2Desc_92,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -5345,8 +4361,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_93,
-        .move1Description = sCardM1Desc_93,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -5378,9 +4394,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_94,
-        .move1Description = sCardM1Desc_94,
-        .move2Name = sCardM2Name_94,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_94,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
@@ -5411,8 +4427,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_SELF_DAMAGE_COIN,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_95,
-        .move1Description = sCardM1Desc_95,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
@@ -5444,10 +4460,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 80,
         .move1Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move2Effect = EFFECT_TCG_SELF_DAMAGE_COIN,
-        .move1Name = sCardM1Name_96,
-        .move1Description = sCardM1Desc_96,
-        .move2Name = sCardM2Name_96,
-        .move2Description = sCardM2Desc_96,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
@@ -5477,10 +4493,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_97,
-        .move1Description = sCardM1Desc_97,
-        .move2Name = sCardM2Name_97,
-        .move2Description = sCardM2Desc_97,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .encounterWeight = 50,
@@ -5510,10 +4526,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_98,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_98,
-        .move2Name = sCardM2Name_98,
-        .move2Description = sCardM2Desc_98,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 50,
@@ -5543,8 +4559,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_99,
-        .move1Description = sCardM1Desc_99,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -5576,9 +4592,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_100,
-        .move1Description = sCardM1Desc_100,
-        .move2Name = sCardM2Name_100,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_100,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -5609,9 +4625,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_101,
-        .move1Description = sCardM1Desc_101,
-        .move2Name = sCardM2Name_101,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_101,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
@@ -5642,9 +4658,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_102,
-        .move1Description = sCardM1Desc_102,
-        .move2Name = sCardM2Name_102,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_102,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
@@ -5675,10 +4691,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_103,
-        .move1Description = sCardM1Desc_103,
-        .move2Name = sCardM2Name_103,
-        .move2Description = sCardM2Desc_103,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 50,
@@ -5708,10 +4724,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_104,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_104,
-        .move2Name = sCardM2Name_104,
-        .move2Description = sCardM2Desc_104,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -5741,10 +4757,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_105,
-        .move1Description = sCardM1Desc_105,
-        .move2Name = sCardM2Name_105,
-        .move2Description = sCardM2Desc_105,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -5774,10 +4790,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_BLIND_TARGET,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_106,
-        .move1Description = sCardM1Desc_106,
-        .move2Name = sCardM2Name_106,
-        .move2Description = sCardM2Desc_106,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 50,
@@ -5807,10 +4823,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
-        .move1Name = sCardM1Name_107,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_107,
-        .move2Name = sCardM2Name_107,
-        .move2Description = sCardM2Desc_107,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
@@ -5840,10 +4856,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 60,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_108,
-        .move1Description = sCardM1Desc_108,
-        .move2Name = sCardM2Name_108,
-        .move2Description = sCardM2Desc_108,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
@@ -5873,9 +4889,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_109,
-        .move1Description = sCardM1Desc_109,
-        .move2Name = sCardM2Name_109,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_109,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
@@ -5906,10 +4922,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 80,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_110,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_110,
-        .move2Name = sCardM2Name_110,
-        .move2Description = sCardM2Desc_110,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
         .encounterWeight = 50,
@@ -5939,10 +4955,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_111,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_111,
-        .move2Name = sCardM2Name_111,
-        .move2Description = sCardM2Desc_111,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 3, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -5972,8 +4988,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_112,
-        .move1Description = sCardM1Desc_112,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 3 } },
@@ -6005,9 +5021,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_113,
-        .move1Description = sCardM1Desc_113,
-        .move2Name = sCardM2Name_113,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_113,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -6038,10 +5054,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_114,
-        .move1Description = sCardM1Desc_114,
-        .move2Name = sCardM2Name_114,
-        .move2Description = sCardM2Desc_114,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -6071,10 +5087,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_115,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_115,
-        .move2Name = sCardM2Name_115,
-        .move2Description = sCardM2Desc_115,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -6104,8 +5120,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_116,
-        .move1Description = sCardM1Desc_116,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -6137,9 +5153,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_117,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_117,
-        .move2Name = sCardM2Name_117,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_117,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
@@ -6170,10 +5186,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_118,
-        .move1Description = sCardM1Desc_118,
-        .move2Name = sCardM2Name_118,
-        .move2Description = sCardM2Desc_118,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 20,
@@ -6203,9 +5219,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_119,
-        .move1Description = sCardM1Desc_119,
-        .move2Name = sCardM2Name_119,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_119,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -6236,8 +5252,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_120,
-        .move1Description = sCardM1Desc_120,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
@@ -6269,8 +5285,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_121,
-        .move1Description = sCardM1Desc_121,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
@@ -6302,9 +5318,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_122,
-        .move1Description = sCardM1Desc_122,
-        .move2Name = sCardM2Name_122,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_122,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
@@ -6335,10 +5351,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_123,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_123,
-        .move2Name = sCardM2Name_123,
-        .move2Description = sCardM2Desc_123,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .encounterWeight = 50,
@@ -6368,10 +5384,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_ENERGY_BOOST,
-        .move1Name = sCardM1Name_124,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_124,
-        .move2Name = sCardM2Name_124,
-        .move2Description = sCardM2Desc_124,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -6401,10 +5417,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_DISCARD_TARGET_ENERGY,
-        .move1Name = sCardM1Name_125,
-        .move1Description = sCardM1Desc_125,
-        .move2Name = sCardM2Name_125,
-        .move2Description = sCardM2Desc_125,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -6434,10 +5450,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_126,
-        .move1Description = sCardM1Desc_126,
-        .move2Name = sCardM2Name_126,
-        .move2Description = sCardM2Desc_126,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -6467,10 +5483,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_127,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_127,
-        .move2Name = sCardM2Name_127,
-        .move2Description = sCardM2Desc_127,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -6500,8 +5516,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_128,
-        .move1Description = sCardM1Desc_128,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -6533,8 +5549,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_129,
-        .move1Description = sCardM1Desc_129,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -6566,9 +5582,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_DISABLE_MOVE,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_130,
-        .move1Description = sCardM1Desc_130,
-        .move2Name = sCardM2Name_130,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_130,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
@@ -6599,10 +5615,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_131,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_131,
-        .move2Name = sCardM2Name_131,
-        .move2Description = sCardM2Desc_131,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
@@ -6632,10 +5648,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_ENERGY_BOOST,
-        .move1Name = sCardM1Name_132,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_132,
-        .move2Name = sCardM2Name_132,
-        .move2Description = sCardM2Desc_132,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 10,
@@ -6665,10 +5681,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_TCG_DISCARD_TARGET_ENERGY,
-        .move1Name = sCardM1Name_133,
-        .move1Description = sCardM1Desc_133,
-        .move2Name = sCardM2Name_133,
-        .move2Description = sCardM2Desc_133,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 10,
@@ -6698,8 +5714,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_134,
-        .move1Description = sCardM1Desc_134,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -6731,10 +5747,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_135,
-        .move1Description = sCardM1Desc_135,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_135,
-        .move2Description = sCardM2Desc_135,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 20,
@@ -6764,10 +5780,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_136,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_136,
-        .move2Name = sCardM2Name_136,
-        .move2Description = sCardM2Desc_136,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 50,
@@ -6797,8 +5813,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_137,
-        .move1Description = sCardM1Desc_137,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -6830,10 +5846,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_138,
-        .move1Description = sCardM1Desc_138,
-        .move2Name = sCardM2Name_138,
-        .move2Description = sCardM2Desc_138,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 20,
@@ -6863,10 +5879,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_139,
-        .move1Description = sCardM1Desc_139,
-        .move2Name = sCardM2Name_139,
-        .move2Description = sCardM2Desc_139,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
@@ -6896,8 +5912,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_140,
-        .move1Description = sCardM1Desc_140,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_140,
         .move2Description = sCardM2Desc_140,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -6929,8 +5945,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_141,
-        .move1Description = sCardM1Desc_141,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -6962,10 +5978,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_142,
-        .move1Description = sCardM1Desc_142,
-        .move2Name = sCardM2Name_142,
-        .move2Description = sCardM2Desc_142,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 20,
@@ -6995,9 +6011,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_143,
-        .move1Description = sCardM1Desc_143,
-        .move2Name = sCardM2Name_143,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_143,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
@@ -7030,8 +6046,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_144,
         .move1Description = sCardM1Desc_144,
-        .move2Name = sCardM2Name_144,
-        .move2Description = sCardM2Desc_144,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -7061,10 +6077,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_145,
-        .move1Description = sCardM1Desc_145,
-        .move2Name = sCardM2Name_145,
-        .move2Description = sCardM2Desc_145,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -7094,10 +6110,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 80,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_146,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_146,
         .move2Name = sCardM2Name_146,
-        .move2Description = sCardM2Desc_146,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 4 } },
         .encounterWeight = 20,
@@ -7127,8 +6143,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_BLIND_TARGET,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_147,
-        .move1Description = sCardM1Desc_147,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -7160,10 +6176,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_ENERGY_BOOST,
-        .move1Name = sCardM1Name_148,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_148,
-        .move2Name = sCardM2Name_148,
-        .move2Description = sCardM2Desc_148,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .encounterWeight = 50,
@@ -7193,9 +6209,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_149,
-        .move1Description = sCardM1Desc_149,
-        .move2Name = sCardM2Name_149,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_149,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
@@ -7226,7 +6242,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_150,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_150,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -7259,8 +6275,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_151,
-        .move1Description = sCardM1Desc_151,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -7292,10 +6308,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_152,
-        .move1Description = sCardM1Desc_152,
-        .move2Name = sCardM2Name_152,
-        .move2Description = sCardM2Desc_152,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -7325,8 +6341,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_153,
-        .move1Description = sCardM1Desc_153,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -7358,10 +6374,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_154,
-        .move1Description = sCardM1Desc_154,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_154,
-        .move2Description = sCardM2Desc_154,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -7391,10 +6407,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_155,
-        .move1Description = sCardM1Desc_155,
-        .move2Name = sCardM2Name_155,
-        .move2Description = sCardM2Desc_155,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
@@ -7424,7 +6440,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_156,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_156,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -7457,8 +6473,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_157,
-        .move1Description = sCardM1Desc_157,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_157,
         .move2Description = sCardM2Desc_157,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -7490,10 +6506,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_158,
-        .move1Description = sCardM1Desc_158,
-        .move2Name = sCardM2Name_158,
-        .move2Description = sCardM2Desc_158,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .encounterWeight = 50,
@@ -7523,9 +6539,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_159,
-        .move1Description = sCardM1Desc_159,
-        .move2Name = sCardM2Name_159,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_159,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
@@ -7556,10 +6572,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_160,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_160,
-        .move2Name = sCardM2Name_160,
-        .move2Description = sCardM2Desc_160,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 4 } },
         .encounterWeight = 20,
@@ -7589,8 +6605,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_161,
-        .move1Description = sCardM1Desc_161,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
@@ -7622,10 +6638,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_162,
-        .move1Description = sCardM1Desc_162,
-        .move2Name = sCardM2Name_162,
-        .move2Description = sCardM2Desc_162,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 50,
@@ -7655,10 +6671,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_163,
-        .move1Description = sCardM1Desc_163,
-        .move2Name = sCardM2Name_163,
-        .move2Description = sCardM2Desc_163,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 50,
@@ -7688,9 +6704,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_164,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_164,
-        .move2Name = sCardM2Name_164,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_164,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -7721,10 +6737,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_ENERGY_BOOST,
-        .move1Name = sCardM1Name_165,
-        .move1Description = sCardM1Desc_165,
-        .move2Name = sCardM2Name_165,
-        .move2Description = sCardM2Desc_165,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -7754,10 +6770,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_TARGET_ENERGY,
-        .move1Name = sCardM1Name_166,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_166,
-        .move2Name = sCardM2Name_166,
-        .move2Description = sCardM2Desc_166,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -7787,8 +6803,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_167,
-        .move1Description = sCardM1Desc_167,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -7821,7 +6837,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_168,
-        .move1Description = sCardM1Desc_168,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -7853,8 +6869,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_169,
-        .move1Description = sCardM1Desc_169,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
@@ -7886,10 +6902,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_170,
-        .move1Description = sCardM1Desc_170,
-        .move2Name = sCardM2Name_170,
-        .move2Description = sCardM2Desc_170,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 20,
@@ -7919,10 +6935,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_171,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_171,
-        .move2Name = sCardM2Name_171,
-        .move2Description = sCardM2Desc_171,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 20,
@@ -7952,8 +6968,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_172,
-        .move1Description = sCardM1Desc_172,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 2 } },
@@ -7985,9 +7001,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_173,
-        .move1Description = sCardM1Desc_173,
-        .move2Name = sCardM2Name_173,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_173,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 4 } },
@@ -8018,7 +7034,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_174,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_174,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -8051,8 +7067,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_175,
-        .move1Description = sCardM1Desc_175,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
@@ -8084,9 +7100,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_176,
-        .move1Description = sCardM1Desc_176,
-        .move2Name = sCardM2Name_176,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_176,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
@@ -8117,10 +7133,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_SELF_DAMAGE_COIN,
-        .move1Name = sCardM1Name_177,
-        .move1Description = sCardM1Desc_177,
-        .move2Name = sCardM2Name_177,
-        .move2Description = sCardM2Desc_177,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -8150,10 +7166,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_178,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_178,
-        .move2Name = sCardM2Name_178,
-        .move2Description = sCardM2Desc_178,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
         .encounterWeight = 50,
@@ -8183,7 +7199,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_BENCH_SNIPER,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_179,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_179,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -8216,10 +7232,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_180,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_180,
-        .move2Name = sCardM2Name_180,
-        .move2Description = sCardM2Desc_180,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 50,
@@ -8249,10 +7265,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_181,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_181,
-        .move2Name = sCardM2Name_181,
-        .move2Description = sCardM2Desc_181,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 50,
@@ -8282,9 +7298,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_182,
-        .move1Description = sCardM1Desc_182,
-        .move2Name = sCardM2Name_182,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_182,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -8315,9 +7331,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_183,
-        .move1Description = sCardM1Desc_183,
-        .move2Name = sCardM2Name_183,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_183,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -8348,8 +7364,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_184,
-        .move1Description = sCardM1Desc_184,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
@@ -8381,8 +7397,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_185,
-        .move1Description = sCardM1Desc_185,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
@@ -8417,7 +7433,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Name = sCardM1Name_186,
         .move1Description = sCardM1Desc_186,
         .move2Name = sCardM2Name_186,
-        .move2Description = sCardM2Desc_186,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -8447,10 +7463,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 60,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_187,
-        .move1Description = sCardM1Desc_187,
-        .move2Name = sCardM2Name_187,
-        .move2Description = sCardM2Desc_187,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
         .encounterWeight = 20,
@@ -8480,10 +7496,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 60,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_188,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_188,
-        .move2Name = sCardM2Name_188,
-        .move2Description = sCardM2Desc_188,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -8513,7 +7529,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_189,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_189,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -8546,7 +7562,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_190,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_190,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -8579,10 +7595,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_191,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_191,
-        .move2Name = sCardM2Name_191,
-        .move2Description = sCardM2Desc_191,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -8612,9 +7628,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_SELFDESTRUCT,
-        .move1Name = sCardM1Name_192,
-        .move1Description = sCardM1Desc_192,
-        .move2Name = sCardM2Name_192,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_192,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -8645,10 +7661,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_193,
-        .move1Description = sCardM1Desc_193,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_193,
-        .move2Description = sCardM2Desc_193,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -8711,9 +7727,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 80,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_SELFDESTRUCT,
-        .move1Name = sCardM1Name_195,
-        .move1Description = sCardM1Desc_195,
-        .move2Name = sCardM2Name_195,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_195,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 2 } },
@@ -8744,7 +7760,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_196,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_196,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -8777,9 +7793,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 100,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_SELFDESTRUCT,
-        .move1Name = sCardM1Name_197,
-        .move1Description = sCardM1Desc_197,
-        .move2Name = sCardM2Name_197,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_197,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 4 } },
@@ -8810,9 +7826,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_198,
-        .move1Description = sCardM1Desc_198,
-        .move2Name = sCardM2Name_198,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_198,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
@@ -8843,10 +7859,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_199,
-        .move1Description = sCardM1Desc_199,
-        .move2Name = sCardM2Name_199,
-        .move2Description = sCardM2Desc_199,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 50,
@@ -8876,8 +7892,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_200,
-        .move1Description = sCardM1Desc_200,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -8909,8 +7925,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_201,
-        .move1Description = sCardM1Desc_201,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
@@ -8942,9 +7958,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_202,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_202,
-        .move2Name = sCardM2Name_202,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_202,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
@@ -8975,9 +7991,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_203,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_203,
-        .move2Name = sCardM2Name_203,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_203,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
@@ -9010,7 +8026,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Effect = EFFECT_TCG_RULE_POST,
         .move1Name = sCardM1Name_204,
         .move1Description = sCardM1Desc_204,
-        .move2Name = sCardM2Name_204,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_204,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
@@ -9041,10 +8057,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_205,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_205,
-        .move2Name = sCardM2Name_205,
-        .move2Description = sCardM2Desc_205,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
@@ -9074,8 +8090,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_206,
-        .move1Description = sCardM1Desc_206,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
@@ -9107,10 +8123,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_207,
-        .move1Description = sCardM1Desc_207,
-        .move2Name = sCardM2Name_207,
-        .move2Description = sCardM2Desc_207,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -9140,10 +8156,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_208,
-        .move1Description = sCardM1Desc_208,
-        .move2Name = sCardM2Name_208,
-        .move2Description = sCardM2Desc_208,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 20,
@@ -9173,10 +8189,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_209,
-        .move1Description = sCardM1Desc_209,
-        .move2Name = sCardM2Name_209,
-        .move2Description = sCardM2Desc_209,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -9207,9 +8223,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_BLIND_TARGET,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move1Name = sCardM1Name_210,
-        .move1Description = sCardM1Desc_210,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_210,
-        .move2Description = sCardM2Desc_210,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -9240,9 +8256,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move1Name = sCardM1Name_211,
-        .move1Description = sCardM1Desc_211,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_211,
-        .move2Description = sCardM2Desc_211,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
@@ -9272,7 +8288,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_212,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_212,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -9305,10 +8321,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 100,
         .move1Effect = EFFECT_TCG_SELF_DAMAGE_COIN,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_213,
-        .move1Description = sCardM1Desc_213,
-        .move2Name = sCardM2Name_213,
-        .move2Description = sCardM2Desc_213,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 4 } },
         .encounterWeight = 50,
@@ -9338,7 +8354,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_214,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_214,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -9371,8 +8387,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_BLIND_TARGET,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_215,
-        .move1Description = sCardM1Desc_215,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
@@ -9404,10 +8420,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_216,
-        .move1Description = sCardM1Desc_216,
-        .move2Name = sCardM2Name_216,
-        .move2Description = sCardM2Desc_216,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .encounterWeight = 50,
@@ -9437,9 +8453,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_217,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_217,
-        .move2Name = sCardM2Name_217,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_217,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
@@ -9470,9 +8486,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_218,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_218,
-        .move2Name = sCardM2Name_218,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_218,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
@@ -9503,10 +8519,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_219,
-        .move1Description = sCardM1Desc_219,
-        .move2Name = sCardM2Name_219,
-        .move2Description = sCardM2Desc_219,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 50,
@@ -9536,10 +8552,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_220,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_220,
-        .move2Name = sCardM2Name_220,
-        .move2Description = sCardM2Desc_220,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -9569,10 +8585,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_221,
-        .move1Description = sCardM1Desc_221,
-        .move2Name = sCardM2Name_221,
-        .move2Description = sCardM2Desc_221,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -9602,9 +8618,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 70,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_222,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_222,
-        .move2Name = sCardM2Name_222,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_222,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
@@ -9635,7 +8651,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_223,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_223,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -9668,8 +8684,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_224,
-        .move1Description = sCardM1Desc_224,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
@@ -9701,7 +8717,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_225,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_225,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -9734,7 +8750,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_226,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_226,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -9767,10 +8783,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_227,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_227,
-        .move2Name = sCardM2Name_227,
-        .move2Description = sCardM2Desc_227,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -9800,10 +8816,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_228,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_228,
-        .move2Name = sCardM2Name_228,
-        .move2Description = sCardM2Desc_228,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -9834,7 +8850,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_229,
-        .move1Description = sCardM1Desc_229,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
@@ -9869,7 +8885,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Name = sCardM1Name_230,
         .move1Description = sCardM1Desc_230,
         .move2Name = sCardM2Name_230,
-        .move2Description = sCardM2Desc_230,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -9899,8 +8915,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_231,
-        .move1Description = sCardM1Desc_231,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
@@ -9932,10 +8948,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_232,
-        .move1Description = sCardM1Desc_232,
-        .move2Name = sCardM2Name_232,
-        .move2Description = sCardM2Desc_232,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
@@ -9965,9 +8981,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_233,
-        .move1Description = sCardM1Desc_233,
-        .move2Name = sCardM2Name_233,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_233,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -9998,10 +9014,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_234,
-        .move1Description = sCardM1Desc_234,
-        .move2Name = sCardM2Name_234,
-        .move2Description = sCardM2Desc_234,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 20,
@@ -10031,10 +9047,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 60,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_SELF_DAMAGE_COIN,
-        .move1Name = sCardM1Name_235,
-        .move1Description = sCardM1Desc_235,
-        .move2Name = sCardM2Name_235,
-        .move2Description = sCardM2Desc_235,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
@@ -10064,9 +9080,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_236,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_236,
-        .move2Name = sCardM2Name_236,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_236,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
@@ -10097,9 +9113,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_237,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_237,
-        .move2Name = sCardM2Name_237,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_237,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 2 } },
@@ -10130,8 +9146,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_238,
-        .move1Description = sCardM1Desc_238,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
@@ -10163,9 +9179,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_239,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_239,
-        .move2Name = sCardM2Name_239,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_239,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
@@ -10196,9 +9212,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_240,
-        .move1Description = sCardM1Desc_240,
-        .move2Name = sCardM2Name_240,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_240,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -10229,8 +9245,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_241,
-        .move1Description = sCardM1Desc_241,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -10262,7 +9278,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_242,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_242,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -10295,9 +9311,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_243,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_243,
-        .move2Name = sCardM2Name_243,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_243,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
@@ -10328,10 +9344,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_244,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_244,
-        .move2Name = sCardM2Name_244,
-        .move2Description = sCardM2Desc_244,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -10361,9 +9377,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 100,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_SELFDESTRUCT,
-        .move1Name = sCardM1Name_245,
-        .move1Description = sCardM1Desc_245,
-        .move2Name = sCardM2Name_245,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_245,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
@@ -10394,9 +9410,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_246,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_246,
-        .move2Name = sCardM2Name_246,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_246,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
@@ -10427,9 +9443,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_247,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_247,
-        .move2Name = sCardM2Name_247,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_247,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
@@ -10460,10 +9476,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_248,
-        .move1Description = sCardM1Desc_248,
-        .move2Name = sCardM2Name_248,
-        .move2Description = sCardM2Desc_248,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 50,
@@ -10493,10 +9509,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
-        .move1Name = sCardM1Name_249,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_249,
-        .move2Name = sCardM2Name_249,
-        .move2Description = sCardM2Desc_249,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 50,
@@ -10526,7 +9542,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_250,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_250,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -10559,8 +9575,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_251,
-        .move1Description = sCardM1Desc_251,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_251,
         .move2Description = sCardM2Desc_251,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
@@ -10592,9 +9608,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_252,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_252,
-        .move2Name = sCardM2Name_252,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_252,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
@@ -10625,7 +9641,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_253,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_253,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -10658,10 +9674,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_254,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_254,
-        .move2Name = sCardM2Name_254,
-        .move2Description = sCardM2Desc_254,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -10691,10 +9707,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_255,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_255,
         .move2Name = sCardM2Name_255,
-        .move2Description = sCardM2Desc_255,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 50,
@@ -10724,7 +9740,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_256,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_256,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -10757,10 +9773,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_257,
-        .move1Description = sCardM1Desc_257,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_257,
-        .move2Description = sCardM2Desc_257,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -10790,9 +9806,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_258,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_258,
-        .move2Name = sCardM2Name_258,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_258,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 2 } },
@@ -10823,10 +9839,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_259,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_259,
-        .move2Name = sCardM2Name_259,
-        .move2Description = sCardM2Desc_259,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 20,
@@ -10856,9 +9872,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_260,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_260,
-        .move2Name = sCardM2Name_260,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_260,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
@@ -10889,7 +9905,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_261,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_261,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -10922,8 +9938,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_262,
-        .move1Description = sCardM1Desc_262,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -10955,10 +9971,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_263,
-        .move1Description = sCardM1Desc_263,
-        .move2Name = sCardM2Name_263,
-        .move2Description = sCardM2Desc_263,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
         .encounterWeight = 20,
@@ -10988,8 +10004,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_264,
-        .move1Description = sCardM1Desc_264,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -11021,10 +10037,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_TCG_SELF_DAMAGE_COIN,
-        .move1Name = sCardM1Name_265,
-        .move1Description = sCardM1Desc_265,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_265,
-        .move2Description = sCardM2Desc_265,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
@@ -11054,7 +10070,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -11087,8 +10103,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_267,
-        .move1Description = sCardM1Desc_267,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
@@ -11120,10 +10136,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_268,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_268,
-        .move2Name = sCardM2Name_268,
-        .move2Description = sCardM2Desc_268,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .encounterWeight = 50,
@@ -11153,10 +10169,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_269,
-        .move1Description = sCardM1Desc_269,
-        .move2Name = sCardM2Name_269,
-        .move2Description = sCardM2Desc_269,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -11186,9 +10202,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_270,
-        .move1Description = sCardM1Desc_270,
-        .move2Name = sCardM2Name_270,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_270,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
@@ -11219,8 +10235,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_271,
-        .move1Description = sCardM1Desc_271,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
@@ -11252,8 +10268,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_272,
-        .move1Description = sCardM1Desc_272,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
@@ -11285,10 +10301,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_TARGET_ENERGY,
-        .move1Name = sCardM1Name_273,
-        .move1Description = sCardM1Desc_273,
-        .move2Name = sCardM2Name_273,
-        .move2Description = sCardM2Desc_273,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
         .encounterWeight = 10,
@@ -11320,7 +10336,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_274,
         .move1Description = sCardM1Desc_274,
-        .move2Name = sCardM2Name_274,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_274,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
@@ -11351,10 +10367,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_DISABLE_MOVE,
-        .move1Name = sCardM1Name_275,
-        .move1Description = sCardM1Desc_275,
-        .move2Name = sCardM2Name_275,
-        .move2Description = sCardM2Desc_275,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 50,
@@ -11386,8 +10402,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_276,
         .move1Description = sCardM1Desc_276,
-        .move2Name = sCardM2Name_276,
-        .move2Description = sCardM2Desc_276,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .encounterWeight = 50,
@@ -11417,10 +10433,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_277,
-        .move1Description = sCardM1Desc_277,
-        .move2Name = sCardM2Name_277,
-        .move2Description = sCardM2Desc_277,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 50,
@@ -11450,8 +10466,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_278,
-        .move1Description = sCardM1Desc_278,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
@@ -11483,10 +10499,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_INFLICT_SLEEP,
-        .move1Name = sCardM1Name_279,
-        .move1Description = sCardM1Desc_279,
-        .move2Name = sCardM2Name_279,
-        .move2Description = sCardM2Desc_279,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 20,
@@ -11517,7 +10533,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_280,
-        .move1Description = sCardM1Desc_280,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
@@ -11549,9 +10565,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_281,
-        .move1Description = sCardM1Desc_281,
-        .move2Name = sCardM2Name_281,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_281,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -11582,10 +10598,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_282,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_282,
         .move2Name = sCardM2Name_282,
-        .move2Description = sCardM2Desc_282,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -11615,8 +10631,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_283,
-        .move1Description = sCardM1Desc_283,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_283,
         .move2Description = sCardM2Desc_283,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
@@ -11648,8 +10664,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_284,
-        .move1Description = sCardM1Desc_284,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -11681,10 +10697,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_INFLICT_SLEEP,
-        .move1Name = sCardM1Name_285,
-        .move1Description = sCardM1Desc_285,
-        .move2Name = sCardM2Name_285,
-        .move2Description = sCardM2Desc_285,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 20,
@@ -11714,10 +10730,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_286,
-        .move1Description = sCardM1Desc_286,
-        .move2Name = sCardM2Name_286,
-        .move2Description = sCardM2Desc_286,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 20,
@@ -11747,9 +10763,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_287,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_287,
-        .move2Name = sCardM2Name_287,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_287,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
@@ -11780,8 +10796,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_288,
-        .move1Description = sCardM1Desc_288,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
@@ -11813,7 +10829,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_BENCH_SNIPER,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_289,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_289,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -11846,7 +10862,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_290,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_290,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -11879,7 +10895,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_291,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_291,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -11912,8 +10928,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_292,
-        .move1Description = sCardM1Desc_292,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -11945,10 +10961,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_293,
-        .move1Description = sCardM1Desc_293,
-        .move2Name = sCardM2Name_293,
-        .move2Description = sCardM2Desc_293,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 50,
@@ -11978,8 +10994,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_294,
-        .move1Description = sCardM1Desc_294,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
@@ -12011,9 +11027,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_BENCH_SNIPER,
-        .move1Name = sCardM1Name_295,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_295,
-        .move2Name = sCardM2Name_295,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_295,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
@@ -12044,10 +11060,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_296,
-        .move1Description = sCardM1Desc_296,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_296,
-        .move2Description = sCardM2Desc_296,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
@@ -12077,8 +11093,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_297,
-        .move1Description = sCardM1Desc_297,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -12110,8 +11126,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_298,
-        .move1Description = sCardM1Desc_298,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -12143,10 +11159,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_INFLICT_SLEEP,
-        .move1Name = sCardM1Name_299,
-        .move1Description = sCardM1Desc_299,
-        .move2Name = sCardM2Name_299,
-        .move2Description = sCardM2Desc_299,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 50,
@@ -12176,10 +11192,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
-        .move1Name = sCardM1Name_300,
-        .move1Description = sCardM1Desc_300,
-        .move2Name = sCardM2Name_300,
-        .move2Description = sCardM2Desc_300,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -12209,9 +11225,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_301,
-        .move1Description = sCardM1Desc_301,
-        .move2Name = sCardM2Name_301,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_301,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -12242,9 +11258,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_302,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_302,
-        .move2Name = sCardM2Name_302,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_302,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
@@ -12275,9 +11291,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_303,
-        .move1Description = sCardM1Desc_303,
-        .move2Name = sCardM2Name_303,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_303,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
@@ -12308,10 +11324,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_304,
-        .move1Description = sCardM1Desc_304,
-        .move2Name = sCardM2Name_304,
-        .move2Description = sCardM2Desc_304,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -12343,8 +11359,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_305,
         .move1Description = sCardM1Desc_305,
-        .move2Name = sCardM2Name_305,
-        .move2Description = sCardM2Desc_305,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -12376,8 +11392,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_306,
         .move1Description = sCardM1Desc_306,
-        .move2Name = sCardM2Name_306,
-        .move2Description = sCardM2Desc_306,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -12408,9 +11424,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_DISCARD_TARGET_ENERGY,
         .move1Name = sCardM1Name_307,
-        .move1Description = sCardM1Desc_307,
-        .move2Name = sCardM2Name_307,
-        .move2Description = sCardM2Desc_307,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -12440,7 +11456,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_308,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_308,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -12473,8 +11489,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_309,
-        .move1Description = sCardM1Desc_309,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
@@ -12539,8 +11555,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_311,
-        .move1Description = sCardM1Desc_311,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_311,
         .move2Description = sCardM2Desc_311,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
@@ -12572,7 +11588,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_312,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_312,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -12605,10 +11621,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_313,
-        .move1Description = sCardM1Desc_313,
-        .move2Name = sCardM2Name_313,
-        .move2Description = sCardM2Desc_313,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
@@ -12638,9 +11654,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_314,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_314,
-        .move2Name = sCardM2Name_314,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_314,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -12671,9 +11687,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_315,
-        .move1Description = sCardM1Desc_315,
-        .move2Name = sCardM2Name_315,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_315,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -12704,9 +11720,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_316,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_316,
-        .move2Name = sCardM2Name_316,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_316,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
@@ -12737,10 +11753,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_317,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_317,
-        .move2Name = sCardM2Name_317,
-        .move2Description = sCardM2Desc_317,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 10,
@@ -12770,7 +11786,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_318,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_318,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -12803,8 +11819,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_319,
-        .move1Description = sCardM1Desc_319,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -12836,9 +11852,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_320,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_320,
-        .move2Name = sCardM2Name_320,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_320,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -12869,9 +11885,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_321,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_321,
-        .move2Name = sCardM2Name_321,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_321,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -12902,10 +11918,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_322,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_322,
-        .move2Name = sCardM2Name_322,
-        .move2Description = sCardM2Desc_322,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
@@ -12935,9 +11951,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_323,
-        .move1Description = sCardM1Desc_323,
-        .move2Name = sCardM2Name_323,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_323,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -12968,10 +11984,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_324,
-        .move1Description = sCardM1Desc_324,
-        .move2Name = sCardM2Name_324,
-        .move2Description = sCardM2Desc_324,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -13001,9 +12017,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_325,
-        .move1Description = sCardM1Desc_325,
-        .move2Name = sCardM2Name_325,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_325,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -13034,10 +12050,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_326,
-        .move1Description = sCardM1Desc_326,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_326,
-        .move2Description = sCardM2Desc_326,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
@@ -13067,10 +12083,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_327,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_327,
-        .move2Name = sCardM2Name_327,
-        .move2Description = sCardM2Desc_327,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 20,
@@ -13100,10 +12116,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_328,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_328,
-        .move2Name = sCardM2Name_328,
-        .move2Description = sCardM2Desc_328,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
@@ -13133,9 +12149,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_329,
-        .move1Description = sCardM1Desc_329,
-        .move2Name = sCardM2Name_329,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_329,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -13166,10 +12182,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_SLEEP,
-        .move1Name = sCardM1Name_330,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_330,
         .move2Name = sCardM2Name_330,
-        .move2Description = sCardM2Desc_330,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
@@ -13199,9 +12215,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_331,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_331,
-        .move2Name = sCardM2Name_331,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_331,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -13232,7 +12248,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_332,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_332,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -13265,9 +12281,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_333,
-        .move1Description = sCardM1Desc_333,
-        .move2Name = sCardM2Name_333,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_333,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -13300,7 +12316,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Effect = EFFECT_TCG_RULE_POST,
         .move1Name = sCardM1Name_334,
         .move1Description = sCardM1Desc_334,
-        .move2Name = sCardM2Name_334,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_334,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -13331,9 +12347,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_335,
-        .move1Description = sCardM1Desc_335,
-        .move2Name = sCardM2Name_335,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_335,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -13364,10 +12380,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_336,
-        .move1Description = sCardM1Desc_336,
-        .move2Name = sCardM2Name_336,
-        .move2Description = sCardM2Desc_336,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
@@ -13397,7 +12413,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_337,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_337,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -13430,7 +12446,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_338,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_338,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -13463,7 +12479,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_339,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_339,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -13496,9 +12512,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_340,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_340,
-        .move2Name = sCardM2Name_340,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_340,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -13529,7 +12545,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_341,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_341,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -13562,10 +12578,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_342,
-        .move1Description = sCardM1Desc_342,
-        .move2Name = sCardM2Name_342,
-        .move2Description = sCardM2Desc_342,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
@@ -13595,9 +12611,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_343,
-        .move1Description = sCardM1Desc_343,
-        .move2Name = sCardM2Name_343,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_343,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -13628,10 +12644,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_344,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_344,
-        .move2Name = sCardM2Name_344,
-        .move2Description = sCardM2Desc_344,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
@@ -13661,10 +12677,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_345,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_345,
-        .move2Name = sCardM2Name_345,
-        .move2Description = sCardM2Desc_345,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
@@ -13694,10 +12710,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_346,
-        .move1Description = sCardM1Desc_346,
-        .move2Name = sCardM2Name_346,
-        .move2Description = sCardM2Desc_346,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
@@ -13727,10 +12743,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_347,
-        .move1Description = sCardM1Desc_347,
-        .move2Name = sCardM2Name_347,
-        .move2Description = sCardM2Desc_347,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
@@ -13760,9 +12776,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_348,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_348,
-        .move2Name = sCardM2Name_348,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_348,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -13793,8 +12809,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_349,
-        .move1Description = sCardM1Desc_349,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -13826,10 +12842,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_350,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_350,
-        .move2Name = sCardM2Name_350,
-        .move2Description = sCardM2Desc_350,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
@@ -13859,8 +12875,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_351,
-        .move1Description = sCardM1Desc_351,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -13892,10 +12908,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_352,
-        .move1Description = sCardM1Desc_352,
-        .move2Name = sCardM2Name_352,
-        .move2Description = sCardM2Desc_352,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
@@ -13925,10 +12941,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_353,
-        .move1Description = sCardM1Desc_353,
-        .move2Name = sCardM2Name_353,
-        .move2Description = sCardM2Desc_353,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
@@ -13958,9 +12974,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_354,
-        .move1Description = sCardM1Desc_354,
-        .move2Name = sCardM2Name_354,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_354,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -13991,9 +13007,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 80,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_355,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_355,
-        .move2Name = sCardM2Name_355,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_355,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
@@ -14024,9 +13040,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 80,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_356,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_356,
-        .move2Name = sCardM2Name_356,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_356,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -14057,9 +13073,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_357,
-        .move1Description = sCardM1Desc_357,
-        .move2Name = sCardM2Name_357,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_357,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -14090,10 +13106,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_358,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_358,
-        .move2Name = sCardM2Name_358,
-        .move2Description = sCardM2Desc_358,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 50,
@@ -14123,10 +13139,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
-        .move1Name = sCardM1Name_359,
-        .move1Description = sCardM1Desc_359,
-        .move2Name = sCardM2Name_359,
-        .move2Description = sCardM2Desc_359,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
@@ -14156,7 +13172,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_360,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_360,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -14189,10 +13205,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_361,
-        .move1Description = sCardM1Desc_361,
-        .move2Name = sCardM2Name_361,
-        .move2Description = sCardM2Desc_361,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
@@ -14222,10 +13238,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_362,
-        .move1Description = sCardM1Desc_362,
-        .move2Name = sCardM2Name_362,
-        .move2Description = sCardM2Desc_362,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -14255,10 +13271,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_BLIND_TARGET,
-        .move1Name = sCardM1Name_363,
-        .move1Description = sCardM1Desc_363,
-        .move2Name = sCardM2Name_363,
-        .move2Description = sCardM2Desc_363,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
@@ -14288,10 +13304,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_364,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_364,
-        .move2Name = sCardM2Name_364,
-        .move2Description = sCardM2Desc_364,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
@@ -14321,9 +13337,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_365,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_365,
-        .move2Name = sCardM2Name_365,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_365,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -14354,9 +13370,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_366,
-        .move1Description = sCardM1Desc_366,
-        .move2Name = sCardM2Name_366,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_366,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -14387,10 +13403,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_367,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_367,
-        .move2Name = sCardM2Name_367,
-        .move2Description = sCardM2Desc_367,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
@@ -14422,7 +13438,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move1Name = sCardM1Name_368,
         .move1Description = sCardM1Desc_368,
-        .move2Name = sCardM2Name_368,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_368,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -14453,8 +13469,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_369,
-        .move1Description = sCardM1Desc_369,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
@@ -14486,8 +13502,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_370,
-        .move1Description = sCardM1Desc_370,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
@@ -14519,10 +13535,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_371,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_371,
-        .move2Name = sCardM2Name_371,
-        .move2Description = sCardM2Desc_371,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
@@ -14552,8 +13568,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_372,
-        .move1Description = sCardM1Desc_372,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -14585,8 +13601,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_373,
-        .move1Description = sCardM1Desc_373,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -14618,10 +13634,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_TARGET_ENERGY,
-        .move1Name = sCardM1Name_374,
-        .move1Description = sCardM1Desc_374,
-        .move2Name = sCardM2Name_374,
-        .move2Description = sCardM2Desc_374,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 20,
@@ -14651,8 +13667,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_375,
-        .move1Description = sCardM1Desc_375,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -14684,8 +13700,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_376,
-        .move1Description = sCardM1Desc_376,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -14718,7 +13734,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_377,
-        .move1Description = sCardM1Desc_377,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -14750,7 +13766,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_378,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_378,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -14783,8 +13799,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_379,
-        .move1Description = sCardM1Desc_379,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
@@ -14816,7 +13832,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_380,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_380,
         .move2Name = sCardM2Name_380,
         .move2Description = sCardM2Desc_380,
@@ -14849,7 +13865,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_381,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_381,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -16534,9 +15550,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_343,
-        .move1Description = sCardM1Desc_343,
-        .move2Name = sCardM2Name_343,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_343,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -16568,9 +15584,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 100,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_SELFDESTRUCT,
-        .move1Name = sCardM1Name_245,
-        .move1Description = sCardM1Desc_245,
-        .move2Name = sCardM2Name_245,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_245,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
@@ -16602,7 +15618,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_338,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_338,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -16636,10 +15652,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_TARGET_ENERGY,
-        .move1Name = sCardM1Name_374,
-        .move1Description = sCardM1Desc_374,
-        .move2Name = sCardM2Name_374,
-        .move2Description = sCardM2Desc_374,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 0,
@@ -16670,9 +15686,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_343,
-        .move1Description = sCardM1Desc_343,
-        .move2Name = sCardM2Name_343,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_343,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -16707,7 +15723,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Name = sCardM1Name_186,
         .move1Description = sCardM1Desc_186,
         .move2Name = sCardM2Name_186,
-        .move2Description = sCardM2Desc_186,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -16738,9 +15754,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_237,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_237,
-        .move2Name = sCardM2Name_237,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_237,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 2 } },
@@ -16772,9 +15788,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_240,
-        .move1Description = sCardM1Desc_240,
-        .move2Name = sCardM2Name_240,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_240,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -16806,9 +15822,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_94,
-        .move1Description = sCardM1Desc_94,
-        .move2Name = sCardM2Name_94,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_94,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
@@ -16840,9 +15856,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_53,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_53,
-        .move2Name = sCardM2Name_53,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_53,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
@@ -16874,9 +15890,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_240,
-        .move1Description = sCardM1Desc_240,
-        .move2Name = sCardM2Name_240,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_240,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -16908,8 +15924,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_175,
-        .move1Description = sCardM1Desc_175,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
@@ -16942,8 +15958,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_175,
-        .move1Description = sCardM1Desc_175,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
@@ -16976,8 +15992,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_372,
-        .move1Description = sCardM1Desc_372,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -17010,10 +16026,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_219,
-        .move1Description = sCardM1Desc_219,
-        .move2Name = sCardM2Name_219,
-        .move2Description = sCardM2Desc_219,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 0,
@@ -17044,8 +16060,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_151,
-        .move1Description = sCardM1Desc_151,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -17078,10 +16094,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_4,
-        .move1Description = sCardM1Desc_4,
-        .move2Name = sCardM2Name_4,
-        .move2Description = sCardM2Desc_4,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 0,
@@ -17112,10 +16128,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_14,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_14,
-        .move2Name = sCardM2Name_14,
-        .move2Description = sCardM2Desc_14,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
         .encounterWeight = 0,
@@ -17146,7 +16162,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -17180,8 +16196,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_45,
-        .move1Description = sCardM1Desc_45,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -17214,8 +16230,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_83,
-        .move1Description = sCardM1Desc_83,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
@@ -17248,9 +16264,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_354,
-        .move1Description = sCardM1Desc_354,
-        .move2Name = sCardM2Name_354,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_354,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -17282,10 +16298,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_DISCARD_TARGET_ENERGY,
-        .move1Name = sCardM1Name_57,
-        .move1Description = sCardM1Desc_57,
-        .move2Name = sCardM2Name_57,
-        .move2Description = sCardM2Desc_57,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
@@ -17316,10 +16332,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_1,
-        .move1Description = sCardM1Desc_1,
-        .move2Name = sCardM2Name_1,
-        .move2Description = sCardM2Desc_1,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
@@ -17350,10 +16366,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_259,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_259,
-        .move2Name = sCardM2Name_259,
-        .move2Description = sCardM2Desc_259,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 0,
@@ -17384,8 +16400,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_157,
-        .move1Description = sCardM1Desc_157,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_157,
         .move2Description = sCardM2Desc_157,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -17418,10 +16434,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_361,
-        .move1Description = sCardM1Desc_361,
-        .move2Name = sCardM2Name_361,
-        .move2Description = sCardM2Desc_361,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -17452,10 +16468,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_138,
-        .move1Description = sCardM1Desc_138,
-        .move2Name = sCardM2Name_138,
-        .move2Description = sCardM2Desc_138,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
@@ -17486,10 +16502,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_1,
-        .move1Description = sCardM1Desc_1,
-        .move2Name = sCardM2Name_1,
-        .move2Description = sCardM2Desc_1,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
@@ -17520,7 +16536,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -17554,10 +16570,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_191,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_191,
-        .move2Name = sCardM2Name_191,
-        .move2Description = sCardM2Desc_191,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -17588,8 +16604,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_153,
-        .move1Description = sCardM1Desc_153,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -17622,9 +16638,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 70,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_222,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_222,
-        .move2Name = sCardM2Name_222,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_222,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
@@ -17656,8 +16672,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_SELF_DAMAGE_COIN,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_32,
-        .move1Description = sCardM1Desc_32,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -17690,8 +16706,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_151,
-        .move1Description = sCardM1Desc_151,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -17724,7 +16740,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_261,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_261,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -17758,10 +16774,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_138,
-        .move1Description = sCardM1Desc_138,
-        .move2Name = sCardM2Name_138,
-        .move2Description = sCardM2Desc_138,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
@@ -17792,10 +16808,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 60,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_SELF_DAMAGE_COIN,
-        .move1Name = sCardM1Name_38,
-        .move1Description = sCardM1Desc_38,
-        .move2Name = sCardM2Name_38,
-        .move2Description = sCardM2Desc_38,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -17826,9 +16842,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_117,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_117,
-        .move2Name = sCardM2Name_117,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_117,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
@@ -17860,8 +16876,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_78,
-        .move1Description = sCardM1Desc_78,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
@@ -17894,9 +16910,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_343,
-        .move1Description = sCardM1Desc_343,
-        .move2Name = sCardM2Name_343,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_343,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -17928,8 +16944,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_172,
-        .move1Description = sCardM1Desc_172,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 2 } },
@@ -17962,10 +16978,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_219,
-        .move1Description = sCardM1Desc_219,
-        .move2Name = sCardM2Name_219,
-        .move2Description = sCardM2Desc_219,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 0,
@@ -17996,10 +17012,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_259,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_259,
-        .move2Name = sCardM2Name_259,
-        .move2Description = sCardM2Desc_259,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 0,
@@ -18030,9 +17046,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_321,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_321,
-        .move2Name = sCardM2Name_321,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_321,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -18064,9 +17080,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_321,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_321,
-        .move2Name = sCardM2Name_321,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_321,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -18098,9 +17114,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 70,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_222,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_222,
-        .move2Name = sCardM2Name_222,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_222,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
@@ -18132,7 +17148,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_318,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_318,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -18166,8 +17182,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_284,
-        .move1Description = sCardM1Desc_284,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -18200,7 +17216,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_BENCH_SNIPER,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_289,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_289,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -18234,9 +17250,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_281,
-        .move1Description = sCardM1Desc_281,
-        .move2Name = sCardM2Name_281,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_281,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -18268,10 +17284,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_19,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_19,
-        .move2Name = sCardM2Name_19,
-        .move2Description = sCardM2Desc_19,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 0,
@@ -18302,10 +17318,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_205,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_205,
-        .move2Name = sCardM2Name_205,
-        .move2Description = sCardM2Desc_205,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
@@ -18336,10 +17352,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_199,
-        .move1Description = sCardM1Desc_199,
-        .move2Name = sCardM2Name_199,
-        .move2Description = sCardM2Desc_199,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 0,
@@ -18370,9 +17386,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_202,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_202,
-        .move2Name = sCardM2Name_202,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_202,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
@@ -18404,10 +17420,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_205,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_205,
-        .move2Name = sCardM2Name_205,
-        .move2Description = sCardM2Desc_205,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
@@ -18438,10 +17454,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_269,
-        .move1Description = sCardM1Desc_269,
-        .move2Name = sCardM2Name_269,
-        .move2Description = sCardM2Desc_269,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -18472,9 +17488,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_65,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_65,
-        .move2Name = sCardM2Name_65,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_65,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -18506,8 +17522,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_151,
-        .move1Description = sCardM1Desc_151,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -18540,8 +17556,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_120,
-        .move1Description = sCardM1Desc_120,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
@@ -18577,7 +17593,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Name = sCardM1Name_186,
         .move1Description = sCardM1Desc_186,
         .move2Name = sCardM2Name_186,
-        .move2Description = sCardM2Desc_186,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -18608,8 +17624,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_376,
-        .move1Description = sCardM1Desc_376,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -18642,10 +17658,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_49,
-        .move1Description = sCardM1Desc_49,
-        .move2Name = sCardM2Name_49,
-        .move2Description = sCardM2Desc_49,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -18676,10 +17692,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_142,
-        .move1Description = sCardM1Desc_142,
-        .move2Name = sCardM2Name_142,
-        .move2Description = sCardM2Desc_142,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
@@ -18710,9 +17726,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_321,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_321,
-        .move2Name = sCardM2Name_321,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_321,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -18744,8 +17760,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_272,
-        .move1Description = sCardM1Desc_272,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
@@ -18778,8 +17794,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_272,
-        .move1Description = sCardM1Desc_272,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
@@ -18812,9 +17828,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_240,
-        .move1Description = sCardM1Desc_240,
-        .move2Name = sCardM2Name_240,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_240,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -18846,8 +17862,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_292,
-        .move1Description = sCardM1Desc_292,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -18880,10 +17896,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_138,
-        .move1Description = sCardM1Desc_138,
-        .move2Name = sCardM2Name_138,
-        .move2Description = sCardM2Desc_138,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
@@ -18914,10 +17930,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_138,
-        .move1Description = sCardM1Desc_138,
-        .move2Name = sCardM2Name_138,
-        .move2Description = sCardM2Desc_138,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
@@ -18948,8 +17964,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_BLIND_TARGET,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_215,
-        .move1Description = sCardM1Desc_215,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
@@ -18982,9 +17998,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_217,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_217,
-        .move2Name = sCardM2Name_217,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_217,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
@@ -19016,9 +18032,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 100,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_SELFDESTRUCT,
-        .move1Name = sCardM1Name_245,
-        .move1Description = sCardM1Desc_245,
-        .move2Name = sCardM2Name_245,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_245,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
@@ -19050,10 +18066,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_155,
-        .move1Description = sCardM1Desc_155,
-        .move2Name = sCardM2Name_155,
-        .move2Description = sCardM2Desc_155,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
@@ -19084,10 +18100,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_336,
-        .move1Description = sCardM1Desc_336,
-        .move2Name = sCardM2Name_336,
-        .move2Description = sCardM2Desc_336,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -19118,7 +18134,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_242,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_242,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -19152,9 +18168,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_60,
-        .move1Description = sCardM1Desc_60,
-        .move2Name = sCardM2Name_60,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_60,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -19186,10 +18202,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_91,
-        .move1Description = sCardM1Desc_91,
-        .move2Name = sCardM2Name_91,
-        .move2Description = sCardM2Desc_91,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -19220,8 +18236,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_278,
-        .move1Description = sCardM1Desc_278,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
@@ -19254,9 +18270,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_60,
-        .move1Description = sCardM1Desc_60,
-        .move2Name = sCardM2Name_60,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_60,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -19288,9 +18304,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_354,
-        .move1Description = sCardM1Desc_354,
-        .move2Name = sCardM2Name_354,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_354,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -19322,9 +18338,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_233,
-        .move1Description = sCardM1Desc_233,
-        .move2Name = sCardM2Name_233,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_233,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -19357,9 +18373,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_76,
-        .move1Description = sCardM1Desc_76,
-        .move2Name = sCardM2Name_76,
-        .move2Description = sCardM2Desc_76,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -19390,7 +18406,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_256,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_256,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -19424,10 +18440,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 60,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_SELF_DAMAGE_COIN,
-        .move1Name = sCardM1Name_38,
-        .move1Description = sCardM1Desc_38,
-        .move2Name = sCardM2Name_38,
-        .move2Description = sCardM2Desc_38,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -19458,7 +18474,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_312,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_312,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -19492,9 +18508,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_41,
-        .move1Description = sCardM1Desc_41,
-        .move2Name = sCardM2Name_41,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_41,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -19526,9 +18542,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_94,
-        .move1Description = sCardM1Desc_94,
-        .move2Name = sCardM2Name_94,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_94,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
@@ -19560,10 +18576,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_91,
-        .move1Description = sCardM1Desc_91,
-        .move2Name = sCardM2Name_91,
-        .move2Description = sCardM2Desc_91,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -19594,10 +18610,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_152,
-        .move1Description = sCardM1Desc_152,
-        .move2Name = sCardM2Name_152,
-        .move2Description = sCardM2Desc_152,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -19628,9 +18644,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_329,
-        .move1Description = sCardM1Desc_329,
-        .move2Name = sCardM2Name_329,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_329,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -19662,8 +18678,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_11,
-        .move1Description = sCardM1Desc_11,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
@@ -19696,10 +18712,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_59,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_59,
-        .move2Name = sCardM2Name_59,
-        .move2Description = sCardM2Desc_59,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
@@ -19730,10 +18746,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_361,
-        .move1Description = sCardM1Desc_361,
-        .move2Name = sCardM2Name_361,
-        .move2Description = sCardM2Desc_361,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -19764,9 +18780,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_149,
-        .move1Description = sCardM1Desc_149,
-        .move2Name = sCardM2Name_149,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_149,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
@@ -19799,7 +18815,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_74,
-        .move1Description = sCardM1Desc_74,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -19832,9 +18848,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 80,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_SELFDESTRUCT,
-        .move1Name = sCardM1Name_195,
-        .move1Description = sCardM1Desc_195,
-        .move2Name = sCardM2Name_195,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_195,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 2 } },
@@ -19866,9 +18882,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_240,
-        .move1Description = sCardM1Desc_240,
-        .move2Name = sCardM2Name_240,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_240,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -19900,10 +18916,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_4,
-        .move1Description = sCardM1Desc_4,
-        .move2Name = sCardM2Name_4,
-        .move2Description = sCardM2Desc_4,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 0,
@@ -19934,10 +18950,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_14,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_14,
-        .move2Name = sCardM2Name_14,
-        .move2Description = sCardM2Desc_14,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
         .encounterWeight = 0,
@@ -19968,8 +18984,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_11,
-        .move1Description = sCardM1Desc_11,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
@@ -20002,10 +19018,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_352,
-        .move1Description = sCardM1Desc_352,
-        .move2Name = sCardM2Name_352,
-        .move2Description = sCardM2Desc_352,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
@@ -20036,10 +19052,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_55,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_55,
-        .move2Name = sCardM2Name_55,
-        .move2Description = sCardM2Desc_55,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 0,
@@ -20070,10 +19086,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_43,
-        .move1Description = sCardM1Desc_43,
-        .move2Name = sCardM2Name_43,
-        .move2Description = sCardM2Desc_43,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
@@ -20104,9 +19120,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_41,
-        .move1Description = sCardM1Desc_41,
-        .move2Name = sCardM2Name_41,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_41,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -20138,9 +19154,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_321,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_321,
-        .move2Name = sCardM2Name_321,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_321,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -20172,8 +19188,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_45,
-        .move1Description = sCardM1Desc_45,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -20206,9 +19222,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_240,
-        .move1Description = sCardM1Desc_240,
-        .move2Name = sCardM2Name_240,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_240,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -20240,8 +19256,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_151,
-        .move1Description = sCardM1Desc_151,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -20274,10 +19290,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_103,
-        .move1Description = sCardM1Desc_103,
-        .move2Name = sCardM2Name_103,
-        .move2Description = sCardM2Desc_103,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 0,
@@ -20308,7 +19324,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_242,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_242,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -20342,10 +19358,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_103,
-        .move1Description = sCardM1Desc_103,
-        .move2Name = sCardM2Name_103,
-        .move2Description = sCardM2Desc_103,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 0,
@@ -20376,9 +19392,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 80,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_SELFDESTRUCT,
-        .move1Name = sCardM1Name_195,
-        .move1Description = sCardM1Desc_195,
-        .move2Name = sCardM2Name_195,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_195,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 2 } },
@@ -20413,7 +19429,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Name = sCardM1Name_230,
         .move1Description = sCardM1Desc_230,
         .move2Name = sCardM2Name_230,
-        .move2Description = sCardM2Desc_230,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -20444,10 +19460,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_138,
-        .move1Description = sCardM1Desc_138,
-        .move2Name = sCardM2Name_138,
-        .move2Description = sCardM2Desc_138,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
@@ -20478,9 +19494,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_202,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_202,
-        .move2Name = sCardM2Name_202,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_202,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
@@ -20512,10 +19528,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_160,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_160,
-        .move2Name = sCardM2Name_160,
-        .move2Description = sCardM2Desc_160,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 4 } },
         .encounterWeight = 0,
@@ -20546,8 +19562,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_157,
-        .move1Description = sCardM1Desc_157,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_157,
         .move2Description = sCardM2Desc_157,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -20580,9 +19596,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_176,
-        .move1Description = sCardM1Desc_176,
-        .move2Name = sCardM2Name_176,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_176,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
@@ -20614,8 +19630,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_251,
-        .move1Description = sCardM1Desc_251,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_251,
         .move2Description = sCardM2Desc_251,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
@@ -20648,10 +19664,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_14,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_14,
-        .move2Name = sCardM2Name_14,
-        .move2Description = sCardM2Desc_14,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
         .encounterWeight = 0,
@@ -20682,9 +19698,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 80,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_SELFDESTRUCT,
-        .move1Name = sCardM1Name_195,
-        .move1Description = sCardM1Desc_195,
-        .move2Name = sCardM2Name_195,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_195,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 2 } },
@@ -20716,10 +19732,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_228,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_228,
-        .move2Name = sCardM2Name_228,
-        .move2Description = sCardM2Desc_228,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -20750,7 +19766,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_225,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_225,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -20784,8 +19800,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_7,
-        .move1Description = sCardM1Desc_7,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
@@ -20818,7 +19834,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_338,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_338,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -20852,8 +19868,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_272,
-        .move1Description = sCardM1Desc_272,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
@@ -20886,9 +19902,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_343,
-        .move1Description = sCardM1Desc_343,
-        .move2Name = sCardM2Name_343,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_343,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -20920,10 +19936,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_152,
-        .move1Description = sCardM1Desc_152,
-        .move2Name = sCardM2Name_152,
-        .move2Description = sCardM2Desc_152,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -20954,10 +19970,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
-        .move1Name = sCardM1Name_359,
-        .move1Description = sCardM1Desc_359,
-        .move2Name = sCardM2Name_359,
-        .move2Description = sCardM2Desc_359,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -20988,9 +20004,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_176,
-        .move1Description = sCardM1Desc_176,
-        .move2Name = sCardM2Name_176,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_176,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
@@ -21022,8 +20038,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_284,
-        .move1Description = sCardM1Desc_284,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -21056,8 +20072,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_284,
-        .move1Description = sCardM1Desc_284,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -21090,8 +20106,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_297,
-        .move1Description = sCardM1Desc_297,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -21124,10 +20140,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_INFLICT_SLEEP,
-        .move1Name = sCardM1Name_299,
-        .move1Description = sCardM1Desc_299,
-        .move2Name = sCardM2Name_299,
-        .move2Description = sCardM2Desc_299,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
@@ -21158,9 +20174,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_113,
-        .move1Description = sCardM1Desc_113,
-        .move2Name = sCardM2Name_113,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_113,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -21192,8 +20208,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_62,
-        .move1Description = sCardM1Desc_62,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -21226,8 +20242,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_369,
-        .move1Description = sCardM1Desc_369,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
@@ -21260,9 +20276,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_35,
-        .move1Description = sCardM1Desc_35,
-        .move2Name = sCardM2Name_35,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_35,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -21294,7 +20310,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -21328,10 +20344,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_SLEEP,
-        .move1Name = sCardM1Name_47,
-        .move1Description = sCardM1Desc_47,
-        .move2Name = sCardM2Name_47,
-        .move2Description = sCardM2Desc_47,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
@@ -21362,10 +20378,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 80,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_88,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_88,
-        .move2Name = sCardM2Name_88,
-        .move2Description = sCardM2Desc_88,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
         .encounterWeight = 0,
@@ -21396,9 +20412,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_316,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_316,
-        .move2Name = sCardM2Name_316,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_316,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
@@ -21430,10 +20446,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_TARGET_ENERGY,
-        .move1Name = sCardM1Name_374,
-        .move1Description = sCardM1Desc_374,
-        .move2Name = sCardM2Name_374,
-        .move2Description = sCardM2Desc_374,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 0,
@@ -21464,9 +20480,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_240,
-        .move1Description = sCardM1Desc_240,
-        .move2Name = sCardM2Name_240,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_240,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -21498,9 +20514,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_258,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_258,
-        .move2Name = sCardM2Name_258,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_258,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 2 } },
@@ -21532,9 +20548,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_321,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_321,
-        .move2Name = sCardM2Name_321,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_321,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -21566,10 +20582,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_135,
-        .move1Description = sCardM1Desc_135,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_135,
-        .move2Description = sCardM2Desc_135,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
@@ -21600,10 +20616,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_22,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_22,
-        .move2Name = sCardM2Name_22,
-        .move2Description = sCardM2Desc_22,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -21634,10 +20650,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_160,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_160,
-        .move2Name = sCardM2Name_160,
-        .move2Description = sCardM2Desc_160,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 4 } },
         .encounterWeight = 0,
@@ -21668,9 +20684,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 80,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_SELFDESTRUCT,
-        .move1Name = sCardM1Name_195,
-        .move1Description = sCardM1Desc_195,
-        .move2Name = sCardM2Name_195,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_195,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 2 } },
@@ -21702,9 +20718,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_343,
-        .move1Description = sCardM1Desc_343,
-        .move2Name = sCardM2Name_343,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_343,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -21736,9 +20752,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_258,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_258,
-        .move2Name = sCardM2Name_258,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_258,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 2 } },
@@ -21770,9 +20786,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_176,
-        .move1Description = sCardM1Desc_176,
-        .move2Name = sCardM2Name_176,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_176,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
@@ -21804,9 +20820,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_176,
-        .move1Description = sCardM1Desc_176,
-        .move2Name = sCardM2Name_176,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_176,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
@@ -21838,10 +20854,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_138,
-        .move1Description = sCardM1Desc_138,
-        .move2Name = sCardM2Name_138,
-        .move2Description = sCardM2Desc_138,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
@@ -21873,7 +20889,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_12,
-        .move1Description = sCardM1Desc_12,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -21906,9 +20922,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_176,
-        .move1Description = sCardM1Desc_176,
-        .move2Name = sCardM2Name_176,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_176,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
@@ -21940,10 +20956,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_ENERGY_BOOST,
-        .move1Name = sCardM1Name_132,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_132,
-        .move2Name = sCardM2Name_132,
-        .move2Description = sCardM2Desc_132,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
@@ -21974,7 +20990,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_338,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_338,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -22008,9 +21024,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_365,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_365,
-        .move2Name = sCardM2Name_365,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_365,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -22042,9 +21058,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_365,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_365,
-        .move2Name = sCardM2Name_365,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_365,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -22076,7 +21092,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_242,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_242,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -22110,7 +21126,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_242,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_242,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -22144,9 +21160,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_DISABLE_MOVE,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_130,
-        .move1Description = sCardM1Desc_130,
-        .move2Name = sCardM2Name_130,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_130,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
@@ -22178,10 +21194,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_81,
-        .move1Description = sCardM1Desc_81,
-        .move2Name = sCardM2Name_81,
-        .move2Description = sCardM2Desc_81,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -22212,8 +21228,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_134,
-        .move1Description = sCardM1Desc_134,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -22246,10 +21262,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_20,
-        .move1Description = sCardM1Desc_20,
-        .move2Name = sCardM2Name_20,
-        .move2Description = sCardM2Desc_20,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -22283,7 +21299,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Name = sCardM1Name_186,
         .move1Description = sCardM1Desc_186,
         .move2Name = sCardM2Name_186,
-        .move2Description = sCardM2Desc_186,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -22314,7 +21330,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -22348,9 +21364,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_100,
-        .move1Description = sCardM1Desc_100,
-        .move2Name = sCardM2Name_100,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_100,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -22382,9 +21398,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_DAMAGE,
-        .move1Name = sCardM1Name_321,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_321,
-        .move2Name = sCardM2Name_321,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_321,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -22416,7 +21432,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_318,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_318,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -22450,8 +21466,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_167,
-        .move1Description = sCardM1Desc_167,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -22484,8 +21500,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_151,
-        .move1Description = sCardM1Desc_151,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -22518,9 +21534,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 100,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_SELFDESTRUCT,
-        .move1Name = sCardM1Name_245,
-        .move1Description = sCardM1Desc_245,
-        .move2Name = sCardM2Name_245,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_245,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
@@ -22552,10 +21568,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_43,
-        .move1Description = sCardM1Desc_43,
-        .move2Name = sCardM2Name_43,
-        .move2Description = sCardM2Desc_43,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
@@ -22586,8 +21602,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_45,
-        .move1Description = sCardM1Desc_45,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -22620,9 +21636,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_281,
-        .move1Description = sCardM1Desc_281,
-        .move2Name = sCardM2Name_281,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_281,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -22654,8 +21670,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_376,
-        .move1Description = sCardM1Desc_376,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -22688,8 +21704,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_BLIND_TARGET,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_215,
-        .move1Description = sCardM1Desc_215,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
@@ -22722,9 +21738,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
-        .move1Name = sCardM1Name_217,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_217,
-        .move2Name = sCardM2Name_217,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_217,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
@@ -22757,7 +21773,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_74,
-        .move1Description = sCardM1Desc_74,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -22790,10 +21806,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_1,
-        .move1Description = sCardM1Desc_1,
-        .move2Name = sCardM2Name_1,
-        .move2Description = sCardM2Desc_1,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
@@ -22824,7 +21840,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_318,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_318,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -22858,10 +21874,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_20,
-        .move1Description = sCardM1Desc_20,
-        .move2Name = sCardM2Name_20,
-        .move2Description = sCardM2Desc_20,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -22892,10 +21908,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 40,
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_160,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_160,
-        .move2Name = sCardM2Name_160,
-        .move2Description = sCardM2Desc_160,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 4 } },
         .encounterWeight = 0,
@@ -22926,10 +21942,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_49,
-        .move1Description = sCardM1Desc_49,
-        .move2Name = sCardM2Name_49,
-        .move2Description = sCardM2Desc_49,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -22960,10 +21976,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_TARGET_ENERGY,
-        .move1Name = sCardM1Name_374,
-        .move1Description = sCardM1Desc_374,
-        .move2Name = sCardM2Name_374,
-        .move2Description = sCardM2Desc_374,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 0,
@@ -22994,10 +22010,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_55,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_55,
-        .move2Name = sCardM2Name_55,
-        .move2Description = sCardM2Desc_55,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 0,
@@ -23028,9 +22044,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_240,
-        .move1Description = sCardM1Desc_240,
-        .move2Name = sCardM2Name_240,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_240,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -23062,9 +22078,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_281,
-        .move1Description = sCardM1Desc_281,
-        .move2Name = sCardM2Name_281,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_281,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -23096,10 +22112,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_228,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_228,
-        .move2Name = sCardM2Name_228,
-        .move2Description = sCardM2Desc_228,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -23130,8 +22146,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_264,
-        .move1Description = sCardM1Desc_264,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -23164,10 +22180,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_43,
-        .move1Description = sCardM1Desc_43,
-        .move2Name = sCardM2Name_43,
-        .move2Description = sCardM2Desc_43,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
@@ -23198,7 +22214,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_338,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_338,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -23232,8 +22248,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_369,
-        .move1Description = sCardM1Desc_369,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
@@ -23266,7 +22282,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_338,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_338,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -23300,8 +22316,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_278,
-        .move1Description = sCardM1Desc_278,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
@@ -23334,8 +22350,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_278,
-        .move1Description = sCardM1Desc_278,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
@@ -23368,8 +22384,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_278,
-        .move1Description = sCardM1Desc_278,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
@@ -23402,9 +22418,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_240,
-        .move1Description = sCardM1Desc_240,
-        .move2Name = sCardM2Name_240,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_240,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -23436,7 +22452,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_338,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_338,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -23470,10 +22486,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_INFLICT_SLEEP,
-        .move1Name = sCardM1Name_299,
-        .move1Description = sCardM1Desc_299,
-        .move2Name = sCardM2Name_299,
-        .move2Description = sCardM2Desc_299,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
@@ -23504,10 +22520,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_136,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_136,
-        .move2Name = sCardM2Name_136,
-        .move2Description = sCardM2Desc_136,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
@@ -23538,7 +22554,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_225,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_225,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -23572,10 +22588,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_228,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_228,
-        .move2Name = sCardM2Name_228,
-        .move2Description = sCardM2Desc_228,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -23606,10 +22622,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_136,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_136,
-        .move2Name = sCardM2Name_136,
-        .move2Description = sCardM2Desc_136,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
@@ -23640,9 +22656,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_329,
-        .move1Description = sCardM1Desc_329,
-        .move2Name = sCardM2Name_329,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_329,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -23674,9 +22690,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_247,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_247,
-        .move2Name = sCardM2Name_247,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_247,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
@@ -23708,10 +22724,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_162,
-        .move1Description = sCardM1Desc_162,
-        .move2Name = sCardM2Name_162,
-        .move2Description = sCardM2Desc_162,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
@@ -23742,10 +22758,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_HEAL_USER,
-        .move1Name = sCardM1Name_51,
-        .move1Description = sCardM1Desc_51,
-        .move2Name = sCardM2Name_51,
-        .move2Description = sCardM2Desc_51,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -23776,7 +22792,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_338,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_338,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -23810,10 +22826,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_DISABLE_MOVE,
-        .move1Name = sCardM1Name_275,
-        .move1Description = sCardM1Desc_275,
-        .move2Name = sCardM2Name_275,
-        .move2Description = sCardM2Desc_275,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 0,
@@ -23844,10 +22860,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
-        .move1Name = sCardM1Name_359,
-        .move1Description = sCardM1Desc_359,
-        .move2Name = sCardM2Name_359,
-        .move2Description = sCardM2Desc_359,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -23878,9 +22894,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_247,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_247,
-        .move2Name = sCardM2Name_247,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_247,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
@@ -23912,9 +22928,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_240,
-        .move1Description = sCardM1Desc_240,
-        .move2Name = sCardM2Name_240,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_240,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -23946,10 +22962,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_DISCARD_TARGET_ENERGY,
-        .move1Name = sCardM1Name_57,
-        .move1Description = sCardM1Desc_57,
-        .move2Name = sCardM2Name_57,
-        .move2Description = sCardM2Desc_57,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
@@ -23980,10 +22996,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_55,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_55,
-        .move2Name = sCardM2Name_55,
-        .move2Description = sCardM2Desc_55,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 0,
@@ -24014,8 +23030,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_11,
-        .move1Description = sCardM1Desc_11,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
@@ -24048,8 +23064,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_372,
-        .move1Description = sCardM1Desc_372,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -24082,8 +23098,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_62,
-        .move1Description = sCardM1Desc_62,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -24116,8 +23132,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_120,
-        .move1Description = sCardM1Desc_120,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
@@ -24150,10 +23166,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_326,
-        .move1Description = sCardM1Desc_326,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_326,
-        .move2Description = sCardM2Desc_326,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -24184,10 +23200,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move1Name = sCardM1Name_136,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_136,
-        .move2Name = sCardM2Name_136,
-        .move2Description = sCardM2Desc_136,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
@@ -24218,9 +23234,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_331,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_331,
-        .move2Name = sCardM2Name_331,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_331,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -24252,9 +23268,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_323,
-        .move1Description = sCardM1Desc_323,
-        .move2Name = sCardM2Name_323,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_323,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -24286,10 +23302,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_72,
-        .move1Description = sCardM1Desc_72,
-        .move2Name = sCardM2Name_72,
-        .move2Description = sCardM2Desc_72,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 0,
@@ -24320,10 +23336,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
-        .move1Name = sCardM1Name_359,
-        .move1Description = sCardM1Desc_359,
-        .move2Name = sCardM2Name_359,
-        .move2Description = sCardM2Desc_359,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -24354,10 +23370,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
-        .move1Name = sCardM1Name_359,
-        .move1Description = sCardM1Desc_359,
-        .move2Name = sCardM2Name_359,
-        .move2Description = sCardM2Desc_359,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -24388,10 +23404,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_362,
-        .move1Description = sCardM1Desc_362,
-        .move2Name = sCardM2Name_362,
-        .move2Description = sCardM2Desc_362,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -24422,9 +23438,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_316,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_316,
-        .move2Name = sCardM2Name_316,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_316,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
@@ -24456,9 +23472,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_331,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_331,
-        .move2Name = sCardM2Name_331,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_331,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
@@ -24490,8 +23506,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_78,
-        .move1Description = sCardM1Desc_78,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
@@ -24524,10 +23540,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
-        .move1Name = sCardM1Name_97,
-        .move1Description = sCardM1Desc_97,
-        .move2Name = sCardM2Name_97,
-        .move2Description = sCardM2Desc_97,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .encounterWeight = 0,
@@ -24558,9 +23574,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_113,
-        .move1Description = sCardM1Desc_113,
-        .move2Name = sCardM2Name_113,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_113,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -24592,8 +23608,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_372,
-        .move1Description = sCardM1Desc_372,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -24626,10 +23642,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_1,
-        .move1Description = sCardM1Desc_1,
-        .move2Name = sCardM2Name_1,
-        .move2Description = sCardM2Desc_1,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
@@ -24660,10 +23676,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_INFLICT_POISON,
-        .move1Name = sCardM1Name_72,
-        .move1Description = sCardM1Desc_72,
-        .move2Name = sCardM2Name_72,
-        .move2Description = sCardM2Desc_72,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 0,
@@ -24694,8 +23710,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_83,
-        .move1Description = sCardM1Desc_83,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
@@ -24728,8 +23744,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_83,
-        .move1Description = sCardM1Desc_83,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
@@ -24762,10 +23778,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_259,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_259,
-        .move2Name = sCardM2Name_259,
-        .move2Description = sCardM2Desc_259,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 0,
@@ -24796,7 +23812,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_256,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_256,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -24830,9 +23846,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_343,
-        .move1Description = sCardM1Desc_343,
-        .move2Name = sCardM2Name_343,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_343,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
@@ -24864,7 +23880,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -24898,7 +23914,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -24932,7 +23948,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -24966,7 +23982,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25000,7 +24016,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25034,7 +24050,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25068,7 +24084,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25102,7 +24118,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25136,7 +24152,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25170,7 +24186,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25204,7 +24220,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25238,7 +24254,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25272,7 +24288,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25306,7 +24322,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25340,7 +24356,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25374,7 +24390,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25408,7 +24424,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25442,7 +24458,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25476,7 +24492,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25510,7 +24526,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25544,7 +24560,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25578,7 +24594,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25612,7 +24628,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_266,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_266,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -25646,9 +24662,9 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 100,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_SELFDESTRUCT,
-        .move1Name = sCardM1Name_245,
-        .move1Description = sCardM1Desc_245,
-        .move2Name = sCardM2Name_245,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
         .move2Description = sCardM2Desc_245,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
@@ -25680,8 +24696,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_369,
-        .move1Description = sCardM1Desc_369,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
@@ -25714,8 +24730,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_369,
-        .move1Description = sCardM1Desc_369,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
@@ -25748,10 +24764,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move2Effect = EFFECT_TCG_DISCARD_TARGET_ENERGY,
-        .move1Name = sCardM1Name_374,
-        .move1Description = sCardM1Desc_374,
-        .move2Name = sCardM2Name_374,
-        .move2Description = sCardM2Desc_374,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 0,
@@ -25782,8 +24798,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_POISON,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_15,
-        .move1Description = sCardM1Desc_15,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
@@ -25816,10 +24832,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move1Name = sCardM1Name_199,
-        .move1Description = sCardM1Desc_199,
-        .move2Name = sCardM2Name_199,
-        .move2Description = sCardM2Desc_199,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 0,
@@ -25850,8 +24866,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_86,
-        .move1Description = sCardM1Desc_86,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
@@ -25884,10 +24900,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_162,
-        .move1Description = sCardM1Desc_162,
-        .move2Name = sCardM2Name_162,
-        .move2Description = sCardM2Desc_162,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
@@ -25918,10 +24934,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_162,
-        .move1Description = sCardM1Desc_162,
-        .move2Name = sCardM2Name_162,
-        .move2Description = sCardM2Desc_162,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
@@ -25952,10 +24968,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move1Name = sCardM1Name_138,
-        .move1Description = sCardM1Desc_138,
-        .move2Name = sCardM2Name_138,
-        .move2Description = sCardM2Desc_138,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
@@ -25987,7 +25003,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_SELF_DAMAGE_COIN,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_69,
-        .move1Description = sCardM1Desc_69,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
@@ -26020,10 +25036,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 30,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_152,
-        .move1Description = sCardM1Desc_152,
-        .move2Name = sCardM2Name_152,
-        .move2Description = sCardM2Desc_152,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -26054,7 +25070,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_318,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_318,
         .move2Name = NULL,
         .move2Description = NULL,
@@ -26088,8 +25104,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_RULE_POST,
-        .move1Name = sCardM1Name_157,
-        .move1Description = sCardM1Desc_157,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = sCardM2Name_157,
         .move2Description = sCardM2Desc_157,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -26122,8 +25138,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_294,
-        .move1Description = sCardM1Desc_294,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
@@ -26156,8 +25172,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_ENERGY_BOOST,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_128,
-        .move1Description = sCardM1Desc_128,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -26190,8 +25206,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_11,
-        .move1Description = sCardM1Desc_11,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
@@ -26224,8 +25240,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_292,
-        .move1Description = sCardM1Desc_292,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -26258,8 +25274,8 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_294,
-        .move1Description = sCardM1Desc_294,
+        .move1Name = NULL,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
@@ -26292,10 +25308,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 50,
         .move1Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_269,
-        .move1Description = sCardM1Desc_269,
-        .move2Name = sCardM2Name_269,
-        .move2Description = sCardM2Desc_269,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
@@ -26327,7 +25343,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_74,
-        .move1Description = sCardM1Desc_74,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -26361,7 +25377,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_74,
-        .move1Description = sCardM1Desc_74,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -26394,10 +25410,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
         .move2Effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
-        .move1Name = sCardM1Name_359,
-        .move1Description = sCardM1Desc_359,
-        .move2Name = sCardM2Name_359,
-        .move2Description = sCardM2Desc_359,
+        .move1Name = NULL,
+        .move1Description = NULL,
+        .move2Name = NULL,
+        .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
@@ -26428,7 +25444,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2Damage = 0,
         .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_HIT,
-        .move1Name = sCardM1Name_318,
+        .move1Name = NULL,
         .move1Description = sCardM1Desc_318,
         .move2Name = NULL,
         .move2Description = NULL,
