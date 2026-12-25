@@ -2726,12 +2726,21 @@ static void TestTcgPhase4BSummaryInHost(void)
         Check(strstr(summary, "const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(mon);\n    u16 dexNum = SpeciesToPokedexNum(summary->species);") != NULL
            && strstr(summary, "if (cardInfo != NULL)\n    {\n        const u8 *kindLabel = SummaryCardIsTrainer(cardInfo) ? sText_TcgTrainerLabel : sText_TcgPokemonType;") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER, kindLabel, 0, 1, 0, 1);") != NULL
-           && strstr(summary, "[PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER] = {\n        .bg = 0,\n        .tilemapLeft = 1,\n        .tilemapTop = 2,\n        .width = 8,") != NULL
+           && strstr(summary, "[PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER] = {\n        .bg = 0,\n        .tilemapLeft = 1,\n        .tilemapTop = 2,\n        .width = 8,\n        .height = 2,\n        .paletteNum = 7,\n        .baseBlock = 387,") != NULL
+           && strstr(summary, "[PSS_LABEL_WINDOW_PORTRAIT_NICKNAME] = {\n        .bg = 0,\n        .tilemapLeft = 1,\n        .tilemapTop = 12,\n        .width = 9,\n        .height = 2,\n        .paletteNum = 6,\n        .baseBlock = 403,") != NULL
+           && strstr(summary, "[PSS_LABEL_WINDOW_PORTRAIT_SPECIES] = {\n        .bg = 0,\n        .tilemapLeft = 1,\n        .tilemapTop = 14,\n        .width = 9,\n        .height = 4,\n        .paletteNum = 6,\n        .baseBlock = 421,") != NULL
            && strstr(summary, "PutWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER);") != NULL
            && strstr(summary, "if (cardInfo != NULL)\n    {\n        gStringVar1[0] = CHAR_EXTRA_SYMBOL;\n        gStringVar1[1] = CHAR_NO;\n        TcgFormatCardNumber(GetMonCardId(mon), gStringVar1 + 2);") != NULL
            && strstr(summary, "if (SummaryCardIsTrainer(cardInfo))\n    {\n        PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_SPECIES,") != NULL
            && strstr(summary, "if (Tcg_IsModeEnabled() && GetSummaryCardInfo(mon) != NULL)\n        return; // TCG cards have no gender symbols") != NULL,
               "card portraits hide the dex number, show card number/stage labels and never print gender symbols");
+        Check(strstr(summary, "static const u8 sText_TcgCardInfoTab[] = _(\"CARD INFO\");") != NULL
+           && strstr(summary, "static const u8 sText_TcgCardStatsTab[] = _(\"CARD STATS\");") != NULL
+           && strstr(summary, "const u8 *infoTitle = (tcgInfo != NULL) ? sText_TcgCardInfoTab : gText_PkmnInfo;") != NULL
+           && strstr(summary, "const u8 *skillsTitle = (tcgInfo != NULL) ? sText_TcgCardStatsTab : gText_PkmnSkills;") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TITLE, infoTitle, 2, 1, 0, 1);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_TITLE, skillsTitle, 2, 1, 0, 1);") != NULL,
+              "TCG summary tab titles say CARD INFO and CARD STATS while vanilla keeps POKéMON INFO/SKILLS");
         Check(strstr(summary, "if (tcgInfo != NULL)\n    {\n        statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, sText_TcgHpLabel, 42);") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgHpLabel, statsXPos, 1, 0, 1);") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgExpanLabel, statsXPos, 17, 0, 1);") != NULL

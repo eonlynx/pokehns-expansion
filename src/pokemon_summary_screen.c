@@ -627,7 +627,7 @@ static const struct WindowTemplate sSummaryTemplate[] =
         .width = 8,
         .height = 2,
         .paletteNum = 7,
-        .baseBlock = 403,
+        .baseBlock = 387,
     },
     [PSS_LABEL_WINDOW_PORTRAIT_NICKNAME] = {
         .bg = 0,
@@ -636,7 +636,7 @@ static const struct WindowTemplate sSummaryTemplate[] =
         .width = 9,
         .height = 2,
         .paletteNum = 6,
-        .baseBlock = 419,
+        .baseBlock = 403,
     },
     [PSS_LABEL_WINDOW_PORTRAIT_SPECIES] = {
         .bg = 0,
@@ -645,7 +645,7 @@ static const struct WindowTemplate sSummaryTemplate[] =
         .width = 9,
         .height = 4,
         .paletteNum = 6,
-        .baseBlock = 437,
+        .baseBlock = 421,
     },
     [PSS_LABEL_WINDOW_END] = DUMMY_WIN_TEMPLATE
 };
@@ -854,6 +854,8 @@ static const u8 sText_CardStage1[] = _("Stage 1 {PKMN}");
 static const u8 sText_CardStage2[] = _("Stage 2 {PKMN}");
 static const u8 sText_CardRetreat[] = _("Retreat");
 static const u8 sText_CardRetreatDescription[] = _("Switch Active Pokémon with\na Bench Pokémon.");
+static const u8 sText_TcgCardInfoTab[] = _("CARD INFO");
+static const u8 sText_TcgCardStatsTab[] = _("CARD STATS");
 static const u8 sText_TcgTrainerLabel[] = _("TRAINER");
 static const u8 sText_TcgPokemonType[] = _("POKéMON");
 static const u8 sText_TcgItemEffect[] = _("Play during your turn\nbefore attacking.");
@@ -3838,10 +3840,12 @@ static void PrintAOrBButtonIcon(u8 windowId, bool8 bButton, u32 x)
 static void PrintPageNamesAndStats(void)
 {
     const struct TcgCardInfo *tcgInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
+    const u8 *infoTitle = (tcgInfo != NULL) ? sText_TcgCardInfoTab : gText_PkmnInfo;
+    const u8 *skillsTitle = (tcgInfo != NULL) ? sText_TcgCardStatsTab : gText_PkmnSkills;
     int statsXPos;
 
-    PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TITLE, gText_PkmnInfo, 2, 1, 0, 1);
-    PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_TITLE, gText_PkmnSkills, 2, 1, 0, 1);
+    PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TITLE, infoTitle, 2, 1, 0, 1);
+    PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_TITLE, skillsTitle, 2, 1, 0, 1);
     PrintTextOnWindow(PSS_LABEL_WINDOW_BATTLE_MOVES_TITLE, gText_BattleMoves, 2, 1, 0, 1);
     PrintTextOnWindow(PSS_LABEL_WINDOW_CONTEST_MOVES_TITLE, gText_ContestMoves, 2, 1, 0, 1);
 
