@@ -3,6 +3,15 @@
 
 #include "global.h"
 
+// "The opposing " (13 chars) + the longest nickname (POKEMON_NAME_LENGTH)
+// + EOS needs POKEMON_NAME_LENGTH + 14 bytes. Leave a little spare room so
+// callers can append punctuation without ever overlapping adjacent buffers:
+// an overflow here used to make StringCopy(ownNameMid, ownName) lose its EOS
+// and copy the repeated name pattern across the stack return address.
+// Every destination passed to TcgMessage_GetSlotName*()/GetBattlerName()
+// must use this size.
+#define TCG_SLOT_NAME_BUFFER_LEN (POKEMON_NAME_LENGTH + 16)
+
 // Single source of truth for every TCG battle string and formatter.
 // Player, rival-trainer and wild encounters use the HnS battle prefixes:
 // the player is addressed by name, trainers by name, and opponent Pokémon as

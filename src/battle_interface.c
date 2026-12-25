@@ -2185,18 +2185,24 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
     }
     else
     {
-        u32 width = GetStringWidth(FONT_SMALL, text, 0);
+        // TCG card numbers ("No P04") are wider than the original Lv label.
+        // Use the narrower small font so they fit the 24px opponent
+        // right-healthbox region, clamp the start x to >= 0, and stop the
+        // sprite text printer from chaining a clipped glyph into data[1]
+        // (default 0, which is the player's Active battler sprite slot).
+        u8 fontId = tcgCardText ? FONT_SMALL_NARROWER : FONT_SMALL;
+        u32 width = GetStringWidth(fontId, text, 0);
+        u32 boxWidth = IsOnPlayerSide(battler) ? 32 : 24;
+        u8 left = (width < boxWidth) ? (u8)(boxWidth - width) : 0;
+        s16 savedNextX = gSprites[spriteId].data[1];
 
+        gSprites[spriteId].data[1] = SPRITE_NONE;
         if (IsOnPlayerSide(battler))
-        {
             FillSpriteRectColor(spriteId, 8, 5, 24, 11, HEALTHBOX_BG_INDEX);
-            AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL, 32 - width, 3, 0, 0, sHealthBoxTextColor, 0, text);
-        }
         else
-        {
             FillSpriteRectColor(spriteId, 0, 5, 24, 11, HEALTHBOX_BG_INDEX);
-            AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL, 24 - width, 3, 0, 0, sHealthBoxTextColor, 0, text);
-        }
+        AddSpriteTextPrinterParameterized6(spriteId, fontId, left, 3, 0, 0, sHealthBoxTextColor, 0, text);
+        gSprites[spriteId].data[1] = savedNextX;
     }
 }
 

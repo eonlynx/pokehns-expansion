@@ -895,7 +895,7 @@ void TcgMessage_BuildPlayerTrainerResult(u16 cardId, u8 target, const u8 *target
     const u8 *cardName = TcgCard_GetName(info);
     const u8 *subject = gSaveBlock2Ptr->playerName;
     u8 *ptr = line;
-    u8 lowerNick[POKEMON_NAME_LENGTH + 8];
+    u8 lowerNick[TCG_SLOT_NAME_BUFFER_LEN];
 
     if (cardName == NULL)
         cardName = TCG_TEXT_THE_CARD;
@@ -972,7 +972,7 @@ void TcgMessage_BuildPlayerTrainerResult(u16 cardId, u8 target, const u8 *target
         break;
     case CARD_SLEEP:
     {
-        u8 foeNick[POKEMON_NAME_LENGTH + 8];
+        u8 foeNick[TCG_SLOT_NAME_BUFFER_LEN];
         TcgMessage_GetSlotName(B_SIDE_OPPONENT, 0, foeNick);
         ptr = StringCopy(ptr, foeNick);
         ptr = StringCopy(ptr, TCG_TEXT_ASLEEP);
@@ -1094,9 +1094,9 @@ void TcgMessage_BuildOpponentTrainerResult(u16 cardId, u8 *line)
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
     const u8 *cardName = TcgCard_GetName(info);
     u8 sideName[POKEMON_NAME_LENGTH + 24];
-    u8 ownName[POKEMON_NAME_LENGTH + 8];
-    u8 ownNameMid[POKEMON_NAME_LENGTH + 8];
-    u8 targetName[POKEMON_NAME_LENGTH + 8];
+    u8 ownName[TCG_SLOT_NAME_BUFFER_LEN];
+    u8 ownNameMid[TCG_SLOT_NAME_BUFFER_LEN];
+    u8 targetName[TCG_SLOT_NAME_BUFFER_LEN];
     u8 rawName[POKEMON_NAME_LENGTH + 1];
     u8 *ptr = line;
 
@@ -1346,7 +1346,7 @@ void TcgMessage_BuildOpponentPlace(u16 cardId, u8 *line)
 
 void TcgMessage_BuildOpponentEvolve(u8 slot, u8 *line)
 {
-    u8 name[POKEMON_NAME_LENGTH + 8];
+    u8 name[TCG_SLOT_NAME_BUFFER_LEN];
     u8 *ptr;
 
     TcgMessage_GetSlotName(B_SIDE_OPPONENT, slot, name);

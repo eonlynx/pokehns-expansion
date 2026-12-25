@@ -564,7 +564,7 @@ void HandleAction_Switch(void)
                         if (TcgForceSwitchSide(B_SIDE_OPPONENT, s))
                         {
                             u8 line[64];
-                            u8 name[POKEMON_NAME_LENGTH + 8];
+                            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
                             u8 *ptr = StringCopy(line, COMPOUND_STRING("Vine Pull dragged out\n"));
                             TcgMessage_GetSlotName(B_SIDE_OPPONENT, 0, name);
                             ptr = StringCopy(ptr, name);

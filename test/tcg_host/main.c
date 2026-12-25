@@ -4891,6 +4891,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
 static void TestTcgBattleTextAndPresentationFixesInHost(void)
 {
     char *tcgSrc = ReadSourceFile("src/tcg.c");
+    char *tcgMessageH = ReadSourceFile("include/tcg_message.h");
     char *tcgText = ReadSourceFile("src/tcg_text.c");
     char *tcgMessage = ReadSourceFile("src/tcg_message.c");
     char *tcgAttackRules = ReadSourceFile("src/tcg_attack_rules.c");
@@ -5001,6 +5002,33 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(tcgText, "The wild {B_OPPONENT_MON1_NAME}") != NULL
            && strstr(tcgAttackRules, "The opposing Pokémon") != NULL,
               "TCG battle text uses HnS Pokémon casing, Ability naming and wild/opposing wording");
+    }
+
+    if (tcgMessage != NULL && tcgMessageH != NULL && tcgSrc != NULL
+     && battleUtil != NULL && playerController != NULL)
+    {
+        Check(strstr(tcgMessageH, "#define TCG_SLOT_NAME_BUFFER_LEN (POKEMON_NAME_LENGTH + 16)") != NULL
+           && strstr(tcgMessage, "u8 ownName[TCG_SLOT_NAME_BUFFER_LEN];") != NULL
+           && strstr(tcgMessage, "u8 ownNameMid[TCG_SLOT_NAME_BUFFER_LEN];") != NULL
+           && strstr(tcgMessage, "u8 targetName[TCG_SLOT_NAME_BUFFER_LEN];") != NULL
+           && strstr(tcgMessage, "u8 name[TCG_SLOT_NAME_BUFFER_LEN];") != NULL
+           && strstr(tcgMessage, "[POKEMON_NAME_LENGTH + 8]") == NULL
+           && strstr(tcgSrc, "[POKEMON_NAME_LENGTH + 8]") == NULL
+           && strstr(tcgSrc, "sTcgSummonedNames[2][TCG_SLOT_NAME_BUFFER_LEN];") != NULL
+           && strstr(battleUtil, "[POKEMON_NAME_LENGTH + 8]") == NULL
+           && strstr(playerController, "[POKEMON_NAME_LENGTH + 8]") == NULL,
+              "TCG slot-name buffers fit 'The opposing <name>' without overlapping StringCopy or stack corruption");
+    }
+
+    if (battleInterface != NULL)
+    {
+        Check(strstr(battleInterface, "u8 fontId = tcgCardText ? FONT_SMALL_NARROWER : FONT_SMALL;") != NULL
+           && strstr(battleInterface, "u32 boxWidth = IsOnPlayerSide(battler) ? 32 : 24;") != NULL
+           && strstr(battleInterface, "u8 left = (width < boxWidth) ? (u8)(boxWidth - width) : 0;") != NULL
+           && strstr(battleInterface, "s16 savedNextX = gSprites[spriteId].data[1];") != NULL
+           && strstr(battleInterface, "gSprites[spriteId].data[1] = SPRITE_NONE;") != NULL
+           && strstr(battleInterface, "AddSpriteTextPrinterParameterized6(spriteId, fontId, left, 3, 0, 0, sHealthBoxTextColor, 0, text);") != NULL,
+              "TCG healthbox card numbers fit the 24px opponent box without sprite text chaining into the battler sprite");
     }
 
     if (tcgSrc != NULL && battleMain != NULL)

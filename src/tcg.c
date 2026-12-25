@@ -3524,7 +3524,7 @@ void TcgHandleManualRetreatTriggers(u8 side, u8 retreatedSlot)
             if (TcgForceSwitchSide(foeSide, s))
             {
                 u8 line[64];
-                u8 name[POKEMON_NAME_LENGTH + 8];
+                u8 name[TCG_SLOT_NAME_BUFFER_LEN];
                 u8 *ptr = StringCopy(line, COMPOUND_STRING("Vine Pull dragged out\n"));
                 TcgMessage_GetSlotName(foeSide, 0, name);
                 ptr = StringCopy(ptr, name);
@@ -4430,7 +4430,7 @@ void TcgTriggerOnPlayPower(u8 side, u8 slot, u16 cardId)
             {
                 u8 start = Random() % count;
                 u8 target = 0xFF;
-                u8 name[POKEMON_NAME_LENGTH + 8];
+                u8 name[TCG_SLOT_NAME_BUFFER_LEN];
 
                 for (u8 i = 0; i < count; i++)
                 {
@@ -4471,10 +4471,10 @@ void TcgTriggerOnPlayPower(u8 side, u8 slot, u16 cardId)
     }
 }
 
-static u8 sTcgMovedDamageFrom[POKEMON_NAME_LENGTH + 8];
-static u8 sTcgMovedDamageTo[POKEMON_NAME_LENGTH + 8];
+static u8 sTcgMovedDamageFrom[TCG_SLOT_NAME_BUFFER_LEN];
+static u8 sTcgMovedDamageTo[TCG_SLOT_NAME_BUFFER_LEN];
 static bool8 sTcgMovedDamageReady;
-static u8 sTcgSummonedNames[2][POKEMON_NAME_LENGTH + 8];
+static u8 sTcgSummonedNames[2][TCG_SLOT_NAME_BUFFER_LEN];
 static u8 sTcgSummonedCount;
 
 static bool8 ExecutePokemonPowerInternal(u16 cardId, u8 slot, u8 battler)
@@ -5407,7 +5407,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
     result = ExecutePokemonPowerInternal(cardId, slot, battler);
     if (!result)
     {
-        u8 name[POKEMON_NAME_LENGTH + 8];
+        u8 name[TCG_SLOT_NAME_BUFFER_LEN];
         u8 line[64];
         u8 *ptr;
         TcgMessage_GetSlotName(side, slot, name);
@@ -5462,7 +5462,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
     case 18:
         {
             u8 line[64];
-            u8 name[POKEMON_NAME_LENGTH + 8];
+            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
             u8 *ptr;
             TcgMessage_GetSlotName(side, slot, name);
             ptr = StringCopy(line, name);
@@ -5473,7 +5473,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         break;
     case 19:
         {
-            u8 name[POKEMON_NAME_LENGTH + 8];
+            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
             u8 line[64];
             u8 *ptr;
             TcgMessage_GetSlotName(side, slot, name);
@@ -5485,7 +5485,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         break;
     case 22:
         {
-            u8 name[POKEMON_NAME_LENGTH + 8];
+            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
             u8 line[64];
             u8 *ptr;
             TcgMessage_GetSlotName(side, slot, name);
@@ -5497,7 +5497,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         break;
     case 23:
         {
-            u8 name[POKEMON_NAME_LENGTH + 8];
+            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
             u8 line[64];
             u8 *ptr;
             TcgMessage_GetSlotName(side, slot, name);
@@ -5509,7 +5509,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         break;
     case 26:
         {
-            u8 name[POKEMON_NAME_LENGTH + 8];
+            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
             u8 line[64];
             u8 *ptr;
             TcgMessage_GetSlotName(side, slot, name);
@@ -5521,7 +5521,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         break;
     case 34:
         {
-            u8 name[POKEMON_NAME_LENGTH + 8];
+            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
             u8 line[64];
             u8 *ptr;
             TcgMessage_GetSlotName(side, slot, name);
@@ -5533,7 +5533,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         break;
     case 36:
         {
-            u8 name[POKEMON_NAME_LENGTH + 8];
+            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
             u8 line[64];
             u8 *ptr;
             TcgMessage_GetSlotName(side, slot, name);
@@ -5570,7 +5570,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         break;
     case 39:
         {
-            u8 name[POKEMON_NAME_LENGTH + 8];
+            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
             u8 line[64];
             u8 *ptr;
             TcgMessage_GetSlotName(side, slot, name);
@@ -5582,7 +5582,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         break;
     case 43:
         {
-            u8 name[POKEMON_NAME_LENGTH + 8];
+            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
             u8 line[64];
             u8 *ptr;
             TcgMessage_GetSlotName(side, slot, name);
@@ -5594,7 +5594,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         break;
     case 52:
         {
-            u8 name[POKEMON_NAME_LENGTH + 8];
+            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
             u8 line[64];
             u8 *ptr;
             TcgMessage_GetSlotName(side, slot, name);
@@ -5606,7 +5606,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         break;
     case 56:
         {
-            u8 name[POKEMON_NAME_LENGTH + 8];
+            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
             u8 line[64];
             u8 *ptr;
             TcgMessage_GetSlotName(side, slot, name);
@@ -5618,7 +5618,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         break;
     case 58:
         {
-            u8 name[POKEMON_NAME_LENGTH + 8];
+            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
             u8 line[64];
             u8 *ptr;
             TcgMessage_GetSlotName(side, slot, name);
@@ -5630,7 +5630,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         break;
     case 59:
         {
-            u8 name[POKEMON_NAME_LENGTH + 8];
+            u8 name[TCG_SLOT_NAME_BUFFER_LEN];
             u8 line[64];
             u8 *ptr;
             TcgMessage_GetSlotName(side, 0, name);
@@ -5682,7 +5682,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
 
 void Tcg_ShowBattlerText(enum BattlerId battler, const u8 *suffix)
 {
-    u8 nickname[POKEMON_NAME_LENGTH + 8];
+    u8 nickname[TCG_SLOT_NAME_BUFFER_LEN];
     u8 line[64];
     u8 *ptr;
 
@@ -5889,7 +5889,7 @@ void TcgEffect_ShowStatus(u8 side, u8 slot, const u8 *suffix, bool8 deferred)
 void TcgEffect_ShowNoEffect(u8 side, u8 slot, bool8 deferred)
 {
     u8 line[64];
-    u8 name[POKEMON_NAME_LENGTH + 8];
+    u8 name[TCG_SLOT_NAME_BUFFER_LEN];
     u8 *ptr;
 
     // H3.82: FireRed-style narrative line instead of the telegraphic

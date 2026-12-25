@@ -1240,7 +1240,7 @@ static void Task_TcgTrainerActivate(u8 taskId)
     case 2:
         {
             u8 targetSide = Tcg_TrainerTargetSide(cardId);
-            u8 targetNick[POKEMON_NAME_LENGTH + 8];
+            u8 targetNick[TCG_SLOT_NAME_BUFFER_LEN];
             TcgMessage_GetSlotName(targetSide, target, targetNick);
             // From this point the card may be in the discard pile; recovery
             // must never return it to hand after the effect executed.
