@@ -110,50 +110,141 @@ const u8 *TcgCard_GetMoveName(const struct TcgCardInfo *info, u8 slot)
     return GetMoveName(move);
 }
 
+static u32 TcgWrapMemoPiece(u8 *dst, const u8 *src, u32 maxWidthPx, u32 fontId)
+{
+    u8 line[64];
+    u8 word[64];
+    u8 candidate[128];
+    u8 *out = dst;
+    u32 lines = 0;
+
+    line[0] = EOS;
+    while (*src != EOS)
+    {
+        u32 wordLen = 0;
+
+        while (*src == CHAR_SPACE)
+            src++;
+        if (*src == EOS)
+            break;
+        while (*src != EOS && *src != CHAR_SPACE && wordLen < ARRAY_COUNT(word) - 1)
+            word[wordLen++] = *src++;
+        word[wordLen] = EOS;
+
+        if (line[0] == EOS)
+        {
+            StringCopy(line, word);
+        }
+        else
+        {
+            StringCopy(candidate, line);
+            StringAppend(candidate, COMPOUND_STRING(" "));
+            StringAppend(candidate, word);
+            if (GetStringWidth(fontId, candidate, 0) > maxWidthPx)
+            {
+                StringCopy(out, line);
+                out += StringLength(out);
+                *out++ = CHAR_NEWLINE;
+                lines++;
+                StringCopy(line, word);
+            }
+            else
+            {
+                StringCopy(line, candidate);
+            }
+        }
+    }
+    if (line[0] != EOS)
+    {
+        StringCopy(out, line);
+        out += StringLength(out);
+        lines++;
+    }
+    *out = EOS;
+    return lines;
+}
+
+static u32 TcgWrapMemoVariant(u8 *dst, const u8 *ability, const u8 *moves, u32 maxWidthPx, u32 fontId, bool8 join)
+{
+    u8 joined[160];
+    u8 wrappedAbility[160];
+    u8 wrappedMoves[192];
+    u8 *out = dst;
+    u32 lines;
+
+    if (join)
+    {
+        StringCopy(joined, ability);
+        StringAppend(joined, COMPOUND_STRING(" "));
+        StringAppend(joined, moves);
+        return TcgWrapMemoPiece(dst, joined, maxWidthPx, fontId);
+    }
+
+    lines = TcgWrapMemoPiece(wrappedAbility, ability, maxWidthPx, fontId);
+    lines += TcgWrapMemoPiece(wrappedMoves, moves, maxWidthPx, fontId);
+    StringCopy(out, wrappedAbility);
+    out += StringLength(out);
+    *out++ = CHAR_NEWLINE;
+    StringCopy(out, wrappedMoves);
+    return lines;
+}
+
 void TcgCard_BuildMemoText(const struct TcgCardInfo *info, u8 *dst, u32 maxWidthPx)
 {
     const u8 *move1 = TcgCard_GetMoveName(info, 0);
     const u8 *move2 = TcgCard_GetMoveName(info, 1);
-    u8 movesLine[64];
+    u8 ability[64];
+    u8 moves[96];
+    u8 body[192];
 
     if (info->pokemonPowerId != 0 && info->powerName != NULL && info->powerName[0] != EOS)
     {
-        StringCopy(dst, COMPOUND_STRING("Ability: "));
-        StringAppend(dst, info->powerName);
-        StringAppend(dst, COMPOUND_STRING("."));
+        StringCopy(ability, COMPOUND_STRING("Ability: "));
+        StringAppend(ability, info->powerName);
+        StringAppend(ability, COMPOUND_STRING("."));
     }
     else
     {
-        StringCopy(dst, COMPOUND_STRING("No ability."));
+        StringCopy(ability, COMPOUND_STRING("No ability."));
     }
-    StringAppend(dst, COMPOUND_STRING("\n"));
 
     if (move1 == NULL)
     {
-        StringAppend(dst, COMPOUND_STRING("Moves: None."));
-        return;
-    }
-
-    StringCopy(movesLine, COMPOUND_STRING("Moves: "));
-    StringAppend(movesLine, move1);
-    if (move2 != NULL)
-    {
-        StringAppend(movesLine, COMPOUND_STRING(" and "));
-        StringAppend(movesLine, move2);
-    }
-    StringAppend(movesLine, COMPOUND_STRING("."));
-
-    if (GetStringWidth(FONT_NORMAL, movesLine, 0) <= maxWidthPx || move2 == NULL)
-    {
-        StringAppend(dst, movesLine);
+        StringCopy(moves, COMPOUND_STRING("Moves: None."));
     }
     else
     {
-        StringAppend(dst, COMPOUND_STRING("Moves: "));
-        StringAppend(dst, move1);
-        StringAppend(dst, COMPOUND_STRING("\nand "));
-        StringAppend(dst, move2);
-        StringAppend(dst, COMPOUND_STRING("."));
+        StringCopy(moves, COMPOUND_STRING("Moves: "));
+        StringAppend(moves, move1);
+        if (move2 != NULL)
+        {
+            StringAppend(moves, COMPOUND_STRING(" and "));
+            StringAppend(moves, move2);
+        }
+        StringAppend(moves, COMPOUND_STRING("."));
+    }
+
+    // Keep both the Summary memo and Bag description within three lines:
+    // normal font first, then narrow font, joining Ability/Moves only if needed.
+    if (TcgWrapMemoVariant(body, ability, moves, maxWidthPx, FONT_NORMAL, FALSE) <= 3)
+    {
+        StringCopy(dst, body);
+    }
+    else if (TcgWrapMemoVariant(body, ability, moves, maxWidthPx, FONT_NARROW, FALSE) <= 3)
+    {
+        StringCopy(dst, COMPOUND_STRING("{FONT_NARROW}"));
+        StringAppend(dst, body);
+    }
+    else if (TcgWrapMemoVariant(body, ability, moves, maxWidthPx, FONT_NARROW, TRUE) <= 3)
+    {
+        StringCopy(dst, COMPOUND_STRING("{FONT_NARROW}"));
+        StringAppend(dst, body);
+    }
+    else
+    {
+        TcgWrapMemoVariant(body, ability, moves, maxWidthPx, FONT_NARROWER, TRUE);
+        StringCopy(dst, COMPOUND_STRING("{FONT_NARROWER}"));
+        StringAppend(dst, body);
     }
 }
 

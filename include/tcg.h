@@ -121,6 +121,9 @@ struct TcgCardInfo {
     const u8 *description;
 };
 
+// Shared pixel width for the Summary memo and Bag description card text.
+#define TCG_CARD_MEMO_WIDTH 104
+
 #define DECK_SIZE 20
 #define MAX_CUSTOM_DECKS 14
 #define MAX_DEFAULT_DECKS 32

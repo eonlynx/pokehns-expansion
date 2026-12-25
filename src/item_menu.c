@@ -1190,7 +1190,7 @@ static void PrintItemDescription(int itemIndex)
                 }
                 else
                 {
-                    TcgCard_BuildMemoText(cardInfo, gStringVar4, WindowWidthPx(WIN_DESCRIPTION) - 8);
+                    TcgCard_BuildMemoText(cardInfo, gStringVar4, TCG_CARD_MEMO_WIDTH);
                     str = gStringVar4;
                 }
             }

@@ -624,7 +624,7 @@ static const struct WindowTemplate sSummaryTemplate[] =
         .bg = 0,
         .tilemapLeft = 1,
         .tilemapTop = 2,
-        .width = 5,
+        .width = 8,
         .height = 2,
         .paletteNum = 7,
         .baseBlock = 403,
@@ -636,7 +636,7 @@ static const struct WindowTemplate sSummaryTemplate[] =
         .width = 9,
         .height = 2,
         .paletteNum = 6,
-        .baseBlock = 413,
+        .baseBlock = 419,
     },
     [PSS_LABEL_WINDOW_PORTRAIT_SPECIES] = {
         .bg = 0,
@@ -645,7 +645,7 @@ static const struct WindowTemplate sSummaryTemplate[] =
         .width = 9,
         .height = 4,
         .paletteNum = 6,
-        .baseBlock = 431,
+        .baseBlock = 437,
     },
     [PSS_LABEL_WINDOW_END] = DUMMY_WIN_TEMPLATE
 };
@@ -3708,7 +3708,7 @@ static void PrintNotEggInfo(void)
         const u8 *kindLabel = SummaryCardIsTrainer(cardInfo) ? sText_TcgTrainerLabel : sText_TcgPokemonType;
 
         FillWindowPixelBuffer(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER, PIXEL_FILL(0));
-        PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER, kindLabel, 0, 1, 0, 1, WindowWidthPx(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER));
+        PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER, kindLabel, 0, 1, 0, 1);
         PutWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER);
         SetMonPicBackgroundPalette(IsMonShiny(mon));
     }
@@ -4056,6 +4056,15 @@ static void TcgPatchSummaryTilemaps(void)
     static const u16 sCardInfoHeaderTiles[] = {
         0x00F0, 0x00F1, 0x00F2, 0x00F3, 0x00F4, 0x00F5, 0x00F6
     };
+    static const u16 sCardMemoHeaderTiles[] = {
+        0x00F7, 0x00F8, 0x00F9, 0x00FA, 0x00FB, 0x00FC, 0x00FD, 0x00FE, 0x00FF
+    };
+    static const u16 sCardDataHeaderTiles[] = {
+        0x20A0, 0x20A1, 0x20A2, 0x20A3, 0x20A4, 0x20A5, 0x20A6
+    };
+    static const u16 sRecordHeaderTiles[] = {
+        0x20A7, 0x20A8, 0x20C9, 0x20DA, 0x20E9
+    };
     u16 *info = sMonSummaryScreen->bgTilemapBuffers[PSS_PAGE_INFO][0];
     u16 *skills = sMonSummaryScreen->bgTilemapBuffers[PSS_PAGE_SKILLS][1];
     u16 bottomRow[20];
@@ -4069,20 +4078,29 @@ static void TcgPatchSummaryTilemaps(void)
         info[8 * 32 + 12 + c] = sCardInfoHeaderTiles[c];
     for (c = 12 + ARRAY_COUNT(sCardInfoHeaderTiles); c <= 21; c++)
         info[8 * 32 + c] = 0x0088;
-    // The CARD INFO description takes both text rows; keep both rows white.
+    // The CARD INFO description takes both text rows; keep both rows white,
+    // using the Trainer Memo textbox's top row for the rounded top border.
     for (c = 10; c <= 29; c++)
     {
-        info[9 * 32 + c] = info[11 * 32 + c];
-        info[10 * 32 + c] = info[12 * 32 + c];
+        info[9 * 32 + c] = info[14 * 32 + c];
+        info[10 * 32 + c] = info[15 * 32 + c];
     }
 
-    // Restore the baked STATS header image and clear the old prompt text.
+    // Rename the card memo header now that it is shared by Pokémon and Trainer cards.
+    for (c = 0; c < (int)ARRAY_COUNT(sCardMemoHeaderTiles); c++)
+        info[13 * 32 + 12 + c] = sCardMemoHeaderTiles[c];
+
+    // Rename the card stats and collection/record headers.
+    for (c = 12; c <= 18; c++)
+        skills[13 * 32 + c] = 0x208D;
+    for (c = 0; c < (int)ARRAY_COUNT(sRecordHeaderTiles); c++)
+        skills[13 * 32 + 12 + c] = sRecordHeaderTiles[c];
+
+    // Restore the baked card stats header image and clear the old prompt text.
     for (c = 12; c <= 28; c++)
         skills[6 * 32 + c] = 0x208D;
-    skills[6 * 32 + 12] = 0x20A9;
-    skills[6 * 32 + 13] = 0x20AA;
-    skills[6 * 32 + 14] = 0x20AB;
-    skills[6 * 32 + 15] = 0x20AC;
+    for (c = 0; c < (int)ARRAY_COUNT(sCardDataHeaderTiles); c++)
+        skills[6 * 32 + 12 + c] = sCardDataHeaderTiles[c];
     // Match the EXP header width: end the yellow bar at the same column and
     // restore the page background to its right.
     for (c = 19; c <= 29; c++)
@@ -4222,7 +4240,7 @@ static void PrintTcgSkillsExp(const struct TcgCardInfo *info)
 
 static void PrintTcgCardMemo(u8 windowId, const struct TcgCardInfo *info)
 {
-    TcgCard_BuildMemoText(info, gStringVar2, WindowWidthPx(windowId));
+    TcgCard_BuildMemoText(info, gStringVar2, TCG_CARD_MEMO_WIDTH);
     PrintTextOnWindow(windowId, gStringVar2, 0, 1, 0, 0);
 }
 
@@ -5841,7 +5859,7 @@ static void CreateMonMarkingsSprite(struct Pokemon *mon)
 {
     struct Sprite *sprite;
 
-    if (SummaryCardIsTrainer(GetSummaryCardInfo(mon)))
+    if (GetSummaryCardInfo(mon) != NULL)
     {
         sMonSummaryScreen->markingsSprite = NULL;
         return;
