@@ -1,6 +1,8 @@
 #include "global.h"
 #include "sprite.h"
 #include "main.h"
+#include "battle.h"
+#include "battle_anim.h"
 #include "palette.h"
 #include "string_util.h"
 #include "text.h"
@@ -1614,14 +1616,16 @@ u32 LoadSpritePalette(const struct SpritePalette *palette)
 
     if (index == 0xFF)
     {
-        return 0xFF;
+        if (!TcgBattleAnim_ReclaimUnusedPalette())
+            return 0xFF;
+        index = IndexOfSpritePaletteTag(TAG_NONE);
+        if (index == 0xFF)
+            return 0xFF;
     }
-    else
-    {
-        sSpritePaletteTags[index] = palette->tag;
-        DoLoadSpritePalette(palette->data, PLTT_ID(index));
-        return index;
-    }
+
+    sSpritePaletteTags[index] = palette->tag;
+    DoLoadSpritePalette(palette->data, PLTT_ID(index));
+    return index;
 }
 
 u32 LoadSpritePaletteWithTag(const u16 *pal, u16 tag)
@@ -1658,13 +1662,14 @@ u32 AllocSpritePalette(u16 tag)
     u32 index = IndexOfSpritePaletteTag(TAG_NONE);
     if (index == 0xFF)
     {
-        return 0xFF;
+        if (!TcgBattleAnim_ReclaimUnusedPalette())
+            return 0xFF;
+        index = IndexOfSpritePaletteTag(TAG_NONE);
+        if (index == 0xFF)
+            return 0xFF;
     }
-    else
-    {
-        sSpritePaletteTags[index] = tag;
-        return index;
-    }
+    sSpritePaletteTags[index] = tag;
+    return index;
 }
 
 u32 IndexOfSpritePaletteTag(u16 tag)

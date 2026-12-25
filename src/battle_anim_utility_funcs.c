@@ -112,15 +112,32 @@ void AnimTask_SetCamouflageBlend(u8 taskId)
 
 void AnimTask_BlendParticle(u8 taskId)
 {
-    u8 paletteIndex = IndexOfSpritePaletteTag(gBattleAnimArgs[0]);
-    u32 selectedPalettes = 1 << (paletteIndex + 16);
-    StartBlendAnimSpriteColor(taskId, selectedPalettes);
+    u8 paletteIndex;
+
+    // The particle palette can be missing when every OBJ palette bank is
+    // occupied (or the tag was never loaded). Never compute a palette mask
+    // from the 0xFF sentinel: the original shift/sign-extension blended every
+    // OBJ palette to the particle color (the blue rival-turn corruption).
+    if (!TcgBattleAnim_EnsureSpritePalette(gBattleAnimArgs[0]))
+    {
+        DestroyAnimVisualTask(taskId);
+        return;
+    }
+
+    paletteIndex = IndexOfSpritePaletteTag(gBattleAnimArgs[0]);
+    if (paletteIndex >= 16)
+    {
+        DestroyAnimVisualTask(taskId);
+        return;
+    }
+
+    StartBlendAnimSpriteColor(taskId, 1u << (paletteIndex + 16));
 }
 
 void StartBlendAnimSpriteColor(u8 taskId, u32 selectedPalettes)
 {
-    gTasks[taskId].data[0] = selectedPalettes;
-    gTasks[taskId].data[1] = selectedPalettes >> 16;
+    gTasks[taskId].data[0] = (u16)selectedPalettes;
+    gTasks[taskId].data[1] = (u16)(selectedPalettes >> 16);
     gTasks[taskId].data[2] = gBattleAnimArgs[1];
     gTasks[taskId].data[3] = gBattleAnimArgs[2];
     gTasks[taskId].data[4] = gBattleAnimArgs[3];
@@ -138,7 +155,8 @@ static void AnimTask_BlendSpriteColor_Step2(u8 taskId)
     if (gTasks[taskId].data[9] == gTasks[taskId].data[2])
     {
         gTasks[taskId].data[9] = 0;
-        selectedPalettes = gTasks[taskId].data[0] | (gTasks[taskId].data[1] << 16);
+        selectedPalettes = (u32)(u16)gTasks[taskId].data[0]
+                        | ((u32)(u16)gTasks[taskId].data[1] << 16);
         while (selectedPalettes != 0)
         {
             if (selectedPalettes & 1)

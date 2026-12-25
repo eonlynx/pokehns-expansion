@@ -1187,7 +1187,7 @@ static void PrintItemDescription(int itemIndex)
                 if (cardInfo->cardType == CARD_TYPE_TRAINER_ITEM
                  || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER)
                 {
-                    str = (cardInfo->description != NULL) ? cardInfo->description : GetItemDescription(itemId);
+                    str = TcgCard_GetDescription(cardInfo);
                 }
                 else
                 {

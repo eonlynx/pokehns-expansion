@@ -83,6 +83,8 @@ extern u16 gAnimMoveIndex;
 void ClearBattleAnimationVars(void);
 void BattleAnim_ResetAll(void);
 void BattleAnim_AbortAll(void);
+bool32 TcgBattleAnim_EnsureSpritePalette(u32 tag);
+bool32 TcgBattleAnim_ReclaimUnusedPalette(void);
 bool32 IsBattleAnimScriptIdle(void);
 void BattleAnim_ClearMonBgTasks(void);
 void BattleAnim_CancelCompletionTasks(void);

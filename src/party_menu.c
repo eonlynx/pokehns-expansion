@@ -572,6 +572,14 @@ static const u8 sText_doneText[] = _("{STR_VAR_1}'s ability became\n{STR_VAR_2}!
 static const u8 sText_BasePointsResetToZero[] = _("{STR_VAR_1}'s base points\nwere all reset to zero!{PAUSE_UNTIL_PRESS}");
 static const u8 sText_CannotSendMonToBoxHM[] = _("Cannot send that mon to the box,\nbecause it knows a HM move.{PAUSE_UNTIL_PRESS}");
 static const u8 sText_CannotSendMonToBoxPartner[] = _("Cannot send a mon that doesn't\nbelong to you to the box.{PAUSE_UNTIL_PRESS}");
+// The message box prints asynchronously at the player's text speed, so the
+// printer keeps reading these strings over multiple frames. They must have
+// static storage duration; compound literals live in the caller's stack frame.
+static const u8 sText_TcgCannotSelectCard[] = _("Cannot select that card!");
+static const u8 sText_TcgBasicForActive[] = _("Only Basic POKéMON can\nbe chosen for Active spot!");
+static const u8 sText_TcgCannotPlayCard[] = _("Cannot play this card\nright now!");
+static const u8 sText_TcgSupporterKind[] = _("SUPPORTER");
+static const u8 sText_TcgItemKind[] = _("ITEM");
 
 // static const data
 #include "data/party_menu.h"
@@ -1282,7 +1290,7 @@ static void DisplayPartyPokemonData(u8 slot)
         rightEdge = sPartyMenuBoxes[slot].infoRects->dimensions[16] + sPartyMenuBoxes[slot].infoRects->dimensions[18] + 2;
         DisplayTcgCardKind(
             sPartyMenuBoxes[slot].windowId,
-            (info->cardType == CARD_TYPE_TRAINER_SUPPORTER) ? COMPOUND_STRING("SUPPORTER") : COMPOUND_STRING("ITEM"),
+            (info->cardType == CARD_TYPE_TRAINER_SUPPORTER) ? sText_TcgSupporterKind : sText_TcgItemKind,
             sPartyMenuBoxes[slot].infoRects->dimensions[13],
             rightEdge);
         CopyWindowToVram(sPartyMenuBoxes[slot].windowId, COPYWIN_GFX);
@@ -4481,7 +4489,7 @@ static void CursorCb_SendMon(u8 taskId)
         if (gPartyMenu.slotId >= TCG_HAND_MAX || handIndex >= gTcgHand.count)
         {
             PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
-            DisplayPartyMenuMessage(COMPOUND_STRING("Cannot select that card!"), TRUE);
+            DisplayPartyMenuMessage(sText_TcgCannotSelectCard, TRUE);
             gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
             return;
         }
@@ -4491,7 +4499,7 @@ static void CursorCb_SendMon(u8 taskId)
         if (info == NULL)
         {
             PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
-            DisplayPartyMenuMessage(COMPOUND_STRING("Cannot select that card!"), TRUE);
+            DisplayPartyMenuMessage(sText_TcgCannotSelectCard, TRUE);
             gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
             return;
         }
@@ -4502,7 +4510,7 @@ static void CursorCb_SendMon(u8 taskId)
           || cardId == CARD_CLEFAIRY_DOLL))
         {
             PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
-            DisplayPartyMenuMessage(COMPOUND_STRING("Only Basic POKéMON can\nbe chosen for Active spot!"), TRUE);
+            DisplayPartyMenuMessage(sText_TcgBasicForActive, TRUE);
             gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
             return;
         }
@@ -4584,7 +4592,7 @@ static void CursorCb_SendMon(u8 taskId)
         TcgHand_AddCard(cardId);
         SyncTcgHandToPartyMenu();
         PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
-        DisplayPartyMenuMessage(COMPOUND_STRING("Cannot play this card\nright now!"), TRUE);
+        DisplayPartyMenuMessage(sText_TcgCannotPlayCard, TRUE);
         gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
         return;
     }

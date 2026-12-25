@@ -2244,10 +2244,11 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
               "binder card summary/toss/battle/PC context menus are present");
         Check(strstr(itemMenu, "if (IsBinderBagPocket(gBagPosition.pocket))\n    {\n        const struct TcgCardInfo *cardInfo = GetTcgCardInfo(itemId);") != NULL
            && strstr(itemMenu, "end = TcgFormatCardNumber(cardInfo->cardId, end);") != NULL
-           && strstr(itemMenu, "cardInfo->description") != NULL
+           && strstr(itemMenu, "str = TcgCard_GetDescription(cardInfo);") != NULL
+           && strstr(itemMenu, "str = (cardInfo->description != NULL) ? cardInfo->description : GetItemDescription(itemId);") == NULL
            && strstr(itemMenu, "CreateTempMonFromCardId(&sBagSummaryMon, gSpecialVar_ItemId);") != NULL
            && strstr(itemMenu, "ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, &sBagSummaryMon, 0, 0, CB2_ReturnToBagMenuPocket);") != NULL,
-              "binder card names include set numbers, descriptions and summary screen entry");
+              "binder card names include set numbers, descriptions use the shared card helper and summary screen entry");
         Check(strstr(itemMenu, "if (IsBinderBagPocket(gBagPosition.pocket))\n    {\n        if (gBagPosition.location == ITEMMENULOCATION_BATTLE") != NULL
            && strstr(itemMenu, "static void Task_ItemContext_GiveToPC(u8 taskId)\n{\n    if (IsBinderBagPocket(gBagPosition.pocket))") != NULL
            && strstr(itemMenu, "GetItemNameFromPocket(gStringVar1, gSpecialVar_ItemId);") != NULL,
@@ -2596,6 +2597,17 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "DisplayPartyMenuMessage(TCG_TEXT_BENCH_FULL, TRUE);") != NULL
            && strstr(party, "DisplayPartyMenuMessage(failure != NULL ? failure : TCG_TEXT_TRAINER_GENERIC, TRUE);") != NULL,
               "HAND SendMon validates playable cards, refreshes failure/success state and queues field actions");
+        Check(strstr(party, "static const u8 sText_TcgCannotSelectCard[] = _(\"Cannot select that card!\");") != NULL
+           && strstr(party, "static const u8 sText_TcgBasicForActive[] = _(\"Only Basic POKéMON can\\nbe chosen for Active spot!\");") != NULL
+           && strstr(party, "static const u8 sText_TcgCannotPlayCard[] = _(\"Cannot play this card\\nright now!\");") != NULL
+           && strstr(party, "DisplayPartyMenuMessage(sText_TcgCannotSelectCard, TRUE);") != NULL
+           && strstr(party, "DisplayPartyMenuMessage(sText_TcgBasicForActive, TRUE);") != NULL
+           && strstr(party, "DisplayPartyMenuMessage(sText_TcgCannotPlayCard, TRUE);") != NULL
+           && strstr(party, "DisplayPartyMenuMessage(COMPOUND_STRING(") == NULL
+           && strstr(party, "? sText_TcgSupporterKind : sText_TcgItemKind,") != NULL
+           && strstr(party, "COMPOUND_STRING(\"SUPPORTER\")") == NULL
+           && strstr(party, "COMPOUND_STRING(\"ITEM\")") == NULL,
+              "HAND messages use persistent charmap strings for the slow text printer instead of dead compound literals");
         Check(strstr(party, "#include \"global.h\"\n#include \"tcg.h\"\n#include \"tcg_hand.h\"") != NULL
            && strstr(party, "gTcgHand.count") != NULL
            && strstr(party, "if (sViewingTcgHand)\n                RestoreTcgFieldFromPartyMenu();") == NULL
@@ -4889,12 +4901,16 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     char *playerController = ReadSourceFile("src/battle_controller_player.c");
     char *opponentController = ReadSourceFile("src/battle_controller_opponent.c");
     char *reshow = ReadSourceFile("src/reshow_battle_screen.c");
+    char *battleAnimSrc = ReadSourceFile("src/battle_anim.c");
+    char *battleAnimUtil = ReadSourceFile("src/battle_anim_utility_funcs.c");
+    char *spriteSrc = ReadSourceFile("src/sprite.c");
 
     Check(tcgSrc != NULL && tcgText != NULL && tcgMessage != NULL
        && tcgAttackRules != NULL && tcgVisual != NULL
        && battleInterface != NULL && battleUtil != NULL
        && battleMain != NULL && playerController != NULL
-       && opponentController != NULL && reshow != NULL,
+       && opponentController != NULL && reshow != NULL
+       && battleAnimSrc != NULL && battleAnimUtil != NULL && spriteSrc != NULL,
           "battle text/presentation fix sources are readable");
 
     if (tcgSrc != NULL && tcgVisual != NULL && battleUtil != NULL
@@ -5020,6 +5036,24 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
               "coin-flip text detection falls back to the canonical move description when the card shares it");
     }
 
+    if (battleAnimUtil != NULL && battleAnimSrc != NULL && battleMain != NULL
+     && reshow != NULL && spriteSrc != NULL)
+    {
+        Check(strstr(battleAnimUtil, "if (!TcgBattleAnim_EnsureSpritePalette(gBattleAnimArgs[0]))") != NULL
+           && strstr(battleAnimUtil, "if (paletteIndex >= 16)") != NULL
+           && strstr(battleAnimUtil, "StartBlendAnimSpriteColor(taskId, 1u << (paletteIndex + 16));") != NULL
+           && strstr(battleAnimUtil, "selectedPalettes = (u32)(u16)gTasks[taskId].data[0]") != NULL
+           && strstr(battleAnimUtil, "| ((u32)(u16)gTasks[taskId].data[1] << 16);") != NULL,
+              "particle palette blends fail closed when the tag is missing and never sign-extend the palette mask");
+        Check(strstr(battleAnimSrc, "bool32 TcgBattleAnim_ReclaimUnusedPalette(void)") != NULL
+           && strstr(battleAnimSrc, "bool32 TcgBattleAnim_EnsureSpritePalette(u32 tag)") != NULL
+           && strstr(battleAnimSrc, "if (template->paletteTag != TAG_NONE\n     && !TcgBattleAnim_EnsureSpritePalette(template->paletteTag))") != NULL
+           && strstr(spriteSrc, "TcgBattleAnim_ReclaimUnusedPalette()") != NULL
+           && CountSubstring(battleMain, "gReservedSpritePaletteCount = (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 2 : MAX_BATTLERS_COUNT;") >= 3
+           && CountSubstring(reshow, "gReservedSpritePaletteCount = (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 2 : MAX_BATTLERS_COUNT;") >= 2,
+              "TCG reserves two OBJ palette banks and reclaims unused helper palettes before animation loads");
+    }
+
     free(tcgSrc);
     free(tcgText);
     free(tcgMessage);
@@ -5031,6 +5065,9 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     free(playerController);
     free(opponentController);
     free(reshow);
+    free(battleAnimSrc);
+    free(battleAnimUtil);
+    free(spriteSrc);
 }
 
 static void TestTcgCardNameDerivationInHost(void)

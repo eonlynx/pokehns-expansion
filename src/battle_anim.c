@@ -1,6 +1,7 @@
 #include "global.h"
 #include "battle.h"
 #include "battle_anim.h"
+#include "battle_main.h"
 #include "battle_anim_scripts.h"
 #include "battle_controllers.h"
 #include "battle_environment.h"
@@ -18,6 +19,7 @@
 #include "m4a.h"
 #include "palette.h"
 #include "pokemon.h"
+#include "pokemon_summary_screen.h"
 #include "sound.h"
 #include "sprite.h"
 #include "task.h"
@@ -26,6 +28,7 @@
 #include "test/battle.h"
 #include "constants/battle_anim.h"
 #include "constants/moves.h"
+#include "constants/pokemon_icon.h"
 
 /*
     This file handles the commands for the macros defined in
@@ -590,11 +593,69 @@ static void Cmd_loadspritegfx(void)
     sBattleAnimScriptPtr++;
     index = T1_READ_16(sBattleAnimScriptPtr);
     LoadCompressedSpriteSheetUsingHeap(&gBattleAnimTable[GET_TRUE_SPRITE_INDEX(index)].pic);
-    LoadSpritePalette(&gBattleAnimTable[GET_TRUE_SPRITE_INDEX(index)].palette);
+    TcgBattleAnim_EnsureSpritePalette(gBattleAnimTable[GET_TRUE_SPRITE_INDEX(index)].palette.tag);
     sBattleAnimScriptPtr += 2;
     AddSpriteIndex(GET_TRUE_SPRITE_INDEX(index));
     sAnimFramesToWait = 1;
     gAnimScriptCallback = WaitAnimFrameCount;
+}
+
+static bool32 TcgBattleAnim_IsProtectedPalette(u16 tag)
+{
+    if (tag == TAG_HEALTHBOX_PAL || tag == TAG_HEALTHBAR_PAL || tag == TAG_SHADOW_PAL)
+        return TRUE;
+    if (tag == gSpritePal_CategoryIcons.tag)
+        return TRUE;
+    if (tag >= POKE_ICON_BASE_PAL_TAG && tag < POKE_ICON_BASE_PAL_TAG + 6)
+        return TRUE;
+    if (tag >= ANIM_SPRITES_START && tag < ANIM_SPRITES_START + ANIM_TAG_COUNT)
+        return TRUE;
+    return FALSE;
+}
+
+// TCG keeps several optional helper palettes resident (Ability popup, Bench
+// arrow). When an animation needs one more OBJ bank, reclaim a bank that no
+// live sprite references and that is not an animation/core battle palette.
+// Both optional owners reload their palette on demand.
+bool32 TcgBattleAnim_ReclaimUnusedPalette(void)
+{
+    s32 bank;
+    u32 sprite;
+
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG)
+     || gMain.callback2 != BattleMainCB2)
+        return FALSE;
+
+    for (bank = 15; bank >= (s32)gReservedSpritePaletteCount; bank--)
+    {
+        u16 tag = GetSpritePaletteTagByPaletteNum(bank);
+        bool32 inUse = FALSE;
+
+        if (tag == TAG_NONE || TcgBattleAnim_IsProtectedPalette(tag))
+            continue;
+        for (sprite = 0; sprite < MAX_SPRITES; sprite++)
+        {
+            if (gSprites[sprite].inUse && gSprites[sprite].oam.paletteNum == bank)
+            {
+                inUse = TRUE;
+                break;
+            }
+        }
+        if (inUse)
+            continue;
+        FreeSpritePaletteByTag(tag);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+bool32 TcgBattleAnim_EnsureSpritePalette(u32 tag)
+{
+    if (IndexOfSpritePaletteTag(tag) != 0xFF)
+        return TRUE;
+    if (tag >= ANIM_SPRITES_START && tag < ANIM_SPRITES_START + ANIM_TAG_COUNT)
+        LoadSpritePalette(&gBattleAnimTable[GET_TRUE_SPRITE_INDEX(tag)].palette);
+    return IndexOfSpritePaletteTag(tag) != 0xFF;
 }
 
 static void Cmd_unloadspritegfx(void)
@@ -765,6 +826,12 @@ static void Cmd_createsprite(void)
         sBattleAnimScriptPtr += 2;
     }
 
+    // Never create a particle against a missing palette bank (0xFF would
+    // truncate to palette 15 and display another sprite's colors).
+    if (template->paletteTag != TAG_NONE
+     && !TcgBattleAnim_EnsureSpritePalette(template->paletteTag))
+        return;
+
     subpriority = GetSubpriorityForMoveAnim(argVar);
 
     // Count the visual before CreateSpriteAndAnimate runs the callback: a
@@ -794,6 +861,10 @@ static void CreateSpriteOnTargets(const struct SpriteTemplate *template, u8 argV
         gBattleAnimArgs[i] = T1_READ_16(sBattleAnimScriptPtr);
         sBattleAnimScriptPtr += 2;
     }
+
+    if (template->paletteTag != TAG_NONE
+     && !TcgBattleAnim_EnsureSpritePalette(template->paletteTag))
+        return;
 
     subpriority = GetSubpriorityForMoveAnim(argVar);
 
