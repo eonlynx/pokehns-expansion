@@ -856,6 +856,7 @@ static const u8 sText_CardRetreat[] = _("Retreat");
 static const u8 sText_CardRetreatDescription[] = _("Switch Active Pokémon with\na Bench Pokémon.");
 static const u8 sText_TcgCardInfoTab[] = _("CARD INFO");
 static const u8 sText_TcgCardStatsTab[] = _("CARD STATS");
+static const u8 sText_TcgMovesTab[] = _("MOVES");
 static const u8 sText_TcgTrainerLabel[] = _("TRAINER");
 static const u8 sText_TcgPokemonType[] = _("POKéMON");
 static const u8 sText_TcgItemEffect[] = _("Play during your turn\nbefore attacking.");
@@ -3842,11 +3843,12 @@ static void PrintPageNamesAndStats(void)
     const struct TcgCardInfo *tcgInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
     const u8 *infoTitle = (tcgInfo != NULL) ? sText_TcgCardInfoTab : gText_PkmnInfo;
     const u8 *skillsTitle = (tcgInfo != NULL) ? sText_TcgCardStatsTab : gText_PkmnSkills;
+    const u8 *movesTitle = (tcgInfo != NULL) ? sText_TcgMovesTab : gText_BattleMoves;
     int statsXPos;
 
     PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TITLE, infoTitle, 2, 1, 0, 1);
     PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_TITLE, skillsTitle, 2, 1, 0, 1);
-    PrintTextOnWindow(PSS_LABEL_WINDOW_BATTLE_MOVES_TITLE, gText_BattleMoves, 2, 1, 0, 1);
+    PrintTextOnWindow(PSS_LABEL_WINDOW_BATTLE_MOVES_TITLE, movesTitle, 2, 1, 0, 1);
     PrintTextOnWindow(PSS_LABEL_WINDOW_CONTEST_MOVES_TITLE, gText_ContestMoves, 2, 1, 0, 1);
 
     ShowUtilityPrompt(SUMMARY_MODE_NORMAL);

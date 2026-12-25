@@ -2736,11 +2736,14 @@ static void TestTcgPhase4BSummaryInHost(void)
               "card portraits hide the dex number, show card number/stage labels and never print gender symbols");
         Check(strstr(summary, "static const u8 sText_TcgCardInfoTab[] = _(\"CARD INFO\");") != NULL
            && strstr(summary, "static const u8 sText_TcgCardStatsTab[] = _(\"CARD STATS\");") != NULL
+           && strstr(summary, "static const u8 sText_TcgMovesTab[] = _(\"MOVES\");") != NULL
            && strstr(summary, "const u8 *infoTitle = (tcgInfo != NULL) ? sText_TcgCardInfoTab : gText_PkmnInfo;") != NULL
            && strstr(summary, "const u8 *skillsTitle = (tcgInfo != NULL) ? sText_TcgCardStatsTab : gText_PkmnSkills;") != NULL
+           && strstr(summary, "const u8 *movesTitle = (tcgInfo != NULL) ? sText_TcgMovesTab : gText_BattleMoves;") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TITLE, infoTitle, 2, 1, 0, 1);") != NULL
-           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_TITLE, skillsTitle, 2, 1, 0, 1);") != NULL,
-              "TCG summary tab titles say CARD INFO and CARD STATS while vanilla keeps POKéMON INFO/SKILLS");
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_TITLE, skillsTitle, 2, 1, 0, 1);") != NULL
+           && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_BATTLE_MOVES_TITLE, movesTitle, 2, 1, 0, 1);") != NULL,
+              "TCG summary tab titles say CARD INFO, CARD STATS and MOVES while vanilla keeps its labels");
         Check(strstr(summary, "if (tcgInfo != NULL)\n    {\n        statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, sText_TcgHpLabel, 42);") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgHpLabel, statsXPos, 1, 0, 1);") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgExpanLabel, statsXPos, 17, 0, 1);") != NULL
