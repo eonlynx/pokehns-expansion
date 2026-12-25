@@ -3763,10 +3763,13 @@ static void PrintNotEggInfo(void)
         ConvertIntToDecimalStringN(gStringVar1 + 2, summary->level, STR_CONV_MODE_LEFT_ALIGN, 3);
     }
     PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_SPECIES, gStringVar1, (cardInfo != NULL) ? 4 : 24, 17, 0, 1);
-    if (cardInfo != NULL && cardInfo->name != NULL)
-        StringCopy(gStringVar1, cardInfo->name);
-    else
-        GetMonNickname(mon, gStringVar1);
+    {
+        const u8 *cardName = TcgCard_GetName(cardInfo);
+        if (cardName != NULL)
+            StringCopy(gStringVar1, cardName);
+        else
+            GetMonNickname(mon, gStringVar1);
+    }
     PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_NICKNAME, gStringVar1, 0, 1, 0, 1, WindowWidthPx(PSS_LABEL_WINDOW_PORTRAIT_NICKNAME) - 9);
     PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_SPECIES, gText_Slash, 0, 1, 0, 1);
     if (SummaryCardIsTrainer(cardInfo))

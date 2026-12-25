@@ -1249,9 +1249,10 @@ static void BuyMenuSetListEntry(struct ListMenuItem *menuItem, enum Item item, u
     if (sMartInfo.martType == MART_TYPE_TCG)
     {
         const struct TcgCardInfo *info = GetTcgCardInfo(item);
+        const u8 *cardName = TcgCard_GetName(info);
 
-        if (info != NULL && info->name != NULL)
-            StringCopyN(name, info->name, ITEM_NAME_LENGTH);
+        if (cardName != NULL)
+            StringCopyN(name, cardName, ITEM_NAME_LENGTH);
         else
             StringCopy(name, COMPOUND_STRING("Card"));
     }
@@ -1837,6 +1838,7 @@ static void Task_BuyMenu(u8 taskId)
             else if (sMartInfo.martType == MART_TYPE_TCG)
             {
                 const struct TcgCardInfo *info = GetTcgCardInfo(itemId);
+                const u8 *cardName = TcgCard_GetName(info);
 
                 if (!IsEnoughMoney(&gSaveBlock1Ptr->money, sShopData->totalCost))
                 {
@@ -1844,7 +1846,7 @@ static void Task_BuyMenu(u8 taskId)
                 }
                 else
                 {
-                    StringCopy(gStringVar1, (info != NULL && info->name != NULL) ? info->name : COMPOUND_STRING("Card"));
+                    StringCopy(gStringVar1, (cardName != NULL) ? cardName : COMPOUND_STRING("Card"));
                     ConvertIntToDecimalStringN(gStringVar2, sShopData->totalCost, STR_CONV_MODE_LEFT_ALIGN, 6);
                     StringExpandPlaceholders(gStringVar4, gText_YouWantedVar1ThatllBeVar2);
                     tItemCount = 1;

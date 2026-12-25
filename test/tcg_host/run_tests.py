@@ -38,7 +38,7 @@ HOST_SOURCES = [
     "src/tcg_text.c",
 ]
 
-MIN_CHECKS = 2152
+MIN_CHECKS = 2158
 
 
 def find_compiler():
@@ -322,6 +322,122 @@ def verify_hns_tcg_world():
     )
 
 
+def verify_tcg_card_name_dedup():
+    """Audit species-derived card names and explicit variant/Trainer overrides."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from tcg_species_names import load_species_names, normalize_gender_glyphs, tcg_species_title
+
+    species_names = load_species_names(ROOT)
+    cards_text = (ROOT / "src/data/tcg_cards.h").read_text(encoding="utf-8", errors="replace")
+    constants_text = (ROOT / "include/constants/tcg_cards.h").read_text(encoding="utf-8", errors="replace")
+    num_match = re.search(r"#define\s+NUM_TCG_CARDS\s+(\d+)", constants_text)
+    if num_match is None:
+        raise SystemExit("ERROR: NUM_TCG_CARDS missing")
+    expected_cards = int(num_match.group(1))
+
+    raw_names = {
+        match.group(1): match.group(2)
+        for match in re.finditer(
+            r'static const u8 (sCardName_\d+)\[\] = _\("((?:\\.|[^"\\])*)"\);',
+            cards_text,
+        )
+    }
+    aliases = {
+        match.group(1): match.group(2)
+        for match in re.finditer(r"^#define (sCardName_\d+) (sCardName_\d+)\s*$", cards_text, re.M)
+    }
+
+    def resolve_chain(symbol):
+        chain = []
+        seen = set()
+        current = symbol
+        while True:
+            if current in seen:
+                raise SystemExit(f"ERROR: cyclic card name alias chain at {symbol}")
+            seen.add(current)
+            chain.append(current)
+            if current in raw_names:
+                return chain, raw_names[current]
+            if current not in aliases:
+                raise SystemExit(f"ERROR: dangling card name symbol {current} (from {symbol})")
+            current = aliases[current]
+
+    def unescape(text):
+        return text.replace("\\n", "\n").replace('\\"', '"').replace("\\\\", "\\")
+
+    blocks = re.findall(r"\[(\d+)\] = \{(.*?)\n    \},", cards_text, re.S)
+    if len(blocks) != expected_cards:
+        raise SystemExit(f"ERROR: parsed {len(blocks)} card rows, expected {expected_cards}")
+
+    derived_ids = set()
+    derived_species = set()
+    explicit_names = {}
+    used_symbols = set()
+    trainer_explicit = 0
+    for sid, body in blocks:
+        cid = int(sid)
+        name_match = re.search(r"\.name = ([^,]+),", body)
+        species_match = re.search(r"\.species = ([^,]+),", body)
+        type_match = re.search(r"\.cardType = ([^,]+),", body)
+        if not (name_match and species_match and type_match):
+            raise SystemExit(f"ERROR: card {cid} missing name/species/cardType")
+        symbol = name_match.group(1).strip()
+        species = species_match.group(1).strip()
+        card_type = type_match.group(1).strip()
+        is_trainer = card_type.startswith("CARD_TYPE_TRAINER")
+
+        if symbol == "NULL":
+            if is_trainer or species == "SPECIES_NONE":
+                raise SystemExit(f"ERROR: card {cid} derives a name without a species")
+            species_name = species_names.get(species)
+            if not species_name:
+                raise SystemExit(f"ERROR: card {cid} species {species} has no speciesName")
+            derived = tcg_species_title(species_name)
+            if not derived or derived.startswith("?"):
+                raise SystemExit(f"ERROR: card {cid} has unusable speciesName {species_name!r}")
+            derived_ids.add(cid)
+            derived_species.add(species)
+        else:
+            chain, raw_name = resolve_chain(symbol)
+            display = unescape(raw_name)
+            used_symbols.update(chain)
+            explicit_names[cid] = display
+            if is_trainer:
+                trainer_explicit += 1
+            species_name = species_names.get(species)
+            if species_name:
+                title = tcg_species_title(species_name)
+                if display == title or display == normalize_gender_glyphs(title) and display != title:
+                    raise SystemExit(
+                        f"ERROR: card {cid} keeps duplicate species name {display!r}; use .name = NULL"
+                    )
+
+    all_symbols = set(raw_names) | set(aliases)
+    unused_symbols = sorted(all_symbols - used_symbols)
+    if unused_symbols:
+        raise SystemExit(f"ERROR: unreferenced sCardName symbols remain: {unused_symbols[:8]}")
+
+    if not {25, 26, 30, 31}.issubset(derived_ids):
+        raise SystemExit("ERROR: Nidoran cards must derive species names with gender glyphs")
+    for cid, glyph in ((25, "♀"), (26, "♀"), (30, "♂"), (31, "♂")):
+        body = dict(blocks)[str(cid)]
+        species = re.search(r"\.species = ([^,]+),", body).group(1).strip()
+        if not tcg_species_title(species_names[species]).endswith(glyph):
+            raise SystemExit(f"ERROR: card {cid} does not derive expected Nidoran glyph {glyph}")
+    if explicit_names.get(6) != "Dark Ivysaur" or explicit_names.get(85) != "Dark Charizard":
+        raise SystemExit("ERROR: Dark variant cards must keep their explicit card names")
+    if explicit_names.get(297) != "Mr. Mime":
+        raise SystemExit("ERROR: special-capitalization Mr. Mime must keep its explicit card name")
+    if trainer_explicit == 0:
+        raise SystemExit("ERROR: Trainer cards must keep explicit card names")
+
+    print(
+        f"[TCG CARD NAMES PASS] {len(derived_ids)} species-derived card names "
+        f"({len(derived_species)} species), {len(explicit_names)} explicit "
+        f"variant/Trainer names, {len(raw_names)} stored name strings"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clean", action="store_true", help="remove build output before building")
@@ -337,6 +453,7 @@ def main():
         return result
     verify_hns_map_coverage()
     verify_hns_tcg_world()
+    verify_tcg_card_name_dedup()
     return 0
 
 

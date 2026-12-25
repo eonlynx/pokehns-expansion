@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 from tcg_species_fallback import FALLBACK, SPECIES_ORDER, STAGE_TO_CARD_TYPE
+from tcg_species_names import is_species_derived_card_name, load_species_names
 
 CARDS = ROOT / "src/data/tcg_cards.h"
 CONSTANTS = ROOT / "include/constants/tcg_cards.h"
@@ -68,6 +69,21 @@ def parse_strings(text):
     return strings
 
 
+def parse_string_symbols(text):
+    """Map C-escaped string contents in source order to their first symbol."""
+    symbols = {}
+    for m in re.finditer(r'static const u8 (sCard[A-Za-z0-9_]+)\[\] = _\("((?:\\.|[^"\\])*)"\);', text):
+        symbols.setdefault(m.group(2), m.group(1))
+    return symbols
+
+
+def esc_c(text):
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = text.replace("\n", "\\n")
+    text = text.replace('"', '\\"')
+    return text
+
+
 def choose_donor(cards, base_species, stage):
     wanted_type = STAGE_TO_CARD_TYPE[stage]
     candidates = []
@@ -97,12 +113,24 @@ def apply_surrogates(cards_text, const_text):
         raise SystemExit("No cards parsed; run tools/generate_tcg_data.py first")
 
     strings = parse_strings(cards_text)
+    emitted_symbols = parse_string_symbols(cards_text)
+    species_names = load_species_names(ROOT)
     next_id = max(cards) + 1
     first_new_id = next_id
 
     new_arrays = []
     new_entries = []
     new_consts = []
+
+    def emit_string(prefix, cid, text):
+        key = esc_c(text)
+        symbol = f"{prefix}_{cid}"
+        existing = emitted_symbols.get(key)
+        if existing is not None:
+            new_arrays.append(f"#define {symbol} {existing}")
+        else:
+            emitted_symbols[key] = symbol
+            new_arrays.append(f'static const u8 {symbol}[] = _("{key}");')
 
     for surrogate_number, species in enumerate(SPECIES_ORDER, 1):
         info = FALLBACK[species]
@@ -117,14 +145,17 @@ def apply_surrogates(cards_text, const_text):
         set_code = chr(ord('X') + (surrogate_number - 1) // 99)
         set_number = (surrogate_number - 1) % 99 + 1
 
-        new_arrays.append(f'static const u8 sCardName_{cid}[] = _("{info["name"]}");')
-        new_arrays.append(f'static const u8 sCardDesc_{cid}[] = _("{desc}");')
+        derive_name = is_species_derived_card_name(species, info["name"], species_names)
+        if not derive_name:
+            emit_string("sCardName", cid, info["name"])
+        emit_string("sCardDesc", cid, desc)
 
         body = donor_body
         body = re.sub(r"\.cardId\s*=\s*\d+,", f".cardId = {cid},", body)
         body = re.sub(r"\.setCode\s*=\s*'[^']*',", f".setCode = '{set_code}',", body)
         body = re.sub(r"\.setNumber\s*=\s*\d+,", f".setNumber = {set_number},", body)
-        body = re.sub(r"\.name\s*=\s*sCardName_\d+,", f".name = sCardName_{cid},", body)
+        name_field = ".name = NULL," if derive_name else f".name = sCardName_{cid},"
+        body = re.sub(r"\.name\s*=\s*(?:NULL|sCardName_\d+),", name_field, body)
         body = re.sub(r"\.species\s*=\s*SPECIES_[A-Z0-9_]+,", f".species = {species},", body)
         body = re.sub(r"\.preEvoSpecies\s*=\s*SPECIES_[A-Z0-9_]+,", f".preEvoSpecies = {info['pre']},", body)
         body = re.sub(r"\.equivItemId\s*=\s*ITEM_[A-Z0-9_]+,", ".equivItemId = ITEM_NONE,", body)

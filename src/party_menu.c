@@ -2986,13 +2986,14 @@ static void DisplayPartyPokemonNickname(struct Pokemon *mon, struct PartyMenuBox
 {
     u8 nickname[32];
     const struct TcgCardInfo *cardInfo = sViewingTcgHand ? GetTcgCardInfo(GetMonCardId(mon)) : NULL;
+    const u8 *cardName = TcgCard_GetName(cardInfo);
 
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
     {
         if (c == 1)
             menuBox->infoRects->blitFunc(menuBox->windowId, menuBox->infoRects->dimensions[0] >> 3, menuBox->infoRects->dimensions[1] >> 3, menuBox->infoRects->dimensions[2] >> 3, menuBox->infoRects->dimensions[3] >> 3, FALSE);
-        if (cardInfo != NULL && cardInfo->name != NULL)
-            StringCopyN(nickname, cardInfo->name, sizeof(nickname) - 1);
+        if (cardName != NULL)
+            StringCopyN(nickname, cardName, sizeof(nickname) - 1);
         else
             GetMonNickname(mon, nickname);
         nickname[sizeof(nickname) - 1] = EOS;

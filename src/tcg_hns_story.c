@@ -17,9 +17,10 @@
 static void TcgHns_SetStringToCardName(u8 *dest, u16 cardId)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    const u8 *name = TcgCard_GetName(info);
 
-    if (info != NULL && info->name != NULL)
-        StringCopy(dest, info->name);
+    if (name != NULL)
+        StringCopy(dest, name);
     else
         StringCopy(dest, COMPOUND_STRING("Card"));
 }

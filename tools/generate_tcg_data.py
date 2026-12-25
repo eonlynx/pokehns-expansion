@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import tcg_asm_parser
+from tcg_species_names import is_species_derived_card_name, load_species_names
 
 OUTPUTS = {}
 
@@ -1127,6 +1128,7 @@ def main():
         f.write('#include "constants/battle_move_effects.h"\n')
         f.write('#include "constants/tcg_cards.h"\n\n')
 
+        species_names = load_species_names(ROOT)
         emitted_strings = {}
         def write_card_string(prefix, cid, text):
             key = esc_c(text)
@@ -1139,7 +1141,9 @@ def main():
 
         for c in cards_out:
             cid = c['cardId']
-            write_card_string('sCardName', cid, c['name'])
+            c['deriveName'] = is_species_derived_card_name(c['species'], c['name'], species_names)
+            if not c['deriveName']:
+                write_card_string('sCardName', cid, c['name'])
             write_card_string('sCardDesc', cid, c['description'])
             if c['powerName']:
                 write_card_string('sCardPwrName', cid, c['powerName'])
@@ -1159,7 +1163,10 @@ def main():
             f.write(f'        .cardId = {cid},\n')
             f.write(f"        .setCode = '{c['setCode']}',\n")
             f.write(f"        .setNumber = {c['setNumber']},\n")
-            f.write(f'        .name = sCardName_{cid},\n')
+            if c['deriveName']:
+                f.write('        .name = NULL,\n')
+            else:
+                f.write(f'        .name = sCardName_{cid},\n')
             f.write(f'        .species = {c["species"]},\n')
             f.write(f'        .preEvoSpecies = {c["preEvoSpecies"]},\n')
             f.write(f'        .equivItemId = {c["equivItemId"]},\n')

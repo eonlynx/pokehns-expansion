@@ -4641,7 +4641,7 @@ static bool8 ExecutePokemonPowerInternal(u16 cardId, u8 slot, u8 battler)
             if (newType >= NUM_ENERGY_TYPES || newType == ENERGY_COLORLESS)
                 return FALSE;
             gTcgBattleState.slotTypeOverride[side][slot] = newType + 1;
-            ptr = StringCopy(line, info->name);
+            ptr = StringCopy(line, TcgCard_GetName(info));
             ptr = StringCopy(ptr, COMPOUND_STRING("'s type\nchanged!"));
             *ptr = EOS;
             TcgEffect_ShowText(line, FALSE);
@@ -5441,7 +5441,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
     case 27:
         {
             u8 line[64];
-            u8 *ptr = StringCopy(line, info->name);
+            u8 *ptr = StringCopy(line, TcgCard_GetName(info));
             ptr = StringCopy(ptr, COMPOUND_STRING(" dealt\ndamage!"));
             *ptr = EOS;
             TcgEffect_ShowText(line, FALSE);
@@ -5453,7 +5453,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
     case 44:
         {
             u8 line[64];
-            u8 *ptr = StringCopy(line, info->name);
+            u8 *ptr = StringCopy(line, TcgCard_GetName(info));
             ptr = StringCopy(ptr, COMPOUND_STRING(" applied\na Special Condition!"));
             *ptr = EOS;
             TcgEffect_ShowText(line, FALSE);
@@ -5561,7 +5561,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         else
         {
             u8 line[64];
-            const u8 *powerName = (info->powerName != NULL) ? info->powerName : info->name;
+            const u8 *powerName = (info->powerName != NULL) ? info->powerName : TcgCard_GetName(info);
             u8 *ptr = StringCopy(line, powerName);
             ptr = StringCopy(ptr, COMPOUND_STRING(" had no\neffect!"));
             *ptr = EOS;
@@ -5669,7 +5669,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
     default:
         {
             u8 line[64];
-            u8 *ptr = StringCopy(line, info->name);
+            u8 *ptr = StringCopy(line, TcgCard_GetName(info));
             ptr = StringCopy(ptr, COMPOUND_STRING(" took\neffect!"));
             *ptr = EOS;
             TcgEffect_ShowText(line, FALSE);

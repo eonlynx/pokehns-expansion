@@ -173,7 +173,7 @@ bool8 TcgField_PlayBasic(u8 side, u16 cardId, u8 slot)
     if (side == B_SIDE_PLAYER)
     {
         u8 line[64];
-        u8 *ptr = StringCopy(line, info->name);
+        u8 *ptr = StringCopy(line, TcgCard_GetName(info));
         ptr = StringCopy(ptr, (slot == 0)
             ? COMPOUND_STRING(" was placed\nin the Arena!")
             : COMPOUND_STRING(" was placed\non the Bench!"));
@@ -316,9 +316,10 @@ bool8 TcgField_Evolve(u8 side, u8 slot, u16 cardId)
     if (side == B_SIDE_PLAYER)
     {
         u8 line[64];
-        u8 *ptr = StringCopy(line, oldName[0] != EOS ? oldName : info->name);
+        const u8 *cardName = TcgCard_GetName(info);
+        u8 *ptr = StringCopy(line, oldName[0] != EOS ? oldName : cardName);
         ptr = StringCopy(ptr, TCG_TEXT_EVOLVED_INTO);
-        ptr = StringCopy(ptr, info->name);
+        ptr = StringCopy(ptr, cardName);
         *ptr++ = CHAR_EXCL_MARK;
         *ptr = EOS;
         TcgUi_ShowMessage(B_WIN_MSG, line);

@@ -1064,9 +1064,10 @@ static void GetItemNameFromPocket(u8 *dest, enum Item itemId)
     if (IsBinderBagPocket(gBagPosition.pocket))
     {
         const struct TcgCardInfo *cardInfo = GetTcgCardInfo(itemId);
-        if (cardInfo != NULL && cardInfo->name != NULL)
+        const u8 *cardName = TcgCard_GetName(cardInfo);
+        if (cardName != NULL)
         {
-            end = StringCopy(dest, cardInfo->name);
+            end = StringCopy(dest, cardName);
             *end++ = CHAR_SPACE;
             *end++ = CHAR_EXTRA_SYMBOL;
             *end++ = CHAR_NO;

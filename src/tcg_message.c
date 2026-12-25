@@ -892,11 +892,13 @@ void TcgMessage_BuildOpponentRetreat(u8 benchSlot, u8 *withdrew, u8 *sentOut)
 void TcgMessage_BuildPlayerTrainerResult(u16 cardId, u8 target, const u8 *targetNick, u8 *line)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-    const u8 *cardName = info ? info->name : TCG_TEXT_THE_CARD;
+    const u8 *cardName = TcgCard_GetName(info);
     const u8 *subject = gSaveBlock2Ptr->playerName;
     u8 *ptr = line;
     u8 lowerNick[POKEMON_NAME_LENGTH + 8];
 
+    if (cardName == NULL)
+        cardName = TCG_TEXT_THE_CARD;
     StringCopy(lowerNick, (targetNick != NULL) ? targetNick : COMPOUND_STRING(""));
     TcgMessage_LowercaseSidePrefix(lowerNick);
 
@@ -1090,7 +1092,7 @@ void TcgMessage_BuildPlayerTrainerResult(u16 cardId, u8 target, const u8 *target
 void TcgMessage_BuildOpponentTrainerResult(u16 cardId, u8 *line)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-    const u8 *cardName = info ? info->name : TCG_TEXT_THE_CARD;
+    const u8 *cardName = TcgCard_GetName(info);
     u8 sideName[POKEMON_NAME_LENGTH + 24];
     u8 ownName[POKEMON_NAME_LENGTH + 8];
     u8 ownNameMid[POKEMON_NAME_LENGTH + 8];
@@ -1098,6 +1100,8 @@ void TcgMessage_BuildOpponentTrainerResult(u16 cardId, u8 *line)
     u8 rawName[POKEMON_NAME_LENGTH + 1];
     u8 *ptr = line;
 
+    if (cardName == NULL)
+        cardName = TCG_TEXT_THE_CARD;
     TcgMessage_GetSideName(B_SIDE_OPPONENT, sideName);
     TcgMessage_GetSlotName(B_SIDE_OPPONENT, 0, ownName);
     StringCopy(ownNameMid, ownName);
@@ -1293,13 +1297,14 @@ void TcgMessage_BuildOpponentTrainerResult(u16 cardId, u8 *line)
 void TcgMessage_BuildOpponentPlay(u16 cardId, u8 *line)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    const u8 *cardName = TcgCard_GetName(info);
     u8 sideName[POKEMON_NAME_LENGTH + 24];
     u8 *ptr = line;
 
     TcgMessage_GetSideName(B_SIDE_OPPONENT, sideName);
     ptr = StringCopy(ptr, sideName);
     ptr = StringCopy(ptr, COMPOUND_STRING("\nused "));
-    ptr = StringCopy(ptr, (info != NULL && info->name != NULL) ? info->name : TCG_TEXT_A_CARD);
+    ptr = StringCopy(ptr, (cardName != NULL) ? cardName : TCG_TEXT_A_CARD);
     *ptr++ = CHAR_EXCL_MARK;
     *ptr = EOS;
 }
@@ -1325,13 +1330,14 @@ void TcgMessage_BuildOpponentSentOut(u8 *line)
 void TcgMessage_BuildOpponentPlace(u16 cardId, u8 *line)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    const u8 *cardName = TcgCard_GetName(info);
     u8 sideName[POKEMON_NAME_LENGTH + 24];
     u8 *ptr = line;
 
     TcgMessage_GetSideName(B_SIDE_OPPONENT, sideName);
     ptr = StringCopy(ptr, sideName);
     ptr = StringCopy(ptr, COMPOUND_STRING(" placed\n"));
-    ptr = StringCopy(ptr, (info != NULL && info->name != NULL) ? info->name : TCG_TEXT_A_CARD);
+    ptr = StringCopy(ptr, (cardName != NULL) ? cardName : TCG_TEXT_A_CARD);
     ptr = StringCopy(ptr, COMPOUND_STRING(" on the bench!"));
     *ptr = EOS;
 }
@@ -1355,10 +1361,11 @@ void TcgMessage_BuildOpponentEvolve(u8 slot, u8 *line)
 void TcgMessage_BuildPlayerPlay(u16 cardId, u8 *line)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    const u8 *cardName = TcgCard_GetName(info);
     u8 *ptr = StringCopy(line, gSaveBlock2Ptr->playerName);
 
     ptr = StringCopy(ptr, COMPOUND_STRING(" used\n"));
-    ptr = StringCopy(ptr, (info != NULL && info->name != NULL) ? info->name : TCG_TEXT_A_CARD);
+    ptr = StringCopy(ptr, (cardName != NULL) ? cardName : TCG_TEXT_A_CARD);
     *ptr++ = CHAR_EXCL_MARK;
     *ptr = EOS;
 }
@@ -1366,11 +1373,12 @@ void TcgMessage_BuildPlayerPlay(u16 cardId, u8 *line)
 void TcgMessage_BuildPlayerPlace(u16 cardId, u8 slot, u8 *line)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    const u8 *cardName = TcgCard_GetName(info);
     u8 *ptr = StringCopy(line, gSaveBlock2Ptr->playerName);
 
     (void)slot;
     ptr = StringCopy(ptr, COMPOUND_STRING(" placed\n"));
-    ptr = StringCopy(ptr, (info != NULL && info->name != NULL) ? info->name : TCG_TEXT_A_CARD);
+    ptr = StringCopy(ptr, (cardName != NULL) ? cardName : TCG_TEXT_A_CARD);
     ptr = StringCopy(ptr, COMPOUND_STRING(" on the bench!"));
     *ptr = EOS;
 }

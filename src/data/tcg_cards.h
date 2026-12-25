@@ -7,29 +7,24 @@
 #include "constants/battle_move_effects.h"
 #include "constants/tcg_cards.h"
 
-static const u8 sCardName_1[] = _("Bulbasaur");
 static const u8 sCardDesc_1[] = _("Beginning Pokémon\nCommon Rarity");
 static const u8 sCardM1Name_1[] = _("Tackle");
 static const u8 sCardM1Desc_1[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
 static const u8 sCardM2Name_1[] = _("Razor Leaf");
 static const u8 sCardM2Desc_1[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
-#define sCardName_2 sCardName_1
 static const u8 sCardDesc_2[] = _("Ambition Pokémon\nCommon Rarity");
 static const u8 sCardM1Name_2[] = _("Leech Seed");
 static const u8 sCardM1Desc_2[] = _("Heals 20 HP of damage from\nthis Pokémon.");
-#define sCardName_3 sCardName_1
 static const u8 sCardDesc_3[] = _("Sky Flying Pokémon\nUncommon Rarity");
 static const u8 sCardM1Name_3[] = _("First Aid");
 #define sCardM1Desc_3 sCardM1Desc_2
 static const u8 sCardM2Name_3[] = _("Poison Seed");
 static const u8 sCardM2Desc_3[] = _("The Defending Pokémon is\nnow Poisoned (10 HP/turn).");
-static const u8 sCardName_4[] = _("Ivysaur");
 static const u8 sCardDesc_4[] = _("Psychic Battle\nUncommon Rarity");
 static const u8 sCardM1Name_4[] = _("Vine Whip");
 #define sCardM1Desc_4 sCardM2Desc_1
 static const u8 sCardM2Name_4[] = _("Poisonpowder");
 #define sCardM2Desc_4 sCardM2Desc_3
-#define sCardName_5 sCardName_4
 static const u8 sCardDesc_5[] = _("Beginning Pokémon\nUncommon Rarity");
 #define sCardM1Name_5 sCardM1Name_2
 #define sCardM1Desc_5 sCardM1Desc_2
@@ -41,19 +36,16 @@ static const u8 sCardPwrName_6[] = _("Vine Pull");
 static const u8 sCardPwrDesc_6[] = _("Switch 1 foe Benched Pokémon\nto Active when retreating.");
 static const u8 sCardM1Name_6[] = _("Fury Strikes");
 static const u8 sCardM1Desc_6[] = _("Deal 10 HP to 3 random\nfoe Pokemon.");
-static const u8 sCardName_7[] = _("Venusaur");
 static const u8 sCardDesc_7[] = _("Promo Pokémon\nRare Rarity");
 static const u8 sCardPwrName_7[] = _("Solar Power");
 static const u8 sCardPwrDesc_7[] = _("Remove all special status\nfrom both Active Pokémon.");
 static const u8 sCardM1Name_7[] = _("Mega Drain");
 #define sCardM1Desc_7 sCardM1Desc_2
-#define sCardName_8 sCardName_7
 static const u8 sCardDesc_8[] = _("Legendary Power\nRare Rarity");
 static const u8 sCardPwrName_8[] = _("Energy Trans");
 static const u8 sCardPwrDesc_8[] = _("Move 1 Grass Energy from\nyour Bench to Active.");
 static const u8 sCardM1Name_8[] = _("Solarbeam");
 static const u8 sCardM1Desc_8[] = _("Deals 60 HP damage to the\nDefending Pokémon.");
-#define sCardName_9 sCardName_7
 #define sCardDesc_9 sCardDesc_7
 #define sCardPwrName_9 sCardPwrName_8
 #define sCardPwrDesc_9 sCardPwrDesc_8
@@ -63,75 +55,62 @@ static const u8 sCardName_10[] = _("Dark Venusaur");
 static const u8 sCardDesc_10[] = _("Ambition Pokémon\nRare Rarity");
 static const u8 sCardM1Name_10[] = _("Horrid Pollen");
 #define sCardM1Desc_10 sCardM2Desc_3
-static const u8 sCardName_11[] = _("Caterpie");
 static const u8 sCardDesc_11[] = _("Legendary Power\nCommon Rarity");
 static const u8 sCardM1Name_11[] = _("String Shot");
 static const u8 sCardM1Desc_11[] = _("Flip a coin. If heads, the\nDefending mon is Paralyzed.");
-static const u8 sCardName_12[] = _("Metapod");
 #define sCardDesc_12 sCardDesc_4
 static const u8 sCardPwrName_12[] = _("Green Shield");
 static const u8 sCardPwrDesc_12[] = _("Your Grass Pokémon ignore\nWeakness while in play.");
 static const u8 sCardM1Name_12[] = _("Mysterious Powder");
 static const u8 sCardM1Desc_12[] = _("Flip a coin. If heads, the\nDefending mon is Confused.");
-#define sCardName_13 sCardName_12
 static const u8 sCardDesc_13[] = _("Legendary Power\nUncommon Rarity");
 static const u8 sCardM1Name_13[] = _("Stiffen");
 static const u8 sCardM1Desc_13[] = _("Flip coin. Heads: block\nattack damage next turn.");
 static const u8 sCardM2Name_13[] = _("Stun Spore");
 #define sCardM2Desc_13 sCardM1Desc_11
-static const u8 sCardName_14[] = _("Butterfree");
 #define sCardDesc_14 sCardDesc_13
 static const u8 sCardM1Name_14[] = _("Whirlwind");
 static const u8 sCardM1Desc_14[] = _("20 HP. Switch foe Active\nwith a Benched mon.");
 #define sCardM2Name_14 sCardM1Name_7
 #define sCardM2Desc_14 sCardM1Desc_2
-static const u8 sCardName_15[] = _("Weedle");
 #define sCardDesc_15 sCardDesc_1
 static const u8 sCardM1Name_15[] = _("Poison Sting");
 static const u8 sCardM1Desc_15[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
-#define sCardName_16 sCardName_15
 static const u8 sCardDesc_16[] = _("Psychic Battle\nCommon Rarity");
 static const u8 sCardM1Name_16[] = _("Peck");
 #define sCardM1Desc_16 sCardM1Desc_1
 static const u8 sCardM2Name_16[] = _("Poison Horn");
 #define sCardM2Desc_16 sCardM2Desc_3
-static const u8 sCardName_17[] = _("Kakuna");
 #define sCardDesc_17 sCardDesc_4
 static const u8 sCardPwrName_17[] = _("Poison Fluid");
 static const u8 sCardPwrDesc_17[] = _("Poisons attacker when hit\nby an opponent's attack.");
 static const u8 sCardM1Name_17[] = _("Rollout");
 #define sCardM1Desc_17 sCardM1Desc_1
-#define sCardName_18 sCardName_17
 #define sCardDesc_18 sCardDesc_5
 #define sCardM1Name_18 sCardM1Name_13
 #define sCardM1Desc_18 sCardM1Desc_13
 #define sCardM2Name_18 sCardM2Name_4
 #define sCardM2Desc_18 sCardM1Desc_15
-static const u8 sCardName_19[] = _("Beedrill");
 static const u8 sCardDesc_19[] = _("Beginning Pokémon\nRare Rarity");
 static const u8 sCardM1Name_19[] = _("Twineedle");
 static const u8 sCardM1Desc_19[] = _("Flip 2 coins. Deals 30 HP\ntimes number of heads.");
 #define sCardM2Name_19 sCardM1Name_15
 #define sCardM2Desc_19 sCardM1Desc_15
-static const u8 sCardName_20[] = _("Ekans");
 static const u8 sCardDesc_20[] = _("Island of Fossil\nCommon Rarity");
 static const u8 sCardM1Name_20[] = _("Spit Poison");
 #define sCardM1Desc_20 sCardM1Desc_15
 static const u8 sCardM2Name_20[] = _("Wrap");
 #define sCardM2Desc_20 sCardM1Desc_11
-#define sCardName_21 sCardName_20
 static const u8 sCardDesc_21[] = _("Team Rocket\nCommon Rarity");
 static const u8 sCardM1Name_21[] = _("Bite");
 #define sCardM1Desc_21 sCardM1Desc_1
 #define sCardM2Name_21 sCardM1Name_15
 #define sCardM2Desc_21 sCardM1Desc_15
-static const u8 sCardName_22[] = _("Arbok");
 #define sCardDesc_22 sCardDesc_4
 static const u8 sCardM1Name_22[] = _("Terror Strike");
 static const u8 sCardM1Desc_22[] = _("Flip a coin. Heads: foe\nswitches with Bench.");
 static const u8 sCardM2Name_22[] = _("Poison Fang");
 #define sCardM2Desc_22 sCardM2Desc_3
-#define sCardName_23 sCardName_22
 static const u8 sCardDesc_23[] = _("Island of Fossil\nRare Rarity");
 #define sCardM1Name_23 sCardM2Name_20
 #define sCardM1Desc_23 sCardM1Desc_11
@@ -143,87 +122,72 @@ static const u8 sCardM1Name_24[] = _("Stare");
 static const u8 sCardM1Desc_24[] = _("10 HP; block foe\nActive Ability next turn.");
 static const u8 sCardM2Name_24[] = _("Poison Vapor");
 static const u8 sCardM2Desc_24[] = _("Poison Active. 10 HP to\neach foe Bench mon.");
-static const u8 sCardName_25[] = _("NidoranF");
 #define sCardDesc_25 sCardDesc_16
 static const u8 sCardM1Name_25[] = _("Tail Wag");
 static const u8 sCardM1Desc_25[] = _("Flip coin. Heads: foe\nActive can't attack.");
 #define sCardM2Name_25 sCardM1Name_15
 #define sCardM2Desc_25 sCardM1Desc_15
-#define sCardName_26 sCardName_25
 #define sCardDesc_26 sCardDesc_11
 static const u8 sCardM1Name_26[] = _("Fury Swipes");
 static const u8 sCardM1Desc_26[] = _("Flip coins: deals 10 damage\ntimes number of heads.");
 static const u8 sCardM2Name_26[] = _("Call for Family");
 static const u8 sCardM2Desc_26[] = _("Search deck for Nidoran\nand put it on Bench.");
-static const u8 sCardName_27[] = _("Nidorina");
 #define sCardDesc_27 sCardDesc_4
 static const u8 sCardM1Name_27[] = _("Strength in Numbers");
 static const u8 sCardM1Desc_27[] = _("Flip a coin. If heads, this\nattack deals +20 damage.");
 #define sCardM2Name_27 sCardM1Name_26
 static const u8 sCardM2Desc_27[] = _("Flip coins: deals 30 damage\ntimes number of heads.");
-#define sCardName_28 sCardName_27
 #define sCardDesc_28 sCardDesc_13
 static const u8 sCardM1Name_28[] = _("Supersonic");
 #define sCardM1Desc_28 sCardM1Desc_12
 static const u8 sCardM2Name_28[] = _("Double Kick");
 #define sCardM2Desc_28 sCardM2Desc_27
-static const u8 sCardName_29[] = _("Nidoqueen");
 #define sCardDesc_29 sCardDesc_23
 static const u8 sCardM1Name_29[] = _("Boyfriends");
 #define sCardM1Desc_29 sCardM1Desc_27
 static const u8 sCardM2Name_29[] = _("Mega Punch");
 static const u8 sCardM2Desc_29[] = _("Deals 50 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_30[] = _("NidoranM");
 #define sCardDesc_30 sCardDesc_1
 static const u8 sCardM1Name_30[] = _("Horn Hazard");
 #define sCardM1Desc_30 sCardM1Desc_27
-#define sCardName_31 sCardName_30
 #define sCardDesc_31 sCardDesc_16
 static const u8 sCardM1Name_31[] = _("Focus Energy");
 static const u8 sCardM1Desc_31[] = _("Next attack deals\n+40 damage.");
 static const u8 sCardM2Name_31[] = _("Horn Rush");
 #define sCardM2Desc_31 sCardM1Desc_27
-static const u8 sCardName_32[] = _("Nidorino");
 #define sCardDesc_32 sCardDesc_4
 static const u8 sCardM1Name_32[] = _("Swift Lunge");
 static const u8 sCardM1Desc_32[] = _("Flip a coin. If tails, this\nPokémon takes 20 HP recoil.");
-#define sCardName_33 sCardName_32
 #define sCardDesc_33 sCardDesc_5
 #define sCardM1Name_33 sCardM2Name_28
 #define sCardM1Desc_33 sCardM2Desc_27
 static const u8 sCardM2Name_33[] = _("Horn Drill");
 #define sCardM2Desc_33 sCardM2Desc_29
-static const u8 sCardName_34[] = _("Nidoking");
 #define sCardDesc_34 sCardDesc_8
 static const u8 sCardM1Name_34[] = _("Thrash");
 #define sCardM1Desc_34 sCardM1Desc_27
 static const u8 sCardM2Name_34[] = _("Toxic");
 #define sCardM2Desc_34 sCardM2Desc_3
-static const u8 sCardName_35[] = _("Zubat");
 #define sCardDesc_35 sCardDesc_2
 static const u8 sCardM1Name_35[] = _("Ram");
 #define sCardM1Desc_35 sCardM1Desc_1
 #define sCardM2Name_35 sCardM1Name_21
 static const u8 sCardM2Desc_35[] = _("Deals 20 HP damage to the\nDefending Pokémon.");
-#define sCardName_36 sCardName_35
 #define sCardDesc_36 sCardDesc_20
 #define sCardM1Name_36 sCardM1Name_28
 #define sCardM1Desc_36 sCardM1Desc_12
 static const u8 sCardM2Name_36[] = _("Leech Life");
 #define sCardM2Desc_36 sCardM1Desc_2
-#define sCardName_37 sCardName_35
 static const u8 sCardDesc_37[] = _("Sky Flying Pokémon\nCommon Rarity");
 #define sCardM1Name_37 sCardM1Name_21
 #define sCardM1Desc_37 sCardM1Desc_1
 static const u8 sCardM2Name_37[] = _("Suspicious Soundwave");
 #define sCardM2Desc_37 sCardM1Desc_12
-static const u8 sCardName_38[] = _("Golbat");
 static const u8 sCardDesc_38[] = _("Island of Fossil\nUncommon Rarity");
 #define sCardM1Name_38 sCardM2Name_36
 #define sCardM1Desc_38 sCardM1Desc_2
 static const u8 sCardM2Name_38[] = _("Nosedive");
 #define sCardM2Desc_38 sCardM1Desc_32
-#define sCardName_39 sCardName_38
 #define sCardDesc_39 sCardDesc_3
 static const u8 sCardM1Name_39[] = _("Wing Attack");
 #define sCardM1Desc_39 sCardM2Desc_1
@@ -235,19 +199,16 @@ static const u8 sCardPwrName_40[] = _("Sneak Attack");
 static const u8 sCardPwrDesc_40[] = _("Deals 10 HP damage to 1 foe\nPokémon when put in play.");
 static const u8 sCardM1Name_40[] = _("Flitter");
 static const u8 sCardM1Desc_40[] = _("Deal 10 HP to 2 random\nfoe Pokemon.");
-static const u8 sCardName_41[] = _("Oddish");
 #define sCardDesc_41 sCardDesc_20
 #define sCardM1Name_41 sCardM2Name_13
 #define sCardM1Desc_41 sCardM1Desc_11
 static const u8 sCardM2Name_41[] = _("Sprout");
 static const u8 sCardM2Desc_41[] = _("Flip coin. Heads: Bench\na Basic matching this mon.");
-#define sCardName_42 sCardName_41
 #define sCardDesc_42 sCardDesc_2
 static const u8 sCardM1Name_42[] = _("Sleep Powder");
 static const u8 sCardM1Desc_42[] = _("The Defending Pokémon is\nnow Asleep.");
 #define sCardM2Name_42 sCardM2Name_4
 #define sCardM2Desc_42 sCardM2Desc_3
-static const u8 sCardName_43[] = _("Gloom");
 #define sCardDesc_43 sCardDesc_38
 #define sCardM1Name_43 sCardM2Name_4
 #define sCardM1Desc_43 sCardM2Desc_3
@@ -259,7 +220,6 @@ static const u8 sCardPwrName_44[] = _("Pollen Stench");
 static const u8 sCardPwrDesc_44[] = _("Flip coin: heads Confuses\nföe; tails Confuses yours.");
 #define sCardM1Name_44 sCardM2Name_4
 #define sCardM1Desc_44 sCardM2Desc_3
-static const u8 sCardName_45[] = _("Vileplume");
 #define sCardDesc_45 sCardDesc_23
 static const u8 sCardPwrName_45[] = _("Heal");
 static const u8 sCardPwrDesc_45[] = _("Flip coin: heads heals\n10 HP from 1 of yours.");
@@ -271,97 +231,81 @@ static const u8 sCardPwrName_46[] = _("Hay Fever");
 static const u8 sCardPwrDesc_46[] = _("Blocks Trainer Item cards\nwhile this Pokémon is up.");
 static const u8 sCardM1Name_46[] = _("Petal Whirlwind");
 #define sCardM1Desc_46 sCardM2Desc_27
-static const u8 sCardName_47[] = _("Paras");
 #define sCardDesc_47 sCardDesc_16
 static const u8 sCardM1Name_47[] = _("Scratch");
 #define sCardM1Desc_47 sCardM2Desc_35
 static const u8 sCardM2Name_47[] = _("Spore");
 #define sCardM2Desc_47 sCardM1Desc_42
-#define sCardName_48 sCardName_47
 #define sCardDesc_48 sCardDesc_11
 #define sCardM1Name_48 sCardM1Name_47
 #define sCardM1Desc_48 sCardM1Desc_1
 static const u8 sCardM2Name_48[] = _("Scatter Spores");
 static const u8 sCardM2Desc_48[] = _("Search deck for this\nBasic and Bench it.");
-static const u8 sCardName_49[] = _("Parasect");
 #define sCardDesc_49 sCardDesc_4
 #define sCardM1Name_49 sCardM2Name_47
 #define sCardM1Desc_49 sCardM1Desc_42
 static const u8 sCardM2Name_49[] = _("Slash");
 #define sCardM2Desc_49 sCardM2Desc_1
-#define sCardName_50 sCardName_49
 #define sCardDesc_50 sCardDesc_13
 static const u8 sCardM1Name_50[] = _("Toxic Spore");
 #define sCardM1Desc_50 sCardM2Desc_3
 #define sCardM2Name_50 sCardM2Name_36
 #define sCardM2Desc_50 sCardM1Desc_2
-static const u8 sCardName_51[] = _("Venonat");
 #define sCardDesc_51 sCardDesc_16
 #define sCardM1Name_51 sCardM2Name_13
 #define sCardM1Desc_51 sCardM1Desc_11
 #define sCardM2Name_51 sCardM2Name_36
 #define sCardM2Desc_51 sCardM1Desc_2
-#define sCardName_52 sCardName_51
 #define sCardDesc_52 sCardDesc_1
 static const u8 sCardM1Name_52[] = _("Disable");
 static const u8 sCardM1Desc_52[] = _("Disables 1 of the foe's\nattacks on their next turn.");
 static const u8 sCardM2Name_52[] = _("Psybeam");
 #define sCardM2Desc_52 sCardM1Desc_12
-static const u8 sCardName_53[] = _("Venomoth");
 #define sCardDesc_53 sCardDesc_16
 static const u8 sCardM1Name_53[] = _("Stir Up Twister");
 static const u8 sCardM1Desc_53[] = _("20 HP. Switch foe Active,\nthen switch this mon out.");
 static const u8 sCardM2Name_53[] = _("Rainbow Powder");
 static const u8 sCardM2Desc_53[] = _("Flip coin. Heads: Paralyzed;\ntails: Poisoned.");
-#define sCardName_54 sCardName_53
 #define sCardDesc_54 sCardDesc_19
 static const u8 sCardPwrName_54[] = _("Shift");
 static const u8 sCardPwrDesc_54[] = _("Change this Pokémon's type\nto match any Pokémon.");
 static const u8 sCardM1Name_54[] = _("Venom Powder");
 static const u8 sCardM1Desc_54[] = _("Flip coin. Heads: foe is\nConfused and Poisoned.");
-static const u8 sCardName_55[] = _("Bellsprout");
 #define sCardDesc_55 sCardDesc_37
 static const u8 sCardM1Name_55[] = _("Sway");
 static const u8 sCardM1Desc_55[] = _("Flip coin. Heads: reduce\nnext damage by 20.");
 #define sCardM2Name_55 sCardM2Name_13
 #define sCardM2Desc_55 sCardM1Desc_11
-#define sCardName_56 sCardName_55
 #define sCardDesc_56 sCardDesc_20
 #define sCardM1Name_56 sCardM1Name_4
 #define sCardM1Desc_56 sCardM1Desc_1
 #define sCardM2Name_56 sCardM2Name_26
 #define sCardM2Desc_56 sCardM2Desc_48
-static const u8 sCardName_57[] = _("Weepinbell");
 #define sCardDesc_57 sCardDesc_3
 static const u8 sCardM1Name_57[] = _("Regeneration");
 #define sCardM1Desc_57 sCardM1Desc_2
 static const u8 sCardM2Name_57[] = _("Dissolve");
 static const u8 sCardM2Desc_57[] = _("Discards 1 Energy attached\nto the Defending Pokémon.");
-#define sCardName_58 sCardName_57
 #define sCardDesc_58 sCardDesc_38
 #define sCardM1Name_58 sCardM2Name_4
 #define sCardM1Desc_58 sCardM1Desc_15
 #define sCardM2Name_58 sCardM2Name_1
 #define sCardM2Desc_58 sCardM2Desc_1
-static const u8 sCardName_59[] = _("Victreebel");
 #define sCardDesc_59 sCardDesc_23
 static const u8 sCardM1Name_59[] = _("Lure");
 static const u8 sCardM1Desc_59[] = _("Switch 1 foe Benched\nPokemon with Active.");
 static const u8 sCardM2Name_59[] = _("Acid");
 #define sCardM2Desc_59 sCardM1Desc_27
-static const u8 sCardName_60[] = _("Grimer");
 #define sCardDesc_60 sCardDesc_21
 static const u8 sCardM1Name_60[] = _("Poison Gas");
 #define sCardM1Desc_60 sCardM2Desc_3
 static const u8 sCardM2Name_60[] = _("Sticky Hands");
 static const u8 sCardM2Desc_60[] = _("Flip coin. Heads: +20 HP\nand foe is Paralyzed.");
-#define sCardName_61 sCardName_60
 #define sCardDesc_61 sCardDesc_20
 static const u8 sCardM1Name_61[] = _("Nasty Goo");
 #define sCardM1Desc_61 sCardM1Desc_11
 static const u8 sCardM2Name_61[] = _("Minimize");
 static const u8 sCardM2Desc_61[] = _("Reduce next attack\ndamage by 20.");
-static const u8 sCardName_62[] = _("Muk");
 #define sCardDesc_62 sCardDesc_23
 static const u8 sCardPwrName_62[] = _("Toxic Gas");
 static const u8 sCardPwrDesc_62[] = _("Nullifies all other\nAbilities while Active.");
@@ -373,41 +317,34 @@ static const u8 sCardPwrName_63[] = _("Sticky Goo");
 static const u8 sCardPwrDesc_63[] = _("Adds +2 Colorless Energy to\nthe foe's Retreat Cost.");
 static const u8 sCardM1Name_63[] = _("Sludge Punch");
 #define sCardM1Desc_63 sCardM2Desc_3
-static const u8 sCardName_64[] = _("Exeggcute");
 #define sCardDesc_64 sCardDesc_11
 static const u8 sCardM1Name_64[] = _("Hypnosis");
 #define sCardM1Desc_64 sCardM1Desc_42
 #define sCardM2Name_64 sCardM1Name_2
 #define sCardM2Desc_64 sCardM1Desc_2
-static const u8 sCardName_65[] = _("Exeggutor");
 #define sCardDesc_65 sCardDesc_13
 static const u8 sCardM1Name_65[] = _("Teleport");
 static const u8 sCardM1Desc_65[] = _("Switch Exeggutor with\na Benched Pokemon.");
 static const u8 sCardM2Name_65[] = _("Big Eggsplosion");
 static const u8 sCardM2Desc_65[] = _("Flip coin per Energy on\nthis mon. 20 HP per head.");
-static const u8 sCardName_66[] = _("Koffing");
 #define sCardDesc_66 sCardDesc_2
 #define sCardM1Name_66 sCardM1Name_1
 #define sCardM1Desc_66 sCardM1Desc_1
 #define sCardM2Name_66 sCardM1Name_60
 #define sCardM2Desc_66 sCardM1Desc_15
-#define sCardName_67 sCardName_66
 #define sCardDesc_67 sCardDesc_16
 static const u8 sCardM1Name_67[] = _("Foul Gas");
 static const u8 sCardM1Desc_67[] = _("Flip coin. Heads: Poisoned;\ntails: Confused.");
-#define sCardName_68 sCardName_66
 #define sCardDesc_68 sCardDesc_20
 #define sCardM1Name_68 sCardM1Name_60
 #define sCardM1Desc_68 sCardM1Desc_15
 static const u8 sCardM2Name_68[] = _("Confusion Gas");
 #define sCardM2Desc_68 sCardM1Desc_12
-static const u8 sCardName_69[] = _("Weezing");
 static const u8 sCardDesc_69[] = _("Sky Flying Pokémon\nRare Rarity");
 static const u8 sCardPwrName_69[] = _("Poison Mist");
 static const u8 sCardPwrDesc_69[] = _("Flip coin: heads makes\nPoison deal 20 HP.");
 static const u8 sCardM1Name_69[] = _("Gas Explosion");
 static const u8 sCardM1Desc_69[] = _("Powerful strike; user also\ntakes 20 HP recoil damage.");
-#define sCardName_70 sCardName_69
 #define sCardDesc_70 sCardDesc_38
 static const u8 sCardM1Name_70[] = _("Smog");
 #define sCardM1Desc_70 sCardM1Desc_15
@@ -419,59 +356,49 @@ static const u8 sCardM1Name_71[] = _("Mass Explosion");
 static const u8 sCardM1Desc_71[] = _("20 HP per Koffing or\nWeezing in play, then 20 each.");
 static const u8 sCardM2Name_71[] = _("Stun Gas");
 static const u8 sCardM2Desc_71[] = _("Flip coin. Heads: Poisoned;\ntails: Paralyzed.");
-static const u8 sCardName_72[] = _("Tangela");
 #define sCardDesc_72 sCardDesc_5
 static const u8 sCardM1Name_72[] = _("Bind");
 #define sCardM1Desc_72 sCardM1Desc_11
 #define sCardM2Name_72 sCardM2Name_4
 #define sCardM2Desc_72 sCardM2Desc_3
-#define sCardName_73 sCardName_72
 #define sCardDesc_73 sCardDesc_4
 #define sCardM1Name_73 sCardM2Name_13
 #define sCardM1Desc_73 sCardM1Desc_11
 static const u8 sCardM2Name_73[] = _("Poison Whip");
 #define sCardM2Desc_73 sCardM2Desc_3
-static const u8 sCardName_74[] = _("Scyther");
 #define sCardDesc_74 sCardDesc_8
 static const u8 sCardM1Name_74[] = _("Slashing Strike");
 #define sCardM1Desc_74 sCardM2Desc_5
-#define sCardName_75 sCardName_74
 #define sCardDesc_75 sCardDesc_24
 static const u8 sCardM1Name_75[] = _("Swords Dance");
 static const u8 sCardM1Desc_75[] = _("Next attack deals\n+30 damage.");
 #define sCardM2Name_75 sCardM2Name_49
 #define sCardM2Desc_75 sCardM2Desc_1
-static const u8 sCardName_76[] = _("Pinsir");
 #define sCardDesc_76 sCardDesc_6
 static const u8 sCardM1Name_76[] = _("Slicing Throw");
 #define sCardM1Desc_76 sCardM1Desc_27
 #define sCardM2Name_76 sCardM2Name_49
 #define sCardM2Desc_76 sCardM2Desc_1
-#define sCardName_77 sCardName_76
 #define sCardDesc_77 sCardDesc_23
 static const u8 sCardM1Name_77[] = _("Irongrip");
 #define sCardM1Desc_77 sCardM1Desc_11
 static const u8 sCardM2Name_77[] = _("Guillotine");
 #define sCardM2Desc_77 sCardM2Desc_29
-static const u8 sCardName_78[] = _("Charmander");
 #define sCardDesc_78 sCardDesc_21
 static const u8 sCardPwrName_78[] = _("Gather Fire");
 static const u8 sCardPwrDesc_78[] = _("Move 1 Fire Energy from a\nBenched mon to Active mon.");
 static const u8 sCardM1Name_78[] = _("Fire Tail");
 #define sCardM1Desc_78 sCardM2Desc_35
-#define sCardName_79 sCardName_78
 #define sCardDesc_79 sCardDesc_1
 #define sCardM1Name_79 sCardM1Name_47
 #define sCardM1Desc_79 sCardM1Desc_1
 static const u8 sCardM2Name_79[] = _("Ember");
 static const u8 sCardM2Desc_79[] = _("Discard 1 Energy attached\nto this Pokémon to attack.");
-#define sCardName_80 sCardName_78
 #define sCardDesc_80 sCardDesc_4
 static const u8 sCardM1Name_80[] = _("Growl");
 static const u8 sCardM1Desc_80[] = _("Reduce next attack\ndamage by 10.");
 #define sCardM2Name_80 sCardM1Name_78
 #define sCardM2Desc_80 sCardM2Desc_1
-static const u8 sCardName_81[] = _("Charmeleon");
 #define sCardDesc_81 sCardDesc_5
 #define sCardM1Name_81 sCardM2Name_49
 #define sCardM1Desc_81 sCardM2Desc_1
@@ -483,13 +410,11 @@ static const u8 sCardM1Name_82[] = _("Tail Slap");
 #define sCardM1Desc_82 sCardM2Desc_35
 static const u8 sCardM2Name_82[] = _("Fireball");
 #define sCardM2Desc_82 sCardM2Desc_79
-static const u8 sCardName_83[] = _("Charizard");
 #define sCardDesc_83 sCardDesc_19
 static const u8 sCardPwrName_83[] = _("Energy Burn");
 static const u8 sCardPwrDesc_83[] = _("Converts all attached Energy\ninto Fire Energy.");
 static const u8 sCardM1Name_83[] = _("Fire Spin");
 #define sCardM1Desc_83 sCardM2Desc_79
-#define sCardName_84 sCardName_83
 #define sCardDesc_84 sCardDesc_7
 #define sCardPwrName_84 sCardPwrName_83
 #define sCardPwrDesc_84 sCardPwrDesc_83
@@ -501,21 +426,17 @@ static const u8 sCardM1Name_85[] = _("Nail Flick");
 #define sCardM1Desc_85 sCardM1Desc_1
 static const u8 sCardM2Name_85[] = _("Continuous Fireball");
 static const u8 sCardM2Desc_85[] = _("Flip coins: deals 50 damage\ntimes number of heads.");
-static const u8 sCardName_86[] = _("Vulpix");
 #define sCardDesc_86 sCardDesc_1
 static const u8 sCardM1Name_86[] = _("Confuse Ray");
 #define sCardM1Desc_86 sCardM1Desc_12
-#define sCardName_87 sCardName_86
 #define sCardDesc_87 sCardDesc_16
 static const u8 sCardM1Name_87[] = _("Foxfire");
 static const u8 sCardM1Desc_87[] = _("10 HP. Switch foe Bench\nwith Active.");
-static const u8 sCardName_88[] = _("Ninetales");
 #define sCardDesc_88 sCardDesc_19
 #define sCardM1Name_88 sCardM1Name_59
 #define sCardM1Desc_88 sCardM1Desc_59
 static const u8 sCardM2Name_88[] = _("Fire Blast");
 #define sCardM2Desc_88 sCardM2Desc_79
-#define sCardName_89 sCardName_88
 static const u8 sCardDesc_89[] = _("Psychic Battle\nRare Rarity");
 static const u8 sCardM1Name_89[] = _("Mix-Up");
 static const u8 sCardM1Desc_89[] = _("Foe shuffles hand\nPokemon and redraws.");
@@ -527,61 +448,50 @@ static const u8 sCardM1Name_90[] = _("Perplex");
 static const u8 sCardM1Desc_90[] = _("Foe skips their next\ndraw.");
 static const u8 sCardM2Name_90[] = _("Nine Tails");
 #define sCardM2Desc_90 sCardM1Desc_26
-static const u8 sCardName_91[] = _("Growlithe");
 #define sCardDesc_91 sCardDesc_5
 static const u8 sCardM1Name_91[] = _("Lunge");
 #define sCardM1Desc_91 sCardM1Desc_27
 #define sCardM2Name_91 sCardM2Name_79
 #define sCardM2Desc_91 sCardM2Desc_79
-#define sCardName_92 sCardName_91
 #define sCardDesc_92 sCardDesc_2
 static const u8 sCardM1Name_92[] = _("Errand-Running");
 static const u8 sCardM1Desc_92[] = _("Flip coin. Heads: search\ndeck for a Trainer.");
 #define sCardM2Name_92 sCardM2Name_79
 #define sCardM2Desc_92 sCardM2Desc_79
-#define sCardName_93 sCardName_91
 #define sCardDesc_93 sCardDesc_4
 static const u8 sCardM1Name_93[] = _("Flare");
 #define sCardM1Desc_93 sCardM2Desc_35
-static const u8 sCardName_94[] = _("Arcanine");
 static const u8 sCardDesc_94[] = _("Promo Pokémon\nNo Rarity");
 static const u8 sCardM1Name_94[] = _("Quick Attack");
 #define sCardM1Desc_94 sCardM1Desc_27
 static const u8 sCardM2Name_94[] = _("Flames of Rage");
 static const u8 sCardM2Desc_94[] = _("Discard 2 Fire Energy.\n+10 HP per damage counter.");
-#define sCardName_95 sCardName_94
 #define sCardDesc_95 sCardDesc_19
 static const u8 sCardM1Name_95[] = _("Take Down");
 #define sCardM1Desc_95 sCardM1Desc_69
-#define sCardName_96 sCardName_94
 #define sCardDesc_96 sCardDesc_8
 #define sCardM1Name_96 sCardM2Name_81
 #define sCardM1Desc_96 sCardM2Desc_79
 #define sCardM2Name_96 sCardM1Name_95
 #define sCardM2Desc_96 sCardM1Desc_69
-static const u8 sCardName_97[] = _("Ponyta");
 #define sCardDesc_97 sCardDesc_37
 static const u8 sCardM1Name_97[] = _("Smash Kick");
 #define sCardM1Desc_97 sCardM1Desc_1
 static const u8 sCardM2Name_97[] = _("Fireworks");
 #define sCardM2Desc_97 sCardM2Desc_79
-#define sCardName_98 sCardName_97
 #define sCardDesc_98 sCardDesc_1
 #define sCardM1Name_98 sCardM1Name_97
 #define sCardM1Desc_98 sCardM2Desc_35
 static const u8 sCardM2Name_98[] = _("Flame Tail");
 #define sCardM2Desc_98 sCardM2Desc_1
-#define sCardName_99 sCardName_97
 #define sCardDesc_99 sCardDesc_21
 #define sCardM1Name_99 sCardM2Name_79
 #define sCardM1Desc_99 sCardM2Desc_79
-static const u8 sCardName_100[] = _("Rapidash");
 #define sCardDesc_100 sCardDesc_3
 static const u8 sCardM1Name_100[] = _("Flame Inferno");
 static const u8 sCardM1Desc_100[] = _("Deals +10 extra damage for\neach extra Energy attached.");
 static const u8 sCardM2Name_100[] = _("Kick Away");
 #define sCardM2Desc_100 sCardM1Desc_14
-#define sCardName_101 sCardName_100
 #define sCardDesc_101 sCardDesc_5
 static const u8 sCardM1Name_101[] = _("Stomp");
 #define sCardM1Desc_101 sCardM1Desc_27
@@ -593,37 +503,31 @@ static const u8 sCardM1Name_102[] = _("Rear Kick");
 #define sCardM1Desc_102 sCardM2Desc_35
 static const u8 sCardM2Name_102[] = _("Flame Pillar");
 static const u8 sCardM2Desc_102[] = _("30 HP. Discard Fire\nEnergy: 10 to foe Bench.");
-static const u8 sCardName_103[] = _("Magmar");
 #define sCardDesc_103 sCardDesc_13
 static const u8 sCardM1Name_103[] = _("Fire Punch");
 #define sCardM1Desc_103 sCardM2Desc_35
 #define sCardM2Name_103 sCardM1Name_70
 #define sCardM2Desc_103 sCardM1Desc_15
-#define sCardName_104 sCardName_103
 #define sCardDesc_104 sCardDesc_38
 #define sCardM1Name_104 sCardM1Name_103
 #define sCardM1Desc_104 sCardM2Desc_1
 #define sCardM2Name_104 sCardM2Name_81
 #define sCardM2Desc_104 sCardM2Desc_79
-#define sCardName_105 sCardName_103
 #define sCardDesc_105 sCardDesc_37
 static const u8 sCardM1Name_105[] = _("Burning Fire");
 #define sCardM1Desc_105 sCardM1Desc_100
 static const u8 sCardM2Name_105[] = _("Magma Punch");
 #define sCardM2Desc_105 sCardM2Desc_5
-#define sCardName_106 sCardName_103
 #define sCardDesc_106 sCardDesc_63
 static const u8 sCardM1Name_106[] = _("Smokescreen");
 static const u8 sCardM1Desc_106[] = _("Foe must flip a coin to hit\nduring their next turn.");
 #define sCardM2Name_106 sCardM1Name_70
 #define sCardM2Desc_106 sCardM1Desc_15
-static const u8 sCardName_107[] = _("Flareon");
 #define sCardDesc_107 sCardDesc_4
 #define sCardM1Name_107 sCardM1Name_21
 #define sCardM1Desc_107 sCardM2Desc_1
 static const u8 sCardM2Name_107[] = _("Rage");
 static const u8 sCardM2Desc_107[] = _("Deals +10 extra damage per\n10 HP damage on this mon.");
-#define sCardName_108 sCardName_107
 #define sCardDesc_108 sCardDesc_8
 #define sCardM1Name_108 sCardM1Name_94
 #define sCardM1Desc_108 sCardM1Desc_27
@@ -635,53 +539,44 @@ static const u8 sCardName_109[] = _("Dark Flareon");
 #define sCardM1Desc_109 sCardM2Desc_107
 static const u8 sCardM2Name_109[] = _("Playing with Fire");
 static const u8 sCardM2Desc_109[] = _("Flip coin. Heads: +20 HP and\ndiscard 1 Fire Energy.");
-static const u8 sCardName_110[] = _("Moltres");
 #define sCardDesc_110 sCardDesc_8
 static const u8 sCardM1Name_110[] = _("Wildfire");
 static const u8 sCardM1Desc_110[] = _("Discard up to 2 Fire\nEnergy; mill foe deck.");
 static const u8 sCardM2Name_110[] = _("Dive Bomb");
 #define sCardM2Desc_110 sCardM1Desc_27
-#define sCardName_111 sCardName_110
 #define sCardDesc_111 sCardDesc_10
 static const u8 sCardM1Name_111[] = _("Dry Up");
 static const u8 sCardM1Desc_111[] = _("Flip coin. Heads:\ndiscard 1 foe Energy.");
 static const u8 sCardM2Name_111[] = _("Fire Wing");
 #define sCardM2Desc_111 sCardM2Desc_29
-#define sCardName_112 sCardName_110
 #define sCardDesc_112 sCardDesc_7
 static const u8 sCardPwrName_112[] = _("Firegiver");
 static const u8 sCardPwrDesc_112[] = _("On play flip coin: heads\nBurns foe, +1 Fire Energy.");
 #define sCardM1Name_112 sCardM2Name_110
 #define sCardM1Desc_112 sCardM1Desc_27
-static const u8 sCardName_113[] = _("Squirtle");
 #define sCardDesc_113 sCardDesc_20
 static const u8 sCardM1Name_113[] = _("Bubble");
 #define sCardM1Desc_113 sCardM1Desc_11
 static const u8 sCardM2Name_113[] = _("Withdraw");
 static const u8 sCardM2Desc_113[] = _("Flip coin. Heads: block\nall attack effects next turn.");
-#define sCardName_114 sCardName_113
 #define sCardDesc_114 sCardDesc_11
 #define sCardM1Name_114 sCardM1Name_21
 #define sCardM1Desc_114 sCardM1Desc_1
 static const u8 sCardM2Name_114[] = _("Skull Bash");
 #define sCardM2Desc_114 sCardM2Desc_35
-#define sCardName_115 sCardName_113
 #define sCardDesc_115 sCardDesc_3
 static const u8 sCardM1Name_115[] = _("Water Power");
 static const u8 sCardM1Desc_115[] = _("Next attack deals\n+20 damage.");
 static const u8 sCardM2Name_115[] = _("Pound");
 #define sCardM2Desc_115 sCardM1Desc_1
-#define sCardName_116 sCardName_113
 #define sCardDesc_116 sCardDesc_21
 static const u8 sCardM1Name_116[] = _("Shell Attack");
 #define sCardM1Desc_116 sCardM2Desc_35
-static const u8 sCardName_117[] = _("Wartortle");
 #define sCardDesc_117 sCardDesc_38
 #define sCardM1Name_117 sCardM2Name_113
 #define sCardM1Desc_117 sCardM2Desc_113
 #define sCardM2Name_117 sCardM1Name_21
 #define sCardM2Desc_117 sCardM2Desc_5
-#define sCardName_118 sCardName_117
 #define sCardDesc_118 sCardDesc_13
 #define sCardM1Name_118 sCardM1Name_113
 #define sCardM1Desc_118 sCardM1Desc_11
@@ -693,13 +588,11 @@ static const u8 sCardM1Name_119[] = _("Doubleslap");
 #define sCardM1Desc_119 sCardM1Desc_26
 static const u8 sCardM2Name_119[] = _("Mirror Shell");
 #define sCardM2Desc_119 sCardM1Desc_55
-static const u8 sCardName_120[] = _("Blastoise");
 #define sCardDesc_120 sCardDesc_8
 static const u8 sCardPwrName_120[] = _("Rain Dance");
 static const u8 sCardPwrDesc_120[] = _("Attach 1 Water Energy to\na Water Pokémon.");
 static const u8 sCardM1Name_120[] = _("Hydro Pump");
 #define sCardM1Desc_120 sCardM1Desc_100
-#define sCardName_121 sCardName_120
 #define sCardDesc_121 sCardDesc_7
 #define sCardPwrName_121 sCardPwrName_120
 #define sCardPwrDesc_121 sCardPwrDesc_120
@@ -711,25 +604,21 @@ static const u8 sCardM1Name_122[] = _("Hydrocannon");
 #define sCardM1Desc_122 sCardM1Desc_100
 static const u8 sCardM2Name_122[] = _("Rocket Tackle");
 static const u8 sCardM2Desc_122[] = _("10 HP to self. Heads: all\ndamage blocked next turn.");
-static const u8 sCardName_123[] = _("Psyduck");
 #define sCardDesc_123 sCardDesc_20
 static const u8 sCardM1Name_123[] = _("Headache");
 static const u8 sCardM1Desc_123[] = _("Foe can't play Trainer\ncards next turn.");
 #define sCardM2Name_123 sCardM1Name_26
 #define sCardM2Desc_123 sCardM1Desc_26
-#define sCardName_124 sCardName_123
 #define sCardDesc_124 sCardDesc_2
 static const u8 sCardM1Name_124[] = _("Dizziness");
 static const u8 sCardM1Desc_124[] = _("Draw 1 card; draw 2 if\nPsyduck is Confused.");
 static const u8 sCardM2Name_124[] = _("Water Gun");
 #define sCardM2Desc_124 sCardM1Desc_100
-static const u8 sCardName_125[] = _("Golduck");
 #define sCardDesc_125 sCardDesc_3
 static const u8 sCardM1Name_125[] = _("Psyshock");
 #define sCardM1Desc_125 sCardM1Desc_11
 static const u8 sCardM2Name_125[] = _("Hyper Beam");
 #define sCardM2Desc_125 sCardM2Desc_57
-#define sCardName_126 sCardName_125
 #define sCardDesc_126 sCardDesc_23
 static const u8 sCardM1Name_126[] = _("Psychic");
 #define sCardM1Desc_126 sCardM1Desc_100
@@ -741,153 +630,125 @@ static const u8 sCardM1Name_127[] = _("Third Eye");
 static const u8 sCardM1Desc_127[] = _("Discard 1 Energy:\ndraw 3 cards.");
 static const u8 sCardM2Name_127[] = _("Super Psy");
 #define sCardM2Desc_127 sCardM2Desc_29
-static const u8 sCardName_128[] = _("Poliwag");
 #define sCardDesc_128 sCardDesc_20
 #define sCardM1Name_128 sCardM2Name_124
 #define sCardM1Desc_128 sCardM1Desc_100
-#define sCardName_129 sCardName_128
 #define sCardDesc_129 sCardDesc_37
 #define sCardM1Name_129 sCardM1Name_113
 #define sCardM1Desc_129 sCardM1Desc_11
-static const u8 sCardName_130[] = _("Poliwhirl");
 #define sCardDesc_130 sCardDesc_3
 static const u8 sCardM1Name_130[] = _("Amnesia");
 #define sCardM1Desc_130 sCardM1Desc_52
 #define sCardM2Name_130 sCardM1Name_119
 #define sCardM2Desc_130 sCardM2Desc_27
-#define sCardName_131 sCardName_130
 #define sCardDesc_131 sCardDesc_38
 static const u8 sCardM1Name_131[] = _("Twiddle");
 static const u8 sCardM1Desc_131[] = _("Flip coin. Heads: Confused;\ntails: Asleep.");
 static const u8 sCardM2Name_131[] = _("Body Slam");
 #define sCardM2Desc_131 sCardM1Desc_11
-static const u8 sCardName_132[] = _("Poliwrath");
 #define sCardDesc_132 sCardDesc_23
 #define sCardM1Name_132 sCardM2Name_29
 #define sCardM1Desc_132 sCardM2Desc_1
 #define sCardM2Name_132 sCardM1Name_120
 #define sCardM2Desc_132 sCardM1Desc_100
-#define sCardName_133 sCardName_132
 #define sCardDesc_133 sCardDesc_69
 #define sCardM1Name_133 sCardM2Name_124
 #define sCardM1Desc_133 sCardM1Desc_100
 static const u8 sCardM2Name_133[] = _("Whirlpool");
 #define sCardM2Desc_133 sCardM2Desc_57
-static const u8 sCardName_134[] = _("Tentacool");
 #define sCardDesc_134 sCardDesc_11
 static const u8 sCardPwrName_134[] = _("Cowardice");
 static const u8 sCardPwrDesc_134[] = _("Return this Pokémon to your\nhand before attacking.");
 #define sCardM1Name_134 sCardM2Name_59
 #define sCardM1Desc_134 sCardM1Desc_1
-static const u8 sCardName_135[] = _("Tentacruel");
 #define sCardDesc_135 sCardDesc_13
 #define sCardM1Name_135 sCardM1Name_28
 #define sCardM1Desc_135 sCardM1Desc_12
 static const u8 sCardM2Name_135[] = _("Jellyfish Sting");
 #define sCardM2Desc_135 sCardM2Desc_3
-static const u8 sCardName_136[] = _("Seel");
 #define sCardDesc_136 sCardDesc_37
 #define sCardM1Name_136 sCardM1Name_80
 #define sCardM1Desc_136 sCardM1Desc_80
 static const u8 sCardM2Name_136[] = _("Ice Beam");
 #define sCardM2Desc_136 sCardM1Desc_11
-#define sCardName_137 sCardName_136
 #define sCardDesc_137 sCardDesc_1
 static const u8 sCardM1Name_137[] = _("Headbutt");
 #define sCardM1Desc_137 sCardM1Desc_1
-static const u8 sCardName_138[] = _("Dewgong");
 #define sCardDesc_138 sCardDesc_3
 static const u8 sCardM1Name_138[] = _("Rest");
 #define sCardM1Desc_138 sCardM1Desc_2
 static const u8 sCardM2Name_138[] = _("Aurora Wave");
 #define sCardM2Desc_138 sCardM1Desc_12
-#define sCardName_139 sCardName_138
 #define sCardDesc_139 sCardDesc_19
 static const u8 sCardM1Name_139[] = _("Aurora Beam");
 #define sCardM1Desc_139 sCardM2Desc_29
 #define sCardM2Name_139 sCardM2Name_136
 #define sCardM2Desc_139 sCardM1Desc_11
-static const u8 sCardName_140[] = _("Shellder");
 #define sCardDesc_140 sCardDesc_11
 #define sCardM1Name_140 sCardM1Name_28
 #define sCardM1Desc_140 sCardM1Desc_12
 static const u8 sCardM2Name_140[] = _("Hide in Shell");
 #define sCardM2Desc_140 sCardM2Desc_61
-#define sCardName_141 sCardName_140
 #define sCardDesc_141 sCardDesc_16
 static const u8 sCardM1Name_141[] = _("Water Spout");
 #define sCardM1Desc_141 sCardM1Desc_100
-static const u8 sCardName_142[] = _("Cloyster");
 #define sCardDesc_142 sCardDesc_13
 static const u8 sCardM1Name_142[] = _("Clamp");
 #define sCardM1Desc_142 sCardM1Desc_11
 static const u8 sCardM2Name_142[] = _("Spike Cannon");
 #define sCardM2Desc_142 sCardM2Desc_27
-static const u8 sCardName_143[] = _("Krabby");
 #define sCardDesc_143 sCardDesc_16
 #define sCardM1Name_143 sCardM1Name_113
 #define sCardM1Desc_143 sCardM1Desc_11
 #define sCardM2Name_143 sCardM2Name_77
 #define sCardM2Desc_143 sCardM2Desc_1
-#define sCardName_144 sCardName_143
 #define sCardDesc_144 sCardDesc_1
 #define sCardM1Name_144 sCardM2Name_26
 #define sCardM1Desc_144 sCardM2Desc_48
 #define sCardM2Name_144 sCardM1Name_77
 #define sCardM2Desc_144 sCardM2Desc_35
-static const u8 sCardName_145[] = _("Kingler");
 #define sCardDesc_145 sCardDesc_5
 static const u8 sCardM1Name_145[] = _("Flail");
 #define sCardM1Desc_145 sCardM1Desc_26
 static const u8 sCardM2Name_145[] = _("Crabhammer");
 #define sCardM2Desc_145 sCardM2Desc_5
-#define sCardName_146 sCardName_145
 #define sCardDesc_146 sCardDesc_89
 static const u8 sCardM1Name_146[] = _("Salt Water");
 static const u8 sCardM1Desc_146[] = _("Flip coin. Heads: +2\nWater Energy to Kingler.");
 static const u8 sCardM2Name_146[] = _("Double-Edged Pincers");
 static const u8 sCardM2Desc_146[] = _("Deals 80 HP damage to the\nDefending Pokémon.");
-static const u8 sCardName_147[] = _("Horsea");
 #define sCardDesc_147 sCardDesc_20
 #define sCardM1Name_147 sCardM1Name_106
 #define sCardM1Desc_147 sCardM1Desc_106
-#define sCardName_148 sCardName_147
 #define sCardDesc_148 sCardDesc_37
 static const u8 sCardM1Name_148[] = _("Hide");
 static const u8 sCardM1Desc_148[] = _("Flip coin. Heads: reduce\nnext damage by 30.");
 #define sCardM2Name_148 sCardM2Name_124
 #define sCardM2Desc_148 sCardM1Desc_100
-static const u8 sCardName_149[] = _("Seadra");
 #define sCardDesc_149 sCardDesc_38
 #define sCardM1Name_149 sCardM2Name_124
 #define sCardM1Desc_149 sCardM1Desc_100
 #define sCardM2Name_149 sCardM2Name_101
 #define sCardM2Desc_149 sCardM2Desc_101
-#define sCardName_150 sCardName_149
 #define sCardDesc_150 sCardDesc_69
 static const u8 sCardM1Name_150[] = _("Water Bomb");
 static const u8 sCardM1Desc_150[] = _("10 HP per extra Water up to\n20 to foe Bench mon.");
-static const u8 sCardName_151[] = _("Goldeen");
 #define sCardDesc_151 sCardDesc_11
 static const u8 sCardM1Name_151[] = _("Horn Attack");
 #define sCardM1Desc_151 sCardM1Desc_1
-static const u8 sCardName_152[] = _("Seaking");
 #define sCardDesc_152 sCardDesc_13
 #define sCardM1Name_152 sCardM1Name_151
 #define sCardM1Desc_152 sCardM1Desc_1
 static const u8 sCardM2Name_152[] = _("Waterfall");
 #define sCardM2Desc_152 sCardM2Desc_1
-static const u8 sCardName_153[] = _("Staryu");
 #define sCardDesc_153 sCardDesc_1
 static const u8 sCardM1Name_153[] = _("Slap");
 #define sCardM1Desc_153 sCardM2Desc_35
-#define sCardName_154 sCardName_153
 #define sCardDesc_154 sCardDesc_16
 static const u8 sCardM1Name_154[] = _("Strange Beam");
 #define sCardM1Desc_154 sCardM1Desc_1
 static const u8 sCardM2Name_154[] = _("Spinning Attack");
 #define sCardM2Desc_154 sCardM2Desc_35
-static const u8 sCardName_155[] = _("Starmie");
 #define sCardDesc_155 sCardDesc_5
 static const u8 sCardM1Name_155[] = _("Recover");
 #define sCardM1Desc_155 sCardM2Desc_79
@@ -899,25 +760,21 @@ static const u8 sCardPwrName_156[] = _("Rebirth");
 static const u8 sCardPwrDesc_156[] = _("Discard this mon; put\nStaryu from deck in place.");
 static const u8 sCardM1Name_156[] = _("Spinning Shower");
 static const u8 sCardM1Desc_156[] = _("Flip coin. Heads: 1-2 foe\nmon take 20 HP and Energy.");
-static const u8 sCardName_157[] = _("Magikarp");
 #define sCardDesc_157 sCardDesc_21
 static const u8 sCardM1Name_157[] = _("Flop");
 #define sCardM1Desc_157 sCardM1Desc_1
 static const u8 sCardM2Name_157[] = _("Rapid Evolution");
 static const u8 sCardM2Desc_157[] = _("Search deck for a\nGyarados to hand.");
-#define sCardName_158 sCardName_157
 #define sCardDesc_158 sCardDesc_5
 #define sCardM1Name_158 sCardM1Name_1
 #define sCardM1Desc_158 sCardM1Desc_1
 #define sCardM2Name_158 sCardM1Name_145
 #define sCardM2Desc_158 sCardM1Desc_26
-#define sCardName_159 sCardName_157
 #define sCardDesc_159 sCardDesc_94
 static const u8 sCardM1Name_159[] = _("Trickle");
 #define sCardM1Desc_159 sCardM1Desc_26
 static const u8 sCardM2Name_159[] = _("Dragon Rage");
 static const u8 sCardM2Desc_159[] = _("Flip 2 coins. Either tails\nmeans this attack does 0.");
-static const u8 sCardName_160[] = _("Gyarados");
 #define sCardDesc_160 sCardDesc_19
 #define sCardM1Name_160 sCardM2Name_159
 #define sCardM1Desc_160 sCardM2Desc_159
@@ -929,25 +786,21 @@ static const u8 sCardPwrName_161[] = _("Final Beam");
 static const u8 sCardPwrDesc_161[] = _("On KO, flip coin. Heads:\n20 HP per Water Energy.");
 #define sCardM1Name_161 sCardM2Name_136
 #define sCardM1Desc_161 sCardM1Desc_11
-static const u8 sCardName_162[] = _("Lapras");
 #define sCardDesc_162 sCardDesc_8
 static const u8 sCardM1Name_162[] = _("Sing");
 static const u8 sCardM1Desc_162[] = _("Flip a coin. If heads, the\nDefending mon is Asleep.");
 #define sCardM2Name_162 sCardM2Name_118
 #define sCardM2Desc_162 sCardM2Desc_1
-#define sCardName_163 sCardName_162
 #define sCardDesc_163 sCardDesc_69
 #define sCardM1Name_163 sCardM2Name_124
 #define sCardM1Desc_163 sCardM1Desc_100
 #define sCardM2Name_163 sCardM1Name_86
 #define sCardM2Desc_163 sCardM1Desc_12
-static const u8 sCardName_164[] = _("Vaporeon");
 #define sCardDesc_164 sCardDesc_4
 #define sCardM1Name_164 sCardM1Name_31
 #define sCardM1Desc_164 sCardM1Desc_75
 #define sCardM2Name_164 sCardM1Name_21
 #define sCardM2Desc_164 sCardM2Desc_1
-#define sCardName_165 sCardName_164
 #define sCardDesc_165 sCardDesc_8
 #define sCardM1Name_165 sCardM1Name_94
 #define sCardM1Desc_165 sCardM1Desc_27
@@ -959,87 +812,72 @@ static const u8 sCardName_166[] = _("Dark Vaporeon");
 #define sCardM1Desc_166 sCardM2Desc_1
 #define sCardM2Name_166 sCardM2Name_133
 #define sCardM2Desc_166 sCardM2Desc_57
-static const u8 sCardName_167[] = _("Omanyte");
 #define sCardDesc_167 sCardDesc_20
 static const u8 sCardPwrName_167[] = _("Clairvoyance");
 static const u8 sCardPwrDesc_167[] = _("At turn start, draw 1\nextra if foe hand has 5+.");
 #define sCardM1Name_167 sCardM2Name_124
 #define sCardM1Desc_167 sCardM1Desc_100
-#define sCardName_168 sCardName_167
 #define sCardDesc_168 sCardDesc_63
 static const u8 sCardPwrName_168[] = _("Prehistoric Dream");
 static const u8 sCardPwrDesc_168[] = _("Flip coin: if heads, boosts\nyour Fossil Pokémon +10.");
 static const u8 sCardM1Name_168[] = _("Rolling Tackle");
 #define sCardM1Desc_168 sCardM2Desc_35
-#define sCardName_169 sCardName_167
 #define sCardDesc_169 sCardDesc_3
 static const u8 sCardPwrName_169[] = _("Fossil Guidance");
 static const u8 sCardPwrDesc_169[] = _("Flip coin: if heads, recover\n1 Fossil from discard.");
 #define sCardM1Name_169 sCardM2Name_118
 #define sCardM1Desc_169 sCardM2Desc_1
-static const u8 sCardName_170[] = _("Omastar");
 #define sCardDesc_170 sCardDesc_38
 #define sCardM1Name_170 sCardM2Name_124
 #define sCardM1Desc_170 sCardM1Desc_100
 #define sCardM2Name_170 sCardM2Name_142
 #define sCardM2Desc_170 sCardM2Desc_27
-#define sCardName_171 sCardName_170
 #define sCardDesc_171 sCardDesc_7
 static const u8 sCardM1Name_171[] = _("Tentacle Grip");
 static const u8 sCardM1Desc_171[] = _("Flip coin per Water Energy.\nDraw 2 cards per heads.");
 static const u8 sCardM2Name_171[] = _("Corrosive Liquid");
 #define sCardM2Desc_171 sCardM1Desc_11
-static const u8 sCardName_172[] = _("Articuno");
 #define sCardDesc_172 sCardDesc_10
 static const u8 sCardPwrName_172[] = _("Aurora Veil");
 static const u8 sCardPwrDesc_172[] = _("Protects your Bench from\nattack damage and effects.");
 #define sCardM1Name_172 sCardM2Name_136
 #define sCardM1Desc_172 sCardM1Desc_11
-#define sCardName_173 sCardName_172
 #define sCardDesc_173 sCardDesc_23
 static const u8 sCardM1Name_173[] = _("Freeze Dry");
 #define sCardM1Desc_173 sCardM1Desc_11
 static const u8 sCardM2Name_173[] = _("Blizzard");
 static const u8 sCardM2Desc_173[] = _("Flip coin. Heads: 10 HP\nto foe Bench; tails: yours.");
-#define sCardName_174 sCardName_172
 #define sCardDesc_174 sCardDesc_7
 static const u8 sCardPwrName_174[] = _("Quickfreeze");
 static const u8 sCardPwrDesc_174[] = _("Flip coin on play: if heads,\nParalyzes Defending mon.");
 static const u8 sCardM1Name_174[] = _("Ice Breath");
 static const u8 sCardM1Desc_174[] = _("Deal 40 HP to a random\nof your own Pokemon.");
-static const u8 sCardName_175[] = _("Marill");
 #define sCardDesc_175 sCardDesc_94
 #define sCardM1Name_175 sCardM2Name_124
 #define sCardM1Desc_175 sCardM1Desc_100
-static const u8 sCardName_176[] = _("Pikachu");
 #define sCardDesc_176 sCardDesc_3
 static const u8 sCardM1Name_176[] = _("Thundershock");
 #define sCardM1Desc_176 sCardM1Desc_11
 #define sCardM2Name_176 sCardM2Name_101
 #define sCardM2Desc_176 sCardM2Desc_101
-#define sCardName_177 sCardName_176
 #define sCardDesc_177 sCardDesc_1
 static const u8 sCardM1Name_177[] = _("Gnaw");
 #define sCardM1Desc_177 sCardM1Desc_1
 static const u8 sCardM2Name_177[] = _("Thunder Jolt");
 #define sCardM2Desc_177 sCardM1Desc_32
-#define sCardName_178 sCardName_176
 #define sCardDesc_178 sCardDesc_7
 static const u8 sCardM1Name_178[] = _("Recharge");
 static const u8 sCardM1Desc_178[] = _("Attach 1 Lightning\nEnergy to Pikachu.");
 static const u8 sCardM2Name_178[] = _("Thunderbolt");
 #define sCardM2Desc_178 sCardM2Desc_79
-#define sCardName_179 sCardName_176
 #define sCardDesc_179 sCardDesc_20
 static const u8 sCardM1Name_179[] = _("Spark");
 static const u8 sCardM1Desc_179[] = _("20 HP. Deals 10 HP to\n1 foe Benched mon.");
-#define sCardName_180 sCardName_176
 #define sCardDesc_180 sCardDesc_94
 #define sCardM1Name_180 sCardM1Name_80
 #define sCardM1Desc_180 sCardM1Desc_80
 #define sCardM2Name_180 sCardM1Name_176
 #define sCardM2Desc_180 sCardM1Desc_11
-#define sCardName_181 sCardName_176
 #define sCardDesc_181 sCardDesc_94
 #define sCardM1Name_181 sCardM1Name_80
 #define sCardM1Desc_181 sCardM1Desc_80
@@ -1065,25 +903,21 @@ static const u8 sCardName_184[] = _("Surfing Pikachu");
 #define sCardDesc_185 sCardDesc_94
 #define sCardM1Name_185 sCardM2Name_118
 #define sCardM1Desc_185 sCardM2Desc_1
-static const u8 sCardName_186[] = _("Raichu");
 #define sCardDesc_186 sCardDesc_69
 static const u8 sCardM1Name_186[] = _("Short Circuit");
 static const u8 sCardM1Desc_186[] = _("Deal 10 per Water\nEnergy on foe Active.");
 static const u8 sCardM2Name_186[] = _("Sparking Kick");
 #define sCardM2Desc_186 sCardM1Desc_11
-#define sCardName_187 sCardName_186
 #define sCardDesc_187 sCardDesc_19
 #define sCardM1Name_187 sCardM1Name_94
 #define sCardM1Desc_187 sCardM1Desc_27
 #define sCardM2Name_187 sCardM2Name_178
 #define sCardM2Desc_187 sCardM2Desc_79
-#define sCardName_188 sCardName_186
 #define sCardDesc_188 sCardDesc_89
 #define sCardM1Name_188 sCardM2Name_101
 #define sCardM1Desc_188 sCardM2Desc_101
 static const u8 sCardM2Name_188[] = _("Thunder");
 #define sCardM2Desc_188 sCardM1Desc_27
-#define sCardName_189 sCardName_186
 #define sCardDesc_189 sCardDesc_23
 static const u8 sCardM1Name_189[] = _("Gigashock");
 static const u8 sCardM1Desc_189[] = _("Choose 3 foe Bench mon.\nDeals 10 HP to each.");
@@ -1091,41 +925,34 @@ static const u8 sCardName_190[] = _("Dark Raichu");
 #define sCardDesc_190 sCardDesc_10
 static const u8 sCardM1Name_190[] = _("Surprise Thunder");
 static const u8 sCardM1Desc_190[] = _("0, 10 or 20 HP to each\nfoe Bench mon at random.");
-static const u8 sCardName_191[] = _("Magnemite");
 #define sCardDesc_191 sCardDesc_21
 #define sCardM1Name_191 sCardM1Name_1
 #define sCardM1Desc_191 sCardM2Desc_35
 static const u8 sCardM2Name_191[] = _("Magnetism");
 #define sCardM2Desc_191 sCardM1Desc_27
-#define sCardName_192 sCardName_191
 #define sCardDesc_192 sCardDesc_16
 static const u8 sCardM1Name_192[] = _("Thunder Wave");
 #define sCardM1Desc_192 sCardM1Desc_11
 #define sCardM2Name_192 sCardM2Name_70
 #define sCardM2Desc_192 sCardM2Desc_70
-#define sCardName_193 sCardName_191
 #define sCardDesc_193 sCardDesc_11
 #define sCardM1Name_193 sCardM1Name_1
 #define sCardM1Desc_193 sCardM1Desc_1
 static const u8 sCardM2Name_193[] = _("Magnetic Storm");
 #define sCardM2Desc_193 sCardM1Desc_2
-#define sCardName_194 sCardName_191
 #define sCardDesc_194 sCardDesc_37
 static const u8 sCardPwrName_194[] = _("Magnet");
 static const u8 sCardPwrDesc_194[] = _("Flip coin: if heads, search\ndeck for 1 Magnemite.");
 static const u8 sCardM1Name_194[] = _("Superconductivity");
 static const u8 sCardM1Desc_194[] = _("10 HP to foe Active;\n20 if it has Energy.");
-static const u8 sCardName_195[] = _("Magneton");
 #define sCardDesc_195 sCardDesc_89
 #define sCardM1Name_195 sCardM1Name_192
 #define sCardM1Desc_195 sCardM1Desc_11
 #define sCardM2Name_195 sCardM2Name_70
 #define sCardM2Desc_195 sCardM2Desc_70
-#define sCardName_196 sCardName_195
 #define sCardDesc_196 sCardDesc_8
 static const u8 sCardM1Name_196[] = _("Microwave");
 static const u8 sCardM1Desc_196[] = _("20 HP to foe Active.\nFlip coin: discard Energy.");
-#define sCardName_197 sCardName_195
 #define sCardDesc_197 sCardDesc_69
 static const u8 sCardM1Name_197[] = _("Sonicboom");
 #define sCardM1Desc_197 sCardM2Desc_35
@@ -1137,27 +964,22 @@ static const u8 sCardName_198[] = _("Dark Magneton");
 #define sCardM1Desc_198 sCardM2Desc_35
 static const u8 sCardM2Name_198[] = _("Magnetic Lines");
 static const u8 sCardM2Desc_198[] = _("30 HP. Discard 1 Energy\nfrom foe Active.");
-static const u8 sCardName_199[] = _("Voltorb");
 #define sCardDesc_199 sCardDesc_37
 #define sCardM1Name_199 sCardM1Name_176
 #define sCardM1Desc_199 sCardM1Desc_11
 static const u8 sCardM2Name_199[] = _("Group Spark");
 #define sCardM2Desc_199 sCardM1Desc_27
-#define sCardName_200 sCardName_199
 #define sCardDesc_200 sCardDesc_20
 #define sCardM1Name_200 sCardM1Name_1
 #define sCardM1Desc_200 sCardM1Desc_1
-#define sCardName_201 sCardName_199
 #define sCardDesc_201 sCardDesc_21
 static const u8 sCardM1Name_201[] = _("Speed Ball");
 #define sCardM1Desc_201 sCardM2Desc_35
-static const u8 sCardName_202[] = _("Electrode");
 #define sCardDesc_202 sCardDesc_23
 #define sCardM1Name_202 sCardM1Name_197
 #define sCardM1Desc_202 sCardM2Desc_1
 static const u8 sCardM2Name_202[] = _("Energy Spike");
 static const u8 sCardM2Desc_202[] = _("Attach 1 Lightning\nEnergy to a Bench mon.");
-#define sCardName_203 sCardName_202
 #define sCardDesc_203 sCardDesc_69
 #define sCardM1Name_203 sCardM1Name_1
 #define sCardM1Desc_203 sCardM2Desc_35
@@ -1169,29 +991,24 @@ static const u8 sCardName_204[] = _("Dark Electrode");
 #define sCardM1Desc_204 sCardM1Desc_1
 static const u8 sCardM2Name_204[] = _("Energy Bomb");
 static const u8 sCardM2Desc_204[] = _("30 HP. Move all Energy\nto a Bench Pokemon.");
-static const u8 sCardName_205[] = _("Electabuzz");
 #define sCardDesc_205 sCardDesc_94
 static const u8 sCardM1Name_205[] = _("Light Screen");
 static const u8 sCardM1Desc_205[] = _("Halve the damage of\nthe next attack.");
 #define sCardM2Name_205 sCardM1Name_94
 #define sCardM2Desc_205 sCardM1Desc_27
-#define sCardName_206 sCardName_205
 #define sCardDesc_206 sCardDesc_19
 #define sCardM1Name_206 sCardM1Name_176
 #define sCardM1Desc_206 sCardM1Desc_11
-#define sCardName_207 sCardName_205
 #define sCardDesc_207 sCardDesc_8
 #define sCardM1Name_207 sCardM1Name_176
 #define sCardM1Desc_207 sCardM1Desc_11
 static const u8 sCardM2Name_207[] = _("Thunderpunch");
 #define sCardM2Desc_207 sCardM1Desc_27
-static const u8 sCardName_208[] = _("Jolteon");
 #define sCardDesc_208 sCardDesc_4
 #define sCardM1Name_208 sCardM2Name_28
 static const u8 sCardM1Desc_208[] = _("Flip coins: deals 20 damage\ntimes number of heads.");
 static const u8 sCardM2Name_208[] = _("Stun Needle");
 #define sCardM2Desc_208 sCardM1Desc_11
-#define sCardName_209 sCardName_208
 #define sCardDesc_209 sCardDesc_8
 #define sCardM1Name_209 sCardM1Name_94
 #define sCardM1Desc_209 sCardM1Desc_27
@@ -1203,75 +1020,62 @@ static const u8 sCardM1Name_210[] = _("Lightning Flash");
 #define sCardM1Desc_210 sCardM1Desc_106
 static const u8 sCardM2Name_210[] = _("Thunder Attack");
 #define sCardM2Desc_210 sCardM1Desc_11
-static const u8 sCardName_211[] = _("Zapdos");
 #define sCardDesc_211 sCardDesc_10
 static const u8 sCardM1Name_211[] = _("Raging Thunder");
 #define sCardM1Desc_211 sCardM1Desc_27
 static const u8 sCardM2Name_211[] = _("Thunder Crash");
 #define sCardM2Desc_211 sCardM1Desc_27
-#define sCardName_212 sCardName_211
 #define sCardDesc_212 sCardDesc_69
 static const u8 sCardM1Name_212[] = _("Thunderstorm");
 static const u8 sCardM1Desc_212[] = _("Flip coin per foe Bench.\nHeads: 20 HP; tails: 10 self.");
-#define sCardName_213 sCardName_211
 #define sCardDesc_213 sCardDesc_19
 #define sCardM1Name_213 sCardM2Name_188
 #define sCardM1Desc_213 sCardM1Desc_32
 #define sCardM2Name_213 sCardM2Name_178
 #define sCardM2Desc_213 sCardM2Desc_79
-#define sCardName_214 sCardName_211
 #define sCardDesc_214 sCardDesc_7
 static const u8 sCardPwrName_214[] = _("Peal of Thunder");
 static const u8 sCardPwrDesc_214[] = _("Deals 30 HP damage to a\nrandom mon when played.");
 static const u8 sCardM1Name_214[] = _("Big Thunder");
 static const u8 sCardM1Desc_214[] = _("70 HP to 1 random\nother Pokemon.");
-static const u8 sCardName_215[] = _("Sandshrew");
 #define sCardDesc_215 sCardDesc_11
 static const u8 sCardM1Name_215[] = _("Sand-attack");
 #define sCardM1Desc_215 sCardM1Desc_106
-#define sCardName_216 sCardName_215
 #define sCardDesc_216 sCardDesc_37
 #define sCardM1Name_216 sCardM1Name_15
 #define sCardM1Desc_216 sCardM1Desc_15
 static const u8 sCardM2Name_216[] = _("Swift");
 #define sCardM2Desc_216 sCardM2Desc_35
-static const u8 sCardName_217[] = _("Sandslash");
 #define sCardDesc_217 sCardDesc_13
 #define sCardM1Name_217 sCardM2Name_49
 #define sCardM1Desc_217 sCardM2Desc_35
 #define sCardM2Name_217 sCardM1Name_26
 #define sCardM2Desc_217 sCardM1Desc_208
-#define sCardName_218 sCardName_217
 #define sCardDesc_218 sCardDesc_3
 static const u8 sCardM1Name_218[] = _("Sand Veil");
 static const u8 sCardM1Desc_218[] = _("Flip coin. Heads: prevent\nall damage next turn.");
 static const u8 sCardM2Name_218[] = _("Rolling Needle");
 static const u8 sCardM2Desc_218[] = _("Flip 3 coins. +10 HP per\nhead; 10 HP to self per head.");
-static const u8 sCardName_219[] = _("Diglett");
 #define sCardDesc_219 sCardDesc_1
 static const u8 sCardM1Name_219[] = _("Dig");
 #define sCardM1Desc_219 sCardM1Desc_1
 static const u8 sCardM2Name_219[] = _("Mud Slap");
 #define sCardM2Desc_219 sCardM2Desc_1
-#define sCardName_220 sCardName_219
 #define sCardDesc_220 sCardDesc_21
 static const u8 sCardM1Name_220[] = _("Dig Under");
 static const u8 sCardM1Desc_220[] = _("Deal 10 HP to a chosen\nfoe Bench Pokemon.");
 #define sCardM2Name_220 sCardM1Name_47
 #define sCardM2Desc_220 sCardM2Desc_35
-#define sCardName_221 sCardName_219
 #define sCardDesc_221 sCardDesc_94
 #define sCardM1Name_221 sCardM1Name_16
 #define sCardM1Desc_221 sCardM1Desc_1
 static const u8 sCardM2Name_221[] = _("Trip Over");
 #define sCardM2Desc_221 sCardM1Desc_27
-static const u8 sCardName_222[] = _("Dugtrio");
 #define sCardDesc_222 sCardDesc_19
 #define sCardM1Name_222 sCardM2Name_49
 #define sCardM1Desc_222 sCardM2Desc_5
 static const u8 sCardM2Name_222[] = _("Earthquake");
 static const u8 sCardM2Desc_222[] = _("Deals 10 HP to each of\nyour own Benched mon.");
-#define sCardName_223 sCardName_222
 #define sCardDesc_223 sCardDesc_94
 static const u8 sCardPwrName_223[] = _("Go Underground");
 static const u8 sCardPwrDesc_223[] = _("Prevents all attack damage\nwhile on your Bench.");
@@ -1283,25 +1087,21 @@ static const u8 sCardPwrName_224[] = _("Sinkhole");
 static const u8 sCardPwrDesc_224[] = _("Foe flips coin on retreat:\ntails deals 20 HP damage.");
 static const u8 sCardM1Name_224[] = _("Knock Down");
 #define sCardM1Desc_224 sCardM1Desc_27
-static const u8 sCardName_225[] = _("Mankey");
 #define sCardDesc_225 sCardDesc_20
 static const u8 sCardPwrName_225[] = _("Peek");
 static const u8 sCardPwrDesc_225[] = _("Reveal top card:\nBench a Basic, else bottom.");
 #define sCardM1Name_225 sCardM1Name_47
 #define sCardM1Desc_225 sCardM1Desc_1
-#define sCardName_226 sCardName_225
 #define sCardDesc_226 sCardDesc_94
 #define sCardPwrName_226 sCardPwrName_225
 #define sCardPwrDesc_226 sCardPwrDesc_225
 #define sCardM1Name_226 sCardM1Name_47
 #define sCardM1Desc_226 sCardM1Desc_1
-#define sCardName_227 sCardName_225
 #define sCardDesc_227 sCardDesc_21
 static const u8 sCardM1Name_227[] = _("Mischief");
 static const u8 sCardM1Desc_227[] = _("Foe shuffles hand\nand draws 3 cards.");
 static const u8 sCardM2Name_227[] = _("Anger");
 #define sCardM2Desc_227 sCardM1Desc_27
-static const u8 sCardName_228[] = _("Primeape");
 #define sCardDesc_228 sCardDesc_38
 #define sCardM1Name_228 sCardM1Name_26
 #define sCardM1Desc_228 sCardM1Desc_208
@@ -1313,35 +1113,29 @@ static const u8 sCardPwrName_229[] = _("Frenzy");
 static const u8 sCardPwrDesc_229[] = _("Deals +30 damage whenever\nthis Pokémon is Confused.");
 static const u8 sCardM1Name_229[] = _("Frenzied Attack");
 #define sCardM1Desc_229 sCardM2Desc_43
-static const u8 sCardName_230[] = _("Machop");
 #define sCardDesc_230 sCardDesc_37
 static const u8 sCardM1Name_230[] = _("Focused One Shot");
 static const u8 sCardM1Desc_230[] = _("Flip coin. Heads: next\nattack deals +30.");
 static const u8 sCardM2Name_230[] = _("Corkscrew Punch");
 #define sCardM2Desc_230 sCardM2Desc_1
-#define sCardName_231 sCardName_230
 #define sCardDesc_231 sCardDesc_1
 static const u8 sCardM1Name_231[] = _("Low Kick");
 #define sCardM1Desc_231 sCardM2Desc_35
-#define sCardName_232 sCardName_230
 #define sCardDesc_232 sCardDesc_21
 static const u8 sCardM1Name_232[] = _("Punch");
 #define sCardM1Desc_232 sCardM2Desc_35
 static const u8 sCardM2Name_232[] = _("Kick");
 #define sCardM2Desc_232 sCardM2Desc_1
-static const u8 sCardName_233[] = _("Machoke");
 #define sCardDesc_233 sCardDesc_38
 static const u8 sCardM1Name_233[] = _("Wicked Jab");
 #define sCardM1Desc_233 sCardM1Desc_11
 static const u8 sCardM2Name_233[] = _("Focus Blast");
 static const u8 sCardM2Desc_233[] = _("Flip coin. Heads: 20 HP\nto foe Active.");
-#define sCardName_234 sCardName_233
 #define sCardDesc_234 sCardDesc_3
 static const u8 sCardM1Name_234[] = _("Mega Kick");
 #define sCardM1Desc_234 sCardM2Desc_1
 static const u8 sCardM2Name_234[] = _("Steady Punch");
 #define sCardM2Desc_234 sCardM1Desc_27
-#define sCardName_235 sCardName_233
 #define sCardDesc_235 sCardDesc_5
 static const u8 sCardM1Name_235[] = _("Karate Chop");
 #define sCardM1Desc_235 sCardM2Desc_29
@@ -1353,13 +1147,11 @@ static const u8 sCardM1Name_236[] = _("Drag Off");
 static const u8 sCardM1Desc_236[] = _("20 HP. Switch foe Bench\nwith Active.");
 static const u8 sCardM2Name_236[] = _("Knock Back");
 static const u8 sCardM2Desc_236[] = _("30 HP. Switch foe Active\nwith a Benched mon.");
-static const u8 sCardName_237[] = _("Machamp");
 #define sCardDesc_237 sCardDesc_7
 static const u8 sCardM1Name_237[] = _("Seething Anger");
 static const u8 sCardM1Desc_237[] = _("Flip coin per damage\ncounter. +10 HP per head.");
 static const u8 sCardM2Name_237[] = _("Fling");
 static const u8 sCardM2Desc_237[] = _("50 HP. Switch foe Active\nwith a Benched mon.");
-#define sCardName_238 sCardName_237
 #define sCardDesc_238 sCardDesc_19
 static const u8 sCardPwrName_238[] = _("Strikes Back");
 static const u8 sCardPwrDesc_238[] = _("Deals 10 HP counter damage\nwhen hit by an attack.");
@@ -1371,73 +1163,60 @@ static const u8 sCardName_239[] = _("Dark Machamp");
 #define sCardM1Desc_239 sCardM2Desc_1
 #define sCardM2Name_239 sCardM2Name_237
 static const u8 sCardM2Desc_239[] = _("Return foe Active to\nhand (needs Bench).");
-static const u8 sCardName_240[] = _("Geodude");
 #define sCardDesc_240 sCardDesc_11
 #define sCardM1Name_240 sCardM1Name_1
 #define sCardM1Desc_240 sCardM1Desc_1
 static const u8 sCardM2Name_240[] = _("Harden");
 #define sCardM2Desc_240 sCardM2Desc_61
-#define sCardName_241 sCardName_240
 #define sCardDesc_241 sCardDesc_37
 static const u8 sCardM1Name_241[] = _("Stone Barrage");
 #define sCardM1Desc_241 sCardM1Desc_26
-static const u8 sCardName_242[] = _("Graveler");
 #define sCardDesc_242 sCardDesc_4
 static const u8 sCardM1Name_242[] = _("Boulder Smash");
 static const u8 sCardM1Desc_242[] = _("Flip 2 coins. Heads: 10 HP\nto chosen foe Bench mon.");
-#define sCardName_243 sCardName_242
 #define sCardDesc_243 sCardDesc_3
 #define sCardM1Name_243 sCardM1Name_241
 #define sCardM1Desc_243 sCardM1Desc_208
 #define sCardM2Name_243 sCardM2Name_222
 #define sCardM2Desc_243 sCardM2Desc_222
-#define sCardName_244 sCardName_242
 #define sCardDesc_244 sCardDesc_13
 #define sCardM1Name_244 sCardM2Name_240
 static const u8 sCardM1Desc_244[] = _("Reduce next attack\ndamage by 30.");
 static const u8 sCardM2Name_244[] = _("Rock Throw");
 #define sCardM2Desc_244 sCardM2Desc_5
-static const u8 sCardName_245[] = _("Golem");
 #define sCardDesc_245 sCardDesc_38
 static const u8 sCardM1Name_245[] = _("Avalanche");
 #define sCardM1Desc_245 sCardM1Desc_8
 #define sCardM2Name_245 sCardM2Name_70
 #define sCardM2Desc_245 sCardM2Desc_70
-#define sCardName_246 sCardName_245
 #define sCardDesc_246 sCardDesc_7
 #define sCardM1Name_246 sCardM1Name_17
 #define sCardM1Desc_246 sCardM2Desc_35
 static const u8 sCardM2Name_246[] = _("Rock Blast");
 static const u8 sCardM2Desc_246[] = _("Discard up to 2 Fighting\nEnergy; hit Bench 20.");
-static const u8 sCardName_247[] = _("Onix");
 #define sCardDesc_247 sCardDesc_1
 #define sCardM1Name_247 sCardM2Name_244
 #define sCardM1Desc_247 sCardM1Desc_1
 #define sCardM2Name_247 sCardM2Name_240
 #define sCardM2Desc_247 sCardM1Desc_244
-#define sCardName_248 sCardName_247
 #define sCardDesc_248 sCardDesc_6
 #define sCardM1Name_248 sCardM1Name_72
 #define sCardM1Desc_248 sCardM1Desc_11
 static const u8 sCardM2Name_248[] = _("Rock Seal");
 #define sCardM2Desc_248 sCardM1Desc_27
-static const u8 sCardName_249[] = _("Cubone");
 #define sCardDesc_249 sCardDesc_37
 static const u8 sCardM1Name_249[] = _("Snivel");
 #define sCardM1Desc_249 sCardM2Desc_61
 #define sCardM2Name_249 sCardM2Name_107
 #define sCardM2Desc_249 sCardM2Desc_107
-#define sCardName_250 sCardName_249
 #define sCardDesc_250 sCardDesc_11
 static const u8 sCardM1Name_250[] = _("Bone Toss");
 static const u8 sCardM1Desc_250[] = _("Flip coin. Heads: 30 HP;\ntails: 10 to foe Bench.");
-static const u8 sCardName_251[] = _("Marowak");
 #define sCardDesc_251 sCardDesc_3
 static const u8 sCardM1Name_251[] = _("Bonemerang");
 #define sCardM1Desc_251 sCardM2Desc_27
 static const u8 sCardM2Name_251[] = _("Call for Friend");
 static const u8 sCardM2Desc_251[] = _("Search deck for a\nFighting Basic to Bench.");
-#define sCardName_252 sCardName_251
 #define sCardDesc_252 sCardDesc_13
 static const u8 sCardM1Name_252[] = _("Bone Attack");
 #define sCardM1Desc_252 sCardM1Desc_25
@@ -1447,97 +1226,80 @@ static const u8 sCardName_253[] = _("Dark Marowak");
 #define sCardDesc_253 sCardDesc_6
 static const u8 sCardM1Name_253[] = _("Bone Headbutt");
 static const u8 sCardM1Desc_253[] = _("0-20 HP to each foe Bench,\nthen switch foe Active.");
-static const u8 sCardName_254[] = _("Hitmonlee");
 #define sCardDesc_254 sCardDesc_8
 #define sCardM1Name_254 sCardM2Name_28
 #define sCardM1Desc_254 sCardM2Desc_27
 static const u8 sCardM2Name_254[] = _("Rolling Kick");
 #define sCardM2Desc_254 sCardM1Desc_11
-#define sCardName_255 sCardName_254
 #define sCardDesc_255 sCardDesc_69
 static const u8 sCardM1Name_255[] = _("Stretch Kick");
 static const u8 sCardM1Desc_255[] = _("Deal 20 HP to a chosen\nfoe Bench Pokemon.");
 static const u8 sCardM2Name_255[] = _("High Jump Kick");
 #define sCardM2Desc_255 sCardM2Desc_29
-static const u8 sCardName_256[] = _("Hitmonchan");
 #define sCardDesc_256 sCardDesc_69
 static const u8 sCardM1Name_256[] = _("Mach Punch");
 static const u8 sCardM1Desc_256[] = _("Flip coin. Heads: 10 HP\nto chosen foe Bench.");
-#define sCardName_257 sCardName_256
 #define sCardDesc_257 sCardDesc_19
 static const u8 sCardM1Name_257[] = _("Jab");
 #define sCardM1Desc_257 sCardM2Desc_35
 static const u8 sCardM2Name_257[] = _("Special Punch");
 #define sCardM2Desc_257 sCardM2Desc_5
-static const u8 sCardName_258[] = _("Rhyhorn");
 #define sCardDesc_258 sCardDesc_11
 static const u8 sCardM1Name_258[] = _("Leer");
 #define sCardM1Desc_258 sCardM2Desc_61
 #define sCardM2Name_258 sCardM1Name_151
 #define sCardM2Desc_258 sCardM2Desc_1
-static const u8 sCardName_259[] = _("Rhydon");
 #define sCardDesc_259 sCardDesc_89
 static const u8 sCardM1Name_259[] = _("Mountain Breaker");
 static const u8 sCardM1Desc_259[] = _("Discard top 5 deck cards.\nAdd Fighting Energy to hand.");
 static const u8 sCardM2Name_259[] = _("One-Two Strike");
 #define sCardM2Desc_259 sCardM1Desc_27
-#define sCardName_260 sCardName_259
 #define sCardDesc_260 sCardDesc_13
 #define sCardM1Name_260 sCardM1Name_151
 #define sCardM1Desc_260 sCardM2Desc_1
 #define sCardM2Name_260 sCardM1Name_35
 static const u8 sCardM2Desc_260[] = _("20 HP to self. Switch foe\nActive even if this mon is KOed.");
-static const u8 sCardName_261[] = _("Kabuto");
 #define sCardDesc_261 sCardDesc_20
 static const u8 sCardPwrName_261[] = _("Kabuto Armor");
 static const u8 sCardPwrDesc_261[] = _("Halves all attack damage\ndone to this Pokémon.");
 #define sCardM1Name_261 sCardM1Name_47
 #define sCardM1Desc_261 sCardM1Desc_1
-#define sCardName_262 sCardName_261
 #define sCardDesc_262 sCardDesc_63
 static const u8 sCardPwrName_262[] = _("Fossilize");
 static const u8 sCardPwrDesc_262[] = _("Flip coin: heads devolves 1\nevolved Fossil Pokémon.");
 static const u8 sCardM1Name_262[] = _("Sharp Claws");
 #define sCardM1Desc_262 sCardM1Desc_27
-static const u8 sCardName_263[] = _("Kabutops");
 #define sCardDesc_263 sCardDesc_89
 static const u8 sCardM1Name_263[] = _("Sharp Sickle");
 #define sCardM1Desc_263 sCardM2Desc_1
 static const u8 sCardM2Name_263[] = _("Absorb");
 #define sCardM2Desc_263 sCardM1Desc_2
-static const u8 sCardName_264[] = _("Aerodactyl");
 #define sCardDesc_264 sCardDesc_24
 static const u8 sCardPwrName_264[] = _("Prehistoric Power");
 static const u8 sCardPwrDesc_264[] = _("Prevents playing Evolution\ncards while in play.");
 #define sCardM1Name_264 sCardM1Name_39
 #define sCardM1Desc_264 sCardM2Desc_1
-#define sCardName_265 sCardName_264
 #define sCardDesc_265 sCardDesc_38
 #define sCardM1Name_265 sCardM1Name_28
 #define sCardM1Desc_265 sCardM1Desc_12
 static const u8 sCardM2Name_265[] = _("Tailspin Attack");
 #define sCardM2Desc_265 sCardM1Desc_69
-static const u8 sCardName_266[] = _("Abra");
 #define sCardDesc_266 sCardDesc_37
 static const u8 sCardM1Name_266[] = _("Psychic Beam");
 static const u8 sCardM1Desc_266[] = _("10 HP to foe Active.\nFlip coin: discard Energy.");
-#define sCardName_267 sCardName_266
 #define sCardDesc_267 sCardDesc_11
 #define sCardM1Name_267 sCardM1Name_125
 #define sCardM1Desc_267 sCardM1Desc_11
-#define sCardName_268 sCardName_266
 #define sCardDesc_268 sCardDesc_21
 static const u8 sCardM1Name_268[] = _("Vanish");
 static const u8 sCardM1Desc_268[] = _("Return Abra to hand\n(requires a Bench).");
 #define sCardM2Name_268 sCardM1Name_125
 #define sCardM2Desc_268 sCardM1Desc_11
-static const u8 sCardName_269[] = _("Kadabra");
 #define sCardDesc_269 sCardDesc_13
 #define sCardM1Name_269 sCardM1Name_155
 #define sCardM1Desc_269 sCardM2Desc_79
 #define sCardM2Name_269 sCardM2Name_127
 #define sCardM2Desc_269 sCardM2Desc_29
-#define sCardName_270 sCardName_269
 #define sCardDesc_270 sCardDesc_69
 static const u8 sCardM1Name_270[] = _("Psycho Panic");
 #define sCardM1Desc_270 sCardM2Desc_1
@@ -1549,13 +1311,11 @@ static const u8 sCardPwrName_271[] = _("Matter Exchange");
 static const u8 sCardPwrDesc_271[] = _("Discard 1 card. Draw 2\nif it was a Pokémon.");
 static const u8 sCardM1Name_271[] = _("Mind Shock");
 #define sCardM1Desc_271 sCardM2Desc_1
-static const u8 sCardName_272[] = _("Alakazam");
 #define sCardDesc_272 sCardDesc_23
 static const u8 sCardPwrName_272[] = _("Damage Swap");
 static const u8 sCardPwrDesc_272[] = _("Move 10 HP damage between\nyour Pokémon in play.");
 #define sCardM1Name_272 sCardM1Name_86
 #define sCardM1Desc_272 sCardM1Desc_12
-#define sCardName_273 sCardName_272
 #define sCardDesc_273 sCardDesc_7
 #define sCardM1Name_273 sCardM1Name_270
 #define sCardM1Desc_273 sCardM2Desc_1
@@ -1567,31 +1327,26 @@ static const u8 sCardM1Name_274[] = _("Teleport Blast");
 static const u8 sCardM1Desc_274[] = _("30 HP. Switch this mon\nwith a Bench Pokemon.");
 #define sCardM2Name_274 sCardM1Name_271
 #define sCardM2Desc_274 sCardM2Desc_5
-static const u8 sCardName_275[] = _("Slowpoke");
 #define sCardDesc_275 sCardDesc_94
 #define sCardM1Name_275 sCardM1Name_137
 #define sCardM1Desc_275 sCardM1Desc_1
 #define sCardM2Name_275 sCardM1Name_130
 #define sCardM2Desc_275 sCardM1Desc_52
-#define sCardName_276 sCardName_275
 #define sCardDesc_276 sCardDesc_2
 static const u8 sCardM1Name_276[] = _("Afternoon Nap");
 static const u8 sCardM1Desc_276[] = _("Attach 1 Psychic Energy\nto Slowpoke; heal 10.");
 #define sCardM2Name_276 sCardM1Name_137
 #define sCardM2Desc_276 sCardM1Desc_1
-#define sCardName_277 sCardName_275
 #define sCardDesc_277 sCardDesc_20
 static const u8 sCardM1Name_277[] = _("Spacing Out");
 #define sCardM1Desc_277 sCardM1Desc_2
 static const u8 sCardM2Name_277[] = _("Scavenge");
 #define sCardM2Desc_277 sCardM2Desc_79
-static const u8 sCardName_278[] = _("Slowbro");
 #define sCardDesc_278 sCardDesc_38
 static const u8 sCardPwrName_278[] = _("Strange Behavior");
 static const u8 sCardPwrDesc_278[] = _("Transfer 10 HP damage from\nyour Pokémon to Slowbro.");
 #define sCardM1Name_278 sCardM1Name_125
 #define sCardM1Desc_278 sCardM1Desc_11
-#define sCardName_279 sCardName_278
 #define sCardDesc_279 sCardDesc_37
 static const u8 sCardM1Name_279[] = _("Big Yawn");
 #define sCardM1Desc_279 sCardM1Desc_42
@@ -1603,43 +1358,36 @@ static const u8 sCardPwrName_280[] = _("Reel In");
 static const u8 sCardPwrDesc_280[] = _("On play: recover up to 3\nPokemon from discard.");
 static const u8 sCardM1Name_280[] = _("Fickle Attack");
 #define sCardM1Desc_280 sCardM1Desc_27
-static const u8 sCardName_281[] = _("Gastly");
 #define sCardDesc_281 sCardDesc_1
 static const u8 sCardM1Name_281[] = _("Sleeping Gas");
 #define sCardM1Desc_281 sCardM1Desc_162
 static const u8 sCardM2Name_281[] = _("Destiny Bond");
 static const u8 sCardM2Desc_281[] = _("Discard 1 Energy: reduce\nnext hit; deal 10.");
-#define sCardName_282 sCardName_281
 #define sCardDesc_282 sCardDesc_20
 static const u8 sCardM1Name_282[] = _("Spookify");
 static const u8 sCardM1Desc_282[] = _("Foe Active can't\nattack next turn.");
 static const u8 sCardM2Name_282[] = _("Fade to Black");
 #define sCardM2Desc_282 sCardM1Desc_12
-#define sCardName_283 sCardName_281
 #define sCardDesc_283 sCardDesc_4
 static const u8 sCardM1Name_283[] = _("Lick");
 #define sCardM1Desc_283 sCardM1Desc_11
 static const u8 sCardM2Name_283[] = _("Energy Conversion");
 static const u8 sCardM2Desc_283[] = _("Discard 1 Energy: draw 2;\nGastly takes 10.");
-static const u8 sCardName_284[] = _("Haunter");
 #define sCardDesc_284 sCardDesc_89
 static const u8 sCardPwrName_284[] = _("Transparency");
 static const u8 sCardPwrDesc_284[] = _("Flip coin when attacked: if\nheads, prevent all damage.");
 static const u8 sCardM1Name_284[] = _("Nightmare");
 #define sCardM1Desc_284 sCardM1Desc_42
-#define sCardName_285 sCardName_284
 #define sCardDesc_285 sCardDesc_5
 #define sCardM1Name_285 sCardM1Name_64
 #define sCardM1Desc_285 sCardM1Desc_42
 static const u8 sCardM2Name_285[] = _("Dream Eater");
 #define sCardM2Desc_285 sCardM1Desc_42
-#define sCardName_286 sCardName_284
 #define sCardDesc_286 sCardDesc_69
 static const u8 sCardM1Name_286[] = _("Eerie Light");
 #define sCardM1Desc_286 sCardM1Desc_12
 static const u8 sCardM2Name_286[] = _("Grudge");
 #define sCardM2Desc_286 sCardM1Desc_27
-#define sCardName_287 sCardName_284
 #define sCardDesc_287 sCardDesc_38
 static const u8 sCardM1Name_287[] = _("Poltergeist");
 static const u8 sCardM1Desc_287[] = _("10 HP per Trainer card\nin the foe hand.");
@@ -1649,13 +1397,11 @@ static const u8 sCardName_288[] = _("Dark Haunter");
 #define sCardDesc_288 sCardDesc_6
 static const u8 sCardM1Name_288[] = _("Bother");
 #define sCardM1Desc_288 sCardM1Desc_27
-static const u8 sCardName_289[] = _("Gengar");
 #define sCardDesc_289 sCardDesc_23
 static const u8 sCardPwrName_289[] = _("Curse");
 static const u8 sCardPwrDesc_289[] = _("Move 10 HP damage between 2\nof opponent's Pokémon.");
 static const u8 sCardM1Name_289[] = _("Dark Mind");
 static const u8 sCardM1Desc_289[] = _("30 HP. Deals 10 HP to\n1 foe Benched mon.");
-#define sCardName_290 sCardName_289
 #define sCardDesc_290 sCardDesc_7
 static const u8 sCardPwrName_290[] = _("Power of Darkness");
 static const u8 sCardPwrDesc_290[] = _("Flip coin on play: heads\nreturns 1 foe mon to hand.");
@@ -1667,25 +1413,21 @@ static const u8 sCardPwrName_291[] = _("Play Tricks");
 static const u8 sCardPwrDesc_291[] = _("Redistribute damage among\nopponent's Pokémon.");
 static const u8 sCardM1Name_291[] = _("Push Aside");
 static const u8 sCardM1Desc_291[] = _("Flip coin. Heads: foe\nshuffles 1 card away.");
-static const u8 sCardName_292[] = _("Drowzee");
 #define sCardDesc_292 sCardDesc_2
 static const u8 sCardPwrName_292[] = _("Long-Distance Hypnosis");
 static const u8 sCardPwrDesc_292[] = _("Flip coin: heads puts foe\nto Sleep; tails sleeps you.");
 #define sCardM1Name_292 sCardM1Name_284
 #define sCardM1Desc_292 sCardM1Desc_42
-#define sCardName_293 sCardName_292
 #define sCardDesc_293 sCardDesc_1
 #define sCardM1Name_293 sCardM2Name_115
 #define sCardM1Desc_293 sCardM1Desc_1
 #define sCardM2Name_293 sCardM1Name_86
 #define sCardM2Desc_293 sCardM1Desc_12
-static const u8 sCardName_294[] = _("Hypno");
 #define sCardDesc_294 sCardDesc_38
 static const u8 sCardPwrName_294[] = _("Puppet Master");
 static const u8 sCardPwrDesc_294[] = _("Allows Clefairy Doll to use\nHypno's attacks.");
 #define sCardM1Name_294 sCardM1Name_271
 #define sCardM1Desc_294 sCardM2Desc_1
-#define sCardName_295 sCardName_294
 #define sCardDesc_295 sCardDesc_19
 static const u8 sCardM1Name_295[] = _("Prophecy");
 static const u8 sCardM1Desc_295[] = _("Reorder top 3 deck\ncards, Trainers first.");
@@ -1709,55 +1451,46 @@ static const u8 sCardPwrName_298[] = _("Invisible Wall");
 static const u8 sCardPwrDesc_298[] = _("Blocks attacks that deal\n30 or more HP damage.");
 static const u8 sCardM1Name_298[] = _("Meditate");
 #define sCardM1Desc_298 sCardM2Desc_107
-static const u8 sCardName_299[] = _("Jynx");
 #define sCardDesc_299 sCardDesc_24
 static const u8 sCardM1Name_299[] = _("Ice Punch");
 #define sCardM1Desc_299 sCardM1Desc_11
 static const u8 sCardM2Name_299[] = _("Cold Breath");
 #define sCardM2Desc_299 sCardM1Desc_162
-#define sCardName_300 sCardName_299
 #define sCardDesc_300 sCardDesc_38
 #define sCardM1Name_300 sCardM1Name_119
 #define sCardM1Desc_300 sCardM1Desc_26
 #define sCardM2Name_300 sCardM1Name_298
 #define sCardM2Desc_300 sCardM2Desc_107
-#define sCardName_301 sCardName_299
 #define sCardDesc_301 sCardDesc_5
 #define sCardM1Name_301 sCardM2Name_115
 #define sCardM1Desc_301 sCardM1Desc_1
 #define sCardM2Name_301 sCardM1Name_119
 #define sCardM2Desc_301 sCardM1Desc_208
-static const u8 sCardName_302[] = _("Mewtwo");
 #define sCardDesc_302 sCardDesc_7
 #define sCardM1Name_302 sCardM2Name_202
 static const u8 sCardM1Desc_302[] = _("Attach 1 Psychic Energy\nto Mewtwo and draw 1.");
 static const u8 sCardM2Name_302[] = _("Telekinesis");
 static const u8 sCardM2Desc_302[] = _("Deal 30 HP to foe\nActive, ignore Weakness.");
-#define sCardName_303 sCardName_302
 #define sCardDesc_303 sCardDesc_24
 #define sCardM1Name_303 sCardM1Name_126
 #define sCardM1Desc_303 sCardM1Desc_100
 static const u8 sCardM2Name_303[] = _("Barrier");
 static const u8 sCardM2Desc_303[] = _("Discard Psychic Energy.\nPrevent foe effects next turn.");
-#define sCardName_304 sCardName_302
 #define sCardDesc_304 sCardDesc_8
 static const u8 sCardM1Name_304[] = _("Psycrush");
 #define sCardM1Desc_304 sCardM1Desc_26
 #define sCardM2Name_304 sCardM2Name_127
 #define sCardM2Desc_304 sCardM2Desc_29
-#define sCardName_305 sCardName_302
 #define sCardDesc_305 sCardDesc_94
 static const u8 sCardM1Name_305[] = _("Energy Absorption");
 static const u8 sCardM1Desc_305[] = _("Attach 2 Psychic\nEnergy to Mewtwo.");
 static const u8 sCardM2Name_305[] = _("Psyburn");
 #define sCardM2Desc_305 sCardM2Desc_5
-#define sCardName_306 sCardName_302
 #define sCardDesc_306 sCardDesc_94
 #define sCardM1Name_306 sCardM1Name_305
 #define sCardM1Desc_306 sCardM1Desc_305
 #define sCardM2Name_306 sCardM2Name_305
 #define sCardM2Desc_306 sCardM2Desc_5
-#define sCardName_307 sCardName_302
 #define sCardDesc_307 sCardDesc_89
 static const u8 sCardM1Name_307[] = _("Complete Recovery");
 #define sCardM1Desc_307 sCardM1Desc_2
@@ -1769,73 +1502,60 @@ static const u8 sCardPwrName_308[] = _("Dark Wave");
 static const u8 sCardPwrDesc_308[] = _("Your Dark Pokemon deal\n+0, +10 or +20 damage.");
 static const u8 sCardM1Name_308[] = _("Dark Amplification");
 static const u8 sCardM1Desc_308[] = _("Flip coin per Dark Bench\nmon. +20 HP per head.");
-static const u8 sCardName_309[] = _("Mew");
 #define sCardDesc_309 sCardDesc_94
 static const u8 sCardPwrName_309[] = _("Neutralizing Shield");
 static const u8 sCardPwrDesc_309[] = _("Blocks attacks from evolved\nPokémon completely.");
 #define sCardM1Name_309 sCardM1Name_125
 #define sCardM1Desc_309 sCardM1Desc_11
-#define sCardName_310 sCardName_309
 #define sCardDesc_310 sCardDesc_7
 static const u8 sCardM1Name_310[] = _("Mystery Attack");
 static const u8 sCardM1Desc_310[] = _("Random 10-30 HP and\na random condition.");
-#define sCardName_311 sCardName_309
 #define sCardDesc_311 sCardDesc_89
 static const u8 sCardM1Name_311[] = _("Psywave");
 #define sCardM1Desc_311 sCardM1Desc_26
 static const u8 sCardM2Name_311[] = _("Devolution Beam");
 static const u8 sCardM2Desc_311[] = _("Devolve foe Active\nand return its top card.");
-static const u8 sCardName_312[] = _("Pidgey");
 #define sCardDesc_312 sCardDesc_16
 #define sCardM1Name_312 sCardM1Name_14
 static const u8 sCardM1Desc_312[] = _("10 HP. Switch foe Active\nwith a Benched mon.");
-#define sCardName_313 sCardName_312
 #define sCardDesc_313 sCardDesc_37
 static const u8 sCardM1Name_313[] = _("Gust");
 #define sCardM1Desc_313 sCardM1Desc_1
 #define sCardM2Name_313 sCardM1Name_94
 #define sCardM2Desc_313 sCardM1Desc_27
-static const u8 sCardName_314[] = _("Pidgeotto");
 #define sCardDesc_314 sCardDesc_3
 #define sCardM1Name_314 sCardM1Name_14
 #define sCardM1Desc_314 sCardM1Desc_14
 static const u8 sCardM2Name_314[] = _("Mirror Move");
 static const u8 sCardM2Desc_314[] = _("Equal to own damage,\nup to 40 HP.");
-#define sCardName_315 sCardName_314
 #define sCardDesc_315 sCardDesc_4
 static const u8 sCardM1Name_315[] = _("Twister");
 #define sCardM1Desc_315 sCardM1Desc_27
 #define sCardM2Name_315 sCardM2Name_182
 #define sCardM2Desc_315 sCardM2Desc_182
-static const u8 sCardName_316[] = _("Pidgeot");
 #define sCardDesc_316 sCardDesc_89
 static const u8 sCardM1Name_316[] = _("Slicing Wind");
 static const u8 sCardM1Desc_316[] = _("Deal 30 HP to a random\nfoe Pokemon.");
 static const u8 sCardM2Name_316[] = _("Gale");
 static const u8 sCardM2Desc_316[] = _("Switch this mon and foe\nActive with random Bench.");
-#define sCardName_317 sCardName_316
 #define sCardDesc_317 sCardDesc_69
 #define sCardM1Name_317 sCardM1Name_39
 #define sCardM1Desc_317 sCardM2Desc_35
 static const u8 sCardM2Name_317[] = _("Hurricane");
 #define sCardM2Desc_317 sCardM2Desc_1
-static const u8 sCardName_318[] = _("Rattata");
 #define sCardDesc_318 sCardDesc_1
 #define sCardM1Name_318 sCardM1Name_21
 #define sCardM1Desc_318 sCardM2Desc_35
-#define sCardName_319 sCardName_318
 #define sCardDesc_319 sCardDesc_21
 static const u8 sCardPwrName_319[] = _("Trickery");
 static const u8 sCardPwrDesc_319[] = _("Reveal top 2: take a\nTrainer; bottom the rest.");
 #define sCardM1Name_319 sCardM1Name_94
 #define sCardM1Desc_319 sCardM1Desc_27
-#define sCardName_320 sCardName_318
 #define sCardDesc_320 sCardDesc_37
 #define sCardM1Name_320 sCardM1Name_47
 #define sCardM1Desc_320 sCardM1Desc_1
 #define sCardM2Name_320 sCardM1Name_25
 #define sCardM2Desc_320 sCardM1Desc_25
-static const u8 sCardName_321[] = _("Raticate");
 #define sCardDesc_321 sCardDesc_5
 #define sCardM1Name_321 sCardM1Name_21
 #define sCardM1Desc_321 sCardM2Desc_35
@@ -1847,31 +1567,26 @@ static const u8 sCardName_322[] = _("Dark Raticate");
 #define sCardM1Desc_322 sCardM2Desc_35
 static const u8 sCardM2Name_322[] = _("Hyper Fang");
 #define sCardM2Desc_322 sCardM1Desc_27
-static const u8 sCardName_323[] = _("Spearow");
 #define sCardDesc_323 sCardDesc_11
 #define sCardM1Name_323 sCardM1Name_16
 #define sCardM1Desc_323 sCardM1Desc_1
 #define sCardM2Name_323 sCardM1Name_39
 #define sCardM2Desc_323 sCardM2Desc_35
-#define sCardName_324 sCardName_323
 #define sCardDesc_324 sCardDesc_16
 static const u8 sCardM1Name_324[] = _("Fury Attack");
 #define sCardM1Desc_324 sCardM1Desc_26
 #define sCardM2Name_324 sCardM1Name_313
 #define sCardM2Desc_324 sCardM1Desc_1
-#define sCardName_325 sCardName_323
 #define sCardDesc_325 sCardDesc_37
 #define sCardM1Name_325 sCardM1Name_16
 #define sCardM1Desc_325 sCardM1Desc_1
 #define sCardM2Name_325 sCardM2Name_314
 #define sCardM2Desc_325 sCardM2Desc_314
-static const u8 sCardName_326[] = _("Fearow");
 #define sCardDesc_326 sCardDesc_3
 #define sCardM1Name_326 sCardM1Name_94
 #define sCardM1Desc_326 sCardM1Desc_27
 static const u8 sCardM2Name_326[] = _("Drill Descent");
 #define sCardM2Desc_326 sCardM1Desc_27
-#define sCardName_327 sCardName_326
 #define sCardDesc_327 sCardDesc_4
 #define sCardM1Name_327 sCardM2Name_101
 #define sCardM1Desc_327 sCardM2Desc_101
@@ -1883,19 +1598,16 @@ static const u8 sCardM1Name_328[] = _("Fly High");
 #define sCardM1Desc_328 sCardM1Desc_31
 static const u8 sCardM2Name_328[] = _("Drill Dive");
 #define sCardM2Desc_328 sCardM2Desc_5
-static const u8 sCardName_329[] = _("Clefairy");
 #define sCardDesc_329 sCardDesc_89
 #define sCardM1Name_329 sCardM1Name_162
 #define sCardM1Desc_329 sCardM1Desc_162
 static const u8 sCardM2Name_329[] = _("Metronome");
 static const u8 sCardM2Desc_329[] = _("Deal foe Active's\nstrongest attack damage.");
-#define sCardName_330 sCardName_329
 #define sCardDesc_330 sCardDesc_13
 static const u8 sCardM1Name_330[] = _("Follow Me");
 static const u8 sCardM1Desc_330[] = _("Switch foe's Bench\nwith its Active.");
 static const u8 sCardM2Name_330[] = _("Shining Fingers");
 #define sCardM2Desc_330 sCardM1Desc_42
-static const u8 sCardName_331[] = _("Clefable");
 #define sCardDesc_331 sCardDesc_23
 #define sCardM1Name_331 sCardM2Name_329
 #define sCardM1Desc_331 sCardM2Desc_329
@@ -1907,61 +1619,50 @@ static const u8 sCardPwrName_332[] = _("Darkness Veil");
 static const u8 sCardPwrDesc_332[] = _("Dark Active takes 0, 10\nor 20 less damage.");
 static const u8 sCardM1Name_332[] = _("Dark Song");
 static const u8 sCardM1Desc_332[] = _("Flip coin. Heads: foe Asleep\nand 10 HP to foe Bench.");
-static const u8 sCardName_333[] = _("Jigglypuff");
 #define sCardDesc_333 sCardDesc_94
 #define sCardM1Name_333 sCardM1Name_3
 #define sCardM1Desc_333 sCardM1Desc_2
 static const u8 sCardM2Name_333[] = _("Double-edge");
 static const u8 sCardM2Desc_333[] = _("This mon does 40 HP\ndamage to itself.");
-#define sCardName_334 sCardName_333
 #define sCardDesc_334 sCardDesc_16
 static const u8 sCardM1Name_334[] = _("Friendship Song");
 static const u8 sCardM1Desc_334[] = _("Flip coin. Heads: put a\nrandom Basic on Bench.");
 static const u8 sCardM2Name_334[] = _("Expand");
 #define sCardM2Desc_334 sCardM1Desc_80
-#define sCardName_335 sCardName_333
 #define sCardDesc_335 sCardDesc_11
 static const u8 sCardM1Name_335[] = _("Lullaby");
 #define sCardM1Desc_335 sCardM1Desc_42
 #define sCardM2Name_335 sCardM2Name_115
 #define sCardM2Desc_335 sCardM2Desc_35
-static const u8 sCardName_336[] = _("Wigglytuff");
 #define sCardDesc_336 sCardDesc_8
 #define sCardM1Name_336 sCardM1Name_335
 #define sCardM1Desc_336 sCardM1Desc_42
 static const u8 sCardM2Name_336[] = _("Do the Wave");
 #define sCardM2Desc_336 sCardM1Desc_27
-#define sCardName_337 sCardName_336
 #define sCardDesc_337 sCardDesc_69
 static const u8 sCardPwrName_337[] = _("Helping Hand");
 static const u8 sCardPwrDesc_337[] = _("Flip coin on Bench: heads\ncures Active mon status.");
 #define sCardM1Name_337 sCardM2Name_334
 #define sCardM1Desc_337 sCardM1Desc_80
-static const u8 sCardName_338[] = _("Meowth");
 #define sCardDesc_338 sCardDesc_2
 static const u8 sCardM1Name_338[] = _("Coin Hurl");
 static const u8 sCardM1Desc_338[] = _("Flip coin. Heads: 20 HP\nto chosen foe Bench.");
-#define sCardName_339 sCardName_338
 #define sCardDesc_339 sCardDesc_63
 static const u8 sCardM1Name_339[] = _("Cat Punch");
 static const u8 sCardM1Desc_339[] = _("Deal 20 HP to a random\nfoe Pokemon.");
-#define sCardName_340 sCardName_338
 #define sCardDesc_340 sCardDesc_94
 #define sCardM1Name_340 sCardM1Name_47
 #define sCardM1Desc_340 sCardM1Desc_1
 static const u8 sCardM2Name_340[] = _("Clear Profit");
 static const u8 sCardM2Desc_340[] = _("Flip until tails: draw\n1 per head (max 4).");
-#define sCardName_341 sCardName_338
 #define sCardDesc_341 sCardDesc_20
 static const u8 sCardM1Name_341[] = _("Pay Day");
 static const u8 sCardM1Desc_341[] = _("Flip coin. Heads: draw\n1 card.");
-#define sCardName_342 sCardName_338
 #define sCardDesc_342 sCardDesc_1
 #define sCardM1Name_342 sCardM1Name_21
 #define sCardM1Desc_342 sCardM1Desc_1
 #define sCardM2Name_342 sCardM1Name_26
 #define sCardM2Desc_342 sCardM1Desc_26
-static const u8 sCardName_343[] = _("Persian");
 #define sCardDesc_343 sCardDesc_38
 #define sCardM1Name_343 sCardM1Name_47
 #define sCardM1Desc_343 sCardM2Desc_35
@@ -1979,129 +1680,107 @@ static const u8 sCardDesc_345[] = _("Promo Pokémon\nCommon Rarity");
 #define sCardM1Desc_345 sCardM1Desc_344
 #define sCardM2Name_345 sCardM2Name_344
 #define sCardM2Desc_345 sCardM1Desc_15
-static const u8 sCardName_346[] = _("Farfetch'd");
 #define sCardDesc_346 sCardDesc_13
 static const u8 sCardM1Name_346[] = _("Leek Slap");
 #define sCardM1Desc_346 sCardM1Desc_27
 static const u8 sCardM2Name_346[] = _("Pot Smash");
 #define sCardM2Desc_346 sCardM2Desc_1
-#define sCardName_347 sCardName_346
 #define sCardDesc_347 sCardDesc_94
 #define sCardM1Name_347 sCardM1Name_346
 #define sCardM1Desc_347 sCardM1Desc_27
 #define sCardM2Name_347 sCardM2Name_346
 #define sCardM2Desc_347 sCardM2Desc_1
-static const u8 sCardName_348[] = _("Doduo");
 #define sCardDesc_348 sCardDesc_37
 #define sCardM1Name_348 sCardM1Name_80
 #define sCardM1Desc_348 sCardM1Desc_80
 #define sCardM2Name_348 sCardM1Name_16
 #define sCardM2Desc_348 sCardM2Desc_35
-#define sCardName_349 sCardName_348
 #define sCardDesc_349 sCardDesc_16
 #define sCardM1Name_349 sCardM1Name_324
 #define sCardM1Desc_349 sCardM1Desc_26
-static const u8 sCardName_350[] = _("Dodrio");
 #define sCardDesc_350 sCardDesc_3
 #define sCardM1Name_350 sCardM1Name_97
 #define sCardM1Desc_350 sCardM2Desc_35
 static const u8 sCardM2Name_350[] = _("Tri Attack");
 #define sCardM2Desc_350 sCardM1Desc_208
-#define sCardName_351 sCardName_350
 #define sCardDesc_351 sCardDesc_4
 static const u8 sCardPwrName_351[] = _("Retreat Aid");
 static const u8 sCardPwrDesc_351[] = _("Reduces Active Pokémon's\nRetreat Cost by 1 Energy.");
 #define sCardM1Name_351 sCardM2Name_107
 #define sCardM1Desc_351 sCardM2Desc_107
-static const u8 sCardName_352[] = _("Lickitung");
 #define sCardDesc_352 sCardDesc_38
 #define sCardM1Name_352 sCardM1Name_283
 #define sCardM1Desc_352 sCardM1Desc_11
 #define sCardM2Name_352 sCardM1Name_101
 #define sCardM2Desc_352 sCardM1Desc_27
-#define sCardName_353 sCardName_352
 #define sCardDesc_353 sCardDesc_6
 static const u8 sCardM1Name_353[] = _("Tongue Wrap");
 #define sCardM1Desc_353 sCardM1Desc_11
 #define sCardM2Name_353 sCardM1Name_28
 #define sCardM2Desc_353 sCardM1Desc_12
-static const u8 sCardName_354[] = _("Chansey");
 #define sCardDesc_354 sCardDesc_6
 #define sCardM1Name_354 sCardM1Name_162
 #define sCardM1Desc_354 sCardM1Desc_162
 #define sCardM2Name_354 sCardM1Name_119
 #define sCardM2Desc_354 sCardM1Desc_208
-#define sCardName_355 sCardName_354
 #define sCardDesc_355 sCardDesc_19
 static const u8 sCardM1Name_355[] = _("Scrunch");
 #define sCardM1Desc_355 sCardM1Desc_244
 #define sCardM2Name_355 sCardM2Name_333
 static const u8 sCardM2Desc_355[] = _("This mon does 80 HP\ndamage to itself.");
-static const u8 sCardName_356[] = _("Kangaskhan");
 #define sCardDesc_356 sCardDesc_6
 #define sCardM1Name_356 sCardM1Name_21
 #define sCardM1Desc_356 sCardM2Desc_35
 static const u8 sCardM2Name_356[] = _("Tail Drop");
 static const u8 sCardM2Desc_356[] = _("Flip 2 coins. Both must be\nheads or attack does 0.");
-#define sCardName_357 sCardName_356
 #define sCardDesc_357 sCardDesc_94
 static const u8 sCardM1Name_357[] = _("Dizzy Punch");
 #define sCardM1Desc_357 sCardM1Desc_26
 #define sCardM2Name_357 sCardM2Name_29
 #define sCardM2Desc_357 sCardM2Desc_1
-#define sCardName_358 sCardName_356
 #define sCardDesc_358 sCardDesc_8
 static const u8 sCardM1Name_358[] = _("Fetch");
 static const u8 sCardM1Desc_358[] = _("Draw 1 card; draw 2 at\nfull HP.");
 static const u8 sCardM2Name_358[] = _("Comet Punch");
 #define sCardM2Desc_358 sCardM1Desc_208
-static const u8 sCardName_359[] = _("Tauros");
 #define sCardDesc_359 sCardDesc_63
 #define sCardM1Name_359 sCardM1Name_101
 #define sCardM1Desc_359 sCardM1Desc_27
 static const u8 sCardM2Name_359[] = _("Rampage");
 #define sCardM2Desc_359 sCardM2Desc_107
-#define sCardName_360 sCardName_359
 #define sCardDesc_360 sCardDesc_20
 static const u8 sCardM1Name_360[] = _("Kicking and Stamping");
 static const u8 sCardM1Desc_360[] = _("Flip coin. Heads: +10 HP;\ntails: switch foe Active.");
-static const u8 sCardName_361[] = _("Ditto");
 #define sCardDesc_361 sCardDesc_89
 #define sCardM1Name_361 sCardM2Name_115
 #define sCardM1Desc_361 sCardM1Desc_1
 static const u8 sCardM2Name_361[] = _("Morph");
 #define sCardM2Desc_361 sCardM1Desc_2
-static const u8 sCardName_362[] = _("Eevee");
 #define sCardDesc_362 sCardDesc_4
 #define sCardM1Name_362 sCardM1Name_177
 #define sCardM1Desc_362 sCardM1Desc_1
 #define sCardM2Name_362 sCardM1Name_91
 #define sCardM2Desc_362 sCardM1Desc_27
-#define sCardName_363 sCardName_362
 #define sCardDesc_363 sCardDesc_21
 #define sCardM1Name_363 sCardM1Name_1
 #define sCardM1Desc_363 sCardM1Desc_1
 #define sCardM2Name_363 sCardM1Name_215
 #define sCardM2Desc_363 sCardM1Desc_106
-#define sCardName_364 sCardName_362
 #define sCardDesc_364 sCardDesc_1
 #define sCardM1Name_364 sCardM1Name_25
 #define sCardM1Desc_364 sCardM1Desc_25
 #define sCardM2Name_364 sCardM1Name_94
 #define sCardM2Desc_364 sCardM1Desc_27
-static const u8 sCardName_365[] = _("Porygon");
 #define sCardDesc_365 sCardDesc_5
 static const u8 sCardM1Name_365[] = _("Conversion 1");
 static const u8 sCardM1Desc_365[] = _("Change Porygon's type\nto the foe's type.");
 static const u8 sCardM2Name_365[] = _("Conversion 2");
 static const u8 sCardM2Desc_365[] = _("Change type; reduce\nnext damage by 10.");
-#define sCardName_366 sCardName_365
 #define sCardDesc_366 sCardDesc_38
 static const u8 sCardM1Name_366[] = _("3-D Attack");
 #define sCardM1Desc_366 sCardM1Desc_26
 #define sCardM2Name_366 sCardM2Name_365
 #define sCardM2Desc_366 sCardM2Desc_365
-#define sCardName_367 sCardName_365
 #define sCardDesc_367 sCardDesc_2
 #define sCardM1Name_367 sCardM1Name_365
 #define sCardM1Desc_367 sCardM1Desc_365
@@ -2113,13 +1792,11 @@ static const u8 sCardM1Name_368[] = _("Texture Magic");
 static const u8 sCardM1Desc_368[] = _("Copy foe's type, then\ndraw 1 card.");
 #define sCardM2Name_368 sCardM1Name_366
 #define sCardM2Desc_368 sCardM1Desc_208
-static const u8 sCardName_369[] = _("Snorlax");
 #define sCardDesc_369 sCardDesc_19
 static const u8 sCardPwrName_369[] = _("Thick Skinned");
 static const u8 sCardPwrDesc_369[] = _("Immune to Asleep, Confused,\nParalyzed, and Poisoned.");
 #define sCardM1Name_369 sCardM2Name_131
 #define sCardM1Desc_369 sCardM1Desc_11
-#define sCardName_370 sCardName_369
 #define sCardDesc_370 sCardDesc_69
 static const u8 sCardPwrName_370[] = _("Guard");
 static const u8 sCardPwrDesc_370[] = _("Prevents Defending Pokémon\nfrom retreating.");
@@ -2131,15 +1808,12 @@ static const u8 sCardM1Name_371[] = _("Eat");
 static const u8 sCardM1Desc_371[] = _("Heal 20 HP; if full,\ndeal 20 to foe Active.");
 #define sCardM2Name_371 sCardM1Name_17
 #define sCardM2Desc_371 sCardM1Desc_27
-static const u8 sCardName_372[] = _("Dratini");
 #define sCardDesc_372 sCardDesc_11
 #define sCardM1Name_372 sCardM2Name_115
 #define sCardM1Desc_372 sCardM1Desc_1
-#define sCardName_373 sCardName_372
 #define sCardDesc_373 sCardDesc_2
 #define sCardM1Name_373 sCardM2Name_20
 #define sCardM1Desc_373 sCardM1Desc_11
-static const u8 sCardName_374[] = _("Dragonair");
 #define sCardDesc_374 sCardDesc_8
 static const u8 sCardM1Name_374[] = _("Slam");
 #define sCardM1Desc_374 sCardM2Desc_27
@@ -2151,19 +1825,16 @@ static const u8 sCardPwrName_375[] = _("Evolutionary Light");
 static const u8 sCardPwrDesc_375[] = _("Search deck for 1 Evolution\ncard once per turn.");
 static const u8 sCardM1Name_375[] = _("Tail Strike");
 #define sCardM1Desc_375 sCardM1Desc_27
-static const u8 sCardName_376[] = _("Dragonite");
 #define sCardDesc_376 sCardDesc_7
 static const u8 sCardPwrName_376[] = _("Healing Wind");
 static const u8 sCardPwrDesc_376[] = _("Heals 20 HP from each of\nyour Pokémon when played.");
 #define sCardM1Name_376 sCardM1Name_374
 #define sCardM1Desc_376 sCardM2Desc_27
-#define sCardName_377 sCardName_376
 #define sCardDesc_377 sCardDesc_94
 static const u8 sCardPwrName_377[] = _("Special Delivery");
 static const u8 sCardPwrDesc_377[] = _("Put 1 hand card on top\nof deck, then draw 2.");
 static const u8 sCardM1Name_377[] = _("Supersonic Flight");
 #define sCardM1Desc_377 sCardM1Desc_27
-#define sCardName_378 sCardName_376
 #define sCardDesc_378 sCardDesc_8
 static const u8 sCardPwrName_378[] = _("Step In");
 static const u8 sCardPwrDesc_378[] = _("Switch this Benched Pokémon\ninto the Active Spot.");
@@ -2175,13 +1846,11 @@ static const u8 sCardPwrName_379[] = _("Summon Minions");
 static const u8 sCardPwrDesc_379[] = _("Put up to 2 Basic Pokémon\nfrom deck onto Bench.");
 static const u8 sCardM1Name_379[] = _("Giant Tail");
 #define sCardM1Desc_379 sCardM1Desc_27
-static const u8 sCardName_380[] = _("Togepi");
 #define sCardDesc_380 sCardDesc_94
 #define sCardM1Name_380 sCardM1Name_249
 #define sCardM1Desc_380 sCardM2Desc_61
 static const u8 sCardM2Name_380[] = _("Mini-Metronome");
 static const u8 sCardM2Desc_380[] = _("Flip coin. Heads: copy\nfoe Active's attack.");
-static const u8 sCardName_381[] = _("Lugia");
 #define sCardDesc_381 sCardDesc_7
 static const u8 sCardM1Name_381[] = _("Aeroblast");
 static const u8 sCardM1Desc_381[] = _("Flip 2 coins. Deals +20 HP\nfor each head.");
@@ -2287,157 +1956,88 @@ static const u8 sCardName_431[] = _("The Rocket's Trap");
 static const u8 sCardDesc_431[] = _("Flip a coin.\nIf heads, shuffle\n3 foe hand cards.");
 
 // TCG species surrogates
-static const u8 sCardName_432[] = _("Absol");
 #define sCardDesc_432 sCardDesc_94
-static const u8 sCardName_433[] = _("Aggron");
 #define sCardDesc_433 sCardDesc_94
-static const u8 sCardName_434[] = _("Aipom");
 #define sCardDesc_434 sCardDesc_94
-static const u8 sCardName_435[] = _("Altaria");
 #define sCardDesc_435 sCardDesc_94
-static const u8 sCardName_436[] = _("Ambipom");
 #define sCardDesc_436 sCardDesc_94
-static const u8 sCardName_437[] = _("Ampharos");
 #define sCardDesc_437 sCardDesc_94
-static const u8 sCardName_438[] = _("Annihilape");
 #define sCardDesc_438 sCardDesc_94
-static const u8 sCardName_439[] = _("Anorith");
 #define sCardDesc_439 sCardDesc_94
 static const u8 sCardName_440[] = _("Hisuian Arcanine");
 #define sCardDesc_440 sCardDesc_94
-static const u8 sCardName_441[] = _("Ariados");
 #define sCardDesc_441 sCardDesc_94
-static const u8 sCardName_442[] = _("Aron");
 #define sCardDesc_442 sCardDesc_94
-static const u8 sCardName_443[] = _("Azumarill");
 #define sCardDesc_443 sCardDesc_94
-static const u8 sCardName_444[] = _("Azurill");
 #define sCardDesc_444 sCardDesc_94
-static const u8 sCardName_445[] = _("Bagon");
 #define sCardDesc_445 sCardDesc_94
-static const u8 sCardName_446[] = _("Baltoy");
 #define sCardDesc_446 sCardDesc_94
-static const u8 sCardName_447[] = _("Barboach");
 #define sCardDesc_447 sCardDesc_94
-static const u8 sCardName_448[] = _("Bayleef");
 #define sCardDesc_448 sCardDesc_94
-static const u8 sCardName_449[] = _("Beautifly");
 #define sCardDesc_449 sCardDesc_94
-static const u8 sCardName_450[] = _("Beldum");
 #define sCardDesc_450 sCardDesc_94
-static const u8 sCardName_451[] = _("Bellossom");
 #define sCardDesc_451 sCardDesc_94
-static const u8 sCardName_452[] = _("Blaziken");
 #define sCardDesc_452 sCardDesc_94
-static const u8 sCardName_453[] = _("Blissey");
 #define sCardDesc_453 sCardDesc_94
-static const u8 sCardName_454[] = _("Breloom");
 #define sCardDesc_454 sCardDesc_94
-static const u8 sCardName_455[] = _("Cacnea");
 #define sCardDesc_455 sCardDesc_94
-static const u8 sCardName_456[] = _("Camerupt");
 #define sCardDesc_456 sCardDesc_94
-static const u8 sCardName_457[] = _("Carvanha");
 #define sCardDesc_457 sCardDesc_94
-static const u8 sCardName_458[] = _("Castform");
 #define sCardDesc_458 sCardDesc_94
-#define sCardName_459 sCardName_458
 #define sCardDesc_459 sCardDesc_94
-static const u8 sCardName_460[] = _("Chikorita");
 #define sCardDesc_460 sCardDesc_94
-static const u8 sCardName_461[] = _("Chimecho");
 #define sCardDesc_461 sCardDesc_94
-static const u8 sCardName_462[] = _("Chinchou");
 #define sCardDesc_462 sCardDesc_94
-static const u8 sCardName_463[] = _("Clamperl");
 #define sCardDesc_463 sCardDesc_94
-static const u8 sCardName_464[] = _("Claydol");
 #define sCardDesc_464 sCardDesc_94
-static const u8 sCardName_465[] = _("Clodsire");
 #define sCardDesc_465 sCardDesc_94
-static const u8 sCardName_466[] = _("Corphish");
 #define sCardDesc_466 sCardDesc_94
-static const u8 sCardName_467[] = _("Corsola");
 #define sCardDesc_467 sCardDesc_94
-static const u8 sCardName_468[] = _("Crawdaunt");
 #define sCardDesc_468 sCardDesc_94
-static const u8 sCardName_469[] = _("Crobat");
 #define sCardDesc_469 sCardDesc_94
-static const u8 sCardName_470[] = _("Croconaw");
 #define sCardDesc_470 sCardDesc_94
-static const u8 sCardName_471[] = _("Cyndaquil");
 #define sCardDesc_471 sCardDesc_94
-static const u8 sCardName_472[] = _("Delcatty");
 #define sCardDesc_472 sCardDesc_94
-static const u8 sCardName_473[] = _("Delibird");
 #define sCardDesc_473 sCardDesc_94
 static const u8 sCardName_474[] = _("Alolan Diglett");
 #define sCardDesc_474 sCardDesc_94
-static const u8 sCardName_475[] = _("Donphan");
 #define sCardDesc_475 sCardDesc_94
-static const u8 sCardName_476[] = _("Dudunsparce");
 #define sCardDesc_476 sCardDesc_94
-#define sCardName_477 sCardName_476
 #define sCardDesc_477 sCardDesc_94
 static const u8 sCardName_478[] = _("Alolan Dugtrio");
 #define sCardDesc_478 sCardDesc_94
-static const u8 sCardName_479[] = _("Dunsparce");
 #define sCardDesc_479 sCardDesc_94
-static const u8 sCardName_480[] = _("Dusclops");
 #define sCardDesc_480 sCardDesc_94
-static const u8 sCardName_481[] = _("Dusknoir");
 #define sCardDesc_481 sCardDesc_94
-static const u8 sCardName_482[] = _("Duskull");
 #define sCardDesc_482 sCardDesc_94
-static const u8 sCardName_483[] = _("Dustox");
 #define sCardDesc_483 sCardDesc_94
-static const u8 sCardName_484[] = _("Electivire");
 #define sCardDesc_484 sCardDesc_94
-static const u8 sCardName_485[] = _("Electrike");
 #define sCardDesc_485 sCardDesc_94
 static const u8 sCardName_486[] = _("Hisuian Electrode");
 #define sCardDesc_486 sCardDesc_94
-static const u8 sCardName_487[] = _("Elekid");
 #define sCardDesc_487 sCardDesc_94
-static const u8 sCardName_488[] = _("Espeon");
 #define sCardDesc_488 sCardDesc_94
 static const u8 sCardName_489[] = _("Alolan Exeggutor");
 #define sCardDesc_489 sCardDesc_94
-static const u8 sCardName_490[] = _("Feebas");
 #define sCardDesc_490 sCardDesc_94
-static const u8 sCardName_491[] = _("Feraligatr");
 #define sCardDesc_491 sCardDesc_94
-static const u8 sCardName_492[] = _("Flaaffy");
 #define sCardDesc_492 sCardDesc_94
-static const u8 sCardName_493[] = _("Flygon");
 #define sCardDesc_493 sCardDesc_94
-static const u8 sCardName_494[] = _("Forretress");
 #define sCardDesc_494 sCardDesc_94
-static const u8 sCardName_495[] = _("Froslass");
 #define sCardDesc_495 sCardDesc_94
-static const u8 sCardName_496[] = _("Furret");
 #define sCardDesc_496 sCardDesc_94
-static const u8 sCardName_497[] = _("Gallade");
 #define sCardDesc_497 sCardDesc_94
-static const u8 sCardName_498[] = _("Gardevoir");
 #define sCardDesc_498 sCardDesc_94
 static const u8 sCardName_499[] = _("Alolan Geodude");
 #define sCardDesc_499 sCardDesc_94
-static const u8 sCardName_500[] = _("Girafarig");
 #define sCardDesc_500 sCardDesc_94
-static const u8 sCardName_501[] = _("Glaceon");
 #define sCardDesc_501 sCardDesc_94
-static const u8 sCardName_502[] = _("Glalie");
 #define sCardDesc_502 sCardDesc_94
-static const u8 sCardName_503[] = _("Gligar");
 #define sCardDesc_503 sCardDesc_94
-static const u8 sCardName_504[] = _("Gliscor");
 #define sCardDesc_504 sCardDesc_94
 static const u8 sCardName_505[] = _("Alolan Golem");
 #define sCardDesc_505 sCardDesc_94
-static const u8 sCardName_506[] = _("Gorebyss");
 #define sCardDesc_506 sCardDesc_94
-static const u8 sCardName_507[] = _("Granbull");
 #define sCardDesc_507 sCardDesc_94
 static const u8 sCardName_508[] = _("Alolan Graveler");
 #define sCardDesc_508 sCardDesc_94
@@ -2445,189 +2045,107 @@ static const u8 sCardName_509[] = _("Alolan Grimer");
 #define sCardDesc_509 sCardDesc_94
 static const u8 sCardName_510[] = _("Hisuian Growlithe");
 #define sCardDesc_510 sCardDesc_94
-static const u8 sCardName_511[] = _("Grumpig");
 #define sCardDesc_511 sCardDesc_94
-static const u8 sCardName_512[] = _("Gulpin");
 #define sCardDesc_512 sCardDesc_94
-static const u8 sCardName_513[] = _("Happiny");
 #define sCardDesc_513 sCardDesc_94
-static const u8 sCardName_514[] = _("Hariyama");
 #define sCardDesc_514 sCardDesc_94
-static const u8 sCardName_515[] = _("Heracross");
 #define sCardDesc_515 sCardDesc_94
-static const u8 sCardName_516[] = _("Hitmontop");
 #define sCardDesc_516 sCardDesc_94
-static const u8 sCardName_517[] = _("Honchkrow");
 #define sCardDesc_517 sCardDesc_94
-static const u8 sCardName_518[] = _("Hoothoot");
 #define sCardDesc_518 sCardDesc_94
-static const u8 sCardName_519[] = _("Hoppip");
 #define sCardDesc_519 sCardDesc_94
-static const u8 sCardName_520[] = _("Houndoom");
 #define sCardDesc_520 sCardDesc_94
-static const u8 sCardName_521[] = _("Houndour");
 #define sCardDesc_521 sCardDesc_94
-static const u8 sCardName_522[] = _("Huntail");
 #define sCardDesc_522 sCardDesc_94
-static const u8 sCardName_523[] = _("Igglybuff");
 #define sCardDesc_523 sCardDesc_94
-static const u8 sCardName_524[] = _("Illumise");
 #define sCardDesc_524 sCardDesc_94
-static const u8 sCardName_525[] = _("Jumpluff");
 #define sCardDesc_525 sCardDesc_94
-static const u8 sCardName_526[] = _("Kecleon");
 #define sCardDesc_526 sCardDesc_94
-static const u8 sCardName_527[] = _("Kingdra");
 #define sCardDesc_527 sCardDesc_94
-static const u8 sCardName_528[] = _("Kleavor");
 #define sCardDesc_528 sCardDesc_94
-static const u8 sCardName_529[] = _("Lanturn");
 #define sCardDesc_529 sCardDesc_94
-static const u8 sCardName_530[] = _("Larvitar");
 #define sCardDesc_530 sCardDesc_94
-static const u8 sCardName_531[] = _("Leafeon");
 #define sCardDesc_531 sCardDesc_94
-static const u8 sCardName_532[] = _("Ledian");
 #define sCardDesc_532 sCardDesc_94
-static const u8 sCardName_533[] = _("Ledyba");
 #define sCardDesc_533 sCardDesc_94
-static const u8 sCardName_534[] = _("Lickilicky");
 #define sCardDesc_534 sCardDesc_94
-static const u8 sCardName_535[] = _("Lileep");
 #define sCardDesc_535 sCardDesc_94
-static const u8 sCardName_536[] = _("Lombre");
 #define sCardDesc_536 sCardDesc_94
-static const u8 sCardName_537[] = _("Lotad");
 #define sCardDesc_537 sCardDesc_94
-static const u8 sCardName_538[] = _("Loudred");
 #define sCardDesc_538 sCardDesc_94
-static const u8 sCardName_539[] = _("Ludicolo");
 #define sCardDesc_539 sCardDesc_94
-static const u8 sCardName_540[] = _("Lunatone");
 #define sCardDesc_540 sCardDesc_94
-static const u8 sCardName_541[] = _("Luvdisc");
 #define sCardDesc_541 sCardDesc_94
-static const u8 sCardName_542[] = _("Magby");
 #define sCardDesc_542 sCardDesc_94
-static const u8 sCardName_543[] = _("Magcargo");
 #define sCardDesc_543 sCardDesc_94
-static const u8 sCardName_544[] = _("Magmortar");
 #define sCardDesc_544 sCardDesc_94
-static const u8 sCardName_545[] = _("Magnezone");
 #define sCardDesc_545 sCardDesc_94
-static const u8 sCardName_546[] = _("Makuhita");
 #define sCardDesc_546 sCardDesc_94
-static const u8 sCardName_547[] = _("Mamoswine");
 #define sCardDesc_547 sCardDesc_94
-static const u8 sCardName_548[] = _("Manectric");
 #define sCardDesc_548 sCardDesc_94
-static const u8 sCardName_549[] = _("Mantine");
 #define sCardDesc_549 sCardDesc_94
-static const u8 sCardName_550[] = _("Mantyke");
 #define sCardDesc_550 sCardDesc_94
-static const u8 sCardName_551[] = _("Mareep");
 #define sCardDesc_551 sCardDesc_94
 static const u8 sCardName_552[] = _("Alolan Marowak");
 #define sCardDesc_552 sCardDesc_94
-static const u8 sCardName_553[] = _("Masquerain");
 #define sCardDesc_553 sCardDesc_94
-static const u8 sCardName_554[] = _("Mawile");
 #define sCardDesc_554 sCardDesc_94
-static const u8 sCardName_555[] = _("Medicham");
 #define sCardDesc_555 sCardDesc_94
-static const u8 sCardName_556[] = _("Meditite");
 #define sCardDesc_556 sCardDesc_94
-static const u8 sCardName_557[] = _("Meganium");
 #define sCardDesc_557 sCardDesc_94
 static const u8 sCardName_558[] = _("Alolan Meowth");
 #define sCardDesc_558 sCardDesc_94
-static const u8 sCardName_559[] = _("Metagross");
 #define sCardDesc_559 sCardDesc_94
-static const u8 sCardName_560[] = _("Mightyena");
 #define sCardDesc_560 sCardDesc_94
-static const u8 sCardName_561[] = _("Milotic");
 #define sCardDesc_561 sCardDesc_94
-static const u8 sCardName_562[] = _("Miltank");
 #define sCardDesc_562 sCardDesc_94
-static const u8 sCardName_563[] = _("Minun");
 #define sCardDesc_563 sCardDesc_94
-static const u8 sCardName_564[] = _("Misdreavus");
 #define sCardDesc_564 sCardDesc_94
-static const u8 sCardName_565[] = _("Mismagius");
 #define sCardDesc_565 sCardDesc_94
 static const u8 sCardName_566[] = _("Galarian Mr Mime");
 #define sCardDesc_566 sCardDesc_94
 static const u8 sCardName_567[] = _("Mr. Rime");
 #define sCardDesc_567 sCardDesc_94
-static const u8 sCardName_568[] = _("Mudkip");
 #define sCardDesc_568 sCardDesc_94
 static const u8 sCardName_569[] = _("Alolan Muk");
 #define sCardDesc_569 sCardDesc_94
-static const u8 sCardName_570[] = _("Munchlax");
 #define sCardDesc_570 sCardDesc_94
-static const u8 sCardName_571[] = _("Murkrow");
 #define sCardDesc_571 sCardDesc_94
-static const u8 sCardName_572[] = _("Natu");
 #define sCardDesc_572 sCardDesc_94
-static const u8 sCardName_573[] = _("Nincada");
 #define sCardDesc_573 sCardDesc_94
 static const u8 sCardName_574[] = _("Alolan Ninetales");
 #define sCardDesc_574 sCardDesc_94
-static const u8 sCardName_575[] = _("Noctowl");
 #define sCardDesc_575 sCardDesc_94
-static const u8 sCardName_576[] = _("Noivern");
 #define sCardDesc_576 sCardDesc_94
-static const u8 sCardName_577[] = _("Nosepass");
 #define sCardDesc_577 sCardDesc_94
-static const u8 sCardName_578[] = _("Numel");
 #define sCardDesc_578 sCardDesc_94
-static const u8 sCardName_579[] = _("Obstagoon");
 #define sCardDesc_579 sCardDesc_94
-static const u8 sCardName_580[] = _("Octillery");
 #define sCardDesc_580 sCardDesc_94
-static const u8 sCardName_581[] = _("Overqwil");
 #define sCardDesc_581 sCardDesc_94
-static const u8 sCardName_582[] = _("Pelipper");
 #define sCardDesc_582 sCardDesc_94
-static const u8 sCardName_583[] = _("Perrserker");
 #define sCardDesc_583 sCardDesc_94
 static const u8 sCardName_584[] = _("Alolan Persian");
 #define sCardDesc_584 sCardDesc_94
-static const u8 sCardName_585[] = _("Phanpy");
 #define sCardDesc_585 sCardDesc_94
-static const u8 sCardName_586[] = _("Pichu");
 #define sCardDesc_586 sCardDesc_94
-#define sCardName_587 sCardName_176
 #define sCardDesc_587 sCardDesc_94
-static const u8 sCardName_588[] = _("Piloswine");
 #define sCardDesc_588 sCardDesc_94
-static const u8 sCardName_589[] = _("Pineco");
 #define sCardDesc_589 sCardDesc_94
-static const u8 sCardName_590[] = _("Plusle");
 #define sCardDesc_590 sCardDesc_94
-static const u8 sCardName_591[] = _("Politoed");
 #define sCardDesc_591 sCardDesc_94
-static const u8 sCardName_592[] = _("Poochyena");
 #define sCardDesc_592 sCardDesc_94
-static const u8 sCardName_593[] = _("Porygon2");
 #define sCardDesc_593 sCardDesc_94
-#define sCardName_594 sCardName_365
+static const u8 sCardName_594[] = _("Porygon");
 #define sCardDesc_594 sCardDesc_94
-static const u8 sCardName_595[] = _("Probopass");
 #define sCardDesc_595 sCardDesc_94
-static const u8 sCardName_596[] = _("Pupitar");
 #define sCardDesc_596 sCardDesc_94
-static const u8 sCardName_597[] = _("Quagsire");
 #define sCardDesc_597 sCardDesc_94
-static const u8 sCardName_598[] = _("Quilava");
 #define sCardDesc_598 sCardDesc_94
-static const u8 sCardName_599[] = _("Qwilfish");
 #define sCardDesc_599 sCardDesc_94
 static const u8 sCardName_600[] = _("Hisuian Qwilfish");
 #define sCardDesc_600 sCardDesc_94
 static const u8 sCardName_601[] = _("Alolan Raichu");
 #define sCardDesc_601 sCardDesc_94
-static const u8 sCardName_602[] = _("Ralts");
 #define sCardDesc_602 sCardDesc_94
 static const u8 sCardName_603[] = _("Galarian Rapidash");
 #define sCardDesc_603 sCardDesc_94
@@ -2635,241 +2153,135 @@ static const u8 sCardName_604[] = _("Alolan Raticate");
 #define sCardDesc_604 sCardDesc_94
 static const u8 sCardName_605[] = _("Alolan Rattata");
 #define sCardDesc_605 sCardDesc_94
-static const u8 sCardName_606[] = _("Relicanth");
 #define sCardDesc_606 sCardDesc_94
-static const u8 sCardName_607[] = _("Remoraid");
 #define sCardDesc_607 sCardDesc_94
-static const u8 sCardName_608[] = _("Rhyperior");
 #define sCardDesc_608 sCardDesc_94
-static const u8 sCardName_609[] = _("Roselia");
 #define sCardDesc_609 sCardDesc_94
-static const u8 sCardName_610[] = _("Roserade");
 #define sCardDesc_610 sCardDesc_94
-static const u8 sCardName_611[] = _("Sableye");
 #define sCardDesc_611 sCardDesc_94
-static const u8 sCardName_612[] = _("Salamence");
 #define sCardDesc_612 sCardDesc_94
 static const u8 sCardName_613[] = _("Alolan Sandshrew");
 #define sCardDesc_613 sCardDesc_94
 static const u8 sCardName_614[] = _("Alolan Sandslash");
 #define sCardDesc_614 sCardDesc_94
-static const u8 sCardName_615[] = _("Scizor");
 #define sCardDesc_615 sCardDesc_94
-static const u8 sCardName_616[] = _("Seedot");
 #define sCardDesc_616 sCardDesc_94
-static const u8 sCardName_617[] = _("Sentret");
 #define sCardDesc_617 sCardDesc_94
-static const u8 sCardName_618[] = _("Seviper");
 #define sCardDesc_618 sCardDesc_94
-static const u8 sCardName_619[] = _("Sharpedo");
 #define sCardDesc_619 sCardDesc_94
-static const u8 sCardName_620[] = _("Shedinja");
 #define sCardDesc_620 sCardDesc_94
-static const u8 sCardName_621[] = _("Shelgon");
 #define sCardDesc_621 sCardDesc_94
-static const u8 sCardName_622[] = _("Shroomish");
 #define sCardDesc_622 sCardDesc_94
-static const u8 sCardName_623[] = _("Shuckle");
 #define sCardDesc_623 sCardDesc_94
-static const u8 sCardName_624[] = _("Shuppet");
 #define sCardDesc_624 sCardDesc_94
 static const u8 sCardName_625[] = _("Sirfetch'D");
 #define sCardDesc_625 sCardDesc_94
-static const u8 sCardName_626[] = _("Skarmory");
 #define sCardDesc_626 sCardDesc_94
-static const u8 sCardName_627[] = _("Skiploom");
 #define sCardDesc_627 sCardDesc_94
-static const u8 sCardName_628[] = _("Skitty");
 #define sCardDesc_628 sCardDesc_94
-static const u8 sCardName_629[] = _("Slaking");
 #define sCardDesc_629 sCardDesc_94
-static const u8 sCardName_630[] = _("Slakoth");
 #define sCardDesc_630 sCardDesc_94
 static const u8 sCardName_631[] = _("Galarian Slowbro");
 #define sCardDesc_631 sCardDesc_94
-static const u8 sCardName_632[] = _("Slowking");
 #define sCardDesc_632 sCardDesc_94
 static const u8 sCardName_633[] = _("Galarian Slowking");
 #define sCardDesc_633 sCardDesc_94
-static const u8 sCardName_634[] = _("Slugma");
 #define sCardDesc_634 sCardDesc_94
-static const u8 sCardName_635[] = _("Smeargle");
 #define sCardDesc_635 sCardDesc_94
-static const u8 sCardName_636[] = _("Smoochum");
 #define sCardDesc_636 sCardDesc_94
-static const u8 sCardName_637[] = _("Sneasel");
 #define sCardDesc_637 sCardDesc_94
 static const u8 sCardName_638[] = _("Hisuian Sneasel");
 #define sCardDesc_638 sCardDesc_94
-static const u8 sCardName_639[] = _("Sneasler");
 #define sCardDesc_639 sCardDesc_94
-static const u8 sCardName_640[] = _("Snorunt");
 #define sCardDesc_640 sCardDesc_94
-static const u8 sCardName_641[] = _("Snubbull");
 #define sCardDesc_641 sCardDesc_94
-static const u8 sCardName_642[] = _("Solrock");
 #define sCardDesc_642 sCardDesc_94
-static const u8 sCardName_643[] = _("Spheal");
 #define sCardDesc_643 sCardDesc_94
-static const u8 sCardName_644[] = _("Spinarak");
 #define sCardDesc_644 sCardDesc_94
-static const u8 sCardName_645[] = _("Spinda");
 #define sCardDesc_645 sCardDesc_94
-static const u8 sCardName_646[] = _("Spoink");
 #define sCardDesc_646 sCardDesc_94
-static const u8 sCardName_647[] = _("Stantler");
 #define sCardDesc_647 sCardDesc_94
-static const u8 sCardName_648[] = _("Steelix");
 #define sCardDesc_648 sCardDesc_94
-static const u8 sCardName_649[] = _("Sudowoodo");
 #define sCardDesc_649 sCardDesc_94
-static const u8 sCardName_650[] = _("Sunflora");
 #define sCardDesc_650 sCardDesc_94
-static const u8 sCardName_651[] = _("Sunkern");
 #define sCardDesc_651 sCardDesc_94
-static const u8 sCardName_652[] = _("Surskit");
 #define sCardDesc_652 sCardDesc_94
-static const u8 sCardName_653[] = _("Swablu");
 #define sCardDesc_653 sCardDesc_94
-static const u8 sCardName_654[] = _("Swalot");
 #define sCardDesc_654 sCardDesc_94
-static const u8 sCardName_655[] = _("Swampert");
 #define sCardDesc_655 sCardDesc_94
-static const u8 sCardName_656[] = _("Swellow");
 #define sCardDesc_656 sCardDesc_94
-static const u8 sCardName_657[] = _("Swinub");
 #define sCardDesc_657 sCardDesc_94
-static const u8 sCardName_658[] = _("Sylveon");
 #define sCardDesc_658 sCardDesc_94
-static const u8 sCardName_659[] = _("Taillow");
 #define sCardDesc_659 sCardDesc_94
-static const u8 sCardName_660[] = _("Tangrowth");
 #define sCardDesc_660 sCardDesc_94
 static const u8 sCardName_661[] = _("Paldean Tauros");
 #define sCardDesc_661 sCardDesc_94
 #define sCardName_662 sCardName_661
 #define sCardDesc_662 sCardDesc_94
-static const u8 sCardName_663[] = _("Teddiursa");
 #define sCardDesc_663 sCardDesc_94
-static const u8 sCardName_664[] = _("Togekiss");
 #define sCardDesc_664 sCardDesc_94
-static const u8 sCardName_665[] = _("Togetic");
 #define sCardDesc_665 sCardDesc_94
-static const u8 sCardName_666[] = _("Torchic");
 #define sCardDesc_666 sCardDesc_94
-static const u8 sCardName_667[] = _("Torkoal");
 #define sCardDesc_667 sCardDesc_94
-static const u8 sCardName_668[] = _("Totodile");
 #define sCardDesc_668 sCardDesc_94
-static const u8 sCardName_669[] = _("Trapinch");
 #define sCardDesc_669 sCardDesc_94
-static const u8 sCardName_670[] = _("Treecko");
 #define sCardDesc_670 sCardDesc_94
-static const u8 sCardName_671[] = _("Tropius");
 #define sCardDesc_671 sCardDesc_94
-static const u8 sCardName_672[] = _("Typhlosion");
 #define sCardDesc_672 sCardDesc_94
 static const u8 sCardName_673[] = _("Hisuian Typhlosion");
 #define sCardDesc_673 sCardDesc_94
-static const u8 sCardName_674[] = _("Tyranitar");
 #define sCardDesc_674 sCardDesc_94
-static const u8 sCardName_675[] = _("Tyrogue");
 #define sCardDesc_675 sCardDesc_94
-static const u8 sCardName_676[] = _("Umbreon");
 #define sCardDesc_676 sCardDesc_94
-static const u8 sCardName_677[] = _("Unown");
 #define sCardDesc_677 sCardDesc_94
-#define sCardName_678 sCardName_677
 #define sCardDesc_678 sCardDesc_94
-#define sCardName_679 sCardName_677
 #define sCardDesc_679 sCardDesc_94
-#define sCardName_680 sCardName_677
 #define sCardDesc_680 sCardDesc_94
-#define sCardName_681 sCardName_677
 #define sCardDesc_681 sCardDesc_94
-#define sCardName_682 sCardName_677
 #define sCardDesc_682 sCardDesc_94
-#define sCardName_683 sCardName_677
 #define sCardDesc_683 sCardDesc_94
-#define sCardName_684 sCardName_677
 #define sCardDesc_684 sCardDesc_94
-#define sCardName_685 sCardName_677
 #define sCardDesc_685 sCardDesc_94
-#define sCardName_686 sCardName_677
 #define sCardDesc_686 sCardDesc_94
-#define sCardName_687 sCardName_677
 #define sCardDesc_687 sCardDesc_94
-#define sCardName_688 sCardName_677
 #define sCardDesc_688 sCardDesc_94
-#define sCardName_689 sCardName_677
 #define sCardDesc_689 sCardDesc_94
-#define sCardName_690 sCardName_677
 #define sCardDesc_690 sCardDesc_94
-#define sCardName_691 sCardName_677
 #define sCardDesc_691 sCardDesc_94
-#define sCardName_692 sCardName_677
 #define sCardDesc_692 sCardDesc_94
-#define sCardName_693 sCardName_677
 #define sCardDesc_693 sCardDesc_94
-#define sCardName_694 sCardName_677
 #define sCardDesc_694 sCardDesc_94
-#define sCardName_695 sCardName_677
 #define sCardDesc_695 sCardDesc_94
-#define sCardName_696 sCardName_677
 #define sCardDesc_696 sCardDesc_94
-#define sCardName_697 sCardName_677
 #define sCardDesc_697 sCardDesc_94
-#define sCardName_698 sCardName_677
 #define sCardDesc_698 sCardDesc_94
-#define sCardName_699 sCardName_677
 #define sCardDesc_699 sCardDesc_94
-static const u8 sCardName_700[] = _("Ursaluna");
 #define sCardDesc_700 sCardDesc_94
-#define sCardName_701 sCardName_700
 #define sCardDesc_701 sCardDesc_94
-static const u8 sCardName_702[] = _("Ursaring");
 #define sCardDesc_702 sCardDesc_94
-static const u8 sCardName_703[] = _("Vibrava");
 #define sCardDesc_703 sCardDesc_94
-static const u8 sCardName_704[] = _("Volbeat");
 #define sCardDesc_704 sCardDesc_94
 static const u8 sCardName_705[] = _("Hisuian Voltorb");
 #define sCardDesc_705 sCardDesc_94
 static const u8 sCardName_706[] = _("Alolan Vulpix");
 #define sCardDesc_706 sCardDesc_94
-static const u8 sCardName_707[] = _("Wailmer");
 #define sCardDesc_707 sCardDesc_94
-static const u8 sCardName_708[] = _("Wailord");
 #define sCardDesc_708 sCardDesc_94
-static const u8 sCardName_709[] = _("Weavile");
 #define sCardDesc_709 sCardDesc_94
 static const u8 sCardName_710[] = _("Galarian Weezing");
 #define sCardDesc_710 sCardDesc_94
-static const u8 sCardName_711[] = _("Whiscash");
 #define sCardDesc_711 sCardDesc_94
-static const u8 sCardName_712[] = _("Whismur");
 #define sCardDesc_712 sCardDesc_94
-static const u8 sCardName_713[] = _("Wingull");
 #define sCardDesc_713 sCardDesc_94
-static const u8 sCardName_714[] = _("Wobbuffet");
 #define sCardDesc_714 sCardDesc_94
-static const u8 sCardName_715[] = _("Wooper");
 #define sCardDesc_715 sCardDesc_94
-static const u8 sCardName_716[] = _("Wurmple");
 #define sCardDesc_716 sCardDesc_94
-static const u8 sCardName_717[] = _("Wynaut");
 #define sCardDesc_717 sCardDesc_94
-static const u8 sCardName_718[] = _("Wyrdeer");
 #define sCardDesc_718 sCardDesc_94
-static const u8 sCardName_719[] = _("Xatu");
 #define sCardDesc_719 sCardDesc_94
-static const u8 sCardName_720[] = _("Yanma");
 #define sCardDesc_720 sCardDesc_94
-static const u8 sCardName_721[] = _("Yanmega");
 #define sCardDesc_721 sCardDesc_94
-static const u8 sCardName_722[] = _("Zangoose");
 #define sCardDesc_722 sCardDesc_94
-static const u8 sCardName_723[] = _("Zigzagoon");
 #define sCardDesc_723 sCardDesc_94
 
 const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
@@ -2878,7 +2290,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 1,
         .setCode = 'B',
         .setNumber = 1,
-        .name = sCardName_1,
+        .name = NULL,
         .species = SPECIES_BULBASAUR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -2911,7 +2323,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 2,
         .setCode = 'A',
         .setNumber = 1,
-        .name = sCardName_2,
+        .name = NULL,
         .species = SPECIES_BULBASAUR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -2944,7 +2356,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 3,
         .setCode = 'S',
         .setNumber = 1,
-        .name = sCardName_3,
+        .name = NULL,
         .species = SPECIES_BULBASAUR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -2977,7 +2389,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 4,
         .setCode = 'P',
         .setNumber = 1,
-        .name = sCardName_4,
+        .name = NULL,
         .species = SPECIES_IVYSAUR,
         .preEvoSpecies = SPECIES_BULBASAUR,
         .equivItemId = ITEM_NONE,
@@ -3010,7 +2422,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 5,
         .setCode = 'B',
         .setNumber = 2,
-        .name = sCardName_5,
+        .name = NULL,
         .species = SPECIES_IVYSAUR,
         .preEvoSpecies = SPECIES_BULBASAUR,
         .equivItemId = ITEM_NONE,
@@ -3076,7 +2488,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 7,
         .setCode = 'M',
         .setNumber = 1,
-        .name = sCardName_7,
+        .name = NULL,
         .species = SPECIES_VENUSAUR,
         .preEvoSpecies = SPECIES_IVYSAUR,
         .equivItemId = ITEM_NONE,
@@ -3109,7 +2521,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 8,
         .setCode = 'L',
         .setNumber = 1,
-        .name = sCardName_8,
+        .name = NULL,
         .species = SPECIES_VENUSAUR,
         .preEvoSpecies = SPECIES_IVYSAUR,
         .equivItemId = ITEM_NONE,
@@ -3142,7 +2554,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 9,
         .setCode = 'M',
         .setNumber = 2,
-        .name = sCardName_9,
+        .name = NULL,
         .species = SPECIES_VENUSAUR,
         .preEvoSpecies = SPECIES_IVYSAUR,
         .equivItemId = ITEM_NONE,
@@ -3208,7 +2620,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 11,
         .setCode = 'L',
         .setNumber = 2,
-        .name = sCardName_11,
+        .name = NULL,
         .species = SPECIES_CATERPIE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -3241,7 +2653,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 12,
         .setCode = 'P',
         .setNumber = 2,
-        .name = sCardName_12,
+        .name = NULL,
         .species = SPECIES_METAPOD,
         .preEvoSpecies = SPECIES_CATERPIE,
         .equivItemId = ITEM_NONE,
@@ -3274,7 +2686,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 13,
         .setCode = 'L',
         .setNumber = 3,
-        .name = sCardName_13,
+        .name = NULL,
         .species = SPECIES_METAPOD,
         .preEvoSpecies = SPECIES_CATERPIE,
         .equivItemId = ITEM_NONE,
@@ -3307,7 +2719,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 14,
         .setCode = 'L',
         .setNumber = 4,
-        .name = sCardName_14,
+        .name = NULL,
         .species = SPECIES_BUTTERFREE,
         .preEvoSpecies = SPECIES_METAPOD,
         .equivItemId = ITEM_NONE,
@@ -3340,7 +2752,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 15,
         .setCode = 'B',
         .setNumber = 3,
-        .name = sCardName_15,
+        .name = NULL,
         .species = SPECIES_WEEDLE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -3373,7 +2785,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 16,
         .setCode = 'P',
         .setNumber = 3,
-        .name = sCardName_16,
+        .name = NULL,
         .species = SPECIES_WEEDLE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -3406,7 +2818,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 17,
         .setCode = 'P',
         .setNumber = 4,
-        .name = sCardName_17,
+        .name = NULL,
         .species = SPECIES_KAKUNA,
         .preEvoSpecies = SPECIES_WEEDLE,
         .equivItemId = ITEM_NONE,
@@ -3439,7 +2851,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 18,
         .setCode = 'B',
         .setNumber = 4,
-        .name = sCardName_18,
+        .name = NULL,
         .species = SPECIES_KAKUNA,
         .preEvoSpecies = SPECIES_WEEDLE,
         .equivItemId = ITEM_NONE,
@@ -3472,7 +2884,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 19,
         .setCode = 'B',
         .setNumber = 5,
-        .name = sCardName_19,
+        .name = NULL,
         .species = SPECIES_BEEDRILL,
         .preEvoSpecies = SPECIES_KAKUNA,
         .equivItemId = ITEM_NONE,
@@ -3505,7 +2917,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 20,
         .setCode = 'F',
         .setNumber = 1,
-        .name = sCardName_20,
+        .name = NULL,
         .species = SPECIES_EKANS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -3538,7 +2950,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 21,
         .setCode = 'R',
         .setNumber = 1,
-        .name = sCardName_21,
+        .name = NULL,
         .species = SPECIES_EKANS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -3571,7 +2983,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 22,
         .setCode = 'P',
         .setNumber = 5,
-        .name = sCardName_22,
+        .name = NULL,
         .species = SPECIES_ARBOK,
         .preEvoSpecies = SPECIES_EKANS,
         .equivItemId = ITEM_NONE,
@@ -3604,7 +3016,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 23,
         .setCode = 'F',
         .setNumber = 2,
-        .name = sCardName_23,
+        .name = NULL,
         .species = SPECIES_ARBOK,
         .preEvoSpecies = SPECIES_EKANS,
         .equivItemId = ITEM_NONE,
@@ -3670,7 +3082,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 25,
         .setCode = 'P',
         .setNumber = 6,
-        .name = sCardName_25,
+        .name = NULL,
         .species = SPECIES_NIDORAN_F,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -3703,7 +3115,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 26,
         .setCode = 'L',
         .setNumber = 5,
-        .name = sCardName_26,
+        .name = NULL,
         .species = SPECIES_NIDORAN_F,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -3736,7 +3148,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 27,
         .setCode = 'P',
         .setNumber = 7,
-        .name = sCardName_27,
+        .name = NULL,
         .species = SPECIES_NIDORINA,
         .preEvoSpecies = SPECIES_NIDORAN_F,
         .equivItemId = ITEM_NONE,
@@ -3769,7 +3181,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 28,
         .setCode = 'L',
         .setNumber = 6,
-        .name = sCardName_28,
+        .name = NULL,
         .species = SPECIES_NIDORINA,
         .preEvoSpecies = SPECIES_NIDORAN_F,
         .equivItemId = ITEM_NONE,
@@ -3802,7 +3214,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 29,
         .setCode = 'F',
         .setNumber = 3,
-        .name = sCardName_29,
+        .name = NULL,
         .species = SPECIES_NIDOQUEEN,
         .preEvoSpecies = SPECIES_NIDORINA,
         .equivItemId = ITEM_NONE,
@@ -3835,7 +3247,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 30,
         .setCode = 'B',
         .setNumber = 6,
-        .name = sCardName_30,
+        .name = NULL,
         .species = SPECIES_NIDORAN_M,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -3868,7 +3280,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 31,
         .setCode = 'P',
         .setNumber = 8,
-        .name = sCardName_31,
+        .name = NULL,
         .species = SPECIES_NIDORAN_M,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -3901,7 +3313,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 32,
         .setCode = 'P',
         .setNumber = 9,
-        .name = sCardName_32,
+        .name = NULL,
         .species = SPECIES_NIDORINO,
         .preEvoSpecies = SPECIES_NIDORAN_M,
         .equivItemId = ITEM_NONE,
@@ -3934,7 +3346,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 33,
         .setCode = 'B',
         .setNumber = 7,
-        .name = sCardName_33,
+        .name = NULL,
         .species = SPECIES_NIDORINO,
         .preEvoSpecies = SPECIES_NIDORAN_M,
         .equivItemId = ITEM_NONE,
@@ -3967,7 +3379,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 34,
         .setCode = 'L',
         .setNumber = 7,
-        .name = sCardName_34,
+        .name = NULL,
         .species = SPECIES_NIDOKING,
         .preEvoSpecies = SPECIES_NIDORINO,
         .equivItemId = ITEM_NONE,
@@ -4000,7 +3412,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 35,
         .setCode = 'A',
         .setNumber = 4,
-        .name = sCardName_35,
+        .name = NULL,
         .species = SPECIES_ZUBAT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4033,7 +3445,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 36,
         .setCode = 'F',
         .setNumber = 4,
-        .name = sCardName_36,
+        .name = NULL,
         .species = SPECIES_ZUBAT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4066,7 +3478,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 37,
         .setCode = 'S',
         .setNumber = 2,
-        .name = sCardName_37,
+        .name = NULL,
         .species = SPECIES_ZUBAT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4099,7 +3511,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 38,
         .setCode = 'F',
         .setNumber = 5,
-        .name = sCardName_38,
+        .name = NULL,
         .species = SPECIES_GOLBAT,
         .preEvoSpecies = SPECIES_ZUBAT,
         .equivItemId = ITEM_NONE,
@@ -4132,7 +3544,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 39,
         .setCode = 'S',
         .setNumber = 3,
-        .name = sCardName_39,
+        .name = NULL,
         .species = SPECIES_GOLBAT,
         .preEvoSpecies = SPECIES_ZUBAT,
         .equivItemId = ITEM_NONE,
@@ -4198,7 +3610,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 41,
         .setCode = 'F',
         .setNumber = 6,
-        .name = sCardName_41,
+        .name = NULL,
         .species = SPECIES_ODDISH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4231,7 +3643,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 42,
         .setCode = 'A',
         .setNumber = 6,
-        .name = sCardName_42,
+        .name = NULL,
         .species = SPECIES_ODDISH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4264,7 +3676,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 43,
         .setCode = 'F',
         .setNumber = 7,
-        .name = sCardName_43,
+        .name = NULL,
         .species = SPECIES_GLOOM,
         .preEvoSpecies = SPECIES_ODDISH,
         .equivItemId = ITEM_NONE,
@@ -4330,7 +3742,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 45,
         .setCode = 'F',
         .setNumber = 8,
-        .name = sCardName_45,
+        .name = NULL,
         .species = SPECIES_VILEPLUME,
         .preEvoSpecies = SPECIES_GLOOM,
         .equivItemId = ITEM_NONE,
@@ -4396,7 +3808,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 47,
         .setCode = 'P',
         .setNumber = 10,
-        .name = sCardName_47,
+        .name = NULL,
         .species = SPECIES_PARAS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4429,7 +3841,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 48,
         .setCode = 'L',
         .setNumber = 8,
-        .name = sCardName_48,
+        .name = NULL,
         .species = SPECIES_PARAS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4462,7 +3874,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 49,
         .setCode = 'P',
         .setNumber = 11,
-        .name = sCardName_49,
+        .name = NULL,
         .species = SPECIES_PARASECT,
         .preEvoSpecies = SPECIES_PARAS,
         .equivItemId = ITEM_NONE,
@@ -4495,7 +3907,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 50,
         .setCode = 'L',
         .setNumber = 9,
-        .name = sCardName_50,
+        .name = NULL,
         .species = SPECIES_PARASECT,
         .preEvoSpecies = SPECIES_PARAS,
         .equivItemId = ITEM_NONE,
@@ -4528,7 +3940,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 51,
         .setCode = 'P',
         .setNumber = 12,
-        .name = sCardName_51,
+        .name = NULL,
         .species = SPECIES_VENONAT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4561,7 +3973,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 52,
         .setCode = 'B',
         .setNumber = 8,
-        .name = sCardName_52,
+        .name = NULL,
         .species = SPECIES_VENONAT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4594,7 +4006,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 53,
         .setCode = 'P',
         .setNumber = 13,
-        .name = sCardName_53,
+        .name = NULL,
         .species = SPECIES_VENOMOTH,
         .preEvoSpecies = SPECIES_VENONAT,
         .equivItemId = ITEM_NONE,
@@ -4627,7 +4039,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 54,
         .setCode = 'B',
         .setNumber = 9,
-        .name = sCardName_54,
+        .name = NULL,
         .species = SPECIES_VENOMOTH,
         .preEvoSpecies = SPECIES_VENONAT,
         .equivItemId = ITEM_NONE,
@@ -4660,7 +4072,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 55,
         .setCode = 'S',
         .setNumber = 4,
-        .name = sCardName_55,
+        .name = NULL,
         .species = SPECIES_BELLSPROUT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4693,7 +4105,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 56,
         .setCode = 'F',
         .setNumber = 9,
-        .name = sCardName_56,
+        .name = NULL,
         .species = SPECIES_BELLSPROUT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4726,7 +4138,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 57,
         .setCode = 'S',
         .setNumber = 5,
-        .name = sCardName_57,
+        .name = NULL,
         .species = SPECIES_WEEPINBELL,
         .preEvoSpecies = SPECIES_BELLSPROUT,
         .equivItemId = ITEM_NONE,
@@ -4759,7 +4171,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 58,
         .setCode = 'F',
         .setNumber = 10,
-        .name = sCardName_58,
+        .name = NULL,
         .species = SPECIES_WEEPINBELL,
         .preEvoSpecies = SPECIES_BELLSPROUT,
         .equivItemId = ITEM_NONE,
@@ -4792,7 +4204,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 59,
         .setCode = 'F',
         .setNumber = 11,
-        .name = sCardName_59,
+        .name = NULL,
         .species = SPECIES_VICTREEBEL,
         .preEvoSpecies = SPECIES_WEEPINBELL,
         .equivItemId = ITEM_NONE,
@@ -4825,7 +4237,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 60,
         .setCode = 'R',
         .setNumber = 3,
-        .name = sCardName_60,
+        .name = NULL,
         .species = SPECIES_GRIMER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4858,7 +4270,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 61,
         .setCode = 'F',
         .setNumber = 12,
-        .name = sCardName_61,
+        .name = NULL,
         .species = SPECIES_GRIMER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4891,7 +4303,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 62,
         .setCode = 'F',
         .setNumber = 13,
-        .name = sCardName_62,
+        .name = NULL,
         .species = SPECIES_MUK,
         .preEvoSpecies = SPECIES_GRIMER,
         .equivItemId = ITEM_NONE,
@@ -4957,7 +4369,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 64,
         .setCode = 'L',
         .setNumber = 10,
-        .name = sCardName_64,
+        .name = NULL,
         .species = SPECIES_EXEGGCUTE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -4990,7 +4402,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 65,
         .setCode = 'L',
         .setNumber = 11,
-        .name = sCardName_65,
+        .name = NULL,
         .species = SPECIES_EXEGGUTOR,
         .preEvoSpecies = SPECIES_EXEGGCUTE,
         .equivItemId = ITEM_NONE,
@@ -5023,7 +4435,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 66,
         .setCode = 'A',
         .setNumber = 9,
-        .name = sCardName_66,
+        .name = NULL,
         .species = SPECIES_KOFFING,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5056,7 +4468,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 67,
         .setCode = 'P',
         .setNumber = 14,
-        .name = sCardName_67,
+        .name = NULL,
         .species = SPECIES_KOFFING,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5089,7 +4501,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 68,
         .setCode = 'F',
         .setNumber = 14,
-        .name = sCardName_68,
+        .name = NULL,
         .species = SPECIES_KOFFING,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5122,7 +4534,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 69,
         .setCode = 'S',
         .setNumber = 6,
-        .name = sCardName_69,
+        .name = NULL,
         .species = SPECIES_WEEZING,
         .preEvoSpecies = SPECIES_KOFFING,
         .equivItemId = ITEM_NONE,
@@ -5155,7 +4567,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 70,
         .setCode = 'F',
         .setNumber = 15,
-        .name = sCardName_70,
+        .name = NULL,
         .species = SPECIES_WEEZING,
         .preEvoSpecies = SPECIES_KOFFING,
         .equivItemId = ITEM_NONE,
@@ -5221,7 +4633,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 72,
         .setCode = 'B',
         .setNumber = 10,
-        .name = sCardName_72,
+        .name = NULL,
         .species = SPECIES_TANGELA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5254,7 +4666,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 73,
         .setCode = 'P',
         .setNumber = 15,
-        .name = sCardName_73,
+        .name = NULL,
         .species = SPECIES_TANGELA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5287,7 +4699,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 74,
         .setCode = 'L',
         .setNumber = 12,
-        .name = sCardName_74,
+        .name = NULL,
         .species = SPECIES_SCYTHER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5320,7 +4732,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 75,
         .setCode = 'R',
         .setNumber = 5,
-        .name = sCardName_75,
+        .name = NULL,
         .species = SPECIES_SCYTHER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5353,7 +4765,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 76,
         .setCode = 'A',
         .setNumber = 11,
-        .name = sCardName_76,
+        .name = NULL,
         .species = SPECIES_PINSIR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5386,7 +4798,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 77,
         .setCode = 'F',
         .setNumber = 16,
-        .name = sCardName_77,
+        .name = NULL,
         .species = SPECIES_PINSIR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5419,7 +4831,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 78,
         .setCode = 'R',
         .setNumber = 6,
-        .name = sCardName_78,
+        .name = NULL,
         .species = SPECIES_CHARMANDER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5452,7 +4864,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 79,
         .setCode = 'B',
         .setNumber = 11,
-        .name = sCardName_79,
+        .name = NULL,
         .species = SPECIES_CHARMANDER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5485,7 +4897,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 80,
         .setCode = 'P',
         .setNumber = 16,
-        .name = sCardName_80,
+        .name = NULL,
         .species = SPECIES_CHARMANDER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5518,7 +4930,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 81,
         .setCode = 'B',
         .setNumber = 12,
-        .name = sCardName_81,
+        .name = NULL,
         .species = SPECIES_CHARMELEON,
         .preEvoSpecies = SPECIES_CHARMANDER,
         .equivItemId = ITEM_NONE,
@@ -5584,7 +4996,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 83,
         .setCode = 'B',
         .setNumber = 13,
-        .name = sCardName_83,
+        .name = NULL,
         .species = SPECIES_CHARIZARD,
         .preEvoSpecies = SPECIES_CHARMELEON,
         .equivItemId = ITEM_NONE,
@@ -5617,7 +5029,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 84,
         .setCode = 'M',
         .setNumber = 3,
-        .name = sCardName_84,
+        .name = NULL,
         .species = SPECIES_CHARIZARD,
         .preEvoSpecies = SPECIES_CHARMELEON,
         .equivItemId = ITEM_NONE,
@@ -5683,7 +5095,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 86,
         .setCode = 'B',
         .setNumber = 14,
-        .name = sCardName_86,
+        .name = NULL,
         .species = SPECIES_VULPIX,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5716,7 +5128,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 87,
         .setCode = 'P',
         .setNumber = 17,
-        .name = sCardName_87,
+        .name = NULL,
         .species = SPECIES_VULPIX,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5749,7 +5161,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 88,
         .setCode = 'B',
         .setNumber = 15,
-        .name = sCardName_88,
+        .name = NULL,
         .species = SPECIES_NINETALES,
         .preEvoSpecies = SPECIES_VULPIX,
         .equivItemId = ITEM_NONE,
@@ -5782,7 +5194,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 89,
         .setCode = 'P',
         .setNumber = 18,
-        .name = sCardName_89,
+        .name = NULL,
         .species = SPECIES_NINETALES,
         .preEvoSpecies = SPECIES_VULPIX,
         .equivItemId = ITEM_NONE,
@@ -5848,7 +5260,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 91,
         .setCode = 'B',
         .setNumber = 16,
-        .name = sCardName_91,
+        .name = NULL,
         .species = SPECIES_GROWLITHE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5881,7 +5293,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 92,
         .setCode = 'A',
         .setNumber = 13,
-        .name = sCardName_92,
+        .name = NULL,
         .species = SPECIES_GROWLITHE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5914,7 +5326,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 93,
         .setCode = 'P',
         .setNumber = 19,
-        .name = sCardName_93,
+        .name = NULL,
         .species = SPECIES_GROWLITHE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -5947,7 +5359,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 94,
         .setCode = 'M',
         .setNumber = 4,
-        .name = sCardName_94,
+        .name = NULL,
         .species = SPECIES_ARCANINE,
         .preEvoSpecies = SPECIES_GROWLITHE,
         .equivItemId = ITEM_NONE,
@@ -5980,7 +5392,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 95,
         .setCode = 'B',
         .setNumber = 17,
-        .name = sCardName_95,
+        .name = NULL,
         .species = SPECIES_ARCANINE,
         .preEvoSpecies = SPECIES_GROWLITHE,
         .equivItemId = ITEM_NONE,
@@ -6013,7 +5425,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 96,
         .setCode = 'L',
         .setNumber = 13,
-        .name = sCardName_96,
+        .name = NULL,
         .species = SPECIES_ARCANINE,
         .preEvoSpecies = SPECIES_GROWLITHE,
         .equivItemId = ITEM_NONE,
@@ -6046,7 +5458,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 97,
         .setCode = 'S',
         .setNumber = 7,
-        .name = sCardName_97,
+        .name = NULL,
         .species = SPECIES_PONYTA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6079,7 +5491,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 98,
         .setCode = 'B',
         .setNumber = 18,
-        .name = sCardName_98,
+        .name = NULL,
         .species = SPECIES_PONYTA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6112,7 +5524,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 99,
         .setCode = 'R',
         .setNumber = 9,
-        .name = sCardName_99,
+        .name = NULL,
         .species = SPECIES_PONYTA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6145,7 +5557,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 100,
         .setCode = 'S',
         .setNumber = 8,
-        .name = sCardName_100,
+        .name = NULL,
         .species = SPECIES_RAPIDASH,
         .preEvoSpecies = SPECIES_PONYTA,
         .equivItemId = ITEM_NONE,
@@ -6178,7 +5590,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 101,
         .setCode = 'B',
         .setNumber = 19,
-        .name = sCardName_101,
+        .name = NULL,
         .species = SPECIES_RAPIDASH,
         .preEvoSpecies = SPECIES_PONYTA,
         .equivItemId = ITEM_NONE,
@@ -6244,7 +5656,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 103,
         .setCode = 'L',
         .setNumber = 14,
-        .name = sCardName_103,
+        .name = NULL,
         .species = SPECIES_MAGMAR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6277,7 +5689,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 104,
         .setCode = 'F',
         .setNumber = 17,
-        .name = sCardName_104,
+        .name = NULL,
         .species = SPECIES_MAGMAR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6310,7 +5722,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 105,
         .setCode = 'S',
         .setNumber = 9,
-        .name = sCardName_105,
+        .name = NULL,
         .species = SPECIES_MAGMAR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6343,7 +5755,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 106,
         .setCode = 'R',
         .setNumber = 11,
-        .name = sCardName_106,
+        .name = NULL,
         .species = SPECIES_MAGMAR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6376,7 +5788,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 107,
         .setCode = 'P',
         .setNumber = 20,
-        .name = sCardName_107,
+        .name = NULL,
         .species = SPECIES_FLAREON,
         .preEvoSpecies = SPECIES_EEVEE,
         .equivItemId = ITEM_NONE,
@@ -6409,7 +5821,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 108,
         .setCode = 'L',
         .setNumber = 15,
-        .name = sCardName_108,
+        .name = NULL,
         .species = SPECIES_FLAREON,
         .preEvoSpecies = SPECIES_EEVEE,
         .equivItemId = ITEM_NONE,
@@ -6475,7 +5887,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 110,
         .setCode = 'L',
         .setNumber = 16,
-        .name = sCardName_110,
+        .name = NULL,
         .species = SPECIES_MOLTRES,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6508,7 +5920,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 111,
         .setCode = 'A',
         .setNumber = 14,
-        .name = sCardName_111,
+        .name = NULL,
         .species = SPECIES_MOLTRES,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6541,7 +5953,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 112,
         .setCode = 'M',
         .setNumber = 5,
-        .name = sCardName_112,
+        .name = NULL,
         .species = SPECIES_MOLTRES,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6574,7 +5986,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 113,
         .setCode = 'F',
         .setNumber = 18,
-        .name = sCardName_113,
+        .name = NULL,
         .species = SPECIES_SQUIRTLE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6607,7 +6019,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 114,
         .setCode = 'L',
         .setNumber = 17,
-        .name = sCardName_114,
+        .name = NULL,
         .species = SPECIES_SQUIRTLE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6640,7 +6052,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 115,
         .setCode = 'S',
         .setNumber = 10,
-        .name = sCardName_115,
+        .name = NULL,
         .species = SPECIES_SQUIRTLE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6673,7 +6085,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 116,
         .setCode = 'R',
         .setNumber = 13,
-        .name = sCardName_116,
+        .name = NULL,
         .species = SPECIES_SQUIRTLE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6706,7 +6118,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 117,
         .setCode = 'F',
         .setNumber = 19,
-        .name = sCardName_117,
+        .name = NULL,
         .species = SPECIES_WARTORTLE,
         .preEvoSpecies = SPECIES_SQUIRTLE,
         .equivItemId = ITEM_NONE,
@@ -6739,7 +6151,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 118,
         .setCode = 'L',
         .setNumber = 18,
-        .name = sCardName_118,
+        .name = NULL,
         .species = SPECIES_WARTORTLE,
         .preEvoSpecies = SPECIES_SQUIRTLE,
         .equivItemId = ITEM_NONE,
@@ -6805,7 +6217,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 120,
         .setCode = 'L',
         .setNumber = 19,
-        .name = sCardName_120,
+        .name = NULL,
         .species = SPECIES_BLASTOISE,
         .preEvoSpecies = SPECIES_WARTORTLE,
         .equivItemId = ITEM_NONE,
@@ -6838,7 +6250,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 121,
         .setCode = 'M',
         .setNumber = 6,
-        .name = sCardName_121,
+        .name = NULL,
         .species = SPECIES_BLASTOISE,
         .preEvoSpecies = SPECIES_WARTORTLE,
         .equivItemId = ITEM_NONE,
@@ -6904,7 +6316,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 123,
         .setCode = 'F',
         .setNumber = 20,
-        .name = sCardName_123,
+        .name = NULL,
         .species = SPECIES_PSYDUCK,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6937,7 +6349,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 124,
         .setCode = 'A',
         .setNumber = 15,
-        .name = sCardName_124,
+        .name = NULL,
         .species = SPECIES_PSYDUCK,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -6970,7 +6382,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 125,
         .setCode = 'S',
         .setNumber = 11,
-        .name = sCardName_125,
+        .name = NULL,
         .species = SPECIES_GOLDUCK,
         .preEvoSpecies = SPECIES_PSYDUCK,
         .equivItemId = ITEM_NONE,
@@ -7003,7 +6415,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 126,
         .setCode = 'F',
         .setNumber = 21,
-        .name = sCardName_126,
+        .name = NULL,
         .species = SPECIES_GOLDUCK,
         .preEvoSpecies = SPECIES_PSYDUCK,
         .equivItemId = ITEM_NONE,
@@ -7069,7 +6481,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 128,
         .setCode = 'F',
         .setNumber = 22,
-        .name = sCardName_128,
+        .name = NULL,
         .species = SPECIES_POLIWAG,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7102,7 +6514,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 129,
         .setCode = 'S',
         .setNumber = 12,
-        .name = sCardName_129,
+        .name = NULL,
         .species = SPECIES_POLIWAG,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7135,7 +6547,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 130,
         .setCode = 'S',
         .setNumber = 13,
-        .name = sCardName_130,
+        .name = NULL,
         .species = SPECIES_POLIWHIRL,
         .preEvoSpecies = SPECIES_POLIWAG,
         .equivItemId = ITEM_NONE,
@@ -7168,7 +6580,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 131,
         .setCode = 'F',
         .setNumber = 23,
-        .name = sCardName_131,
+        .name = NULL,
         .species = SPECIES_POLIWHIRL,
         .preEvoSpecies = SPECIES_POLIWAG,
         .equivItemId = ITEM_NONE,
@@ -7201,7 +6613,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 132,
         .setCode = 'F',
         .setNumber = 24,
-        .name = sCardName_132,
+        .name = NULL,
         .species = SPECIES_POLIWRATH,
         .preEvoSpecies = SPECIES_POLIWHIRL,
         .equivItemId = ITEM_NONE,
@@ -7234,7 +6646,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 133,
         .setCode = 'S',
         .setNumber = 14,
-        .name = sCardName_133,
+        .name = NULL,
         .species = SPECIES_POLIWRATH,
         .preEvoSpecies = SPECIES_POLIWHIRL,
         .equivItemId = ITEM_NONE,
@@ -7267,7 +6679,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 134,
         .setCode = 'L',
         .setNumber = 20,
-        .name = sCardName_134,
+        .name = NULL,
         .species = SPECIES_TENTACOOL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7300,7 +6712,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 135,
         .setCode = 'L',
         .setNumber = 21,
-        .name = sCardName_135,
+        .name = NULL,
         .species = SPECIES_TENTACRUEL,
         .preEvoSpecies = SPECIES_TENTACOOL,
         .equivItemId = ITEM_NONE,
@@ -7333,7 +6745,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 136,
         .setCode = 'S',
         .setNumber = 15,
-        .name = sCardName_136,
+        .name = NULL,
         .species = SPECIES_SEEL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7366,7 +6778,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 137,
         .setCode = 'B',
         .setNumber = 20,
-        .name = sCardName_137,
+        .name = NULL,
         .species = SPECIES_SEEL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7399,7 +6811,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 138,
         .setCode = 'S',
         .setNumber = 16,
-        .name = sCardName_138,
+        .name = NULL,
         .species = SPECIES_DEWGONG,
         .preEvoSpecies = SPECIES_SEEL,
         .equivItemId = ITEM_NONE,
@@ -7432,7 +6844,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 139,
         .setCode = 'B',
         .setNumber = 21,
-        .name = sCardName_139,
+        .name = NULL,
         .species = SPECIES_DEWGONG,
         .preEvoSpecies = SPECIES_SEEL,
         .equivItemId = ITEM_NONE,
@@ -7465,7 +6877,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 140,
         .setCode = 'L',
         .setNumber = 22,
-        .name = sCardName_140,
+        .name = NULL,
         .species = SPECIES_SHELLDER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7498,7 +6910,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 141,
         .setCode = 'P',
         .setNumber = 21,
-        .name = sCardName_141,
+        .name = NULL,
         .species = SPECIES_SHELLDER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7531,7 +6943,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 142,
         .setCode = 'L',
         .setNumber = 23,
-        .name = sCardName_142,
+        .name = NULL,
         .species = SPECIES_CLOYSTER,
         .preEvoSpecies = SPECIES_SHELLDER,
         .equivItemId = ITEM_NONE,
@@ -7564,7 +6976,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 143,
         .setCode = 'P',
         .setNumber = 22,
-        .name = sCardName_143,
+        .name = NULL,
         .species = SPECIES_KRABBY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7597,7 +7009,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 144,
         .setCode = 'B',
         .setNumber = 22,
-        .name = sCardName_144,
+        .name = NULL,
         .species = SPECIES_KRABBY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7630,7 +7042,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 145,
         .setCode = 'B',
         .setNumber = 23,
-        .name = sCardName_145,
+        .name = NULL,
         .species = SPECIES_KINGLER,
         .preEvoSpecies = SPECIES_KRABBY,
         .equivItemId = ITEM_NONE,
@@ -7663,7 +7075,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 146,
         .setCode = 'P',
         .setNumber = 23,
-        .name = sCardName_146,
+        .name = NULL,
         .species = SPECIES_KINGLER,
         .preEvoSpecies = SPECIES_KRABBY,
         .equivItemId = ITEM_NONE,
@@ -7696,7 +7108,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 147,
         .setCode = 'F',
         .setNumber = 25,
-        .name = sCardName_147,
+        .name = NULL,
         .species = SPECIES_HORSEA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7729,7 +7141,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 148,
         .setCode = 'S',
         .setNumber = 17,
-        .name = sCardName_148,
+        .name = NULL,
         .species = SPECIES_HORSEA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7762,7 +7174,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 149,
         .setCode = 'F',
         .setNumber = 26,
-        .name = sCardName_149,
+        .name = NULL,
         .species = SPECIES_SEADRA,
         .preEvoSpecies = SPECIES_HORSEA,
         .equivItemId = ITEM_NONE,
@@ -7795,7 +7207,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 150,
         .setCode = 'S',
         .setNumber = 18,
-        .name = sCardName_150,
+        .name = NULL,
         .species = SPECIES_SEADRA,
         .preEvoSpecies = SPECIES_HORSEA,
         .equivItemId = ITEM_NONE,
@@ -7828,7 +7240,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 151,
         .setCode = 'L',
         .setNumber = 24,
-        .name = sCardName_151,
+        .name = NULL,
         .species = SPECIES_GOLDEEN,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7861,7 +7273,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 152,
         .setCode = 'L',
         .setNumber = 25,
-        .name = sCardName_152,
+        .name = NULL,
         .species = SPECIES_SEAKING,
         .preEvoSpecies = SPECIES_GOLDEEN,
         .equivItemId = ITEM_NONE,
@@ -7894,7 +7306,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 153,
         .setCode = 'B',
         .setNumber = 24,
-        .name = sCardName_153,
+        .name = NULL,
         .species = SPECIES_STARYU,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7927,7 +7339,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 154,
         .setCode = 'P',
         .setNumber = 24,
-        .name = sCardName_154,
+        .name = NULL,
         .species = SPECIES_STARYU,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -7960,7 +7372,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 155,
         .setCode = 'B',
         .setNumber = 25,
-        .name = sCardName_155,
+        .name = NULL,
         .species = SPECIES_STARMIE,
         .preEvoSpecies = SPECIES_STARYU,
         .equivItemId = ITEM_NONE,
@@ -8026,7 +7438,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 157,
         .setCode = 'R',
         .setNumber = 16,
-        .name = sCardName_157,
+        .name = NULL,
         .species = SPECIES_MAGIKARP,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8059,7 +7471,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 158,
         .setCode = 'B',
         .setNumber = 26,
-        .name = sCardName_158,
+        .name = NULL,
         .species = SPECIES_MAGIKARP,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8092,7 +7504,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 159,
         .setCode = 'M',
         .setNumber = 7,
-        .name = sCardName_159,
+        .name = NULL,
         .species = SPECIES_MAGIKARP,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8125,7 +7537,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 160,
         .setCode = 'B',
         .setNumber = 27,
-        .name = sCardName_160,
+        .name = NULL,
         .species = SPECIES_GYARADOS,
         .preEvoSpecies = SPECIES_MAGIKARP,
         .equivItemId = ITEM_NONE,
@@ -8191,7 +7603,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 162,
         .setCode = 'L',
         .setNumber = 26,
-        .name = sCardName_162,
+        .name = NULL,
         .species = SPECIES_LAPRAS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8224,7 +7636,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 163,
         .setCode = 'S',
         .setNumber = 19,
-        .name = sCardName_163,
+        .name = NULL,
         .species = SPECIES_LAPRAS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8257,7 +7669,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 164,
         .setCode = 'P',
         .setNumber = 25,
-        .name = sCardName_164,
+        .name = NULL,
         .species = SPECIES_VAPOREON,
         .preEvoSpecies = SPECIES_EEVEE,
         .equivItemId = ITEM_NONE,
@@ -8290,7 +7702,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 165,
         .setCode = 'L',
         .setNumber = 27,
-        .name = sCardName_165,
+        .name = NULL,
         .species = SPECIES_VAPOREON,
         .preEvoSpecies = SPECIES_EEVEE,
         .equivItemId = ITEM_NONE,
@@ -8356,7 +7768,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 167,
         .setCode = 'F',
         .setNumber = 27,
-        .name = sCardName_167,
+        .name = NULL,
         .species = SPECIES_OMANYTE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8389,7 +7801,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 168,
         .setCode = 'R',
         .setNumber = 19,
-        .name = sCardName_168,
+        .name = NULL,
         .species = SPECIES_OMANYTE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8422,7 +7834,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 169,
         .setCode = 'S',
         .setNumber = 20,
-        .name = sCardName_169,
+        .name = NULL,
         .species = SPECIES_OMANYTE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8455,7 +7867,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 170,
         .setCode = 'F',
         .setNumber = 28,
-        .name = sCardName_170,
+        .name = NULL,
         .species = SPECIES_OMASTAR,
         .preEvoSpecies = SPECIES_OMANYTE,
         .equivItemId = ITEM_NONE,
@@ -8488,7 +7900,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 171,
         .setCode = 'M',
         .setNumber = 8,
-        .name = sCardName_171,
+        .name = NULL,
         .species = SPECIES_OMASTAR,
         .preEvoSpecies = SPECIES_OMANYTE,
         .equivItemId = ITEM_NONE,
@@ -8521,7 +7933,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 172,
         .setCode = 'A',
         .setNumber = 18,
-        .name = sCardName_172,
+        .name = NULL,
         .species = SPECIES_ARTICUNO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8554,7 +7966,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 173,
         .setCode = 'F',
         .setNumber = 29,
-        .name = sCardName_173,
+        .name = NULL,
         .species = SPECIES_ARTICUNO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8587,7 +7999,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 174,
         .setCode = 'M',
         .setNumber = 9,
-        .name = sCardName_174,
+        .name = NULL,
         .species = SPECIES_ARTICUNO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8620,7 +8032,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 175,
         .setCode = 'M',
         .setNumber = 10,
-        .name = sCardName_175,
+        .name = NULL,
         .species = SPECIES_MARILL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8653,7 +8065,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 176,
         .setCode = 'S',
         .setNumber = 21,
-        .name = sCardName_176,
+        .name = NULL,
         .species = SPECIES_PIKACHU,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8686,7 +8098,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 177,
         .setCode = 'B',
         .setNumber = 28,
-        .name = sCardName_177,
+        .name = NULL,
         .species = SPECIES_PIKACHU,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8719,7 +8131,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 178,
         .setCode = 'M',
         .setNumber = 11,
-        .name = sCardName_178,
+        .name = NULL,
         .species = SPECIES_PIKACHU,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8752,7 +8164,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 179,
         .setCode = 'F',
         .setNumber = 30,
-        .name = sCardName_179,
+        .name = NULL,
         .species = SPECIES_PIKACHU,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8785,7 +8197,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 180,
         .setCode = 'M',
         .setNumber = 12,
-        .name = sCardName_180,
+        .name = NULL,
         .species = SPECIES_PIKACHU,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8818,7 +8230,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 181,
         .setCode = 'M',
         .setNumber = 13,
-        .name = sCardName_181,
+        .name = NULL,
         .species = SPECIES_PIKACHU,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -8983,7 +8395,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 186,
         .setCode = 'S',
         .setNumber = 22,
-        .name = sCardName_186,
+        .name = NULL,
         .species = SPECIES_RAICHU,
         .preEvoSpecies = SPECIES_PIKACHU,
         .equivItemId = ITEM_NONE,
@@ -9016,7 +8428,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 187,
         .setCode = 'B',
         .setNumber = 29,
-        .name = sCardName_187,
+        .name = NULL,
         .species = SPECIES_RAICHU,
         .preEvoSpecies = SPECIES_PIKACHU,
         .equivItemId = ITEM_NONE,
@@ -9049,7 +8461,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 188,
         .setCode = 'P',
         .setNumber = 26,
-        .name = sCardName_188,
+        .name = NULL,
         .species = SPECIES_RAICHU,
         .preEvoSpecies = SPECIES_PIKACHU,
         .equivItemId = ITEM_NONE,
@@ -9082,7 +8494,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 189,
         .setCode = 'F',
         .setNumber = 31,
-        .name = sCardName_189,
+        .name = NULL,
         .species = SPECIES_RAICHU,
         .preEvoSpecies = SPECIES_PIKACHU,
         .equivItemId = ITEM_NONE,
@@ -9148,7 +8560,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 191,
         .setCode = 'R',
         .setNumber = 20,
-        .name = sCardName_191,
+        .name = NULL,
         .species = SPECIES_MAGNEMITE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9181,7 +8593,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 192,
         .setCode = 'P',
         .setNumber = 27,
-        .name = sCardName_192,
+        .name = NULL,
         .species = SPECIES_MAGNEMITE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9214,7 +8626,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 193,
         .setCode = 'L',
         .setNumber = 28,
-        .name = sCardName_193,
+        .name = NULL,
         .species = SPECIES_MAGNEMITE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9247,7 +8659,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 194,
         .setCode = 'S',
         .setNumber = 23,
-        .name = sCardName_194,
+        .name = NULL,
         .species = SPECIES_MAGNEMITE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9280,7 +8692,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 195,
         .setCode = 'P',
         .setNumber = 28,
-        .name = sCardName_195,
+        .name = NULL,
         .species = SPECIES_MAGNETON,
         .preEvoSpecies = SPECIES_MAGNEMITE,
         .equivItemId = ITEM_NONE,
@@ -9313,7 +8725,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 196,
         .setCode = 'L',
         .setNumber = 29,
-        .name = sCardName_196,
+        .name = NULL,
         .species = SPECIES_MAGNETON,
         .preEvoSpecies = SPECIES_MAGNEMITE,
         .equivItemId = ITEM_NONE,
@@ -9346,7 +8758,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 197,
         .setCode = 'S',
         .setNumber = 24,
-        .name = sCardName_197,
+        .name = NULL,
         .species = SPECIES_MAGNETON,
         .preEvoSpecies = SPECIES_MAGNEMITE,
         .equivItemId = ITEM_NONE,
@@ -9412,7 +8824,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 199,
         .setCode = 'S',
         .setNumber = 25,
-        .name = sCardName_199,
+        .name = NULL,
         .species = SPECIES_VOLTORB,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9445,7 +8857,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 200,
         .setCode = 'F',
         .setNumber = 32,
-        .name = sCardName_200,
+        .name = NULL,
         .species = SPECIES_VOLTORB,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9478,7 +8890,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 201,
         .setCode = 'R',
         .setNumber = 22,
-        .name = sCardName_201,
+        .name = NULL,
         .species = SPECIES_VOLTORB,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9511,7 +8923,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 202,
         .setCode = 'F',
         .setNumber = 33,
-        .name = sCardName_202,
+        .name = NULL,
         .species = SPECIES_ELECTRODE,
         .preEvoSpecies = SPECIES_VOLTORB,
         .equivItemId = ITEM_NONE,
@@ -9544,7 +8956,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 203,
         .setCode = 'S',
         .setNumber = 26,
-        .name = sCardName_203,
+        .name = NULL,
         .species = SPECIES_ELECTRODE,
         .preEvoSpecies = SPECIES_VOLTORB,
         .equivItemId = ITEM_NONE,
@@ -9610,7 +9022,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 205,
         .setCode = 'M',
         .setNumber = 18,
-        .name = sCardName_205,
+        .name = NULL,
         .species = SPECIES_ELECTABUZZ,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9643,7 +9055,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 206,
         .setCode = 'B',
         .setNumber = 30,
-        .name = sCardName_206,
+        .name = NULL,
         .species = SPECIES_ELECTABUZZ,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9676,7 +9088,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 207,
         .setCode = 'L',
         .setNumber = 30,
-        .name = sCardName_207,
+        .name = NULL,
         .species = SPECIES_ELECTABUZZ,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9709,7 +9121,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 208,
         .setCode = 'P',
         .setNumber = 29,
-        .name = sCardName_208,
+        .name = NULL,
         .species = SPECIES_JOLTEON,
         .preEvoSpecies = SPECIES_EEVEE,
         .equivItemId = ITEM_NONE,
@@ -9742,7 +9154,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 209,
         .setCode = 'L',
         .setNumber = 31,
-        .name = sCardName_209,
+        .name = NULL,
         .species = SPECIES_JOLTEON,
         .preEvoSpecies = SPECIES_EEVEE,
         .equivItemId = ITEM_NONE,
@@ -9808,7 +9220,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 211,
         .setCode = 'A',
         .setNumber = 20,
-        .name = sCardName_211,
+        .name = NULL,
         .species = SPECIES_ZAPDOS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9841,7 +9253,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 212,
         .setCode = 'S',
         .setNumber = 27,
-        .name = sCardName_212,
+        .name = NULL,
         .species = SPECIES_ZAPDOS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9874,7 +9286,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 213,
         .setCode = 'B',
         .setNumber = 31,
-        .name = sCardName_213,
+        .name = NULL,
         .species = SPECIES_ZAPDOS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9907,7 +9319,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 214,
         .setCode = 'M',
         .setNumber = 19,
-        .name = sCardName_214,
+        .name = NULL,
         .species = SPECIES_ZAPDOS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9940,7 +9352,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 215,
         .setCode = 'L',
         .setNumber = 32,
-        .name = sCardName_215,
+        .name = NULL,
         .species = SPECIES_SANDSHREW,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -9973,7 +9385,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 216,
         .setCode = 'S',
         .setNumber = 28,
-        .name = sCardName_216,
+        .name = NULL,
         .species = SPECIES_SANDSHREW,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -10006,7 +9418,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 217,
         .setCode = 'L',
         .setNumber = 33,
-        .name = sCardName_217,
+        .name = NULL,
         .species = SPECIES_SANDSLASH,
         .preEvoSpecies = SPECIES_SANDSHREW,
         .equivItemId = ITEM_NONE,
@@ -10039,7 +9451,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 218,
         .setCode = 'S',
         .setNumber = 29,
-        .name = sCardName_218,
+        .name = NULL,
         .species = SPECIES_SANDSLASH,
         .preEvoSpecies = SPECIES_SANDSHREW,
         .equivItemId = ITEM_NONE,
@@ -10072,7 +9484,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 219,
         .setCode = 'B',
         .setNumber = 32,
-        .name = sCardName_219,
+        .name = NULL,
         .species = SPECIES_DIGLETT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -10105,7 +9517,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 220,
         .setCode = 'R',
         .setNumber = 25,
-        .name = sCardName_220,
+        .name = NULL,
         .species = SPECIES_DIGLETT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -10138,7 +9550,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 221,
         .setCode = 'M',
         .setNumber = 20,
-        .name = sCardName_221,
+        .name = NULL,
         .species = SPECIES_DIGLETT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -10171,7 +9583,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 222,
         .setCode = 'B',
         .setNumber = 33,
-        .name = sCardName_222,
+        .name = NULL,
         .species = SPECIES_DUGTRIO,
         .preEvoSpecies = SPECIES_DIGLETT,
         .equivItemId = ITEM_NONE,
@@ -10204,7 +9616,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 223,
         .setCode = 'M',
         .setNumber = 21,
-        .name = sCardName_223,
+        .name = NULL,
         .species = SPECIES_DUGTRIO,
         .preEvoSpecies = SPECIES_DIGLETT,
         .equivItemId = ITEM_NONE,
@@ -10270,7 +9682,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 225,
         .setCode = 'F',
         .setNumber = 34,
-        .name = sCardName_225,
+        .name = NULL,
         .species = SPECIES_MANKEY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -10303,7 +9715,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 226,
         .setCode = 'M',
         .setNumber = 22,
-        .name = sCardName_226,
+        .name = NULL,
         .species = SPECIES_MANKEY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -10336,7 +9748,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 227,
         .setCode = 'R',
         .setNumber = 27,
-        .name = sCardName_227,
+        .name = NULL,
         .species = SPECIES_MANKEY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -10369,7 +9781,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 228,
         .setCode = 'F',
         .setNumber = 35,
-        .name = sCardName_228,
+        .name = NULL,
         .species = SPECIES_PRIMEAPE,
         .preEvoSpecies = SPECIES_MANKEY,
         .equivItemId = ITEM_NONE,
@@ -10435,7 +9847,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 230,
         .setCode = 'S',
         .setNumber = 30,
-        .name = sCardName_230,
+        .name = NULL,
         .species = SPECIES_MACHOP,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -10468,7 +9880,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 231,
         .setCode = 'B',
         .setNumber = 34,
-        .name = sCardName_231,
+        .name = NULL,
         .species = SPECIES_MACHOP,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -10501,7 +9913,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 232,
         .setCode = 'R',
         .setNumber = 29,
-        .name = sCardName_232,
+        .name = NULL,
         .species = SPECIES_MACHOP,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -10534,7 +9946,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 233,
         .setCode = 'F',
         .setNumber = 36,
-        .name = sCardName_233,
+        .name = NULL,
         .species = SPECIES_MACHOKE,
         .preEvoSpecies = SPECIES_MACHOP,
         .equivItemId = ITEM_NONE,
@@ -10567,7 +9979,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 234,
         .setCode = 'S',
         .setNumber = 31,
-        .name = sCardName_234,
+        .name = NULL,
         .species = SPECIES_MACHOKE,
         .preEvoSpecies = SPECIES_MACHOP,
         .equivItemId = ITEM_NONE,
@@ -10600,7 +10012,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 235,
         .setCode = 'B',
         .setNumber = 35,
-        .name = sCardName_235,
+        .name = NULL,
         .species = SPECIES_MACHOKE,
         .preEvoSpecies = SPECIES_MACHOP,
         .equivItemId = ITEM_NONE,
@@ -10666,7 +10078,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 237,
         .setCode = 'M',
         .setNumber = 23,
-        .name = sCardName_237,
+        .name = NULL,
         .species = SPECIES_MACHAMP,
         .preEvoSpecies = SPECIES_MACHOKE,
         .equivItemId = ITEM_NONE,
@@ -10699,7 +10111,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 238,
         .setCode = 'B',
         .setNumber = 36,
-        .name = sCardName_238,
+        .name = NULL,
         .species = SPECIES_MACHAMP,
         .preEvoSpecies = SPECIES_MACHOKE,
         .equivItemId = ITEM_NONE,
@@ -10765,7 +10177,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 240,
         .setCode = 'L',
         .setNumber = 34,
-        .name = sCardName_240,
+        .name = NULL,
         .species = SPECIES_GEODUDE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -10798,7 +10210,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 241,
         .setCode = 'S',
         .setNumber = 32,
-        .name = sCardName_241,
+        .name = NULL,
         .species = SPECIES_GEODUDE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -10831,7 +10243,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 242,
         .setCode = 'P',
         .setNumber = 30,
-        .name = sCardName_242,
+        .name = NULL,
         .species = SPECIES_GRAVELER,
         .preEvoSpecies = SPECIES_GEODUDE,
         .equivItemId = ITEM_NONE,
@@ -10864,7 +10276,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 243,
         .setCode = 'S',
         .setNumber = 33,
-        .name = sCardName_243,
+        .name = NULL,
         .species = SPECIES_GRAVELER,
         .preEvoSpecies = SPECIES_GEODUDE,
         .equivItemId = ITEM_NONE,
@@ -10897,7 +10309,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 244,
         .setCode = 'L',
         .setNumber = 35,
-        .name = sCardName_244,
+        .name = NULL,
         .species = SPECIES_GRAVELER,
         .preEvoSpecies = SPECIES_GEODUDE,
         .equivItemId = ITEM_NONE,
@@ -10930,7 +10342,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 245,
         .setCode = 'F',
         .setNumber = 37,
-        .name = sCardName_245,
+        .name = NULL,
         .species = SPECIES_GOLEM,
         .preEvoSpecies = SPECIES_GRAVELER,
         .equivItemId = ITEM_NONE,
@@ -10963,7 +10375,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 246,
         .setCode = 'M',
         .setNumber = 24,
-        .name = sCardName_246,
+        .name = NULL,
         .species = SPECIES_GOLEM,
         .preEvoSpecies = SPECIES_GRAVELER,
         .equivItemId = ITEM_NONE,
@@ -10996,7 +10408,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 247,
         .setCode = 'B',
         .setNumber = 37,
-        .name = sCardName_247,
+        .name = NULL,
         .species = SPECIES_ONIX,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11029,7 +10441,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 248,
         .setCode = 'A',
         .setNumber = 21,
-        .name = sCardName_248,
+        .name = NULL,
         .species = SPECIES_ONIX,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11062,7 +10474,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 249,
         .setCode = 'S',
         .setNumber = 34,
-        .name = sCardName_249,
+        .name = NULL,
         .species = SPECIES_CUBONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11095,7 +10507,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 250,
         .setCode = 'L',
         .setNumber = 36,
-        .name = sCardName_250,
+        .name = NULL,
         .species = SPECIES_CUBONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11128,7 +10540,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 251,
         .setCode = 'S',
         .setNumber = 35,
-        .name = sCardName_251,
+        .name = NULL,
         .species = SPECIES_MAROWAK,
         .preEvoSpecies = SPECIES_CUBONE,
         .equivItemId = ITEM_NONE,
@@ -11161,7 +10573,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 252,
         .setCode = 'L',
         .setNumber = 37,
-        .name = sCardName_252,
+        .name = NULL,
         .species = SPECIES_MAROWAK,
         .preEvoSpecies = SPECIES_CUBONE,
         .equivItemId = ITEM_NONE,
@@ -11227,7 +10639,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 254,
         .setCode = 'L',
         .setNumber = 38,
-        .name = sCardName_254,
+        .name = NULL,
         .species = SPECIES_HITMONLEE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11260,7 +10672,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 255,
         .setCode = 'S',
         .setNumber = 36,
-        .name = sCardName_255,
+        .name = NULL,
         .species = SPECIES_HITMONLEE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11293,7 +10705,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 256,
         .setCode = 'S',
         .setNumber = 37,
-        .name = sCardName_256,
+        .name = NULL,
         .species = SPECIES_HITMONCHAN,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11326,7 +10738,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 257,
         .setCode = 'B',
         .setNumber = 38,
-        .name = sCardName_257,
+        .name = NULL,
         .species = SPECIES_HITMONCHAN,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11359,7 +10771,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 258,
         .setCode = 'L',
         .setNumber = 39,
-        .name = sCardName_258,
+        .name = NULL,
         .species = SPECIES_RHYHORN,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11392,7 +10804,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 259,
         .setCode = 'P',
         .setNumber = 31,
-        .name = sCardName_259,
+        .name = NULL,
         .species = SPECIES_RHYDON,
         .preEvoSpecies = SPECIES_RHYHORN,
         .equivItemId = ITEM_NONE,
@@ -11425,7 +10837,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 260,
         .setCode = 'L',
         .setNumber = 40,
-        .name = sCardName_260,
+        .name = NULL,
         .species = SPECIES_RHYDON,
         .preEvoSpecies = SPECIES_RHYHORN,
         .equivItemId = ITEM_NONE,
@@ -11458,7 +10870,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 261,
         .setCode = 'F',
         .setNumber = 38,
-        .name = sCardName_261,
+        .name = NULL,
         .species = SPECIES_KABUTO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11491,7 +10903,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 262,
         .setCode = 'R',
         .setNumber = 32,
-        .name = sCardName_262,
+        .name = NULL,
         .species = SPECIES_KABUTO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11524,7 +10936,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 263,
         .setCode = 'P',
         .setNumber = 32,
-        .name = sCardName_263,
+        .name = NULL,
         .species = SPECIES_KABUTOPS,
         .preEvoSpecies = SPECIES_KABUTO,
         .equivItemId = ITEM_NONE,
@@ -11557,7 +10969,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 264,
         .setCode = 'R',
         .setNumber = 33,
-        .name = sCardName_264,
+        .name = NULL,
         .species = SPECIES_AERODACTYL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11590,7 +11002,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 265,
         .setCode = 'F',
         .setNumber = 39,
-        .name = sCardName_265,
+        .name = NULL,
         .species = SPECIES_AERODACTYL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11623,7 +11035,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 266,
         .setCode = 'S',
         .setNumber = 38,
-        .name = sCardName_266,
+        .name = NULL,
         .species = SPECIES_ABRA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11656,7 +11068,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 267,
         .setCode = 'L',
         .setNumber = 41,
-        .name = sCardName_267,
+        .name = NULL,
         .species = SPECIES_ABRA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11689,7 +11101,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 268,
         .setCode = 'R',
         .setNumber = 34,
-        .name = sCardName_268,
+        .name = NULL,
         .species = SPECIES_ABRA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11722,7 +11134,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 269,
         .setCode = 'L',
         .setNumber = 42,
-        .name = sCardName_269,
+        .name = NULL,
         .species = SPECIES_KADABRA,
         .preEvoSpecies = SPECIES_ABRA,
         .equivItemId = ITEM_NONE,
@@ -11755,7 +11167,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 270,
         .setCode = 'S',
         .setNumber = 39,
-        .name = sCardName_270,
+        .name = NULL,
         .species = SPECIES_KADABRA,
         .preEvoSpecies = SPECIES_ABRA,
         .equivItemId = ITEM_NONE,
@@ -11821,7 +11233,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 272,
         .setCode = 'F',
         .setNumber = 40,
-        .name = sCardName_272,
+        .name = NULL,
         .species = SPECIES_ALAKAZAM,
         .preEvoSpecies = SPECIES_KADABRA,
         .equivItemId = ITEM_NONE,
@@ -11854,7 +11266,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 273,
         .setCode = 'M',
         .setNumber = 25,
-        .name = sCardName_273,
+        .name = NULL,
         .species = SPECIES_ALAKAZAM,
         .preEvoSpecies = SPECIES_KADABRA,
         .equivItemId = ITEM_NONE,
@@ -11920,7 +11332,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 275,
         .setCode = 'M',
         .setNumber = 26,
-        .name = sCardName_275,
+        .name = NULL,
         .species = SPECIES_SLOWPOKE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11953,7 +11365,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 276,
         .setCode = 'A',
         .setNumber = 23,
-        .name = sCardName_276,
+        .name = NULL,
         .species = SPECIES_SLOWPOKE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -11986,7 +11398,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 277,
         .setCode = 'F',
         .setNumber = 41,
-        .name = sCardName_277,
+        .name = NULL,
         .species = SPECIES_SLOWPOKE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12019,7 +11431,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 278,
         .setCode = 'F',
         .setNumber = 42,
-        .name = sCardName_278,
+        .name = NULL,
         .species = SPECIES_SLOWBRO,
         .preEvoSpecies = SPECIES_SLOWPOKE,
         .equivItemId = ITEM_NONE,
@@ -12052,7 +11464,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 279,
         .setCode = 'S',
         .setNumber = 40,
-        .name = sCardName_279,
+        .name = NULL,
         .species = SPECIES_SLOWBRO,
         .preEvoSpecies = SPECIES_SLOWPOKE,
         .equivItemId = ITEM_NONE,
@@ -12118,7 +11530,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 281,
         .setCode = 'B',
         .setNumber = 39,
-        .name = sCardName_281,
+        .name = NULL,
         .species = SPECIES_GASTLY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12151,7 +11563,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 282,
         .setCode = 'F',
         .setNumber = 43,
-        .name = sCardName_282,
+        .name = NULL,
         .species = SPECIES_GASTLY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12184,7 +11596,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 283,
         .setCode = 'P',
         .setNumber = 33,
-        .name = sCardName_283,
+        .name = NULL,
         .species = SPECIES_GASTLY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12217,7 +11629,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 284,
         .setCode = 'P',
         .setNumber = 34,
-        .name = sCardName_284,
+        .name = NULL,
         .species = SPECIES_HAUNTER,
         .preEvoSpecies = SPECIES_GASTLY,
         .equivItemId = ITEM_NONE,
@@ -12250,7 +11662,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 285,
         .setCode = 'B',
         .setNumber = 40,
-        .name = sCardName_285,
+        .name = NULL,
         .species = SPECIES_HAUNTER,
         .preEvoSpecies = SPECIES_GASTLY,
         .equivItemId = ITEM_NONE,
@@ -12283,7 +11695,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 286,
         .setCode = 'S',
         .setNumber = 41,
-        .name = sCardName_286,
+        .name = NULL,
         .species = SPECIES_HAUNTER,
         .preEvoSpecies = SPECIES_GASTLY,
         .equivItemId = ITEM_NONE,
@@ -12316,7 +11728,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 287,
         .setCode = 'F',
         .setNumber = 44,
-        .name = sCardName_287,
+        .name = NULL,
         .species = SPECIES_HAUNTER,
         .preEvoSpecies = SPECIES_GASTLY,
         .equivItemId = ITEM_NONE,
@@ -12382,7 +11794,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 289,
         .setCode = 'F',
         .setNumber = 45,
-        .name = sCardName_289,
+        .name = NULL,
         .species = SPECIES_GENGAR,
         .preEvoSpecies = SPECIES_HAUNTER,
         .equivItemId = ITEM_NONE,
@@ -12415,7 +11827,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 290,
         .setCode = 'M',
         .setNumber = 27,
-        .name = sCardName_290,
+        .name = NULL,
         .species = SPECIES_GENGAR,
         .preEvoSpecies = SPECIES_HAUNTER,
         .equivItemId = ITEM_NONE,
@@ -12481,7 +11893,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 292,
         .setCode = 'A',
         .setNumber = 27,
-        .name = sCardName_292,
+        .name = NULL,
         .species = SPECIES_DROWZEE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12514,7 +11926,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 293,
         .setCode = 'B',
         .setNumber = 41,
-        .name = sCardName_293,
+        .name = NULL,
         .species = SPECIES_DROWZEE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12547,7 +11959,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 294,
         .setCode = 'F',
         .setNumber = 46,
-        .name = sCardName_294,
+        .name = NULL,
         .species = SPECIES_HYPNO,
         .preEvoSpecies = SPECIES_DROWZEE,
         .equivItemId = ITEM_NONE,
@@ -12580,7 +11992,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 295,
         .setCode = 'B',
         .setNumber = 42,
-        .name = sCardName_295,
+        .name = NULL,
         .species = SPECIES_HYPNO,
         .preEvoSpecies = SPECIES_DROWZEE,
         .equivItemId = ITEM_NONE,
@@ -12712,7 +12124,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 299,
         .setCode = 'R',
         .setNumber = 38,
-        .name = sCardName_299,
+        .name = NULL,
         .species = SPECIES_JYNX,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12745,7 +12157,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 300,
         .setCode = 'F',
         .setNumber = 47,
-        .name = sCardName_300,
+        .name = NULL,
         .species = SPECIES_JYNX,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12778,7 +12190,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 301,
         .setCode = 'B',
         .setNumber = 43,
-        .name = sCardName_301,
+        .name = NULL,
         .species = SPECIES_JYNX,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12811,7 +12223,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 302,
         .setCode = 'M',
         .setNumber = 28,
-        .name = sCardName_302,
+        .name = NULL,
         .species = SPECIES_MEWTWO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12844,7 +12256,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 303,
         .setCode = 'R',
         .setNumber = 39,
-        .name = sCardName_303,
+        .name = NULL,
         .species = SPECIES_MEWTWO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12877,7 +12289,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 304,
         .setCode = 'L',
         .setNumber = 43,
-        .name = sCardName_304,
+        .name = NULL,
         .species = SPECIES_MEWTWO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12910,7 +12322,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 305,
         .setCode = 'M',
         .setNumber = 29,
-        .name = sCardName_305,
+        .name = NULL,
         .species = SPECIES_MEWTWO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12943,7 +12355,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 306,
         .setCode = 'M',
         .setNumber = 30,
-        .name = sCardName_306,
+        .name = NULL,
         .species = SPECIES_MEWTWO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -12976,7 +12388,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 307,
         .setCode = 'P',
         .setNumber = 36,
-        .name = sCardName_307,
+        .name = NULL,
         .species = SPECIES_MEWTWO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13042,7 +12454,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 309,
         .setCode = 'M',
         .setNumber = 32,
-        .name = sCardName_309,
+        .name = NULL,
         .species = SPECIES_MEW,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13075,7 +12487,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 310,
         .setCode = 'M',
         .setNumber = 33,
-        .name = sCardName_310,
+        .name = NULL,
         .species = SPECIES_MEW,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13108,7 +12520,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 311,
         .setCode = 'P',
         .setNumber = 37,
-        .name = sCardName_311,
+        .name = NULL,
         .species = SPECIES_MEW,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13141,7 +12553,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 312,
         .setCode = 'P',
         .setNumber = 38,
-        .name = sCardName_312,
+        .name = NULL,
         .species = SPECIES_PIDGEY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13174,7 +12586,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 313,
         .setCode = 'S',
         .setNumber = 42,
-        .name = sCardName_313,
+        .name = NULL,
         .species = SPECIES_PIDGEY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13207,7 +12619,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 314,
         .setCode = 'S',
         .setNumber = 43,
-        .name = sCardName_314,
+        .name = NULL,
         .species = SPECIES_PIDGEOTTO,
         .preEvoSpecies = SPECIES_PIDGEY,
         .equivItemId = ITEM_NONE,
@@ -13240,7 +12652,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 315,
         .setCode = 'P',
         .setNumber = 39,
-        .name = sCardName_315,
+        .name = NULL,
         .species = SPECIES_PIDGEOTTO,
         .preEvoSpecies = SPECIES_PIDGEY,
         .equivItemId = ITEM_NONE,
@@ -13273,7 +12685,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 316,
         .setCode = 'P',
         .setNumber = 40,
-        .name = sCardName_316,
+        .name = NULL,
         .species = SPECIES_PIDGEOT,
         .preEvoSpecies = SPECIES_PIDGEOTTO,
         .equivItemId = ITEM_NONE,
@@ -13306,7 +12718,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 317,
         .setCode = 'S',
         .setNumber = 44,
-        .name = sCardName_317,
+        .name = NULL,
         .species = SPECIES_PIDGEOT,
         .preEvoSpecies = SPECIES_PIDGEOTTO,
         .equivItemId = ITEM_NONE,
@@ -13339,7 +12751,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 318,
         .setCode = 'B',
         .setNumber = 44,
-        .name = sCardName_318,
+        .name = NULL,
         .species = SPECIES_RATTATA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13372,7 +12784,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 319,
         .setCode = 'R',
         .setNumber = 40,
-        .name = sCardName_319,
+        .name = NULL,
         .species = SPECIES_RATTATA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13405,7 +12817,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 320,
         .setCode = 'S',
         .setNumber = 45,
-        .name = sCardName_320,
+        .name = NULL,
         .species = SPECIES_RATTATA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13438,7 +12850,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 321,
         .setCode = 'B',
         .setNumber = 45,
-        .name = sCardName_321,
+        .name = NULL,
         .species = SPECIES_RATICATE,
         .preEvoSpecies = SPECIES_RATTATA,
         .equivItemId = ITEM_NONE,
@@ -13504,7 +12916,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 323,
         .setCode = 'L',
         .setNumber = 44,
-        .name = sCardName_323,
+        .name = NULL,
         .species = SPECIES_SPEAROW,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13537,7 +12949,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 324,
         .setCode = 'P',
         .setNumber = 41,
-        .name = sCardName_324,
+        .name = NULL,
         .species = SPECIES_SPEAROW,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13570,7 +12982,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 325,
         .setCode = 'S',
         .setNumber = 46,
-        .name = sCardName_325,
+        .name = NULL,
         .species = SPECIES_SPEAROW,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13603,7 +13015,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 326,
         .setCode = 'S',
         .setNumber = 47,
-        .name = sCardName_326,
+        .name = NULL,
         .species = SPECIES_FEAROW,
         .preEvoSpecies = SPECIES_SPEAROW,
         .equivItemId = ITEM_NONE,
@@ -13636,7 +13048,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 327,
         .setCode = 'P',
         .setNumber = 42,
-        .name = sCardName_327,
+        .name = NULL,
         .species = SPECIES_FEAROW,
         .preEvoSpecies = SPECIES_SPEAROW,
         .equivItemId = ITEM_NONE,
@@ -13702,7 +13114,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 329,
         .setCode = 'P',
         .setNumber = 43,
-        .name = sCardName_329,
+        .name = NULL,
         .species = SPECIES_CLEFAIRY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13735,7 +13147,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 330,
         .setCode = 'L',
         .setNumber = 45,
-        .name = sCardName_330,
+        .name = NULL,
         .species = SPECIES_CLEFAIRY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13768,7 +13180,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 331,
         .setCode = 'F',
         .setNumber = 48,
-        .name = sCardName_331,
+        .name = NULL,
         .species = SPECIES_CLEFABLE,
         .preEvoSpecies = SPECIES_CLEFAIRY,
         .equivItemId = ITEM_NONE,
@@ -13834,7 +13246,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 333,
         .setCode = 'M',
         .setNumber = 34,
-        .name = sCardName_333,
+        .name = NULL,
         .species = SPECIES_JIGGLYPUFF,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13867,7 +13279,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 334,
         .setCode = 'P',
         .setNumber = 44,
-        .name = sCardName_334,
+        .name = NULL,
         .species = SPECIES_JIGGLYPUFF,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13900,7 +13312,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 335,
         .setCode = 'L',
         .setNumber = 46,
-        .name = sCardName_335,
+        .name = NULL,
         .species = SPECIES_JIGGLYPUFF,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -13933,7 +13345,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 336,
         .setCode = 'L',
         .setNumber = 47,
-        .name = sCardName_336,
+        .name = NULL,
         .species = SPECIES_WIGGLYTUFF,
         .preEvoSpecies = SPECIES_JIGGLYPUFF,
         .equivItemId = ITEM_NONE,
@@ -13966,7 +13378,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 337,
         .setCode = 'S',
         .setNumber = 48,
-        .name = sCardName_337,
+        .name = NULL,
         .species = SPECIES_WIGGLYTUFF,
         .preEvoSpecies = SPECIES_JIGGLYPUFF,
         .equivItemId = ITEM_NONE,
@@ -13999,7 +13411,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 338,
         .setCode = 'A',
         .setNumber = 31,
-        .name = sCardName_338,
+        .name = NULL,
         .species = SPECIES_MEOWTH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14032,7 +13444,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 339,
         .setCode = 'R',
         .setNumber = 42,
-        .name = sCardName_339,
+        .name = NULL,
         .species = SPECIES_MEOWTH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14065,7 +13477,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 340,
         .setCode = 'M',
         .setNumber = 35,
-        .name = sCardName_340,
+        .name = NULL,
         .species = SPECIES_MEOWTH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14098,7 +13510,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 341,
         .setCode = 'F',
         .setNumber = 49,
-        .name = sCardName_341,
+        .name = NULL,
         .species = SPECIES_MEOWTH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14131,7 +13543,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 342,
         .setCode = 'B',
         .setNumber = 46,
-        .name = sCardName_342,
+        .name = NULL,
         .species = SPECIES_MEOWTH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14164,7 +13576,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 343,
         .setCode = 'F',
         .setNumber = 50,
-        .name = sCardName_343,
+        .name = NULL,
         .species = SPECIES_PERSIAN,
         .preEvoSpecies = SPECIES_MEOWTH,
         .equivItemId = ITEM_NONE,
@@ -14263,7 +13675,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 346,
         .setCode = 'L',
         .setNumber = 48,
-        .name = sCardName_346,
+        .name = NULL,
         .species = SPECIES_FARFETCHD,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14296,7 +13708,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 347,
         .setCode = 'M',
         .setNumber = 37,
-        .name = sCardName_347,
+        .name = NULL,
         .species = SPECIES_FARFETCHD,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14329,7 +13741,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 348,
         .setCode = 'S',
         .setNumber = 49,
-        .name = sCardName_348,
+        .name = NULL,
         .species = SPECIES_DODUO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14362,7 +13774,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 349,
         .setCode = 'P',
         .setNumber = 45,
-        .name = sCardName_349,
+        .name = NULL,
         .species = SPECIES_DODUO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14395,7 +13807,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 350,
         .setCode = 'S',
         .setNumber = 50,
-        .name = sCardName_350,
+        .name = NULL,
         .species = SPECIES_DODRIO,
         .preEvoSpecies = SPECIES_DODUO,
         .equivItemId = ITEM_NONE,
@@ -14428,7 +13840,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 351,
         .setCode = 'P',
         .setNumber = 46,
-        .name = sCardName_351,
+        .name = NULL,
         .species = SPECIES_DODRIO,
         .preEvoSpecies = SPECIES_DODUO,
         .equivItemId = ITEM_NONE,
@@ -14461,7 +13873,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 352,
         .setCode = 'F',
         .setNumber = 51,
-        .name = sCardName_352,
+        .name = NULL,
         .species = SPECIES_LICKITUNG,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14494,7 +13906,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 353,
         .setCode = 'A',
         .setNumber = 33,
-        .name = sCardName_353,
+        .name = NULL,
         .species = SPECIES_LICKITUNG,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14527,7 +13939,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 354,
         .setCode = 'A',
         .setNumber = 34,
-        .name = sCardName_354,
+        .name = NULL,
         .species = SPECIES_CHANSEY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14560,7 +13972,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 355,
         .setCode = 'B',
         .setNumber = 47,
-        .name = sCardName_355,
+        .name = NULL,
         .species = SPECIES_CHANSEY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14593,7 +14005,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 356,
         .setCode = 'A',
         .setNumber = 35,
-        .name = sCardName_356,
+        .name = NULL,
         .species = SPECIES_KANGASKHAN,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14626,7 +14038,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 357,
         .setCode = 'M',
         .setNumber = 38,
-        .name = sCardName_357,
+        .name = NULL,
         .species = SPECIES_KANGASKHAN,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14659,7 +14071,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 358,
         .setCode = 'L',
         .setNumber = 49,
-        .name = sCardName_358,
+        .name = NULL,
         .species = SPECIES_KANGASKHAN,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14692,7 +14104,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 359,
         .setCode = 'R',
         .setNumber = 43,
-        .name = sCardName_359,
+        .name = NULL,
         .species = SPECIES_TAUROS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14725,7 +14137,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 360,
         .setCode = 'F',
         .setNumber = 52,
-        .name = sCardName_360,
+        .name = NULL,
         .species = SPECIES_TAUROS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14758,7 +14170,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 361,
         .setCode = 'P',
         .setNumber = 47,
-        .name = sCardName_361,
+        .name = NULL,
         .species = SPECIES_DITTO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14791,7 +14203,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 362,
         .setCode = 'P',
         .setNumber = 48,
-        .name = sCardName_362,
+        .name = NULL,
         .species = SPECIES_EEVEE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14824,7 +14236,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 363,
         .setCode = 'R',
         .setNumber = 44,
-        .name = sCardName_363,
+        .name = NULL,
         .species = SPECIES_EEVEE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14857,7 +14269,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 364,
         .setCode = 'B',
         .setNumber = 48,
-        .name = sCardName_364,
+        .name = NULL,
         .species = SPECIES_EEVEE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14890,7 +14302,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 365,
         .setCode = 'B',
         .setNumber = 49,
-        .name = sCardName_365,
+        .name = NULL,
         .species = SPECIES_PORYGON,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14923,7 +14335,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 366,
         .setCode = 'F',
         .setNumber = 53,
-        .name = sCardName_366,
+        .name = NULL,
         .species = SPECIES_PORYGON,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -14956,7 +14368,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 367,
         .setCode = 'A',
         .setNumber = 36,
-        .name = sCardName_367,
+        .name = NULL,
         .species = SPECIES_PORYGON,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -15022,7 +14434,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 369,
         .setCode = 'B',
         .setNumber = 50,
-        .name = sCardName_369,
+        .name = NULL,
         .species = SPECIES_SNORLAX,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -15055,7 +14467,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 370,
         .setCode = 'S',
         .setNumber = 51,
-        .name = sCardName_370,
+        .name = NULL,
         .species = SPECIES_SNORLAX,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -15121,7 +14533,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 372,
         .setCode = 'L',
         .setNumber = 50,
-        .name = sCardName_372,
+        .name = NULL,
         .species = SPECIES_DRATINI,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -15154,7 +14566,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 373,
         .setCode = 'A',
         .setNumber = 37,
-        .name = sCardName_373,
+        .name = NULL,
         .species = SPECIES_DRATINI,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -15187,7 +14599,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 374,
         .setCode = 'L',
         .setNumber = 51,
-        .name = sCardName_374,
+        .name = NULL,
         .species = SPECIES_DRAGONAIR,
         .preEvoSpecies = SPECIES_DRATINI,
         .equivItemId = ITEM_NONE,
@@ -15253,7 +14665,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 376,
         .setCode = 'M',
         .setNumber = 41,
-        .name = sCardName_376,
+        .name = NULL,
         .species = SPECIES_DRAGONITE,
         .preEvoSpecies = SPECIES_DRAGONAIR,
         .equivItemId = ITEM_NONE,
@@ -15286,7 +14698,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 377,
         .setCode = 'M',
         .setNumber = 42,
-        .name = sCardName_377,
+        .name = NULL,
         .species = SPECIES_DRAGONITE,
         .preEvoSpecies = SPECIES_DRAGONAIR,
         .equivItemId = ITEM_NONE,
@@ -15319,7 +14731,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 378,
         .setCode = 'L',
         .setNumber = 52,
-        .name = sCardName_378,
+        .name = NULL,
         .species = SPECIES_DRAGONITE,
         .preEvoSpecies = SPECIES_DRAGONAIR,
         .equivItemId = ITEM_NONE,
@@ -15385,7 +14797,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 380,
         .setCode = 'M',
         .setNumber = 43,
-        .name = sCardName_380,
+        .name = NULL,
         .species = SPECIES_TOGEPI,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -15418,7 +14830,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 381,
         .setCode = 'M',
         .setNumber = 44,
-        .name = sCardName_381,
+        .name = NULL,
         .species = SPECIES_LUGIA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17103,7 +16515,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 432,
         .setCode = 'X',
         .setNumber = 1,
-        .name = sCardName_432,
+        .name = NULL,
         .species = SPECIES_ABSOL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17137,7 +16549,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 433,
         .setCode = 'X',
         .setNumber = 2,
-        .name = sCardName_433,
+        .name = NULL,
         .species = SPECIES_AGGRON,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17171,7 +16583,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 434,
         .setCode = 'X',
         .setNumber = 3,
-        .name = sCardName_434,
+        .name = NULL,
         .species = SPECIES_AIPOM,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17205,7 +16617,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 435,
         .setCode = 'X',
         .setNumber = 4,
-        .name = sCardName_435,
+        .name = NULL,
         .species = SPECIES_ALTARIA,
         .preEvoSpecies = SPECIES_SWABLU,
         .equivItemId = ITEM_NONE,
@@ -17239,7 +16651,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 436,
         .setCode = 'X',
         .setNumber = 5,
-        .name = sCardName_436,
+        .name = NULL,
         .species = SPECIES_AMBIPOM,
         .preEvoSpecies = SPECIES_AIPOM,
         .equivItemId = ITEM_NONE,
@@ -17273,7 +16685,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 437,
         .setCode = 'X',
         .setNumber = 6,
-        .name = sCardName_437,
+        .name = NULL,
         .species = SPECIES_AMPHAROS,
         .preEvoSpecies = SPECIES_FLAAFFY,
         .equivItemId = ITEM_NONE,
@@ -17307,7 +16719,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 438,
         .setCode = 'X',
         .setNumber = 7,
-        .name = sCardName_438,
+        .name = NULL,
         .species = SPECIES_ANNIHILAPE,
         .preEvoSpecies = SPECIES_PRIMEAPE,
         .equivItemId = ITEM_NONE,
@@ -17341,7 +16753,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 439,
         .setCode = 'X',
         .setNumber = 8,
-        .name = sCardName_439,
+        .name = NULL,
         .species = SPECIES_ANORITH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17409,7 +16821,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 441,
         .setCode = 'X',
         .setNumber = 10,
-        .name = sCardName_441,
+        .name = NULL,
         .species = SPECIES_ARIADOS,
         .preEvoSpecies = SPECIES_SPINARAK,
         .equivItemId = ITEM_NONE,
@@ -17443,7 +16855,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 442,
         .setCode = 'X',
         .setNumber = 11,
-        .name = sCardName_442,
+        .name = NULL,
         .species = SPECIES_ARON,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17477,7 +16889,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 443,
         .setCode = 'X',
         .setNumber = 12,
-        .name = sCardName_443,
+        .name = NULL,
         .species = SPECIES_AZUMARILL,
         .preEvoSpecies = SPECIES_MARILL,
         .equivItemId = ITEM_NONE,
@@ -17511,7 +16923,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 444,
         .setCode = 'X',
         .setNumber = 13,
-        .name = sCardName_444,
+        .name = NULL,
         .species = SPECIES_AZURILL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17545,7 +16957,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 445,
         .setCode = 'X',
         .setNumber = 14,
-        .name = sCardName_445,
+        .name = NULL,
         .species = SPECIES_BAGON,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17579,7 +16991,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 446,
         .setCode = 'X',
         .setNumber = 15,
-        .name = sCardName_446,
+        .name = NULL,
         .species = SPECIES_BALTOY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17613,7 +17025,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 447,
         .setCode = 'X',
         .setNumber = 16,
-        .name = sCardName_447,
+        .name = NULL,
         .species = SPECIES_BARBOACH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17647,7 +17059,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 448,
         .setCode = 'X',
         .setNumber = 17,
-        .name = sCardName_448,
+        .name = NULL,
         .species = SPECIES_BAYLEEF,
         .preEvoSpecies = SPECIES_CHIKORITA,
         .equivItemId = ITEM_NONE,
@@ -17681,7 +17093,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 449,
         .setCode = 'X',
         .setNumber = 18,
-        .name = sCardName_449,
+        .name = NULL,
         .species = SPECIES_BEAUTIFLY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17715,7 +17127,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 450,
         .setCode = 'X',
         .setNumber = 19,
-        .name = sCardName_450,
+        .name = NULL,
         .species = SPECIES_BELDUM,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17749,7 +17161,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 451,
         .setCode = 'X',
         .setNumber = 20,
-        .name = sCardName_451,
+        .name = NULL,
         .species = SPECIES_BELLOSSOM,
         .preEvoSpecies = SPECIES_GLOOM,
         .equivItemId = ITEM_NONE,
@@ -17783,7 +17195,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 452,
         .setCode = 'X',
         .setNumber = 21,
-        .name = sCardName_452,
+        .name = NULL,
         .species = SPECIES_BLAZIKEN,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17817,7 +17229,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 453,
         .setCode = 'X',
         .setNumber = 22,
-        .name = sCardName_453,
+        .name = NULL,
         .species = SPECIES_BLISSEY,
         .preEvoSpecies = SPECIES_CHANSEY,
         .equivItemId = ITEM_NONE,
@@ -17851,7 +17263,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 454,
         .setCode = 'X',
         .setNumber = 23,
-        .name = sCardName_454,
+        .name = NULL,
         .species = SPECIES_BRELOOM,
         .preEvoSpecies = SPECIES_SHROOMISH,
         .equivItemId = ITEM_NONE,
@@ -17885,7 +17297,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 455,
         .setCode = 'X',
         .setNumber = 24,
-        .name = sCardName_455,
+        .name = NULL,
         .species = SPECIES_CACNEA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17919,7 +17331,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 456,
         .setCode = 'X',
         .setNumber = 25,
-        .name = sCardName_456,
+        .name = NULL,
         .species = SPECIES_CAMERUPT,
         .preEvoSpecies = SPECIES_NUMEL,
         .equivItemId = ITEM_NONE,
@@ -17953,7 +17365,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 457,
         .setCode = 'X',
         .setNumber = 26,
-        .name = sCardName_457,
+        .name = NULL,
         .species = SPECIES_CARVANHA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -17987,7 +17399,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 458,
         .setCode = 'X',
         .setNumber = 27,
-        .name = sCardName_458,
+        .name = NULL,
         .species = SPECIES_CASTFORM,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18021,7 +17433,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 459,
         .setCode = 'X',
         .setNumber = 28,
-        .name = sCardName_459,
+        .name = NULL,
         .species = SPECIES_CASTFORM_SNOWY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18055,7 +17467,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 460,
         .setCode = 'X',
         .setNumber = 29,
-        .name = sCardName_460,
+        .name = NULL,
         .species = SPECIES_CHIKORITA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18089,7 +17501,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 461,
         .setCode = 'X',
         .setNumber = 30,
-        .name = sCardName_461,
+        .name = NULL,
         .species = SPECIES_CHIMECHO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18123,7 +17535,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 462,
         .setCode = 'X',
         .setNumber = 31,
-        .name = sCardName_462,
+        .name = NULL,
         .species = SPECIES_CHINCHOU,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18157,7 +17569,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 463,
         .setCode = 'X',
         .setNumber = 32,
-        .name = sCardName_463,
+        .name = NULL,
         .species = SPECIES_CLAMPERL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18191,7 +17603,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 464,
         .setCode = 'X',
         .setNumber = 33,
-        .name = sCardName_464,
+        .name = NULL,
         .species = SPECIES_CLAYDOL,
         .preEvoSpecies = SPECIES_BALTOY,
         .equivItemId = ITEM_NONE,
@@ -18225,7 +17637,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 465,
         .setCode = 'X',
         .setNumber = 34,
-        .name = sCardName_465,
+        .name = NULL,
         .species = SPECIES_CLODSIRE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18259,7 +17671,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 466,
         .setCode = 'X',
         .setNumber = 35,
-        .name = sCardName_466,
+        .name = NULL,
         .species = SPECIES_CORPHISH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18293,7 +17705,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 467,
         .setCode = 'X',
         .setNumber = 36,
-        .name = sCardName_467,
+        .name = NULL,
         .species = SPECIES_CORSOLA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18327,7 +17739,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 468,
         .setCode = 'X',
         .setNumber = 37,
-        .name = sCardName_468,
+        .name = NULL,
         .species = SPECIES_CRAWDAUNT,
         .preEvoSpecies = SPECIES_CORPHISH,
         .equivItemId = ITEM_NONE,
@@ -18361,7 +17773,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 469,
         .setCode = 'X',
         .setNumber = 38,
-        .name = sCardName_469,
+        .name = NULL,
         .species = SPECIES_CROBAT,
         .preEvoSpecies = SPECIES_GOLBAT,
         .equivItemId = ITEM_NONE,
@@ -18395,7 +17807,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 470,
         .setCode = 'X',
         .setNumber = 39,
-        .name = sCardName_470,
+        .name = NULL,
         .species = SPECIES_CROCONAW,
         .preEvoSpecies = SPECIES_TOTODILE,
         .equivItemId = ITEM_NONE,
@@ -18429,7 +17841,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 471,
         .setCode = 'X',
         .setNumber = 40,
-        .name = sCardName_471,
+        .name = NULL,
         .species = SPECIES_CYNDAQUIL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18463,7 +17875,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 472,
         .setCode = 'X',
         .setNumber = 41,
-        .name = sCardName_472,
+        .name = NULL,
         .species = SPECIES_DELCATTY,
         .preEvoSpecies = SPECIES_SKITTY,
         .equivItemId = ITEM_NONE,
@@ -18497,7 +17909,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 473,
         .setCode = 'X',
         .setNumber = 42,
-        .name = sCardName_473,
+        .name = NULL,
         .species = SPECIES_DELIBIRD,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18565,7 +17977,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 475,
         .setCode = 'X',
         .setNumber = 44,
-        .name = sCardName_475,
+        .name = NULL,
         .species = SPECIES_DONPHAN,
         .preEvoSpecies = SPECIES_PHANPY,
         .equivItemId = ITEM_NONE,
@@ -18599,7 +18011,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 476,
         .setCode = 'X',
         .setNumber = 45,
-        .name = sCardName_476,
+        .name = NULL,
         .species = SPECIES_DUDUNSPARCE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18633,7 +18045,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 477,
         .setCode = 'X',
         .setNumber = 46,
-        .name = sCardName_477,
+        .name = NULL,
         .species = SPECIES_DUDUNSPARCE_THREE_SEGMENT,
         .preEvoSpecies = SPECIES_DUNSPARCE,
         .equivItemId = ITEM_NONE,
@@ -18701,7 +18113,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 479,
         .setCode = 'X',
         .setNumber = 48,
-        .name = sCardName_479,
+        .name = NULL,
         .species = SPECIES_DUNSPARCE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18735,7 +18147,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 480,
         .setCode = 'X',
         .setNumber = 49,
-        .name = sCardName_480,
+        .name = NULL,
         .species = SPECIES_DUSCLOPS,
         .preEvoSpecies = SPECIES_DUSKULL,
         .equivItemId = ITEM_NONE,
@@ -18769,7 +18181,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 481,
         .setCode = 'X',
         .setNumber = 50,
-        .name = sCardName_481,
+        .name = NULL,
         .species = SPECIES_DUSKNOIR,
         .preEvoSpecies = SPECIES_DUSCLOPS,
         .equivItemId = ITEM_NONE,
@@ -18803,7 +18215,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 482,
         .setCode = 'X',
         .setNumber = 51,
-        .name = sCardName_482,
+        .name = NULL,
         .species = SPECIES_DUSKULL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18837,7 +18249,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 483,
         .setCode = 'X',
         .setNumber = 52,
-        .name = sCardName_483,
+        .name = NULL,
         .species = SPECIES_DUSTOX,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18871,7 +18283,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 484,
         .setCode = 'X',
         .setNumber = 53,
-        .name = sCardName_484,
+        .name = NULL,
         .species = SPECIES_ELECTIVIRE,
         .preEvoSpecies = SPECIES_ELECTABUZZ,
         .equivItemId = ITEM_NONE,
@@ -18905,7 +18317,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 485,
         .setCode = 'X',
         .setNumber = 54,
-        .name = sCardName_485,
+        .name = NULL,
         .species = SPECIES_ELECTRIKE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -18973,7 +18385,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 487,
         .setCode = 'X',
         .setNumber = 56,
-        .name = sCardName_487,
+        .name = NULL,
         .species = SPECIES_ELEKID,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -19007,7 +18419,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 488,
         .setCode = 'X',
         .setNumber = 57,
-        .name = sCardName_488,
+        .name = NULL,
         .species = SPECIES_ESPEON,
         .preEvoSpecies = SPECIES_EEVEE,
         .equivItemId = ITEM_NONE,
@@ -19075,7 +18487,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 490,
         .setCode = 'X',
         .setNumber = 59,
-        .name = sCardName_490,
+        .name = NULL,
         .species = SPECIES_FEEBAS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -19109,7 +18521,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 491,
         .setCode = 'X',
         .setNumber = 60,
-        .name = sCardName_491,
+        .name = NULL,
         .species = SPECIES_FERALIGATR,
         .preEvoSpecies = SPECIES_CROCONAW,
         .equivItemId = ITEM_NONE,
@@ -19143,7 +18555,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 492,
         .setCode = 'X',
         .setNumber = 61,
-        .name = sCardName_492,
+        .name = NULL,
         .species = SPECIES_FLAAFFY,
         .preEvoSpecies = SPECIES_MAREEP,
         .equivItemId = ITEM_NONE,
@@ -19177,7 +18589,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 493,
         .setCode = 'X',
         .setNumber = 62,
-        .name = sCardName_493,
+        .name = NULL,
         .species = SPECIES_FLYGON,
         .preEvoSpecies = SPECIES_VIBRAVA,
         .equivItemId = ITEM_NONE,
@@ -19211,7 +18623,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 494,
         .setCode = 'X',
         .setNumber = 63,
-        .name = sCardName_494,
+        .name = NULL,
         .species = SPECIES_FORRETRESS,
         .preEvoSpecies = SPECIES_PINECO,
         .equivItemId = ITEM_NONE,
@@ -19245,7 +18657,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 495,
         .setCode = 'X',
         .setNumber = 64,
-        .name = sCardName_495,
+        .name = NULL,
         .species = SPECIES_FROSLASS,
         .preEvoSpecies = SPECIES_SNORUNT,
         .equivItemId = ITEM_NONE,
@@ -19279,7 +18691,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 496,
         .setCode = 'X',
         .setNumber = 65,
-        .name = sCardName_496,
+        .name = NULL,
         .species = SPECIES_FURRET,
         .preEvoSpecies = SPECIES_SENTRET,
         .equivItemId = ITEM_NONE,
@@ -19313,7 +18725,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 497,
         .setCode = 'X',
         .setNumber = 66,
-        .name = sCardName_497,
+        .name = NULL,
         .species = SPECIES_GALLADE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -19347,7 +18759,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 498,
         .setCode = 'X',
         .setNumber = 67,
-        .name = sCardName_498,
+        .name = NULL,
         .species = SPECIES_GARDEVOIR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -19415,7 +18827,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 500,
         .setCode = 'X',
         .setNumber = 69,
-        .name = sCardName_500,
+        .name = NULL,
         .species = SPECIES_GIRAFARIG,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -19449,7 +18861,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 501,
         .setCode = 'X',
         .setNumber = 70,
-        .name = sCardName_501,
+        .name = NULL,
         .species = SPECIES_GLACEON,
         .preEvoSpecies = SPECIES_EEVEE,
         .equivItemId = ITEM_NONE,
@@ -19483,7 +18895,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 502,
         .setCode = 'X',
         .setNumber = 71,
-        .name = sCardName_502,
+        .name = NULL,
         .species = SPECIES_GLALIE,
         .preEvoSpecies = SPECIES_SNORUNT,
         .equivItemId = ITEM_NONE,
@@ -19517,7 +18929,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 503,
         .setCode = 'X',
         .setNumber = 72,
-        .name = sCardName_503,
+        .name = NULL,
         .species = SPECIES_GLIGAR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -19551,7 +18963,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 504,
         .setCode = 'X',
         .setNumber = 73,
-        .name = sCardName_504,
+        .name = NULL,
         .species = SPECIES_GLISCOR,
         .preEvoSpecies = SPECIES_GLIGAR,
         .equivItemId = ITEM_NONE,
@@ -19619,7 +19031,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 506,
         .setCode = 'X',
         .setNumber = 75,
-        .name = sCardName_506,
+        .name = NULL,
         .species = SPECIES_GOREBYSS,
         .preEvoSpecies = SPECIES_CLAMPERL,
         .equivItemId = ITEM_NONE,
@@ -19653,7 +19065,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 507,
         .setCode = 'X',
         .setNumber = 76,
-        .name = sCardName_507,
+        .name = NULL,
         .species = SPECIES_GRANBULL,
         .preEvoSpecies = SPECIES_SNUBBULL,
         .equivItemId = ITEM_NONE,
@@ -19789,7 +19201,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 511,
         .setCode = 'X',
         .setNumber = 80,
-        .name = sCardName_511,
+        .name = NULL,
         .species = SPECIES_GRUMPIG,
         .preEvoSpecies = SPECIES_SPOINK,
         .equivItemId = ITEM_NONE,
@@ -19823,7 +19235,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 512,
         .setCode = 'X',
         .setNumber = 81,
-        .name = sCardName_512,
+        .name = NULL,
         .species = SPECIES_GULPIN,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -19857,7 +19269,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 513,
         .setCode = 'X',
         .setNumber = 82,
-        .name = sCardName_513,
+        .name = NULL,
         .species = SPECIES_HAPPINY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -19891,7 +19303,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 514,
         .setCode = 'X',
         .setNumber = 83,
-        .name = sCardName_514,
+        .name = NULL,
         .species = SPECIES_HARIYAMA,
         .preEvoSpecies = SPECIES_MAKUHITA,
         .equivItemId = ITEM_NONE,
@@ -19925,7 +19337,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 515,
         .setCode = 'X',
         .setNumber = 84,
-        .name = sCardName_515,
+        .name = NULL,
         .species = SPECIES_HERACROSS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -19959,7 +19371,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 516,
         .setCode = 'X',
         .setNumber = 85,
-        .name = sCardName_516,
+        .name = NULL,
         .species = SPECIES_HITMONTOP,
         .preEvoSpecies = SPECIES_TYROGUE,
         .equivItemId = ITEM_NONE,
@@ -19993,7 +19405,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 517,
         .setCode = 'X',
         .setNumber = 86,
-        .name = sCardName_517,
+        .name = NULL,
         .species = SPECIES_HONCHKROW,
         .preEvoSpecies = SPECIES_MURKROW,
         .equivItemId = ITEM_NONE,
@@ -20027,7 +19439,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 518,
         .setCode = 'X',
         .setNumber = 87,
-        .name = sCardName_518,
+        .name = NULL,
         .species = SPECIES_HOOTHOOT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -20061,7 +19473,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 519,
         .setCode = 'X',
         .setNumber = 88,
-        .name = sCardName_519,
+        .name = NULL,
         .species = SPECIES_HOPPIP,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -20095,7 +19507,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 520,
         .setCode = 'X',
         .setNumber = 89,
-        .name = sCardName_520,
+        .name = NULL,
         .species = SPECIES_HOUNDOOM,
         .preEvoSpecies = SPECIES_HOUNDOUR,
         .equivItemId = ITEM_NONE,
@@ -20129,7 +19541,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 521,
         .setCode = 'X',
         .setNumber = 90,
-        .name = sCardName_521,
+        .name = NULL,
         .species = SPECIES_HOUNDOUR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -20163,7 +19575,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 522,
         .setCode = 'X',
         .setNumber = 91,
-        .name = sCardName_522,
+        .name = NULL,
         .species = SPECIES_HUNTAIL,
         .preEvoSpecies = SPECIES_CLAMPERL,
         .equivItemId = ITEM_NONE,
@@ -20197,7 +19609,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 523,
         .setCode = 'X',
         .setNumber = 92,
-        .name = sCardName_523,
+        .name = NULL,
         .species = SPECIES_IGGLYBUFF,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -20231,7 +19643,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 524,
         .setCode = 'X',
         .setNumber = 93,
-        .name = sCardName_524,
+        .name = NULL,
         .species = SPECIES_ILLUMISE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -20265,7 +19677,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 525,
         .setCode = 'X',
         .setNumber = 94,
-        .name = sCardName_525,
+        .name = NULL,
         .species = SPECIES_JUMPLUFF,
         .preEvoSpecies = SPECIES_SKIPLOOM,
         .equivItemId = ITEM_NONE,
@@ -20299,7 +19711,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 526,
         .setCode = 'X',
         .setNumber = 95,
-        .name = sCardName_526,
+        .name = NULL,
         .species = SPECIES_KECLEON,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -20333,7 +19745,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 527,
         .setCode = 'X',
         .setNumber = 96,
-        .name = sCardName_527,
+        .name = NULL,
         .species = SPECIES_KINGDRA,
         .preEvoSpecies = SPECIES_SEADRA,
         .equivItemId = ITEM_NONE,
@@ -20367,7 +19779,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 528,
         .setCode = 'X',
         .setNumber = 97,
-        .name = sCardName_528,
+        .name = NULL,
         .species = SPECIES_KLEAVOR,
         .preEvoSpecies = SPECIES_SCYTHER,
         .equivItemId = ITEM_NONE,
@@ -20401,7 +19813,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 529,
         .setCode = 'X',
         .setNumber = 98,
-        .name = sCardName_529,
+        .name = NULL,
         .species = SPECIES_LANTURN,
         .preEvoSpecies = SPECIES_CHINCHOU,
         .equivItemId = ITEM_NONE,
@@ -20435,7 +19847,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 530,
         .setCode = 'X',
         .setNumber = 99,
-        .name = sCardName_530,
+        .name = NULL,
         .species = SPECIES_LARVITAR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -20469,7 +19881,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 531,
         .setCode = 'Y',
         .setNumber = 1,
-        .name = sCardName_531,
+        .name = NULL,
         .species = SPECIES_LEAFEON,
         .preEvoSpecies = SPECIES_EEVEE,
         .equivItemId = ITEM_NONE,
@@ -20503,7 +19915,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 532,
         .setCode = 'Y',
         .setNumber = 2,
-        .name = sCardName_532,
+        .name = NULL,
         .species = SPECIES_LEDIAN,
         .preEvoSpecies = SPECIES_LEDYBA,
         .equivItemId = ITEM_NONE,
@@ -20537,7 +19949,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 533,
         .setCode = 'Y',
         .setNumber = 3,
-        .name = sCardName_533,
+        .name = NULL,
         .species = SPECIES_LEDYBA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -20571,7 +19983,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 534,
         .setCode = 'Y',
         .setNumber = 4,
-        .name = sCardName_534,
+        .name = NULL,
         .species = SPECIES_LICKILICKY,
         .preEvoSpecies = SPECIES_LICKITUNG,
         .equivItemId = ITEM_NONE,
@@ -20605,7 +20017,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 535,
         .setCode = 'Y',
         .setNumber = 5,
-        .name = sCardName_535,
+        .name = NULL,
         .species = SPECIES_LILEEP,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -20639,7 +20051,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 536,
         .setCode = 'Y',
         .setNumber = 6,
-        .name = sCardName_536,
+        .name = NULL,
         .species = SPECIES_LOMBRE,
         .preEvoSpecies = SPECIES_LOTAD,
         .equivItemId = ITEM_NONE,
@@ -20673,7 +20085,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 537,
         .setCode = 'Y',
         .setNumber = 7,
-        .name = sCardName_537,
+        .name = NULL,
         .species = SPECIES_LOTAD,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -20707,7 +20119,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 538,
         .setCode = 'Y',
         .setNumber = 8,
-        .name = sCardName_538,
+        .name = NULL,
         .species = SPECIES_LOUDRED,
         .preEvoSpecies = SPECIES_WHISMUR,
         .equivItemId = ITEM_NONE,
@@ -20741,7 +20153,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 539,
         .setCode = 'Y',
         .setNumber = 9,
-        .name = sCardName_539,
+        .name = NULL,
         .species = SPECIES_LUDICOLO,
         .preEvoSpecies = SPECIES_LOMBRE,
         .equivItemId = ITEM_NONE,
@@ -20775,7 +20187,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 540,
         .setCode = 'Y',
         .setNumber = 10,
-        .name = sCardName_540,
+        .name = NULL,
         .species = SPECIES_LUNATONE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -20809,7 +20221,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 541,
         .setCode = 'Y',
         .setNumber = 11,
-        .name = sCardName_541,
+        .name = NULL,
         .species = SPECIES_LUVDISC,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -20843,7 +20255,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 542,
         .setCode = 'Y',
         .setNumber = 12,
-        .name = sCardName_542,
+        .name = NULL,
         .species = SPECIES_MAGBY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -20877,7 +20289,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 543,
         .setCode = 'Y',
         .setNumber = 13,
-        .name = sCardName_543,
+        .name = NULL,
         .species = SPECIES_MAGCARGO,
         .preEvoSpecies = SPECIES_SLUGMA,
         .equivItemId = ITEM_NONE,
@@ -20911,7 +20323,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 544,
         .setCode = 'Y',
         .setNumber = 14,
-        .name = sCardName_544,
+        .name = NULL,
         .species = SPECIES_MAGMORTAR,
         .preEvoSpecies = SPECIES_MAGMAR,
         .equivItemId = ITEM_NONE,
@@ -20945,7 +20357,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 545,
         .setCode = 'Y',
         .setNumber = 15,
-        .name = sCardName_545,
+        .name = NULL,
         .species = SPECIES_MAGNEZONE,
         .preEvoSpecies = SPECIES_MAGNETON,
         .equivItemId = ITEM_NONE,
@@ -20979,7 +20391,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 546,
         .setCode = 'Y',
         .setNumber = 16,
-        .name = sCardName_546,
+        .name = NULL,
         .species = SPECIES_MAKUHITA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21013,7 +20425,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 547,
         .setCode = 'Y',
         .setNumber = 17,
-        .name = sCardName_547,
+        .name = NULL,
         .species = SPECIES_MAMOSWINE,
         .preEvoSpecies = SPECIES_PILOSWINE,
         .equivItemId = ITEM_NONE,
@@ -21047,7 +20459,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 548,
         .setCode = 'Y',
         .setNumber = 18,
-        .name = sCardName_548,
+        .name = NULL,
         .species = SPECIES_MANECTRIC,
         .preEvoSpecies = SPECIES_ELECTRIKE,
         .equivItemId = ITEM_NONE,
@@ -21081,7 +20493,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 549,
         .setCode = 'Y',
         .setNumber = 19,
-        .name = sCardName_549,
+        .name = NULL,
         .species = SPECIES_MANTINE,
         .preEvoSpecies = SPECIES_MANTYKE,
         .equivItemId = ITEM_NONE,
@@ -21115,7 +20527,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 550,
         .setCode = 'Y',
         .setNumber = 20,
-        .name = sCardName_550,
+        .name = NULL,
         .species = SPECIES_MANTYKE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21149,7 +20561,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 551,
         .setCode = 'Y',
         .setNumber = 21,
-        .name = sCardName_551,
+        .name = NULL,
         .species = SPECIES_MAREEP,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21217,7 +20629,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 553,
         .setCode = 'Y',
         .setNumber = 23,
-        .name = sCardName_553,
+        .name = NULL,
         .species = SPECIES_MASQUERAIN,
         .preEvoSpecies = SPECIES_SURSKIT,
         .equivItemId = ITEM_NONE,
@@ -21251,7 +20663,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 554,
         .setCode = 'Y',
         .setNumber = 24,
-        .name = sCardName_554,
+        .name = NULL,
         .species = SPECIES_MAWILE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21285,7 +20697,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 555,
         .setCode = 'Y',
         .setNumber = 25,
-        .name = sCardName_555,
+        .name = NULL,
         .species = SPECIES_MEDICHAM,
         .preEvoSpecies = SPECIES_MEDITITE,
         .equivItemId = ITEM_NONE,
@@ -21319,7 +20731,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 556,
         .setCode = 'Y',
         .setNumber = 26,
-        .name = sCardName_556,
+        .name = NULL,
         .species = SPECIES_MEDITITE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21353,7 +20765,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 557,
         .setCode = 'Y',
         .setNumber = 27,
-        .name = sCardName_557,
+        .name = NULL,
         .species = SPECIES_MEGANIUM,
         .preEvoSpecies = SPECIES_BAYLEEF,
         .equivItemId = ITEM_NONE,
@@ -21421,7 +20833,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 559,
         .setCode = 'Y',
         .setNumber = 29,
-        .name = sCardName_559,
+        .name = NULL,
         .species = SPECIES_METAGROSS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21455,7 +20867,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 560,
         .setCode = 'Y',
         .setNumber = 30,
-        .name = sCardName_560,
+        .name = NULL,
         .species = SPECIES_MIGHTYENA,
         .preEvoSpecies = SPECIES_POOCHYENA,
         .equivItemId = ITEM_NONE,
@@ -21489,7 +20901,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 561,
         .setCode = 'Y',
         .setNumber = 31,
-        .name = sCardName_561,
+        .name = NULL,
         .species = SPECIES_MILOTIC,
         .preEvoSpecies = SPECIES_FEEBAS,
         .equivItemId = ITEM_NONE,
@@ -21523,7 +20935,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 562,
         .setCode = 'Y',
         .setNumber = 32,
-        .name = sCardName_562,
+        .name = NULL,
         .species = SPECIES_MILTANK,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21557,7 +20969,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 563,
         .setCode = 'Y',
         .setNumber = 33,
-        .name = sCardName_563,
+        .name = NULL,
         .species = SPECIES_MINUN,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21591,7 +21003,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 564,
         .setCode = 'Y',
         .setNumber = 34,
-        .name = sCardName_564,
+        .name = NULL,
         .species = SPECIES_MISDREAVUS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21625,7 +21037,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 565,
         .setCode = 'Y',
         .setNumber = 35,
-        .name = sCardName_565,
+        .name = NULL,
         .species = SPECIES_MISMAGIUS,
         .preEvoSpecies = SPECIES_MISDREAVUS,
         .equivItemId = ITEM_NONE,
@@ -21727,7 +21139,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 568,
         .setCode = 'Y',
         .setNumber = 38,
-        .name = sCardName_568,
+        .name = NULL,
         .species = SPECIES_MUDKIP,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21795,7 +21207,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 570,
         .setCode = 'Y',
         .setNumber = 40,
-        .name = sCardName_570,
+        .name = NULL,
         .species = SPECIES_MUNCHLAX,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21829,7 +21241,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 571,
         .setCode = 'Y',
         .setNumber = 41,
-        .name = sCardName_571,
+        .name = NULL,
         .species = SPECIES_MURKROW,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21863,7 +21275,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 572,
         .setCode = 'Y',
         .setNumber = 42,
-        .name = sCardName_572,
+        .name = NULL,
         .species = SPECIES_NATU,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21897,7 +21309,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 573,
         .setCode = 'Y',
         .setNumber = 43,
-        .name = sCardName_573,
+        .name = NULL,
         .species = SPECIES_NINCADA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -21965,7 +21377,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 575,
         .setCode = 'Y',
         .setNumber = 45,
-        .name = sCardName_575,
+        .name = NULL,
         .species = SPECIES_NOCTOWL,
         .preEvoSpecies = SPECIES_HOOTHOOT,
         .equivItemId = ITEM_NONE,
@@ -21999,7 +21411,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 576,
         .setCode = 'Y',
         .setNumber = 46,
-        .name = sCardName_576,
+        .name = NULL,
         .species = SPECIES_NOIVERN,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -22033,7 +21445,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 577,
         .setCode = 'Y',
         .setNumber = 47,
-        .name = sCardName_577,
+        .name = NULL,
         .species = SPECIES_NOSEPASS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -22067,7 +21479,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 578,
         .setCode = 'Y',
         .setNumber = 48,
-        .name = sCardName_578,
+        .name = NULL,
         .species = SPECIES_NUMEL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -22101,7 +21513,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 579,
         .setCode = 'Y',
         .setNumber = 49,
-        .name = sCardName_579,
+        .name = NULL,
         .species = SPECIES_OBSTAGOON,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -22135,7 +21547,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 580,
         .setCode = 'Y',
         .setNumber = 50,
-        .name = sCardName_580,
+        .name = NULL,
         .species = SPECIES_OCTILLERY,
         .preEvoSpecies = SPECIES_REMORAID,
         .equivItemId = ITEM_NONE,
@@ -22169,7 +21581,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 581,
         .setCode = 'Y',
         .setNumber = 51,
-        .name = sCardName_581,
+        .name = NULL,
         .species = SPECIES_OVERQWIL,
         .preEvoSpecies = SPECIES_QWILFISH_HISUI,
         .equivItemId = ITEM_NONE,
@@ -22203,7 +21615,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 582,
         .setCode = 'Y',
         .setNumber = 52,
-        .name = sCardName_582,
+        .name = NULL,
         .species = SPECIES_PELIPPER,
         .preEvoSpecies = SPECIES_WINGULL,
         .equivItemId = ITEM_NONE,
@@ -22237,7 +21649,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 583,
         .setCode = 'Y',
         .setNumber = 53,
-        .name = sCardName_583,
+        .name = NULL,
         .species = SPECIES_PERRSERKER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -22305,7 +21717,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 585,
         .setCode = 'Y',
         .setNumber = 55,
-        .name = sCardName_585,
+        .name = NULL,
         .species = SPECIES_PHANPY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -22339,7 +21751,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 586,
         .setCode = 'Y',
         .setNumber = 56,
-        .name = sCardName_586,
+        .name = NULL,
         .species = SPECIES_PICHU,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -22373,7 +21785,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 587,
         .setCode = 'Y',
         .setNumber = 57,
-        .name = sCardName_587,
+        .name = NULL,
         .species = SPECIES_PIKACHU_STARTER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -22407,7 +21819,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 588,
         .setCode = 'Y',
         .setNumber = 58,
-        .name = sCardName_588,
+        .name = NULL,
         .species = SPECIES_PILOSWINE,
         .preEvoSpecies = SPECIES_SWINUB,
         .equivItemId = ITEM_NONE,
@@ -22441,7 +21853,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 589,
         .setCode = 'Y',
         .setNumber = 59,
-        .name = sCardName_589,
+        .name = NULL,
         .species = SPECIES_PINECO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -22475,7 +21887,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 590,
         .setCode = 'Y',
         .setNumber = 60,
-        .name = sCardName_590,
+        .name = NULL,
         .species = SPECIES_PLUSLE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -22509,7 +21921,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 591,
         .setCode = 'Y',
         .setNumber = 61,
-        .name = sCardName_591,
+        .name = NULL,
         .species = SPECIES_POLITOED,
         .preEvoSpecies = SPECIES_POLIWHIRL,
         .equivItemId = ITEM_NONE,
@@ -22543,7 +21955,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 592,
         .setCode = 'Y',
         .setNumber = 62,
-        .name = sCardName_592,
+        .name = NULL,
         .species = SPECIES_POOCHYENA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -22577,7 +21989,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 593,
         .setCode = 'Y',
         .setNumber = 63,
-        .name = sCardName_593,
+        .name = NULL,
         .species = SPECIES_PORYGON2,
         .preEvoSpecies = SPECIES_PORYGON,
         .equivItemId = ITEM_NONE,
@@ -22645,7 +22057,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 595,
         .setCode = 'Y',
         .setNumber = 65,
-        .name = sCardName_595,
+        .name = NULL,
         .species = SPECIES_PROBOPASS,
         .preEvoSpecies = SPECIES_NOSEPASS,
         .equivItemId = ITEM_NONE,
@@ -22679,7 +22091,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 596,
         .setCode = 'Y',
         .setNumber = 66,
-        .name = sCardName_596,
+        .name = NULL,
         .species = SPECIES_PUPITAR,
         .preEvoSpecies = SPECIES_LARVITAR,
         .equivItemId = ITEM_NONE,
@@ -22713,7 +22125,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 597,
         .setCode = 'Y',
         .setNumber = 67,
-        .name = sCardName_597,
+        .name = NULL,
         .species = SPECIES_QUAGSIRE,
         .preEvoSpecies = SPECIES_WOOPER,
         .equivItemId = ITEM_NONE,
@@ -22747,7 +22159,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 598,
         .setCode = 'Y',
         .setNumber = 68,
-        .name = sCardName_598,
+        .name = NULL,
         .species = SPECIES_QUILAVA,
         .preEvoSpecies = SPECIES_CYNDAQUIL,
         .equivItemId = ITEM_NONE,
@@ -22781,7 +22193,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 599,
         .setCode = 'Y',
         .setNumber = 69,
-        .name = sCardName_599,
+        .name = NULL,
         .species = SPECIES_QWILFISH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -22883,7 +22295,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 602,
         .setCode = 'Y',
         .setNumber = 72,
-        .name = sCardName_602,
+        .name = NULL,
         .species = SPECIES_RALTS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23019,7 +22431,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 606,
         .setCode = 'Y',
         .setNumber = 76,
-        .name = sCardName_606,
+        .name = NULL,
         .species = SPECIES_RELICANTH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23053,7 +22465,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 607,
         .setCode = 'Y',
         .setNumber = 77,
-        .name = sCardName_607,
+        .name = NULL,
         .species = SPECIES_REMORAID,
         .preEvoSpecies = SPECIES_MANTYKE,
         .equivItemId = ITEM_NONE,
@@ -23087,7 +22499,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 608,
         .setCode = 'Y',
         .setNumber = 78,
-        .name = sCardName_608,
+        .name = NULL,
         .species = SPECIES_RHYPERIOR,
         .preEvoSpecies = SPECIES_RHYDON,
         .equivItemId = ITEM_NONE,
@@ -23121,7 +22533,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 609,
         .setCode = 'Y',
         .setNumber = 79,
-        .name = sCardName_609,
+        .name = NULL,
         .species = SPECIES_ROSELIA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23155,7 +22567,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 610,
         .setCode = 'Y',
         .setNumber = 80,
-        .name = sCardName_610,
+        .name = NULL,
         .species = SPECIES_ROSERADE,
         .preEvoSpecies = SPECIES_ROSELIA,
         .equivItemId = ITEM_NONE,
@@ -23189,7 +22601,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 611,
         .setCode = 'Y',
         .setNumber = 81,
-        .name = sCardName_611,
+        .name = NULL,
         .species = SPECIES_SABLEYE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23223,7 +22635,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 612,
         .setCode = 'Y',
         .setNumber = 82,
-        .name = sCardName_612,
+        .name = NULL,
         .species = SPECIES_SALAMENCE,
         .preEvoSpecies = SPECIES_SHELGON,
         .equivItemId = ITEM_NONE,
@@ -23325,7 +22737,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 615,
         .setCode = 'Y',
         .setNumber = 85,
-        .name = sCardName_615,
+        .name = NULL,
         .species = SPECIES_SCIZOR,
         .preEvoSpecies = SPECIES_SCYTHER,
         .equivItemId = ITEM_NONE,
@@ -23359,7 +22771,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 616,
         .setCode = 'Y',
         .setNumber = 86,
-        .name = sCardName_616,
+        .name = NULL,
         .species = SPECIES_SEEDOT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23393,7 +22805,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 617,
         .setCode = 'Y',
         .setNumber = 87,
-        .name = sCardName_617,
+        .name = NULL,
         .species = SPECIES_SENTRET,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23427,7 +22839,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 618,
         .setCode = 'Y',
         .setNumber = 88,
-        .name = sCardName_618,
+        .name = NULL,
         .species = SPECIES_SEVIPER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23461,7 +22873,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 619,
         .setCode = 'Y',
         .setNumber = 89,
-        .name = sCardName_619,
+        .name = NULL,
         .species = SPECIES_SHARPEDO,
         .preEvoSpecies = SPECIES_CARVANHA,
         .equivItemId = ITEM_NONE,
@@ -23495,7 +22907,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 620,
         .setCode = 'Y',
         .setNumber = 90,
-        .name = sCardName_620,
+        .name = NULL,
         .species = SPECIES_SHEDINJA,
         .preEvoSpecies = SPECIES_NINCADA,
         .equivItemId = ITEM_NONE,
@@ -23529,7 +22941,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 621,
         .setCode = 'Y',
         .setNumber = 91,
-        .name = sCardName_621,
+        .name = NULL,
         .species = SPECIES_SHELGON,
         .preEvoSpecies = SPECIES_BAGON,
         .equivItemId = ITEM_NONE,
@@ -23563,7 +22975,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 622,
         .setCode = 'Y',
         .setNumber = 92,
-        .name = sCardName_622,
+        .name = NULL,
         .species = SPECIES_SHROOMISH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23597,7 +23009,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 623,
         .setCode = 'Y',
         .setNumber = 93,
-        .name = sCardName_623,
+        .name = NULL,
         .species = SPECIES_SHUCKLE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23631,7 +23043,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 624,
         .setCode = 'Y',
         .setNumber = 94,
-        .name = sCardName_624,
+        .name = NULL,
         .species = SPECIES_SHUPPET,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23699,7 +23111,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 626,
         .setCode = 'Y',
         .setNumber = 96,
-        .name = sCardName_626,
+        .name = NULL,
         .species = SPECIES_SKARMORY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23733,7 +23145,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 627,
         .setCode = 'Y',
         .setNumber = 97,
-        .name = sCardName_627,
+        .name = NULL,
         .species = SPECIES_SKIPLOOM,
         .preEvoSpecies = SPECIES_HOPPIP,
         .equivItemId = ITEM_NONE,
@@ -23767,7 +23179,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 628,
         .setCode = 'Y',
         .setNumber = 98,
-        .name = sCardName_628,
+        .name = NULL,
         .species = SPECIES_SKITTY,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23801,7 +23213,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 629,
         .setCode = 'Y',
         .setNumber = 99,
-        .name = sCardName_629,
+        .name = NULL,
         .species = SPECIES_SLAKING,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23835,7 +23247,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 630,
         .setCode = 'Z',
         .setNumber = 1,
-        .name = sCardName_630,
+        .name = NULL,
         .species = SPECIES_SLAKOTH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -23903,7 +23315,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 632,
         .setCode = 'Z',
         .setNumber = 3,
-        .name = sCardName_632,
+        .name = NULL,
         .species = SPECIES_SLOWKING,
         .preEvoSpecies = SPECIES_SLOWPOKE,
         .equivItemId = ITEM_NONE,
@@ -23971,7 +23383,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 634,
         .setCode = 'Z',
         .setNumber = 5,
-        .name = sCardName_634,
+        .name = NULL,
         .species = SPECIES_SLUGMA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24005,7 +23417,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 635,
         .setCode = 'Z',
         .setNumber = 6,
-        .name = sCardName_635,
+        .name = NULL,
         .species = SPECIES_SMEARGLE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24039,7 +23451,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 636,
         .setCode = 'Z',
         .setNumber = 7,
-        .name = sCardName_636,
+        .name = NULL,
         .species = SPECIES_SMOOCHUM,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24073,7 +23485,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 637,
         .setCode = 'Z',
         .setNumber = 8,
-        .name = sCardName_637,
+        .name = NULL,
         .species = SPECIES_SNEASEL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24141,7 +23553,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 639,
         .setCode = 'Z',
         .setNumber = 10,
-        .name = sCardName_639,
+        .name = NULL,
         .species = SPECIES_SNEASLER,
         .preEvoSpecies = SPECIES_SNEASEL_HISUI,
         .equivItemId = ITEM_NONE,
@@ -24175,7 +23587,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 640,
         .setCode = 'Z',
         .setNumber = 11,
-        .name = sCardName_640,
+        .name = NULL,
         .species = SPECIES_SNORUNT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24209,7 +23621,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 641,
         .setCode = 'Z',
         .setNumber = 12,
-        .name = sCardName_641,
+        .name = NULL,
         .species = SPECIES_SNUBBULL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24243,7 +23655,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 642,
         .setCode = 'Z',
         .setNumber = 13,
-        .name = sCardName_642,
+        .name = NULL,
         .species = SPECIES_SOLROCK,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24277,7 +23689,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 643,
         .setCode = 'Z',
         .setNumber = 14,
-        .name = sCardName_643,
+        .name = NULL,
         .species = SPECIES_SPHEAL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24311,7 +23723,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 644,
         .setCode = 'Z',
         .setNumber = 15,
-        .name = sCardName_644,
+        .name = NULL,
         .species = SPECIES_SPINARAK,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24345,7 +23757,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 645,
         .setCode = 'Z',
         .setNumber = 16,
-        .name = sCardName_645,
+        .name = NULL,
         .species = SPECIES_SPINDA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24379,7 +23791,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 646,
         .setCode = 'Z',
         .setNumber = 17,
-        .name = sCardName_646,
+        .name = NULL,
         .species = SPECIES_SPOINK,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24413,7 +23825,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 647,
         .setCode = 'Z',
         .setNumber = 18,
-        .name = sCardName_647,
+        .name = NULL,
         .species = SPECIES_STANTLER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24447,7 +23859,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 648,
         .setCode = 'Z',
         .setNumber = 19,
-        .name = sCardName_648,
+        .name = NULL,
         .species = SPECIES_STEELIX,
         .preEvoSpecies = SPECIES_ONIX,
         .equivItemId = ITEM_NONE,
@@ -24481,7 +23893,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 649,
         .setCode = 'Z',
         .setNumber = 20,
-        .name = sCardName_649,
+        .name = NULL,
         .species = SPECIES_SUDOWOODO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24515,7 +23927,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 650,
         .setCode = 'Z',
         .setNumber = 21,
-        .name = sCardName_650,
+        .name = NULL,
         .species = SPECIES_SUNFLORA,
         .preEvoSpecies = SPECIES_SUNKERN,
         .equivItemId = ITEM_NONE,
@@ -24549,7 +23961,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 651,
         .setCode = 'Z',
         .setNumber = 22,
-        .name = sCardName_651,
+        .name = NULL,
         .species = SPECIES_SUNKERN,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24583,7 +23995,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 652,
         .setCode = 'Z',
         .setNumber = 23,
-        .name = sCardName_652,
+        .name = NULL,
         .species = SPECIES_SURSKIT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24617,7 +24029,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 653,
         .setCode = 'Z',
         .setNumber = 24,
-        .name = sCardName_653,
+        .name = NULL,
         .species = SPECIES_SWABLU,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24651,7 +24063,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 654,
         .setCode = 'Z',
         .setNumber = 25,
-        .name = sCardName_654,
+        .name = NULL,
         .species = SPECIES_SWALOT,
         .preEvoSpecies = SPECIES_GULPIN,
         .equivItemId = ITEM_NONE,
@@ -24685,7 +24097,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 655,
         .setCode = 'Z',
         .setNumber = 26,
-        .name = sCardName_655,
+        .name = NULL,
         .species = SPECIES_SWAMPERT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24719,7 +24131,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 656,
         .setCode = 'Z',
         .setNumber = 27,
-        .name = sCardName_656,
+        .name = NULL,
         .species = SPECIES_SWELLOW,
         .preEvoSpecies = SPECIES_TAILLOW,
         .equivItemId = ITEM_NONE,
@@ -24753,7 +24165,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 657,
         .setCode = 'Z',
         .setNumber = 28,
-        .name = sCardName_657,
+        .name = NULL,
         .species = SPECIES_SWINUB,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24787,7 +24199,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 658,
         .setCode = 'Z',
         .setNumber = 29,
-        .name = sCardName_658,
+        .name = NULL,
         .species = SPECIES_SYLVEON,
         .preEvoSpecies = SPECIES_EEVEE,
         .equivItemId = ITEM_NONE,
@@ -24821,7 +24233,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 659,
         .setCode = 'Z',
         .setNumber = 30,
-        .name = sCardName_659,
+        .name = NULL,
         .species = SPECIES_TAILLOW,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24855,7 +24267,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 660,
         .setCode = 'Z',
         .setNumber = 31,
-        .name = sCardName_660,
+        .name = NULL,
         .species = SPECIES_TANGROWTH,
         .preEvoSpecies = SPECIES_TANGELA,
         .equivItemId = ITEM_NONE,
@@ -24957,7 +24369,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 663,
         .setCode = 'Z',
         .setNumber = 34,
-        .name = sCardName_663,
+        .name = NULL,
         .species = SPECIES_TEDDIURSA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -24991,7 +24403,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 664,
         .setCode = 'Z',
         .setNumber = 35,
-        .name = sCardName_664,
+        .name = NULL,
         .species = SPECIES_TOGEKISS,
         .preEvoSpecies = SPECIES_TOGETIC,
         .equivItemId = ITEM_NONE,
@@ -25025,7 +24437,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 665,
         .setCode = 'Z',
         .setNumber = 36,
-        .name = sCardName_665,
+        .name = NULL,
         .species = SPECIES_TOGETIC,
         .preEvoSpecies = SPECIES_TOGEPI,
         .equivItemId = ITEM_NONE,
@@ -25059,7 +24471,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 666,
         .setCode = 'Z',
         .setNumber = 37,
-        .name = sCardName_666,
+        .name = NULL,
         .species = SPECIES_TORCHIC,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25093,7 +24505,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 667,
         .setCode = 'Z',
         .setNumber = 38,
-        .name = sCardName_667,
+        .name = NULL,
         .species = SPECIES_TORKOAL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25127,7 +24539,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 668,
         .setCode = 'Z',
         .setNumber = 39,
-        .name = sCardName_668,
+        .name = NULL,
         .species = SPECIES_TOTODILE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25161,7 +24573,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 669,
         .setCode = 'Z',
         .setNumber = 40,
-        .name = sCardName_669,
+        .name = NULL,
         .species = SPECIES_TRAPINCH,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25195,7 +24607,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 670,
         .setCode = 'Z',
         .setNumber = 41,
-        .name = sCardName_670,
+        .name = NULL,
         .species = SPECIES_TREECKO,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25229,7 +24641,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 671,
         .setCode = 'Z',
         .setNumber = 42,
-        .name = sCardName_671,
+        .name = NULL,
         .species = SPECIES_TROPIUS,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25263,7 +24675,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 672,
         .setCode = 'Z',
         .setNumber = 43,
-        .name = sCardName_672,
+        .name = NULL,
         .species = SPECIES_TYPHLOSION,
         .preEvoSpecies = SPECIES_QUILAVA,
         .equivItemId = ITEM_NONE,
@@ -25331,7 +24743,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 674,
         .setCode = 'Z',
         .setNumber = 45,
-        .name = sCardName_674,
+        .name = NULL,
         .species = SPECIES_TYRANITAR,
         .preEvoSpecies = SPECIES_PUPITAR,
         .equivItemId = ITEM_NONE,
@@ -25365,7 +24777,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 675,
         .setCode = 'Z',
         .setNumber = 46,
-        .name = sCardName_675,
+        .name = NULL,
         .species = SPECIES_TYROGUE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25399,7 +24811,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 676,
         .setCode = 'Z',
         .setNumber = 47,
-        .name = sCardName_676,
+        .name = NULL,
         .species = SPECIES_UMBREON,
         .preEvoSpecies = SPECIES_EEVEE,
         .equivItemId = ITEM_NONE,
@@ -25433,7 +24845,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 677,
         .setCode = 'Z',
         .setNumber = 48,
-        .name = sCardName_677,
+        .name = NULL,
         .species = SPECIES_UNOWN,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25467,7 +24879,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 678,
         .setCode = 'Z',
         .setNumber = 49,
-        .name = sCardName_678,
+        .name = NULL,
         .species = SPECIES_UNOWN_B,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25501,7 +24913,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 679,
         .setCode = 'Z',
         .setNumber = 50,
-        .name = sCardName_679,
+        .name = NULL,
         .species = SPECIES_UNOWN_C,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25535,7 +24947,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 680,
         .setCode = 'Z',
         .setNumber = 51,
-        .name = sCardName_680,
+        .name = NULL,
         .species = SPECIES_UNOWN_D,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25569,7 +24981,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 681,
         .setCode = 'Z',
         .setNumber = 52,
-        .name = sCardName_681,
+        .name = NULL,
         .species = SPECIES_UNOWN_E,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25603,7 +25015,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 682,
         .setCode = 'Z',
         .setNumber = 53,
-        .name = sCardName_682,
+        .name = NULL,
         .species = SPECIES_UNOWN_EXCLAMATION,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25637,7 +25049,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 683,
         .setCode = 'Z',
         .setNumber = 54,
-        .name = sCardName_683,
+        .name = NULL,
         .species = SPECIES_UNOWN_F,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25671,7 +25083,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 684,
         .setCode = 'Z',
         .setNumber = 55,
-        .name = sCardName_684,
+        .name = NULL,
         .species = SPECIES_UNOWN_H,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25705,7 +25117,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 685,
         .setCode = 'Z',
         .setNumber = 56,
-        .name = sCardName_685,
+        .name = NULL,
         .species = SPECIES_UNOWN_I,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25739,7 +25151,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 686,
         .setCode = 'Z',
         .setNumber = 57,
-        .name = sCardName_686,
+        .name = NULL,
         .species = SPECIES_UNOWN_L,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25773,7 +25185,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 687,
         .setCode = 'Z',
         .setNumber = 58,
-        .name = sCardName_687,
+        .name = NULL,
         .species = SPECIES_UNOWN_M,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25807,7 +25219,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 688,
         .setCode = 'Z',
         .setNumber = 59,
-        .name = sCardName_688,
+        .name = NULL,
         .species = SPECIES_UNOWN_N,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25841,7 +25253,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 689,
         .setCode = 'Z',
         .setNumber = 60,
-        .name = sCardName_689,
+        .name = NULL,
         .species = SPECIES_UNOWN_O,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25875,7 +25287,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 690,
         .setCode = 'Z',
         .setNumber = 61,
-        .name = sCardName_690,
+        .name = NULL,
         .species = SPECIES_UNOWN_P,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25909,7 +25321,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 691,
         .setCode = 'Z',
         .setNumber = 62,
-        .name = sCardName_691,
+        .name = NULL,
         .species = SPECIES_UNOWN_Q,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25943,7 +25355,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 692,
         .setCode = 'Z',
         .setNumber = 63,
-        .name = sCardName_692,
+        .name = NULL,
         .species = SPECIES_UNOWN_QUESTION,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -25977,7 +25389,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 693,
         .setCode = 'Z',
         .setNumber = 64,
-        .name = sCardName_693,
+        .name = NULL,
         .species = SPECIES_UNOWN_R,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26011,7 +25423,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 694,
         .setCode = 'Z',
         .setNumber = 65,
-        .name = sCardName_694,
+        .name = NULL,
         .species = SPECIES_UNOWN_S,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26045,7 +25457,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 695,
         .setCode = 'Z',
         .setNumber = 66,
-        .name = sCardName_695,
+        .name = NULL,
         .species = SPECIES_UNOWN_T,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26079,7 +25491,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 696,
         .setCode = 'Z',
         .setNumber = 67,
-        .name = sCardName_696,
+        .name = NULL,
         .species = SPECIES_UNOWN_U,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26113,7 +25525,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 697,
         .setCode = 'Z',
         .setNumber = 68,
-        .name = sCardName_697,
+        .name = NULL,
         .species = SPECIES_UNOWN_V,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26147,7 +25559,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 698,
         .setCode = 'Z',
         .setNumber = 69,
-        .name = sCardName_698,
+        .name = NULL,
         .species = SPECIES_UNOWN_W,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26181,7 +25593,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 699,
         .setCode = 'Z',
         .setNumber = 70,
-        .name = sCardName_699,
+        .name = NULL,
         .species = SPECIES_UNOWN_X,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26215,7 +25627,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 700,
         .setCode = 'Z',
         .setNumber = 71,
-        .name = sCardName_700,
+        .name = NULL,
         .species = SPECIES_URSALUNA,
         .preEvoSpecies = SPECIES_URSARING,
         .equivItemId = ITEM_NONE,
@@ -26249,7 +25661,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 701,
         .setCode = 'Z',
         .setNumber = 72,
-        .name = sCardName_701,
+        .name = NULL,
         .species = SPECIES_URSALUNA_BLOODMOON,
         .preEvoSpecies = SPECIES_URSARING,
         .equivItemId = ITEM_NONE,
@@ -26283,7 +25695,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 702,
         .setCode = 'Z',
         .setNumber = 73,
-        .name = sCardName_702,
+        .name = NULL,
         .species = SPECIES_URSARING,
         .preEvoSpecies = SPECIES_TEDDIURSA,
         .equivItemId = ITEM_NONE,
@@ -26317,7 +25729,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 703,
         .setCode = 'Z',
         .setNumber = 74,
-        .name = sCardName_703,
+        .name = NULL,
         .species = SPECIES_VIBRAVA,
         .preEvoSpecies = SPECIES_TRAPINCH,
         .equivItemId = ITEM_NONE,
@@ -26351,7 +25763,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 704,
         .setCode = 'Z',
         .setNumber = 75,
-        .name = sCardName_704,
+        .name = NULL,
         .species = SPECIES_VOLBEAT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26453,7 +25865,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 707,
         .setCode = 'Z',
         .setNumber = 78,
-        .name = sCardName_707,
+        .name = NULL,
         .species = SPECIES_WAILMER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26487,7 +25899,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 708,
         .setCode = 'Z',
         .setNumber = 79,
-        .name = sCardName_708,
+        .name = NULL,
         .species = SPECIES_WAILORD,
         .preEvoSpecies = SPECIES_WAILMER,
         .equivItemId = ITEM_NONE,
@@ -26521,7 +25933,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 709,
         .setCode = 'Z',
         .setNumber = 80,
-        .name = sCardName_709,
+        .name = NULL,
         .species = SPECIES_WEAVILE,
         .preEvoSpecies = SPECIES_SNEASEL,
         .equivItemId = ITEM_NONE,
@@ -26589,7 +26001,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 711,
         .setCode = 'Z',
         .setNumber = 82,
-        .name = sCardName_711,
+        .name = NULL,
         .species = SPECIES_WHISCASH,
         .preEvoSpecies = SPECIES_BARBOACH,
         .equivItemId = ITEM_NONE,
@@ -26623,7 +26035,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 712,
         .setCode = 'Z',
         .setNumber = 83,
-        .name = sCardName_712,
+        .name = NULL,
         .species = SPECIES_WHISMUR,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26657,7 +26069,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 713,
         .setCode = 'Z',
         .setNumber = 84,
-        .name = sCardName_713,
+        .name = NULL,
         .species = SPECIES_WINGULL,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26691,7 +26103,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 714,
         .setCode = 'Z',
         .setNumber = 85,
-        .name = sCardName_714,
+        .name = NULL,
         .species = SPECIES_WOBBUFFET,
         .preEvoSpecies = SPECIES_WYNAUT,
         .equivItemId = ITEM_NONE,
@@ -26725,7 +26137,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 715,
         .setCode = 'Z',
         .setNumber = 86,
-        .name = sCardName_715,
+        .name = NULL,
         .species = SPECIES_WOOPER,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26759,7 +26171,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 716,
         .setCode = 'Z',
         .setNumber = 87,
-        .name = sCardName_716,
+        .name = NULL,
         .species = SPECIES_WURMPLE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26793,7 +26205,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 717,
         .setCode = 'Z',
         .setNumber = 88,
-        .name = sCardName_717,
+        .name = NULL,
         .species = SPECIES_WYNAUT,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26827,7 +26239,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 718,
         .setCode = 'Z',
         .setNumber = 89,
-        .name = sCardName_718,
+        .name = NULL,
         .species = SPECIES_WYRDEER,
         .preEvoSpecies = SPECIES_STANTLER,
         .equivItemId = ITEM_NONE,
@@ -26861,7 +26273,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 719,
         .setCode = 'Z',
         .setNumber = 90,
-        .name = sCardName_719,
+        .name = NULL,
         .species = SPECIES_XATU,
         .preEvoSpecies = SPECIES_NATU,
         .equivItemId = ITEM_NONE,
@@ -26895,7 +26307,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 720,
         .setCode = 'Z',
         .setNumber = 91,
-        .name = sCardName_720,
+        .name = NULL,
         .species = SPECIES_YANMA,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26929,7 +26341,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 721,
         .setCode = 'Z',
         .setNumber = 92,
-        .name = sCardName_721,
+        .name = NULL,
         .species = SPECIES_YANMEGA,
         .preEvoSpecies = SPECIES_YANMA,
         .equivItemId = ITEM_NONE,
@@ -26963,7 +26375,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 722,
         .setCode = 'Z',
         .setNumber = 93,
-        .name = sCardName_722,
+        .name = NULL,
         .species = SPECIES_ZANGOOSE,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,
@@ -26997,7 +26409,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .cardId = 723,
         .setCode = 'Z',
         .setNumber = 94,
-        .name = sCardName_723,
+        .name = NULL,
         .species = SPECIES_ZIGZAGOON,
         .preEvoSpecies = SPECIES_NONE,
         .equivItemId = ITEM_NONE,

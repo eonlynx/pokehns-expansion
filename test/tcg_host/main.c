@@ -23,6 +23,7 @@
 #include "constants/tcg_cards.h"
 #include "constants/songs.h"
 #include "constants/species.h"
+#include "constants/characters.h"
 
 // Phase 5 host compile of the HnS-only generated trainer -> deck table.
 // The production header is guarded by #if IS_HNS; the native stub global.h
@@ -416,6 +417,32 @@ u8 *StringCopy(u8 *dst, const u8 *src) { while (*src) *dst++ = *src++; *dst = 0;
 u8 *StringAppend(u8 *dst, const u8 *src) { return StringCopy(dst + strlen((const char *)dst), src); }
 u32 StringLength(const u8 *str) { return (u32)strlen((const char *)str); }
 void StringGet_Nickname(u8 *str) { (void)str; }
+
+const u8 *GetSpeciesName(u16 species)
+{
+    static const u8 sBulbasaur[] = {
+        CHAR_B, CHAR_U, CHAR_L, CHAR_B, CHAR_A, CHAR_S, CHAR_A, CHAR_U, CHAR_R, EOS
+    };
+    static const u8 sMetapod[] = {
+        CHAR_M, CHAR_E, CHAR_T, CHAR_A, CHAR_P, CHAR_O, CHAR_D, EOS
+    };
+    static const u8 sNidoranF[] = {
+        CHAR_N, CHAR_I, CHAR_D, CHAR_O, CHAR_R, CHAR_A, CHAR_N, CHAR_FEMALE, EOS
+    };
+    static const u8 sNidoranM[] = {
+        CHAR_N, CHAR_I, CHAR_D, CHAR_O, CHAR_R, CHAR_A, CHAR_N, CHAR_MALE, EOS
+    };
+    static const u8 sUnknown[] = { CHAR_QUESTION_MARK, CHAR_QUESTION_MARK, EOS };
+
+    switch (species)
+    {
+    case SPECIES_BULBASAUR: return sBulbasaur;
+    case SPECIES_METAPOD: return sMetapod;
+    case SPECIES_NIDORAN_F: return sNidoranF;
+    case SPECIES_NIDORAN_M: return sNidoranM;
+    default: return sUnknown;
+    }
+}
 void *memset_stub_unused;
 struct Pokemon *GetBattlerMon(int battler) { return &gParties[battler == B_BATTLER_0 ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A][0]; }
 enum BattlerId GetBattlerAtPosition(enum BattlerPosition position)
@@ -2520,7 +2547,8 @@ static void TestTcgPhase4BPartyHandInHost(void)
               "HAND renders the 14-tile card column, empty slots and Trainer card kind labels");
         Check(strstr(party, "if (sViewingTcgHand)\n        return; // TCG cards have no gender symbols") != NULL
            && strstr(party, "if (sViewingTcgHand)\n        return;\n\n    if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)") != NULL
-           && strstr(party, "if (cardInfo != NULL && cardInfo->name != NULL)\n            StringCopyN(nickname, cardInfo->name, sizeof(nickname) - 1);") != NULL
+           && strstr(party, "const u8 *cardName = TcgCard_GetName(cardInfo);") != NULL
+           && strstr(party, "if (cardName != NULL)\n            StringCopyN(nickname, cardName, sizeof(nickname) - 1);") != NULL
            && strstr(party, "if (length > 12)\n                nickname[12] = EOS;") != NULL
            && strstr(party, "if (cardId != 0)\n                        TcgFormatCardNumber(cardId, str + 2);") != NULL
            && strstr(party, "u8 *ptr = ConvertIntToDecimalStringN(gStringVar1, hp, STR_CONV_MODE_LEFT_ALIGN, 4);") != NULL
@@ -2950,7 +2978,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "sStorage->displayMonCardId = GetBoxCardIdWithFallback(StorageGetCurrentBox(), sCursorPosition);") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled() && sStorage->displayMonCardId != 0)\n            cardInfo = GetTcgCardInfo(sStorage->displayMonCardId);") != NULL
            && strstr(storage, "sStorage->displayMonSprite->x2 = TCG_ITEM_ICON_OFFSET_X;\n            sStorage->displayMonSprite->y2 = TCG_ITEM_ICON_OFFSET_Y;") != NULL
-           && strstr(storage, "if (cardInfo != NULL)\n        {\n            if (cardInfo->name != NULL)\n                StringCopyPadded(sStorage->displayMonNameText, cardInfo->name, CHAR_SPACE, 5);") != NULL,
+           && strstr(storage, "cardName = TcgCard_GetName(cardInfo);\n\n        if (cardInfo != NULL)\n        {\n            if (cardName != NULL)\n                StringCopyPadded(sStorage->displayMonNameText, cardName, CHAR_SPACE, 5);") != NULL,
               "displayed box card uses TcgSaveData deck fallback, card labels/card number and item-icon bitmap");
         Check(strstr(storage, "static const u8 sText_CardStageBasic[] = _(\"Basic {PKMN}\");") != NULL
            && strstr(storage, "static const u8 sText_CardStage1[] = _(\"Stage 1 {PKMN}\");") != NULL
@@ -4934,6 +4962,16 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
               "deferred visual settle leaves the in-progress switch to its owner task");
     }
 
+    if (tcgText != NULL)
+    {
+        Check(strstr(tcgText, "const u8 *TcgCard_GetName(const struct TcgCardInfo *info)") != NULL
+           && strstr(tcgText, "if (info->name != NULL)\n        return info->name;") != NULL
+           && strstr(tcgText, "speciesName = GetSpeciesName(info->species);") != NULL
+           && strstr(tcgText, "ch >= CHAR_A && ch <= CHAR_Z") != NULL
+           && strstr(tcgText, "name[i] = EOS;") != NULL,
+              "TcgCard_GetName derives title-cased names from canonical species text while preserving explicit overrides");
+    }
+
     free(tcgSrc);
     free(tcgText);
     free(tcgMessage);
@@ -4945,6 +4983,56 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     free(playerController);
     free(opponentController);
     free(reshow);
+}
+
+static void TestTcgCardNameDerivationInHost(void)
+{
+    static const u8 sExpectedBulbasaur[] = {
+        CHAR_B, CHAR_u, CHAR_l, CHAR_b, CHAR_a, CHAR_s, CHAR_a, CHAR_u, CHAR_r, EOS
+    };
+    static const u8 sExpectedMetapod[] = {
+        CHAR_M, CHAR_e, CHAR_t, CHAR_a, CHAR_p, CHAR_o, CHAR_d, EOS
+    };
+    static const u8 sExpectedNidoranF[] = {
+        CHAR_N, CHAR_i, CHAR_d, CHAR_o, CHAR_r, CHAR_a, CHAR_n, CHAR_FEMALE, EOS
+    };
+    static const u8 sExpectedNidoranM[] = {
+        CHAR_N, CHAR_i, CHAR_d, CHAR_o, CHAR_r, CHAR_a, CHAR_n, CHAR_MALE, EOS
+    };
+    static const u8 sExplicitName[] = "ExplicitCard";
+    struct TcgCardInfo info;
+    const u8 *bulbasaur;
+    const u8 *metapod;
+    const u8 *nidoranF;
+    const u8 *nidoranM;
+
+    memset(&info, 0, sizeof(info));
+    Check(TcgCard_GetName(NULL) == NULL, "TcgCard_GetName returns NULL for a missing card");
+
+    info.name = sExplicitName;
+    info.species = SPECIES_BULBASAUR;
+    Check(TcgCard_GetName(&info) == sExplicitName,
+          "variant/Trainer card names stay explicit and bypass species derivation");
+
+    info.name = NULL;
+    info.species = SPECIES_BULBASAUR;
+    bulbasaur = TcgCard_GetName(&info);
+    info.species = SPECIES_METAPOD;
+    metapod = TcgCard_GetName(&info);
+    info.species = SPECIES_NIDORAN_F;
+    nidoranF = TcgCard_GetName(&info);
+    info.species = SPECIES_NIDORAN_M;
+    nidoranM = TcgCard_GetName(&info);
+
+    Check(bulbasaur != metapod && bulbasaur != nidoranF && bulbasaur != nidoranM
+       && metapod != nidoranF && metapod != nidoranM && nidoranF != nidoranM,
+          "derived card names use rotating buffers so consecutive lookups stay stable");
+    Check(memcmp(bulbasaur, sExpectedBulbasaur, sizeof(sExpectedBulbasaur)) == 0
+       && memcmp(metapod, sExpectedMetapod, sizeof(sExpectedMetapod)) == 0,
+          "derived card names title-case canonical species text");
+    Check(memcmp(nidoranF, sExpectedNidoranF, sizeof(sExpectedNidoranF)) == 0
+       && memcmp(nidoranM, sExpectedNidoranM, sizeof(sExpectedNidoranM)) == 0,
+          "Nidoran card names derive the same gender glyphs as species names");
 }
 
 int main(void)
@@ -4971,6 +5059,7 @@ int main(void)
     RUN_TEST(TestTcgPlayerController3DInHost);
     RUN_TEST(TestTcgSaveModeAndCollection);
     RUN_TEST(TestCatalogAndPowerSourceInvariants);
+    RUN_TEST(TestTcgCardNameDerivationInHost);
     RUN_TEST(TestTcgPhase4AUiInvariantsInHost);
     RUN_TEST(TestTcgPhase4BBagAndPokedexInHost);
     RUN_TEST(TestTcgBagBinderModesInHost);

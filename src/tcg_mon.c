@@ -39,8 +39,9 @@ static bool8 BoxMonMatchesCard(const struct BoxPokemon *boxMon, u16 cardId)
 
     {
         u8 nickname[POKEMON_NAME_LENGTH + 1];
+        const u8 *cardName = TcgCard_GetName(info);
         GetBoxMonData((struct BoxPokemon *)boxMon, MON_DATA_NICKNAME, nickname);
-        return StringCompare(nickname, info->name) == 0;
+        return cardName != NULL && StringCompare(nickname, cardName) == 0;
     }
 }
 
@@ -63,8 +64,9 @@ bool8 TcgMon_IsCardMon(const struct Pokemon *mon)
 
     {
         u8 nickname[POKEMON_NAME_LENGTH + 1];
+        const u8 *cardName = TcgCard_GetName(info);
         GetMonData((struct Pokemon *)mon, MON_DATA_NICKNAME, nickname);
-        return StringCompare(nickname, info->name) == 0;
+        return cardName != NULL && StringCompare(nickname, cardName) == 0;
     }
 }
 
@@ -91,7 +93,7 @@ void CreateTempMonFromCardId(struct Pokemon *mon, u16 cardId)
 
     CreateMon(mon, species, 1, 0, (struct OriginalTrainerId){0});
 
-    StringCopyN(nickname, info->name, POKEMON_NAME_LENGTH);
+    StringCopyN(nickname, TcgCard_GetName(info), POKEMON_NAME_LENGTH);
     nickname[POKEMON_NAME_LENGTH] = EOS;
     SetMonData(mon, MON_DATA_NICKNAME, nickname);
 

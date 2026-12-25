@@ -1051,6 +1051,7 @@ static void TcgPlayer_TrainerPickerPrint(u16 cardId, u8 count, u8 cursor)
 {
     u16 optionCardId = cardId;
     const struct TcgCardInfo *info;
+    const u8 *name;
     u8 line[96];
     u8 *ptr;
 
@@ -1058,7 +1059,8 @@ static void TcgPlayer_TrainerPickerPrint(u16 cardId, u8 count, u8 cursor)
     if (cursor < TCG_TRAINER_PICKER_MAX)
         optionCardId = sTcgTrainerPickerCards[cursor];
     info = GetTcgCardInfo(optionCardId);
-    StringCopy(line, (info != NULL && info->name != NULL) ? info->name : COMPOUND_STRING("Card"));
+    name = TcgCard_GetName(info);
+    StringCopy(line, (name != NULL) ? name : COMPOUND_STRING("Card"));
     ptr = line + StringLength(line);
     *ptr++ = CHAR_SPACE;
     ptr = ConvertIntToDecimalStringN(ptr, cursor + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
@@ -1435,11 +1437,12 @@ static u16 TcgPlayer_TaskPowerId(u8 taskId)
 static void TcgPlayer_PowerPickerPrint(u16 powerId, u8 count, u8 cursor)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(sTcgPowerPickerCards[cursor]);
+    const u8 *name = TcgCard_GetName(info);
     u8 line[96];
     u8 *ptr;
 
     (void)powerId;
-    StringCopy(line, (info != NULL && info->name != NULL) ? info->name : COMPOUND_STRING("Card"));
+    StringCopy(line, (name != NULL) ? name : COMPOUND_STRING("Card"));
     ptr = line + StringLength(line);
     *ptr++ = CHAR_SPACE;
     ptr = ConvertIntToDecimalStringN(ptr, cursor + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
@@ -2189,11 +2192,12 @@ static void TcgFieldSelection_ShowMessage(u8 windowId, const u8 *text)
 static void TcgFieldSelection_SetCardPrompt(u16 cardId, const u8 *prefix, const u8 *suffix)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    const u8 *name = TcgCard_GetName(info);
     u8 *ptr;
 
     sTcgFieldPrompt[0] = EOS;
     ptr = StringCopy(sTcgFieldPrompt, prefix);
-    ptr = StringCopy(ptr, (info != NULL && info->name != NULL) ? info->name : TCG_TEXT_A_CARD);
+    ptr = StringCopy(ptr, (name != NULL) ? name : TCG_TEXT_A_CARD);
     ptr = StringCopy(ptr, suffix);
     *ptr = EOS;
 }
@@ -2209,6 +2213,7 @@ static void TcgFieldSelection_ShowErrorAndPrompt(const u8 *text)
 static void TcgFieldSelection_ShowEvolveError(u8 slot, u16 cardId)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    const u8 *name = TcgCard_GetName(info);
     u8 nick[POKEMON_NAME_LENGTH + 1];
     u8 *ptr;
 
@@ -2221,7 +2226,7 @@ static void TcgFieldSelection_ShowEvolveError(u8 slot, u16 cardId)
 
     ptr = StringCopy(sTcgFieldError, nick);
     ptr = StringCopy(ptr, TCG_TEXT_CANNOT_EVOLVE_INTO_SUFFIX);
-    ptr = StringCopy(ptr, (info != NULL && info->name != NULL) ? info->name : TCG_TEXT_A_CARD);
+    ptr = StringCopy(ptr, (name != NULL) ? name : TCG_TEXT_A_CARD);
     *ptr++ = CHAR_EXCL_MARK;
     *ptr = EOS;
     TcgFieldSelection_ShowErrorAndPrompt(sTcgFieldError);
@@ -2508,10 +2513,11 @@ static void TcgFieldSelection_StartPending(enum BattlerId battler)
         if (slot == 0xFF)
             return;
         {
+            const u8 *name = TcgCard_GetName(info);
             u8 *ptr = StringCopy(sTcgFieldPrompt, (targetSide == B_SIDE_OPPONENT)
                 ? TCG_TEXT_CHOOSE_FOE_PKMN
                 : TCG_TEXT_CHOOSE_PKMN);
-            ptr = StringCopy(ptr, info ? info->name : COMPOUND_STRING(""));
+            ptr = StringCopy(ptr, (name != NULL) ? name : COMPOUND_STRING(""));
             *ptr = EOS;
         }
         break;

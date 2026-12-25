@@ -8008,13 +8008,15 @@ static void SetDisplayMonData(void *pokemon, u8 mode)
     else
     {
         const struct TcgCardInfo *cardInfo = NULL;
+        const u8 *cardName;
         if (Tcg_IsModeEnabled() && sStorage->displayMonCardId != 0)
             cardInfo = GetTcgCardInfo(sStorage->displayMonCardId);
+        cardName = TcgCard_GetName(cardInfo);
 
         if (cardInfo != NULL)
         {
-            if (cardInfo->name != NULL)
-                StringCopyPadded(sStorage->displayMonNameText, cardInfo->name, CHAR_SPACE, 5);
+            if (cardName != NULL)
+                StringCopyPadded(sStorage->displayMonNameText, cardName, CHAR_SPACE, 5);
             else
                 StringCopyPadded(sStorage->displayMonNameText, sStorage->displayMonName, CHAR_SPACE, 5);
 
