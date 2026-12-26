@@ -2131,9 +2131,14 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
            && strstr(battleBg, "tcgTemplates[B_WIN_PP_REMAINING].baseBlock = 0x02a0;") != NULL
            && strstr(battleBg, "tcgTemplates[B_WIN_PP_REMAINING].width = 0;") != NULL
            && strstr(battleBg, "tcgTemplates[B_WIN_PP_REMAINING].height = 0;") != NULL
+           && strstr(battleBg, "tcgTemplates[B_WIN_MOVE_DESCRIPTION].tilemapTop = 49;") != NULL
+           && strstr(battleBg, "tcgTemplates[B_WIN_MOVE_DESCRIPTION].height = 4;") != NULL
            && strstr(battleBg, "windowTemplates = tcgTemplates;") != NULL
            && strstr(battleBg, "InitWindows(windowTemplates);") != NULL,
               "TCG window patches run on a private stack copy instead of reserving EWRAM or mutating vanilla templates");
+        Check(strstr(battleBg, "tcgTemplates[B_WIN_MOVE_DESCRIPTION].tilemapTop = 49;") != NULL
+           && strstr(battleBg, "tcgTemplates[B_WIN_MOVE_DESCRIPTION].height = 4;") != NULL,
+              "TCG move info description window is two lines tall and bottom-anchored above the move/cost panels");
         pp = standard != NULL ? strstr(standard, "[B_WIN_PP] = {") : NULL;
         Check(pp != NULL && strstr(pp, ".width = 4,") != NULL
            && strstr(pp, "sStandardBattleWindowTemplates[B_WIN_PP]") == NULL,

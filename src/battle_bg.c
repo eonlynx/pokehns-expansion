@@ -1044,6 +1044,12 @@ void BattleInitBgsAndWindows(void)
         tcgTemplates[B_WIN_PP_REMAINING].baseBlock = 0x02a0;
         tcgTemplates[B_WIN_PP_REMAINING].width = 0;
         tcgTemplates[B_WIN_PP_REMAINING].height = 0;
+        // TCG Move Info shows only the two-line description. Keep the window
+        // four tiles tall (two 16px text lines) and move it down so its bottom
+        // frame (row 53) sits flush against the move/cost panels' top frame
+        // (row 54, from B_WIN_MOVE_NAME_* at tilemapTop 55).
+        tcgTemplates[B_WIN_MOVE_DESCRIPTION].tilemapTop = 49;
+        tcgTemplates[B_WIN_MOVE_DESCRIPTION].height = 4;
         windowTemplates = tcgTemplates;
     }
 
