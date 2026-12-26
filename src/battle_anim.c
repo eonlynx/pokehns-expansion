@@ -827,8 +827,10 @@ static void Cmd_createsprite(void)
     }
 
     // Never create a particle against a missing palette bank (0xFF would
-    // truncate to palette 15 and display another sprite's colors).
-    if (template->paletteTag != TAG_NONE
+    // truncate to palette 15 and display another sprite's colors). Helper
+    // sprites such as SimplePaletteBlend use paletteTag 0 (no palette), so
+    // only tags that actually reference a palette need loading.
+    if (template->paletteTag != 0 && template->paletteTag != TAG_NONE
      && !TcgBattleAnim_EnsureSpritePalette(template->paletteTag))
         return;
 
@@ -862,7 +864,7 @@ static void CreateSpriteOnTargets(const struct SpriteTemplate *template, u8 argV
         sBattleAnimScriptPtr += 2;
     }
 
-    if (template->paletteTag != TAG_NONE
+    if (template->paletteTag != 0 && template->paletteTag != TAG_NONE
      && !TcgBattleAnim_EnsureSpritePalette(template->paletteTag))
         return;
 

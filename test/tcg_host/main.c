@@ -5111,11 +5111,14 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
               "particle palette blends fail closed when the tag is missing and never sign-extend the palette mask");
         Check(strstr(battleAnimSrc, "bool32 TcgBattleAnim_ReclaimUnusedPalette(void)") != NULL
            && strstr(battleAnimSrc, "bool32 TcgBattleAnim_EnsureSpritePalette(u32 tag)") != NULL
-           && strstr(battleAnimSrc, "if (template->paletteTag != TAG_NONE\n     && !TcgBattleAnim_EnsureSpritePalette(template->paletteTag))") != NULL
+           && CountSubstring(battleAnimSrc, "if (template->paletteTag != 0 && template->paletteTag != TAG_NONE\n     && !TcgBattleAnim_EnsureSpritePalette(template->paletteTag))") == 2
            && strstr(spriteSrc, "TcgBattleAnim_ReclaimUnusedPalette()") != NULL
            && CountSubstring(battleMain, "gReservedSpritePaletteCount = (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 2 : MAX_BATTLERS_COUNT;") >= 3
            && CountSubstring(reshow, "gReservedSpritePaletteCount = (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 2 : MAX_BATTLERS_COUNT;") >= 2,
               "TCG reserves two OBJ palette banks and reclaims unused helper palettes before animation loads");
+        Check(strstr(battleAnimSrc, "Helper\n    // sprites such as SimplePaletteBlend use paletteTag 0 (no palette)") != NULL
+           && CountSubstring(battleAnimSrc, "if (template->paletteTag != 0 && template->paletteTag != TAG_NONE") == 2,
+              "palette-less helper sprites (SimplePaletteBlend/ComplexPaletteBlend) still spawn so attack background tints play");
     }
 
     free(tcgSrc);
