@@ -2467,6 +2467,12 @@ void ChooseStatBoostAnimation(enum BattlerId battler)
 
 bool32 CanMoveBeBlockedByTarget(struct BattleContext *ctx, s32 movePriority)
 {
+    // TCG Pocket has no vanilla RPG type/ability/terrain immunities or powder
+    // restrictions: every card attack can affect every Pokemon. Card rules
+    // own their own prevention messages.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        return FALSE;
+
     return CanPsychicTerrainProtectTarget(ctx, movePriority)
         || CanTargetBlockPranksterMove(ctx, movePriority)
         || IsPowderMoveBlocked(ctx)
@@ -11513,6 +11519,9 @@ static bool32 IsOpposingSideEmpty(enum BattlerId battler)
 
 bool32 IsAffectedByPowderMove(enum BattlerId battler, enum Ability ability, enum HoldEffect holdEffect)
 {
+    // TCG Pocket powder moves affect every Pokemon, including Grass types.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        return TRUE;
     if (GetConfig(B_POWDER_OVERCOAT) >= GEN_6 && ability == ABILITY_OVERCOAT)
         return FALSE;
     if (GetConfig(B_POWDER_GRASS) >= GEN_6 && IS_BATTLER_OF_TYPE(battler, TYPE_GRASS))

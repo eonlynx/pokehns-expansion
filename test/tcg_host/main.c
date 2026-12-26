@@ -4989,6 +4989,10 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(playerController, "atkType = TcgSlotEffectiveType(atkSide, 0);") != NULL
            && strstr(playerController, "return (atkType == infoDef->weaknessType)\n        ? EFFECTIVENESS_SUPER_EFFECTIVE : EFFECTIVENESS_NORMAL;") != NULL,
               "TCG move info marks the Weakness +20 damage bonus as super effective and mirrors its shield exceptions");
+
+        Check(strstr(battleUtil, "bool32 CanMoveBeBlockedByTarget(struct BattleContext *ctx, s32 movePriority)\n{\n    // TCG Pocket has no vanilla RPG type/ability/terrain immunities or powder\n    // restrictions: every card attack can affect every Pokemon. Card rules\n    // own their own prevention messages.\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        return FALSE;") != NULL
+           && strstr(battleUtil, "bool32 IsAffectedByPowderMove(enum BattlerId battler, enum Ability ability, enum HoldEffect holdEffect)\n{\n    // TCG Pocket powder moves affect every Pokemon, including Grass types.\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        return TRUE;") != NULL,
+              "TCG ignores vanilla target-block and powder immunities so Stun Spore and other moves affect every Pokemon");
     }
 
     if (tcgText != NULL)
