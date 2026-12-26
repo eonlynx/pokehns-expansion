@@ -80,6 +80,18 @@ static u8 GetStorageSlotCount(void)
     return Tcg_IsModeEnabled() ? DECK_SIZE : IN_BOX_COUNT;
 }
 
+static bool8 TcgPcCanAddCards(void)
+{
+    return Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS;
+}
+
+static bool8 TcgPcIsSingleDeckView(void)
+{
+    return Tcg_IsModeEnabled()
+        && (gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY
+         || gTcgBattleState.pcStorageMode == TCG_PC_MODE_CURRENT_DECK);
+}
+
 // PC main menu options
 enum {
 #if OW_PC_MOVE_ORDER <= GEN_3
@@ -141,6 +153,11 @@ enum {
     MSG_DECK_FULL,
     MSG_CARD_ADDED,
     MSG_CARD_LIMIT,
+    MSG_EXIT_DECK,
+    MSG_CONTINUE_DECK,
+    MSG_JUMP_TO_WHICH_DECK,
+    MSG_CANT_ADD_DEFAULT_DECK,
+    MSG_CANT_ADD_CURRENT_DECK,
 };
 
 // IDs for how to resolve variables in the above messages
@@ -198,7 +215,6 @@ enum {
     MENU_SIMPLE,
     MENU_SELECT,
     MENU_SET_CURRENT,
-    MENU_ADD_CARDS,
 };
 #define MENU_WALLPAPER_SETS_START MENU_SCENERY_1
 #define MENU_WALLPAPERS_START MENU_FOREST
@@ -212,6 +228,7 @@ enum {
     INPUT_3, // Unused
     INPUT_CLOSE_BOX,
     INPUT_SHOW_PARTY,
+    INPUT_ADD_CARDS,
     INPUT_HIDE_PARTY,
     INPUT_BOX_OPTIONS,
     INPUT_IN_MENU,
@@ -1017,6 +1034,7 @@ static const union AffineAnimCmd *const sAffineAnims_ChooseBoxMenu[] =
 
 static const u8 sChooseBoxMenu_TextColors[] = {TEXT_COLOR_RED, TEXT_DYNAMIC_COLOR_6, TEXT_DYNAMIC_COLOR_5};
 static const u8 sText_OutOf30[] = _("/30");
+static const u8 sText_OutOf20[] = _("/20");
 
 static const u16 sChooseBoxMenu_Pal[]        = INCBIN_U16("graphics/pokemon_storage/box_selection_popup.gbapal");
 static const u8 sChooseBoxMenuCenter_Gfx[]   = INCBIN_U8("graphics/pokemon_storage/box_selection_popup_center.4bpp");
@@ -1026,12 +1044,16 @@ static const u32 sScrollingBg_Tilemap[]      = INCBIN_U32("graphics/pokemon_stor
 static const u16 sDisplayMenu_Pal[]          = INCBIN_U16("graphics/pokemon_storage/display_menu.gbapal"); // Unused
 static const u32 sDisplayMenu_Tilemap[]      = INCBIN_U32("graphics/pokemon_storage/display_menu.bin.smolTM");
 static const u16 sPkmnData_Tilemap[]         = INCBIN_U16("graphics/pokemon_storage/pkmn_data.bin");
+static const u16 sTcgCardData_Tilemap[]      = INCBIN_U16("graphics/pokemon_storage/card_data.bin");
 // sInterface_Pal - parts of the display frame, "PkmnData"'s normal color, Close Box
 static const u16 sInterface_Pal[]            = INCBIN_U16("graphics/pokemon_storage/interface.gbapal");
 static const u16 sPkmnDataGray_Pal[]         = INCBIN_U16("graphics/pokemon_storage/pkmn_data_gray.gbapal");
 static const u16 sScrollingBg_Pal[]          = INCBIN_U16("graphics/pokemon_storage/scrolling_bg.gbapal");
 static const u16 sScrollingBgMoveItems_Pal[] = INCBIN_U16("graphics/pokemon_storage/scrolling_bg_move_items.gbapal");
 static const u16 sCloseBoxButton_Tilemap[]   = INCBIN_U16("graphics/pokemon_storage/close_box_button.bin");
+static const u16 sTcgCloseDeckButton_Tilemap[] = INCBIN_U16("graphics/pokemon_storage/close_deck_button.bin");
+static const u16 sTcgAddCardsButton_Tilemap[] = INCBIN_U16("graphics/pokemon_storage/add_cards_button.bin");
+static const u16 sTcgAddCardsGray_Pal[]      = INCBIN_U16("graphics/pokemon_storage/add_cards_gray.gbapal");
 static const u16 sPartySlotFilled_Tilemap[]  = INCBIN_U16("graphics/pokemon_storage/party_slot_filled.bin");
 static const u16 sPartySlotEmpty_Tilemap[]   = INCBIN_U16("graphics/pokemon_storage/party_slot_empty.bin");
 static const u16 sWaveform_Pal[]             = INCBIN_U16("graphics/pokemon_storage/waveform.gbapal");
@@ -1172,6 +1194,11 @@ static const struct StorageMessage sMessages[] =
     [MSG_DECK_FULL]            = {COMPOUND_STRING("This DECK has 20 cards!"),    MSG_VAR_NONE},
     [MSG_CARD_ADDED]           = {COMPOUND_STRING("Added card to DECK!"),        MSG_VAR_NONE},
     [MSG_CARD_LIMIT]           = {COMPOUND_STRING("Max 2 copies or 20 cards!"),  MSG_VAR_NONE},
+    [MSG_EXIT_DECK]            = {COMPOUND_STRING("Exit from the DECK?"),        MSG_VAR_NONE},
+    [MSG_CONTINUE_DECK]        = {COMPOUND_STRING("Continue DECK operations?"),  MSG_VAR_NONE},
+    [MSG_JUMP_TO_WHICH_DECK]   = {COMPOUND_STRING("Jump to which DECK?"),        MSG_VAR_NONE},
+    [MSG_CANT_ADD_DEFAULT_DECK] = {COMPOUND_STRING("Can't add to Default Deck."), MSG_VAR_NONE},
+    [MSG_CANT_ADD_CURRENT_DECK] = {COMPOUND_STRING("Can't add to current Deck."),  MSG_VAR_NONE},
 };
 
 static bool8 IsBoxMonNuzlockeDead(u8 boxId, u8 position)
@@ -2212,7 +2239,7 @@ static void ChooseBoxMenu_PrintInfo(void)
 
     // Print #/30 for number of Pokémon in the box
     ConvertIntToDecimalStringN(numBoxMonsText, numInBox, STR_CONV_MODE_RIGHT_ALIGN, 2);
-    StringAppend(numBoxMonsText, sText_OutOf30);
+    StringAppend(numBoxMonsText, Tcg_IsModeEnabled() ? sText_OutOf20 : sText_OutOf30);
     center = GetStringCenterAlignXOffset(FONT_NORMAL, numBoxMonsText, 64);
     AddTextPrinterParameterized3(windowId, FONT_NORMAL, center, 17, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, numBoxMonsText);
 
@@ -2412,7 +2439,8 @@ static void ResetForPokeStorage(void)
     gKeyRepeatStartDelay = 20;
     ClearScheduledBgCopiesToVram();
     TilemapUtil_Init(TILEMAPID_COUNT);
-    TilemapUtil_SetMap(TILEMAPID_PKMN_DATA, 1, sPkmnData_Tilemap, 8, 4);
+    TilemapUtil_SetMap(TILEMAPID_PKMN_DATA, 1,
+        Tcg_IsModeEnabled() ? sTcgCardData_Tilemap : sPkmnData_Tilemap, 8, 4);
     TilemapUtil_SetPos(TILEMAPID_PKMN_DATA, 1, 0);
     sStorage->closeBoxFlashing = FALSE;
 }
@@ -2658,6 +2686,33 @@ static void SetUpDefaultDeckScroll(s8 direction)
     sStorage->newCurrBoxId = newDeckIdx % TOTAL_BOXES_COUNT;
 }
 
+static void HandleTcgAddCards(void)
+{
+    if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)
+    {
+        if (CountMonsInBox(StorageGetCurrentBox()) >= TCG_DECK_SIZE)
+        {
+            PlaySE(SE_FAILURE);
+            PrintMessage(MSG_DECK_FULL);
+            sStorage->state = MSTATE_WAIT_MSG;
+        }
+        else
+        {
+            PlaySE(SE_SELECT);
+            gSpecialVar_ItemId = ITEM_NONE;
+            gSpecialVar_Result = FALSE;
+            SetPokeStorageTask(Task_GiveItemFromBag);
+        }
+    }
+    else
+    {
+        PlaySE(SE_FAILURE);
+        PrintMessage((gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
+            ? MSG_CANT_ADD_DEFAULT_DECK : MSG_CANT_ADD_CURRENT_DECK);
+        sStorage->state = MSTATE_WAIT_MSG;
+    }
+}
+
 static void Task_PokeStorageMain(u8 taskId)
 {
     switch (sStorage->state)
@@ -2669,12 +2724,11 @@ static void Task_PokeStorageMain(u8 taskId)
             PlaySECursorMove(SE_SELECT);
             sStorage->state = MSTATE_MOVE_CURSOR;
             break;
+        case INPUT_ADD_CARDS:
+            HandleTcgAddCards();
+            break;
         case INPUT_SHOW_PARTY:
-            if (Tcg_IsModeEnabled())
-            {
-                PlaySE(SE_FAILURE);
-            }
-            else if (sStorage->boxOption != OPTION_MOVE_MONS && sStorage->boxOption != OPTION_MOVE_ITEMS && sStorage->boxOption != OPTION_SELECT_MON)
+            if (sStorage->boxOption != OPTION_MOVE_MONS && sStorage->boxOption != OPTION_MOVE_ITEMS && sStorage->boxOption != OPTION_SELECT_MON)
             {
                 PrintMessage(MSG_WHICH_ONE_WILL_TAKE);
                 sStorage->state = MSTATE_WAIT_MSG;
@@ -3132,21 +3186,6 @@ static void Task_OnSelectedMon(u8 taskId)
                 PlaySE(SE_FAILURE);
                 PrintMessage(MSG_DECK_INVALID);
                 sStorage->state = 6;
-            }
-            break;
-        case MENU_ADD_CARDS:
-            if (CountMonsInBox(StorageGetCurrentBox()) >= TCG_DECK_SIZE)
-            {
-                PlaySE(SE_FAILURE);
-                PrintMessage(MSG_DECK_FULL);
-                sStorage->state = 6;
-            }
-            else
-            {
-                PlaySE(SE_SELECT);
-                gSpecialVar_ItemId = ITEM_NONE;
-                gSpecialVar_Result = FALSE;
-                SetPokeStorageTask(Task_GiveItemFromBag);
             }
             break;
         case MENU_TAKE:
@@ -3932,22 +3971,6 @@ static void Task_HandleBoxOptions(u8 taskId)
             }
             sStorage->state = 3;
             break;
-        case MENU_ADD_CARDS:
-            AnimateBoxScrollArrows(TRUE);
-            if (CountMonsInBox(StorageGetCurrentBox()) >= TCG_DECK_SIZE)
-            {
-                PlaySE(SE_FAILURE);
-                PrintMessage(MSG_DECK_FULL);
-                sStorage->state = 3;
-            }
-            else
-            {
-                PlaySE(SE_SELECT);
-                gSpecialVar_ItemId = ITEM_NONE;
-                gSpecialVar_Result = FALSE;
-                SetPokeStorageTask(Task_GiveItemFromBag);
-            }
-            break;
         }
         break;
     case 3:
@@ -4050,7 +4073,7 @@ static void Task_JumpBox(u8 taskId)
     switch (sStorage->state)
     {
     case 0:
-        PrintMessage(MSG_JUMP_TO_WHICH_BOX);
+        PrintMessage(Tcg_IsModeEnabled() ? MSG_JUMP_TO_WHICH_DECK : MSG_JUMP_TO_WHICH_BOX);
         LoadChooseBoxMenuGfx(&sStorage->chooseBoxMenu, GFXTAG_CHOOSE_BOX_MENU, PALTAG_MISC_1, 3, FALSE);
         CreateChooseBoxMenuSprites(StorageGetCurrentBox());
         sStorage->state++;
@@ -4221,7 +4244,7 @@ static void Task_OnCloseBoxPressed(u8 taskId)
         else
         {
             PlaySE(SE_SELECT);
-            PrintMessage(MSG_EXIT_BOX);
+            PrintMessage(Tcg_IsModeEnabled() ? MSG_EXIT_DECK : MSG_EXIT_BOX);
             ShowYesNoWindow(0);
             sStorage->state = 2;
         }
@@ -4317,7 +4340,7 @@ static void Task_OnBPressed(u8 taskId)
         else
         {
             PlaySE(SE_SELECT);
-            PrintMessage(MSG_CONTINUE_BOX);
+            PrintMessage(Tcg_IsModeEnabled() ? MSG_CONTINUE_DECK : MSG_CONTINUE_BOX);
             ShowYesNoWindow(0);
             sStorage->state = 2;
         }
@@ -4836,6 +4859,22 @@ static void UpdateWaveformAnimation(void)
 
 static void InitSupplementalTilemaps(void)
 {
+    if (Tcg_IsModeEnabled())
+    {
+        LoadPalette(TcgPcCanAddCards() ? gStorageSystemPartyMenu_Pal : sTcgAddCardsGray_Pal,
+            BG_PLTT_ID(1), PLTT_SIZE_4BPP);
+        TilemapUtil_SetMap(TILEMAPID_PARTY_MENU, 1, sTcgAddCardsButton_Tilemap, 12, 2);
+        TilemapUtil_SetMap(TILEMAPID_CLOSE_BUTTON, 1, sTcgCloseDeckButton_Tilemap, 9, 4);
+        TilemapUtil_SetPos(TILEMAPID_PARTY_MENU, 10, 0);
+        TilemapUtil_SetPos(TILEMAPID_CLOSE_BUTTON, 21, 0);
+        TilemapUtil_SetRect(TILEMAPID_PARTY_MENU, 0, 0, 12, 2);
+        UpdateCloseBoxButtonTilemap(TRUE);
+        TilemapUtil_Update(TILEMAPID_PARTY_MENU);
+        ScheduleBgCopyTilemapToVram(1);
+        sStorage->closeBoxFlashing = FALSE;
+        return;
+    }
+
     DecompressDataWithHeaderWram(gStorageSystemPartyMenu_Tilemap, sStorage->partyMenuTilemapBuffer);
     LoadPalette(gStorageSystemPartyMenu_Pal, BG_PLTT_ID(1), PLTT_SIZE_4BPP);
     TilemapUtil_SetMap(TILEMAPID_PARTY_MENU, 1, sStorage->partyMenuTilemapBuffer, 12, 22);
@@ -6702,6 +6741,13 @@ static void CreateBoxScrollArrows(void)
 {
     u16 i;
 
+    if (TcgPcIsSingleDeckView())
+    {
+        sStorage->arrowSprites[0] = NULL;
+        sStorage->arrowSprites[1] = NULL;
+        return;
+    }
+
     LoadSpriteSheet(&sSpriteSheet_Arrow);
     for (i = 0; i < 2; i++)
     {
@@ -6723,6 +6769,8 @@ static void StartBoxScrollArrowsSlide(s8 direction)
 {
     u16 i;
 
+    if (sStorage->arrowSprites[0] == NULL || sStorage->arrowSprites[1] == NULL)
+        return;
     for (i = 0; i < 2; i++)
     {
         sStorage->arrowSprites[i]->x2 = 0;
@@ -6751,6 +6799,8 @@ static void StopBoxScrollArrowsSlide(void)
 {
     u16 i;
 
+    if (sStorage->arrowSprites[0] == NULL || sStorage->arrowSprites[1] == NULL)
+        return;
     for (i = 0; i < 2; i++)
     {
         sStorage->arrowSprites[i]->x = 136 * i + 92;
@@ -6765,6 +6815,8 @@ static void AnimateBoxScrollArrows(bool8 animate)
 {
     u16 i;
 
+    if (sStorage->arrowSprites[0] == NULL || sStorage->arrowSprites[1] == NULL)
+        return;
     if (animate)
     {
         // Start arrows moving
@@ -8273,14 +8325,7 @@ static u8 InBoxInput_Normal(void)
             if (cursorPosition >= slots)
             {
                 cursorArea = CURSOR_AREA_BUTTONS;
-                if (Tcg_IsModeEnabled())
-                {
-                    cursorPosition = 1;
-                }
-                else
-                {
-                    cursorPosition = (cursorPosition - slots) / 3;
-                }
+                cursorPosition = (cursorPosition - slots) / 3;
                 sStorage->cursorVerticalWrap = 1;
                 sStorage->cursorFlipTimer = 1;
             }
@@ -8800,9 +8845,7 @@ static u8 HandleInput_OnButtons(void)
         if (JOY_REPEAT(DPAD_LEFT) || JOY_REPEAT(DPAD_RIGHT))
         {
             retVal = INPUT_MOVE_CURSOR;
-            if (Tcg_IsModeEnabled())
-                cursorPosition = 1;
-            else if (JOY_REPEAT(DPAD_LEFT))
+            if (JOY_REPEAT(DPAD_LEFT))
                 cursorPosition = (cursorPosition == 0) ? 1 : cursorPosition - 1;
             else
                 cursorPosition = (cursorPosition >= 1) ? 0 : cursorPosition + 1;
@@ -8811,7 +8854,11 @@ static u8 HandleInput_OnButtons(void)
 
         // Button was pressed, determine which
         if (JOY_NEW(A_BUTTON))
-            return (!Tcg_IsModeEnabled() && cursorPosition == 0) ? INPUT_SHOW_PARTY : INPUT_CLOSE_BOX;
+        {
+            if (Tcg_IsModeEnabled())
+                return (cursorPosition == 0) ? INPUT_ADD_CARDS : INPUT_CLOSE_BOX;
+            return (cursorPosition == 0) ? INPUT_SHOW_PARTY : INPUT_CLOSE_BOX;
+        }
 
         if (JOY_NEW(B_BUTTON))
             return INPUT_PRESSED_B;
@@ -8872,7 +8919,6 @@ static void AddBoxOptionsMenu(void)
         else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)
         {
             SetMenuText(MENU_SET_CURRENT);
-            SetMenuText(MENU_ADD_CARDS);
             SetMenuText(MENU_NAME);
             SetMenuText(MENU_WALLPAPER);
             SetMenuText(MENU_JUMP);
@@ -8914,7 +8960,6 @@ static bool8 SetMenuTexts_Mon(void)
             if (species == SPECIES_NONE)
                 return FALSE;
             SetMenuText(MENU_SUMMARY);
-            SetMenuText(MENU_SET_CURRENT);
             SetMenuText(MENU_CANCEL);
             return TRUE;
         }
@@ -8932,21 +8977,12 @@ static bool8 SetMenuTexts_Mon(void)
             }
             else
             {
-                if (species != SPECIES_NONE)
-                {
-                    SetMenuText(MENU_MOVE);
-                    SetMenuText(MENU_SUMMARY);
-                    SetMenuText(MENU_ADD_CARDS);
-                    SetMenuText(MENU_SET_CURRENT);
-                    SetMenuText(MENU_RELEASE);
-                    SetMenuText(MENU_CANCEL);
-                }
-                else
-                {
-                    SetMenuText(MENU_ADD_CARDS);
-                    SetMenuText(MENU_SET_CURRENT);
-                    SetMenuText(MENU_CANCEL);
-                }
+                if (species == SPECIES_NONE)
+                    return FALSE;
+                SetMenuText(MENU_MOVE);
+                SetMenuText(MENU_SUMMARY);
+                SetMenuText(MENU_RELEASE);
+                SetMenuText(MENU_CANCEL);
                 return TRUE;
             }
         }
@@ -9307,7 +9343,6 @@ static const u8 *const sMenuTexts[] =
     [MENU_SIMPLE]      = COMPOUND_STRING("SIMPLE"),
     [MENU_SELECT]      = COMPOUND_STRING("SELECT"),
     [MENU_SET_CURRENT] = COMPOUND_STRING("SET CURRENT"),
-    [MENU_ADD_CARDS]   = COMPOUND_STRING("ADD CARDS"),
 };
 
 static void SetMenuText(u8 textId)

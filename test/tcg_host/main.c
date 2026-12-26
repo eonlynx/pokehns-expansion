@@ -3606,34 +3606,65 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
         Check(strstr(storage, "static bool8 TryAddCardToCustomDeckBox") == NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        if (itemId == ITEM_NONE || gTcgBattleState.pcStorageMode != TCG_PC_MODE_CUSTOM_DECKS)\n        {\n            gSpecialVar_Result = FALSE;\n            return;\n        }\n        if (TryAddCardToCustomDeckBox(StorageGetCurrentBox(), itemId))") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n                {\n                    if (gSpecialVar_Result == TRUE)\n                        PrintMessage(MSG_CARD_ADDED);\n                    else\n                        PrintMessage(MSG_CARD_LIMIT);\n                }") != NULL
-           && strstr(storage, "gSpecialVar_ItemId = ITEM_NONE;\n                gSpecialVar_Result = FALSE;\n                SetPokeStorageTask(Task_GiveItemFromBag);") != NULL,
-              "ADD CARDS opens the PC bag and reports Added/Limit messages using TCG save counts");
+           && strstr(storage, "static void HandleTcgAddCards(void)\n{\n    if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n    {\n        if (CountMonsInBox(StorageGetCurrentBox()) >= TCG_DECK_SIZE)\n        {\n            PlaySE(SE_FAILURE);\n            PrintMessage(MSG_DECK_FULL);\n            sStorage->state = MSTATE_WAIT_MSG;\n        }\n        else\n        {\n            PlaySE(SE_SELECT);\n            gSpecialVar_ItemId = ITEM_NONE;\n            gSpecialVar_Result = FALSE;\n            SetPokeStorageTask(Task_GiveItemFromBag);\n        }\n    }\n    else\n    {\n        PlaySE(SE_FAILURE);\n        PrintMessage((gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            ? MSG_CANT_ADD_DEFAULT_DECK : MSG_CANT_ADD_CURRENT_DECK);\n        sStorage->state = MSTATE_WAIT_MSG;\n    }\n}") != NULL
+           && strstr(storage, "case INPUT_ADD_CARDS:\n            HandleTcgAddCards();\n            break;") != NULL
+           && strstr(storage, "gSpecialVar_ItemId = ITEM_NONE;\n            gSpecialVar_Result = FALSE;\n            SetPokeStorageTask(Task_GiveItemFromBag);") != NULL,
+              "top-left ADD CARDS opens the PC bag only in custom decks and reports Added/Limit messages using TCG save counts");
+        Check(strstr(storage, "[MSG_CANT_ADD_DEFAULT_DECK] = {COMPOUND_STRING(\"Can't add to Default Deck.\"), MSG_VAR_NONE},") != NULL
+           && strstr(storage, "[MSG_CANT_ADD_CURRENT_DECK] = {COMPOUND_STRING(\"Can't add to current Deck.\"),  MSG_VAR_NONE},") != NULL
+           && strstr(storage, "if (Tcg_IsModeEnabled())\n                return (cursorPosition == 0) ? INPUT_ADD_CARDS : INPUT_CLOSE_BOX;") != NULL
+           && strstr(storage, "static bool8 TcgPcCanAddCards(void)\n{\n    return Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS;\n}") != NULL
+           && strstr(storage, "LoadPalette(TcgPcCanAddCards() ? gStorageSystemPartyMenu_Pal : sTcgAddCardsGray_Pal,\n            BG_PLTT_ID(1), PLTT_SIZE_4BPP);") != NULL
+           && strstr(storage, "TilemapUtil_SetMap(TILEMAPID_PARTY_MENU, 1, sTcgAddCardsButton_Tilemap, 12, 2);") != NULL
+           && strstr(storage, "static const u16 sTcgAddCardsButton_Tilemap[] = INCBIN_U16(\"graphics/pokemon_storage/add_cards_button.bin\");") != NULL
+           && strstr(storage, "static const u16 sTcgAddCardsGray_Pal[]      = INCBIN_U16(\"graphics/pokemon_storage/add_cards_gray.gbapal\");") != NULL,
+              "top-left button is active/colored in custom decks and gray with a context message in other deck views");
+        Check(strstr(storage, "[MSG_EXIT_DECK]            = {COMPOUND_STRING(\"Exit from the DECK?\"),        MSG_VAR_NONE},") != NULL
+           && strstr(storage, "[MSG_CONTINUE_DECK]        = {COMPOUND_STRING(\"Continue DECK operations?\"),  MSG_VAR_NONE},") != NULL
+           && strstr(storage, "[MSG_JUMP_TO_WHICH_DECK]   = {COMPOUND_STRING(\"Jump to which DECK?\"),        MSG_VAR_NONE},") != NULL
+           && strstr(storage, "PrintMessage(Tcg_IsModeEnabled() ? MSG_EXIT_DECK : MSG_EXIT_BOX);") != NULL
+           && strstr(storage, "PrintMessage(Tcg_IsModeEnabled() ? MSG_CONTINUE_DECK : MSG_CONTINUE_BOX);") != NULL
+           && strstr(storage, "PrintMessage(Tcg_IsModeEnabled() ? MSG_JUMP_TO_WHICH_DECK : MSG_JUMP_TO_WHICH_BOX);") != NULL
+           && strstr(storage, "static const u16 sTcgCloseDeckButton_Tilemap[] = INCBIN_U16(\"graphics/pokemon_storage/close_deck_button.bin\");") != NULL
+           && strstr(storage, "TilemapUtil_SetMap(TILEMAPID_CLOSE_BUTTON, 1, sTcgCloseDeckButton_Tilemap, 9, 4);") != NULL,
+              "TCG close/continue/jump prompts and button art say DECK while vanilla keeps BOX");
+        Check(strstr(storage, "static const u16 sTcgCardData_Tilemap[]      = INCBIN_U16(\"graphics/pokemon_storage/card_data.bin\");") != NULL
+           && strstr(storage, "TilemapUtil_SetMap(TILEMAPID_PKMN_DATA, 1,\n        Tcg_IsModeEnabled() ? sTcgCardData_Tilemap : sPkmnData_Tilemap, 8, 4);") != NULL
+           && strstr(storage, "StringAppend(numBoxMonsText, Tcg_IsModeEnabled() ? sText_OutOf20 : sText_OutOf30);") != NULL,
+              "TCG storage swaps PKMN DATA for CARD DATA and shows /20 deck counts");
         Check(strstr(storage, "case MENU_SET_CURRENT:\n            if (TrySetCurrentDeckFromBox(StorageGetCurrentBox()))") != NULL
-           && strstr(storage, "case MENU_ADD_CARDS:\n            if (CountMonsInBox(StorageGetCurrentBox()) >= TCG_DECK_SIZE)") != NULL
-           && strstr(storage, "static void AddBoxOptionsMenu(void)\n{\n    InitMenu();\n    if (Tcg_IsModeEnabled())\n    {\n        if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)") != NULL
-           && strstr(storage, "SetMenuText(MENU_SET_CURRENT);\n            SetMenuText(MENU_ADD_CARDS);\n            SetMenuText(MENU_NAME);") != NULL,
-              "deck menus expose Set Current and Add Cards (including the box-title menu)");
+           && strstr(storage, "MENU_ADD_CARDS") == NULL
+           && strstr(storage, "SetMenuText(MENU_SET_CURRENT);\n            SetMenuText(MENU_NAME);\n            SetMenuText(MENU_WALLPAPER);\n            SetMenuText(MENU_JUMP);\n            SetMenuText(MENU_CANCEL);") != NULL,
+              "box-title deck menu keeps Set Current but Add Cards is now the top-left button");
         Check(strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        if (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
+           && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
            && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n        {\n            if (sIsMonBeingMoved)") != NULL
-           && strstr(storage, "SetMenuText(MENU_MOVE);\n                    SetMenuText(MENU_SUMMARY);\n                    SetMenuText(MENU_ADD_CARDS);\n                    SetMenuText(MENU_SET_CURRENT);\n                    SetMenuText(MENU_RELEASE);\n                    SetMenuText(MENU_CANCEL);") != NULL,
-              "view-only/default/custom deck card menus follow the five/six-action source layout");
+           && strstr(storage, "if (species == SPECIES_NONE)\n                    return FALSE;\n                SetMenuText(MENU_MOVE);\n                SetMenuText(MENU_SUMMARY);\n                SetMenuText(MENU_RELEASE);\n                SetMenuText(MENU_CANCEL);") != NULL
+           && strstr(storage, "SetMenuText(MENU_MOVE);\n                    SetMenuText(MENU_SUMMARY);\n                    SetMenuText(MENU_SET_CURRENT);\n                    SetMenuText(MENU_RELEASE);") == NULL,
+              "empty card slots do nothing and SET CURRENT is only shown for the complete deck, not individual cards");
+        Check(strstr(storage, "static bool8 TcgPcIsSingleDeckView(void)") != NULL
+           && strstr(storage, "if (TcgPcIsSingleDeckView())\n    {\n        sStorage->arrowSprites[0] = NULL;\n        sStorage->arrowSprites[1] = NULL;\n        return;\n    }") != NULL
+           && strstr(storage, "if (sStorage->arrowSprites[0] == NULL || sStorage->arrowSprites[1] == NULL)\n        return;") != NULL,
+              "single-deck TCG views (current deck, start menu DECK, battle DECK) hide the box scroll arrows");
         Check(strstr(storage, "if (Tcg_IsModeEnabled())\n        {\n            // TCG deck PC has no marking menu or Move Items item sprites.\n            break;\n        }") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        sStorage->markingComboSprite = NULL;\n        sStorage->markingComboTilesPtr = NULL;\n        return;\n    }") != NULL
            && strstr(storage, "if (sStorage->markingComboSprite != NULL)\n    {\n        if (sStorage->displayMonSpecies != SPECIES_NONE)") != NULL
            && strstr(storage, "sInPartyMenu = (!Tcg_IsModeEnabled() && sStorage->boxOption == OPTION_DEPOSIT);") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled() || sStorage->boxOption != OPTION_DEPOSIT)\n        sCursorArea = CURSOR_AREA_IN_BOX;") != NULL,
               "TCG PC skips marking/Item-Move sprites and keeps the cursor out of the hidden party column");
-        Check(strstr(storage, "if (Tcg_IsModeEnabled())\n            {\n                PlaySE(SE_FAILURE);\n            }\n            else if (sStorage->boxOption != OPTION_MOVE_MONS") != NULL
+        Check(strstr(storage, "case INPUT_SHOW_PARTY:\n            if (sStorage->boxOption != OPTION_MOVE_MONS && sStorage->boxOption != OPTION_MOVE_ITEMS && sStorage->boxOption != OPTION_SELECT_MON)") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled()\n         && (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY))\n        {\n            if (JOY_NEW(A_BUTTON | DPAD_LEFT | DPAD_RIGHT))\n            {\n                PlaySE(SE_FAILURE);\n                return INPUT_NONE;\n            }\n        }") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n                cursorPosition = DECK_SIZE - 1;") != NULL
-           && strstr(storage, "return (!Tcg_IsModeEnabled() && cursorPosition == 0) ? INPUT_SHOW_PARTY : INPUT_CLOSE_BOX;") != NULL,
-              "view-only/battle deck PC blocks party, box-title options and scroll shortcuts");
+           && strstr(storage, "if (Tcg_IsModeEnabled())\n                return (cursorPosition == 0) ? INPUT_ADD_CARDS : INPUT_CLOSE_BOX;\n            return (cursorPosition == 0) ? INPUT_SHOW_PARTY : INPUT_CLOSE_BOX;") != NULL
+           && strstr(storage, "if (JOY_REPEAT(DPAD_LEFT))\n                cursorPosition = (cursorPosition == 0) ? 1 : cursorPosition - 1;\n            else\n                cursorPosition = (cursorPosition >= 1) ? 0 : cursorPosition + 1;") != NULL,
+              "view-only/battle deck PC keeps box-title/scroll restrictions while both top buttons stay reachable");
         Check(strstr(storage, "u8 columns = GetStorageColumns();\n    u16 slots = GetStorageSlotCount();") != NULL
            && strstr(storage, "if (sCursorPosition >= columns)\n            {\n                cursorPosition -= columns;") != NULL
-           && strstr(storage, "if (cursorPosition >= slots)\n            {\n                cursorArea = CURSOR_AREA_BUTTONS;\n                if (Tcg_IsModeEnabled())\n                {\n                    cursorPosition = 1;") != NULL
+           && strstr(storage, "if (cursorPosition >= slots)\n            {\n                cursorArea = CURSOR_AREA_BUTTONS;\n                cursorPosition = (cursorPosition - slots) / 3;") != NULL
+           && strstr(storage, "if (Tcg_IsModeEnabled())\n                cursorPosition = 1;") == NULL
            && strstr(storage, "&& (sCursorPosition + 1) < slots") != NULL
            && strstr(storage, "&& (!Tcg_IsModeEnabled()\n          || (!gMain.inBattle && gTcgBattleState.pcStorageMode != TCG_PC_MODE_VIEW_ONLY)))") != NULL,
-              "box cursor/multi-move input use the 5x4/20-slot TCG grid and block LR scroll in view-only");
+              "box cursor/multi-move input use the 5x4/20-slot TCG grid, allow both buttons and block LR scroll in view-only");
         Check(strstr(storage, "static void ResetItemSpritePalettes(void)") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        ResetItemSpritePalettes();\n        TcgCardIcon_GetSharedItemPalette();\n    }\n    else\n    {\n        LoadMonIconPalettes();\n    }") != NULL
            && strstr(storage, "static bool8 ApplyTcgTrainerCardBoxIcon(struct Sprite *sprite, u16 cardId)") != NULL
