@@ -1172,6 +1172,11 @@ static void DrawTcgBenchHp(u8 side, u8 slot, const u8 *text, s16 x, s16 y, bool3
         return;
 
     CpuFill32(0, (void *)(OBJ_VRAM0 + tileNum * TILE_SIZE_4BPP), 8 * TILE_SIZE_4BPP);
+    // This sprite has no continuation sprite: without terminating the text
+    // chain a clipped wide HP label would follow data[1] (default 0) and draw
+    // its remaining pixels into sprite 0's tiles (an Active battler).
+    gSprites[spriteId].data[1] = SPRITE_NONE;
+    gSprites[spriteId].data[2] = SPRITE_NONE;
     AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL_NARROW, 0, 1, 0, 0, sHealthBoxTextColor, 0, text);
     cache->valid = TRUE;
     cache->spriteId = spriteId;

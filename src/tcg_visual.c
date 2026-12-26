@@ -879,6 +879,13 @@ static void Task_TcgVisualSettle(u8 taskId)
 
     if (++sTcgVisualSettleFrames < TCG_VISUAL_SETTLE_FRAMES)
         return;
+    // A delayed settle is a post-animation palette/visibility refresh. Never
+    // run it over an active move/table/special animation: replaying the
+    // battler palette and zeroing x2/y2 mid-move can flash or snap the moving
+    // Active's own sprite for a frame. Wait until the animation layer is idle.
+    if (gAnimScriptActive || TcgAnim_IsBusy() || TcgSpecialAnimationActive()
+     || !IsBattleAnimScriptIdle() || gBattleControllerExecFlags != 0)
+        return;
 
     for (side = 0; side < NUM_BATTLE_SIDES; side++)
         if (sTcgVisualSettleMask & (1u << side))
@@ -1569,9 +1576,12 @@ void TcgBattlerVisual_Refresh(u8 side, u8 mode)
     // Refresh the staged graphics/palette and visibility. A switch uses
     // TcgBattlerVisual_SwitchChange() instead, which also commits the OAM tiles
     // through the evolution routine; evolution commits them via its animation.
-    spriteId = gBattlerSpriteIds[battler];
-    if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse)
+    // Only DMA tiles into the battler's own live sprite; if the cached slot was
+    // reused by an animation/healthbox, copying the 64x64 picture would
+    // overwrite neighbouring OBJ tiles. Rebuild a missing battler sprite instead.
+    if (TcgBattlerSpriteIsValid(battler))
     {
+        spriteId = gBattlerSpriteIds[battler];
         BattleLoadMonSpriteGfx(mon, battler);
         // Load the palette and the OAM tiles synchronously. Waiting for
         // B_ANIM_FORM_CHANGE made the result race against the animation queue:
@@ -1581,6 +1591,29 @@ void TcgBattlerVisual_Refresh(u8 side, u8 mode)
         gSprites[spriteId].invisible = FALSE;
         gSprites[spriteId].x2 = 0;
         gSprites[spriteId].y2 = 0;
+    }
+    else if (mode == TCG_VISUAL_EVOLVE || mode == TCG_VISUAL_DEVOLVE)
+    {
+        spriteId = gBattlerSpriteIds[battler];
+        if (spriteId < MAX_SPRITES
+         && gSprites[spriteId].inUse
+         && gSprites[spriteId].data[0] == battler
+         && gSprites[spriteId].images == gMonSpritesGfxPtr->frameImages[GetBattlerPosition(battler)])
+        {
+            FreeSpriteOamMatrix(&gSprites[spriteId]);
+            DestroySprite(&gSprites[spriteId]);
+        }
+        gBattlerSpriteIds[battler] = MAX_SPRITES;
+        BattleLoadMonSpriteGfx(mon, battler);
+        CreateBattlerSprite(battler);
+        spriteId = gBattlerSpriteIds[battler];
+        if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse)
+        {
+            StartSpriteAnim(&gSprites[spriteId], 0);
+            gSprites[spriteId].invisible = FALSE;
+            gSprites[spriteId].x2 = 0;
+            gSprites[spriteId].y2 = 0;
+        }
     }
 
     if (gHealthboxSpriteIds[battler] < MAX_SPRITES

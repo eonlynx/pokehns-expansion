@@ -572,6 +572,18 @@ bool8 TryHandleLaunchBattleTableAnimation(u8 activeBattler, u8 atkBattler, u8 de
     if (tableId == B_ANIM_ILLUSION_OFF)
         gBattleStruct->illusion[activeBattler].state = ILLUSION_OFF;
 
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        // TCG table animations run outside a battle script, so vanilla
+        // scripts such as B_ANIM_ITEM_STEAL that overwrite the animation pair
+        // from gBattlerAttacker/gEffectBattler would otherwise reuse the last
+        // move's battlers and play on the wrong Active (for example Poke
+        // Receiver stealing from the rival instead of the player's side).
+        gBattlerAttacker = atkBattler;
+        gBattlerTarget = defBattler;
+        gEffectBattler = defBattler;
+    }
+
     gBattleAnimAttacker = atkBattler;
     gBattleAnimTarget = defBattler;
     gBattleSpritesDataPtr->animationData->animArg = argument;

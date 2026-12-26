@@ -4909,6 +4909,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     char *reshow = ReadSourceFile("src/reshow_battle_screen.c");
     char *battleAnimSrc = ReadSourceFile("src/battle_anim.c");
     char *battleAnimUtil = ReadSourceFile("src/battle_anim_utility_funcs.c");
+    char *battleGfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
     char *spriteSrc = ReadSourceFile("src/sprite.c");
 
     Check(tcgSrc != NULL && tcgText != NULL && tcgMessage != NULL
@@ -4916,7 +4917,8 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
        && battleInterface != NULL && battleUtil != NULL
        && battleMain != NULL && playerController != NULL
        && opponentController != NULL && reshow != NULL
-       && battleAnimSrc != NULL && battleAnimUtil != NULL && spriteSrc != NULL,
+       && battleAnimSrc != NULL && battleAnimUtil != NULL
+       && battleGfxSfx != NULL && spriteSrc != NULL,
           "battle text/presentation fix sources are readable");
 
     if (tcgSrc != NULL && tcgVisual != NULL && battleUtil != NULL
@@ -5144,6 +5146,25 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
               "palette-less helper sprites (SimplePaletteBlend/ComplexPaletteBlend) still spawn so attack background tints play");
     }
 
+    if (battleGfxSfx != NULL)
+    {
+        Check(strstr(battleGfxSfx, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // TCG table animations run outside a battle script") != NULL
+           && strstr(battleGfxSfx, "gBattlerAttacker = atkBattler;\n        gBattlerTarget = defBattler;\n        gEffectBattler = defBattler;") != NULL
+           && strstr(battleGfxSfx, "gBattleAnimAttacker = atkBattler;\n    gBattleAnimTarget = defBattler;") != NULL,
+              "TCG table animations sync battle-script battler globals so ItemSteal targets the card owner's Active");
+    }
+
+    if (battleInterface != NULL && tcgVisual != NULL)
+    {
+        Check(strstr(battleInterface, "gSprites[spriteId].data[1] = SPRITE_NONE;\n    gSprites[spriteId].data[2] = SPRITE_NONE;\n    AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL_NARROW, 0, 1, 0, 0, sHealthBoxTextColor, 0, text);") != NULL,
+              "TCG Bench HP labels terminate the sprite text chain so clipped digits cannot overwrite battler tiles");
+        Check(strstr(tcgVisual, "if (gAnimScriptActive || TcgAnim_IsBusy() || TcgSpecialAnimationActive()\n     || !IsBattleAnimScriptIdle() || gBattleControllerExecFlags != 0)\n        return;") != NULL,
+              "deferred TCG visual settle waits for active move/table/special animations to finish");
+        Check(strstr(tcgVisual, "if (TcgBattlerSpriteIsValid(battler))\n    {\n        spriteId = gBattlerSpriteIds[battler];\n        BattleLoadMonSpriteGfx(mon, battler);") != NULL
+           && strstr(tcgVisual, "copying the 64x64 picture would\n    // overwrite neighbouring OBJ tiles. Rebuild a missing battler sprite instead.") != NULL,
+              "TCG evolution refresh only DMA-copies into the battler's own live sprite and rebuilds stale slots");
+    }
+
     free(tcgSrc);
     free(tcgText);
     free(tcgMessage);
@@ -5157,6 +5178,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     free(reshow);
     free(battleAnimSrc);
     free(battleAnimUtil);
+    free(battleGfxSfx);
     free(spriteSrc);
 }
 
