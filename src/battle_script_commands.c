@@ -1962,15 +1962,6 @@ static void Cmd_effectivenesssound(void)
 
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
     {
-        if (!sTcgPostAnimationEffectDone)
-        {
-            sTcgPostAnimationEffectDone = TRUE;
-            TcgMove_ApplyPostAnimationEffect(gBattlerAttacker, gBattlerTarget, gCurrentMove);
-            // Run after the card post effect so a forced switch mask is
-            // already set: TcgRestoreActiveSprite then leaves the switching
-            // side alone and Whirlwind's slid-off target does not pop back.
-            TcgAnim_EnsureActiveVisible();
-        }
         // Status/zero-damage TCG attacks do not play a vanilla hit sound.
         if (gBattleStruct->moveDamage[gBattlerTarget] <= 0)
         {
@@ -3865,6 +3856,18 @@ static void Cmd_setadditionaleffects(void)
     if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
      && TcgMove_IsCardMove(gBattlerAttacker, gCurrentMove))
     {
+        // Run card post effects here, after healthbarupdate/datahpupdate have
+        // applied damage to the original target. Running them earlier at
+        // effectivenesssound swapped forced-switch targets before their HP
+        // damage landed and could KO/strand the incoming Pokemon.
+        if (!sTcgPostAnimationEffectDone)
+        {
+            sTcgPostAnimationEffectDone = TRUE;
+            TcgMove_ApplyPostAnimationEffect(gBattlerAttacker, gBattlerTarget, gCurrentMove);
+        }
+        // Restore after the card effect so a forced switch mask is already
+        // set and Whirlwind's slid-off target stays offscreen.
+        TcgAnim_EnsureActiveVisible();
         gBattleStruct->additionalEffectsCounter = 0;
         gBattleScripting.moveEffect = 0;
         gBattlescriptCurrInstr = cmd->nextInstr;

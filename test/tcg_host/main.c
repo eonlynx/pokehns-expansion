@@ -5111,7 +5111,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
         char *commandsRestoreSrc = ReadSourceFile("src/battle_script_commands.c");
         Check(battleControllersSrc != NULL && commandsRestoreSrc != NULL
            && strstr(battleControllersSrc, "if (!TcgMove_IsCardMove(battler, move))\n                    TcgAnim_EnsureActiveVisible();") != NULL
-           && strstr(commandsRestoreSrc, "TcgMove_ApplyPostAnimationEffect(gBattlerAttacker, gBattlerTarget, gCurrentMove);\n            // Run after the card post effect so a forced switch mask is\n            // already set: TcgRestoreActiveSprite then leaves the switching\n            // side alone and Whirlwind's slid-off target does not pop back.\n            TcgAnim_EnsureActiveVisible();") != NULL,
+           && strstr(commandsRestoreSrc, "TcgMove_ApplyPostAnimationEffect(gBattlerAttacker, gBattlerTarget, gCurrentMove);\n        }\n        // Restore after the card effect so a forced switch mask is already\n        // set and Whirlwind's slid-off target stays offscreen.\n        TcgAnim_EnsureActiveVisible();") != NULL,
               "TCG card Active restore runs after post-animation effects so Whirlwind's slid-off target stays offscreen for a forced switch");
         free(battleControllersSrc);
         free(commandsRestoreSrc);
