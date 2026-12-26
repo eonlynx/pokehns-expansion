@@ -1659,12 +1659,19 @@ def main():
         ]),
     ]
 
+    # Thematic standard PC wallpapers (0..15, Forest..Plain) for the 32
+    # default decks: grass/forest, fire/volcano, water/beach-seafloor-river,
+    # electric/machine, rock/crag, ice/snow, psychic/ghost sky-cave, etc.
+    default_deck_wallpapers = [
+        0, 0, 5, 5, 8, 9, 10, 12, 14, 14, 4, 15, 7, 3, 11, 12,
+        2, 7, 1, 10, 14, 13, 6, 6, 5, 4, 7, 7, 4, 11, 11, 11,
+    ]
     default_decks = []
     for idx, (dname, raw_cards_list) in enumerate(curated_default_specs):
         final_cards = finalize_and_validate_deck(raw_cards_list)
         default_decks.append({
             'name': dname[:16],
-            'wallpaper': idx % 16,
+            'wallpaper': default_deck_wallpapers[idx],
             'cards': final_cards,
         })
 

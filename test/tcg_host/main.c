@@ -3380,8 +3380,12 @@ static void TestTcgPhase4BSummaryInHost(void)
     free(gfxRules);
 }
 
-static bool DefaultDeckWallpapersAreVaried(const char *decks)
+static bool DefaultDeckWallpapersAreThematic(const char *decks)
 {
+    static const u8 sExpected[MAX_DEFAULT_DECKS] = {
+        0, 0, 5, 5, 8, 9, 10, 12, 14, 14, 4, 15, 7, 3, 11, 12,
+        2, 7, 1, 10, 14, 13, 6, 6, 5, 4, 7, 7, 4, 11, 11, 11,
+    };
     const char *p;
     const char *end;
     const char *prefix = ".wallpaper = ";
@@ -3400,18 +3404,15 @@ static bool DefaultDeckWallpapersAreVaried(const char *decks)
     {
         u32 wallpaper = (u32)strtoul(p + strlen(prefix), NULL, 10);
 
-        if (wallpaper >= TCG_STANDARD_WALLPAPER_COUNT)
+        if (count >= MAX_DEFAULT_DECKS
+         || wallpaper >= TCG_STANDARD_WALLPAPER_COUNT
+         || wallpaper != sExpected[count])
             return FALSE;
-        if (count < MAX_CUSTOM_DECKS)
-        {
-            if (seenMask & (1u << wallpaper))
-                return FALSE;
-            seenMask |= 1u << wallpaper;
-        }
+        seenMask |= 1u << wallpaper;
         count++;
         p++;
     }
-    return count == MAX_DEFAULT_DECKS && seenMask == ((1u << MAX_CUSTOM_DECKS) - 1u);
+    return count == MAX_DEFAULT_DECKS && seenMask == ((1u << TCG_STANDARD_WALLPAPER_COUNT) - 1u);
 }
 
 static void TestTcgPhase4BStorageDeckPcInHost(void)
@@ -3491,12 +3492,13 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "SetBoxWallpaper(boxId, boxId % TCG_STANDARD_WALLPAPER_COUNT);") != NULL
            && strstr(tcgSave, "save->customDecks[i].wallpaper = i % TCG_STANDARD_WALLPAPER_COUNT;") != NULL,
               "custom decks and non-TCG boxes share the same per-slot standard wallpapers");
-        Check(DefaultDeckWallpapersAreVaried(decks),
-              "default deck data gives the 14 visible PC slots distinct standard wallpapers");
-        Check(strstr(generator, "'wallpaper': idx % 16,") != NULL
+        Check(DefaultDeckWallpapersAreThematic(decks),
+              "default deck wallpapers match each deck's theme and cover all 16 standard wallpapers");
+        Check(strstr(generator, "default_deck_wallpapers = [") != NULL
+           && strstr(generator, "'wallpaper': default_deck_wallpapers[idx],") != NULL
            && strstr(generator, "'wallpaper': len(thematic_decks) % 16,") != NULL
            && CountSubstring(generator, "'wallpaper': len(thematic_decks) % 16,") >= 3,
-              "TCG deck generator keeps using the full standard wallpaper range");
+              "TCG deck generator keeps the thematic default wallpapers and standard thematic range");
         Check(strstr(storage, "static const union AnimCmd sAnim_BoxTitle_Right2[] =") != NULL
            && strstr(storage, "sAnim_BoxTitle_Right2") != NULL
            && strstr(storage, "static bool8 TrySetCurrentDeckFromBox(u8 boxId)") != NULL
