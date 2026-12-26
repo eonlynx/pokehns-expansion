@@ -2122,6 +2122,8 @@ static void ChooseBoxMenu_MoveLeft(void)
     ChooseBoxMenu_PrintInfo();
 }
 
+static EWRAM_DATA u8 sDeckDisplayNameBuf[40];
+
 static const u8 *GetDeckDisplayName(u8 boxId)
 {
     struct TcgSaveData *tcg = TcgSave_Get();
@@ -2131,8 +2133,18 @@ static const u8 *GetDeckDisplayName(u8 boxId)
         if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
         {
             u8 deckIdx = GetUnlockedDefaultDeckIndexForBox(boxId);
-            if (deckIdx < MAX_DEFAULT_DECKS)
-                return gDefaultDecks[deckIdx].name;
+            const u8 *baseName = (deckIdx < MAX_DEFAULT_DECKS)
+                ? gDefaultDecks[deckIdx].name : GetBoxNamePtr(boxId);
+
+            if (baseName != NULL)
+            {
+                u8 *ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,
+                    boxId + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
+                *ptr++ = CHAR_SLASH;
+                *ptr++ = CHAR_SPACE;
+                StringCopy(ptr, baseName);
+                return sDeckDisplayNameBuf;
+            }
         }
         else if ((gTcgBattleState.pcStorageMode == TCG_PC_MODE_CURRENT_DECK
                || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY)

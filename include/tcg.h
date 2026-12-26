@@ -497,6 +497,7 @@ void SyncDefaultDecksToBoxes(void);
 void SyncCustomDecksToBoxes(void);
 void SaveBoxesToCustomDecks(void);
 u8 GetUnlockedDefaultDeckIndexForBox(u8 boxId);
+u8 GetUnlockedDefaultDeckCount(void);
 bool8 CanBuildDefaultDeck(u8 deckIndex);
 bool8 CanBuildCustomDeck(const struct TcgCustomDeck *deck);
 bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId);

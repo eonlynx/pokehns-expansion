@@ -971,7 +971,7 @@ static void PopulateBoxWithDeckData(u8 boxId, const u8 *name, const u16 *cards, 
     {
         StringCopyN(gPokemonStoragePtr->boxNames[boxId], COMPOUND_STRING("LOCKED"), BOX_NAME_LENGTH);
         gPokemonStoragePtr->boxNames[boxId][BOX_NAME_LENGTH] = EOS;
-        gPokemonStoragePtr->boxWallpapers[boxId] = 0;
+        gPokemonStoragePtr->boxWallpapers[boxId] = wallpaper;
         for (u32 i = 0; i < IN_BOX_COUNT; i++)
             ZeroBoxMonData(&gPokemonStoragePtr->boxes[boxId][i]);
         return;
@@ -1080,6 +1080,21 @@ u8 GetUnlockedDefaultDeckIndexForBox(u8 boxId)
     return 0xFF;
 }
 
+static u8 GetLockedDefaultDeckWallpaper(u8 lockedSlot)
+{
+    u32 mask = TcgSave_Get()->unlockedDefaultDecksMask;
+
+    for (u8 idx = 0; idx < MAX_DEFAULT_DECKS; idx++)
+    {
+        if (mask & (1u << idx))
+            continue;
+        if (lockedSlot == 0)
+            return gDefaultDecks[idx].wallpaper;
+        lockedSlot--;
+    }
+    return 0;
+}
+
 void SyncDefaultDecksToBoxes(void)
 {
     if (gPokemonStoragePtr == NULL)
@@ -1092,8 +1107,20 @@ void SyncDefaultDecksToBoxes(void)
         if (deckIdx < MAX_DEFAULT_DECKS)
             PopulateBoxWithDefaultDeck(boxId, &gDefaultDecks[deckIdx]);
         else
-            PopulateBoxWithDeck(boxId, NULL);
+            PopulateBoxWithDeckData(boxId, NULL, NULL,
+                GetLockedDefaultDeckWallpaper(boxId - GetUnlockedDefaultDeckCount()));
     }
+}
+
+u8 GetUnlockedDefaultDeckCount(void)
+{
+    u32 mask = TcgSave_Get()->unlockedDefaultDecksMask;
+    u8 count = 0;
+
+    for (u8 idx = 0; idx < MAX_DEFAULT_DECKS; idx++)
+        if (mask & (1u << idx))
+            count++;
+    return count;
 }
 
 void SyncCustomDecksToBoxes(void)

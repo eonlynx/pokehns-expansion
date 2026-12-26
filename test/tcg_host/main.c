@@ -3237,8 +3237,10 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
     char *storageHeader = ReadSourceFile("include/pokemon_storage_system.h");
     char *startMenu = ReadSourceFile("src/start_menu.c");
     char *tcgHeader = ReadSourceFile("include/tcg.h");
+    char *tcgSrc = ReadSourceFile("src/tcg.c");
 
-    Check(storage != NULL && storageHeader != NULL && startMenu != NULL && tcgHeader != NULL,
+    Check(storage != NULL && storageHeader != NULL && startMenu != NULL && tcgHeader != NULL
+       && tcgSrc != NULL,
           "Phase 4B deck PC sources are readable by the host harness");
 
     if (storageHeader != NULL)
@@ -3289,6 +3291,16 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && CountSubstring(storage, "const u8 *displayName = GetDeckDisplayName(boxId);") >= 2
            && strstr(storage, "sStorage->curBoxTitleSprites[2] = sStorage->nextBoxTitleSprites[2];") != NULL,
               "box titles and the choose-box popup show full default deck names via a three-sprite title");
+        Check(strstr(storage, "static EWRAM_DATA u8 sDeckDisplayNameBuf[40];") != NULL
+           && strstr(storage, "u8 *ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,\n                    boxId + 1, STR_CONV_MODE_LEFT_ALIGN, 2);") != NULL
+           && strstr(storage, "*ptr++ = CHAR_SLASH;\n                *ptr++ = CHAR_SPACE;") != NULL
+           && strstr(storage, "if (baseName != NULL)\n            {\n                u8 *ptr = ConvertIntToDecimalStringN") != NULL,
+              "default deck PC titles are numbered '1/ ...', '2/ ...' including locked boxes");
+        Check(strstr(tcgSrc, "static u8 GetLockedDefaultDeckWallpaper(u8 lockedSlot)") != NULL
+           && strstr(tcgSrc, "return gDefaultDecks[idx].wallpaper;") != NULL
+           && strstr(tcgSrc, "PopulateBoxWithDeckData(boxId, NULL, NULL,\n                GetLockedDefaultDeckWallpaper(boxId - GetUnlockedDefaultDeckCount()));") != NULL
+           && strstr(tcgSrc, "gPokemonStoragePtr->boxWallpapers[boxId] = wallpaper;\n        for (u32 i = 0; i < IN_BOX_COUNT; i++)\n            ZeroBoxMonData(&gPokemonStoragePtr->boxes[boxId][i]);") != NULL,
+              "locked default deck boxes keep their assigned wallpaper instead of all sharing wallpaper 0");
         Check(strstr(storage, "static const union AnimCmd sAnim_BoxTitle_Right2[] =") != NULL
            && strstr(storage, "sAnim_BoxTitle_Right2") != NULL
            && strstr(storage, "static bool8 TrySetCurrentDeckFromBox(u8 boxId)") != NULL
@@ -3410,6 +3422,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
     free(storageHeader);
     free(startMenu);
     free(tcgHeader);
+    free(tcgSrc);
 }
 
 static void TestTcgPhase4CMusicInHost(void)
