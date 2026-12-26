@@ -194,7 +194,7 @@ static const u8 sCardM1Name_69[] = _("GAS EXPLOSION");
 static const u8 sCardM2Desc_70[] = _("Deals its damage to\nboth Active Pokémon.");
 static const u8 sCardName_71[] = _("DARK WEEZING");
 #define sCardDesc_71 sCardDesc_10
-static const u8 sCardM1Desc_71[] = _("20 HP per Koffing or\nWeezing in play, then 20 each.");
+static const u8 sCardM1Desc_71[] = _("20 HP per Koffing/Weezing\nin play; 20 each (yours too).");
 static const u8 sCardM2Desc_71[] = _("Flip coin. Heads: Poisoned;\ntails: Paralyzed.");
 #define sCardDesc_72 sCardDesc_5
 #define sCardDesc_73 sCardDesc_4
@@ -391,11 +391,11 @@ static const u8 sCardM1Desc_171[] = _("Flip coin per Water Energy.\nDraw 2 cards
 static const u8 sCardPwrName_172[] = _("AURORA VEIL");
 static const u8 sCardPwrDesc_172[] = _("Protects your Bench from\nattack damage and effects.");
 #define sCardDesc_173 sCardDesc_23
-static const u8 sCardM2Desc_173[] = _("Flip coin. Heads: 10 HP\nto foe Bench; tails: yours.");
+static const u8 sCardM2Desc_173[] = _("Flip coin. Heads: 10 HP\nto foe Bench; tails: own Bench.");
 #define sCardDesc_174 sCardDesc_7
 static const u8 sCardPwrName_174[] = _("QUICKFREEZE");
 static const u8 sCardPwrDesc_174[] = _("Flip coin on play: if heads,\nParalyzes Defending Pokémon.");
-static const u8 sCardM1Desc_174[] = _("Deal 40 HP to a random\nof your own Pokémon.");
+static const u8 sCardM1Desc_174[] = _("Deal 40 HP to 1 random\nfoe Pokémon.");
 #define sCardDesc_175 sCardDesc_94
 #define sCardDesc_176 sCardDesc_3
 #define sCardM2Desc_176 sCardM2Desc_101
@@ -458,7 +458,7 @@ static const u8 sCardM2Desc_198[] = _("30 HP. Discard 1 Energy\nfrom foe Active.
 static const u8 sCardM2Desc_202[] = _("Attach 1 Lightning\nEnergy to a Bench Pokémon.");
 #define sCardDesc_203 sCardDesc_69
 #define sCardM1Desc_203 sCardM2Desc_35
-static const u8 sCardM2Desc_203[] = _("10 HP to each Bench Pokémon\nof foe Active type.");
+static const u8 sCardM2Desc_203[] = _("10 HP to Bench Pokémon of\nfoe Active type (yours too).");
 static const u8 sCardName_204[] = _("DARK ELECTRODE");
 #define sCardDesc_204 sCardDesc_63
 #define sCardM1Name_204 sCardM1Name_168
@@ -484,7 +484,7 @@ static const u8 sCardM1Desc_212[] = _("Flip coin per foe Bench.\nHeads: 20 HP; t
 #define sCardDesc_214 sCardDesc_7
 static const u8 sCardPwrName_214[] = _("PEAL OF THUNDER");
 static const u8 sCardPwrDesc_214[] = _("Deals 30 HP damage to a\nrandom Pokémon when played.");
-static const u8 sCardM1Desc_214[] = _("70 HP to 1 random\nother Pokémon.");
+static const u8 sCardM1Desc_214[] = _("70 HP to a random Pokémon\nother than Zapdos.");
 #define sCardDesc_215 sCardDesc_11
 #define sCardDesc_216 sCardDesc_37
 #define sCardDesc_217 sCardDesc_13
@@ -645,7 +645,7 @@ static const u8 sCardPwrName_280[] = _("REEL IN");
 static const u8 sCardPwrDesc_280[] = _("On play: recover up to 3\nPokémon from discard.");
 static const u8 sCardM1Name_280[] = _("FICKLE ATTACK");
 #define sCardDesc_281 sCardDesc_1
-static const u8 sCardM2Desc_281[] = _("Discard 1 Energy: reduce\nnext hit; deal 10.");
+static const u8 sCardM2Desc_281[] = _("Discard 1 Energy: reduce\nnext hit; deal 10 to foe.");
 #define sCardDesc_282 sCardDesc_20
 static const u8 sCardM1Desc_282[] = _("Foe Active can't\nattack next turn.");
 static const u8 sCardM2Name_282[] = _("FADE TO BLACK");

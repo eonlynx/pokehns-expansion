@@ -1289,6 +1289,142 @@ static void TestReferenceCoinFixesInHost(void)
           "Group Spark adds 10 per Voltorb in either play area");
 }
 
+static char *ReadSourceFile(const char *path);
+
+static bool MoveInfoBlockHasTarget(const char *moves, const char *moveId, const char *target)
+{
+    char needle[48];
+    char targetNeedle[48];
+    const char *start;
+    const char *open;
+    const char *p;
+    int depth = 0;
+
+    if (moves == NULL)
+        return FALSE;
+    snprintf(needle, sizeof(needle), "[%s] =", moveId);
+    start = strstr(moves, needle);
+    if (start == NULL)
+        return FALSE;
+    open = strchr(start, '{');
+    if (open == NULL)
+        return FALSE;
+    snprintf(targetNeedle, sizeof(targetNeedle), ".target = %s,", target);
+    for (p = open; *p != '\0'; p++)
+    {
+        if (*p == '{')
+        {
+            depth++;
+        }
+        else if (*p == '}')
+        {
+            depth--;
+            if (depth == 0)
+                break;
+        }
+        else if (depth == 1 && strncmp(p, targetNeedle, strlen(targetNeedle)) == 0)
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static void TestTcgOpponentTargetingAndSelfDamageText(void)
+{
+    static const char *const sFixedMoves[] = {
+        "MOVE_AGILITY", "MOVE_ALLY_SWITCH", "MOVE_AMNESIA", "MOVE_AQUA_RING",
+        "MOVE_AROMATHERAPY", "MOVE_BATON_PASS", "MOVE_BELLY_DRUM", "MOVE_BIDE",
+        "MOVE_BULK_UP", "MOVE_CALM_MIND", "MOVE_CONVERSION", "MOVE_DEFENSE_CURL",
+        "MOVE_DESTINY_BOND", "MOVE_DETECT", "MOVE_ELECTRIC_TERRAIN", "MOVE_ENDURE",
+        "MOVE_FOLLOW_ME", "MOVE_GRASSY_TERRAIN", "MOVE_GRAVITY", "MOVE_GRUDGE",
+        "MOVE_HEAL_BELL", "MOVE_HELPING_HAND", "MOVE_IMPRISON", "MOVE_INGRAIN",
+        "MOVE_ION_DELUGE", "MOVE_JUNGLE_HEALING", "MOVE_LIFE_DEW", "MOVE_LUNAR_DANCE",
+        "MOVE_MAGIC_ROOM", "MOVE_MAGNETIC_FLUX", "MOVE_MAGNET_RISE", "MOVE_MEDITATE",
+        "MOVE_MILK_DRINK", "MOVE_MORNING_SUN", "MOVE_POWER_TRICK", "MOVE_PROTECT",
+        "MOVE_QUICK_GUARD", "MOVE_SAFEGUARD", "MOVE_SPIKY_SHIELD", "MOVE_STOCKPILE",
+        "MOVE_SUBSTITUTE", "MOVE_SUNNY_DAY", "MOVE_SYNTHESIS", "MOVE_TRICK_ROOM",
+        "MOVE_WATER_SPORT", "MOVE_WISH",
+    };
+    static const char *const sSelfTargetMoves[] = {
+        "MOVE_REST", "MOVE_RECOVER", "MOVE_BARRIER", "MOVE_HARDEN",
+        "MOVE_SWORDS_DANCE", "MOVE_SPLASH",
+    };
+    char *moves = ReadSourceFile("src/data/moves_info.h");
+    char *cards = ReadSourceFile("src/data/tcg_cards.h");
+    const struct TcgAttackRule *rule;
+    bool allOpponent = TRUE;
+    bool allSelf = TRUE;
+    u16 oppLost;
+    u8 i;
+
+    Check(moves != NULL && cards != NULL,
+          "TCG move/card sources are readable for the opponent-target audit");
+    if (moves != NULL && cards != NULL)
+    {
+        for (i = 0; i < ARRAY_COUNT(sFixedMoves); i++)
+        {
+            if (!MoveInfoBlockHasTarget(moves, sFixedMoves[i], "TARGET_SELECTED"))
+                allOpponent = FALSE;
+        }
+        Check(allOpponent,
+              "TCG attacks and opposing effects target the Defending side instead of the user");
+        Check(MoveInfoBlockHasTarget(moves, "MOVE_INGRAIN", "TARGET_SELECTED"),
+              "Mysterious Powder targets the Defending Pokemon, matching poketcg2-en");
+        for (i = 0; i < ARRAY_COUNT(sSelfTargetMoves); i++)
+        {
+            if (!MoveInfoBlockHasTarget(moves, sSelfTargetMoves[i], "TARGET_USER"))
+                allSelf = FALSE;
+        }
+        Check(allSelf,
+              "genuinely self-targeting TCG moves keep TARGET_USER");
+        Check(strstr(cards, "Deal 40 HP to 1 random\\nfoe Pok") != NULL
+           && strstr(cards, "of your own Pok") == NULL,
+              "Ice Breath now describes the reference behavior: a random foe Pokemon");
+        Check(strstr(cards, "foe Active type (yours too).") != NULL,
+              "Chain Lightning description warns that own Bench Pokemon can be hit");
+        Check(strstr(cards, "to foe Bench; tails: own Bench.") != NULL,
+              "Blizzard description names your own Bench for Tails");
+        Check(strstr(cards, "other than Zapdos.") != NULL,
+              "Big Thunder description names its any-other-Pokemon target");
+        Check(strstr(cards, "in play; 20 each (yours too).") != NULL,
+              "Mass Explosion description warns that own Koffing/Weezing are hit too");
+        Check(strstr(cards, "next hit; deal 10 to foe.") != NULL,
+              "Destiny Bond description states its 10 damage hits the foe");
+    }
+
+    rule = TcgAttackRules_Get(CARD_ARTICUNO_LV37, 0);
+    Check(rule != NULL && rule->postKind == TCG_POST_SNIPE_RANDOM && rule->pp[2] == 0,
+          "Ice Breath selects its 40 HP target from the opponent's Active and Bench");
+    rule = TcgAttackRules_Get(CARD_ZAPDOS_LV68, 0);
+    Check(rule != NULL && rule->postKind == TCG_POST_SNIPE_RANDOM && rule->pp[2] == 2,
+          "Big Thunder still targets any Pokemon other than Zapdos");
+
+    ResetTestState();
+    SetHostSlot(B_SIDE_PLAYER, 0, CARD_ARTICUNO_LV37);
+    SetHostSlot(B_SIDE_PLAYER, 1, CARD_BULBASAUR_LV12);
+    SetHostSlot(B_SIDE_OPPONENT, 0, CARD_BULBASAUR_LV12);
+    SetHostSlot(B_SIDE_OPPONENT, 1, CARD_BULBASAUR_LV12);
+    gBattleMons[B_BATTLER_0].species = SPECIES_ARTICUNO;
+    gBattleMons[B_BATTLER_0].hp = 50;
+    gBattleMons[B_BATTLER_0].maxHP = 50;
+    gBattleMons[B_BATTLER_1].species = SPECIES_BULBASAUR;
+    gBattleMons[B_BATTLER_1].hp = 50;
+    gBattleMons[B_BATTLER_1].maxHP = 50;
+    rule = TcgAttackRules_Get(CARD_ARTICUNO_LV37, 0);
+    TcgAttackRules_ApplyPost(rule, B_BATTLER_0, B_BATTLER_1);
+    Check(gBattleMons[B_BATTLER_0].hp == 50
+       && GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HP) == 50,
+          "Ice Breath never damages the user's Active or Benched Pokemon");
+    oppLost = (50 - gBattleMons[B_BATTLER_1].hp)
+            + (50 - GetMonData(&gParties[B_TRAINER_OPPONENT_A][1], MON_DATA_HP));
+    Check(oppLost == 40,
+          "Ice Breath deals its 40 HP damage to the opponent's side");
+
+    free(moves);
+    free(cards);
+}
+
 static void TestSproutSearchNarrationInHost(void)
 {
     const struct TcgAttackRule *rule = TcgAttackRules_Get(CARD_ODDISH_LV8, 1);
@@ -5740,6 +5876,7 @@ int main(void)
     RUN_TEST(TestAttackRuleTableMetadata);
     RUN_TEST(TestAttackRuleDamageScalingInHost);
     RUN_TEST(TestReferenceCoinFixesInHost);
+    RUN_TEST(TestTcgOpponentTargetingAndSelfDamageText);
     RUN_TEST(TestSproutSearchNarrationInHost);
     RUN_TEST(TestTcgBattleResolutionHooksInHost);
     RUN_TEST(TestTcgOpponentControllersInHost);

@@ -186,7 +186,7 @@ static const struct TcgAttackRule sTcgAttackRules[] = {
     RULE(149, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 2, 0, TCG_COND_HEADS, 0), // H4.5 Agility
     RULE(157, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SEARCH_DECK, 3, 0, TCG_COND_ALWAYS, 1), // H4.5 Rapid Evolution
     RULE(164, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_NEXT_BOOST, 30, TCG_COND_ALWAYS, 0, 0), // H4.5 Focus Energy
-    RULE(174, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SNIPE_RANDOM, 40, 1, 1, TCG_COND_ALWAYS), // H4.5 Ice Breath
+    RULE(174, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SNIPE_RANDOM, 40, 1, 0, TCG_COND_ALWAYS), // H4.5 Ice Breath
     RULE(176, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 2, 0, TCG_COND_HEADS, 0), // H4.5 Agility
     RULE(178, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_ATTACH_ENERGY, 3, 1, 0, 0), // H4.5 Recharge
     RULE(180, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 10, TCG_COND_ALWAYS, 0), // H4.5 Growl
@@ -1359,44 +1359,20 @@ static void RulePostSnipeRandom(const struct TcgAttackRule *rule, u8 atk, u8 def
         TcgEffect_ShowNoEffect(atkSide, 0, TRUE);
         return;
     }
-    if (rule->pp[2] == 0 || rule->pp[2] == 2)
+    // Random target pool:
+    //   0/1 = any of the opponent's Pokemon (Active + Bench).
+    //   2   = any Pokemon other than the attacker (Big Thunder).
+    for (u8 s = 1; s < MAX_FIELD_POKEMON; s++)
     {
-        for (u8 s = 0; s < MAX_FIELD_POKEMON; s++)
-        {
-            if (s == 0) continue;
-            if (RuleSlotAlive(defSide, s))
-            {
-                sideList[total] = defSide;
-                slotList[total++] = s;
-            }
-        }
-        if (rule->pp[2] == 0 && RuleSlotAlive(defSide, 0))
+        if (RuleSlotAlive(defSide, s))
         {
             sideList[total] = defSide;
-            slotList[total++] = 0;
-        }
-        if (rule->pp[2] == 2)
-        {
-            for (u8 s = 0; s < MAX_FIELD_POKEMON; s++)
-            {
-                if (!RuleSlotAlive(atkSide, s) || (atkSide == RuleBattlerSide(atk) && s == 0))
-                    continue;
-                if (atkSide == RuleBattlerSide(atk) && s == 0)
-                    continue;
-                sideList[total] = atkSide;
-                slotList[total++] = s;
-            }
-            // Include the opponent Active as well (Big Thunder hits any other Pokemon).
-            if (atkSide == RuleBattlerSide(atk) && RuleSlotAlive(defSide, 0))
-            {
-                sideList[total] = defSide;
-                slotList[total++] = 0;
-            }
+            slotList[total++] = s;
         }
     }
-    else
+    if (rule->pp[2] == 2)
     {
-        for (u8 s = 0; s < MAX_FIELD_POKEMON; s++)
+        for (u8 s = 1; s < MAX_FIELD_POKEMON; s++)
         {
             if (RuleSlotAlive(atkSide, s))
             {
@@ -1404,6 +1380,11 @@ static void RulePostSnipeRandom(const struct TcgAttackRule *rule, u8 atk, u8 def
                 slotList[total++] = s;
             }
         }
+    }
+    if (RuleSlotAlive(defSide, 0))
+    {
+        sideList[total] = defSide;
+        slotList[total++] = 0;
     }
     if (total == 0)
     {
