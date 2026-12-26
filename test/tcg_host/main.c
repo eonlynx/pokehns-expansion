@@ -5086,6 +5086,10 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
         Check(strstr(tcgVisual, "if (sTcgSwitchSmokeMask & (1u << side))\n        return; // the switch task commits the incoming Active and healthbox") != NULL
            && strstr(tcgVisual, "TcgHpBarAnim_CancelBattler(battler);") != NULL,
               "deferred visual settle leaves the in-progress switch to its owner task");
+        Check(strstr(tcgVisual, "if (sTcgSwitchSmokeMask & (1u << GetBattlerSide(battler)))\n        return; // the switch task owns reveal order until the ball release") != NULL
+           && strstr(tcgVisual, "switching = (sTcgSwitchSmokeMask & (1u << GetBattlerSide(b))) != 0;\n        // The switch task owns reveal order") != NULL
+           && strstr(tcgVisual, "if (!switching\n         && gBattlerSpriteIds[b] < MAX_SPRITES") != NULL,
+              "generic visibility restores skip a switching side so the incoming TCG mon is only revealed by its ball send-out");
     }
 
     if (tcgText != NULL)

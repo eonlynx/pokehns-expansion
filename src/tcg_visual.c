@@ -453,6 +453,8 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
     }
     if (TcgBattlerVisual_IsSwitchHeld(GetBattlerSide(battler)))
         return; // the retreat hold owns the two switch halves
+    if (sTcgSwitchSmokeMask & (1u << GetBattlerSide(battler)))
+        return; // the switch task owns reveal order until the ball release
     if (GetBattlerSide(battler) == B_SIDE_OPPONENT
      && !gTcgBattleState.opponentActiveRevealed)
         return; // the rival Active/Trainer reveal owns that box until sent out
@@ -699,13 +701,17 @@ void TcgField_RefreshVisuals(void)
          && !gTcgBattleState.opponentActiveRevealed)
             continue;
 
-        if (gBattlerSpriteIds[b] < MAX_SPRITES && gSprites[gBattlerSpriteIds[b]].inUse)
+        switching = (sTcgSwitchSmokeMask & (1u << GetBattlerSide(b))) != 0;
+        // The switch task owns reveal order: keep the outgoing mon (or the
+        // freshly created incoming sprite during its ball throw) untouched.
+        if (!switching
+         && gBattlerSpriteIds[b] < MAX_SPRITES
+         && gSprites[gBattlerSpriteIds[b]].inUse)
         {
             gSprites[gBattlerSpriteIds[b]].invisible = FALSE;
             gSprites[gBattlerSpriteIds[b]].x2 = 0;
             gSprites[gBattlerSpriteIds[b]].y2 = 0;
         }
-        switching = (sTcgSwitchSmokeMask & (1u << GetBattlerSide(b))) != 0;
         if (!switching
          && gHealthboxSpriteIds[b] < MAX_SPRITES
          && gSprites[gHealthboxSpriteIds[b]].inUse)
