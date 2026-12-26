@@ -2531,7 +2531,7 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
            && strstr(itemMenu, "end = TcgFormatCardCode(cardInfo->cardId, dest);") != NULL
            && strstr(itemMenu, "end = StringCopy(end, cardName);") != NULL
            && strstr(itemMenu, "TcgFormatCardNumber(cardInfo->cardId, end);") == NULL
-           && strstr(itemMenu, "str = TcgCard_GetDescription(cardInfo);") != NULL
+           && strstr(itemMenu, "const u8 *description = TcgCard_GetDescriptionText(cardInfo, descBuf, sizeof(descBuf));") != NULL
            && strstr(itemMenu, "str = (cardInfo->description != NULL) ? cardInfo->description : GetItemDescription(itemId);") == NULL
            && strstr(itemMenu, "CreateTempMonFromCardId(&sBagSummaryMon, gSpecialVar_ItemId);") != NULL
            && strstr(itemMenu, "ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, &sBagSummaryMon, 0, 0, CB2_ReturnToBagMenuPocket);") != NULL,
@@ -2908,8 +2908,9 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "static const u8 sText_TcgHandDoWhat[] = _(\"Do what with this card?\");") != NULL
            && strstr(party, "str = (TcgHand_GetCount() == 0)\n                    ? sText_TcgHandNoCards : sText_TcgHandChooseCard;") != NULL
            && strstr(party, "else if (stringId == PARTY_MSG_DO_WHAT_WITH_MON)\n                str = sText_TcgHandDoWhat;") != NULL
-           && strstr(party, "case PARTY_MSG_DO_WHAT_WITH_MON:\n            *windowPtr = AddWindow(sViewingTcgHand\n                ? &sTcgHandDefaultMsgWindowTemplate\n                : &sDoWhatWithMonMsgWindowTemplate);") != NULL,
-              "HAND uses card-generic choose/action messages and reports no cards instead of POKéMON wording");
+           && strstr(party, "case PARTY_MSG_DO_WHAT_WITH_MON:\n            *windowPtr = AddWindow(&sDoWhatWithMonMsgWindowTemplate);\n            break;") != NULL
+           && strstr(party, "sDoWhatWithMonMsgWindowTemplate") != NULL,
+              "HAND uses card-generic choose/action messages and keeps the Do-what textbox narrow so the SEND OUT/SUMMARY/CANCEL menu border stays on top");
         Check(strstr(party, "static void Task_ReturnToChooseMonAfterTcgHandError(u8 taskId)") != NULL
            && strstr(party, "if (IsPartyMenuTextPrinterActive() == TRUE)\n        return;\n    if (!JOY_NEW(A_BUTTON | B_BUTTON))\n        return;") != NULL
            && strstr(party, "DisplayPartyMenuMessage(failure != NULL ? failure : TCG_TEXT_TRAINER_GENERIC, TRUE);\n                gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;") != NULL
@@ -2919,8 +2920,9 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;\n                return;\n            }\n\n            gTcgBattleState.pendingTrainerCard = cardId;") != NULL,
               "all HAND error messages stay on screen until the player presses A/B");
         Check(strstr(party, "static void ClearTcgHandBgArtifacts(void)") != NULL
-           && strstr(party, "fill = sPartyBgTilemapBuffer[15 * 32 + 2];") != NULL
-           && strstr(party, "for (col = 2; col < 30; col++)\n        sPartyBgTilemapBuffer[15 * 32 + col] = fill;") != NULL
+           && strstr(party, "u16 *tilemap = (u16 *)sPartyBgTilemapBuffer;") != NULL
+           && strstr(party, "fill = tilemap[15 * 32 + 2];") != NULL
+           && strstr(party, "for (col = 2; col < 30; col++)\n        tilemap[15 * 32 + col] = fill;") != NULL
            && strstr(party, "DecompressDataWithHeaderWram(gPartyMenuBg_Tilemap, sPartyBgTilemapBuffer);\n            ClearTcgHandBgArtifacts();") != NULL,
               "HAND replaces the non-TCG SEL/ORDER background strip with striped background tiles");
         Check(strstr(party, "static void SpriteCB_BounceTcgTrainerIcon(struct Sprite *sprite)") != NULL
@@ -3208,8 +3210,8 @@ static void TestTcgPhase4BSummaryInHost(void)
 
     if (summary != NULL)
     {
-        Check(strstr(summary, "const u8 *description = TcgCard_GetDescription(info);") != NULL,
-              "Trainer summary memo reads shared item descriptions at runtime");
+        Check(strstr(summary, "const u8 *description = TcgCard_GetDescriptionText(info, descBuf, sizeof(descBuf));") != NULL,
+              "Trainer summary memo reads the same shared item descriptions as the bag");
     }
 
     if (tcgCards != NULL && gfxRules != NULL)
@@ -4808,7 +4810,7 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(shopSrc, "if (Tcg_IsModeEnabled())\n    {\n        CreateShopMenu(MART_TYPE_TCG);") != NULL
        && strstr(shopSrc, "SetTcgCardShopInventory();") != NULL
        && strstr(shopSrc, "TcgWorld_GetShopTier") != NULL
-       && strstr(shopSrc, "const u8 *cardDescription = TcgCard_GetDescription(info);") != NULL
+       && strstr(shopSrc, "const u8 *cardDescription = TcgCard_GetDescriptionText(info, cardDescBuf, sizeof(cardDescBuf));") != NULL
        && strstr(shopSrc, "AddCardToBag(tItemId, tItemCount)") != NULL,
           "HnS marts switch to the audited Gen 1 TCG card shop only when TCG mode is enabled");
     Check(strstr(storySrc, "TcgHns_Script_OnGymVictory") != NULL
@@ -5288,7 +5290,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
         Check(strstr(playerController, "desc = TCG_TEXT_RETREAT_DESCRIPTION;") != NULL
            && strstr(playerController, "sText_TcgRetreatDescription") == NULL
            && strstr(playerController, "desc = COMPOUND_STRING(") == NULL
-           && strstr(tcgText, "const u8 TCG_TEXT_RETREAT_DESCRIPTION[] = _(\"Switch Active Pokémon with\\na Bench Pokémon.\");") != NULL,
+           && strstr(tcgText, "const u8 TCG_TEXT_RETREAT_DESCRIPTION[] = _(\"Switch Active PKMN with\\na Bench PKMN.\");") != NULL,
               "battle and summary Retreat share the persistent uppercase RETREAT label and description");
 
         Check(strstr(battleInterface, "activeBattler = gSprites[healthboxSpriteId].hMain_Battler;") != NULL
@@ -5302,7 +5304,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
         Check(CountSubstring(playerController, "u8 cat_desc[7] = _(\"CAT: \");") == 1
            && CountSubstring(playerController, "u8 pwr_desc[7] = _(\"DMG: \");") == 0
            && CountSubstring(playerController, "u8 acc_desc[7] = _(\"ACC: \");") == 1
-           && strstr(playerController, "descEnd = StringCopy(gDisplayedStringBattle, desc);") != NULL
+           && strstr(playerController, "TcgFormatCardText(desc, descBuf, sizeof(descBuf));\n    descEnd = StringCopy(gDisplayedStringBattle, descBuf);") != NULL
            && strstr(playerController, "WrapFontIdToFit(gDisplayedStringBattle, descEnd, FONT_NORMAL, WindowWidthPx(B_WIN_MOVE_DESCRIPTION));") != NULL
            && strstr(playerController, "ptr = StringCopy(gDisplayedStringBattle, TCG_TEXT_DAMAGE_PREFIX);") != NULL
            && strstr(playerController, "GetMoveEffectivenessIcon(CheckTargetTypeEffectiveness(battler))") != NULL
@@ -5677,6 +5679,30 @@ static void TestTcgCardNameDerivationInHost(void)
           "missing species and item mappings return NULL text instead of stale data");
     Check(TcgCard_GetDescription(NULL) == NULL,
           "TcgCard_GetDescription handles a NULL card safely");
+
+    {
+        static const u8 sWithPokemon[] = {
+            CHAR_S, CHAR_w, CHAR_i, CHAR_t, CHAR_c, CHAR_h, CHAR_SPACE,
+            CHAR_P, CHAR_o, CHAR_k, CHAR_e_ACUTE, CHAR_m, CHAR_o, CHAR_n,
+            CHAR_PERIOD, EOS
+        };
+        static const u8 sExpectedPkmn[] = {
+            CHAR_S, CHAR_w, CHAR_i, CHAR_t, CHAR_c, CHAR_h, CHAR_SPACE,
+            CHAR_PK, CHAR_MN, CHAR_PERIOD, EOS
+        };
+        u8 out[32];
+
+        TcgFormatCardText(sWithPokemon, out, sizeof(out));
+        Check(memcmp(out, sExpectedPkmn, sizeof(sExpectedPkmn)) == 0,
+              "TCG description formatter replaces Pokémon with the compact PKMN glyphs");
+        info.description = sWithPokemon;
+        info.equivItemId = ITEM_NONE;
+        Check(TcgCard_GetDescriptionText(&info, out, sizeof(out)) == out
+           && memcmp(out, sExpectedPkmn, sizeof(sExpectedPkmn)) == 0,
+              "TcgCard_GetDescriptionText returns the same formatted card description used by bag and summary");
+        Check(TcgCard_GetDescriptionText(NULL, out, sizeof(out)) == NULL,
+              "TcgCard_GetDescriptionText fails safely for a missing card");
+    }
 }
 
 int main(void)

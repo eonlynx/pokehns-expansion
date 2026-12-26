@@ -1083,6 +1083,7 @@ static bool8 IsTcgTrainerIconSprite(u8 spriteId)
 
 static void ClearTcgHandBgArtifacts(void)
 {
+    u16 *tilemap = (u16 *)sPartyBgTilemapBuffer;
     u16 fill;
     u32 col;
 
@@ -1090,11 +1091,11 @@ static void ClearTcgHandBgArtifacts(void)
         return;
 
     // The vanilla party background carries the non-TCG "SEL/ORDER" hint
-    // strip on row 15. HAND does not use those shortcuts, so repaint the row
-    // with the surrounding striped background tile.
-    fill = sPartyBgTilemapBuffer[15 * 32 + 2];
+    // strip on row 15. HAND does not use those shortcuts, so repaint that
+    // row (between the left/right border columns) with the striped tile.
+    fill = tilemap[15 * 32 + 2];
     for (col = 2; col < 30; col++)
-        sPartyBgTilemapBuffer[15 * 32 + col] = fill;
+        tilemap[15 * 32 + col] = fill;
 }
 
 static bool8 AllocPartyMenuBg(void)
@@ -3359,9 +3360,7 @@ void DisplayPartyMenuStdMessage(u32 stringId)
         switch (stringId)
         {
         case PARTY_MSG_DO_WHAT_WITH_MON:
-            *windowPtr = AddWindow(sViewingTcgHand
-                ? &sTcgHandDefaultMsgWindowTemplate
-                : &sDoWhatWithMonMsgWindowTemplate);
+            *windowPtr = AddWindow(&sDoWhatWithMonMsgWindowTemplate);
             break;
         case PARTY_MSG_DO_WHAT_WITH_ITEM:
             *windowPtr = AddWindow(&sDoWhatWithItemMsgWindowTemplate);

@@ -4341,7 +4341,8 @@ static void PrintInfoPageText(void)
                 PrintTextOnWindow(abilWin, sText_TcgSupporterEffect, 0, 1, 0, 0);
 
             {
-                const u8 *description = TcgCard_GetDescription(info);
+                u8 descBuf[TCG_CARD_DESC_BUFFER_SIZE];
+                const u8 *description = TcgCard_GetDescriptionText(info, descBuf, sizeof(descBuf));
                 if (description != NULL)
                     PrintTextOnWindow(memoWin, description, 0, 1, 0, 0);
             }
@@ -5339,7 +5340,12 @@ static void PrintMoveDetails(enum Move move)
                     PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, gStringVar1, 17);
                 }
 
-                PrintTextOnWindowToFit(windowId, desc, 6, 1, 0, 0);
+                {
+                    u8 descBuf[TCG_CARD_DESC_BUFFER_SIZE];
+
+                    TcgFormatCardText(desc, descBuf, sizeof(descBuf));
+                    PrintTextOnWindowToFit(windowId, descBuf, 6, 1, 0, 0);
+                }
             }
             else
             {

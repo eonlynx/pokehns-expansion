@@ -1279,6 +1279,7 @@ static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, s
 {
     const u8 *description;
     u8 cardMemo[192];
+    u8 cardDescBuf[TCG_CARD_DESC_BUFFER_SIZE];
     if (onInit != TRUE)
         PlaySECursorMove(SE_SELECT);
 
@@ -1300,7 +1301,7 @@ static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, s
              && (info->cardType == CARD_TYPE_TRAINER_ITEM
               || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
             {
-                const u8 *cardDescription = TcgCard_GetDescription(info);
+                const u8 *cardDescription = TcgCard_GetDescriptionText(info, cardDescBuf, sizeof(cardDescBuf));
 
                 description = (cardDescription != NULL)
                     ? cardDescription

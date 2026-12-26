@@ -36,6 +36,57 @@ const u8 *TcgCard_GetDescription(const struct TcgCardInfo *info)
     return NULL;
 }
 
+// TCG card/move descriptions use the compact PKMN abbreviation instead of
+// the full word Pokémon so three-line bag/summary boxes do not clip. The
+// replacement happens at display time: bag, summary, shop and battle all call
+// this helper on the shared description source, so there is only one copy of
+// each description in ROM and every screen stays in sync.
+u8 *TcgFormatCardText(const u8 *src, u8 *dst, u32 dstSize)
+{
+    u32 in = 0;
+    u32 out = 0;
+
+    if (dst == NULL || dstSize == 0)
+        return dst;
+    if (src == NULL)
+    {
+        dst[0] = EOS;
+        return dst;
+    }
+
+    while (src[in] != EOS && out + 1 < dstSize)
+    {
+        if (src[in] == CHAR_P
+         && src[in + 1] == CHAR_o
+         && src[in + 2] == CHAR_k
+         && src[in + 3] == CHAR_e_ACUTE
+         && src[in + 4] == CHAR_m
+         && src[in + 5] == CHAR_o
+         && src[in + 6] == CHAR_n
+         && out + 2 < dstSize)
+        {
+            dst[out++] = CHAR_PK;
+            dst[out++] = CHAR_MN;
+            in += 7;
+        }
+        else
+        {
+            dst[out++] = src[in++];
+        }
+    }
+    dst[out] = EOS;
+    return dst;
+}
+
+const u8 *TcgCard_GetDescriptionText(const struct TcgCardInfo *info, u8 *dst, u32 dstSize)
+{
+    const u8 *src = TcgCard_GetDescription(info);
+
+    if (src == NULL)
+        return NULL;
+    return TcgFormatCardText(src, dst, dstSize);
+}
+
 // Static-lifetime TCG message strings. Keeping these as real arrays (rather
 // than COMPOUND_STRING temporaries) lets callers return or retain pointers safely.
 
@@ -153,7 +204,7 @@ const u8 TCG_TEXT_ACTION_MENU_ACTIVE_BOTH_GRAY[] = _("{COLOR 11}{SHADOW 15}FIGHT
 const u8 TCG_TEXT_ACTION_MENU_BENCH_BOTH_GRAY[] = _("{COLOR 11}{SHADOW 15}FIGHT{CLEAR_TO 56}ENERGY{COLOR 13}{SHADOW 15}\nSUMMARY{CLEAR_TO 56}DONE");
 const u8 TCG_TEXT_ACTION_MENU_FOE[] = _("-----{CLEAR_TO 56}-----\nSUMMARY{CLEAR_TO 56}DONE");
 const u8 TCG_TEXT_RETREAT_LABEL[] = _("RETREAT");
-const u8 TCG_TEXT_RETREAT_DESCRIPTION[] = _("Switch Active Pokémon with\na Bench Pokémon.");
+const u8 TCG_TEXT_RETREAT_DESCRIPTION[] = _("Switch Active PKMN with\na Bench PKMN.");
 const u8 TCG_TEXT_COST_PREFIX[] = _("COST/");
 const u8 TCG_TEXT_DAMAGE_PREFIX[] = _("DAMAGE/");
 const u8 TCG_TEXT_PARTNER_PREFIX[] = _("Partner will use:\n");

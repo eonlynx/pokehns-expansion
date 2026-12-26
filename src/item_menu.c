@@ -1173,6 +1173,8 @@ static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
 static void PrintItemDescription(int itemIndex)
 {
     const u8 *str;
+    u8 descBuf[TCG_CARD_DESC_BUFFER_SIZE];
+
     if (itemIndex != LIST_CANCEL)
     {
         u16 itemId = GetBagItemId(gBagPosition.pocket, itemIndex);
@@ -1184,7 +1186,8 @@ static void PrintItemDescription(int itemIndex)
                 if (cardInfo->cardType == CARD_TYPE_TRAINER_ITEM
                  || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER)
                 {
-                    str = TcgCard_GetDescription(cardInfo);
+                    const u8 *description = TcgCard_GetDescriptionText(cardInfo, descBuf, sizeof(descBuf));
+                    str = (description != NULL) ? description : GetItemDescription(itemId);
                 }
                 else
                 {

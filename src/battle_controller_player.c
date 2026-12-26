@@ -5550,6 +5550,7 @@ static void TcgMoveSelectionDisplayMoveDescription(enum BattlerId battler)
         : TcgPlayer_GetMoveInfo(&costEnergySlot, &puppetMaster);
     enum Move move = bench ? TcgBenchMoveAt(info, slot) : moveInfo->moves[slot];
     const u8 *desc = GetMoveDescription(move);
+    u8 descBuf[TCG_CARD_DESC_BUFFER_SIZE];
     u8 *descEnd;
 
     (void)costEnergySlot;
@@ -5609,7 +5610,8 @@ static void TcgMoveSelectionDisplayMoveDescription(enum BattlerId battler)
 
     LoadMessageBoxAndBorderGfx();
     DrawStdWindowFrame(B_WIN_MOVE_DESCRIPTION, FALSE);
-    descEnd = StringCopy(gDisplayedStringBattle, desc);
+    TcgFormatCardText(desc, descBuf, sizeof(descBuf));
+    descEnd = StringCopy(gDisplayedStringBattle, descBuf);
     WrapFontIdToFit(gDisplayedStringBattle, descEnd, FONT_NORMAL, WindowWidthPx(B_WIN_MOVE_DESCRIPTION));
     BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_DESCRIPTION);
     CopyWindowToVram(B_WIN_MOVE_DESCRIPTION, COPYWIN_FULL);

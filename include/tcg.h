@@ -123,6 +123,7 @@ struct TcgCardInfo {
 
 // Shared pixel width for the Summary memo and Bag description card text.
 #define TCG_CARD_MEMO_WIDTH 104
+#define TCG_CARD_DESC_BUFFER_SIZE 192
 
 #define DECK_SIZE 20
 #define MAX_CUSTOM_DECKS 14
@@ -317,6 +318,8 @@ u8 *TcgFormatCardCode(u16 cardId, u8 *dest);
 u8 *TcgFormatCardCodeName(u16 cardId, u8 *dest);
 const u8 *TcgCard_GetName(const struct TcgCardInfo *info);
 const u8 *TcgCard_GetDescription(const struct TcgCardInfo *info);
+const u8 *TcgCard_GetDescriptionText(const struct TcgCardInfo *info, u8 *dst, u32 dstSize);
+u8 *TcgFormatCardText(const u8 *src, u8 *dst, u32 dstSize);
 const u8 *TcgCard_GetMoveName(const struct TcgCardInfo *info, u8 slot);
 void TcgCard_BuildMemoText(const struct TcgCardInfo *info, u8 *dst, u32 maxWidthPx);
 
