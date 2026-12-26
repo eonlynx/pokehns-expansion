@@ -1664,7 +1664,7 @@ def main():
         final_cards = finalize_and_validate_deck(raw_cards_list)
         default_decks.append({
             'name': dname[:16],
-            'wallpaper': idx % 4,
+            'wallpaper': idx % 16,
             'cards': final_cards,
         })
 
@@ -1727,7 +1727,7 @@ def main():
             seen_signatures.add(sig1)
             thematic_decks.append({
                 'name': clean_title,
-                'wallpaper': len(thematic_decks) % 4,
+                'wallpaper': len(thematic_decks) % 16,
                 'cards': v1_cards,
             })
 
@@ -1742,7 +1742,7 @@ def main():
                 seen_signatures.add(sig2)
                 thematic_decks.append({
                     'name': (clean_title[:11] + ' II')[:14],
-                    'wallpaper': len(thematic_decks) % 4,
+                    'wallpaper': len(thematic_decks) % 16,
                     'cards': v2_cards,
                 })
 
@@ -1790,7 +1790,7 @@ def main():
                         bucket_counters[et] = b_idx
                         thematic_decks.append({
                             'name': f'{btitle[:11]} {b_idx}'[:14],
-                            'wallpaper': len(thematic_decks) % 4,
+                            'wallpaper': len(thematic_decks) % 16,
                             'cards': d_cards,
                         })
                         added_any = True

@@ -40,7 +40,7 @@ void Tcg_EnsureSaveData(void)
             save->customDecks[i].name[6] = CHAR_0 + (i - 9);
             save->customDecks[i].name[7] = EOS;
         }
-        save->customDecks[i].wallpaper = 0;
+        save->customDecks[i].wallpaper = i % TCG_STANDARD_WALLPAPER_COUNT;
         for (u32 j = 0; j < TCG_DECK_SIZE; j++)
             TcgCustomDeck_SetCard(&save->customDecks[i], j, 0);
     }

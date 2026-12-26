@@ -232,7 +232,7 @@ static const struct WindowTemplate sTcgHandPartyMenuWindowTemplate[] =
     },
     [WIN_MSG] = {
         .bg = 2, .tilemapLeft = 1, .tilemapTop = 15,
-        .width = 20, .height = 4, .paletteNum = 14, .baseBlock = 0x207,
+        .width = 28, .height = 4, .paletteNum = 14, .baseBlock = 0x207,
     },
     { // Slot 6: left column, row 4
         .bg = 0, .tilemapLeft = 1, .tilemapTop = 9,

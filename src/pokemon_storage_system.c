@@ -1947,7 +1947,7 @@ void ResetPokemonStorageSystem(void)
     }
 
     for (boxId = 0; boxId < TOTAL_BOXES_COUNT; boxId++)
-        SetBoxWallpaper(boxId, boxId % (MAX_DEFAULT_WALLPAPER + 1));
+        SetBoxWallpaper(boxId, boxId % TCG_STANDARD_WALLPAPER_COUNT);
 
     ResetWaldaWallpaper();
 }

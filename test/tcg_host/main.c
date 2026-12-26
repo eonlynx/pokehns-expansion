@@ -1681,6 +1681,16 @@ static void TestTcgSaveModeAndCollection(void)
     Tcg_EnsureSaveData();
     Check(TcgSave_Get() != NULL && TcgSave_Get()->magic == TCG_SAVE_MAGIC,
           "TCG save section initializes with a stable magic");
+    {
+        u32 i;
+        bool distinctWallpapers = TRUE;
+
+        for (i = 0; i < MAX_CUSTOM_DECKS; i++)
+            if (TcgSave_Get()->customDecks[i].wallpaper != i % TCG_STANDARD_WALLPAPER_COUNT)
+                distinctWallpapers = FALSE;
+        Check(distinctWallpapers && TCG_STANDARD_WALLPAPER_COUNT == 16,
+              "custom decks start with distinct standard wallpapers matching the default PC boxes");
+    }
     Check(TCG_SAVE_CARD_CAPACITY == NUM_TCG_CARDS + 1
        && sizeof(sSaveBlock3.tcg.cardCounts) == TCG_SAVE_CARD_COUNT_BYTES
        && TCG_SAVE_CARD_COUNT_BYTES == (NUM_TCG_CARDS + 2) / 2
@@ -2897,9 +2907,9 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(partyData, "static const struct WindowTemplate sTcgHandConfirmButtonWindowTemplate =") != NULL
            && strstr(partyData, "static const struct WindowTemplate sTcgHandDefaultMsgWindowTemplate =") != NULL,
               "HAND has a 10-slot 2x5 window layout plus isolated buttons/message window");
-        Check(strstr(partyData, "[WIN_MSG] = {\n        .bg = 2, .tilemapLeft = 1, .tilemapTop = 15,\n        .width = 20, .height = 4, .paletteNum = 14, .baseBlock = 0x207,") != NULL
+        Check(strstr(partyData, "[WIN_MSG] = {\n        .bg = 2, .tilemapLeft = 1, .tilemapTop = 15,\n        .width = 28, .height = 4, .paletteNum = 14, .baseBlock = 0x207,") != NULL
            && strstr(partyData, "static const struct WindowTemplate sTcgHandDefaultMsgWindowTemplate =\n{\n    .bg = 2,\n    .tilemapLeft = 1,\n    .tilemapTop = 17,\n    .width = 21,\n    .height = 2,\n    .paletteNum = 15,\n    .baseBlock = 0x299,\n};") != NULL,
-              "HAND error textbox matches vanilla's top row so two-line errors fit, and Choose a card. uses vanilla's 21-tile width");
+              "HAND error textbox uses vanilla's full 28-tile width, and Choose a card. keeps vanilla prompt width");
         Check(strstr(partyData, "static const u8 sTcgHandSpriteCoords[TCG_HAND_MAX][4 * 2] =") != NULL
            && strstr(partyData, "{ 16,  10,  20,  20,  50,  22,  14,  17},") != NULL
            && strstr(partyData, "{136, 114, 140, 124, 170, 126, 134, 121},") != NULL,
@@ -3370,6 +3380,40 @@ static void TestTcgPhase4BSummaryInHost(void)
     free(gfxRules);
 }
 
+static bool DefaultDeckWallpapersAreVaried(const char *decks)
+{
+    const char *p;
+    const char *end;
+    const char *prefix = ".wallpaper = ";
+    u32 seenMask = 0;
+    u32 count = 0;
+
+    if (decks == NULL)
+        return FALSE;
+    p = strstr(decks, "const struct TcgDefaultDeck gDefaultDecks[MAX_DEFAULT_DECKS]");
+    if (p == NULL)
+        return FALSE;
+    end = strstr(p, "const u16 gDefaultDeckCount");
+    if (end == NULL)
+        return FALSE;
+    while ((p = strstr(p, prefix)) != NULL && p < end)
+    {
+        u32 wallpaper = (u32)strtoul(p + strlen(prefix), NULL, 10);
+
+        if (wallpaper >= TCG_STANDARD_WALLPAPER_COUNT)
+            return FALSE;
+        if (count < MAX_CUSTOM_DECKS)
+        {
+            if (seenMask & (1u << wallpaper))
+                return FALSE;
+            seenMask |= 1u << wallpaper;
+        }
+        count++;
+        p++;
+    }
+    return count == MAX_DEFAULT_DECKS && seenMask == ((1u << MAX_CUSTOM_DECKS) - 1u);
+}
+
 static void TestTcgPhase4BStorageDeckPcInHost(void)
 {
     char *storage = ReadSourceFile("src/pokemon_storage_system.c");
@@ -3377,9 +3421,12 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
     char *startMenu = ReadSourceFile("src/start_menu.c");
     char *tcgHeader = ReadSourceFile("include/tcg.h");
     char *tcgSrc = ReadSourceFile("src/tcg.c");
+    char *tcgSave = ReadSourceFile("src/tcg_save.c");
+    char *decks = ReadSourceFile("src/data/tcg_decks.h");
+    char *generator = ReadSourceFile("tools/generate_tcg_data.py");
 
     Check(storage != NULL && storageHeader != NULL && startMenu != NULL && tcgHeader != NULL
-       && tcgSrc != NULL,
+       && tcgSrc != NULL && tcgSave != NULL && decks != NULL && generator != NULL,
           "Phase 4B deck PC sources are readable by the host harness");
 
     if (storageHeader != NULL)
@@ -3440,6 +3487,16 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(tcgSrc, "PopulateBoxWithDeckData(boxId, NULL, NULL,\n                GetLockedDefaultDeckWallpaper(boxId - GetUnlockedDefaultDeckCount()));") != NULL
            && strstr(tcgSrc, "gPokemonStoragePtr->boxWallpapers[boxId] = wallpaper;\n        for (u32 i = 0; i < IN_BOX_COUNT; i++)\n            ZeroBoxMonData(&gPokemonStoragePtr->boxes[boxId][i]);") != NULL,
               "locked default deck boxes keep their assigned wallpaper instead of all sharing wallpaper 0");
+        Check(strstr(tcgHeader, "#define TCG_STANDARD_WALLPAPER_COUNT 16") != NULL
+           && strstr(storage, "SetBoxWallpaper(boxId, boxId % TCG_STANDARD_WALLPAPER_COUNT);") != NULL
+           && strstr(tcgSave, "save->customDecks[i].wallpaper = i % TCG_STANDARD_WALLPAPER_COUNT;") != NULL,
+              "custom decks and non-TCG boxes share the same per-slot standard wallpapers");
+        Check(DefaultDeckWallpapersAreVaried(decks),
+              "default deck data gives the 14 visible PC slots distinct standard wallpapers");
+        Check(strstr(generator, "'wallpaper': idx % 16,") != NULL
+           && strstr(generator, "'wallpaper': len(thematic_decks) % 16,") != NULL
+           && CountSubstring(generator, "'wallpaper': len(thematic_decks) % 16,") >= 3,
+              "TCG deck generator keeps using the full standard wallpaper range");
         Check(strstr(storage, "static const union AnimCmd sAnim_BoxTitle_Right2[] =") != NULL
            && strstr(storage, "sAnim_BoxTitle_Right2") != NULL
            && strstr(storage, "static bool8 TrySetCurrentDeckFromBox(u8 boxId)") != NULL
@@ -3562,6 +3619,9 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
     free(startMenu);
     free(tcgHeader);
     free(tcgSrc);
+    free(tcgSave);
+    free(decks);
+    free(generator);
 }
 
 static void TestTcgPhase4CMusicInHost(void)
