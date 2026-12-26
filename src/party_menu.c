@@ -576,7 +576,7 @@ static const u8 sText_CannotSendMonToBoxPartner[] = _("Cannot send a mon that do
 // printer keeps reading these strings over multiple frames. They must have
 // static storage duration; compound literals live in the caller's stack frame.
 static const u8 sText_TcgCannotSelectCard[] = _("Cannot select that card!");
-static const u8 sText_TcgBasicForActive[] = _("Only Basic POKéMON can\nbe chosen for Active spot!");
+static const u8 sText_TcgBasicForActive[] = _("Only Basic Pokémon can\nbe chosen for Active spot!");
 static const u8 sText_TcgCannotPlayCard[] = _("Cannot play this card\nright now!");
 static const u8 sText_TcgSupporterKind[] = _("SUPPORTER");
 static const u8 sText_TcgItemKind[] = _("ITEM");
@@ -1282,9 +1282,7 @@ static void DisplayPartyPokemonData(u8 slot)
         sPartyMenuBoxes[slot].infoRects->blitFunc(sPartyMenuBoxes[slot].windowId, 0, 0, 0, 0, TRUE);
         DisplayPartyPokemonNickname(mon, &sPartyMenuBoxes[slot], 0);
 
-        str[0] = CHAR_EXTRA_SYMBOL;
-        str[1] = CHAR_NO;
-        TcgFormatCardNumber(cardId, str + 2);
+        TcgFormatCardCode(cardId, str);
         DisplayPartyPokemonBarDetail(sPartyMenuBoxes[slot].windowId, str, 0, &sPartyMenuBoxes[slot].infoRects->dimensions[4]);
 
         rightEdge = sPartyMenuBoxes[slot].infoRects->dimensions[16] + sPartyMenuBoxes[slot].infoRects->dimensions[18] + 2;
@@ -3000,7 +2998,9 @@ static void DisplayPartyPokemonNickname(struct Pokemon *mon, struct PartyMenuBox
     {
         if (c == 1)
             menuBox->infoRects->blitFunc(menuBox->windowId, menuBox->infoRects->dimensions[0] >> 3, menuBox->infoRects->dimensions[1] >> 3, menuBox->infoRects->dimensions[2] >> 3, menuBox->infoRects->dimensions[3] >> 3, FALSE);
-        if (cardName != NULL)
+        if (sViewingTcgHand && cardInfo != NULL)
+            TcgFormatCardCodeName(cardInfo->cardId, nickname);
+        else if (cardName != NULL)
             StringCopyN(nickname, cardName, sizeof(nickname) - 1);
         else
             GetMonNickname(mon, nickname);
@@ -3012,8 +3012,8 @@ static void DisplayPartyPokemonNickname(struct Pokemon *mon, struct PartyMenuBox
 
             while (nickname[length] != EOS)
                 length++;
-            if (length > 12)
-                nickname[12] = EOS;
+            if (length > 17)
+                nickname[17] = EOS;
         }
 
         DisplayPartyPokemonBarDetailToFit(menuBox->windowId, nickname, 0,
@@ -3038,12 +3038,10 @@ static void DisplayPartyPokemonLevelCheck(struct Pokemon *mon, struct PartyMenuB
                     u16 cardId = GetMonCardId(mon);
                     u8 str[16];
 
-                    str[0] = CHAR_EXTRA_SYMBOL;
-                    str[1] = CHAR_NO;
                     if (cardId != 0)
-                        TcgFormatCardNumber(cardId, str + 2);
+                        TcgFormatCardCode(cardId, str);
                     else
-                        ConvertIntToDecimalStringN(str + 2, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
+                        ConvertIntToDecimalStringN(str, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
                     DisplayPartyPokemonBarDetail(menuBox->windowId, str, 0, &menuBox->infoRects->dimensions[4]);
                 }
                 else

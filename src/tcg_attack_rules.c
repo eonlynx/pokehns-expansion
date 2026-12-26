@@ -133,8 +133,6 @@ static const struct TcgAttackRule sTcgAttackRules[] = {
 
     // Species-surrogate cards that inherit a Phase 4 attack rule from their
     // donor (and Jigglypuff's shared Double-edge move row).
-    RULE(CARD_GYARADOS, 0, TCG_DMG_ALL_OR_NOTHING, 2, 0, 0, 0,
-         TCG_POST_NONE, 0, 0, 0, 0),
     RULE(CARD_JIGGLYPUFF_LV12, 1, TCG_DMG_NONE, 0, 0, 0, 0,
          TCG_POST_SELF_DAMAGE, 40, 0, 0, 0),
     RULE(CARD_HOOTHOOT, 0, TCG_DMG_NONE, 0, 0, 0, 0,
@@ -155,7 +153,7 @@ static const struct TcgAttackRule sTcgAttackRules[] = {
     RULE(26, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SEARCH_DECK, 5, 0, TCG_COND_ALWAYS, 0), // H4.5 Call for Family
     RULE(31, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_NEXT_BOOST, 40, TCG_COND_ALWAYS, 0, 0), // H4.5 Focus Energy
     RULE(40, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SNIPE_RANDOM, 10, 2, 0, TCG_COND_ALWAYS), // H4.5 Flitter
-    RULE(41, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SEARCH_DECK, 6, 0, TCG_COND_HEADS, 0), // H4.5 Sprout
+    RULE(41, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SEARCH_DECK, 6, 0, TCG_COND_ALWAYS, 0), // H4.5 Sprout
     RULE(48, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SEARCH_DECK, 6, 0, TCG_COND_ALWAYS, 0), // H4.5 Scatter Spores
     RULE(55, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 20, TCG_COND_HEADS, 0), // H4.5 Sway
     RULE(56, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SEARCH_DECK, 6, 0, TCG_COND_ALWAYS, 0), // H4.5 Call for Family
@@ -167,7 +165,7 @@ static const struct TcgAttackRule sTcgAttackRules[] = {
     RULE(87, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SWITCH_OPP, TCG_COND_ALWAYS, 0, 0, 0), // H4.5 Foxfire
     RULE(88, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SWITCH_OPP, TCG_COND_ALWAYS, 0, 0, 0), // H4.5 Lure
     RULE(89, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_MIX_UP, 0, 0, 0, 0), // H4.5 Mix-Up
-    RULE(90, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SKIP_DRAW, TCG_COND_ALWAYS, 0, 0, 0), // H4.5 Perplex
+    RULE(90, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SKIP_DRAW, TCG_COND_TAILS, 0, 0, 0), // H4.5 Perplex
     RULE(92, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SEARCH_DECK, 4, 0, TCG_COND_HEADS, 1), // H4.5 Errand-Running
     RULE(101, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 2, 0, TCG_COND_HEADS, 0), // H4.5 Agility
     RULE(102, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_FLAME_PILLAR, 10, 0, 0, 0), // H4.5 Flame Pillar
@@ -176,12 +174,12 @@ static const struct TcgAttackRule sTcgAttackRules[] = {
     RULE(113, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 2, 0, TCG_COND_HEADS, 0), // H4.5 Withdraw
     RULE(115, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_NEXT_BOOST, 20, TCG_COND_ALWAYS, 0, 0), // H4.5 Water Power
     RULE(117, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 2, 0, TCG_COND_HEADS, 0), // H4.5 Withdraw
-    RULE(119, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 20, TCG_COND_HEADS, 0), // H4.5 Mirror Shell
+    RULE(119, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_MIRROR_SHELL, 0, 0, 0, 0), // Mirror Shell
     RULE(123, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_TRAINER_LOCK, TCG_COND_ALWAYS, 0, 0, 0), // H4.5 Headache
     RULE(124, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_DRAW, 1, TCG_COND_ALWAYS, 1, 1), // H4.5 Dizziness
     RULE(127, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_ENERGY_DISCARD_DRAW, 3, 0, 0, 0), // H4.5 Third Eye
     RULE(136, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 10, TCG_COND_ALWAYS, 0), // H4.5 Growl
-    RULE(140, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 20, TCG_COND_ALWAYS, 0), // H4.5 Hide in Shell
+    RULE(140, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 1, 0, TCG_COND_HEADS, 0), // Hide in Shell
     RULE(144, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SEARCH_DECK, 6, 0, TCG_COND_ALWAYS, 0), // H4.5 Call for Family
     RULE(146, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_ATTACH_ENERGY, 2, 2, 0, 16), // H4.5 Salt Water
     RULE(148, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 30, TCG_COND_HEADS, 0), // H4.5 Hide
@@ -221,8 +219,8 @@ static const struct TcgAttackRule sTcgAttackRules[] = {
     RULE(252, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_FILL_BENCH_BASIC, 1, 0, 0, 0), // H4.5 Wail
     RULE(255, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_BENCH_CHOOSE, 20, 1, TCG_BENCH_CHOICE_FIXED, TCG_COND_ALWAYS), // H4.5 Stretch Kick
     RULE(256, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_BENCH_CHOOSE, 10, 1, TCG_BENCH_CHOICE_FIXED, TCG_COND_HEADS), // H4.5 Mach Punch
-    RULE(258, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 20, TCG_COND_ALWAYS, 0), // H4.5 Leer
-    RULE(266, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_DAMAGE_ACTIVE, 10, 0, TCG_COND_ALWAYS, 2), // H4.5 Psychic Beam
+    RULE(258, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_ATTACK_LOCK, TCG_COND_HEADS, 0, 0, 0), // Leer
+    RULE(266, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_DAMAGE_ACTIVE, 10, 0, TCG_COND_ALWAYS, 0), // Psychic Beam
     RULE(268, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_RETURN_SELF, 0, 0, 0, 0), // H4.5 Vanish
     RULE(270, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 20, TCG_COND_ALWAYS, 0), // H4.5 Blink
     RULE(274, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SWITCH_SELF, TCG_COND_ALWAYS, 0, 0, 0), // H4.5 Teleport Blast
@@ -232,7 +230,7 @@ static const struct TcgAttackRule sTcgAttackRules[] = {
     RULE(283, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_ENERGY_DISCARD_DRAW, 2, 10, 0, 0), // H4.5 Energy Conversion
     RULE(291, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_DISCARD_RANDOM_FOE_HAND, TCG_COND_HEADS, 0, 0, 0), // H4.5 Push Aside
     RULE(295, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_REORDER_TOP, 3, 0, 0, 0), // H4.5 Prophecy
-    RULE(302, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_ATTACH_ENERGY, 4, 1, 0, 8), // H4.5 Energy Spike
+    RULE(302, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_ENERGY_CONTROL, TCG_COND_HEADS, 0, 0, 0), // Energy Spike
     RULE(302, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_DAMAGE_ACTIVE, 30, 0, TCG_COND_ALWAYS, 0), // H4.5 Telekinesis
     RULE(305, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_ATTACH_ENERGY, 4, 2, 0, 0), // H4.5 Energy Absorption
     RULE(306, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_ATTACH_ENERGY, 4, 2, 0, 0), // H4.5 Energy Absorption
@@ -261,7 +259,7 @@ static const struct TcgAttackRule sTcgAttackRules[] = {
     RULE(344, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SWITCH_OPP, TCG_COND_HEADS, 0, 0, 0), // H4.5 Fascinate
     RULE(345, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SWITCH_OPP, TCG_COND_HEADS, 0, 0, 0), // H4.5 Fascinate
     RULE(348, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 10, TCG_COND_ALWAYS, 0), // H4.5 Growl
-    RULE(355, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 30, TCG_COND_ALWAYS, 0), // H4.5 Scrunch
+    RULE(355, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 1, 0, TCG_COND_HEADS, 0), // Scrunch
     RULE(358, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_DRAW, 1, TCG_COND_ALWAYS, 1, 2), // H4.5 Fetch
     RULE(364, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_ATTACK_LOCK, TCG_COND_HEADS, 0, 0, 0), // H4.5 Tail Wag
     RULE(365, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_CHANGE_TYPE_FOE, 0, 0, 0, 0), // H4.5 Conversion 1
@@ -269,12 +267,12 @@ static const struct TcgAttackRule sTcgAttackRules[] = {
     RULE(366, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_CHANGE_TYPE_RESIST, 10, 0, 0, 0), // H4.5 Conversion 2
     RULE(367, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_CHANGE_TYPE_FOE, 0, 0, 0, 0), // H4.5 Conversion 1
     RULE(368, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_TEXTURE_MAGIC, 1, 0, 0, 0), // H4.5 Texture Magic
-    RULE(371, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_EAT, 20, 20, 0, 0), // H4.5 Eat
+    RULE(371, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_EAT, 0, 0, 0, 0), // Eat
     RULE(380, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 20, TCG_COND_ALWAYS, 0), // H4.5 Snivel
     RULE(380, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_COPY_FOE_ATTACK, TCG_COND_HEADS, 20, 0, 0), // H4.5 Mini-Metronome
     RULE(435, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SHORT_CIRCUIT, 10, 0, 0, 0), // H4.5 Short Circuit
     RULE(438, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_BENCH_CHOOSE, 10, 1, TCG_BENCH_CHOICE_FIXED, TCG_COND_HEADS), // H4.5 Mach Punch
-    RULE(440, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SEARCH_DECK, 6, 0, TCG_COND_HEADS, 0), // H4.5 Sprout
+    RULE(440, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_SEARCH_DECK, 6, 0, TCG_COND_ALWAYS, 0), // H4.5 Sprout
     RULE(443, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 2, 0, TCG_COND_HEADS, 0), // H4.5 Agility
     RULE(445, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 2, 0, TCG_COND_HEADS, 0), // H4.5 Agility
     RULE(448, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_DAMAGE_ACTIVE, 10, 0, TCG_COND_ALWAYS, 2), // H4.5 Psychic Beam
@@ -284,6 +282,24 @@ static const struct TcgAttackRule sTcgAttackRules[] = {
     RULE(456, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 30, TCG_COND_ALWAYS, 0), // H4.5 Harden
     RULE(457, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 20, TCG_COND_ALWAYS, 0), // H4.5 Harden
     RULE(459, 0, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_GUARD, 0, 20, TCG_COND_HEADS, 0), // H4.5 Sway
+
+    // Reference coin-flip and printed-damage fidelity fixes.
+    RULE(27, 0, TCG_DMG_BENCH_NIDO, 10, 0, 0, 0, TCG_POST_NONE, 0, 0, 0, 0), // Strength in Numbers
+    RULE(29, 0, TCG_DMG_NIDOKING_PLAY, 20, 0, 0, 0, TCG_POST_NONE, 0, 0, 0, 0), // Boyfriends
+    RULE(43, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_CONFUSE_BOTH, 0, 0, 0, 0), // Foul Odor
+    RULE(82, 1, TCG_DMG_ALL_OR_NOTHING, 1, 0, 0, 0, TCG_POST_DISCARD_FIRE, 1, TCG_COND_SAVED_HEADS, 0, 0), // Fireball
+    RULE(97, 1, TCG_DMG_NONE, 0, 0, 0, 0, TCG_POST_DISCARD_OWN_ENERGY, TCG_COND_TAILS, 1, 0, 0), // Fireworks
+    RULE(145, 0, TCG_DMG_OWN_DAMAGE, 255, 0, 0, 0, TCG_POST_NONE, 0, 0, 0, 0), // Flail
+    RULE(158, 1, TCG_DMG_OWN_DAMAGE, 255, 0, 0, 0, TCG_POST_NONE, 0, 0, 0, 0), // Flail
+    RULE(191, 1, TCG_DMG_BENCH_MAGNET, 10, 0, 0, 0, TCG_POST_NONE, 0, 0, 0, 0), // Magnetism
+    RULE(199, 1, TCG_DMG_VOLTORB_PLAY, 10, 0, 0, 0, TCG_POST_NONE, 0, 0, 0, 0), // Group Spark
+    RULE(229, 0, TCG_DMG_SELF_CONFUSED, 30, 0, 0, 0, TCG_POST_SELF_CONFUSION, TCG_COND_ALWAYS, 0, 0, 0), // Frenzied Attack
+    RULE(286, 1, TCG_DMG_OPP_PRIZES, 10, 0, 0, 0, TCG_POST_NONE, 0, 0, 0, 0), // Grudge
+    RULE(304, 0, TCG_DMG_OPP_PSYCHIC_ENERGY, 10, 0, 0, 0, TCG_POST_NONE, 0, 0, 0, 0), // Psycrush
+    RULE(311, 0, TCG_DMG_DEF_ENERGY, 10, 0, 0, 0, TCG_POST_NONE, 0, 0, 0, 0), // Psywave
+    RULE(336, 1, TCG_DMG_BENCH_COUNT, 10, 0, 0, 0, TCG_POST_NONE, 0, 0, 0, 0), // Do the Wave
+    RULE(359, 1, TCG_DMG_DAMAGE_COUNTERS, 10, 0, 0, 0, TCG_POST_SELF_CONFUSION, TCG_COND_TAILS, 0, 0, 0), // Rampage
+    RULE(371, 1, TCG_DMG_FOOD_COUNTERS, 30, 0, 0, 0, TCG_POST_NONE, 0, 0, 0, 0), // Rollout
 };
 
 #undef RULE
@@ -596,6 +612,188 @@ static u8 RuleCountDarkBench(u8 side)
             count++;
     }
     return count;
+}
+
+static u8 RuleCountNidoBench(u8 side)
+{
+    struct Pokemon *party = RuleParty(side);
+    u8 count = 0;
+
+    for (u8 slot = 1; slot < MAX_FIELD_POKEMON; slot++)
+    {
+        const struct TcgCardInfo *info;
+        if (!RuleSlotAlive(side, slot))
+            continue;
+        info = GetTcgCardInfo(GetMonCardId(&party[slot]));
+        if (info != NULL && (info->species == SPECIES_NIDORAN_F
+         || info->species == SPECIES_NIDORINA
+         || info->species == SPECIES_NIDOQUEEN
+         || info->species == SPECIES_NIDORAN_M
+         || info->species == SPECIES_NIDORINO
+         || info->species == SPECIES_NIDOKING))
+            count++;
+    }
+    return count;
+}
+
+static u8 RuleCountNidokingPlay(u8 side)
+{
+    struct Pokemon *party = RuleParty(side);
+    u8 count = 0;
+
+    for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)
+    {
+        const struct TcgCardInfo *info;
+        if (!RuleSlotAlive(side, slot))
+            continue;
+        info = GetTcgCardInfo(GetMonCardId(&party[slot]));
+        if (info != NULL && info->species == SPECIES_NIDOKING)
+            count++;
+    }
+    return count;
+}
+
+static u8 RuleCountBenchMagnemite(u8 side)
+{
+    struct Pokemon *party = RuleParty(side);
+    u8 count = 0;
+
+    for (u8 slot = 1; slot < MAX_FIELD_POKEMON; slot++)
+    {
+        const struct TcgCardInfo *info;
+        if (!RuleSlotAlive(side, slot))
+            continue;
+        info = GetTcgCardInfo(GetMonCardId(&party[slot]));
+        if (info != NULL && (info->species == SPECIES_MAGNEMITE
+         || info->species == SPECIES_MAGNETON))
+            count++;
+    }
+    return count;
+}
+
+static u8 RuleCountVoltorbInPlay(void)
+{
+    u8 count = 0;
+
+    for (u8 side = 0; side < NUM_BATTLE_SIDES; side++)
+    {
+        struct Pokemon *party = RuleParty(side);
+        for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)
+        {
+            const struct TcgCardInfo *info;
+            if (!RuleSlotAlive(side, slot))
+                continue;
+            info = GetTcgCardInfo(GetMonCardId(&party[slot]));
+            if (info != NULL && info->species == SPECIES_VOLTORB)
+                count++;
+        }
+    }
+    return count;
+}
+
+static u8 RuleCountBenchAlive(u8 side)
+{
+    u8 count = 0;
+
+    for (u8 slot = 1; slot < MAX_FIELD_POKEMON; slot++)
+        if (RuleSlotAlive(side, slot))
+            count++;
+    return count;
+}
+
+static u8 RuleCountOpponentPsychicEnergy(u8 side)
+{
+    u8 foeSide = side ^ 1;
+    u8 count = 0;
+
+    for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)
+        count += gTcgBattleState.slotEnergyByType[foeSide][slot][ENERGY_PSYCHIC];
+    return count;
+}
+
+static u8 RuleCountOpponentPrizesTaken(u8 side)
+{
+    return (side == B_SIDE_PLAYER)
+        ? gTcgBattleState.opponentPrizePoints
+        : gTcgBattleState.playerPrizePoints;
+}
+
+static void RulePostMirrorShell(u8 atk)
+{
+    gTcgBattleState.mirrorShellActive[atk] = 1;
+    TcgEffect_ShowText(COMPOUND_STRING("Mirror Shell is set!"), TRUE);
+}
+
+static void RulePostConfuseBoth(u8 atk, u8 def)
+{
+    RuleApplyStatus(def, TCG_ATTACK_STATUS_CONFUSION);
+    RuleApplyStatus(atk, TCG_ATTACK_STATUS_CONFUSION);
+}
+
+static void RulePostSelfConfusion(const struct TcgAttackRule *rule, u8 atk)
+{
+    if (RuleConditionMet(rule->pp[0]))
+        RuleApplyStatus(atk, TCG_ATTACK_STATUS_CONFUSION);
+}
+
+static void RulePostEnergyControl(const struct TcgAttackRule *rule, u8 atk)
+{
+    u8 foeSide = RuleBattlerSide(atk) ^ 1;
+    u8 source = 0xFF, dest = 0xFF, type = 0xFF;
+
+    if (!RuleConditionMet(rule->pp[0]))
+    {
+        TcgEffect_ShowNoEffect(foeSide, 0, TRUE);
+        return;
+    }
+    for (u8 slot = 0; slot < MAX_FIELD_POKEMON && source == 0xFF; slot++)
+    {
+        if (!RuleSlotAlive(foeSide, slot))
+            continue;
+        for (u8 t = 0; t < NUM_ENERGY_TYPES; t++)
+        {
+            if (gTcgBattleState.slotEnergyByType[foeSide][slot][t] > 0)
+            {
+                source = slot;
+                type = t;
+                break;
+            }
+        }
+    }
+    for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)
+    {
+        if (slot != source && RuleSlotAlive(foeSide, slot))
+        {
+            dest = slot;
+            break;
+        }
+    }
+    if (source == 0xFF || dest == 0xFF || type == 0xFF)
+    {
+        TcgEffect_ShowNoEffect(foeSide, 0, TRUE);
+        return;
+    }
+    gTcgBattleState.slotEnergyByType[foeSide][source][type]--;
+    gTcgBattleState.slotEnergyCount[foeSide][source]--;
+    gTcgBattleState.slotEnergyByType[foeSide][dest][type]++;
+    gTcgBattleState.slotEnergyCount[foeSide][dest]++;
+    TcgEffect_ShowEnergyAttach(foeSide, dest, 1, TRUE);
+}
+
+static void RulePostDiscardOwnEnergy(const struct TcgAttackRule *rule, u8 atk)
+{
+    u8 side = RuleBattlerSide(atk);
+    u8 count;
+
+    if (!RuleConditionMet(rule->pp[0]))
+        return;
+    count = gTcgBattleState.slotEnergyCount[side][0];
+    if (count == 0)
+        return;
+    if (count > rule->pp[1])
+        count = rule->pp[1];
+    DiscardEnergyFromSlot(side, 0, count);
+    TcgEffect_ShowEnergyDiscard(side, 0, count, TRUE);
 }
 
 static u8 RuleCountKoffingWeezing(void)
@@ -1516,25 +1714,17 @@ static void RulePostReturnFoeActive(u8 atk, u8 def)
         TcgEffect_ShowNoEffect(RuleBattlerSide(atk), 0, TRUE);
 }
 
-static void RulePostEat(const struct TcgAttackRule *rule, u8 atk, u8 def)
+static void RulePostEat(u8 atk)
 {
     u8 side = RuleBattlerSide(atk);
-    u16 hp = gBattleMons[atk].hp;
-    u16 maxHp = gBattleMons[atk].maxHP;
 
-    if (hp < maxHp)
+    if (gTcgBattleState.slotFoodCounters[side][0] >= 2)
     {
-        u16 heal = rule->pp[0];
-        hp = (hp + heal > maxHp) ? maxHp : (u16)(hp + heal);
-        gBattleMons[atk].hp = hp;
-        TcgCard_SetHp(GetBattlerMon(atk), hp);
-        TcgEffect_ShowHeal(side, 0, rule->pp[0], TRUE);
+        TcgEffect_ShowNoEffect(side, 0, TRUE);
+        return;
     }
-    else
-    {
-        RuleDamageActive(def, rule->pp[1]);
-        TcgEffect_ShowText(COMPOUND_STRING("Snorlax ate and\nstruck back!"), TRUE);
-    }
+    gTcgBattleState.slotFoodCounters[side][0]++;
+    TcgEffect_ShowText(COMPOUND_STRING("Put 1 Food counter\non Snorlax!"), TRUE);
 }
 
 static void RulePostRockBlast(const struct TcgAttackRule *rule, u8 atk, u8 def)
@@ -1616,9 +1806,9 @@ bool8 TcgAttackRules_CanUse(const struct TcgAttackRule *rule, u8 side, u8 slot)
     case TCG_POST_BARRIER:
         return gTcgBattleState.slotEnergyByType[side][slot][ENERGY_PSYCHIC] > 0;
     case TCG_POST_DISCARD_FIRE:
-        if (rule->pp[1] == TCG_COND_ALWAYS)
-            return gTcgBattleState.slotEnergyByType[side][slot][ENERGY_FIRE] >= rule->pp[0];
-        return TRUE;
+        if (rule->pp[1] == TCG_COND_TAILS || rule->pp[1] == TCG_COND_SAVED_TAILS)
+            return TRUE;
+        return gTcgBattleState.slotEnergyByType[side][slot][ENERGY_FIRE] >= rule->pp[0];
     case TCG_POST_SWITCH_SELF:
     case TCG_POST_RETURN_SELF:
         return RuleFirstAliveBench(side) != 0xFF;
@@ -1629,6 +1819,24 @@ bool8 TcgAttackRules_CanUse(const struct TcgAttackRule *rule, u8 side, u8 slot)
         return gTcgBattleState.slotEnergyCount[side][slot] > 0;
     case TCG_POST_DISCARD_FOE_ENERGY:
         return gTcgBattleState.slotEnergyCount[side ^ 1][0] > 0;
+    case TCG_POST_EAT:
+        return gTcgBattleState.slotFoodCounters[side][0] < 2;
+    case TCG_POST_ENERGY_CONTROL:
+        {
+            u8 foeSide = side ^ 1;
+            u8 alive = 0;
+            bool8 hasEnergy = FALSE;
+
+            for (u8 s = 0; s < MAX_FIELD_POKEMON; s++)
+            {
+                if (!RuleSlotAlive(foeSide, s))
+                    continue;
+                alive++;
+                if (gTcgBattleState.slotEnergyCount[foeSide][s] > 0)
+                    hasEnergy = TRUE;
+            }
+            return alive >= 2 && hasEnergy;
+        }
     default:
         return TRUE;
     }
@@ -1734,6 +1942,41 @@ s32 TcgAttackRules_ModifyDamage(const struct TcgAttackRule *rule, u8 battlerAtk,
             if (val > rule->dp[0])
                 val = rule->dp[0];
             dmg = val;
+        }
+        break;
+    case TCG_DMG_BENCH_NIDO:
+        dmg += (s32)RuleCountNidoBench(atkSide) * rule->dp[0];
+        break;
+    case TCG_DMG_NIDOKING_PLAY:
+        dmg += (s32)RuleCountNidokingPlay(atkSide) * rule->dp[0];
+        break;
+    case TCG_DMG_SELF_CONFUSED:
+        if (gBattleMons[battlerAtk].volatiles.confusionTurns != 0)
+            dmg += rule->dp[0];
+        break;
+    case TCG_DMG_BENCH_MAGNET:
+        dmg += (s32)RuleCountBenchMagnemite(atkSide) * rule->dp[0];
+        break;
+    case TCG_DMG_VOLTORB_PLAY:
+        dmg += (s32)RuleCountVoltorbInPlay() * rule->dp[0];
+        break;
+    case TCG_DMG_OPP_PRIZES:
+        dmg += (s32)RuleCountOpponentPrizesTaken(atkSide) * rule->dp[0];
+        break;
+    case TCG_DMG_OPP_PSYCHIC_ENERGY:
+        dmg = (s32)RuleCountOpponentPsychicEnergy(atkSide) * rule->dp[0];
+        break;
+    case TCG_DMG_DEF_ENERGY:
+        dmg = (s32)gTcgBattleState.slotEnergyCount[RuleBattlerSide(battlerDef)][0] * rule->dp[0];
+        break;
+    case TCG_DMG_BENCH_COUNT:
+        dmg += (s32)RuleCountBenchAlive(atkSide) * rule->dp[0];
+        break;
+    case TCG_DMG_FOOD_COUNTERS:
+        {
+            u8 count = gTcgBattleState.slotFoodCounters[atkSide][0];
+            dmg += (s32)count * rule->dp[0];
+            gTcgBattleState.slotFoodCounters[atkSide][0] = 0;
         }
         break;
     default:
@@ -2203,10 +2446,25 @@ void TcgAttackRules_ApplyPost(const struct TcgAttackRule *rule, u8 battlerAtk,
         RulePostReturnFoeActive(battlerAtk, battlerDef);
         break;
     case TCG_POST_EAT:
-        RulePostEat(rule, battlerAtk, battlerDef);
+        RulePostEat(battlerAtk);
         break;
     case TCG_POST_ROCK_BLAST:
         RulePostRockBlast(rule, battlerAtk, battlerDef);
+        break;
+    case TCG_POST_CONFUSE_BOTH:
+        RulePostConfuseBoth(battlerAtk, battlerDef);
+        break;
+    case TCG_POST_SELF_CONFUSION:
+        RulePostSelfConfusion(rule, battlerAtk);
+        break;
+    case TCG_POST_MIRROR_SHELL:
+        RulePostMirrorShell(battlerAtk);
+        break;
+    case TCG_POST_ENERGY_CONTROL:
+        RulePostEnergyControl(rule, battlerAtk);
+        break;
+    case TCG_POST_DISCARD_OWN_ENERGY:
+        RulePostDiscardOwnEnergy(rule, battlerAtk);
         break;
     case TCG_POST_DEVOLVE_FOE:
         {

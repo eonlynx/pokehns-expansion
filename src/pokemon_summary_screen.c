@@ -35,6 +35,7 @@
 #include "pokemon_storage_system.h"
 #include "pokemon_summary_screen.h"
 #include "tcg.h"
+#include "tcg_message.h"
 #include "tcg_card_icons.h"
 #include "pokedex_plus_hgss.h"
 #include "pokerus.h"
@@ -852,13 +853,13 @@ static const u8 sText_EndParentheses[] = _("{COLOR WHITE}{SHADOW DARK_GRAY})");
 static const u8 sText_CardStageBasic[] = _("Basic {PKMN}");
 static const u8 sText_CardStage1[] = _("Stage 1 {PKMN}");
 static const u8 sText_CardStage2[] = _("Stage 2 {PKMN}");
-static const u8 sText_CardRetreat[] = _("Retreat");
-static const u8 sText_CardRetreatDescription[] = _("Switch Active Pokémon with\na Bench Pokémon.");
+#define sText_CardRetreat TCG_TEXT_RETREAT_LABEL
+#define sText_CardRetreatDescription TCG_TEXT_RETREAT_DESCRIPTION
 static const u8 sText_TcgCardInfoTab[] = _("CARD INFO");
 static const u8 sText_TcgCardStatsTab[] = _("CARD STATS");
 static const u8 sText_TcgMovesTab[] = _("MOVES");
 static const u8 sText_TcgTrainerLabel[] = _("TRAINER");
-static const u8 sText_TcgPokemonType[] = _("POKéMON");
+static const u8 sText_TcgPokemonType[] = _("Pokémon");
 static const u8 sText_TcgItemEffect[] = _("Play during your turn\nbefore attacking.");
 static const u8 sText_TcgSupporterEffect[] = _("Limit 1 Supporter\ncard per turn.");
 static const u8 sText_TcgSameName[] = _("Up to 2 cards with\nthe same name.");
@@ -1789,7 +1790,13 @@ static void CopyMonToSummaryStruct(struct Pokemon *mon)
         }
 
         if (Tcg_IsModeEnabled() && cardId != 0 && GetTcgCardInfo(cardId) != NULL)
+        {
             CreateTempMonFromCardId(mon, cardId);
+            // While a duel is active, keep the deck viewer's Summary in sync
+            // with the live card state (HP, status, fainted) for cards that are
+            // currently on the field or were knocked out.
+            TcgBattle_ApplyLiveCardState(cardId, mon);
+        }
         else
             BoxMonToMon(&boxMon[sMonSummaryScreen->curMonIndex], mon);
     }

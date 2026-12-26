@@ -434,6 +434,11 @@ static void TcgAnim_ResetForTimeout(void)
     TcgAnim_Reset();
 }
 
+void TcgAnim_AbortAndReset(void)
+{
+    TcgAnim_ResetForTimeout();
+}
+
 // H3.84: universal idle-state restore for one Active sprite. Vanilla move
 // animations such as Whirlwind can leave x2/y2 displaced, the OAM hidden or a
 // rotated/scaled affine matrix behind. Every animation exit runs this.

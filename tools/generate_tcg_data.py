@@ -99,7 +99,7 @@ TRAINER_CARD_META = {
     ),
     'SuperScoopUp': (
         'Super Scoop Up', 'ITEM_AIR_BALLOON', 'CARD_TYPE_TRAINER_ITEM',
-        'Flip a coin.\nIf heads, return\n1 mon to hand.'
+        'Flip a coin.\nIf heads, return\n1 Pokémon to hand.'
     ),
     'DevolutionSpray': (
         'Devolution Spray', 'ITEM_EVERSTONE', 'CARD_TYPE_TRAINER_ITEM',
@@ -171,7 +171,7 @@ TRAINER_CARD_META = {
     ),
     'Switch': (
         'Switch', 'ITEM_ESCAPE_ROPE', 'CARD_TYPE_TRAINER_ITEM',
-        'Switch Active mon\nwith 1 Benched\nPokémon for free.'
+        'Switch Active Pokémon\nwith 1 Benched\nPokémon for free.'
     ),
     'ScoopUp': (
         'Scoop Up', 'ITEM_EJECT_PACK', 'CARD_TYPE_TRAINER_ITEM',
@@ -278,26 +278,26 @@ POWER_DESCRIPTIONS = {
     'Poison Fluid': 'Poisons attacker when hit\nby an opponent\'s attack.',
     'Sneak Attack': 'Deals 10 HP damage to 1 foe\nPokémon when put in play.',
     'Pollen Stench': 'Flip coin: heads Confuses\nföe; tails Confuses yours.',
-    'Heal': 'Flip a coin: heads heals\n10 HP from this mon.',
+    'Heal': 'Flip a coin: heads heals\n10 HP from this Pokémon.',
     'Hay Fever': 'Blocks Trainer Item cards\nwhile this Pokémon is up.',
     'Shift': 'Change this Pokémon\'s type\nto match any Pokémon.',
     'Toxic Gas': 'Nullifies all other\nAbilities while Active.',
     'Sticky Goo': 'Adds +2 Colorless Energy to\nthe foe\'s Retreat Cost.',
     'Poison Mist': 'Flip coin: if heads, poisons\nthe Defending Pokémon.',
-    'Gather Fire': 'Move 1 Fire Energy from a\nBenched mon to Active mon.',
+    'Gather Fire': 'Move 1 Fire Energy from a\nBenched Pokémon to Active Pokémon.',
     'Energy Burn': 'Converts all attached Energy\ninto Fire Energy.',
     'Firegiver': 'Attach 1 Fire Energy to\nthis Pokémon when played.',
     'Rain Dance': 'Attach 1 Water Energy to\na Water Pokémon.',
     'Cowardice': 'Return this Pokémon to your\nhand before attacking.',
-    'Rebirth': 'Discard attached Energy to\nheal all damage from this mon.',
+    'Rebirth': 'Discard attached Energy to\nheal all damage from this Pokémon.',
     'Final Beam': 'Flip coin when Knocked Out:\nheads deals 20 HP to foe.',
     'Clairvoyance': 'Reveals cards in opponent\'s\nhand while in play.',
     'Prehistoric Dream': 'Flip coin: if heads, boosts\nyour Fossil Pokémon +10.',
     'Fossil Guidance': 'Flip coin: if heads, recover\n1 Fossil from discard.',
-    'Aurora Veil': 'Protects your Benched mons\nfrom attack damage.',
-    'Quickfreeze': 'Flip coin on play: if heads,\nParalyzes Defending mon.',
+    'Aurora Veil': 'Protects your Benched Pokémon\nfrom attack damage.',
+    'Quickfreeze': 'Flip coin on play: if heads,\nParalyzes Defending Pokémon.',
     'Magnet': 'Flip coin: if heads, search\ndeck for 1 Magnemite.',
-    'Peal of Thunder': 'Deals 30 HP damage to a\nrandom mon when played.',
+    'Peal of Thunder': 'Deals 30 HP damage to a\nrandom Pokémon when played.',
     'Go Underground': 'Prevents all attack damage\nwhile on your Bench.',
     'Sinkhole': 'Foe flips coin on retreat:\ntails deals 20 HP damage.',
     'Peek': 'Look at top deck card or 1\ncard in opponent\'s hand.',
@@ -312,7 +312,7 @@ POWER_DESCRIPTIONS = {
     'Reel In': 'Recover up to 3 Pokémon\nfrom discard when played.',
     'Transparency': 'Flip coin when attacked: if\nheads, prevent all damage.',
     'Curse': 'Move 10 HP damage between 2\nof opponent\'s Pokémon.',
-    'Power of Darkness': 'Flip coin on play: heads\nreturns 1 foe mon to hand.',
+    'Power of Darkness': 'Flip coin on play: heads\nreturns 1 foe Pokémon to hand.',
     'Play Tricks': 'Redistribute damage among\nopponent\'s Pokémon.',
     'Long-Distance Hypnosis': 'Flip coin: heads puts foe\nto Sleep; tails sleeps you.',
     'Puppet Master': 'Allows Clefairy Doll to use\nHypno\'s attacks.',
@@ -322,7 +322,7 @@ POWER_DESCRIPTIONS = {
     'Neutralizing Shield': 'Blocks attacks from evolved\nPokémon completely.',
     'Trickery': 'Heal 10 HP and cycle top\ncard of your deck.',
     'Darkness Veil': 'Reduces damage taken by\nyour Dark Pokémon by 10.',
-    'Helping Hand': 'Flip coin on Bench: heads\ncures Active mon status.',
+    'Helping Hand': 'Flip coin on Bench: heads\ncures Active Pokémon status.',
     'Retreat Aid': 'Reduces Active Pokémon\'s\nRetreat Cost by 1 Energy.',
     'Thick Skinned': 'Immune to Asleep, Confused,\nParalyzed, and Poisoned.',
     'Guard': 'Prevents Defending Pokémon\nfrom retreating.',
@@ -380,7 +380,7 @@ def synthesize_attack_effect_and_desc(atk, texts):
             desc = 'Deals +10 extra damage for\\neach extra Energy attached.'
         elif 'BOOST_IF_TAKEN_DAMAGE' in flags or 'damage counter' in raw_low:
             eff = 'EFFECT_TCG_RAGE_DAMAGE_BOOST'
-            desc = 'Deals +10 extra damage per\\n10 HP damage on this mon.'
+            desc = 'Deals +10 extra damage per\\n10 HP damage on this Pokémon.'
         else:
             eff = 'EFFECT_TCG_COIN_DAMAGE_BONUS'
             desc = 'Flip a coin. If heads, this\\nattack deals +20 damage.'
@@ -414,22 +414,22 @@ def synthesize_attack_effect_and_desc(atk, texts):
     elif 'INFLICT_POISON' in flags or 'poisoned' in raw_low:
         eff = 'EFFECT_TCG_INFLICT_POISON'
         if 'flip a coin' in raw_low:
-            desc = 'Flip a coin. If heads, the\\nDefending mon is Poisoned.'
+            desc = 'Flip a coin. If heads, the\\nDefending Pokémon is Poisoned.'
         else:
             desc = 'The Defending Pokémon is\\nnow Poisoned (10 HP/turn).'
     elif 'INFLICT_PARALYSIS' in flags or 'paralyzed' in raw_low:
         eff = 'EFFECT_TCG_INFLICT_PARALYSIS'
-        desc = 'Flip a coin. If heads, the\\nDefending mon is Paralyzed.'
+        desc = 'Flip a coin. If heads, the\\nDefending Pokémon is Paralyzed.'
     elif 'INFLICT_SLEEP' in flags or 'asleep' in raw_low:
         eff = 'EFFECT_TCG_INFLICT_SLEEP'
         if 'flip a coin' in raw_low:
-            desc = 'Flip a coin. If heads, the\\nDefending mon is Asleep.'
+            desc = 'Flip a coin. If heads, the\\nDefending Pokémon is Asleep.'
         else:
             desc = 'The Defending Pokémon is\\nnow Asleep.'
     elif 'INFLICT_CONFUSION' in flags or 'confused' in raw_low:
         eff = 'EFFECT_TCG_INFLICT_CONFUSION'
         if 'flip a coin' in raw_low:
-            desc = 'Flip a coin. If heads, the\\nDefending mon is Confused.'
+            desc = 'Flip a coin. If heads, the\\nDefending Pokémon is Confused.'
         else:
             desc = 'The Defending Pokémon is\\nnow Confused.'
     elif ('choose 1 of the defending' in raw_low or "can't use that attack" in raw_low
@@ -450,7 +450,7 @@ def synthesize_attack_effect_and_desc(atk, texts):
             desc = 'Reduces damage taken during\\nopponent\'s next turn.'
     elif 'BOOST_IF_TAKEN_DAMAGE' in flags:
         eff = 'EFFECT_TCG_RAGE_DAMAGE_BOOST'
-        desc = 'Deals +10 extra damage per\\n10 HP damage on this mon.'
+        desc = 'Deals +10 extra damage per\\n10 HP damage on this Pokémon.'
     elif 'ATTACHED_ENERGY_BOOST' in flags:
         eff = 'EFFECT_TCG_ENERGY_BOOST'
         desc = 'Deals +10 extra damage for\\neach extra Energy attached.'

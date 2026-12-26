@@ -7,6 +7,34 @@
 #include "constants/battle_move_effects.h"
 #include "constants/tcg_cards.h"
 
+static const u8 sCardM1Desc_27[] = _("Deals 10 HP +10 for each\nNido Pokémon on Bench.");
+static const u8 sCardM1Desc_29[] = _("Deals 20 HP +20 per\nNidoking in play.");
+static const u8 sCardM2Desc_43[] = _("Both Active Pokémon are\nnow Confused.");
+static const u8 sCardM1Desc_52[] = _("Flip a coin. If heads, disable\n1 of the foe's attacks.");
+static const u8 sCardM2Desc_57[] = _("Flip a coin. If heads,\ndiscard 1 foe Energy.");
+static const u8 sCardM2Desc_82[] = _("Flip coin. Heads: discard\nFire; tails: no damage.");
+static const u8 sCardM2Desc_97[] = _("Flip a coin. If tails,\ndiscard 1 own Energy.");
+static const u8 sCardM2Desc_119[] = _("If damaged next turn,\nreflect equal damage.");
+static const u8 sCardM2Desc_140[] = _("Flip coin. Heads: block\nattack damage next turn.");
+static const u8 sCardM1Desc_145[] = _("Deals damage equal to\nHP lost by this Pokémon.");
+static const u8 sCardM2Desc_158[] = _("Deals damage equal to\nHP lost by this Pokémon.");
+static const u8 sCardM2Desc_191[] = _("Deals 10 HP +10 per\nMagnet Pokémon on Bench.");
+static const u8 sCardM2Desc_199[] = _("Deals 20 HP +10 for each\nVoltorb in play.");
+static const u8 sCardM1Desc_229[] = _("Deals +30 HP if Confused.\nConfuses this Pokémon.");
+static const u8 sCardM1Desc_258[] = _("Flip coin. Heads: foe\nActive can't attack.");
+static const u8 sCardM1Desc_266[] = _("Deals 10 HP to 1 foe\nPokémon, ignoring W/R.");
+static const u8 sCardM1Desc_277[] = _("Flip coin. Heads: heal\n20 HP from this Pokémon.");
+static const u8 sCardM2Desc_286[] = _("Deals 20 HP +10 per Prize\ncard foe has taken.");
+static const u8 sCardM1Desc_302[] = _("Flip coin. Heads: move\n1 foe Energy to another.");
+static const u8 sCardM2Desc_302[] = _("Deals 30 HP to 1 foe\nPokémon, ignoring W/R.");
+static const u8 sCardM1Desc_304[] = _("Deals 10 HP per Psychic\nEnergy on foe's field.");
+static const u8 sCardM2Desc_307[] = _("Flip a coin. If heads,\ndiscard 1 foe Energy.");
+static const u8 sCardM1Desc_311[] = _("Deals 10 HP per Energy\non Defending Pokémon.");
+static const u8 sCardM2Desc_336[] = _("Deals 10 HP +10 per\nBenched Pokémon you have.");
+static const u8 sCardM1Desc_355[] = _("Flip coin. Heads: block\nattack damage next turn.");
+static const u8 sCardM2Desc_359[] = _("20 HP +10 per 10 HP damage.\nFlip a coin. If tails, it's Confused.");
+static const u8 sCardM1Desc_371[] = _("Put 1 Food counter on\nSnorlax (max 2).");
+static const u8 sCardM2Desc_371[] = _("Deals 20 HP +30 per Food\ncounter, then removes them.");
 static const u8 sCardDesc_1[] = _("Beginning Pokémon\nCommon Rarity");
 static const u8 sCardM1Desc_1[] = _("Deals 10 HP damage to the\nDefending Pokémon.");
 static const u8 sCardM2Desc_1[] = _("Deals 30 HP damage to the\nDefending Pokémon.");
@@ -19,7 +47,7 @@ static const u8 sCardName_6[] = _("DARK IVYSAUR");
 static const u8 sCardDesc_6[] = _("Ambition Pokémon\nUncommon Rarity");
 static const u8 sCardPwrName_6[] = _("VINE PULL");
 static const u8 sCardPwrDesc_6[] = _("Switch 1 foe Benched Pokémon\nto Active when retreating.");
-static const u8 sCardM1Desc_6[] = _("Deal 10 HP to 3 random\nfoe Pokemon.");
+static const u8 sCardM1Desc_6[] = _("Deal 10 HP to 3 random\nfoe Pokémon.");
 static const u8 sCardDesc_7[] = _("Promo Pokémon\nRare Rarity");
 static const u8 sCardPwrName_7[] = _("SOLAR POWER");
 static const u8 sCardPwrDesc_7[] = _("Remove all special status\nfrom both Active Pokémon.");
@@ -40,9 +68,9 @@ static const u8 sCardM1Name_12[] = _("MYSTERIOUS POWDER");
 static const u8 sCardDesc_13[] = _("Legendary Power\nUncommon Rarity");
 static const u8 sCardM1Desc_13[] = _("Flip coin. Heads: block\nattack damage next turn.");
 #define sCardDesc_14 sCardDesc_13
-static const u8 sCardM1Desc_14[] = _("20 HP. Switch foe Active\nwith a Benched mon.");
+static const u8 sCardM1Desc_14[] = _("20 HP. Switch foe Active\nwith a Benched Pokémon.");
 #define sCardDesc_15 sCardDesc_1
-static const u8 sCardM1Desc_15[] = _("Flip a coin. If heads, the\nDefending mon is Poisoned.");
+static const u8 sCardM1Desc_15[] = _("Flip a coin. If heads, the\nDefending Pokémon is Poisoned.");
 static const u8 sCardDesc_16[] = _("Psychic Battle\nCommon Rarity");
 #define sCardDesc_17 sCardDesc_4
 static const u8 sCardPwrName_17[] = _("POISON FLUID");
@@ -61,7 +89,7 @@ static const u8 sCardM2Desc_23[] = _("Poison foe Active. +10 HP\nif already Pois
 static const u8 sCardName_24[] = _("DARK ARBOK");
 static const u8 sCardDesc_24[] = _("Team Rocket\nRare Rarity");
 static const u8 sCardM1Desc_24[] = _("10 HP; block foe\nActive Ability next turn.");
-static const u8 sCardM2Desc_24[] = _("Poison Active. 10 HP to\neach foe Bench mon.");
+static const u8 sCardM2Desc_24[] = _("Poison Active. 10 HP to\neach foe Bench Pokémon.");
 #define sCardDesc_25 sCardDesc_16
 static const u8 sCardM1Desc_25[] = _("Flip coin. Heads: foe\nActive can't attack.");
 #define sCardDesc_26 sCardDesc_11
@@ -91,15 +119,15 @@ static const u8 sCardName_40[] = _("DARK GOLBAT");
 #define sCardDesc_40 sCardDesc_10
 static const u8 sCardPwrName_40[] = _("SNEAK ATTACK");
 static const u8 sCardPwrDesc_40[] = _("Deals 10 HP damage to 1 foe\nPokémon when put in play.");
-static const u8 sCardM1Desc_40[] = _("Deal 10 HP to 2 random\nfoe Pokemon.");
+static const u8 sCardM1Desc_40[] = _("Deal 10 HP to 2 random\nfoe Pokémon.");
 #define sCardDesc_41 sCardDesc_20
-static const u8 sCardM2Desc_41[] = _("Flip coin. Heads: Bench\na Basic matching this mon.");
+static const u8 sCardM2Desc_41[] = _("Search deck for a Basic\nmatching this Pokémon.");
 #define sCardDesc_42 sCardDesc_2
 #define sCardDesc_43 sCardDesc_38
 static const u8 sCardName_44[] = _("DARK GLOOM");
 #define sCardDesc_44 sCardDesc_6
 static const u8 sCardPwrName_44[] = _("POLLEN STENCH");
-static const u8 sCardPwrDesc_44[] = _("Flip coin: heads Confuses\nföe; tails Confuses yours.");
+static const u8 sCardPwrDesc_44[] = _("Flip coin: heads Confuses\nfoe; tails Confuses yours.");
 #define sCardDesc_45 sCardDesc_23
 static const u8 sCardPwrName_45[] = _("HEAL");
 static const u8 sCardPwrDesc_45[] = _("Flip coin: heads heals\n10 HP from 1 of yours.");
@@ -119,7 +147,7 @@ static const u8 sCardM2Desc_48[] = _("Search deck for this\nBasic and Bench it."
 #define sCardDesc_51 sCardDesc_16
 #define sCardDesc_52 sCardDesc_1
 #define sCardDesc_53 sCardDesc_16
-static const u8 sCardM1Desc_53[] = _("20 HP. Switch foe Active,\nthen switch this mon out.");
+static const u8 sCardM1Desc_53[] = _("20 HP. Switch foe Active,\nthen switch this Pokémon out.");
 static const u8 sCardM2Desc_53[] = _("Flip coin. Heads: Paralyzed;\ntails: Poisoned.");
 #define sCardDesc_54 sCardDesc_19
 static const u8 sCardPwrName_54[] = _("SHIFT");
@@ -135,7 +163,7 @@ static const u8 sCardM1Desc_55[] = _("Flip coin. Heads: reduce\nnext damage by 2
 #define sCardDesc_58 sCardDesc_38
 #define sCardM1Desc_58 sCardM1Desc_15
 #define sCardDesc_59 sCardDesc_23
-static const u8 sCardM1Desc_59[] = _("Switch 1 foe Benched\nPokemon with Active.");
+static const u8 sCardM1Desc_59[] = _("Switch 1 foe Benched\nPokémon with Active.");
 #define sCardDesc_60 sCardDesc_21
 static const u8 sCardM2Desc_60[] = _("Flip coin. Heads: +20 HP\nand foe is Paralyzed.");
 #define sCardDesc_61 sCardDesc_20
@@ -149,8 +177,8 @@ static const u8 sCardPwrName_63[] = _("STICKY GOO");
 static const u8 sCardPwrDesc_63[] = _("Adds +2 Colorless Energy to\nthe foe's Retreat Cost.");
 #define sCardDesc_64 sCardDesc_11
 #define sCardDesc_65 sCardDesc_13
-static const u8 sCardM1Desc_65[] = _("Switch Exeggutor with\na Benched Pokemon.");
-static const u8 sCardM2Desc_65[] = _("Flip coin per Energy on\nthis mon. 20 HP per head.");
+static const u8 sCardM1Desc_65[] = _("Switch Exeggutor with\na Benched Pokémon.");
+static const u8 sCardM2Desc_65[] = _("Flip coin per Energy on\nthis Pokémon. 20 HP per head.");
 #define sCardDesc_66 sCardDesc_2
 #define sCardM2Desc_66 sCardM1Desc_15
 #define sCardDesc_67 sCardDesc_16
@@ -179,7 +207,7 @@ static const u8 sCardM1Name_76[] = _("SLICING THROW");
 #define sCardDesc_77 sCardDesc_23
 #define sCardDesc_78 sCardDesc_21
 static const u8 sCardPwrName_78[] = _("GATHER FIRE");
-static const u8 sCardPwrDesc_78[] = _("Move 1 Fire Energy from a\nBenched mon to Active mon.");
+static const u8 sCardPwrDesc_78[] = _("Move 1 Fire Energy from a\nBenched Pokémon to Active Pokémon.");
 #define sCardDesc_79 sCardDesc_1
 #define sCardM1Desc_79 sCardM1Desc_1
 #define sCardDesc_80 sCardDesc_4
@@ -203,11 +231,11 @@ static const u8 sCardM1Desc_87[] = _("10 HP. Switch foe Bench\nwith Active.");
 #define sCardDesc_88 sCardDesc_19
 #define sCardM1Desc_88 sCardM1Desc_59
 static const u8 sCardDesc_89[] = _("Psychic Battle\nRare Rarity");
-static const u8 sCardM1Desc_89[] = _("Foe shuffles hand\nPokemon and redraws.");
+static const u8 sCardM1Desc_89[] = _("Foe shuffles hand\nPokémon and redraws.");
 static const u8 sCardM2Name_89[] = _("DANCING EMBERS");
 static const u8 sCardName_90[] = _("DARK NINETALES");
 #define sCardDesc_90 sCardDesc_10
-static const u8 sCardM1Desc_90[] = _("Foe skips their next\ndraw.");
+static const u8 sCardM1Desc_90[] = _("Foe flips coin. Tails:\nskips next draw.");
 #define sCardDesc_91 sCardDesc_5
 #define sCardDesc_92 sCardDesc_2
 static const u8 sCardM1Name_92[] = _("ERRAND-RUNNING");
@@ -258,7 +286,6 @@ static const u8 sCardM1Desc_115[] = _("Next attack deals\n+20 damage.");
 #define sCardDesc_118 sCardDesc_13
 static const u8 sCardName_119[] = _("DARK WARTORTLE");
 #define sCardDesc_119 sCardDesc_63
-#define sCardM2Desc_119 sCardM1Desc_55
 #define sCardDesc_120 sCardDesc_8
 static const u8 sCardPwrName_120[] = _("RAIN DANCE");
 static const u8 sCardPwrDesc_120[] = _("Attach 1 Water Energy to\na Water Pokémon.");
@@ -267,7 +294,7 @@ static const u8 sCardPwrDesc_120[] = _("Attach 1 Water Energy to\na Water Pokém
 #define sCardPwrDesc_121 sCardPwrDesc_120
 static const u8 sCardName_122[] = _("DARK BLASTOISE");
 #define sCardDesc_122 sCardDesc_24
-static const u8 sCardM2Desc_122[] = _("10 HP to self. Heads: all\ndamage blocked next turn.");
+static const u8 sCardM2Desc_122[] = _("Flip coin: 10 HP to self.\nHeads: block all damage.");
 #define sCardDesc_123 sCardDesc_20
 static const u8 sCardM1Desc_123[] = _("Foe can't play Trainer\ncards next turn.");
 #define sCardDesc_124 sCardDesc_2
@@ -298,7 +325,6 @@ static const u8 sCardM2Name_135[] = _("JELLYFISH STING");
 #define sCardDesc_139 sCardDesc_19
 #define sCardDesc_140 sCardDesc_11
 static const u8 sCardM2Name_140[] = _("HIDE IN SHELL");
-#define sCardM2Desc_140 sCardM2Desc_61
 #define sCardDesc_141 sCardDesc_16
 #define sCardDesc_142 sCardDesc_13
 #define sCardDesc_143 sCardDesc_16
@@ -316,7 +342,7 @@ static const u8 sCardM1Desc_148[] = _("Flip coin. Heads: reduce\nnext damage by 
 #define sCardDesc_149 sCardDesc_38
 #define sCardM2Desc_149 sCardM2Desc_101
 #define sCardDesc_150 sCardDesc_69
-static const u8 sCardM1Desc_150[] = _("10 HP per extra Water up to\n20 to foe Bench mon.");
+static const u8 sCardM1Desc_150[] = _("10 HP per extra Water up to\n20 to foe Bench Pokémon.");
 #define sCardDesc_151 sCardDesc_11
 #define sCardDesc_152 sCardDesc_13
 #define sCardDesc_153 sCardDesc_1
@@ -326,8 +352,8 @@ static const u8 sCardM2Name_154[] = _("SPINNING ATTACK");
 static const u8 sCardName_156[] = _("DARK STARMIE");
 #define sCardDesc_156 sCardDesc_6
 static const u8 sCardPwrName_156[] = _("REBIRTH");
-static const u8 sCardPwrDesc_156[] = _("Discard this mon; put\nStaryu from deck in place.");
-static const u8 sCardM1Desc_156[] = _("Flip coin. Heads: 1-2 foe\nmon take 20 HP and Energy.");
+static const u8 sCardPwrDesc_156[] = _("Discard this Pokémon; put\nStaryu from deck in place.");
+static const u8 sCardM1Desc_156[] = _("Flip coin. Heads: 1-2 foe\nPokémon take 20 HP and Energy.");
 #define sCardDesc_157 sCardDesc_21
 static const u8 sCardM2Name_157[] = _("RAPID EVOLUTION");
 static const u8 sCardM2Desc_157[] = _("Search deck for a\nGyarados to hand.");
@@ -335,7 +361,6 @@ static const u8 sCardM2Desc_157[] = _("Search deck for a\nGyarados to hand.");
 #define sCardDesc_159 sCardDesc_94
 static const u8 sCardM2Desc_159[] = _("Flip 2 coins. Either tails\nmeans this attack does 0.");
 #define sCardDesc_160 sCardDesc_19
-#define sCardM1Desc_160 sCardM2Desc_159
 static const u8 sCardName_161[] = _("DARK GYARADOS");
 #define sCardDesc_161 sCardDesc_24
 static const u8 sCardPwrName_161[] = _("FINAL BEAM");
@@ -369,8 +394,8 @@ static const u8 sCardPwrDesc_172[] = _("Protects your Bench from\nattack damage 
 static const u8 sCardM2Desc_173[] = _("Flip coin. Heads: 10 HP\nto foe Bench; tails: yours.");
 #define sCardDesc_174 sCardDesc_7
 static const u8 sCardPwrName_174[] = _("QUICKFREEZE");
-static const u8 sCardPwrDesc_174[] = _("Flip coin on play: if heads,\nParalyzes Defending mon.");
-static const u8 sCardM1Desc_174[] = _("Deal 40 HP to a random\nof your own Pokemon.");
+static const u8 sCardPwrDesc_174[] = _("Flip coin on play: if heads,\nParalyzes Defending Pokémon.");
+static const u8 sCardM1Desc_174[] = _("Deal 40 HP to a random\nof your own Pokémon.");
 #define sCardDesc_175 sCardDesc_94
 #define sCardDesc_176 sCardDesc_3
 #define sCardM2Desc_176 sCardM2Desc_101
@@ -378,7 +403,7 @@ static const u8 sCardM1Desc_174[] = _("Deal 40 HP to a random\nof your own Pokem
 #define sCardDesc_178 sCardDesc_7
 static const u8 sCardM1Desc_178[] = _("Attach 1 Lightning\nEnergy to Pikachu.");
 #define sCardDesc_179 sCardDesc_20
-static const u8 sCardM1Desc_179[] = _("20 HP. Deals 10 HP to\n1 foe Benched mon.");
+static const u8 sCardM1Desc_179[] = _("20 HP. Deals 10 HP to\n1 foe Benched Pokémon.");
 #define sCardDesc_180 sCardDesc_94
 #define sCardM1Desc_180 sCardM1Desc_80
 #define sCardDesc_181 sCardDesc_94
@@ -401,10 +426,10 @@ static const u8 sCardM2Name_186[] = _("SPARKING KICK");
 #define sCardDesc_188 sCardDesc_89
 #define sCardM1Desc_188 sCardM2Desc_101
 #define sCardDesc_189 sCardDesc_23
-static const u8 sCardM1Desc_189[] = _("Choose 3 foe Bench mon.\nDeals 10 HP to each.");
+static const u8 sCardM1Desc_189[] = _("Choose 3 foe Bench Pokémon.\nDeals 10 HP to each.");
 static const u8 sCardName_190[] = _("DARK RAICHU");
 #define sCardDesc_190 sCardDesc_10
-static const u8 sCardM1Desc_190[] = _("0, 10 or 20 HP to each\nfoe Bench mon at random.");
+static const u8 sCardM1Desc_190[] = _("0, 10 or 20 HP to each\nfoe Bench Pokémon at random.");
 #define sCardDesc_191 sCardDesc_21
 #define sCardM1Desc_191 sCardM2Desc_35
 #define sCardDesc_192 sCardDesc_16
@@ -430,15 +455,15 @@ static const u8 sCardM2Desc_198[] = _("30 HP. Discard 1 Energy\nfrom foe Active.
 #define sCardDesc_201 sCardDesc_21
 #define sCardDesc_202 sCardDesc_23
 #define sCardM1Desc_202 sCardM2Desc_1
-static const u8 sCardM2Desc_202[] = _("Attach 1 Lightning\nEnergy to a Bench mon.");
+static const u8 sCardM2Desc_202[] = _("Attach 1 Lightning\nEnergy to a Bench Pokémon.");
 #define sCardDesc_203 sCardDesc_69
 #define sCardM1Desc_203 sCardM2Desc_35
-static const u8 sCardM2Desc_203[] = _("10 HP to each Bench mon\nof foe Active type.");
+static const u8 sCardM2Desc_203[] = _("10 HP to each Bench Pokémon\nof foe Active type.");
 static const u8 sCardName_204[] = _("DARK ELECTRODE");
 #define sCardDesc_204 sCardDesc_63
 #define sCardM1Name_204 sCardM1Name_168
 #define sCardM1Desc_204 sCardM1Desc_1
-static const u8 sCardM2Desc_204[] = _("30 HP. Move all Energy\nto a Bench Pokemon.");
+static const u8 sCardM2Desc_204[] = _("30 HP. Move all Energy\nto a Bench Pokémon.");
 #define sCardDesc_205 sCardDesc_94
 static const u8 sCardM1Desc_205[] = _("Halve the damage of\nthe next attack.");
 #define sCardDesc_206 sCardDesc_19
@@ -458,8 +483,8 @@ static const u8 sCardM1Desc_212[] = _("Flip coin per foe Bench.\nHeads: 20 HP; t
 #define sCardDesc_213 sCardDesc_19
 #define sCardDesc_214 sCardDesc_7
 static const u8 sCardPwrName_214[] = _("PEAL OF THUNDER");
-static const u8 sCardPwrDesc_214[] = _("Deals 30 HP damage to a\nrandom mon when played.");
-static const u8 sCardM1Desc_214[] = _("70 HP to 1 random\nother Pokemon.");
+static const u8 sCardPwrDesc_214[] = _("Deals 30 HP damage to a\nrandom Pokémon when played.");
+static const u8 sCardM1Desc_214[] = _("70 HP to 1 random\nother Pokémon.");
 #define sCardDesc_215 sCardDesc_11
 #define sCardDesc_216 sCardDesc_37
 #define sCardDesc_217 sCardDesc_13
@@ -470,11 +495,11 @@ static const u8 sCardM1Desc_218[] = _("Flip coin. Heads: prevent\nall damage nex
 static const u8 sCardM2Desc_218[] = _("Flip 3 coins. +10 HP per\nhead; 10 HP to self per head.");
 #define sCardDesc_219 sCardDesc_1
 #define sCardDesc_220 sCardDesc_21
-static const u8 sCardM1Desc_220[] = _("Deal 10 HP to a chosen\nfoe Bench Pokemon.");
+static const u8 sCardM1Desc_220[] = _("Deal 10 HP to a chosen\nfoe Bench Pokémon.");
 #define sCardDesc_221 sCardDesc_94
 #define sCardDesc_222 sCardDesc_19
 #define sCardM1Desc_222 sCardM2Desc_5
-static const u8 sCardM2Desc_222[] = _("Deals 10 HP to each of\nyour own Benched mon.");
+static const u8 sCardM2Desc_222[] = _("Deals 10 HP to each of\nyour own Benched Pokémon.");
 #define sCardDesc_223 sCardDesc_94
 static const u8 sCardPwrName_223[] = _("GO UNDERGROUND");
 static const u8 sCardPwrDesc_223[] = _("Prevents all attack damage\nwhile on your Bench.");
@@ -513,10 +538,10 @@ static const u8 sCardM2Desc_233[] = _("Flip coin. Heads: 20 HP\nto foe Active.")
 static const u8 sCardName_236[] = _("DARK MACHOKE");
 #define sCardDesc_236 sCardDesc_63
 static const u8 sCardM1Desc_236[] = _("20 HP. Switch foe Bench\nwith Active.");
-static const u8 sCardM2Desc_236[] = _("30 HP. Switch foe Active\nwith a Benched mon.");
+static const u8 sCardM2Desc_236[] = _("30 HP. Switch foe Active\nwith a Benched Pokémon.");
 #define sCardDesc_237 sCardDesc_7
 static const u8 sCardM1Desc_237[] = _("Flip coin per damage\ncounter. +10 HP per head.");
-static const u8 sCardM2Desc_237[] = _("50 HP. Switch foe Active\nwith a Benched mon.");
+static const u8 sCardM2Desc_237[] = _("50 HP. Switch foe Active\nwith a Benched Pokémon.");
 #define sCardDesc_238 sCardDesc_19
 static const u8 sCardPwrName_238[] = _("STRIKES BACK");
 static const u8 sCardPwrDesc_238[] = _("Deals 10 HP counter damage\nwhen hit by an attack.");
@@ -528,7 +553,7 @@ static const u8 sCardM2Desc_239[] = _("Return foe Active to\nhand (needs Bench).
 #define sCardM2Desc_240 sCardM2Desc_61
 #define sCardDesc_241 sCardDesc_37
 #define sCardDesc_242 sCardDesc_4
-static const u8 sCardM1Desc_242[] = _("Flip 2 coins. Heads: 10 HP\nto chosen foe Bench mon.");
+static const u8 sCardM1Desc_242[] = _("Flip 2 coins. Heads: 10 HP\nto chosen foe Bench Pokémon.");
 #define sCardDesc_243 sCardDesc_3
 #define sCardM1Desc_243 sCardM1Desc_208
 #define sCardM2Desc_243 sCardM2Desc_222
@@ -559,20 +584,19 @@ static const u8 sCardM1Desc_253[] = _("0-20 HP to each foe Bench,\nthen switch f
 #define sCardDesc_254 sCardDesc_8
 #define sCardM1Desc_254 sCardM2Desc_27
 #define sCardDesc_255 sCardDesc_69
-static const u8 sCardM1Desc_255[] = _("Deal 20 HP to a chosen\nfoe Bench Pokemon.");
+static const u8 sCardM1Desc_255[] = _("Deal 20 HP to a chosen\nfoe Bench Pokémon.");
 static const u8 sCardM2Name_255[] = _("HIGH JUMP KICK");
 #define sCardDesc_256 sCardDesc_69
 static const u8 sCardM1Desc_256[] = _("Flip coin. Heads: 10 HP\nto chosen foe Bench.");
 #define sCardDesc_257 sCardDesc_19
 static const u8 sCardM2Name_257[] = _("SPECIAL PUNCH");
 #define sCardDesc_258 sCardDesc_11
-#define sCardM1Desc_258 sCardM2Desc_61
 #define sCardM2Desc_258 sCardM2Desc_1
 #define sCardDesc_259 sCardDesc_89
 static const u8 sCardM1Desc_259[] = _("Discard top 5 deck cards.\nAdd Fighting Energy to hand.");
 #define sCardDesc_260 sCardDesc_13
 #define sCardM1Desc_260 sCardM2Desc_1
-static const u8 sCardM2Desc_260[] = _("20 HP to self. Switch foe\nActive even if this mon is KOed.");
+static const u8 sCardM2Desc_260[] = _("20 HP to self. Switch foe\nActive even if this Pokémon is KOed.");
 #define sCardDesc_261 sCardDesc_20
 static const u8 sCardPwrName_261[] = _("KABUTO ARMOR");
 static const u8 sCardPwrDesc_261[] = _("Halves all attack damage\ndone to this Pokémon.");
@@ -587,7 +611,6 @@ static const u8 sCardPwrDesc_264[] = _("Prevents playing Evolution\ncards while 
 #define sCardDesc_265 sCardDesc_38
 static const u8 sCardM2Name_265[] = _("TAILSPIN ATTACK");
 #define sCardDesc_266 sCardDesc_37
-static const u8 sCardM1Desc_266[] = _("10 HP to foe Active.\nFlip coin: discard Energy.");
 #define sCardDesc_267 sCardDesc_11
 #define sCardDesc_268 sCardDesc_21
 static const u8 sCardM1Desc_268[] = _("Return Abra to hand\n(requires a Bench).");
@@ -605,7 +628,7 @@ static const u8 sCardPwrDesc_272[] = _("Move 10 HP damage between\nyour Pokémon
 static const u8 sCardName_274[] = _("DARK ALAKAZAM");
 #define sCardDesc_274 sCardDesc_24
 static const u8 sCardM1Name_274[] = _("TELEPORT BLAST");
-static const u8 sCardM1Desc_274[] = _("30 HP. Switch this mon\nwith a Bench Pokemon.");
+static const u8 sCardM1Desc_274[] = _("30 HP. Switch this Pokémon\nwith a Bench Pokémon.");
 #define sCardM2Desc_274 sCardM2Desc_5
 #define sCardDesc_275 sCardDesc_94
 #define sCardDesc_276 sCardDesc_2
@@ -619,7 +642,7 @@ static const u8 sCardPwrDesc_278[] = _("Transfer 10 HP damage from\nyour Pokémo
 static const u8 sCardName_280[] = _("DARK SLOWBRO");
 #define sCardDesc_280 sCardDesc_10
 static const u8 sCardPwrName_280[] = _("REEL IN");
-static const u8 sCardPwrDesc_280[] = _("On play: recover up to 3\nPokemon from discard.");
+static const u8 sCardPwrDesc_280[] = _("On play: recover up to 3\nPokémon from discard.");
 static const u8 sCardM1Name_280[] = _("FICKLE ATTACK");
 #define sCardDesc_281 sCardDesc_1
 static const u8 sCardM2Desc_281[] = _("Discard 1 Energy: reduce\nnext hit; deal 10.");
@@ -642,10 +665,10 @@ static const u8 sCardName_288[] = _("DARK HAUNTER");
 #define sCardDesc_289 sCardDesc_23
 static const u8 sCardPwrName_289[] = _("CURSE");
 static const u8 sCardPwrDesc_289[] = _("Move 10 HP damage between 2\nof opponent's Pokémon.");
-static const u8 sCardM1Desc_289[] = _("30 HP. Deals 10 HP to\n1 foe Benched mon.");
+static const u8 sCardM1Desc_289[] = _("30 HP. Deals 10 HP to\n1 foe Benched Pokémon.");
 #define sCardDesc_290 sCardDesc_7
 static const u8 sCardPwrName_290[] = _("POWER OF DARKNESS");
-static const u8 sCardPwrDesc_290[] = _("Flip coin on play: heads\nreturns 1 foe mon to hand.");
+static const u8 sCardPwrDesc_290[] = _("Flip coin on play: heads\nreturns 1 foe Pokémon to hand.");
 #define sCardM1Desc_290 sCardM2Desc_287
 static const u8 sCardName_291[] = _("DARK GENGAR");
 #define sCardDesc_291 sCardDesc_10
@@ -667,7 +690,7 @@ static const u8 sCardName_296[] = _("DARK HYPNO");
 static const u8 sCardM2Name_296[] = _("BENCH MANIPULATION");
 #define sCardDesc_297 sCardDesc_24
 static const u8 sCardPwrName_297[] = _("DAMPENING SHIELD");
-static const u8 sCardPwrDesc_297[] = _("Negates Weakness for all\nmon in play while Bench.");
+static const u8 sCardPwrDesc_297[] = _("Negates Weakness for all\nPokémon in play while Bench.");
 #define sCardDesc_298 sCardDesc_89
 static const u8 sCardPwrName_298[] = _("INVISIBLE WALL");
 static const u8 sCardPwrDesc_298[] = _("Blocks attacks that deal\n30 or more HP damage.");
@@ -676,8 +699,6 @@ static const u8 sCardPwrDesc_298[] = _("Blocks attacks that deal\n30 or more HP 
 #define sCardDesc_301 sCardDesc_5
 #define sCardM2Desc_301 sCardM1Desc_208
 #define sCardDesc_302 sCardDesc_7
-static const u8 sCardM1Desc_302[] = _("Attach 1 Psychic Energy\nto Mewtwo and draw 1.");
-static const u8 sCardM2Desc_302[] = _("Deal 30 HP to foe\nActive, ignore Weakness.");
 #define sCardDesc_303 sCardDesc_24
 static const u8 sCardM2Desc_303[] = _("Discard Psychic Energy.\nPrevent foe effects next turn.");
 #define sCardDesc_304 sCardDesc_8
@@ -692,8 +713,8 @@ static const u8 sCardM1Name_307[] = _("COMPLETE RECOVERY");
 static const u8 sCardName_308[] = _("TEAM GR'S MEWTWO");
 #define sCardDesc_308 sCardDesc_7
 static const u8 sCardPwrName_308[] = _("DARK WAVE");
-static const u8 sCardPwrDesc_308[] = _("Your Dark Pokemon deal\n+0, +10 or +20 damage.");
-static const u8 sCardM1Desc_308[] = _("Flip coin per Dark Bench\nmon. +20 HP per head.");
+static const u8 sCardPwrDesc_308[] = _("Your Dark Pokémon deal\n+0, +10 or +20 damage.");
+static const u8 sCardM1Desc_308[] = _("Flip coin per Dark Bench\nPokémon. +20 HP per head.");
 #define sCardDesc_309 sCardDesc_94
 static const u8 sCardPwrName_309[] = _("NEUTRALIZING SHIELD");
 static const u8 sCardPwrDesc_309[] = _("Blocks attacks from evolved\nPokémon completely.");
@@ -704,7 +725,7 @@ static const u8 sCardM1Desc_310[] = _("Random 10-30 HP and\na random condition."
 static const u8 sCardM2Name_311[] = _("DEVOLUTION BEAM");
 static const u8 sCardM2Desc_311[] = _("Devolve foe Active\nand return its top card.");
 #define sCardDesc_312 sCardDesc_16
-static const u8 sCardM1Desc_312[] = _("10 HP. Switch foe Active\nwith a Benched mon.");
+static const u8 sCardM1Desc_312[] = _("10 HP. Switch foe Active\nwith a Benched Pokémon.");
 #define sCardDesc_313 sCardDesc_37
 #define sCardDesc_314 sCardDesc_3
 #define sCardM1Desc_314 sCardM1Desc_14
@@ -712,8 +733,8 @@ static const u8 sCardM2Desc_314[] = _("Equal to own damage,\nup to 40 HP.");
 #define sCardDesc_315 sCardDesc_4
 #define sCardM2Desc_315 sCardM2Desc_182
 #define sCardDesc_316 sCardDesc_89
-static const u8 sCardM1Desc_316[] = _("Deal 30 HP to a random\nfoe Pokemon.");
-static const u8 sCardM2Desc_316[] = _("Switch this mon and foe\nActive with random Bench.");
+static const u8 sCardM1Desc_316[] = _("Deal 30 HP to a random\nfoe Pokémon.");
+static const u8 sCardM2Desc_316[] = _("Switch this Pokémon and foe\nActive with random Bench.");
 #define sCardDesc_317 sCardDesc_69
 #define sCardM1Desc_317 sCardM2Desc_35
 #define sCardDesc_318 sCardDesc_1
@@ -756,7 +777,7 @@ static const u8 sCardPwrName_332[] = _("DARKNESS VEIL");
 static const u8 sCardPwrDesc_332[] = _("Dark Active takes 0, 10\nor 20 less damage.");
 static const u8 sCardM1Desc_332[] = _("Flip coin. Heads: foe Asleep\nand 10 HP to foe Bench.");
 #define sCardDesc_333 sCardDesc_94
-static const u8 sCardM2Desc_333[] = _("This mon does 40 HP\ndamage to itself.");
+static const u8 sCardM2Desc_333[] = _("This Pokémon does 40 HP\ndamage to itself.");
 #define sCardDesc_334 sCardDesc_16
 static const u8 sCardM1Name_334[] = _("FRIENDSHIP SONG");
 static const u8 sCardM1Desc_334[] = _("Flip coin. Heads: put a\nrandom Basic on Bench.");
@@ -766,15 +787,15 @@ static const u8 sCardM1Desc_334[] = _("Flip coin. Heads: put a\nrandom Basic on 
 #define sCardDesc_336 sCardDesc_8
 #define sCardDesc_337 sCardDesc_69
 static const u8 sCardPwrName_337[] = _("HELPING HAND");
-static const u8 sCardPwrDesc_337[] = _("Flip coin on Bench: heads\ncures Active mon status.");
+static const u8 sCardPwrDesc_337[] = _("Flip coin on Bench: heads\ncures Active Pokémon status.");
 #define sCardM1Desc_337 sCardM1Desc_80
 #define sCardDesc_338 sCardDesc_2
 static const u8 sCardM1Desc_338[] = _("Flip coin. Heads: 20 HP\nto chosen foe Bench.");
 #define sCardDesc_339 sCardDesc_63
-static const u8 sCardM1Desc_339[] = _("Deal 20 HP to a random\nfoe Pokemon.");
+static const u8 sCardM1Desc_339[] = _("Deal 20 HP to a random\nfoe Pokémon.");
 #define sCardDesc_340 sCardDesc_94
 #define sCardM1Desc_340 sCardM1Desc_1
-static const u8 sCardM2Desc_340[] = _("Flip until tails: draw\n1 per head (max 4).");
+static const u8 sCardM2Desc_340[] = _("Flip coin until tails:\ndraw 1 per head (max 4).");
 #define sCardDesc_341 sCardDesc_20
 static const u8 sCardM1Desc_341[] = _("Flip coin. Heads: draw\n1 card.");
 #define sCardDesc_342 sCardDesc_1
@@ -802,8 +823,7 @@ static const u8 sCardPwrDesc_351[] = _("Reduces Active Pokémon's\nRetreat Cost 
 #define sCardDesc_354 sCardDesc_6
 #define sCardM2Desc_354 sCardM1Desc_208
 #define sCardDesc_355 sCardDesc_19
-#define sCardM1Desc_355 sCardM1Desc_244
-static const u8 sCardM2Desc_355[] = _("This mon does 80 HP\ndamage to itself.");
+static const u8 sCardM2Desc_355[] = _("This Pokémon does 80 HP\ndamage to itself.");
 #define sCardDesc_356 sCardDesc_6
 #define sCardM1Desc_356 sCardM2Desc_35
 static const u8 sCardM2Desc_356[] = _("Flip 2 coins. Both must be\nheads or attack does 0.");
@@ -839,7 +859,6 @@ static const u8 sCardPwrName_370[] = _("GUARD");
 static const u8 sCardPwrDesc_370[] = _("Prevents Defending Pokémon\nfrom retreating.");
 static const u8 sCardName_371[] = _("HUNGRY SNORLAX");
 #define sCardDesc_371 sCardDesc_94
-static const u8 sCardM1Desc_371[] = _("Heal 20 HP; if full,\ndeal 20 to foe Active.");
 #define sCardDesc_372 sCardDesc_11
 #define sCardDesc_373 sCardDesc_2
 #define sCardDesc_374 sCardDesc_8
@@ -878,7 +897,7 @@ static const u8 sCardDesc_395[] = _("Discard 1 of your\nEnergy and 2 from\n1 foe
 static const u8 sCardName_398[] = _("GUST OF WIND");
 static const u8 sCardDesc_398[] = _("Switch 1 of foe's\nBenched Pokémon\nto Active Spot.");
 static const u8 sCardName_410[] = _("SWITCH");
-static const u8 sCardDesc_410[] = _("Switch Active mon\nwith 1 Benched\nPokémon for free.");
+static const u8 sCardDesc_410[] = _("Switch Active Pokémon\nwith 1 Benched\nPokémon for free.");
 static const u8 sCardName_412[] = _("POKéMON TRADER");
 static const u8 sCardDesc_412[] = _("Swap 1 Pokémon in\nyour hand for 1\nin your deck.");
 static const u8 sCardDesc_413[] = _("Shuffle Evolution\ninto deck, then\ndraw 1 card.");
@@ -2094,10 +2113,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2 = MOVE_FURY_SWIPES,
         .move1Damage = 10,
         .move2Damage = 30,
-        .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
+        .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
         .move1Name = sCardM1Name_27,
-        .move1Description = NULL,
+        .move1Description = sCardM1Desc_27,
         .move2Name = NULL,
         .move2Description = sCardM2Desc_27,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
@@ -2160,10 +2179,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2 = MOVE_MEGA_PUNCH,
         .move1Damage = 20,
         .move2Damage = 50,
-        .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
+        .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_HIT,
         .move1Name = NULL,
-        .move1Description = NULL,
+        .move1Description = sCardM1Desc_29,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
@@ -2627,7 +2646,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Name = NULL,
         .move1Description = NULL,
         .move2Name = NULL,
-        .move2Description = NULL,
+        .move2Description = sCardM2Desc_43,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 20,
@@ -2922,7 +2941,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_DISABLE_MOVE,
         .move2Effect = EFFECT_TCG_INFLICT_CONFUSION,
         .move1Name = NULL,
-        .move1Description = NULL,
+        .move1Description = sCardM1Desc_52,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -3089,7 +3108,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Name = NULL,
         .move1Description = NULL,
         .move2Name = NULL,
-        .move2Description = NULL,
+        .move2Description = sCardM2Desc_57,
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 20,
@@ -3910,11 +3929,11 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Damage = 20,
         .move2Damage = 70,
         .move1Effect = EFFECT_HIT,
-        .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
+        .move2Effect = EFFECT_TCG_RULE_DAMAGE,
         .move1Name = NULL,
         .move1Description = NULL,
         .move2Name = NULL,
-        .move2Description = NULL,
+        .move2Description = sCardM2Desc_82,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 3 } },
         .encounterWeight = 20,
@@ -4405,11 +4424,11 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Damage = 10,
         .move2Damage = 20,
         .move1Effect = EFFECT_HIT,
-        .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
+        .move2Effect = EFFECT_TCG_RULE_POST,
         .move1Name = NULL,
         .move1Description = NULL,
         .move2Name = NULL,
-        .move2Description = NULL,
+        .move2Description = sCardM2Desc_97,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .encounterWeight = 50,
@@ -5988,10 +6007,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2 = MOVE_CRABHAMMER,
         .move1Damage = 10,
         .move2Damage = 40,
-        .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
+        .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_HIT,
         .move1Name = NULL,
-        .move1Description = NULL,
+        .move1Description = sCardM1Desc_145,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
@@ -6418,11 +6437,11 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Damage = 10,
         .move2Damage = 10,
         .move1Effect = EFFECT_HIT,
-        .move2Effect = EFFECT_TCG_MULTI_COIN_HIT,
+        .move2Effect = EFFECT_TCG_RULE_DAMAGE,
         .move1Name = NULL,
         .move1Description = NULL,
         .move2Name = NULL,
-        .move2Description = NULL,
+        .move2Description = sCardM2Desc_158,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .encounterWeight = 50,
@@ -6483,10 +6502,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2 = MOVE_BUBBLE_BEAM,
         .move1Damage = 50,
         .move2Damage = 40,
-        .move1Effect = EFFECT_TCG_RULE_DAMAGE,
+        .move1Effect = EFFECT_HIT,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move1Name = NULL,
-        .move1Description = sCardM1Desc_160,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
@@ -7507,11 +7526,11 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Damage = 20,
         .move2Damage = 10,
         .move1Effect = EFFECT_HIT,
-        .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
+        .move2Effect = EFFECT_TCG_RULE_DAMAGE,
         .move1Name = NULL,
         .move1Description = sCardM1Desc_191,
         .move2Name = NULL,
-        .move2Description = NULL,
+        .move2Description = sCardM2Desc_191,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -7771,11 +7790,11 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Damage = 10,
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_PARALYSIS,
-        .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
+        .move2Effect = EFFECT_TCG_RULE_DAMAGE,
         .move1Name = NULL,
         .move1Description = NULL,
         .move2Name = NULL,
-        .move2Description = NULL,
+        .move2Description = sCardM2Desc_199,
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 50,
@@ -8760,10 +8779,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2 = MOVE_NONE,
         .move1Damage = 40,
         .move2Damage = 0,
-        .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
+        .move1Effect = EFFECT_TCG_RULE_POST,
         .move2Effect = EFFECT_HIT,
         .move1Name = sCardM1Name_229,
-        .move1Description = NULL,
+        .move1Description = sCardM1Desc_229,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
@@ -10347,7 +10366,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_HEAL_USER,
         .move2Effect = EFFECT_TCG_DISCARD_USER_ENERGY,
         .move1Name = NULL,
-        .move1Description = NULL,
+        .move1Description = sCardM1Desc_277,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
@@ -10642,11 +10661,11 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Damage = 0,
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_INFLICT_CONFUSION,
-        .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
+        .move2Effect = EFFECT_TCG_RULE_DAMAGE,
         .move1Name = NULL,
         .move1Description = NULL,
         .move2Name = NULL,
-        .move2Description = NULL,
+        .move2Description = sCardM2Desc_286,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 20,
@@ -11235,10 +11254,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2 = MOVE_MIRROR_COAT,
         .move1Damage = 10,
         .move2Damage = 50,
-        .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
+        .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_HIT,
         .move1Name = NULL,
-        .move1Description = NULL,
+        .move1Description = sCardM1Desc_304,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
@@ -11339,7 +11358,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Name = sCardM1Name_307,
         .move1Description = NULL,
         .move2Name = NULL,
-        .move2Description = NULL,
+        .move2Description = sCardM2Desc_307,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
@@ -11466,10 +11485,10 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move2 = MOVE_HEART_STAMP,
         .move1Damage = 10,
         .move2Damage = 0,
-        .move1Effect = EFFECT_TCG_MULTI_COIN_HIT,
+        .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_RULE_POST,
         .move1Name = NULL,
-        .move1Description = NULL,
+        .move1Description = sCardM1Desc_311,
         .move2Name = sCardM2Name_311,
         .move2Description = sCardM2Desc_311,
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
@@ -12292,11 +12311,11 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Damage = 0,
         .move2Damage = 10,
         .move1Effect = EFFECT_TCG_INFLICT_SLEEP,
-        .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
+        .move2Effect = EFFECT_TCG_RULE_DAMAGE,
         .move1Name = NULL,
         .move1Description = NULL,
         .move2Name = NULL,
-        .move2Description = NULL,
+        .move2Description = sCardM2Desc_336,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
@@ -13051,11 +13070,11 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Damage = 20,
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
-        .move2Effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
+        .move2Effect = EFFECT_TCG_RULE_DAMAGE,
         .move1Name = NULL,
         .move1Description = NULL,
         .move2Name = NULL,
-        .move2Description = NULL,
+        .move2Description = sCardM2Desc_359,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
@@ -13447,11 +13466,11 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Damage = 0,
         .move2Damage = 20,
         .move1Effect = EFFECT_TCG_RULE_POST,
-        .move2Effect = EFFECT_TCG_COIN_DAMAGE_BONUS,
+        .move2Effect = EFFECT_TCG_RULE_DAMAGE,
         .move1Name = NULL,
         .move1Description = sCardM1Desc_371,
         .move2Name = NULL,
-        .move2Description = NULL,
+        .move2Description = sCardM2Desc_371,
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
@@ -19442,7 +19461,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move1Name = NULL,
-        .move1Description = sCardM1Desc_160,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
@@ -20564,7 +20583,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move1Name = NULL,
-        .move1Description = sCardM1Desc_160,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
@@ -21822,7 +21841,7 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Effect = EFFECT_TCG_RULE_DAMAGE,
         .move2Effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .move1Name = NULL,
-        .move1Description = sCardM1Desc_160,
+        .move1Description = NULL,
         .move2Name = NULL,
         .move2Description = NULL,
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },

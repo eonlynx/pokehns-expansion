@@ -2769,7 +2769,19 @@ void BtlController_HandlePrintString(enum BattlerId battler)
     //     BattlePutTextOnWindow(gDisplayedStringBattle, (B_WIN_MSG | B_TEXT_FLAG_NPC_CONTEXT_FONT));
     // else
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        // The TCG faint resolver uses this bit to avoid repeating the KO line
+        // after the engine already printed the vanilla "<name> fainted!".
+        if (*stringId == STRINGID_BATTLERFAINTED)
+        {
+            enum BattlerId faintedBattler = gBattleScripting.battler;
+            if (faintedBattler >= MAX_BATTLERS_COUNT)
+                faintedBattler = battler;
+            if (faintedBattler < MAX_BATTLERS_COUNT)
+                gTcgBattleState.faintMessageMask |= (1u << GetBattlerSide(faintedBattler));
+        }
         TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);
+    }
     else
         BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
 

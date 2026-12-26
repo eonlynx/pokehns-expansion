@@ -191,6 +191,9 @@ struct TcgBattleState {
     u8 openingTurnDrawDone:1;        // Opening Turn 1 draw already taken
     u8 phase;                       // enum TcgBattlePhase
     u8 pendingFaintAnimMask;        // Battlers awaiting the TCG switch-in script
+    u8 faintMessageMask;            // Active sides whose engine "<name> fainted!" already printed
+    u8 knockedOutPlayerCardCount;   // Distinct player cards KO'd in this duel (for summary FNT)
+    u16 knockedOutPlayerCards[DECK_SIZE];
     u8 pendingPromotionSide;        // Player awaiting manual KO promotion, 0xFF if none
     u8 pendingPowerId;              // Power awaiting a field target, 0 if none
     u8 pendingPowerSourceSlot;      // Slot that activated the Power
@@ -241,6 +244,9 @@ struct TcgBattleState {
     u8 slotTypeOverride[NUM_BATTLE_SIDES][MAX_FIELD_POKEMON]; // type + 1, 0 = natural
     u8 fossilBonus[NUM_BATTLE_SIDES];
     u8 blindTarget[MAX_BATTLERS_COUNT];
+    u8 mirrorShellActive[MAX_BATTLERS_COUNT];
+    u8 mirrorShellReflectDamage[MAX_BATTLERS_COUNT];
+    u8 slotFoodCounters[NUM_BATTLE_SIDES][PARTY_SIZE];
     u16 pendingTrainerCard;
     u8 pendingTrainerTarget;
     // H4.3: cards picked in the interactive Trainer card selector. Trader uses
@@ -307,6 +313,8 @@ u16 GetCardIdFromSpecies(u16 species);
 u16 GetRandomCardIdFromSpecies(u16 species);
 u16 GetCardIdFromItemId(u16 itemId);
 u8 *TcgFormatCardNumber(u16 cardId, u8 *dest);
+u8 *TcgFormatCardCode(u16 cardId, u8 *dest);
+u8 *TcgFormatCardCodeName(u16 cardId, u8 *dest);
 const u8 *TcgCard_GetName(const struct TcgCardInfo *info);
 const u8 *TcgCard_GetDescription(const struct TcgCardInfo *info);
 const u8 *TcgCard_GetMoveName(const struct TcgCardInfo *info, u8 slot);
@@ -337,6 +345,7 @@ void TcgPokedex_MarkSeenCard(u16 cardId);
 void TcgPokedex_MarkOwnedCard(u16 cardId);
 void SyncTcgPokedexFlags(void);
 void TcgBattle_NormalizeFormat(void);
+bool8 TcgBattle_ApplyLiveCardState(u16 cardId, struct Pokemon *mon);
 void InitTcgBattleState(void);
 void BeginTcgTurn(u8 side);
 void GenerateTurnEnergy(u8 side);

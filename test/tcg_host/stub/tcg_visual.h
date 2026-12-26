@@ -29,6 +29,7 @@ bool32 TcgAnim_RequestPairWithArg(enum BattlerId attacker, enum BattlerId target
 void TcgAnim_StartTablePair(enum BattlerId attacker, enum BattlerId target, u16 animationId);
 bool32 TcgAnim_ChangesBackground(u16 animId);
 void TcgAnim_Reset(void);
+void TcgAnim_AbortAndReset(void);
 void TcgAnim_RestoreBattleVisuals(void);
 void TcgAnim_RestoreBattleLayer(void);
 

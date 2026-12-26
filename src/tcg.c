@@ -224,9 +224,17 @@ void TcgCard_BuildMemoText(const struct TcgCardInfo *info, u8 *dst, u32 maxWidth
         StringAppend(moves, COMPOUND_STRING("."));
     }
 
-    // Keep both the Summary memo and Bag description within three lines:
-    // normal font first, then narrow font, joining Ability/Moves only if needed.
+    // Keep both the Summary memo and Bag description within three lines.
+    // First try the normal font with the Ability/Moves blocks kept separate,
+    // then allow the blocks to share a line (Ability/Moves words reflow
+    // continuously) before falling back to a narrower font. This lets cards
+    // such as Metapod's "GREEN SHIELD / MYSTERIOUS POWDER" stay in the normal
+    // font by using the full width of every row.
     if (TcgWrapMemoVariant(body, ability, moves, maxWidthPx, FONT_NORMAL, FALSE) <= 3)
+    {
+        StringCopy(dst, body);
+    }
+    else if (TcgWrapMemoVariant(body, ability, moves, maxWidthPx, FONT_NORMAL, TRUE) <= 3)
     {
         StringCopy(dst, body);
     }
@@ -250,27 +258,74 @@ void TcgCard_BuildMemoText(const struct TcgCardInfo *info, u8 *dst, u32 maxWidth
 
 u8 *TcgFormatCardNumber(u16 cardId, u8 *dest)
 {
-    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-
     // Callers prepend the {No} glyph, so the separating space belongs before
-    // the set letter: "No B54", never "NoB 54".
-    *dest++ = CHAR_SPACE;
+    // the two-letter expansion code: "No BE01", never "NoBE 01".
+    u8 *end = dest + 1;
+
+    *dest = CHAR_SPACE;
+    return TcgFormatCardCode(cardId, end);
+}
+
+u8 *TcgFormatCardCode(u16 cardId, u8 *dest)
+{
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    u8 first, second;
+
     if (info == NULL)
     {
-        *dest++ = CHAR_HYPHEN;
-        *dest++ = CHAR_HYPHEN;
-        *dest++ = CHAR_HYPHEN;
-        *dest = EOS;
-        return dest;
+        dest[0] = CHAR_HYPHEN;
+        dest[1] = CHAR_HYPHEN;
+        dest[2] = CHAR_HYPHEN;
+        dest[3] = CHAR_HYPHEN;
+        dest[4] = EOS;
+        return dest + 4;
     }
-    u8 setCode = info->setCode;
-    if (setCode >= 'A' && setCode <= 'Z')
-        *dest++ = CHAR_A + (setCode - 'A');
+    switch (info->setCode)
+    {
+    case 'A': first = 'A'; second = 'M'; break; // Ambition
+    case 'B': first = 'B'; second = 'E'; break; // Beginning
+    case 'F': first = 'F'; second = 'O'; break; // Fossil
+    case 'L': first = 'L'; second = 'E'; break; // Legendary
+    case 'P': first = 'P'; second = 'S'; break; // Psychic
+    case 'R': first = 'R'; second = 'O'; break; // Rocket
+    case 'S': first = 'S'; second = 'K'; break; // Sky Flying
+    case 'M': first = 'P'; second = 'R'; break; // Promo
+    case 'X': first = 'X'; second = 'S'; break; // Species surrogates
+    case 'Y': first = 'Y'; second = 'S'; break;
+    case 'Z': first = 'Z'; second = 'S'; break;
+    default:  first = 0;   second = 0;   break;
+    }
+    if (first >= 'A' && first <= 'Z' && second >= 'A' && second <= 'Z')
+    {
+        *dest++ = CHAR_A + (first - 'A');
+        *dest++ = CHAR_A + (second - 'A');
+    }
     else
+    {
         *dest++ = CHAR_QUESTION_MARK;
+        *dest++ = CHAR_QUESTION_MARK;
+    }
     dest = ConvertIntToDecimalStringN(dest, info->setNumber, STR_CONV_MODE_LEADING_ZEROS, 2);
     *dest = EOS;
     return dest;
+}
+
+u8 *TcgFormatCardCodeName(u16 cardId, u8 *dest)
+{
+    static const u8 sFallbackCardName[] = _("Card");
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    const u8 *name;
+    u8 *end;
+
+    if (info == NULL)
+        return StringCopy(dest, sFallbackCardName);
+    end = TcgFormatCardCode(cardId, dest);
+    name = TcgCard_GetName(info);
+    if (name == NULL)
+        name = sFallbackCardName;
+    *end++ = CHAR_SPACE;
+    StringCopy(end, name);
+    return end + StringLength(end);
 }
 
 u16 GetMonCardId(const struct Pokemon *mon)
@@ -1150,6 +1205,45 @@ bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)
 // two-battler singles battle; the Bench is TCG state, never engine battlers.
 // This is the single format invariant of the port. Link and recorded battles
 // use the vanilla protocol and are outside the TCG format.
+bool8 TcgBattle_ApplyLiveCardState(u16 cardId, struct Pokemon *mon)
+{
+    struct Pokemon *party = gParties[B_TRAINER_PLAYER];
+    u16 zeroHp = 0;
+    u32 zeroStatus = 0;
+
+    if (mon == NULL || cardId == 0
+     || !gMain.inBattle
+     || !(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return FALSE;
+
+    // Deck storage shows the deck recipe while a duel is active. Project the
+    // live field card state onto the matching card so its Summary status/HP
+    // stay consistent with the battle (PAR, damage, etc.).
+    for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)
+    {
+        if (GetMonData(&party[slot], MON_DATA_SPECIES) == SPECIES_NONE)
+            continue;
+        if (GetMonCardId(&party[slot]) == cardId)
+        {
+            *mon = party[slot];
+            return TRUE;
+        }
+    }
+
+    // A KO'd player card is removed from the field, but the Summary should
+    // still show it as fainted (same FNT icon as non-TCG summary).
+    for (u8 i = 0; i < gTcgBattleState.knockedOutPlayerCardCount; i++)
+    {
+        if (gTcgBattleState.knockedOutPlayerCards[i] == cardId)
+        {
+            SetMonData(mon, MON_DATA_HP, &zeroHp);
+            SetMonData(mon, MON_DATA_STATUS, &zeroStatus);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 void TcgBattle_NormalizeFormat(void)
 {
     // Leave vanilla Emerald/FRLG/HnS battles completely untouched unless the
@@ -2133,6 +2227,20 @@ bool8 TcgForceSwitchSide(u8 side, u8 benchSlot)
     party[benchSlot] = temp;
     // This also swaps Energy, fieldCardStack/Depth and turnMonPlaced/Evolved.
     SwapSlotEnergies(side, 0, benchSlot);
+    {
+        u8 tmpFood = gTcgBattleState.slotFoodCounters[side][0];
+        gTcgBattleState.slotFoodCounters[side][0] = gTcgBattleState.slotFoodCounters[side][benchSlot];
+        gTcgBattleState.slotFoodCounters[side][benchSlot] = tmpFood;
+    }
+    {
+        enum BattlerId activeBattler = GetBattlerAtPosition(side == B_SIDE_PLAYER
+            ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT);
+        if (activeBattler < MAX_BATTLERS_COUNT)
+        {
+            gTcgBattleState.mirrorShellActive[activeBattler] = 0;
+            gTcgBattleState.mirrorShellReflectDamage[activeBattler] = 0;
+        }
+    }
     TcgField_SyncAllFromParty();
     TcgField_CompleteSwitch(side);
     return TRUE;
@@ -2218,6 +2326,8 @@ bool8 TcgReturnSlotToHand(u8 side, u8 slot)
         gTcgBattleState.slotEnergyCount[side][benchSlot] = 0;
         memset(gTcgBattleState.slotEnergyByType[side][benchSlot], 0,
             sizeof(gTcgBattleState.slotEnergyByType[side][benchSlot]));
+        gTcgBattleState.slotFoodCounters[side][0] = gTcgBattleState.slotFoodCounters[side][benchSlot];
+        gTcgBattleState.slotFoodCounters[side][benchSlot] = 0;
 
         for (u8 c = 0; c < 3; c++)
             gTcgBattleState.fieldCardStack[side][0][c] = gTcgBattleState.fieldCardStack[side][benchSlot][c];
@@ -2240,6 +2350,7 @@ bool8 TcgReturnSlotToHand(u8 side, u8 slot)
     else
     {
         ZeroMonData(&party[slot]);
+        gTcgBattleState.slotFoodCounters[side][slot] = 0;
         gTcgBattleState.turnMonPlaced[side * PARTY_SIZE + slot] = 0;
         gTcgBattleState.turnMonEvolved[side * PARTY_SIZE + slot] = 0;
         gTcgBattleState.powerUsedThisTurn[side * PARTY_SIZE + slot] = FALSE;
@@ -2456,24 +2567,51 @@ static void TcgDiscardFaintedSlot(u8 side, u8 slot, struct Pokemon *party)
     u8 points = (cardId == CARD_CLEFAIRY_DOLL || cardId == CARD_MYSTERIOUS_FOSSIL)
         ? 0 : ((info != NULL && info->isRareShiny) ? 2 : 1);
     u8 nickname[POKEMON_NAME_LENGTH + 1];
-    u8 line[40];
+    u8 line[64];
+    u8 name[TCG_SLOT_NAME_BUFFER_LEN];
     u8 *ptr;
-    bool8 suppressKoText = (side == B_SIDE_OPPONENT && slot == 0 && Tcg_IsWildBattle());
+    bool8 enginePrinted = FALSE;
     u8 finalBeamWater = (side < NUM_BATTLE_SIDES && slot < PARTY_SIZE)
         ? gTcgBattleState.slotEnergyByType[side][slot][ENERGY_WATER] : 0;
 
     GetMonData(&party[slot], MON_DATA_NICKNAME, nickname);
     StringGet_Nickname(nickname);
-    if (suppressKoText)
+
+    // The engine's faint script prints "<name> fainted!" for an Active battler
+    // in TCG battles too. Only emit the fallback KO line when that script did
+    // not run (Bench KOs and direct Trainer/Power KOs), so the duel never shows
+    // both "fainted!" and a second KO sentence.
+    if (slot == 0)
     {
-        // The engine already printed "The wild <name> fainted!". Keep the
-        // name for the wild victory line instead of duplicating the KO.
+        u8 sideBit = 1u << side;
+        enginePrinted = (gTcgBattleState.faintMessageMask & sideBit) != 0;
+        gTcgBattleState.faintMessageMask &= ~sideBit;
+    }
+    if (side == B_SIDE_PLAYER && cardId != 0)
+    {
+        bool8 known = FALSE;
+        for (u8 i = 0; i < gTcgBattleState.knockedOutPlayerCardCount; i++)
+        {
+            if (gTcgBattleState.knockedOutPlayerCards[i] == cardId)
+            {
+                known = TRUE;
+                break;
+            }
+        }
+        if (!known && gTcgBattleState.knockedOutPlayerCardCount < DECK_SIZE)
+            gTcgBattleState.knockedOutPlayerCards[gTcgBattleState.knockedOutPlayerCardCount++] = cardId;
+    }
+    if (side == B_SIDE_OPPONENT && slot == 0 && Tcg_IsWildBattle())
+    {
+        // Keep the name for the wild victory line; the engine already printed
+        // "The wild <name> fainted!" once.
         StringCopy(sTcgDefeatedWildName, nickname);
     }
-    else
+    else if (!enginePrinted)
     {
-        ptr = StringCopy(line, nickname);
-        ptr = StringCopy(ptr, TCG_TEXT_KNOCKED_OUT);
+        TcgMessage_GetSlotName(side, slot, name);
+        ptr = StringCopy(line, name);
+        ptr = StringCopy(ptr, TCG_TEXT_FAINTED);
         *ptr = EOS;
         TcgUi_ShowMessage(B_WIN_MSG, line);
     }
@@ -2493,6 +2631,7 @@ static void TcgDiscardFaintedSlot(u8 side, u8 slot, struct Pokemon *party)
     }
     TcgClearFieldCardStack(side, slot);
     DiscardEnergyFromSlot(side, slot, 99);
+    gTcgBattleState.slotFoodCounters[side][slot] = 0;
 
     if (points > 0)
     {
@@ -3280,6 +3419,8 @@ void TcgClearBattlerEffects(enum BattlerId battler)
     gTcgBattleState.nextAttackBoost[battler] = 0;
     gTcgBattleState.nextAttackBoostTurn[battler] = 0;
     gTcgBattleState.halveNextDamage[battler] = 0;
+    gTcgBattleState.mirrorShellActive[battler] = 0;
+    gTcgBattleState.mirrorShellReflectDamage[battler] = 0;
     // Paralysis bookkeeping is scoped to the condition owner. The condition
     // itself is gone, so a stale "applied this turn" marker must not leak into
     // the next Pokémon that occupies this battler.
@@ -5999,6 +6140,8 @@ void RunPokemonCheckup(void)
             gTcgBattleState.defenderBonus[battler] = 0;
             gTcgBattleState.attackShield[battler] = 0;
             gTcgBattleState.halveNextDamage[battler] = 0;
+            gTcgBattleState.mirrorShellActive[battler] = 0;
+            gTcgBattleState.mirrorShellReflectDamage[battler] = 0;
         }
 
         // PlusPower only applies to an attack made during the same turn. A

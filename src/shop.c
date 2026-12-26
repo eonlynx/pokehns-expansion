@@ -48,6 +48,7 @@
 #include "tcg_world.h"
 #include "tcg_card_icons.h"
 #include "pokemon_icon.h"
+#include "constants/species.h"
 #endif
 
 #define TAG_SCROLL_ARROW   2100
@@ -57,6 +58,8 @@
 
 #define MAX_ITEMS_SHOWN 8
 #define SHOP_MENU_PALETTE_ID (gMapHeader.mapLayout->layoutVersion == LAYOUT_VERSION_HNS ? 6 : gMapHeader.mapLayout->layoutVersion == LAYOUT_VERSION_FRLG ? 11 : 12)
+
+static const u8 sText_TcgCardFallback[] = _("A TCG card.");
 
 enum {
     WIN_BUY_SELL_QUIT,
@@ -145,7 +148,7 @@ static const struct KurtBallMapping sKurtBallMappings[] =
 static EWRAM_DATA struct MartInfo sMartInfo = {0};
 static EWRAM_DATA struct ShopData *sShopData = NULL;
 static EWRAM_DATA struct ListMenuItem *sListMenuItems = NULL;
-static EWRAM_DATA u8 (*sItemNames)[ITEM_NAME_LENGTH + 2] = {0};
+static EWRAM_DATA u8 (*sItemNames)[ITEM_NAME_LENGTH + 10] = {0};
 static EWRAM_DATA u8 sPurchaseHistoryId = 0;
 static EWRAM_DATA u16 sKurtCurrentBerry = ITEM_NONE;
 static EWRAM_DATA u8 sBerryIconSpriteId = 0;
@@ -1251,8 +1254,10 @@ static void BuyMenuSetListEntry(struct ListMenuItem *menuItem, enum Item item, u
         const struct TcgCardInfo *info = GetTcgCardInfo(item);
         const u8 *cardName = TcgCard_GetName(info);
 
-        if (cardName != NULL)
-            StringCopyN(name, cardName, ITEM_NAME_LENGTH);
+        if (info != NULL)
+            TcgFormatCardCodeName(info->cardId, name);
+        else if (cardName != NULL)
+            StringCopy(name, cardName);
         else
             StringCopy(name, COMPOUND_STRING("Card"));
     }
@@ -1273,6 +1278,7 @@ static void BuyMenuSetListEntry(struct ListMenuItem *menuItem, enum Item item, u
 static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, struct ListMenu *list)
 {
     const u8 *description;
+    u8 cardMemo[192];
     if (onInit != TRUE)
         PlaySECursorMove(SE_SELECT);
 
@@ -1289,10 +1295,26 @@ static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, s
         if (sMartInfo.martType == MART_TYPE_TCG)
         {
             const struct TcgCardInfo *info = GetTcgCardInfo(item);
-            const u8 *cardDescription = TcgCard_GetDescription(info);
-            description = (cardDescription != NULL)
-                ? cardDescription
-                : COMPOUND_STRING("A TCG card.");
+
+            if (info != NULL
+             && (info->cardType == CARD_TYPE_TRAINER_ITEM
+              || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+            {
+                const u8 *cardDescription = TcgCard_GetDescription(info);
+
+                description = (cardDescription != NULL)
+                    ? cardDescription
+                    : sText_TcgCardFallback;
+            }
+            else if (info != NULL)
+            {
+                TcgCard_BuildMemoText(info, cardMemo, TCG_CARD_MEMO_WIDTH);
+                description = cardMemo;
+            }
+            else
+            {
+                description = sText_TcgCardFallback;
+            }
         }
         else
 #endif
@@ -1435,13 +1457,18 @@ static void BuyMenuAddItemIcon(enum Item item, u8 iconSlot)
 #if IS_HNS
     if (sMartInfo.martType == MART_TYPE_TCG && item != ITEM_LIST_END)
     {
+        const struct TcgCardInfo *info = GetTcgCardInfo(item);
+        bool8 isMonIcon = (info != NULL && info->species != SPECIES_NONE);
+
         spriteId = TcgCardIcon_CreateSprite(item, 0, 0, 1);
         if (spriteId != MAX_SPRITES)
         {
             *spriteIdPtr = spriteId;
             sShopData->itemIsCard[iconSlot] = TRUE;
-            gSprites[spriteId].x2 = 24;
-            gSprites[spriteId].y2 = 88;
+            // Match the Bag's centered Pokemon icon cell; item icons stay on
+            // the 24x24 cell origin so card art never overflows bottom/right.
+            gSprites[spriteId].x2 = isMonIcon ? 20 : 24;
+            gSprites[spriteId].y2 = isMonIcon ? 82 : 88;
         }
         return;
     }
@@ -1839,7 +1866,6 @@ static void Task_BuyMenu(u8 taskId)
             else if (sMartInfo.martType == MART_TYPE_TCG)
             {
                 const struct TcgCardInfo *info = GetTcgCardInfo(itemId);
-                const u8 *cardName = TcgCard_GetName(info);
 
                 if (!IsEnoughMoney(&gSaveBlock1Ptr->money, sShopData->totalCost))
                 {
@@ -1847,7 +1873,10 @@ static void Task_BuyMenu(u8 taskId)
                 }
                 else
                 {
-                    StringCopy(gStringVar1, (cardName != NULL) ? cardName : COMPOUND_STRING("Card"));
+                    if (info != NULL)
+                        TcgFormatCardCodeName(info->cardId, gStringVar1);
+                    else
+                        StringCopy(gStringVar1, COMPOUND_STRING("Card"));
                     ConvertIntToDecimalStringN(gStringVar2, sShopData->totalCost, STR_CONV_MODE_LEFT_ALIGN, 6);
                     StringExpandPlaceholders(gStringVar4, gText_YouWantedVar1ThatllBeVar2);
                     tItemCount = 1;

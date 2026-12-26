@@ -2187,9 +2187,7 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
 
         if (cardId != 0)
         {
-            text[0] = CHAR_EXTRA_SYMBOL;
-            text[1] = CHAR_NO;
-            TcgFormatCardNumber(cardId, text + 2);
+            TcgFormatCardCode(cardId, text);
             tcgCardText = TRUE;
             UpdateIndicatorVisibilityAndType(healthboxSpriteId, TRUE);
         }
@@ -2302,7 +2300,7 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
     }
     else
     {
-        // TCG card numbers ("No P04") are wider than the original Lv label.
+        // TCG card codes ("BE01") are wider than the original Lv label.
         // Use the narrower small font so they fit the 24px opponent
         // right-healthbox region, clamp the start x to >= 0, and stop the
         // sprite text printer from chaining a clipped glyph into data[1]

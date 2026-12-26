@@ -1083,12 +1083,12 @@ static void Task_OpponentTrainerCard(u8 taskId)
         }
         break;
     case 5:
-        if (!TcgTableAnimationActive(0) || ++data[4] > 180)
+        if (!TcgTableAnimationActive(0) || ++data[4] > 600)
         {
             u16 animId = TcgTrainerRules_GetAnimation(cardId);
 
-            if (data[4] > 180)
-                TcgAnim_Reset();
+            if (data[4] > 600)
+                TcgAnim_AbortAndReset();
             TcgAnim_RestoreBattleLayerForAnimation(animId);
             TcgBattlerVisual_Settle(B_SIDE_PLAYER);
             TcgBattlerVisual_Settle(B_SIDE_OPPONENT);
@@ -1714,9 +1714,9 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
     case 6:
         if (TcgTableAnimationActive(0))
         {
-            if (++data[7] < 180)
+            if (++data[7] < 600)
                 return;
-            TcgAnim_Reset();
+            TcgAnim_AbortAndReset();
             data[7] = 0;
         }
         {
@@ -1802,9 +1802,9 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
         // its attack.
         if (TcgTableAnimationActive(0) || TcgAnim_IsBusy() || !IsBattleAnimScriptIdle())
         {
-            if (++data[9] < 180)
+            if (++data[9] < 600)
                 return;
-            TcgAnim_Reset();
+            TcgAnim_AbortAndReset();
             data[9] = 0;
         }
         TcgField_RefreshVisuals();

@@ -148,7 +148,6 @@ static EWRAM_DATA u16 sTcgPowerPickerCards[TCG_POWER_PICKER_MAX];
 static const u8 sText_Free[] = _("FREE");
 static const u8 sText_Dash[] = _("-");
 static const u8 sText_Colorless[] = _("C");
-static const u8 sText_TcgRetreatDescription[] = _("Switch Active POKéMON with\na Bench POKéMON.");
 static const u8 sEnergyLabels[NUM_ENERGY_TYPES][3] = {
     [ENERGY_GRASS]     = _("G"),
     [ENERGY_FIRE]      = _("F"),
@@ -1175,12 +1174,12 @@ static void Task_TcgTrainerActivate(u8 taskId)
         data[0] = 5;
         break;
     case 5:
-        if (!TcgTableAnimationActive(0) || ++data[3] > 180)
+        if (!TcgTableAnimationActive(0) || ++data[3] > 600)
         {
             u16 animId = TcgTrainerRules_GetAnimation(cardId);
 
-            if (data[3] > 180)
-                TcgAnim_Reset();
+            if (data[3] > 600)
+                TcgAnim_AbortAndReset();
             // Only animations that actually change the background reload the
             // textbox. The helper also rebuilds B_WIN_MSG after a background
             // reload so its window tiles never become a black interior.
@@ -1533,9 +1532,9 @@ static void Task_TcgPlayerPowerAnimation(u8 taskId)
         TcgPlayerFlow_SetStage(TCG_FLOW_STAGE_RUNNING);
         if (TcgTableAnimationActive(0))
         {
-            if (++data[5] < 180)
+            if (++data[5] < 600)
                 return;
-            TcgAnim_Reset();
+            TcgAnim_AbortAndReset();
             data[5] = 0;
         }
         if (data[10] != 0)
@@ -2083,9 +2082,9 @@ static void TcgPlayer_RebuildActionSubMenuAfterMessage(enum BattlerId battler)
     // bounded watchdog, then restore the battle presentation before input.
     if (TcgAnim_IsBusy() || !IsBattleAnimScriptIdle())
     {
-        if (++sTcgActionMenuAnimWait < 300)
+        if (++sTcgActionMenuAnimWait < 600)
             return;
-        TcgAnim_Reset();
+        TcgAnim_AbortAndReset();
         sTcgActionMenuAnimWait = 0;
     }
     else
@@ -3594,10 +3593,10 @@ static void Task_TcgPlayerAttachEnergyThenFight(u8 taskId)
         // printed B_WIN_MOVE_NAME_* windows black.
         if (TcgAnim_IsBusy() || !IsBattleAnimScriptIdle())
         {
-            if (++data[2] < 180)
+            if (++data[2] < 600)
                 return;
             data[2] = 0;
-            TcgAnim_Reset();
+            TcgAnim_AbortAndReset();
         }
         // H3.75/H3.79: rebuild the BG0 textbox/window layer only when the
         // attach animation actually changed the background. Reloading the
@@ -3944,22 +3943,49 @@ static bool8 TcgPlayer_RetreatUsable(enum BattlerId battler)
     return FALSE;
 }
 
-static bool8 TcgPlayer_AttackUsable(enum BattlerId battler, u8 slot,
+// Card catalog attacks keep their original move1/move2 layout even when the
+// Gen 3 battle menu uses Select to reorder the visible move list. Resolve the
+// selected move back to the catalog's attack slot before reading its cost,
+// effect precondition or rule data.
+static u8 TcgPlayer_GetCardMoveSlot(const struct TcgCardInfo *info, enum Move move)
+{
+    if (info == NULL || move == MOVE_NONE || move == MOVE_RETREAT || move == MOVE_HELPING_HAND)
+        return 0xFF;
+    if (info->pokemonPowerId != 0)
+    {
+        if (move == info->move1)
+            return 1;
+        if (move == info->move2)
+            return 2;
+    }
+    else
+    {
+        if (move == info->move1)
+            return 0;
+        if (move == info->move2)
+            return 1;
+    }
+    return 0xFF;
+}
+
+static bool8 TcgPlayer_AttackUsable(enum BattlerId battler, enum Move move,
                                     const struct TcgCardInfo *info, u8 costEnergySlot)
 {
     const struct TcgAttackCost *cost;
+    u8 cardSlot = TcgPlayer_GetCardMoveSlot(info, move);
 
-    if (info == NULL)
+    (void)battler;
+    if (info == NULL || cardSlot == 0xFF)
         return FALSE;
     if (gBattleTurnCounter == 0 && gTcgBattleState.firstTurnFirstPlayer)
         return FALSE;
     if (gBattleMons[battler].status1 & (STATUS1_SLEEP | STATUS1_PARALYSIS))
         return FALSE;
 
-    cost = GetTcgMoveCost(info, slot);
+    cost = GetTcgMoveCost(info, cardSlot);
     if (cost == NULL)
         return FALSE;
-    if (!TcgMove_CanUse(B_SIDE_PLAYER, info, slot))
+    if (!TcgMove_CanUse(B_SIDE_PLAYER, info, cardSlot))
         return FALSE;
 
     return HasEnoughEnergyForAttack(B_SIDE_PLAYER, costEnergySlot, cost);
@@ -3983,7 +4009,7 @@ static bool8 TcgPlayer_HasUsableAttack(enum BattlerId battler)
 
         if (move == MOVE_NONE || move == MOVE_RETREAT || move == MOVE_HELPING_HAND)
             continue;
-        if (TcgPlayer_AttackUsable(battler, slot, info, costEnergySlot))
+        if (TcgPlayer_AttackUsable(battler, move, info, costEnergySlot))
             return TRUE;
     }
 
@@ -4294,9 +4320,10 @@ static void Task_TcgTurnStartMessage(u8 taskId)
         // message/menu, otherwise the turn banner can hide it completely.
         if (TcgAnim_IsBusy() || !IsBattleAnimScriptIdle())
         {
-            if (++data[7] < 180)
+            if (++data[7] < 600)
                 return;
             data[7] = 0;
+            TcgAnim_AbortAndReset();
         }
         if (data[8])
         {
@@ -4315,8 +4342,28 @@ static void Task_TcgTurnStartMessage(u8 taskId)
     }
 }
 
+static void TcgPlayer_BounceOwnActive(void)
+{
+    enum BattlerId playerBattler = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+
+    // Only the player's own Active should idle-bounce while the action prompt
+    // is open. One-shot Trainer/switch feedback can leave the rival's bounce
+    // sprite active after its side finishes, so clear every other battler.
+    for (u8 b = 0; b < gBattlersCount; b++)
+    {
+        if (b == playerBattler)
+            continue;
+        EndBounceEffect(b, BOUNCE_HEALTHBOX);
+        EndBounceEffect(b, BOUNCE_MON);
+    }
+    DoBounceEffect(playerBattler, BOUNCE_HEALTHBOX, 7, 1);
+    DoBounceEffect(playerBattler, BOUNCE_MON, 7, 1);
+}
+
 static void TcgPlayer_ShowMainPrompt(enum BattlerId battler)
 {
+    TcgPlayer_BounceOwnActive();
+
     // (main prompt is rebuilt with the action menu; flow watch stays armed
     // until HandleChooseActionAfterDma3 releases it for user input.)
     enum BattlerId partner = GetBattlerAtPosition(B_POSITION_PLAYER_RIGHT);
@@ -4425,8 +4472,7 @@ static void TcgHandleInputChooseAction(enum BattlerId battler)
 
     enum Item itemId = gBattleResources->bufferA[battler][2] | (gBattleResources->bufferA[battler][3] << 8);
 
-    DoBounceEffect(battler, BOUNCE_HEALTHBOX, 7, 1);
-    DoBounceEffect(battler, BOUNCE_MON, 7, 1);
+    TcgPlayer_BounceOwnActive();
 
     if (JOY_REPEAT(DPAD_ANY) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
         gPlayerDpadHoldFrames++;
@@ -4645,7 +4691,6 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
         const struct TcgCardInfo *activeCardInfo = GetTcgCardInfo(activeCardId);
         const struct TcgCardInfo *cardInfo = activeCardInfo;
         u8 costEnergySlot = 0;
-        bool8 puppetMaster = FALSE;
         u16 tcgEffect = 0;
         u16 tcgDamage = 0;
 
@@ -4659,13 +4704,14 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
                 {
                     cardInfo = hypno;
                     costEnergySlot = hypnoSlot;
-                    puppetMaster = TRUE;
                 }
             }
         }
 
         // TCG Pocket Rule: Pokémon Power in Slot 1 cannot be used while Asleep, Paralyzed, or Confused
-        if (slot == 0 && activeCardInfo && activeCardInfo->pokemonPowerId != 0)
+        enum Move selectedMove = moveInfo->moves[slot];
+
+        if (selectedMove == MOVE_HELPING_HAND && activeCardInfo && activeCardInfo->pokemonPowerId != 0)
         {
             if (TcgPlayer_TryUsePower(battler, 0))
             {
@@ -4683,14 +4729,7 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
         }
         else if (cardInfo != NULL)
         {
-            enum Move move = moveInfo->moves[slot];
-
-            if (!TcgMove_CanUse(B_SIDE_PLAYER, cardInfo, slot))
-            {
-                PlaySE(SE_FAILURE);
-                TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_MOVE_BLOCKED);
-                return;
-            }
+            enum Move move = selectedMove;
 
             if (move == MOVE_RETREAT)
             {
@@ -4757,6 +4796,14 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
             else if (move != MOVE_NONE)
             {
                 const struct TcgAttackCost *cost = NULL;
+                u8 cardSlot = TcgPlayer_GetCardMoveSlot(cardInfo, move);
+
+                if (!TcgMove_CanUse(B_SIDE_PLAYER, cardInfo, cardSlot))
+                {
+                    PlaySE(SE_FAILURE);
+                    TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_MOVE_BLOCKED);
+                    return;
+                }
 
                 // TCG Pocket Rule: only the player going first cannot attack
                 // on turn 1. Powers and Retreat remain available.
@@ -4781,17 +4828,7 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
                     return;
                 }
 
-                if (puppetMaster)
-                {
-                    if (slot == 0 && cardInfo->move1 != MOVE_NONE)
-                        cost = &cardInfo->move1Cost;
-                    else if (slot == 1 && cardInfo->move2 != MOVE_NONE)
-                        cost = &cardInfo->move2Cost;
-                }
-                else
-                {
-                    cost = GetTcgMoveCost(cardInfo, slot);
-                }
+                cost = GetTcgMoveCost(cardInfo, cardSlot);
 
                 if (cost == NULL)
                 {
@@ -5236,13 +5273,13 @@ static void TcgMoveSelectionDisplayMoveNames(enum BattlerId battler)
         {
             gray = !TcgPlayer_RetreatUsable(battler);
         }
-        else if (!puppetMaster && i == 0 && info != NULL && info->pokemonPowerId != 0)
+        else if (!puppetMaster && move == MOVE_HELPING_HAND && info != NULL && info->pokemonPowerId != 0)
         {
             gray = !TcgPlayer_PowerUsableAtSlot(0);
         }
         else if (move != MOVE_NONE && move != MOVE_HELPING_HAND)
         {
-            gray = !TcgPlayer_AttackUsable(battler, i, info, costEnergySlot);
+            gray = !TcgPlayer_AttackUsable(battler, move, info, costEnergySlot);
         }
 
         if (gray)
@@ -5405,7 +5442,7 @@ static void TcgMoveSelectionDisplayMoveDescription(enum BattlerId battler)
 
     if (move == MOVE_RETREAT)
     {
-        desc = sText_TcgRetreatDescription;
+        desc = TCG_TEXT_RETREAT_DESCRIPTION;
     }
     else if (info != NULL && move != MOVE_NONE)
     {
@@ -5413,22 +5450,35 @@ static void TcgMoveSelectionDisplayMoveDescription(enum BattlerId battler)
         u8 move1Slot = hasPower ? 1 : 0;
         u8 move2Slot = hasPower ? 2 : 1;
 
-        // Map the cursor slot to the card's actual layout. A card with a
-        // Pokemon Power uses slot 0 for the Power, slot 1 for move 1 and slot
-        // 2 for move 2; a card without a Power uses slots 0 and 1 for its two
-        // attacks. The move-ID checks keep Puppet Master-style cards correct
-        // if their projected move list does not follow that layout.
-        if (slot == 0 && hasPower)
+        // Map the selected move ID back to the card's catalog attack slot.
+        // Select can reorder the visible list, so the displayed slot number is
+        // not authoritative for descriptions either.
+        if (move == MOVE_HELPING_HAND && hasPower)
         {
             if (info->powerDescription != NULL && info->powerDescription[0] != EOS)
                 desc = info->powerDescription;
         }
-        else if (slot == move1Slot || move == info->move1)
+        else if (move == info->move1)
         {
             if (info->move1Description != NULL && info->move1Description[0] != EOS)
                 desc = info->move1Description;
         }
-        else if (slot == move2Slot || move == info->move2)
+        else if (move == info->move2)
+        {
+            if (info->move2Description != NULL && info->move2Description[0] != EOS)
+                desc = info->move2Description;
+        }
+        else if (slot == 0 && hasPower)
+        {
+            if (info->powerDescription != NULL && info->powerDescription[0] != EOS)
+                desc = info->powerDescription;
+        }
+        else if (slot == move1Slot)
+        {
+            if (info->move1Description != NULL && info->move1Description[0] != EOS)
+                desc = info->move1Description;
+        }
+        else if (slot == move2Slot)
         {
             if (info->move2Description != NULL && info->move2Description[0] != EOS)
                 desc = info->move2Description;

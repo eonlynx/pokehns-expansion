@@ -8039,6 +8039,25 @@ void TcgMove_ApplyPostAnimationEffect(enum BattlerId battlerAtk, enum BattlerId 
             ? B_POSITION_OPPONENT_LEFT : B_POSITION_PLAYER_LEFT);
     }
 
+    // Dark Wartortle's Mirror Shell: the engine applied the attack damage to
+    // the shielded Active before this post-animation step, so reflect the same
+    // amount back to the attacker now (even if the shield bearer fainted).
+    if (gTcgBattleState.mirrorShellReflectDamage[battlerDef] > 0)
+    {
+        u16 reflect = gTcgBattleState.mirrorShellReflectDamage[battlerDef];
+
+        gTcgBattleState.mirrorShellReflectDamage[battlerDef] = 0;
+        if (battlerAtk < gBattlersCount && gBattleMons[battlerAtk].hp > 0)
+        {
+            u16 hp = gBattleMons[battlerAtk].hp;
+            u16 newHp = (hp > reflect) ? hp - reflect : 0;
+
+            gBattleMons[battlerAtk].hp = newHp;
+            TcgCard_SetHp(GetBattlerMon(battlerAtk), newHp);
+            TcgEffect_ShowText(COMPOUND_STRING("Mirror Shell dealt\nequal damage!"), TRUE);
+        }
+    }
+
     switch (tcgEffect)
     {
     case EFFECT_TCG_INFLICT_POISON:
@@ -8165,6 +8184,30 @@ void TcgMove_ApplyPostAnimationEffect(enum BattlerId battlerAtk, enum BattlerId 
         break;
     case EFFECT_TCG_BENCH_SNIPER:
         TcgApplyBenchSniper(battlerAtk, battlerDef);
+        break;
+    case EFFECT_TCG_HEAL_USER:
+        {
+            u8 atkSide = GetBattlerSide(battlerAtk);
+            s8 coin = TcgMoveCoinRequirement(&ctx, infoAtk);
+            u16 maxHp, oldHp, newHp;
+
+            if (coin == 1 && !TcgCoinFlipDeferred())
+            {
+                TcgEffect_ShowNoEffect(atkSide, 0, TRUE);
+                break;
+            }
+            maxHp = gBattleMons[battlerAtk].maxHP;
+            oldHp = gBattleMons[battlerAtk].hp;
+            if (oldHp >= maxHp)
+            {
+                TcgEffect_ShowNoEffect(atkSide, 0, TRUE);
+                break;
+            }
+            newHp = (oldHp + 20 <= maxHp) ? (u16)(oldHp + 20) : maxHp;
+            gBattleMons[battlerAtk].hp = newHp;
+            TcgCard_SetHp(GetBattlerMon(battlerAtk), newHp);
+            TcgEffect_ShowHeal(atkSide, 0, newHp - oldHp, TRUE);
+        }
         break;
     case EFFECT_TCG_RULE_POST:
         // Handled above by TcgAttackRules_ApplyPost.
@@ -8452,6 +8495,19 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
         {
             u8 defSide = GetBattlerSide(ctx->battlerDef);
             u8 before = gTcgBattleState.slotEnergyCount[defSide][0];
+            s8 coin;
+
+            if (before == 0)
+            {
+                TcgEffect_ShowNoEffect(defSide, 0, TRUE);
+                break;
+            }
+            coin = TcgMoveCoinRequirement(ctx, infoAtk);
+            if (coin == 1 && !TcgCoinFlipDeferred())
+            {
+                TcgEffect_ShowNoEffect(defSide, 0, TRUE);
+                break;
+            }
             DiscardEnergyFromSlot(defSide, 0, 1);
             if (before > gTcgBattleState.slotEnergyCount[defSide][0])
                 TcgEffect_ShowEnergyDiscard(defSide, 0, before - gTcgBattleState.slotEnergyCount[defSide][0], TRUE);
@@ -8494,25 +8550,19 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
             TcgEffect_ShowBenchDamage(GetBattlerSide(ctx->battlerAtk), 0, selfDamage, TRUE);
         }
         break;
-    case EFFECT_TCG_HEAL_USER:
-        {
-            u16 maxHp = gBattleMons[ctx->battlerAtk].maxHP;
-            u16 oldHp = gBattleMons[ctx->battlerAtk].hp;
-            if (oldHp + 20 <= maxHp)
-                gBattleMons[ctx->battlerAtk].hp += 20;
-            else
-                gBattleMons[ctx->battlerAtk].hp = maxHp;
-            TcgCard_SetHp(GetBattlerMon(ctx->battlerAtk), gBattleMons[ctx->battlerAtk].hp);
-            if (gBattleMons[ctx->battlerAtk].hp > oldHp)
-                TcgEffect_ShowHeal(GetBattlerSide(ctx->battlerAtk), 0, gBattleMons[ctx->battlerAtk].hp - oldHp, TRUE);
-            else
-                TcgEffect_ShowNoEffect(GetBattlerSide(ctx->battlerAtk), 0, TRUE);
-        }
-        break;
     case EFFECT_TCG_DISABLE_MOVE:
-        gBattleMons[ctx->battlerDef].volatiles.disabledMove = gBattleMons[ctx->battlerDef].moves[0];
-        gBattleMons[ctx->battlerDef].volatiles.disableTimer = 2;
-        TcgEffect_ShowDisable(GetBattlerSide(ctx->battlerDef), 0, TRUE);
+        {
+            s8 coin = TcgMoveCoinRequirement(ctx, infoAtk);
+
+            if (coin == 1 && !TcgCoinFlipDeferred())
+            {
+                TcgEffect_ShowNoEffect(GetBattlerSide(ctx->battlerDef), 0, TRUE);
+                break;
+            }
+            gBattleMons[ctx->battlerDef].volatiles.disabledMove = gBattleMons[ctx->battlerDef].moves[0];
+            gBattleMons[ctx->battlerDef].volatiles.disableTimer = 2;
+            TcgEffect_ShowDisable(GetBattlerSide(ctx->battlerDef), 0, TRUE);
+        }
         break;
     case EFFECT_TCG_BLIND_TARGET:
         // Sandslash: the Defending Pokémon flips a coin before its next
@@ -8550,6 +8600,12 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
         break;
     default:
         break;
+    }
+
+    if (!ctx->aiCalc && dmg > 0 && gTcgBattleState.mirrorShellActive[ctx->battlerDef])
+    {
+        gTcgBattleState.mirrorShellReflectDamage[ctx->battlerDef] = (dmg > 255) ? 255 : (u8)dmg;
+        gTcgBattleState.mirrorShellActive[ctx->battlerDef] = 0;
     }
 
     return dmg;

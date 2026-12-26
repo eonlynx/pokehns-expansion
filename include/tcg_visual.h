@@ -57,6 +57,9 @@ bool32 TcgAnim_RequestPairWithArg(enum BattlerId attacker, enum BattlerId target
 void TcgAnim_StartTablePair(enum BattlerId attacker, enum BattlerId target, u16 animationId);
 bool32 TcgAnim_ChangesBackground(u16 animId);
 void TcgAnim_Reset(void);
+// Abort a live animation that exceeded its timeout, release its temporary
+// tiles/palettes, zero the visual task counters and restore battle visuals.
+void TcgAnim_AbortAndReset(void);
 // Universal post-animation cleanup. Always restores BG scroll, blend/window
 // registers, the battle textbox and the surrounding windows. It intentionally
 // does not depend on an animation whitelist: any custom/general animation may

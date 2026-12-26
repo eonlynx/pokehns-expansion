@@ -308,7 +308,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("ICE PUNCH"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 10,
         .type = TYPE_WATER,
@@ -619,7 +619,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("BIND"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 20,
         .type = TYPE_GRASS,
@@ -797,7 +797,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("ROLLING KICK"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 30,
         .type = TYPE_FIGHTING,
@@ -964,7 +964,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("BODY SLAM"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 30,
         .type = TYPE_WATER,
@@ -989,7 +989,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("WRAP"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 20,
         .type = TYPE_GRASS,
@@ -1108,7 +1108,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("POISON STING"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Poisoned."),
+            "Defending Pokémon is Poisoned."),
         .effect = EFFECT_TCG_INFLICT_POISON,
         .power = 40,
         .type = TYPE_GRASS,
@@ -1282,7 +1282,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("SING"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Asleep."),
+            "Defending Pokémon is Asleep."),
         .effect = EFFECT_TCG_INFLICT_SLEEP,
         .power = 0,
         .type = TYPE_NORMAL,
@@ -1309,7 +1309,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("SUPERSONIC"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Confused."),
+            "Defending Pokémon is Confused."),
         .effect = EFFECT_TCG_INFLICT_CONFUSION,
         .power = 0,
         .type = TYPE_WATER,
@@ -1546,7 +1546,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("ICE BEAM"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 20,
         .type = TYPE_WATER,
@@ -1592,7 +1592,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("PSYBEAM"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Confused."),
+            "Defending Pokémon is Confused."),
         .effect = EFFECT_TCG_INFLICT_CONFUSION,
         .power = 20,
         .type = TYPE_GRASS,
@@ -1614,7 +1614,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("BUBBLEBEAM"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 40,
         .type = TYPE_WATER,
@@ -1837,7 +1837,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("NASTY GOO"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 10,
         .type = TYPE_NORMAL,
@@ -2039,7 +2039,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("STUN SPORE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 20,
         .type = TYPE_GRASS,
@@ -2122,7 +2122,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("STRING SHOT"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 10,
         .type = TYPE_GRASS,
@@ -2192,7 +2192,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("THUNDERSHOCK"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 10,
         .type = TYPE_ELECTRIC,
@@ -2235,7 +2235,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("THUNDER WAVE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 10,
         .type = TYPE_ELECTRIC,
@@ -2483,7 +2483,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("MEDITATE"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage per\n"
-            "10 HP damage on this mon."),
+            "10 HP damage on this Pokémon."),
         .effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
         .power = 10,
         .type = TYPE_PSYCHIC,
@@ -2558,7 +2558,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("RAGE"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage per\n"
-            "10 HP damage on this mon."),
+            "10 HP damage on this Pokémon."),
         .effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
         .power = 10,
         .type = TYPE_FIGHTING,
@@ -2818,7 +2818,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("CONFUSE RAY"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Confused."),
+            "Defending Pokémon is Confused."),
         .effect = EFFECT_TCG_INFLICT_CONFUSION,
         .power = 10,
         .type = TYPE_PSYCHIC,
@@ -3169,7 +3169,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("LICK"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 10,
         .type = TYPE_PSYCHIC,
@@ -3192,7 +3192,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("SMOG"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Poisoned."),
+            "Defending Pokémon is Poisoned."),
         .effect = EFFECT_TCG_INFLICT_POISON,
         .power = 20,
         .type = TYPE_FIRE,
@@ -3213,7 +3213,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("SLUDGE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Poisoned."),
+            "Defending Pokémon is Poisoned."),
         .effect = EFFECT_TCG_INFLICT_POISON,
         .power = 30,
         .type = TYPE_GRASS,
@@ -3310,7 +3310,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("CLAMP"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 30,
         .type = TYPE_WATER,
@@ -3730,7 +3730,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("STUN NEEDLE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 30,
         .type = TYPE_NORMAL,
@@ -3762,7 +3762,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("BUBBLE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 10,
         .type = TYPE_WATER,
@@ -5674,7 +5674,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("POISON CLAWS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Poisoned."),
+            "Defending Pokémon is Poisoned."),
         .effect = EFFECT_TCG_INFLICT_POISON,
         .power = 10,
         .type = TYPE_NORMAL,
@@ -5866,7 +5866,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("TONGUE WRAP"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 10,
         .type = TYPE_NORMAL,
@@ -6068,7 +6068,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("RAMPAGE"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage per\n"
-            "10 HP damage on this mon."),
+            "10 HP damage on this Pokémon."),
         .effect = EFFECT_TCG_RAGE_DAMAGE_BOOST,
         .power = 20,
         .type = TYPE_NORMAL,
@@ -6171,7 +6171,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("TANTRUM"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Confused."),
+            "Defending Pokémon is Confused."),
         .effect = EFFECT_TCG_INFLICT_CONFUSION,
         .power = 50,
         .type = TYPE_FIGHTING,
@@ -6628,7 +6628,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("ROLL OVER"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Asleep."),
+            "Defending Pokémon is Asleep."),
         .effect = EFFECT_TCG_INFLICT_SLEEP,
         .power = 30,
         .type = TYPE_NORMAL,
@@ -7157,7 +7157,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("MYSTERIOUS P"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Confused."),
+            "Defending Pokémon is Confused."),
         .effect = EFFECT_TCG_INFLICT_CONFUSION,
         .power = 20,
         .type = TYPE_GRASS,
@@ -7258,7 +7258,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("WICKED JAB"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 20,
         .type = TYPE_FIGHTING,
@@ -8086,7 +8086,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("SPIT POISON"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Poisoned."),
+            "Defending Pokémon is Poisoned."),
         .effect = EFFECT_TCG_INFLICT_POISON,
         .power = 0,
         .type = TYPE_GRASS,
@@ -8754,7 +8754,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("SEETHING ANGER"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage per\n"
-            "10 HP damage on this mon."),
+            "10 HP damage on this Pokémon."),
         .effect = EFFECT_TCG_RULE_DAMAGE,
         .power = 20,
         .type = TYPE_FIGHTING,
@@ -8944,7 +8944,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("TWIDDLE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Asleep."),
+            "Defending Pokémon is Asleep."),
         // in theory this should mention 5 turns (gen6+)
         .effect = EFFECT_TCG_RULE_POST,
         .power = 0,
@@ -9072,7 +9072,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("SPARKING KIC"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 30,
         .type = TYPE_ELECTRIC,
@@ -9189,7 +9189,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("SLEEPING GAS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Asleep."),
+            "Defending Pokémon is Asleep."),
         .effect = EFFECT_TCG_INFLICT_SLEEP,
         .power = 0,
         .type = TYPE_PSYCHIC,
@@ -9214,7 +9214,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("FADE TO BLAC"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Confused."),
+            "Defending Pokémon is Confused."),
         .effect = EFFECT_TCG_INFLICT_CONFUSION,
         .power = 10,
         .type = TYPE_PSYCHIC,
@@ -9637,7 +9637,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("EERIE LIGHT"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Confused."),
+            "Defending Pokémon is Confused."),
         .effect = EFFECT_TCG_INFLICT_CONFUSION,
         .power = 0,
         .type = TYPE_PSYCHIC,
@@ -9681,7 +9681,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("BAD DREAMS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Asleep."),
+            "Defending Pokémon is Asleep."),
         .effect = EFFECT_TCG_RULE_POST,
         .power = 20,
         .type = TYPE_PSYCHIC,
@@ -9883,7 +9883,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("PSY HORROR"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Asleep."),
+            "Defending Pokémon is Asleep."),
         .effect = EFFECT_TCG_RULE_POST,
         .power = 30,
         .type = TYPE_PSYCHIC,
@@ -10044,7 +10044,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("AURORA WAVE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Confused."),
+            "Defending Pokémon is Confused."),
         .effect = EFFECT_TCG_INFLICT_CONFUSION,
         .power = 30,
         .type = TYPE_WATER,
@@ -11360,7 +11360,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("SUSPICIOUS S"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Confused."),
+            "Defending Pokémon is Confused."),
         .effect = EFFECT_TCG_INFLICT_CONFUSION,
         .power = 10,
         .type = TYPE_GRASS,
@@ -11991,7 +11991,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("PSYSHOCK"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 10,
         .type = TYPE_PSYCHIC,
@@ -14380,7 +14380,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("FREEZE DRY"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 30,
         .type = TYPE_WATER,
@@ -14545,7 +14545,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("RAINBOW POWDER"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Poisoned."),
+            "Defending Pokémon is Poisoned."),
         .effect = EFFECT_TCG_RULE_POST,
         .power = 20,
         .type = TYPE_GRASS,
@@ -14944,7 +14944,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("VENOM POWDER"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Poisoned."),
+            "Defending Pokémon is Poisoned."),
         .effect = EFFECT_TCG_RULE_POST,
         .power = 10,
         .type = TYPE_GRASS,
@@ -14997,7 +14997,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("THUNDER ATTA"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 30,
         .type = TYPE_ELECTRIC,
@@ -15485,7 +15485,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("STAR FREEZE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 20,
         .type = TYPE_WATER,
@@ -17259,7 +17259,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("CORROSIVE LIQUID"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 40,
         .type = TYPE_WATER,
@@ -17611,7 +17611,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("FOUL GAS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Poisoned."),
+            "Defending Pokémon is Poisoned."),
         .effect = EFFECT_TCG_RULE_POST,
         .power = 10,
         .type = TYPE_GRASS,
@@ -17796,7 +17796,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("CONFUSION GA"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Confused."),
+            "Defending Pokémon is Confused."),
         .effect = EFFECT_TCG_INFLICT_CONFUSION,
         .power = 20,
         .type = TYPE_GRASS,
@@ -17940,7 +17940,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("COLD BREATH"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Asleep."),
+            "Defending Pokémon is Asleep."),
         .effect = EFFECT_TCG_INFLICT_SLEEP,
         .power = 20,
         .type = TYPE_WATER,
@@ -18248,7 +18248,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("STUN GAS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Poisoned."),
+            "Defending Pokémon is Poisoned."),
         .effect = EFFECT_TCG_RULE_POST,
         .power = 20,
         .type = TYPE_GRASS,
@@ -19768,7 +19768,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("IRONGRIP"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
-            "Defending mon is Paralyzed."),
+            "Defending Pokémon is Paralyzed."),
         .effect = EFFECT_TCG_INFLICT_PARALYSIS,
         .power = 20,
         .type = TYPE_GRASS,

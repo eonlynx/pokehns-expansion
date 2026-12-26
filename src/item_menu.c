@@ -1067,12 +1067,9 @@ static void GetItemNameFromPocket(u8 *dest, enum Item itemId)
         const u8 *cardName = TcgCard_GetName(cardInfo);
         if (cardName != NULL)
         {
-            end = StringCopy(dest, cardName);
+            end = TcgFormatCardCode(cardInfo->cardId, dest);
             *end++ = CHAR_SPACE;
-            *end++ = CHAR_EXTRA_SYMBOL;
-            *end++ = CHAR_NO;
-            end = TcgFormatCardNumber(cardInfo->cardId, end);
-            *end = EOS;
+            end = StringCopy(end, cardName);
             PrependFontIdToFit(dest, end, FONT_NARROW, 88);
             return;
         }

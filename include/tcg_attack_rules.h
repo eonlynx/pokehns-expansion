@@ -25,6 +25,16 @@ enum TcgAttackDamageKind
     TCG_DMG_POLTERGEIST,       // p0 damage per Trainer in the opponent's hand
     TCG_DMG_HALF_HP,           // half of the defender's remaining HP, rounded up to 10
     TCG_DMG_OWN_DAMAGE,        // damage equal to the attacker's own damage counters (cap p0)
+    TCG_DMG_BENCH_NIDO,        // p0 bonus per Nido-family Basic/Evolution on own Bench
+    TCG_DMG_NIDOKING_PLAY,     // p0 bonus per Nidoking in own play area
+    TCG_DMG_SELF_CONFUSED,     // p0 bonus while the attacker is Confused
+    TCG_DMG_BENCH_MAGNET,      // p0 bonus per Magnemite/Magneton on own Bench
+    TCG_DMG_VOLTORB_PLAY,      // p0 bonus per Voltorb in either play area
+    TCG_DMG_OPP_PRIZES,        // p0 bonus per Prize card the opponent has taken
+    TCG_DMG_OPP_PSYCHIC_ENERGY,// p0 per Psychic Energy attached to opponent's field
+    TCG_DMG_DEF_ENERGY,        // p0 per Energy attached to the Defending Pokemon
+    TCG_DMG_BENCH_COUNT,       // p0 bonus per own Benched Pokemon
+    TCG_DMG_FOOD_COUNTERS,     // p0 per Food counter on the attacker (consumes them)
 };
 
 enum TcgAttackCoinSource
@@ -94,6 +104,11 @@ enum TcgAttackPostKind
     TCG_POST_EAT,               // heal p0; if full HP deal p1 to foe Active
     TCG_POST_ROCK_BLAST,        // discard up to p0 Fighting Energy, p1 bench damage per card
     TCG_POST_DEVOLVE_FOE,       // return the top Evolution card of foe Active to its hand
+    TCG_POST_CONFUSE_BOTH,      // confuse both Active Pokemon after damage
+    TCG_POST_SELF_CONFUSION,    // p0 condition; confuse the attacker
+    TCG_POST_MIRROR_SHELL,      // reflect the next attack damage back to its attacker
+    TCG_POST_ENERGY_CONTROL,    // p0 condition; move 1 foe Energy between foe Pokemon
+    TCG_POST_DISCARD_OWN_ENERGY,// p0 condition, p1 count; discard own attached Energy
 };
 
 enum TcgAttackCondition
