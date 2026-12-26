@@ -19,6 +19,7 @@ extern EWRAM_DATA struct TcgHand gTcgHand;
 void TcgHand_Reset(void);
 bool8 TcgHand_AddCard(u16 cardId);
 bool8 TcgHand_ReturnCard(u16 cardId);
+bool8 TcgHand_InsertCard(u16 cardId, u8 index);
 bool8 TcgHand_RemoveAt(u8 index);
 u16 TcgHand_GetCard(u8 index);
 u8 TcgHand_GetCount(void);

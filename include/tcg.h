@@ -255,6 +255,7 @@ struct TcgBattleState {
     u16 pendingPlacedCard;
     u8 pendingPlacedSlot;
     u16 pendingFieldCard;
+    u8 pendingHandCardIndex;        // Original hand slot of the removed pending card, 0xFF if none
     u8 pendingFieldAction;
     u8 pendingSwitchDamageSide;
     u8 pendingSwitchDamageSlot;
@@ -489,6 +490,7 @@ bool8 CanBuildCustomDeck(const struct TcgCustomDeck *deck);
 bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId);
 void RestorePlayerPartyAfterBattle(void);
 void UpdateTcgBenchHealthboxes(void);
+void TcgBench_PlaySlotFeedback(u8 side, u8 slot);
 void TcgBench_SetGroupPriority(u8 priority);
 void TcgBench_RestoreGroupPriority(void);
 void ResetTcgBenchIcons(void);

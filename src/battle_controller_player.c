@@ -691,13 +691,26 @@ static void TcgPlayerFlow_Recover(enum BattlerId battler)
     // recovery never loses a card.
     if (gTcgBattleState.pendingTrainerCard != 0
      && (kind != TCG_FLOW_WAIT_TRAINER || stage < TCG_FLOW_STAGE_RESOLVING))
+    {
         Tcg_ReturnPendingCardToHand();
+    }
+    else if (gTcgBattleState.pendingTrainerCard == 0
+          && gTcgBattleState.pendingFieldCard != 0
+          && (gTcgBattleState.pendingFieldAction == TCG_FIELD_ACTION_PLACE_BASIC
+           || gTcgBattleState.pendingFieldAction == TCG_FIELD_ACTION_EVOLVE
+           || gTcgBattleState.pendingFieldAction == TCG_FIELD_ACTION_SETUP_ACTIVE))
+    {
+        if (!TcgHand_InsertCard(gTcgBattleState.pendingFieldCard,
+                                gTcgBattleState.pendingHandCardIndex))
+            RecordDiscardedCard(B_SIDE_PLAYER, gTcgBattleState.pendingFieldCard);
+    }
     gTcgBattleState.pendingTrainerCard = 0;
     gTcgBattleState.pendingTrainerTarget = 0;
     memset(gTcgBattleState.pendingTrainerSelections, 0,
            sizeof(gTcgBattleState.pendingTrainerSelections));
     gTcgBattleState.pendingTrainerSelectionCount = 0;
     gTcgBattleState.pendingFieldCard = 0;
+    gTcgBattleState.pendingHandCardIndex = 0xFF;
     gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
     gTcgBattleState.pendingPowerId = 0;
     gTcgBattleState.pendingPowerSourceSlot = 0;
@@ -1028,9 +1041,13 @@ static u8 Tcg_FindFirstTrainerTarget(u16 cardId)
 
 static void Tcg_ReturnPendingCardToHand(void)
 {
-    if (gTcgBattleState.pendingTrainerCard != 0
-     && !TcgHand_ReturnCard(gTcgBattleState.pendingTrainerCard))
-        RecordDiscardedCard(B_SIDE_PLAYER, gTcgBattleState.pendingTrainerCard);
+    if (gTcgBattleState.pendingTrainerCard != 0)
+    {
+        if (!TcgHand_InsertCard(gTcgBattleState.pendingTrainerCard,
+                                gTcgBattleState.pendingHandCardIndex))
+            RecordDiscardedCard(B_SIDE_PLAYER, gTcgBattleState.pendingTrainerCard);
+        gTcgBattleState.pendingHandCardIndex = 0xFF;
+    }
     gTcgBattleState.pendingTrainerCard = 0;
     gTcgBattleState.pendingTrainerTarget = 0;
     memset(gTcgBattleState.pendingTrainerSelections, 0,
@@ -1261,9 +1278,9 @@ static void Task_TcgTrainerActivate(u8 taskId)
                 if (gBattlerSpriteIds[targetBattler] < MAX_SPRITES && gSprites[gBattlerSpriteIds[targetBattler]].inUse)
                     DoBounceEffect(targetBattler, BOUNCE_MON, 7, 1);
             }
-            else if (gHealthboxSpriteIds[targetBattler] < MAX_SPRITES && gSprites[gHealthboxSpriteIds[targetBattler]].inUse)
+            else
             {
-                DoBounceEffect(targetBattler, BOUNCE_HEALTHBOX, 7, 1);
+                TcgBench_PlaySlotFeedback(targetSide, target);
             }
 
             u8 line[64];
@@ -1292,6 +1309,7 @@ static void Task_TcgTrainerActivate(u8 taskId)
                sizeof(gTcgBattleState.pendingTrainerSelections));
         gTcgBattleState.pendingTrainerSelectionCount = 0;
         gTcgBattleState.pendingFieldCard = 0;
+        gTcgBattleState.pendingHandCardIndex = 0xFF;
         gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
         gTcgBattleState.fieldTargetBlinkState = 0;
         TcgTurn_SetBusy(FALSE);
@@ -1506,9 +1524,8 @@ static void Task_TcgPlayerPowerAnimation(u8 taskId)
         else
         {
             // A Bench Power is represented only by its own bench-slot
-            // feedback; do not animate the visible Active.
-            if (gHealthboxSpriteIds[2] < MAX_SPRITES && gSprites[gHealthboxSpriteIds[2]].inUse)
-                DoBounceEffect(2, BOUNCE_HEALTHBOX, 7, 1);
+            // feedback; do not animate the visible Active or the shared frame.
+            TcgBench_PlaySlotFeedback(B_SIDE_PLAYER, slot);
         }
         data[0] = 1;
         break;
@@ -1938,8 +1955,6 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
             PlaySE(SE_M_STAT_INCREASE);
             if (slot == 0)
                 DoBounceEffect(0, BOUNCE_MON, 7, 1);
-            else if (gHealthboxSpriteIds[2] < MAX_SPRITES && gSprites[gHealthboxSpriteIds[2]].inUse)
-                DoBounceEffect(2, BOUNCE_HEALTHBOX, 7, 1);
             UpdateTcgBenchHealthboxes();
             {
                 u8 eType = gTcgBattleState.lastGeneratedEnergyType[B_SIDE_PLAYER];
@@ -2566,6 +2581,7 @@ static void TcgPlayer_UseWildShortcut(enum BattlerId battler, u8 slot)
     sTcgFieldSelectCard = 0;
     sPlayerInitialFieldSelectionActive = FALSE;
     gTcgBattleState.pendingFieldCard = 0;
+    gTcgBattleState.pendingHandCardIndex = 0xFF;
     gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
 
     PlaySE(SE_SELECT);
@@ -2686,7 +2702,12 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
 
         if (sTcgFieldSelectAction == TCG_FIELD_ACTION_PLACE_BASIC
          || sTcgFieldSelectAction == TCG_FIELD_ACTION_EVOLVE)
-            TcgHand_AddCard(sTcgFieldSelectCard);
+        {
+            if (!TcgHand_InsertCard(sTcgFieldSelectCard,
+                                    gTcgBattleState.pendingHandCardIndex))
+                RecordDiscardedCard(B_SIDE_PLAYER, sTcgFieldSelectCard);
+            gTcgBattleState.pendingHandCardIndex = 0xFF;
+        }
         else if (sTcgFieldSelectAction == TCG_FIELD_ACTION_TRAINER_TARGET)
         {
             Tcg_ReturnPendingCardToHand();
@@ -2700,6 +2721,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
         }
 
         gTcgBattleState.pendingFieldCard = 0;
+        gTcgBattleState.pendingHandCardIndex = 0xFF;
         gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
         sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
         sTcgFieldSelectCard = 0;
@@ -3212,6 +3234,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
             gTcgBattleState.pendingPlacedCard = sTcgFieldSelectCard;
             gTcgBattleState.pendingPlacedSlot = slot;
             gTcgBattleState.pendingFieldCard = 0;
+            gTcgBattleState.pendingHandCardIndex = 0xFF;
             gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectCard = 0;
@@ -3246,6 +3269,12 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
                 case TCG_EVOLVE_POWER_BLOCKED:
                     TcgFieldSelection_ShowErrorAndPrompt(TCG_TEXT_EVOLVE_POWER_BLOCKED);
                     break;
+                case TCG_EVOLVE_NO_TARGET:
+                    if (slot > 0 && !TcgPlayer_BenchSlotAlive(slot))
+                        TcgFieldSelection_ShowErrorAndPrompt(TCG_TEXT_BENCH_EMPTY);
+                    else
+                        TcgFieldSelection_ShowErrorAndPrompt(TCG_TEXT_CANNOT_EVOLVE_TARGET);
+                    break;
                 case TCG_EVOLVE_NO_MATCH:
                     TcgFieldSelection_ShowEvolveError(slot, sTcgFieldSelectCard);
                     break;
@@ -3265,6 +3294,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
 
             PlaySE(SE_SELECT);
             gTcgBattleState.pendingFieldCard = 0;
+            gTcgBattleState.pendingHandCardIndex = 0xFF;
             gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectCard = 0;
@@ -3291,6 +3321,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
             }
 
             gTcgBattleState.pendingFieldCard = 0;
+            gTcgBattleState.pendingHandCardIndex = 0xFF;
             gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectCard = 0;

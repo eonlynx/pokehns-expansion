@@ -85,6 +85,35 @@ static int sStatusSetCalls;
 static int sConfusionSetCalls;
 static int sCoinFlipCalls;
 
+#define TEST_CAPTURED_MESSAGES 8
+static char sCapturedMessages[TEST_CAPTURED_MESSAGES][96];
+static int sCapturedMessageCount;
+static int sCoinFlipDeferredCalls;
+static int sNoEffectCalls;
+static u8 sNoEffectSlot;
+
+static void ResetCapturedMessages(void)
+{
+    memset(sCapturedMessages, 0, sizeof(sCapturedMessages));
+    sCapturedMessageCount = 0;
+    sCoinFlipDeferredCalls = 0;
+    sNoEffectCalls = 0;
+    sNoEffectSlot = 0;
+}
+
+static void CaptureTestMessage(const u8 *text)
+{
+    int index = sCapturedMessageCount;
+
+    if (text == NULL || index >= TEST_CAPTURED_MESSAGES)
+    {
+        sCapturedMessageCount++;
+        return;
+    }
+    snprintf(sCapturedMessages[index], sizeof(sCapturedMessages[index]), "%s", (const char *)text);
+    sCapturedMessageCount++;
+}
+
 static struct TcgCardInfo sCardInfoStorage;
 const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {{0}};
 
@@ -119,6 +148,12 @@ const struct TcgCardInfo *GetTcgCardInfo(u16 cardId)
     case CARD_BULBASAUR_LV12:
         info->cardType = CARD_TYPE_POKEMON_BASIC;
         info->species = SPECIES_BULBASAUR;
+        info->energyType = ENERGY_GRASS;
+        break;
+    case CARD_ODDISH_LV8:
+    case CARD_ODDISH_LV21:
+        info->cardType = CARD_TYPE_POKEMON_BASIC;
+        info->species = SPECIES_ODDISH;
         info->energyType = ENERGY_GRASS;
         break;
     case CARD_IVYSAUR_LV20:
@@ -322,8 +357,13 @@ void TcgStatus_SetConfusion(enum BattlerId battler, u8 turns)
 }
 void TcgClearBattlerEffects(enum BattlerId battler) { (void)battler; }
 void Tcg_ShowBattlerText(enum BattlerId battler, const u8 *suffix) { (void)battler; (void)suffix; }
-bool32 TcgCoinFlipDeferred(void) { return sCoinFlip; }
-void TcgEffect_ShowText(const u8 *text, bool8 deferred) { (void)text; (void)deferred; }
+bool32 TcgCoinFlipDeferred(void)
+{
+    sCoinFlipDeferredCalls++;
+    CaptureTestMessage(sCoinFlip ? TCG_TEXT_COIN_HEADS : TCG_TEXT_COIN_TAILS);
+    return sCoinFlip;
+}
+void TcgEffect_ShowText(const u8 *text, bool8 deferred) { (void)deferred; CaptureTestMessage(text); }
 void TcgEffect_ShowDraw(u8 side, u8 count, bool8 deferred) { (void)side; (void)count; (void)deferred; }
 void TcgEffect_ShowHeal(u8 side, u8 slot, u16 amount, bool8 deferred) { (void)side; (void)slot; (void)amount; (void)deferred; }
 void TcgEffect_ShowEnergyDiscard(u8 side, u8 slot, u8 count, bool8 deferred) { (void)side; (void)slot; (void)count; (void)deferred; }
@@ -336,7 +376,15 @@ void TcgEffect_ShowBlind(u8 side, u8 slot, bool8 deferred) { (void)side; (void)s
 void TcgEffect_ShowSelfDamage(u8 side, u8 slot, u16 amount, bool8 deferred) { (void)side; (void)slot; (void)amount; (void)deferred; }
 void TcgEffect_ShowBoost(u8 side, u8 slot, u16 amount, bool8 deferred) { (void)side; (void)slot; (void)amount; (void)deferred; }
 void TcgEffect_ShowStatus(u8 side, u8 slot, const u8 *suffix, bool8 deferred) { (void)side; (void)slot; (void)suffix; (void)deferred; }
-void TcgEffect_ShowNoEffect(u8 side, u8 slot, bool8 deferred) { (void)side; (void)slot; (void)deferred; }
+void TcgEffect_ShowNoEffect(u8 side, u8 slot, bool8 deferred)
+{
+    (void)side;
+    (void)deferred;
+    sNoEffectCalls++;
+    sNoEffectSlot = slot;
+    CaptureTestMessage(slot == 0xFF ? TCG_TEXT_NO_EFFECT
+                                    : COMPOUND_STRING("It had no effect on <slot>!"));
+}
 void TcgRefreshPuppetMasterMoves(void) {}
 void TcgSetFieldCardStack(u8 side, u8 slot, u16 cardId) { gTcgBattleState.fieldCardStack[side][slot][0] = cardId; gTcgBattleState.fieldCardDepth[side][slot] = 1; }
 void TcgPushFieldCard(u8 side, u8 slot, u16 cardId) { gTcgBattleState.fieldCardStack[side][slot][gTcgBattleState.fieldCardDepth[side][slot]++] = cardId; }
@@ -407,8 +455,8 @@ void TcgMessage_PrepareWindow(u8 windowId) { (void)windowId; }
 void TcgMessage_Print(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
 u32 TcgMessage_GetProgressAge(void) { return 0; }
 bool32 TcgMessage_IsBusyRaw(void) { return FALSE; }
-void TcgEffect_ResetMessages(void) {}
-void TcgEffect_QueueMessage(const u8 *text) { (void)text; }
+void TcgEffect_ResetMessages(void) { ResetCapturedMessages(); }
+void TcgEffect_QueueMessage(const u8 *text) { CaptureTestMessage(text); }
 void TcgEffect_FlushMessages(void) {}
 void PlaySE(u16 songId) { (void)songId; }
 u16 Random(void) { return 0; }
@@ -502,6 +550,7 @@ void ZeroMonData(struct Pokemon *mon) { if (mon != NULL) memset(mon, 0, sizeof(*
 static void ResetTestState(void)
 {
     memset(&gTcgBattleState, 0, sizeof(gTcgBattleState));
+    gTcgBattleState.pendingHandCardIndex = 0xFF;
     memset(&gTcgHand, 0, sizeof(gTcgHand));
     memset(gParties, 0, sizeof(gParties));
     memset(gPartiesCount, 0, sizeof(gPartiesCount));
@@ -514,6 +563,7 @@ static void ResetTestState(void)
     sStatusSetCalls = 0;
     sConfusionSetCalls = 0;
     sCoinFlipCalls = 0;
+    ResetCapturedMessages();
 }
 
 static void TestHandBounds(void)
@@ -526,6 +576,18 @@ static void TestHandBounds(void)
     Check(TcgHand_RemoveAt(4), "middle card can be removed");
     Check(TcgHand_GetCount() == TCG_HAND_MAX - 1, "remove shifts count by one");
     Check(TcgHand_GetCard(4) == CARD_BULBASAUR_LV12 + 5, "remove shifts following cards left");
+
+    TcgHand_Reset();
+    TcgHand_AddCard(CARD_POTION);
+    TcgHand_AddCard(CARD_BILL);
+    TcgHand_AddCard(CARD_BULBASAUR_LV12);
+    Check(TcgHand_RemoveAt(0), "first card can be removed before restoring it");
+    Check(TcgHand_InsertCard(CARD_POTION, 0), "removed card reinserts at its original slot");
+    Check(TcgHand_GetCount() == 3
+       && TcgHand_GetCard(0) == CARD_POTION
+       && TcgHand_GetCard(1) == CARD_BILL
+       && TcgHand_GetCard(2) == CARD_BULBASAUR_LV12,
+          "reinserting a removed hand card restores its exact order instead of appending to the tail");
 }
 
 static void TestHandCardConservationAtLimit(void)
@@ -795,8 +857,11 @@ static void TestTrainerSelectionListsAndCancel(void)
 
     ResetTestState();
     TcgHand_Reset();
+    TcgHand_AddCard(CARD_POTION);
     TcgHand_AddCard(CARD_BILL);
+    TcgHand_RemoveAt(0);
     gTcgBattleState.pendingTrainerCard = CARD_POTION;
+    gTcgBattleState.pendingHandCardIndex = 0;
     gTcgBattleState.pendingTrainerTarget = 2;
     gTcgBattleState.pendingFieldCard = CARD_POTION;
     gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_TRAINER_TARGET;
@@ -804,9 +869,12 @@ static void TestTrainerSelectionListsAndCancel(void)
     gTcgBattleState.pendingTrainerSelectionCount = 1;
     TcgTurn_SetBusy(TRUE);
     TcgTrainerCards_CancelPendingUse(B_SIDE_PLAYER);
-    Check(TcgHand_GetCount() == 2 && TcgHand_GetCard(1) == CARD_POTION,
-          "cancelling a pending Trainer returns it to hand");
+    Check(TcgHand_GetCount() == 2
+       && TcgHand_GetCard(0) == CARD_POTION
+       && TcgHand_GetCard(1) == CARD_BILL,
+          "cancelling a pending Trainer restores it to its original hand slot");
     Check(gTcgBattleState.pendingTrainerCard == 0
+       && gTcgBattleState.pendingHandCardIndex == 0xFF
        && gTcgBattleState.pendingTrainerTarget == 0
        && gTcgBattleState.pendingFieldCard == 0
        && gTcgBattleState.pendingFieldAction == TCG_FIELD_ACTION_NONE
@@ -1069,6 +1137,78 @@ static void TestAttackRuleDamageScalingInHost(void)
     SetHostSlot(B_SIDE_PLAYER, 1, CARD_KOFFING_LV13);
     SetHostSlot(B_SIDE_OPPONENT, 1, CARD_KOFFING_LV13);
     Check(ModifyHostRule(CARD_DARK_WEEZING, 0, 20) == 60, "Mass Explosion scales with Koffing/Weezing in play");
+}
+
+static void TestSproutSearchNarrationInHost(void)
+{
+    const struct TcgAttackRule *rule = TcgAttackRules_Get(CARD_ODDISH_LV8, 1);
+    const struct TcgAttackRule *surrogateRule = TcgAttackRules_Get(440, 1);
+
+    Check(rule != NULL
+       && rule->postKind == TCG_POST_SEARCH_DECK
+       && rule->pp[0] == 6
+       && rule->pp[2] == TCG_COND_HEADS,
+          "Sprout card 41 searches the deck for a matching Basic only on Heads");
+    Check(surrogateRule != NULL
+       && surrogateRule->postKind == TCG_POST_SEARCH_DECK
+       && surrogateRule->pp[0] == 6
+       && surrogateRule->pp[2] == TCG_COND_HEADS,
+          "Sprout surrogate card 440 shares the matching-Basic Heads search rule");
+
+    // Tails: the flip line is the whole narration; no bogus "on Oddish" line.
+    ResetTestState();
+    TcgHand_Reset();
+    CreateTempMonFromCardId(&gParties[B_TRAINER_PLAYER][0], CARD_ODDISH_LV8);
+    gPartiesCount[B_TRAINER_PLAYER] = 1;
+    gTcgBattleState.playerDeckRemaining[0] = CARD_BULBASAUR_LV12;
+    gTcgBattleState.playerDeckRemainingCount = 1;
+    sCoinFlip = FALSE;
+    TcgAttackRules_ApplyPost(rule, B_BATTLER_0, B_BATTLER_1);
+    Check(sCoinFlipDeferredCalls == 1, "Sprout flips its coin once on Tails");
+    Check(sCapturedMessageCount == 1
+       && strcmp(sCapturedMessages[0], (const char *)TCG_TEXT_COIN_TAILS) == 0,
+          "Sprout Tails queues only the coin flip line");
+    Check(sNoEffectCalls == 0,
+          "Sprout Tails does not append a misleading no-effect-on-Oddish line");
+    Check(gTcgBattleState.playerDeckRemainingCount == 1,
+          "Sprout Tails leaves the deck untouched");
+
+    // Heads with no matching Basic: generic failure, never "on Oddish".
+    ResetTestState();
+    TcgHand_Reset();
+    CreateTempMonFromCardId(&gParties[B_TRAINER_PLAYER][0], CARD_ODDISH_LV8);
+    gPartiesCount[B_TRAINER_PLAYER] = 1;
+    gTcgBattleState.playerDeckRemaining[0] = CARD_BULBASAUR_LV12;
+    gTcgBattleState.playerDeckRemainingCount = 1;
+    sCoinFlip = TRUE;
+    TcgAttackRules_ApplyPost(rule, B_BATTLER_0, B_BATTLER_1);
+    Check(sCoinFlipDeferredCalls == 1, "Sprout flips its coin once on Heads");
+    Check(sCapturedMessageCount == 2
+       && strcmp(sCapturedMessages[0], (const char *)TCG_TEXT_COIN_HEADS) == 0
+       && strcmp(sCapturedMessages[1], (const char *)TCG_TEXT_NO_EFFECT) == 0,
+          "Sprout Heads with no matching Basic queues coin flip then generic no-effect");
+    Check(sNoEffectCalls == 1 && sNoEffectSlot == 0xFF,
+          "Sprout unmatched search has no field target name");
+    Check(gTcgBattleState.playerDeckRemainingCount == 1
+       && gTcgBattleState.playerDeckRemaining[0] == CARD_BULBASAUR_LV12,
+          "Sprout unmatched search leaves the deck unchanged");
+
+    // Heads with a matching Basic Benches that card.
+    ResetTestState();
+    TcgHand_Reset();
+    CreateTempMonFromCardId(&gParties[B_TRAINER_PLAYER][0], CARD_ODDISH_LV8);
+    gPartiesCount[B_TRAINER_PLAYER] = 1;
+    gTcgBattleState.playerDeckRemaining[0] = CARD_ODDISH_LV8;
+    gTcgBattleState.playerDeckRemainingCount = 1;
+    sCoinFlip = TRUE;
+    TcgAttackRules_ApplyPost(rule, B_BATTLER_0, B_BATTLER_1);
+    Check(sCapturedMessageCount == 2
+       && strcmp(sCapturedMessages[0], (const char *)TCG_TEXT_COIN_HEADS) == 0
+       && strstr(sCapturedMessages[1], "Basic") != NULL,
+          "Sprout Heads with a matching Basic queues coin flip then placement line");
+    Check(gTcgBattleState.playerDeckRemainingCount == 0
+       && gParties[B_TRAINER_PLAYER][1].cardId == CARD_ODDISH_LV8,
+          "Sprout benches the matching Basic from the deck");
 }
 
 static char *ReadSourceFile(const char *path)
@@ -1566,6 +1706,10 @@ static void TestTcgBattleResolutionHooksInHost(void)
         Check(strstr(mainSrc, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())\n            return;") != NULL
            && strstr(mainSrc, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())\n            return;") < strstr(mainSrc, "TcgMessage_ResetForBattleEnd();"),
               "battle end waits for bounded TCG narration before resetting the message owner and fading");
+        Check(strstr(mainSrc, "case FIRST_TURN_EVENTS_END:\n        // TCG turn-start/placement narration owns the message window until it\n        // drains; clearing here would deactivate the printer under the message\n        // task and make the queue jump to its next line early.\n        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())\n            return;") != NULL,
+              "first-turn setup waits for TCG narration before clearing B_WIN_MSG");
+        Check(strstr(mainSrc, "void BattleTurnPassed(void)\n{\n    s32 i;\n\n    // The TCG message queue owns B_WIN_MSG across turns. Clearing/deactivating\n    // the window here while a queued effect line is still printing made the\n    // task see the printer disappear and advance to the next line mid-message\n    // (for example Sprout's coin flip being replaced before it finished).\n    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())\n        return;") != NULL,
+              "BattleTurnPassed waits for TCG narration before clearing B_WIN_MSG");
         Check(strstr(mainSrc, "RestorePlayerPartyAfterBattle();") != NULL,
               "battle main restores the TCG party on return to the overworld");
         Check(strstr(mainSrc, "TcgBattle_ResetAllRuntimeState();") != NULL,
@@ -2594,7 +2738,8 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "if (!TcgTrainerRules_CanUse(cardId, B_SIDE_PLAYER))") != NULL
            && strstr(party, "TcgTrainerRules_GetFailureText(cardId, B_SIDE_PLAYER);") != NULL
            && strstr(party, "SyncTcgHandToPartyMenu();") != NULL
-           && strstr(party, "gTcgBattleState.pendingTrainerCard = cardId;\n            gTcgBattleState.pendingTrainerTarget = 0;\n            TcgHand_RemoveAt(handIndex);") != NULL
+           && strstr(party, "gTcgBattleState.pendingTrainerCard = cardId;\n            gTcgBattleState.pendingTrainerTarget = 0;\n            gTcgBattleState.pendingHandCardIndex = handIndex;\n            TcgHand_RemoveAt(handIndex);") != NULL
+           && strstr(party, "TcgHand_InsertCard(cardId, gTcgBattleState.pendingHandCardIndex);") != NULL
            && strstr(party, "if (TcgField_FindBenchSlot(B_SIDE_PLAYER) == 0xFF)") != NULL
            && strstr(party, "gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_PLACE_BASIC;") != NULL
            && strstr(party, "? TCG_FIELD_ACTION_PLACE_BASIC : TCG_FIELD_ACTION_SETUP_ACTIVE;") != NULL
@@ -4910,6 +5055,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     char *battleAnimSrc = ReadSourceFile("src/battle_anim.c");
     char *battleAnimUtil = ReadSourceFile("src/battle_anim_utility_funcs.c");
     char *battleGfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
+    char *tcgTrainerCards = ReadSourceFile("src/tcg_trainer_cards.c");
     char *spriteSrc = ReadSourceFile("src/sprite.c");
 
     Check(tcgSrc != NULL && tcgText != NULL && tcgMessage != NULL
@@ -4918,7 +5064,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
        && battleMain != NULL && playerController != NULL
        && opponentController != NULL && reshow != NULL
        && battleAnimSrc != NULL && battleAnimUtil != NULL
-       && battleGfxSfx != NULL && spriteSrc != NULL,
+       && battleGfxSfx != NULL && tcgTrainerCards != NULL && spriteSrc != NULL,
           "battle text/presentation fix sources are readable");
 
     if (tcgSrc != NULL && tcgVisual != NULL && battleUtil != NULL
@@ -5096,6 +5242,12 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
 
     if (tcgText != NULL)
     {
+        Check(strstr(tcgText, "const u8 TCG_TEXT_DISABLED_PREFIX[] = _(\"{COLOR 11}{SHADOW 15}\");") != NULL
+           && CountSubstring(tcgText, "{COLOR 11}{SHADOW 15}") == 7
+           && strstr(tcgText, "{COLOR 8}{SHADOW 0}") == NULL,
+              "unavailable moves, FIGHT and ENERGY keep the normal window style with a light gray foreground");
+        Check(strstr(tcgText, "const u8 TCG_TEXT_RETREAT_LABEL[] = _(\"RETREAT\");") != NULL,
+              "Retreat uses the uppercase move-label style");
         Check(strstr(tcgText, "const u8 *TcgCard_GetName(const struct TcgCardInfo *info)") != NULL
            && strstr(tcgText, "if (info->name != NULL)\n        return info->name;") != NULL
            && strstr(tcgText, "return GetItemName((enum Item)info->equivItemId);") != NULL
@@ -5154,6 +5306,30 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
               "TCG table animations sync battle-script battler globals so ItemSteal targets the card owner's Active");
     }
 
+    if (battleInterface != NULL && playerController != NULL
+     && opponentController != NULL && tcgVisual != NULL)
+    {
+        Check(strstr(battleInterface, "void TcgBench_PlaySlotFeedback(u8 side, u8 slot)") != NULL
+           && strstr(battleInterface, "static void Task_TcgBenchFeedback(u8 taskId)") != NULL
+           && strstr(battleInterface, "if (++sTcgBenchFeedbackFrame > TCG_BENCH_FEEDBACK_FRAMES)") != NULL
+           && strstr(playerController, "DoBounceEffect(2,") == NULL
+           && strstr(playerController, "DoBounceEffect(3,") == NULL
+           && strstr(opponentController, "DoBounceEffect(2 +") == NULL
+           && strstr(opponentController, "DoBounceEffect(3,") == NULL
+           && strstr(tcgVisual, "DoBounceEffect(2 +") == NULL,
+              "TCG Bench feedback bounces the slot icon/HP with a finite task and never slides the shared Bench frame");
+    }
+
+    if (playerController != NULL && tcgTrainerCards != NULL)
+    {
+        Check(strstr(playerController, "case TCG_EVOLVE_NO_TARGET:\n                    if (slot > 0 && !TcgPlayer_BenchSlotAlive(slot))\n                        TcgFieldSelection_ShowErrorAndPrompt(TCG_TEXT_BENCH_EMPTY);") != NULL,
+              "selecting an empty Bench slot with an evolution card reports That Bench slot is empty!");
+        Check(strstr(playerController, "if (!TcgHand_InsertCard(sTcgFieldSelectCard,\n                                    gTcgBattleState.pendingHandCardIndex))\n                RecordDiscardedCard(B_SIDE_PLAYER, sTcgFieldSelectCard);") != NULL
+           && strstr(playerController, "if (!TcgHand_InsertCard(gTcgBattleState.pendingTrainerCard,\n                                gTcgBattleState.pendingHandCardIndex))") != NULL
+           && strstr(tcgTrainerCards, "TcgHand_InsertCard(gTcgBattleState.pendingTrainerCard,") != NULL,
+              "cancelling an evolution or targeted Trainer card restores its exact original hand slot");
+    }
+
     if (battleInterface != NULL && tcgVisual != NULL)
     {
         Check(strstr(battleInterface, "gSprites[spriteId].data[1] = SPRITE_NONE;\n    gSprites[spriteId].data[2] = SPRITE_NONE;\n    AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL_NARROW, 0, 1, 0, 0, sHealthBoxTextColor, 0, text);") != NULL,
@@ -5179,6 +5355,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     free(battleAnimSrc);
     free(battleAnimUtil);
     free(battleGfxSfx);
+    free(tcgTrainerCards);
     free(spriteSrc);
 }
 
@@ -5269,6 +5446,7 @@ int main(void)
     RUN_TEST(TestTrainerRulesSleepPrecondition);
     RUN_TEST(TestAttackRuleTableMetadata);
     RUN_TEST(TestAttackRuleDamageScalingInHost);
+    RUN_TEST(TestSproutSearchNarrationInHost);
     RUN_TEST(TestTcgBattleResolutionHooksInHost);
     RUN_TEST(TestTcgOpponentControllersInHost);
     RUN_TEST(TestTcgFieldEvolutionPreservesEnergy);

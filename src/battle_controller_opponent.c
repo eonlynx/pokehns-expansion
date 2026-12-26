@@ -1116,10 +1116,8 @@ static void Task_OpponentTrainerCard(u8 taskId)
                              || targetType == TCG_TRAINER_TARGET_OPP_BENCH
                              || targetType == TCG_TRAINER_TARGET_OPP_ACTIVE)
                     ? B_SIDE_PLAYER : B_SIDE_OPPONENT;
-                u8 healthboxId = gHealthboxSpriteIds[2 + benchSide];
 
-                if (healthboxId < MAX_SPRITES && gSprites[healthboxId].inUse)
-                    DoBounceEffect(2 + benchSide, BOUNCE_HEALTHBOX, 7, 1);
+                TcgBench_PlaySlotFeedback(benchSide, 0xFF);
             }
 
             if (success)
@@ -1644,10 +1642,9 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
                                                    TcgPowerAnimation(info ? info->pokemonPowerId : 0));
                         data[12] = 1;
                     }
-                    else if (gHealthboxSpriteIds[3] < MAX_SPRITES
-                          && gSprites[gHealthboxSpriteIds[3]].inUse)
+                    else
                     {
-                        DoBounceEffect(3, BOUNCE_HEALTHBOX, 7, 1);
+                        TcgBench_PlaySlotFeedback(B_SIDE_OPPONENT, slot);
                     }
                 }
                 data[0] = 6;

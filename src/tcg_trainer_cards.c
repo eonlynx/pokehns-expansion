@@ -261,7 +261,8 @@ void TcgTrainerCards_CancelPendingUse(u8 side)
     if (side == B_SIDE_PLAYER)
     {
         if (gTcgBattleState.pendingTrainerCard != 0
-         && !TcgHand_ReturnCard(gTcgBattleState.pendingTrainerCard))
+         && !TcgHand_InsertCard(gTcgBattleState.pendingTrainerCard,
+                                gTcgBattleState.pendingHandCardIndex))
             RecordDiscardedCard(B_SIDE_PLAYER, gTcgBattleState.pendingTrainerCard);
         gTcgBattleState.pendingTrainerCard = 0;
     }
@@ -269,6 +270,7 @@ void TcgTrainerCards_CancelPendingUse(u8 side)
     {
         gTcgBattleState.pendingTrainerCard = 0;
     }
+    gTcgBattleState.pendingHandCardIndex = 0xFF;
     gTcgBattleState.pendingTrainerTarget = 0;
     gTcgBattleState.pendingFieldCard = 0;
     gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;

@@ -28,6 +28,22 @@ bool8 TcgHand_ReturnCard(u16 cardId)
     return TRUE;
 }
 
+bool8 TcgHand_InsertCard(u16 cardId, u8 index)
+{
+    u8 i;
+
+    if (cardId == 0 || gTcgHand.count >= TCG_HAND_MAX)
+        return FALSE;
+
+    if (index > gTcgHand.count)
+        index = gTcgHand.count;
+    for (i = gTcgHand.count; i > index; i--)
+        gTcgHand.cards[i] = gTcgHand.cards[i - 1];
+    gTcgHand.cards[index] = cardId;
+    gTcgHand.count++;
+    return TRUE;
+}
+
 bool8 TcgHand_RemoveAt(u8 index)
 {
     u8 i;

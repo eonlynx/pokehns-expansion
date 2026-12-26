@@ -1387,12 +1387,16 @@ static void RulePostSearchDeck(const struct TcgAttackRule *rule, u8 atk)
     if ((toBench && benchSlot == 0xFF)
      || (rule->pp[3] == 1 && RuleHandCount(side) >= TCG_HAND_MAX))
     {
-        TcgEffect_ShowNoEffect(side, 0, TRUE);
+        // Search/bench cards have no field target to name; never report the
+        // failure as "It had no effect on <attacker>!".
+        TcgEffect_ShowNoEffect(side, 0xFF, TRUE);
         return;
     }
-    if (!RuleConditionMet(rule->pp[2]) || !RuleSearchDeckCard(rule, side, attackerSpecies, &index))
+    if (!RuleConditionMet(rule->pp[2]))
+        return;
+    if (!RuleSearchDeckCard(rule, side, attackerSpecies, &index))
     {
-        TcgEffect_ShowNoEffect(side, 0, TRUE);
+        TcgEffect_ShowNoEffect(side, 0xFF, TRUE);
         return;
     }
     {

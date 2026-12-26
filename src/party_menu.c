@@ -4533,6 +4533,7 @@ static void CursorCb_SendMon(u8 taskId)
 
             gTcgBattleState.pendingTrainerCard = cardId;
             gTcgBattleState.pendingTrainerTarget = 0;
+            gTcgBattleState.pendingHandCardIndex = handIndex;
             TcgHand_RemoveAt(handIndex);
             gSelectedMonPartyId = PARTY_SIZE;
             gPartyMenuUseExitCallback = FALSE;
@@ -4553,6 +4554,7 @@ static void CursorCb_SendMon(u8 taskId)
                 return;
             }
 
+            gTcgBattleState.pendingHandCardIndex = handIndex;
             TcgHand_RemoveAt(handIndex);
             gTcgBattleState.pendingFieldCard = cardId;
             gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_PLACE_BASIC;
@@ -4566,6 +4568,7 @@ static void CursorCb_SendMon(u8 taskId)
 
         // Remove the card before resolving it: on-play Powers can return/draw
         // cards and would otherwise shift the hand index removed afterwards.
+        gTcgBattleState.pendingHandCardIndex = handIndex;
         TcgHand_RemoveAt(handIndex);
 
         if (info->cardType == CARD_TYPE_POKEMON_BASIC)
@@ -4589,7 +4592,8 @@ static void CursorCb_SendMon(u8 taskId)
             return;
         }
 
-        TcgHand_AddCard(cardId);
+        TcgHand_InsertCard(cardId, gTcgBattleState.pendingHandCardIndex);
+        gTcgBattleState.pendingHandCardIndex = 0xFF;
         SyncTcgHandToPartyMenu();
         PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
         DisplayPartyMenuMessage(sText_TcgCannotPlayCard, TRUE);

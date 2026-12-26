@@ -1073,15 +1073,11 @@ void TcgEnergy_PlayAttachAnimation(u8 side, u8 slot, u8 energyType)
     TCG_LOG("[TCG-ENERGY] attachAnim side=%d slot=%d type=%d anim=%d",
             side, slot, energyType, TcgEnergy_GetAnimation(energyType));
 
-    // Bench slots have no full battler sprite. Use only the shared bench
-    // healthbox feedback; never animate the visible Active as if the Energy
-    // had been attached there.
+    // Bench slots have no full battler sprite. Bounce only that slot's icon and
+    // HP label; never the shared Bench frame or the visible Active.
     if (slot > 0)
     {
-        u8 healthboxId = gHealthboxSpriteIds[2 + side];
-
-        if (healthboxId < MAX_SPRITES && gSprites[healthboxId].inUse)
-            DoBounceEffect(2 + side, BOUNCE_HEALTHBOX, 7, 1);
+        TcgBench_PlaySlotFeedback(side, slot);
         return;
     }
 

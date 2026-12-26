@@ -1191,6 +1191,7 @@ void InitTcgBattleState(void)
     memset(&gTcgBattleState, 0, sizeof(gTcgBattleState));
     gTcgBattleState.phase = TCG_PHASE_INTRO;
     gTcgBattleState.pendingPromotionSide = 0xFF;
+    gTcgBattleState.pendingHandCardIndex = 0xFF;
     sTcgDefeatedWildName[0] = EOS;
     sTcgWildVictoryShown = FALSE;
     TcgMessage_BeginBattle();

@@ -4413,6 +4413,11 @@ static void TryDoEventsBeforeFirstTurn(void)
         gBattleStruct->eventState.beforeFirstTurn++;
         break;
     case FIRST_TURN_EVENTS_END:
+        // TCG turn-start/placement narration owns the message window until it
+        // drains; clearing here would deactivate the printer under the message
+        // task and make the queue jump to its next line early.
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())
+            return;
         for (enum BattlerId battler = 0; battler < MAX_BATTLERS_COUNT; battler++)
         {
             gBattleStruct->monToSwitchIntoId[battler] = PARTY_SIZE;
@@ -4475,6 +4480,13 @@ static void HandleEndTurn_ContinueBattle(void)
 void BattleTurnPassed(void)
 {
     s32 i;
+
+    // The TCG message queue owns B_WIN_MSG across turns. Clearing/deactivating
+    // the window here while a queued effect line is still printing made the
+    // task see the printer disappear and advance to the next line mid-message
+    // (for example Sprout's coin flip being replaced before it finished).
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())
+        return;
 
     gBattleStruct->speedTieBreaks = RandomUniform(RNG_SPEED_TIE, 0, Factorial(MAX_BATTLERS_COUNT) - 1);
 

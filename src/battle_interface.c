@@ -24,6 +24,7 @@
 #include "pokemon_icon.h"
 #include "tcg.h"
 #include "tcg_bench_ui.h"
+#include "trig.h"
 #include "data.h"
 #include "pokemon_summary_screen.h"
 #include "strings.h"
@@ -722,10 +723,112 @@ static void CreateTcgBenchHealthboxPair(u8 benchIdx, bool8 isPlayer)
 }
 
 static EWRAM_DATA u8 sTcgBenchIconSpriteIds[NUM_BATTLE_SIDES][3];
+static EWRAM_DATA u8 sTcgBenchHpSpriteIds[NUM_BATTLE_SIDES][3];
 static EWRAM_DATA u16 sTcgBenchIconSpecies[NUM_BATTLE_SIDES][3] = {0};
 static EWRAM_DATA u32 sTcgBenchIconPersonality[NUM_BATTLE_SIDES][3] = {0};
 static EWRAM_DATA u8 sTcgBenchIconDirtyMask;
+static EWRAM_DATA u8 sTcgBenchFeedbackTaskId;
+static EWRAM_DATA u8 sTcgBenchFeedbackMask;
+static EWRAM_DATA u8 sTcgBenchFeedbackFrame;
+#define TCG_BENCH_FEEDBACK_FRAMES 38
+static void Task_TcgBenchFeedback(u8 taskId);
 #define TCG_BENCH_ICON_DIRTY_BIT(side, slot) (1u << ((side) * 3 + ((slot) - 1)))
+// Bounce one Bench slot's icon and HP label, leaving the shared Bench frame
+// fixed. DoBounceEffect(2/3, BOUNCE_HEALTHBOX) moves gHealthboxSpriteIds[2/3],
+// which is the static Bench frame in TCG rather than a per-battler box: its
+// endless idle bounce slid the whole frame over the background while the icons
+// stayed put, looking like a second Bench. This task is finite and never owns
+// the frame.
+void TcgBench_PlaySlotFeedback(u8 side, u8 slot)
+{
+    u32 bit;
+
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG)
+     || side >= NUM_BATTLE_SIDES
+     || gMain.callback2 != BattleMainCB2)
+        return;
+
+    if (slot >= 1 && slot <= 3)
+        bit = 1u << (side * 3 + slot - 1);
+    else
+        bit = 0x7u << (side * 3);
+
+    sTcgBenchFeedbackMask |= bit;
+    sTcgBenchFeedbackFrame = 0;
+
+    if (sTcgBenchFeedbackTaskId < NUM_TASKS
+     && gTasks[sTcgBenchFeedbackTaskId].isActive
+     && gTasks[sTcgBenchFeedbackTaskId].func == Task_TcgBenchFeedback)
+        return;
+
+    {
+        u8 taskId = CreateTask(Task_TcgBenchFeedback, 1);
+
+        if (taskId >= NUM_TASKS
+         || !gTasks[taskId].isActive
+         || gTasks[taskId].func != Task_TcgBenchFeedback)
+        {
+            sTcgBenchFeedbackMask = 0;
+            sTcgBenchFeedbackFrame = 0;
+            sTcgBenchFeedbackTaskId = TASK_NONE;
+            return;
+        }
+        sTcgBenchFeedbackTaskId = taskId;
+    }
+}
+
+static void Task_TcgBenchFeedback(u8 taskId)
+{
+    s16 offset;
+    u8 side;
+
+    if (gMain.callback2 != BattleMainCB2 || gMonSpritesGfxPtr == NULL
+     || sTcgBenchFeedbackMask == 0)
+    {
+        sTcgBenchFeedbackMask = 0;
+        sTcgBenchFeedbackFrame = 0;
+        sTcgBenchFeedbackTaskId = TASK_NONE;
+        DestroyTask(taskId);
+        return;
+    }
+
+    if (++sTcgBenchFeedbackFrame > TCG_BENCH_FEEDBACK_FRAMES)
+    {
+        sTcgBenchFeedbackMask = 0;
+        sTcgBenchFeedbackFrame = 0;
+        sTcgBenchFeedbackTaskId = TASK_NONE;
+        UpdateTcgBenchHealthboxes();
+        DestroyTask(taskId);
+        return;
+    }
+
+    offset = Sin((sTcgBenchFeedbackFrame * 7 + 128) & 0xFF, 1) + 1;
+    for (side = 0; side < NUM_BATTLE_SIDES; side++)
+    {
+        u8 boxId = gHealthboxSpriteIds[2 + side];
+        struct TcgBenchSlotLayout layout;
+        u8 slot;
+
+        if (boxId >= MAX_SPRITES || !gSprites[boxId].inUse)
+            continue;
+        for (slot = 1; slot <= 3; slot++)
+        {
+            u8 iconId;
+            u8 hpId;
+
+            if (!(sTcgBenchFeedbackMask & (1u << (side * 3 + slot - 1))))
+                continue;
+            TcgBenchUi_GetSlotLayout(side, slot, gSprites[boxId].x, gSprites[boxId].y, &layout);
+            iconId = sTcgBenchIconSpriteIds[side][slot - 1];
+            if (iconId < MAX_SPRITES && gSprites[iconId].inUse)
+                gSprites[iconId].y = layout.iconY + offset;
+            hpId = sTcgBenchHpSpriteIds[side][slot - 1];
+            if (hpId < MAX_SPRITES && gSprites[hpId].inUse)
+                gSprites[hpId].y = layout.hpY + offset;
+        }
+    }
+}
+
 static EWRAM_DATA bool8 sTcgBenchIconsInitialized = FALSE;
 static EWRAM_DATA bool8 sTcgBenchPriorityOverrideActive = FALSE;
 static EWRAM_DATA u8 sTcgBenchPriorityOverrideValue;
@@ -837,7 +940,6 @@ static const struct OamData sTcgBenchHpOam =
     .affineParam = 0,
 };
 
-static EWRAM_DATA u8 sTcgBenchHpSpriteIds[NUM_BATTLE_SIDES][3];
 static EWRAM_DATA bool8 sTcgBenchHpSheetLoaded[NUM_BATTLE_SIDES][3];
 static EWRAM_DATA bool8 sTcgBenchHpInitialized = FALSE;
 
@@ -1202,6 +1304,16 @@ static void DestroyTcgBenchHpSprite(u8 side, u8 slot)
 
 void ResetTcgBenchIcons(void)
 {
+    // Stop any bench-slot feedback before tearing the icon sprites down; the
+    // task below must never pull a recycled sprite id back into the battle.
+    if (sTcgBenchFeedbackTaskId < NUM_TASKS
+     && gTasks[sTcgBenchFeedbackTaskId].isActive
+     && gTasks[sTcgBenchFeedbackTaskId].func == Task_TcgBenchFeedback)
+        DestroyTask(sTcgBenchFeedbackTaskId);
+    sTcgBenchFeedbackTaskId = TASK_NONE;
+    sTcgBenchFeedbackMask = 0;
+    sTcgBenchFeedbackFrame = 0;
+
     // Restore the normal OAM priority before tearing the group down. A Yes/No
     // prompt may have pushed it behind BG0 and the battle may end without the
     // normal close path.
