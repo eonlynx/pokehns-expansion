@@ -150,6 +150,7 @@ enum {
     MSG_ONE_TYPE_BLOCKED,
     MSG_DECK_SET_CURRENT,
     MSG_DECK_INVALID,
+    MSG_DECK_LOCKED,
     MSG_DECK_FULL,
     MSG_CARD_ADDED,
     MSG_CARD_LIMIT,
@@ -360,6 +361,7 @@ enum {
 enum {
     RELEASE_ANIM_RELEASE,
     RELEASE_ANIM_CAME_BACK,
+    RELEASE_ANIM_WITHDRAW,
 };
 
 // IDs for InitMonPlaceChange
@@ -637,6 +639,7 @@ static void Task_TakeItemForMoving(u8);
 static void Task_ShowMarkMenu(u8);
 static void Task_ShowMonSummary(u8);
 static void Task_ReleaseMon(u8);
+static void Task_TcgWithdrawCard(u8);
 static void Task_ReshowPokeStorage(u8);
 static void Task_PokeStorageMain(u8);
 static void Task_JumpBox(u8);
@@ -702,6 +705,7 @@ static void SetShiftedMonData(u8, u8);
 static bool8 TryStorePartyMonInBox(u8);
 static void ResetSelectionAfterDeposit(void);
 static void InitReleaseMon(void);
+static void InitTcgWithdrawCard(void);
 static bool8 TryHideReleaseMon(void);
 static void InitCanReleaseMonVars(void);
 static void ReleaseMon(void);
@@ -854,6 +858,7 @@ static bool8 ScrollToBox(void);
 static s8 DetermineBoxScrollDirection(u8);
 static void SetCurrentBox(u8);
 static bool8 TrySetCurrentDeckFromBox(u8 boxId);
+static u8 GetDeckSetCurrentFailureMessage(u8 boxId);
 static struct BoxPokemon *GetCursorBoxMon(void);
 
 // Misc
@@ -1073,12 +1078,14 @@ static const struct WindowTemplate sWindowTemplates[] =
         .paletteNum = 3,
         .baseBlock = 0xC0,
     },
+    // Allocated for two lines; PrintMessage switches between the one-line
+    // (top 17, height 2) and two-line (top 15, height 4) geometry.
     [WIN_MESSAGE] = {
         .bg = 0,
         .tilemapLeft = 11,
-        .tilemapTop = 17,
+        .tilemapTop = 15,
         .width = 18,
-        .height = 2,
+        .height = 4,
         .paletteNum = 15,
         .baseBlock = 0x14,
     },
@@ -1191,6 +1198,7 @@ static const struct StorageMessage sMessages[] =
     [MSG_ONE_TYPE_BLOCKED]     = {COMPOUND_STRING("Wrong type!"), MSG_VAR_NONE},
     [MSG_DECK_SET_CURRENT]     = {COMPOUND_STRING("Set as CURRENT DECK!"),       MSG_VAR_NONE},
     [MSG_DECK_INVALID]         = {COMPOUND_STRING("Need 20 owned cards & Basic!"), MSG_VAR_NONE},
+    [MSG_DECK_LOCKED]          = {COMPOUND_STRING("You need to unlock\nthis DECK first."), MSG_VAR_NONE},
     [MSG_DECK_FULL]            = {COMPOUND_STRING("This DECK has 20 cards!"),    MSG_VAR_NONE},
     [MSG_CARD_ADDED]           = {COMPOUND_STRING("Added card to DECK!"),        MSG_VAR_NONE},
     [MSG_CARD_LIMIT]           = {COMPOUND_STRING("Max 2 copies or 20 cards!"),  MSG_VAR_NONE},
@@ -1372,10 +1380,19 @@ static const union AffineAnimCmd sAffineAnim_ReleaseMon_CameBack[] =
     AFFINEANIMCMD_END
 };
 
+// Same shrink-to-nothing animation as ReleaseMon at 2x speed (same total
+// scale delta over half the frames). Used when withdrawing from a custom deck.
+static const union AffineAnimCmd sAffineAnim_ReleaseMon_Withdraw[] =
+{
+    AFFINEANIMCMD_FRAME(-4, -4, 0, 60),
+    AFFINEANIMCMD_END
+};
+
 static const union AffineAnimCmd *const sAffineAnims_ReleaseMon[] =
 {
     [RELEASE_ANIM_RELEASE]   = sAffineAnim_ReleaseMon_Release,
-    [RELEASE_ANIM_CAME_BACK] = sAffineAnim_ReleaseMon_CameBack
+    [RELEASE_ANIM_CAME_BACK] = sAffineAnim_ReleaseMon_CameBack,
+    [RELEASE_ANIM_WITHDRAW]  = sAffineAnim_ReleaseMon_Withdraw
 };
 
 #include "data/wallpapers.h"
@@ -3129,7 +3146,10 @@ static void Task_OnSelectedMon(u8 taskId)
         case MENU_WITHDRAW:
             PlaySE(SE_SELECT);
             ClearBottomWindow();
-            SetPokeStorageTask(Task_WithdrawMon);
+            if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)
+                SetPokeStorageTask(Task_TcgWithdrawCard);
+            else
+                SetPokeStorageTask(Task_WithdrawMon);
             break;
         case MENU_STORE:
             if (IsRemovingLastPartyMon())
@@ -3184,7 +3204,7 @@ static void Task_OnSelectedMon(u8 taskId)
             else
             {
                 PlaySE(SE_FAILURE);
-                PrintMessage(MSG_DECK_INVALID);
+                PrintMessage(GetDeckSetCurrentFailureMessage(StorageGetCurrentBox()));
                 sStorage->state = 6;
             }
             break;
@@ -3585,6 +3605,33 @@ static void Task_ReleaseMon(u8 taskId)
     }
 }
 
+static void Task_TcgWithdrawCard(u8 taskId)
+{
+    switch (sStorage->state)
+    {
+    case 0:
+        InitTcgWithdrawCard();
+        if (sStorage->releaseMonSpritePtr == NULL || *sStorage->releaseMonSpritePtr == NULL)
+        {
+            sStorage->state = 2;
+            break;
+        }
+        sStorage->state++;
+        break;
+    case 1:
+        if (sStorage->releaseMonSpritePtr == NULL || *sStorage->releaseMonSpritePtr == NULL)
+            sStorage->state++;
+        else if ((*sStorage->releaseMonSpritePtr)->invisible || TryHideReleaseMon())
+            sStorage->state++;
+        break;
+    case 2:
+        ReleaseMon();
+        RefreshDisplayMonData();
+        SetPokeStorageTask(Task_PokeStorageMain);
+        break;
+    }
+}
+
 static void Task_ShowMarkMenu(u8 taskId)
 {
     switch (sStorage->state)
@@ -3967,7 +4014,7 @@ static void Task_HandleBoxOptions(u8 taskId)
             else
             {
                 PlaySE(SE_FAILURE);
-                PrintMessage(MSG_DECK_INVALID);
+                PrintMessage(GetDeckSetCurrentFailureMessage(StorageGetCurrentBox()));
             }
             sStorage->state = 3;
             break;
@@ -4172,6 +4219,22 @@ static void Task_GiveItemFromBag(u8 taskId)
         }
         break;
     }
+}
+
+static u8 GetDeckSetCurrentFailureMessage(u8 boxId)
+{
+    struct TcgSaveData *tcg = TcgSave_Get();
+
+    if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS
+     && tcg != NULL && tcg->magic == TCG_SAVE_MAGIC)
+    {
+        u8 deckIdx = GetDefaultDeckIndexForBox(boxId);
+
+        if (deckIdx < MAX_DEFAULT_DECKS
+         && !(tcg->unlockedDefaultDecksMask & (1u << deckIdx)))
+            return MSG_DECK_LOCKED;
+    }
+    return MSG_DECK_INVALID;
 }
 
 static bool8 TrySetCurrentDeckFromBox(u8 boxId)
@@ -5102,9 +5165,66 @@ static void InitPokeStorageBg0(void)
     CopyBgTilemapBufferToVram(0);
 }
 
+static u8 WrapStorageMessageText(u8 *text, u32 maxWidthPx)
+{
+    u8 *p;
+    u8 *best = NULL;
+    u32 bestWorst = 0xFFFFFFFF;
+    u8 lines = 1;
+
+    for (p = text; *p != EOS; p++)
+    {
+        if (*p == CHAR_NEWLINE)
+            lines++;
+    }
+    if (lines > 1)
+        return (lines > 2) ? 2 : lines;
+    if (GetStringWidth(FONT_NORMAL, text, 0) <= maxWidthPx)
+        return 1;
+
+    for (p = text; *p != EOS; p++)
+    {
+        if (*p == CHAR_SPACE)
+        {
+            u32 leftWidth, rightWidth, worst;
+
+            *p = EOS;
+            leftWidth = GetStringWidth(FONT_NORMAL, text, 0);
+            *p = CHAR_SPACE;
+            rightWidth = GetStringWidth(FONT_NORMAL, p + 1, 0);
+            worst = (leftWidth > rightWidth) ? leftWidth : rightWidth;
+            if (worst < bestWorst)
+            {
+                bestWorst = worst;
+                best = p;
+            }
+        }
+    }
+    if (best != NULL)
+    {
+        *best = CHAR_NEWLINE;
+        return 2;
+    }
+    return 1;
+}
+
+static void SetStorageMessageWindowLines(u8 lines)
+{
+    u8 height = (lines >= 2) ? 4 : 2;
+    u8 top = (lines >= 2) ? 15 : 17;
+
+    if (gWindows[WIN_MESSAGE].window.height == height
+     && gWindows[WIN_MESSAGE].window.tilemapTop == top)
+        return;
+    ClearStdWindowAndFrameToTransparent(WIN_MESSAGE, FALSE);
+    gWindows[WIN_MESSAGE].window.tilemapTop = top;
+    gWindows[WIN_MESSAGE].window.height = height;
+}
+
 static void PrintMessage(u8 id)
 {
     u8 *txtPtr;
+    u8 lines;
 
     DynamicPlaceholderTextUtil_Reset();
     switch (sMessages[id].format)
@@ -5136,6 +5256,8 @@ static void PrintMessage(u8 id)
     }
 
     DynamicPlaceholderTextUtil_ExpandPlaceholders(sStorage->messageText, sMessages[id].text);
+    lines = WrapStorageMessageText(sStorage->messageText, WindowWidthPx(WIN_MESSAGE));
+    SetStorageMessageWindowLines(lines);
     FillWindowPixelBuffer(WIN_MESSAGE, PIXEL_FILL(1));
     AddTextPrinterParameterized(WIN_MESSAGE, FONT_NORMAL, sStorage->messageText, 0, 1, TEXT_SKIP_DRAW, NULL);
     DrawTextBorderOuter(WIN_MESSAGE, 2, 14);
@@ -6057,7 +6179,7 @@ static bool8 MoveShiftingMons(void)
     return TRUE;
 }
 
-static void SetReleaseMon(u8 mode, u8 position)
+static void SetReleaseMon(u8 mode, u8 position, u8 anim)
 {
     switch (mode)
     {
@@ -6079,7 +6201,7 @@ static void SetReleaseMon(u8 mode, u8 position)
         InitSpriteAffineAnim(*sStorage->releaseMonSpritePtr);
         (*sStorage->releaseMonSpritePtr)->oam.affineMode = ST_OAM_AFFINE_NORMAL;
         (*sStorage->releaseMonSpritePtr)->affineAnims = sAffineAnims_ReleaseMon;
-        StartSpriteAffineAnim(*sStorage->releaseMonSpritePtr, RELEASE_ANIM_RELEASE);
+        StartSpriteAffineAnim(*sStorage->releaseMonSpritePtr, anim);
     }
 }
 
@@ -7583,8 +7705,22 @@ static void InitReleaseMon(void)
     else
         mode = MODE_BOX;
 
-    SetReleaseMon(mode, sCursorPosition);
+    SetReleaseMon(mode, sCursorPosition, RELEASE_ANIM_RELEASE);
     StringCopy(sStorage->releaseMonName, sStorage->displayMonName);
+}
+
+static void InitTcgWithdrawCard(void)
+{
+    u8 mode;
+
+    if (sIsMonBeingMoved)
+        mode = MODE_MOVE;
+    else if (sCursorArea == CURSOR_AREA_IN_PARTY)
+        mode = MODE_PARTY;
+    else
+        mode = MODE_BOX;
+
+    SetReleaseMon(mode, sCursorPosition, RELEASE_ANIM_WITHDRAW);
 }
 
 static bool8 TryHideReleaseMon(void)
@@ -8919,9 +9055,9 @@ static void AddBoxOptionsMenu(void)
         else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)
         {
             SetMenuText(MENU_SET_CURRENT);
-            SetMenuText(MENU_NAME);
-            SetMenuText(MENU_WALLPAPER);
             SetMenuText(MENU_JUMP);
+            SetMenuText(MENU_WALLPAPER);
+            SetMenuText(MENU_NAME);
             SetMenuText(MENU_CANCEL);
             return;
         }
@@ -8971,7 +9107,7 @@ static bool8 SetMenuTexts_Mon(void)
                     SetMenuText(MENU_SHIFT);
                 else
                     SetMenuText(MENU_PLACE);
-                SetMenuText(MENU_RELEASE);
+                SetMenuText(MENU_WITHDRAW);
                 SetMenuText(MENU_CANCEL);
                 return TRUE;
             }
@@ -8981,7 +9117,7 @@ static bool8 SetMenuTexts_Mon(void)
                     return FALSE;
                 SetMenuText(MENU_MOVE);
                 SetMenuText(MENU_SUMMARY);
-                SetMenuText(MENU_RELEASE);
+                SetMenuText(MENU_WITHDRAW);
                 SetMenuText(MENU_CANCEL);
                 return TRUE;
             }

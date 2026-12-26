@@ -3634,14 +3634,33 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
               "TCG storage swaps PKMN DATA for CARD DATA and shows /20 deck counts");
         Check(strstr(storage, "case MENU_SET_CURRENT:\n            if (TrySetCurrentDeckFromBox(StorageGetCurrentBox()))") != NULL
            && strstr(storage, "MENU_ADD_CARDS") == NULL
-           && strstr(storage, "SetMenuText(MENU_SET_CURRENT);\n            SetMenuText(MENU_NAME);\n            SetMenuText(MENU_WALLPAPER);\n            SetMenuText(MENU_JUMP);\n            SetMenuText(MENU_CANCEL);") != NULL,
-              "box-title deck menu keeps Set Current but Add Cards is now the top-left button");
+           && strstr(storage, "SetMenuText(MENU_SET_CURRENT);\n            SetMenuText(MENU_JUMP);\n            SetMenuText(MENU_WALLPAPER);\n            SetMenuText(MENU_NAME);\n            SetMenuText(MENU_CANCEL);") != NULL,
+              "custom deck title menu orders Set Current, Jump, Wallpaper, Name, Cancel");
         Check(strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        if (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
            && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
            && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n        {\n            if (sIsMonBeingMoved)") != NULL
-           && strstr(storage, "if (species == SPECIES_NONE)\n                    return FALSE;\n                SetMenuText(MENU_MOVE);\n                SetMenuText(MENU_SUMMARY);\n                SetMenuText(MENU_RELEASE);\n                SetMenuText(MENU_CANCEL);") != NULL
+           && strstr(storage, "SetMenuText(MENU_WITHDRAW);\n                SetMenuText(MENU_CANCEL);\n                return TRUE;") != NULL
+           && strstr(storage, "if (species == SPECIES_NONE)\n                    return FALSE;\n                SetMenuText(MENU_MOVE);\n                SetMenuText(MENU_SUMMARY);\n                SetMenuText(MENU_WITHDRAW);\n                SetMenuText(MENU_CANCEL);") != NULL
            && strstr(storage, "SetMenuText(MENU_MOVE);\n                    SetMenuText(MENU_SUMMARY);\n                    SetMenuText(MENU_SET_CURRENT);\n                    SetMenuText(MENU_RELEASE);") == NULL,
-              "empty card slots do nothing and SET CURRENT is only shown for the complete deck, not individual cards");
+              "empty card slots do nothing; custom card menu is Move, Summary, Withdraw, Cancel and SET CURRENT is title-only");
+        Check(strstr(storage, "[MSG_DECK_LOCKED]          = {COMPOUND_STRING(\"You need to unlock\\nthis DECK first.\"), MSG_VAR_NONE},") != NULL
+           && strstr(storage, "static u8 GetDeckSetCurrentFailureMessage(u8 boxId)") != NULL
+           && strstr(storage, "if (deckIdx < MAX_DEFAULT_DECKS\n         && !(tcg->unlockedDefaultDecksMask & (1u << deckIdx)))\n            return MSG_DECK_LOCKED;") != NULL
+           && CountSubstring(storage, "PrintMessage(GetDeckSetCurrentFailureMessage(StorageGetCurrentBox()));") >= 2,
+              "Set Current reports a locked-default-deck message separately from the custom-deck validity error");
+        Check(strstr(storage, "static u8 WrapStorageMessageText(u8 *text, u32 maxWidthPx)") != NULL
+           && strstr(storage, "static void SetStorageMessageWindowLines(u8 lines)") != NULL
+           && strstr(storage, "lines = WrapStorageMessageText(sStorage->messageText, WindowWidthPx(WIN_MESSAGE));\n    SetStorageMessageWindowLines(lines);") != NULL
+           && strstr(storage, "[WIN_MESSAGE] = {\n        .bg = 0,\n        .tilemapLeft = 11,\n        .tilemapTop = 15,\n        .width = 18,\n        .height = 4,") != NULL
+           && strstr(storage, "u8 height = (lines >= 2) ? 4 : 2;\n    u8 top = (lines >= 2) ? 15 : 17;") != NULL,
+              "message box stays one line for short text and expands to two lines for wrapped/locked messages");
+        Check(strstr(storage, "// Same shrink-to-nothing animation as ReleaseMon at 2x speed (same total\n// scale delta over half the frames). Used when withdrawing from a custom deck.\nstatic const union AffineAnimCmd sAffineAnim_ReleaseMon_Withdraw[] =\n{\n    AFFINEANIMCMD_FRAME(-4, -4, 0, 60),\n    AFFINEANIMCMD_END\n};") != NULL
+           && strstr(storage, "[RELEASE_ANIM_WITHDRAW]  = sAffineAnim_ReleaseMon_Withdraw") != NULL
+           && strstr(storage, "if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n                SetPokeStorageTask(Task_TcgWithdrawCard);\n            else\n                SetPokeStorageTask(Task_WithdrawMon);") != NULL
+           && strstr(storage, "static void Task_TcgWithdrawCard(u8 taskId)\n{\n    switch (sStorage->state)\n    {\n    case 0:\n        InitTcgWithdrawCard();") != NULL
+           && strstr(storage, "    case 2:\n        ReleaseMon();\n        RefreshDisplayMonData();\n        SetPokeStorageTask(Task_PokeStorageMain);\n        break;\n    }\n}") != NULL
+           && strstr(storage, "SetReleaseMon(mode, sCursorPosition, RELEASE_ANIM_WITHDRAW);") != NULL,
+              "custom-deck Withdraw runs the release animation at 2x speed without release prompts/messages");
         Check(strstr(storage, "static bool8 TcgPcIsSingleDeckView(void)") != NULL
            && strstr(storage, "if (TcgPcIsSingleDeckView())\n    {\n        sStorage->arrowSprites[0] = NULL;\n        sStorage->arrowSprites[1] = NULL;\n        return;\n    }") != NULL
            && strstr(storage, "if (sStorage->arrowSprites[0] == NULL || sStorage->arrowSprites[1] == NULL)\n        return;") != NULL,
