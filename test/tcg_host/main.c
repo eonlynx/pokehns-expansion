@@ -2761,6 +2761,9 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(partyData, "static const struct WindowTemplate sTcgHandConfirmButtonWindowTemplate =") != NULL
            && strstr(partyData, "static const struct WindowTemplate sTcgHandDefaultMsgWindowTemplate =") != NULL,
               "HAND has a 10-slot 2x5 window layout plus isolated buttons/message window");
+        Check(strstr(partyData, "[WIN_MSG] = {\n        .bg = 2, .tilemapLeft = 1, .tilemapTop = 15,\n        .width = 20, .height = 4, .paletteNum = 14, .baseBlock = 0x207,") != NULL
+           && strstr(partyData, "static const struct WindowTemplate sTcgHandDefaultMsgWindowTemplate =\n{\n    .bg = 2,\n    .tilemapLeft = 1,\n    .tilemapTop = 17,\n    .width = 21,\n    .height = 2,\n    .paletteNum = 15,\n    .baseBlock = 0x299,\n};") != NULL,
+              "HAND error textbox matches vanilla's top row so two-line errors fit, and Choose a card. uses vanilla's 21-tile width");
         Check(strstr(partyData, "static const u8 sTcgHandSpriteCoords[TCG_HAND_MAX][4 * 2] =") != NULL
            && strstr(partyData, "{ 16,  10,  20,  20,  50,  22,  14,  17},") != NULL
            && strstr(partyData, "{136, 114, 140, 124, 170, 126, 134, 121},") != NULL,

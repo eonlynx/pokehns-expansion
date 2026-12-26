@@ -231,7 +231,7 @@ static const struct WindowTemplate sTcgHandPartyMenuWindowTemplate[] =
         .width = 14, .height = 3, .paletteNum = 8, .baseBlock = 0x135,
     },
     [WIN_MSG] = {
-        .bg = 2, .tilemapLeft = 1, .tilemapTop = 16,
+        .bg = 2, .tilemapLeft = 1, .tilemapTop = 15,
         .width = 20, .height = 4, .paletteNum = 14, .baseBlock = 0x207,
     },
     { // Slot 6: left column, row 4
@@ -280,10 +280,10 @@ static const struct WindowTemplate sTcgHandDefaultMsgWindowTemplate =
     .bg = 2,
     .tilemapLeft = 1,
     .tilemapTop = 17,
-    .width = 17,
+    .width = 21,
     .height = 2,
     .paletteNum = 15,
-    .baseBlock = 0x257,
+    .baseBlock = 0x299,
 };
 
 static const u8 sTcgHandSpriteCoords[TCG_HAND_MAX][4 * 2] =
