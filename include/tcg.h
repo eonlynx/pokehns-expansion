@@ -131,6 +131,10 @@ struct TcgCardInfo {
 // Standard PC wallpapers 0..15 (Forest through Plain). Walda's Friends
 // wallpaper is a separate special slot and must not be assigned as a default.
 #define TCG_STANDARD_WALLPAPER_COUNT 16
+// Non-TCG boxes default to the vanilla cycle of the first four wallpapers
+// (Forest, City, Desert, Savanna = MAX_DEFAULT_WALLPAPER + 1). Custom decks
+// must mirror that same box cycle instead of inventing new defaults.
+#define TCG_BOX_DEFAULT_WALLPAPER_COUNT 4
 #define MAX_FIELD_POKEMON 4
 
 // Runtime thematic/variant decks may use 16 visible name characters

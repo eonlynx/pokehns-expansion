@@ -1683,13 +1683,13 @@ static void TestTcgSaveModeAndCollection(void)
           "TCG save section initializes with a stable magic");
     {
         u32 i;
-        bool distinctWallpapers = TRUE;
+        bool boxCycleWallpapers = TRUE;
 
         for (i = 0; i < MAX_CUSTOM_DECKS; i++)
-            if (TcgSave_Get()->customDecks[i].wallpaper != i % TCG_STANDARD_WALLPAPER_COUNT)
-                distinctWallpapers = FALSE;
-        Check(distinctWallpapers && TCG_STANDARD_WALLPAPER_COUNT == 16,
-              "custom decks start with distinct standard wallpapers matching the default PC boxes");
+            if (TcgSave_Get()->customDecks[i].wallpaper != i % TCG_BOX_DEFAULT_WALLPAPER_COUNT)
+                boxCycleWallpapers = FALSE;
+        Check(boxCycleWallpapers && TCG_BOX_DEFAULT_WALLPAPER_COUNT == 4,
+              "custom decks mirror the vanilla four-wallpaper non-TCG box cycle");
     }
     Check(TCG_SAVE_CARD_CAPACITY == NUM_TCG_CARDS + 1
        && sizeof(sSaveBlock3.tcg.cardCounts) == TCG_SAVE_CARD_COUNT_BYTES
@@ -3489,9 +3489,10 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(tcgSrc, "gPokemonStoragePtr->boxWallpapers[boxId] = wallpaper;\n        for (u32 i = 0; i < IN_BOX_COUNT; i++)\n            ZeroBoxMonData(&gPokemonStoragePtr->boxes[boxId][i]);") != NULL,
               "locked default deck boxes keep their assigned wallpaper instead of all sharing wallpaper 0");
         Check(strstr(tcgHeader, "#define TCG_STANDARD_WALLPAPER_COUNT 16") != NULL
-           && strstr(storage, "SetBoxWallpaper(boxId, boxId % TCG_STANDARD_WALLPAPER_COUNT);") != NULL
-           && strstr(tcgSave, "save->customDecks[i].wallpaper = i % TCG_STANDARD_WALLPAPER_COUNT;") != NULL,
-              "custom decks and non-TCG boxes share the same per-slot standard wallpapers");
+           && strstr(tcgHeader, "#define TCG_BOX_DEFAULT_WALLPAPER_COUNT 4") != NULL
+           && strstr(storage, "SetBoxWallpaper(boxId, boxId % (MAX_DEFAULT_WALLPAPER + 1));") != NULL
+           && strstr(tcgSave, "save->customDecks[i].wallpaper = i % TCG_BOX_DEFAULT_WALLPAPER_COUNT;") != NULL,
+              "non-TCG boxes keep their vanilla 4-wallpaper cycle and custom decks mirror it");
         Check(DefaultDeckWallpapersAreThematic(decks),
               "default deck wallpapers match each deck's theme and cover all 16 standard wallpapers");
         Check(strstr(generator, "default_deck_wallpapers = [") != NULL
