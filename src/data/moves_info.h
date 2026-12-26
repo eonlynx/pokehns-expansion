@@ -141,7 +141,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_POUND] =
     {
-        .name = COMPOUND_STRING("Pound"),
+        .name = COMPOUND_STRING("POUND"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -164,7 +164,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_KARATE_CHOP] =
     {
-        .name = COMPOUND_STRING("Karate Chop"),
+        .name = COMPOUND_STRING("KARATE CHOP"),
         .description = COMPOUND_STRING(
             "Deals 50 HP damage to the\n"
             "Defending Pokémon."),
@@ -188,7 +188,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DOUBLE_SLAP] =
     {
-        .name = COMPOUND_STRING("Doubleslap"),
+        .name = COMPOUND_STRING("DOUBLESLAP"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -212,7 +212,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_COMET_PUNCH] =
     {
-        .name = COMPOUND_STRING("Comet Punch"),
+        .name = COMPOUND_STRING("COMET PUNCH"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 20 damage\n"
             "times number of heads."),
@@ -236,7 +236,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MEGA_PUNCH] =
     {
-        .name = COMPOUND_STRING("Mega Punch"),
+        .name = COMPOUND_STRING("MEGA PUNCH"),
         .description = COMPOUND_STRING(
             "Deals 50 HP damage to the\n"
             "Defending Pokémon."),
@@ -260,7 +260,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PAY_DAY] =
     {
-        .name = COMPOUND_STRING("Pay Day"),
+        .name = COMPOUND_STRING("PAY DAY"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -281,7 +281,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FIRE_PUNCH] =
     {
-        .name = COMPOUND_STRING("Fire Punch"),
+        .name = COMPOUND_STRING("FIRE PUNCH"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -305,7 +305,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ICE_PUNCH] =
     {
-        .name = COMPOUND_STRING("Ice Punch"),
+        .name = COMPOUND_STRING("ICE PUNCH"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -329,7 +329,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_THUNDER_PUNCH] =
     {
-        .name = COMPOUND_STRING("Thunderpunch"),
+        .name = COMPOUND_STRING("THUNDERPUNCH"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -353,7 +353,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SCRATCH] =
     {
-        .name = COMPOUND_STRING("Scratch"),
+        .name = COMPOUND_STRING("SCRATCH"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -375,7 +375,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_VISE_GRIP] =
     {
-        .name = COMPOUND_STRING("First Aid"),
+        .name = COMPOUND_STRING("FIRST AID"),
         .description = COMPOUND_STRING(
             "Heals 20 HP of damage from\n"
             "this Pokémon."),
@@ -397,7 +397,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GUILLOTINE] =
     {
-        .name = COMPOUND_STRING("Guillotine"),
+        .name = COMPOUND_STRING("GUILLOTINE"),
         .description = COMPOUND_STRING(
             "Deals 50 HP damage to the\n"
             "Defending Pokémon."),
@@ -420,7 +420,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_RAZOR_WIND] =
     {
-        .name = COMPOUND_STRING("Stiffen"),
+        .name = COMPOUND_STRING("STIFFEN"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -452,7 +452,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SWORDS_DANCE] =
     {
-        .name = COMPOUND_STRING("Swords Dance"),
+        .name = COMPOUND_STRING("SWORDS DANCE"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -479,7 +479,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CUT] =
     {
-        .name = COMPOUND_STRING("Tail Wag"),
+        .name = COMPOUND_STRING("TAIL WAG"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -502,7 +502,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GUST] =
     {
-        .name = COMPOUND_STRING("Gust"),
+        .name = COMPOUND_STRING("GUST"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -526,7 +526,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WING_ATTACK] =
     {
-        .name = COMPOUND_STRING("Wing Attack"),
+        .name = COMPOUND_STRING("WING ATTACK"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -548,7 +548,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WHIRLWIND] =
     {
-        .name = COMPOUND_STRING("Whirlwind"),
+        .name = COMPOUND_STRING("WHIRLWIND"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -588,7 +588,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FLY] =
     {
-        .name = COMPOUND_STRING("Fly"),
+        .name = COMPOUND_STRING("FLY"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -616,7 +616,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BIND] =
     {
-        .name = COMPOUND_STRING("Bind"),
+        .name = COMPOUND_STRING("BIND"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -640,7 +640,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SLAM] =
     {
-        .name = COMPOUND_STRING("Slam"),
+        .name = COMPOUND_STRING("SLAM"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 30 damage\n"
             "times number of heads."),
@@ -664,7 +664,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_VINE_WHIP] =
     {
-        .name = COMPOUND_STRING("Vine Whip"),
+        .name = COMPOUND_STRING("VINE WHIP"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -692,7 +692,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_STOMP] =
     {
-        .name = COMPOUND_STRING("Stomp"),
+        .name = COMPOUND_STRING("STOMP"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -717,7 +717,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DOUBLE_KICK] =
     {
-        .name = COMPOUND_STRING("Double Kick"),
+        .name = COMPOUND_STRING("DOUBLE KICK"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 30 damage\n"
             "times number of heads."),
@@ -741,7 +741,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MEGA_KICK] =
     {
-        .name = COMPOUND_STRING("Mega Kick"),
+        .name = COMPOUND_STRING("MEGA KICK"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -764,7 +764,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_JUMP_KICK] =
     {
-        .name = COMPOUND_STRING("Sand Veil"),
+        .name = COMPOUND_STRING("SAND VEIL"),
         .description = COMPOUND_STRING(
             "Foe must flip a coin to hit\n"
             "during their next turn."),
@@ -794,7 +794,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ROLLING_KICK] =
     {
-        .name = COMPOUND_STRING("Rolling Kick"),
+        .name = COMPOUND_STRING("ROLLING KICK"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -818,7 +818,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SAND_ATTACK] =
     {
-        .name = COMPOUND_STRING("Sand-attack"),
+        .name = COMPOUND_STRING("SAND-ATTACK"),
         .description = COMPOUND_STRING(
             "Foe must flip a coin to hit\n"
             "during their next turn."),
@@ -842,7 +842,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HEADBUTT] =
     {
-        .name = COMPOUND_STRING("Headbutt"),
+        .name = COMPOUND_STRING("HEADBUTT"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -865,7 +865,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HORN_ATTACK] =
     {
-        .name = COMPOUND_STRING("Horn Attack"),
+        .name = COMPOUND_STRING("HORN ATTACK"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -887,7 +887,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FURY_ATTACK] =
     {
-        .name = COMPOUND_STRING("Fury Attack"),
+        .name = COMPOUND_STRING("FURY ATTACK"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -910,7 +910,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HORN_DRILL] =
     {
-        .name = COMPOUND_STRING("Horn Drill"),
+        .name = COMPOUND_STRING("HORN DRILL"),
         .description = COMPOUND_STRING(
             "Deals 50 HP damage to the\n"
             "Defending Pokémon."),
@@ -933,7 +933,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TACKLE] =
     {
-        .name = COMPOUND_STRING("Tackle"),
+        .name = COMPOUND_STRING("TACKLE"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -961,7 +961,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BODY_SLAM] =
     {
-        .name = COMPOUND_STRING("Body Slam"),
+        .name = COMPOUND_STRING("BODY SLAM"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -986,7 +986,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WRAP] =
     {
-        .name = COMPOUND_STRING("Wrap"),
+        .name = COMPOUND_STRING("WRAP"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -1010,7 +1010,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TAKE_DOWN] =
     {
-        .name = COMPOUND_STRING("Take Down"),
+        .name = COMPOUND_STRING("TAKE DOWN"),
         .description = COMPOUND_STRING(
             "Powerful strike; user also\n"
             "takes 20 HP recoil damage."),
@@ -1034,7 +1034,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_THRASH] =
     {
-        .name = COMPOUND_STRING("Thrash"),
+        .name = COMPOUND_STRING("THRASH"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -1058,7 +1058,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DOUBLE_EDGE] =
     {
-        .name = COMPOUND_STRING("Double-edge"),
+        .name = COMPOUND_STRING("DOUBLE-EDGE"),
         .description = COMPOUND_STRING(
             "Powerful strike; user also\n"
             "takes 20 HP recoil damage."),
@@ -1082,7 +1082,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TAIL_WHIP] =
     {
-        .name = COMPOUND_STRING("Ram"),
+        .name = COMPOUND_STRING("RAM"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -1105,7 +1105,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_POISON_STING] =
     {
-        .name = COMPOUND_STRING("Poison Sting"),
+        .name = COMPOUND_STRING("POISON STING"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Poisoned."),
@@ -1126,7 +1126,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TWINEEDLE] =
     {
-        .name = COMPOUND_STRING("Twineedle"),
+        .name = COMPOUND_STRING("TWINEEDLE"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 30 damage\n"
             "times number of heads."),
@@ -1150,7 +1150,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PIN_MISSILE] =
     {
-        .name = COMPOUND_STRING("Pin Missile"),
+        .name = COMPOUND_STRING("PIN MISSILE"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 20 damage\n"
             "times number of heads."),
@@ -1172,7 +1172,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LEER] =
     {
-        .name = COMPOUND_STRING("Leer"),
+        .name = COMPOUND_STRING("LEER"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -1195,7 +1195,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BITE] =
     {
-        .name = COMPOUND_STRING("Bite"),
+        .name = COMPOUND_STRING("BITE"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -1219,7 +1219,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GROWL] =
     {
-        .name = COMPOUND_STRING("Growl"),
+        .name = COMPOUND_STRING("GROWL"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -1244,7 +1244,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ROAR] =
     {
-        .name = COMPOUND_STRING("Sway"),
+        .name = COMPOUND_STRING("SWAY"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -1279,7 +1279,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SING] =
     {
-        .name = COMPOUND_STRING("Sing"),
+        .name = COMPOUND_STRING("SING"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Asleep."),
@@ -1306,7 +1306,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SUPERSONIC] =
     {
-        .name = COMPOUND_STRING("Supersonic"),
+        .name = COMPOUND_STRING("SUPERSONIC"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Confused."),
@@ -1332,7 +1332,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SONIC_BOOM] =
     {
-        .name = COMPOUND_STRING("Sonicboom"),
+        .name = COMPOUND_STRING("SONICBOOM"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -1355,7 +1355,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DISABLE] =
     {
-        .name = COMPOUND_STRING("Disable"),
+        .name = COMPOUND_STRING("DISABLE"),
         .description = COMPOUND_STRING(
             "Disables 1 of the foe's\n"
             "attacks on their next turn."),
@@ -1386,7 +1386,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ACID] =
     {
-        .name = COMPOUND_STRING("Acid"),
+        .name = COMPOUND_STRING("ACID"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -1407,7 +1407,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_EMBER] =
     {
-        .name = COMPOUND_STRING("Ember"),
+        .name = COMPOUND_STRING("EMBER"),
         .description = COMPOUND_STRING(
             "Discard 1 Energy attached\n"
             "to this Pokémon to attack."),
@@ -1428,7 +1428,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FLAMETHROWER] =
     {
-        .name = COMPOUND_STRING("Flamethrower"),
+        .name = COMPOUND_STRING("FLAMETHROWER"),
         .description = COMPOUND_STRING(
             "Discard 1 Energy attached\n"
             "to this Pokémon to attack."),
@@ -1476,7 +1476,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WATER_GUN] =
     {
-        .name = COMPOUND_STRING("Water Gun"),
+        .name = COMPOUND_STRING("WATER GUN"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage for\n"
             "each extra Energy attached."),
@@ -1497,7 +1497,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HYDRO_PUMP] =
     {
-        .name = COMPOUND_STRING("Hydro Pump"),
+        .name = COMPOUND_STRING("HYDRO PUMP"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage for\n"
             "each extra Energy attached."),
@@ -1519,7 +1519,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SURF] =
     {
-        .name = COMPOUND_STRING("Surf"),
+        .name = COMPOUND_STRING("SURF"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -1543,7 +1543,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ICE_BEAM] =
     {
-        .name = COMPOUND_STRING("Ice Beam"),
+        .name = COMPOUND_STRING("ICE BEAM"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -1565,7 +1565,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BLIZZARD] =
     {
-        .name = COMPOUND_STRING("Blizzard"),
+        .name = COMPOUND_STRING("BLIZZARD"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -1589,7 +1589,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PSYBEAM] =
     {
-        .name = COMPOUND_STRING("Psybeam"),
+        .name = COMPOUND_STRING("PSYBEAM"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Confused."),
@@ -1611,7 +1611,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BUBBLE_BEAM] =
     {
-        .name = COMPOUND_STRING("Bubblebeam"),
+        .name = COMPOUND_STRING("BUBBLEBEAM"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -1632,7 +1632,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_AURORA_BEAM] =
     {
-        .name = COMPOUND_STRING("Aurora Beam"),
+        .name = COMPOUND_STRING("AURORA BEAM"),
         .description = COMPOUND_STRING(
             "Deals 50 HP damage to the\n"
             "Defending Pokémon."),
@@ -1653,7 +1653,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HYPER_BEAM] =
     {
-        .name = COMPOUND_STRING("Hyper Beam"),
+        .name = COMPOUND_STRING("HYPER BEAM"),
         .description = COMPOUND_STRING(
             "Discards 1 Energy attached\n"
             "to the Defending Pokémon."),
@@ -1676,7 +1676,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PECK] =
     {
-        .name = COMPOUND_STRING("Peck"),
+        .name = COMPOUND_STRING("PECK"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -1698,7 +1698,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DRILL_PECK] =
     {
-        .name = COMPOUND_STRING("Drill Peck"),
+        .name = COMPOUND_STRING("DRILL PECK"),
         .description = COMPOUND_STRING(
             "Deals 40 HP damage to the\n"
             "Defending Pokémon."),
@@ -1721,7 +1721,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SUBMISSION] =
     {
-        .name = COMPOUND_STRING("Submission"),
+        .name = COMPOUND_STRING("SUBMISSION"),
         .description = COMPOUND_STRING(
             "Powerful strike; user also\n"
             "takes 20 HP recoil damage."),
@@ -1745,7 +1745,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LOW_KICK] =
     {
-        .name = COMPOUND_STRING("Low Kick"),
+        .name = COMPOUND_STRING("LOW KICK"),
         #if B_UPDATED_MOVE_DATA >= GEN_3
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
@@ -1776,7 +1776,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_COUNTER] =
     {
-        .name = COMPOUND_STRING("Rolling Needle"),
+        .name = COMPOUND_STRING("ROLLING NEEDLE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -1810,7 +1810,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SEISMIC_TOSS] =
     {
-        .name = COMPOUND_STRING("Seismic Toss"),
+        .name = COMPOUND_STRING("SEISMIC TOSS"),
         .description = COMPOUND_STRING(
             "Deals 60 HP damage to the\n"
             "Defending Pokémon."),
@@ -1834,7 +1834,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_STRENGTH] =
     {
-        .name = COMPOUND_STRING("Nasty Goo"),
+        .name = COMPOUND_STRING("NASTY GOO"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -1857,7 +1857,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ABSORB] =
     {
-        .name = COMPOUND_STRING("Absorb"),
+        .name = COMPOUND_STRING("ABSORB"),
         .description = COMPOUND_STRING(
             "Heals 20 HP of damage from\n"
             "this Pokémon."),
@@ -1881,7 +1881,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MEGA_DRAIN] =
     {
-        .name = COMPOUND_STRING("Mega Drain"),
+        .name = COMPOUND_STRING("MEGA DRAIN"),
         .description = COMPOUND_STRING(
             "Heals 20 HP of damage from\n"
             "this Pokémon."),
@@ -1906,7 +1906,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LEECH_SEED] =
     {
-        .name = COMPOUND_STRING("Leech Seed"),
+        .name = COMPOUND_STRING("LEECH SEED"),
         .description = COMPOUND_STRING(
             "Heals 20 HP of damage from\n"
             "this Pokémon."),
@@ -1961,7 +1961,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_RAZOR_LEAF] =
     {
-        .name = COMPOUND_STRING("Razor Leaf"),
+        .name = COMPOUND_STRING("RAZOR LEAF"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -1985,7 +1985,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SOLAR_BEAM] =
     {
-        .name = COMPOUND_STRING("Solarbeam"),
+        .name = COMPOUND_STRING("SOLARBEAM"),
         .description = COMPOUND_STRING(
             "Deals 60 HP damage to the\n"
             "Defending Pokémon."),
@@ -2010,7 +2010,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_POISON_POWDER] =
     {
-        .name = COMPOUND_STRING("Poisonpowder"),
+        .name = COMPOUND_STRING("POISONPOWDER"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Poisoned (10 HP/turn)."),
@@ -2036,7 +2036,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_STUN_SPORE] =
     {
-        .name = COMPOUND_STRING("Stun Spore"),
+        .name = COMPOUND_STRING("STUN SPORE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -2062,7 +2062,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SLEEP_POWDER] =
     {
-        .name = COMPOUND_STRING("Sleep Powder"),
+        .name = COMPOUND_STRING("SLEEP POWDER"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Asleep."),
@@ -2088,7 +2088,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PETAL_DANCE] =
     {
-        .name = COMPOUND_STRING("Petal Dance"),
+        .name = COMPOUND_STRING("PETAL DANCE"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 40 damage\n"
             "times number of heads."),
@@ -2119,7 +2119,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_STRING_SHOT] =
     {
-        .name = COMPOUND_STRING("String Shot"),
+        .name = COMPOUND_STRING("STRING SHOT"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -2142,7 +2142,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DRAGON_RAGE] =
     {
-        .name = COMPOUND_STRING("Dragon Rage"),
+        .name = COMPOUND_STRING("DRAGON RAGE"),
         .description = COMPOUND_STRING(
             "Deals 50 HP damage to the\n"
             "Defending Pokémon."),
@@ -2166,7 +2166,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FIRE_SPIN] =
     {
-        .name = COMPOUND_STRING("Fire Spin"),
+        .name = COMPOUND_STRING("FIRE SPIN"),
         .description = COMPOUND_STRING(
             "Discard 1 Energy attached\n"
             "to this Pokémon to attack."),
@@ -2189,7 +2189,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_THUNDER_SHOCK] =
     {
-        .name = COMPOUND_STRING("Thundershock"),
+        .name = COMPOUND_STRING("THUNDERSHOCK"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -2210,7 +2210,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_THUNDERBOLT] =
     {
-        .name = COMPOUND_STRING("Thunderbolt"),
+        .name = COMPOUND_STRING("THUNDERBOLT"),
         .description = COMPOUND_STRING(
             "Discard 1 Energy attached\n"
             "to this Pokémon to attack."),
@@ -2232,7 +2232,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_THUNDER_WAVE] =
     {
-        .name = COMPOUND_STRING("Thunder Wave"),
+        .name = COMPOUND_STRING("THUNDER WAVE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -2257,7 +2257,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_THUNDER] =
     {
-        .name = COMPOUND_STRING("Thunder"),
+        .name = COMPOUND_STRING("THUNDER"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -2282,7 +2282,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ROCK_THROW] =
     {
-        .name = COMPOUND_STRING("Rock Throw"),
+        .name = COMPOUND_STRING("ROCK THROW"),
         .description = COMPOUND_STRING(
             "Deals 40 HP damage to the\n"
             "Defending Pokémon."),
@@ -2303,7 +2303,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_EARTHQUAKE] =
     {
-        .name = COMPOUND_STRING("Earthquake"),
+        .name = COMPOUND_STRING("EARTHQUAKE"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -2352,7 +2352,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DIG] =
     {
-        .name = COMPOUND_STRING("Dig"),
+        .name = COMPOUND_STRING("DIG"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -2386,7 +2386,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TOXIC] =
     {
-        .name = COMPOUND_STRING("Toxic"),
+        .name = COMPOUND_STRING("TOXIC"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Poisoned (10 HP/turn)."),
@@ -2412,7 +2412,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CONFUSION] =
     {
-        .name = COMPOUND_STRING("Headache"),
+        .name = COMPOUND_STRING("HEADACHE"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -2433,7 +2433,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PSYCHIC] =
     {
-        .name = COMPOUND_STRING("Psychic"),
+        .name = COMPOUND_STRING("PSYCHIC"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage for\n"
             "each extra Energy attached."),
@@ -2455,7 +2455,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HYPNOSIS] =
     {
-        .name = COMPOUND_STRING("Hypnosis"),
+        .name = COMPOUND_STRING("HYPNOSIS"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Asleep."),
@@ -2480,7 +2480,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MEDITATE] =
     {
-        .name = COMPOUND_STRING("Meditate"),
+        .name = COMPOUND_STRING("MEDITATE"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage per\n"
             "10 HP damage on this mon."),
@@ -2506,7 +2506,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_AGILITY] =
     {
-        .name = COMPOUND_STRING("Agility"),
+        .name = COMPOUND_STRING("AGILITY"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -2532,7 +2532,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_QUICK_ATTACK] =
     {
-        .name = COMPOUND_STRING("Quick Attack"),
+        .name = COMPOUND_STRING("QUICK ATTACK"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -2555,7 +2555,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_RAGE] =
     {
-        .name = COMPOUND_STRING("Rage"),
+        .name = COMPOUND_STRING("RAGE"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage per\n"
             "10 HP damage on this mon."),
@@ -2577,7 +2577,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TELEPORT] =
     {
-        .name = COMPOUND_STRING("Teleport"),
+        .name = COMPOUND_STRING("TELEPORT"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -2623,7 +2623,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MIMIC] =
     {
-        .name = COMPOUND_STRING("Big Eggsplosion"),
+        .name = COMPOUND_STRING("BIG EGGSPLOSION"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 20 damage\n"
             "times number of heads."),
@@ -2654,7 +2654,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SCREECH] =
     {
-        .name = COMPOUND_STRING("Nail Flick"),
+        .name = COMPOUND_STRING("NAIL FLICK"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -2680,7 +2680,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DOUBLE_TEAM] =
     {
-        .name = COMPOUND_STRING("Errand-Runni"),
+        .name = COMPOUND_STRING("ERRAND-RUNNI"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -2706,7 +2706,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_RECOVER] =
     {
-        .name = COMPOUND_STRING("Recover"),
+        .name = COMPOUND_STRING("RECOVER"),
         .description = COMPOUND_STRING(
             "Discard 1 Energy attached\n"
             "to this Pokémon to attack."),
@@ -2739,7 +2739,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HARDEN] =
     {
-        .name = COMPOUND_STRING("Harden"),
+        .name = COMPOUND_STRING("HARDEN"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -2765,7 +2765,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MINIMIZE] =
     {
-        .name = COMPOUND_STRING("Minimize"),
+        .name = COMPOUND_STRING("MINIMIZE"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -2791,7 +2791,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SMOKESCREEN] =
     {
-        .name = COMPOUND_STRING("Smokescreen"),
+        .name = COMPOUND_STRING("SMOKESCREEN"),
         .description = COMPOUND_STRING(
             "Foe must flip a coin to hit\n"
             "during their next turn."),
@@ -2815,7 +2815,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CONFUSE_RAY] =
     {
-        .name = COMPOUND_STRING("Confuse Ray"),
+        .name = COMPOUND_STRING("CONFUSE RAY"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Confused."),
@@ -2839,7 +2839,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WITHDRAW] =
     {
-        .name = COMPOUND_STRING("Withdraw"),
+        .name = COMPOUND_STRING("WITHDRAW"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -2865,7 +2865,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DEFENSE_CURL] =
     {
-        .name = COMPOUND_STRING("Smash Kick"),
+        .name = COMPOUND_STRING("SMASH KICK"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -2891,7 +2891,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BARRIER] =
     {
-        .name = COMPOUND_STRING("Barrier"),
+        .name = COMPOUND_STRING("BARRIER"),
         .description = COMPOUND_STRING(
             "Discard 1 Energy attached\n"
             "to this Pokémon to attack."),
@@ -2917,7 +2917,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LIGHT_SCREEN] =
     {
-        .name = COMPOUND_STRING("Light Screen"),
+        .name = COMPOUND_STRING("LIGHT SCREEN"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -2969,7 +2969,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_REFLECT] =
     {
-        .name = COMPOUND_STRING("Dizziness"),
+        .name = COMPOUND_STRING("DIZZINESS"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -2995,7 +2995,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FOCUS_ENERGY] =
     {
-        .name = COMPOUND_STRING("Focus Energy"),
+        .name = COMPOUND_STRING("FOCUS ENERGY"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -3022,7 +3022,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BIDE] =
     {
-        .name = COMPOUND_STRING("Kick Away"),
+        .name = COMPOUND_STRING("KICK AWAY"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -3055,7 +3055,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_METRONOME] =
     {
-        .name = COMPOUND_STRING("Metronome"),
+        .name = COMPOUND_STRING("METRONOME"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -3086,7 +3086,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MIRROR_MOVE] =
     {
-        .name = COMPOUND_STRING("Mirror Move"),
+        .name = COMPOUND_STRING("MIRROR MOVE"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -3118,7 +3118,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SELF_DESTRUCT] =
     {
-        .name = COMPOUND_STRING("Selfdestruct"),
+        .name = COMPOUND_STRING("SELFDESTRUCT"),
         .description = COMPOUND_STRING(
             "Deals massive damage; this\n"
             "Pokémon also takes recoil."),
@@ -3143,7 +3143,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_EGG_BOMB] =
     {
-        .name = COMPOUND_STRING("Rear Kick"),
+        .name = COMPOUND_STRING("REAR KICK"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -3166,7 +3166,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LICK] =
     {
-        .name = COMPOUND_STRING("Lick"),
+        .name = COMPOUND_STRING("LICK"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -3189,7 +3189,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SMOG] =
     {
-        .name = COMPOUND_STRING("Smog"),
+        .name = COMPOUND_STRING("SMOG"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Poisoned."),
@@ -3210,7 +3210,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SLUDGE] =
     {
-        .name = COMPOUND_STRING("Sludge"),
+        .name = COMPOUND_STRING("SLUDGE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Poisoned."),
@@ -3256,7 +3256,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FIRE_BLAST] =
     {
-        .name = COMPOUND_STRING("Fire Blast"),
+        .name = COMPOUND_STRING("FIRE BLAST"),
         .description = COMPOUND_STRING(
             "Discard 1 Energy attached\n"
             "to this Pokémon to attack."),
@@ -3278,7 +3278,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WATERFALL] =
     {
-        .name = COMPOUND_STRING("Waterfall"),
+        .name = COMPOUND_STRING("WATERFALL"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -3307,7 +3307,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CLAMP] =
     {
-        .name = COMPOUND_STRING("Clamp"),
+        .name = COMPOUND_STRING("CLAMP"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -3331,7 +3331,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SWIFT] =
     {
-        .name = COMPOUND_STRING("Swift"),
+        .name = COMPOUND_STRING("SWIFT"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -3353,7 +3353,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SKULL_BASH] =
     {
-        .name = COMPOUND_STRING("Skull Bash"),
+        .name = COMPOUND_STRING("SKULL BASH"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -3386,7 +3386,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SPIKE_CANNON] =
     {
-        .name = COMPOUND_STRING("Spike Cannon"),
+        .name = COMPOUND_STRING("SPIKE CANNON"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 30 damage\n"
             "times number of heads."),
@@ -3408,7 +3408,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CONSTRICT] =
     {
-        .name = COMPOUND_STRING("Shell Attack"),
+        .name = COMPOUND_STRING("SHELL ATTACK"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -3430,7 +3430,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_AMNESIA] =
     {
-        .name = COMPOUND_STRING("Amnesia"),
+        .name = COMPOUND_STRING("AMNESIA"),
         .description = COMPOUND_STRING(
             "Disables 1 of the foe's\n"
             "attacks on their next turn."),
@@ -3456,7 +3456,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_KINESIS] =
     {
-        .name = COMPOUND_STRING("Third Eye"),
+        .name = COMPOUND_STRING("THIRD EYE"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -3480,7 +3480,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SOFT_BOILED] =
     {
-        .name = COMPOUND_STRING("Hide"),
+        .name = COMPOUND_STRING("HIDE"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -3507,7 +3507,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HIGH_JUMP_KICK] =
     {
-        .name = COMPOUND_STRING("High Jump Ki"),
+        .name = COMPOUND_STRING("HIGH JUMP KI"),
         .description = COMPOUND_STRING(
             "Deals 50 HP damage to the\n"
             "Defending Pokémon."),
@@ -3537,7 +3537,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GLARE] =
     {
-        .name = COMPOUND_STRING("Flop"),
+        .name = COMPOUND_STRING("FLOP"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -3568,7 +3568,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DREAM_EATER] =
     {
-        .name = COMPOUND_STRING("Dream Eater"),
+        .name = COMPOUND_STRING("DREAM EATER"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Asleep."),
@@ -3592,7 +3592,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_POISON_GAS] =
     {
-        .name = COMPOUND_STRING("Poison Gas"),
+        .name = COMPOUND_STRING("POISON GAS"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Poisoned (10 HP/turn)."),
@@ -3622,7 +3622,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BARRAGE] =
     {
-        .name = COMPOUND_STRING("Rolling Tack"),
+        .name = COMPOUND_STRING("ROLLING TACK"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -3645,7 +3645,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LEECH_LIFE] =
     {
-        .name = COMPOUND_STRING("Leech Life"),
+        .name = COMPOUND_STRING("LEECH LIFE"),
         .description = COMPOUND_STRING(
             "Heals 20 HP of damage from\n"
             "this Pokémon."),
@@ -3670,7 +3670,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LOVELY_KISS] =
     {
-        .name = COMPOUND_STRING("Gnaw"),
+        .name = COMPOUND_STRING("GNAW"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -3727,7 +3727,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TRANSFORM] =
     {
-        .name = COMPOUND_STRING("Stun Needle"),
+        .name = COMPOUND_STRING("STUN NEEDLE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -3759,7 +3759,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BUBBLE] =
     {
-        .name = COMPOUND_STRING("Bubble"),
+        .name = COMPOUND_STRING("BUBBLE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -3780,7 +3780,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DIZZY_PUNCH] =
     {
-        .name = COMPOUND_STRING("Dizzy Punch"),
+        .name = COMPOUND_STRING("DIZZY PUNCH"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -3810,7 +3810,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SPORE] =
     {
-        .name = COMPOUND_STRING("Spore"),
+        .name = COMPOUND_STRING("SPORE"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Asleep."),
@@ -3836,7 +3836,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FLASH] =
     {
-        .name = COMPOUND_STRING("Mischief"),
+        .name = COMPOUND_STRING("MISCHIEF"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -3860,7 +3860,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PSYWAVE] =
     {
-        .name = COMPOUND_STRING("Psywave"),
+        .name = COMPOUND_STRING("PSYWAVE"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -3882,7 +3882,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SPLASH] =
     {
-        .name = COMPOUND_STRING("Focused One "),
+        .name = COMPOUND_STRING("FOCUSED ONE "),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -3933,7 +3933,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CRABHAMMER] =
     {
-        .name = COMPOUND_STRING("Crabhammer"),
+        .name = COMPOUND_STRING("CRABHAMMER"),
         .description = COMPOUND_STRING(
             "Deals 40 HP damage to the\n"
             "Defending Pokémon."),
@@ -3957,7 +3957,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_EXPLOSION] =
     {
-        .name = COMPOUND_STRING("Punch"),
+        .name = COMPOUND_STRING("PUNCH"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -3982,7 +3982,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FURY_SWIPES] =
     {
-        .name = COMPOUND_STRING("Fury Swipes"),
+        .name = COMPOUND_STRING("FURY SWIPES"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -4005,7 +4005,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BONEMERANG] =
     {
-        .name = COMPOUND_STRING("Bonemerang"),
+        .name = COMPOUND_STRING("BONEMERANG"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 30 damage\n"
             "times number of heads."),
@@ -4028,7 +4028,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_REST] =
     {
-        .name = COMPOUND_STRING("Rest"),
+        .name = COMPOUND_STRING("REST"),
         .description = COMPOUND_STRING(
             "Heals 20 HP of damage from\n"
             "this Pokémon."),
@@ -4089,7 +4089,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HYPER_FANG] =
     {
-        .name = COMPOUND_STRING("Hyper Fang"),
+        .name = COMPOUND_STRING("HYPER FANG"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -4113,7 +4113,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SHARPEN] =
     {
-        .name = COMPOUND_STRING("Snivel"),
+        .name = COMPOUND_STRING("SNIVEL"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -4139,7 +4139,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CONVERSION] =
     {
-        .name = COMPOUND_STRING("Sharp Claws"),
+        .name = COMPOUND_STRING("SHARP CLAWS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -4165,7 +4165,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TRI_ATTACK] =
     {
-        .name = COMPOUND_STRING("Tri Attack"),
+        .name = COMPOUND_STRING("TRI ATTACK"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 20 damage\n"
             "times number of heads."),
@@ -4193,7 +4193,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SUPER_FANG] =
     {
-        .name = COMPOUND_STRING("Super Fang"),
+        .name = COMPOUND_STRING("SUPER FANG"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -4218,7 +4218,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SLASH] =
     {
-        .name = COMPOUND_STRING("Slash"),
+        .name = COMPOUND_STRING("SLASH"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -4243,7 +4243,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SUBSTITUTE] =
     {
-        .name = COMPOUND_STRING("Tailspin Att"),
+        .name = COMPOUND_STRING("TAILSPIN ATT"),
         .description = COMPOUND_STRING(
             "Powerful strike; user also\n"
             "takes 20 HP recoil damage."),
@@ -4351,7 +4351,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TRIPLE_KICK] =
     {
-        .name = COMPOUND_STRING("Dig Under"),
+        .name = COMPOUND_STRING("DIG UNDER"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -4428,7 +4428,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MIND_READER] =
     {
-        .name = COMPOUND_STRING("Afternoon Na"),
+        .name = COMPOUND_STRING("AFTERNOON NA"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -4451,7 +4451,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_NIGHTMARE] =
     {
-        .name = COMPOUND_STRING("Nightmare"),
+        .name = COMPOUND_STRING("NIGHTMARE"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Asleep."),
@@ -4475,7 +4475,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FLAME_WHEEL] =
     {
-        .name = COMPOUND_STRING("Fire Tail"),
+        .name = COMPOUND_STRING("FIRE TAIL"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -4498,7 +4498,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SNORE] =
     {
-        .name = COMPOUND_STRING("Spacing Out"),
+        .name = COMPOUND_STRING("SPACING OUT"),
         .description = COMPOUND_STRING(
             "Heals 20 HP of damage from\n"
             "this Pokémon."),
@@ -4549,7 +4549,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FLAIL] =
     {
-        .name = COMPOUND_STRING("Flail"),
+        .name = COMPOUND_STRING("FLAIL"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -4572,7 +4572,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CONVERSION_2] =
     {
-        .name = COMPOUND_STRING("Conversion 2"),
+        .name = COMPOUND_STRING("CONVERSION 2"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -4598,7 +4598,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_AEROBLAST] =
     {
-        .name = COMPOUND_STRING("Aeroblast"),
+        .name = COMPOUND_STRING("AEROBLAST"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -4622,7 +4622,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_COTTON_SPORE] =
     {
-        .name = COMPOUND_STRING("Poison Seed"),
+        .name = COMPOUND_STRING("POISON SEED"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Poisoned (10 HP/turn)."),
@@ -4647,7 +4647,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_REVERSAL] =
     {
-        .name = COMPOUND_STRING("Trip Over"),
+        .name = COMPOUND_STRING("TRIP OVER"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -4728,7 +4728,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PROTECT] =
     {
-        .name = COMPOUND_STRING("Spookify"),
+        .name = COMPOUND_STRING("SPOOKIFY"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -4763,7 +4763,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MACH_PUNCH] =
     {
-        .name = COMPOUND_STRING("Mach Punch"),
+        .name = COMPOUND_STRING("MACH PUNCH"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -4787,7 +4787,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SCARY_FACE] =
     {
-        .name = COMPOUND_STRING("Slicing Wind"),
+        .name = COMPOUND_STRING("SLICING WIND"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -4858,7 +4858,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BELLY_DRUM] =
     {
-        .name = COMPOUND_STRING("Gale"),
+        .name = COMPOUND_STRING("GALE"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -4911,7 +4911,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MUD_SLAP] =
     {
-        .name = COMPOUND_STRING("Mud Slap"),
+        .name = COMPOUND_STRING("MUD SLAP"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -4933,7 +4933,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_OCTAZOOKA] =
     {
-        .name = COMPOUND_STRING("Water Power"),
+        .name = COMPOUND_STRING("WATER POWER"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -4984,7 +4984,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ZAP_CANNON] =
     {
-        .name = COMPOUND_STRING("Thunder Jolt"),
+        .name = COMPOUND_STRING("THUNDER JOLT"),
         .description = COMPOUND_STRING(
             "Flip a coin. If tails, this\n"
             "Pokémon takes 20 HP recoil."),
@@ -5007,7 +5007,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FORESIGHT] =
     {
-        .name = COMPOUND_STRING("Drill Descen"),
+        .name = COMPOUND_STRING("DRILL DESCEN"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -5032,7 +5032,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DESTINY_BOND] =
     {
-        .name = COMPOUND_STRING("Destiny Bond"),
+        .name = COMPOUND_STRING("DESTINY BOND"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -5061,7 +5061,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PERISH_SONG] =
     {
-        .name = COMPOUND_STRING("Fly High"),
+        .name = COMPOUND_STRING("FLY HIGH"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -5115,7 +5115,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DETECT] =
     {
-        .name = COMPOUND_STRING("Earth Wave"),
+        .name = COMPOUND_STRING("EARTH WAVE"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -5172,7 +5172,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LOCK_ON] =
     {
-        .name = COMPOUND_STRING("Drill Dive"),
+        .name = COMPOUND_STRING("DRILL DIVE"),
         .description = COMPOUND_STRING(
             "Deals 40 HP damage to the\n"
             "Defending Pokémon."),
@@ -5250,7 +5250,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GIGA_DRAIN] =
     {
-        .name = COMPOUND_STRING("Fury Strikes"),
+        .name = COMPOUND_STRING("FURY STRIKES"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -5275,7 +5275,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ENDURE] =
     {
-        .name = COMPOUND_STRING("Shining Fing"),
+        .name = COMPOUND_STRING("SHINING FING"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Asleep."),
@@ -5334,7 +5334,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ROLLOUT] =
     {
-        .name = COMPOUND_STRING("Rollout"),
+        .name = COMPOUND_STRING("ROLLOUT"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -5359,7 +5359,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FALSE_SWIPE] =
     {
-        .name = COMPOUND_STRING("Dark Song"),
+        .name = COMPOUND_STRING("DARK SONG"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -5382,7 +5382,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SWAGGER] =
     {
-        .name = COMPOUND_STRING("Friendship S"),
+        .name = COMPOUND_STRING("FRIENDSHIP S"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -5407,7 +5407,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MILK_DRINK] =
     {
-        .name = COMPOUND_STRING("Expand"),
+        .name = COMPOUND_STRING("EXPAND"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -5434,7 +5434,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SPARK] =
     {
-        .name = COMPOUND_STRING("Spark"),
+        .name = COMPOUND_STRING("SPARK"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -5515,7 +5515,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MEAN_LOOK] =
     {
-        .name = COMPOUND_STRING("Lullaby"),
+        .name = COMPOUND_STRING("LULLABY"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Asleep."),
@@ -5540,7 +5540,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ATTRACT] =
     {
-        .name = COMPOUND_STRING("Do the Wave"),
+        .name = COMPOUND_STRING("DO THE WAVE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -5565,7 +5565,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SLEEP_TALK] =
     {
-        .name = COMPOUND_STRING("Coin Hurl"),
+        .name = COMPOUND_STRING("COIN HURL"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -5597,7 +5597,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HEAL_BELL] =
     {
-        .name = COMPOUND_STRING("Cat Punch"),
+        .name = COMPOUND_STRING("CAT PUNCH"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -5625,7 +5625,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_RETURN] =
     {
-        .name = COMPOUND_STRING("Clear Profit"),
+        .name = COMPOUND_STRING("CLEAR PROFIT"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -5648,7 +5648,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PRESENT] =
     {
-        .name = COMPOUND_STRING("Fascinate"),
+        .name = COMPOUND_STRING("FASCINATE"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -5671,7 +5671,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FRUSTRATION] =
     {
-        .name = COMPOUND_STRING("Poison Claws"),
+        .name = COMPOUND_STRING("POISON CLAWS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Poisoned."),
@@ -5694,7 +5694,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SAFEGUARD] =
     {
-        .name = COMPOUND_STRING("Leek Slap"),
+        .name = COMPOUND_STRING("LEEK SLAP"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -5720,7 +5720,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PAIN_SPLIT] =
     {
-        .name = COMPOUND_STRING("Pot Smash"),
+        .name = COMPOUND_STRING("POT SMASH"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -5743,7 +5743,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SACRED_FIRE] =
     {
-        .name = COMPOUND_STRING("Fireball"),
+        .name = COMPOUND_STRING("FIREBALL"),
         .description = COMPOUND_STRING(
             "Discard 1 Energy attached\n"
             "to this Pokémon to attack."),
@@ -5789,7 +5789,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DYNAMIC_PUNCH] =
     {
-        .name = COMPOUND_STRING("Knock Down"),
+        .name = COMPOUND_STRING("KNOCK DOWN"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -5863,7 +5863,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BATON_PASS] =
     {
-        .name = COMPOUND_STRING("Tongue Wrap"),
+        .name = COMPOUND_STRING("TONGUE WRAP"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -5888,7 +5888,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ENCORE] =
     {
-        .name = COMPOUND_STRING("Scrunch"),
+        .name = COMPOUND_STRING("SCRUNCH"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -5938,7 +5938,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_RAPID_SPIN] =
     {
-        .name = COMPOUND_STRING("Tail Drop"),
+        .name = COMPOUND_STRING("TAIL DROP"),
         .description = COMPOUND_STRING(
             "Deals 80 HP damage to the\n"
             "Defending Pokémon."),
@@ -5963,7 +5963,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SWEET_SCENT] =
     {
-        .name = COMPOUND_STRING("Fetch"),
+        .name = COMPOUND_STRING("FETCH"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -6042,7 +6042,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_VITAL_THROW] =
     {
-        .name = COMPOUND_STRING("Anger"),
+        .name = COMPOUND_STRING("ANGER"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -6065,7 +6065,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MORNING_SUN] =
     {
-        .name = COMPOUND_STRING("Rampage"),
+        .name = COMPOUND_STRING("RAMPAGE"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage per\n"
             "10 HP damage on this mon."),
@@ -6092,7 +6092,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SYNTHESIS] =
     {
-        .name = COMPOUND_STRING("Horrid Polle"),
+        .name = COMPOUND_STRING("HORRID POLLE"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Poisoned (10 HP/turn)."),
@@ -6146,7 +6146,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HIDDEN_POWER] =
     {
-        .name = COMPOUND_STRING("Kicking and Stamping"),
+        .name = COMPOUND_STRING("KICKING AND STAMPING"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -6168,7 +6168,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CROSS_CHOP] =
     {
-        .name = COMPOUND_STRING("Tantrum"),
+        .name = COMPOUND_STRING("TANTRUM"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Confused."),
@@ -6192,7 +6192,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TWISTER] =
     {
-        .name = COMPOUND_STRING("Twister"),
+        .name = COMPOUND_STRING("TWISTER"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -6216,7 +6216,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_RAIN_DANCE] =
     {
-        .name = COMPOUND_STRING("Mirror Shell"),
+        .name = COMPOUND_STRING("MIRROR SHELL"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -6242,7 +6242,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SUNNY_DAY] =
     {
-        .name = COMPOUND_STRING("Continuous F"),
+        .name = COMPOUND_STRING("CONTINUOUS F"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 50 damage\n"
             "times number of heads."),
@@ -6304,7 +6304,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MIRROR_COAT] =
     {
-        .name = COMPOUND_STRING("Super Psy"),
+        .name = COMPOUND_STRING("SUPER PSY"),
         .description = COMPOUND_STRING(
             "Deals 50 HP damage to the\n"
             "Defending Pokémon."),
@@ -6336,7 +6336,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PSYCH_UP] =
     {
-        .name = COMPOUND_STRING("Morph"),
+        .name = COMPOUND_STRING("MORPH"),
         .description = COMPOUND_STRING(
             "Heals 20 HP of damage from\n"
             "this Pokémon."),
@@ -6363,7 +6363,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_EXTREME_SPEED] =
     {
-        .name = COMPOUND_STRING("Conversion 1"),
+        .name = COMPOUND_STRING("CONVERSION 1"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -6441,7 +6441,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FUTURE_SIGHT] =
     {
-        .name = COMPOUND_STRING("Psychic Beam"),
+        .name = COMPOUND_STRING("PSYCHIC BEAM"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -6471,7 +6471,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ROCK_SMASH] =
     {
-        .name = COMPOUND_STRING("Frenzied Att"),
+        .name = COMPOUND_STRING("FRENZIED ATT"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Confused."),
@@ -6494,7 +6494,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WHIRLPOOL] =
     {
-        .name = COMPOUND_STRING("Whirlpool"),
+        .name = COMPOUND_STRING("WHIRLPOOL"),
         .description = COMPOUND_STRING(
             "Discards 1 Energy attached\n"
             "to the Defending Pokémon."),
@@ -6572,7 +6572,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_UPROAR] =
     {
-        .name = COMPOUND_STRING("3-D Attack"),
+        .name = COMPOUND_STRING("3-D ATTACK"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -6599,7 +6599,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_STOCKPILE] =
     {
-        .name = COMPOUND_STRING("Texture Magi"),
+        .name = COMPOUND_STRING("TEXTURE MAGI"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -6625,7 +6625,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SPIT_UP] =
     {
-        .name = COMPOUND_STRING("Roll Over"),
+        .name = COMPOUND_STRING("ROLL OVER"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Asleep."),
@@ -6648,7 +6648,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SWALLOW] =
     {
-        .name = COMPOUND_STRING("Eat"),
+        .name = COMPOUND_STRING("EAT"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -6675,7 +6675,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HEAT_WAVE] =
     {
-        .name = COMPOUND_STRING("Foxfire"),
+        .name = COMPOUND_STRING("FOXFIRE"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -6778,7 +6778,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WILL_O_WISP] =
     {
-        .name = COMPOUND_STRING("Mix-Up"),
+        .name = COMPOUND_STRING("MIX-UP"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -6803,7 +6803,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MEMENTO] =
     {
-        .name = COMPOUND_STRING("Sharp Sickle"),
+        .name = COMPOUND_STRING("SHARP SICKLE"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -6826,7 +6826,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FACADE] =
     {
-        .name = COMPOUND_STRING("Rollout"),
+        .name = COMPOUND_STRING("ROLLOUT"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -6849,7 +6849,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FOCUS_PUNCH] =
     {
-        .name = COMPOUND_STRING("Corkscrew Pu"),
+        .name = COMPOUND_STRING("CORKSCREW PU"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -6880,7 +6880,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SMELLING_SALTS] =
     {
-        .name = COMPOUND_STRING("Tail Strike"),
+        .name = COMPOUND_STRING("TAIL STRIKE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -6904,7 +6904,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FOLLOW_ME] =
     {
-        .name = COMPOUND_STRING("Follow Me"),
+        .name = COMPOUND_STRING("FOLLOW ME"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -6932,7 +6932,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_NATURE_POWER] =
     {
-        .name = COMPOUND_STRING("Supersonic F"),
+        .name = COMPOUND_STRING("SUPERSONIC F"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -6963,7 +6963,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CHARGE] =
     {
-        .name = COMPOUND_STRING("Recharge"),
+        .name = COMPOUND_STRING("RECHARGE"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -7015,7 +7015,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HELPING_HAND] =
     {
-        .name = COMPOUND_STRING("Giant Tail"),
+        .name = COMPOUND_STRING("GIANT TAIL"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -7044,7 +7044,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TRICK] =
     {
-        .name = COMPOUND_STRING("Vanish"),
+        .name = COMPOUND_STRING("VANISH"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -7070,7 +7070,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ROLE_PLAY] =
     {
-        .name = COMPOUND_STRING("Psycho Panic"),
+        .name = COMPOUND_STRING("PSYCHO PANIC"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -7096,7 +7096,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WISH] =
     {
-        .name = COMPOUND_STRING("Mini-Metrono"),
+        .name = COMPOUND_STRING("MINI-METRONO"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -7154,7 +7154,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_INGRAIN] =
     {
-        .name = COMPOUND_STRING("Mysterious P"),
+        .name = COMPOUND_STRING("MYSTERIOUS P"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Confused."),
@@ -7181,7 +7181,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SUPERPOWER] =
     {
-        .name = COMPOUND_STRING("Kick"),
+        .name = COMPOUND_STRING("KICK"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -7204,7 +7204,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MAGIC_COAT] =
     {
-        .name = COMPOUND_STRING("Blink"),
+        .name = COMPOUND_STRING("BLINK"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -7255,7 +7255,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_REVENGE] =
     {
-        .name = COMPOUND_STRING("Wicked Jab"),
+        .name = COMPOUND_STRING("WICKED JAB"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -7278,7 +7278,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BRICK_BREAK] =
     {
-        .name = COMPOUND_STRING("Steady Punch"),
+        .name = COMPOUND_STRING("STEADY PUNCH"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -7373,7 +7373,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ERUPTION] =
     {
-        .name = COMPOUND_STRING("Dancing Embe"),
+        .name = COMPOUND_STRING("DANCING EMBE"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -7395,7 +7395,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SKILL_SWAP] =
     {
-        .name = COMPOUND_STRING("Mind Shock"),
+        .name = COMPOUND_STRING("MIND SHOCK"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -7419,7 +7419,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_IMPRISON] =
     {
-        .name = COMPOUND_STRING("Trans Damage"),
+        .name = COMPOUND_STRING("TRANS DAMAGE"),
         .description = COMPOUND_STRING(
             "Discards 1 Energy attached\n"
             "to the Defending Pokémon."),
@@ -7473,7 +7473,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GRUDGE] =
     {
-        .name = COMPOUND_STRING("Grudge"),
+        .name = COMPOUND_STRING("GRUDGE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -7555,7 +7555,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DIVE] =
     {
-        .name = COMPOUND_STRING("Rocket Tackle"),
+        .name = COMPOUND_STRING("ROCKET TACKLE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If tails, this\n"
             "Pokémon takes 20 HP recoil."),
@@ -7583,7 +7583,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ARM_THRUST] =
     {
-        .name = COMPOUND_STRING("Drag Off"),
+        .name = COMPOUND_STRING("DRAG OFF"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -7662,7 +7662,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LUSTER_PURGE] =
     {
-        .name = COMPOUND_STRING("Teleport Bla"),
+        .name = COMPOUND_STRING("TELEPORT BLA"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -7684,7 +7684,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MIST_BALL] =
     {
-        .name = COMPOUND_STRING("Amnesia"),
+        .name = COMPOUND_STRING("AMNESIA"),
         .description = COMPOUND_STRING(
             "Disables 1 of the foe's\n"
             "attacks on their next turn."),
@@ -7757,7 +7757,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BLAZE_KICK] =
     {
-        .name = COMPOUND_STRING("Perplex"),
+        .name = COMPOUND_STRING("PERPLEX"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -7833,7 +7833,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_NEEDLE_ARM] =
     {
-        .name = COMPOUND_STRING("Poison Horn"),
+        .name = COMPOUND_STRING("POISON HORN"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Poisoned (10 HP/turn)."),
@@ -7908,7 +7908,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_POISON_FANG] =
     {
-        .name = COMPOUND_STRING("Poison Fang"),
+        .name = COMPOUND_STRING("POISON FANG"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Poisoned (10 HP/turn)."),
@@ -7958,7 +7958,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BLAST_BURN] =
     {
-        .name = COMPOUND_STRING("Nine Tails"),
+        .name = COMPOUND_STRING("NINE TAILS"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -7980,7 +7980,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HYDRO_CANNON] =
     {
-        .name = COMPOUND_STRING("Hydrocannon"),
+        .name = COMPOUND_STRING("HYDROCANNON"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage for\n"
             "each extra Energy attached."),
@@ -8083,7 +8083,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_AROMATHERAPY] =
     {
-        .name = COMPOUND_STRING("Spit Poison"),
+        .name = COMPOUND_STRING("SPIT POISON"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Poisoned."),
@@ -8159,7 +8159,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_OVERHEAT] =
     {
-        .name = COMPOUND_STRING("Flare"),
+        .name = COMPOUND_STRING("FLARE"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -8287,7 +8287,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GRASS_WHISTLE] =
     {
-        .name = COMPOUND_STRING("Terror Strike"),
+        .name = COMPOUND_STRING("TERROR STRIKE"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -8339,7 +8339,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_COSMIC_POWER] =
     {
-        .name = COMPOUND_STRING("Scavenge"),
+        .name = COMPOUND_STRING("SCAVENGE"),
         .description = COMPOUND_STRING(
             "Discard 1 Energy attached\n"
             "to this Pokémon to attack."),
@@ -8365,7 +8365,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WATER_SPOUT] =
     {
-        .name = COMPOUND_STRING("Water Spout"),
+        .name = COMPOUND_STRING("WATER SPOUT"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage for\n"
             "each extra Energy attached."),
@@ -8437,7 +8437,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_EXTRASENSORY] =
     {
-        .name = COMPOUND_STRING("Big Yawn"),
+        .name = COMPOUND_STRING("BIG YAWN"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Asleep."),
@@ -8460,7 +8460,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SKY_UPPERCUT] =
     {
-        .name = COMPOUND_STRING("Knock Back"),
+        .name = COMPOUND_STRING("KNOCK BACK"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -8535,7 +8535,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MUDDY_WATER] =
     {
-        .name = COMPOUND_STRING("Wave Splash"),
+        .name = COMPOUND_STRING("WAVE SPLASH"),
         .description = COMPOUND_STRING(
             "Deals 40 HP damage to the\n"
             "Defending Pokémon."),
@@ -8558,7 +8558,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BULLET_SEED] =
     {
-        .name = COMPOUND_STRING("Deadly Poison"),
+        .name = COMPOUND_STRING("DEADLY POISON"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -8728,7 +8728,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FRENZY_PLANT] =
     {
-        .name = COMPOUND_STRING("Stare"),
+        .name = COMPOUND_STRING("STARE"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -8751,7 +8751,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BULK_UP] =
     {
-        .name = COMPOUND_STRING("Seething Anger"),
+        .name = COMPOUND_STRING("SEETHING ANGER"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage per\n"
             "10 HP damage on this mon."),
@@ -8889,7 +8889,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_VOLT_TACKLE] =
     {
-        .name = COMPOUND_STRING("Short Circui"),
+        .name = COMPOUND_STRING("SHORT CIRCUI"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -8919,7 +8919,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MAGICAL_LEAF] =
     {
-        .name = COMPOUND_STRING("Poison Vapor"),
+        .name = COMPOUND_STRING("POISON VAPOR"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -8941,7 +8941,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WATER_SPORT] =
     {
-        .name = COMPOUND_STRING("Twiddle"),
+        .name = COMPOUND_STRING("TWIDDLE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Asleep."),
@@ -8968,7 +8968,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CALM_MIND] =
     {
-        .name = COMPOUND_STRING("Big Snore"),
+        .name = COMPOUND_STRING("BIG SNORE"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Asleep."),
@@ -8994,7 +8994,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LEAF_BLADE] =
     {
-        .name = COMPOUND_STRING("Call for Fam"),
+        .name = COMPOUND_STRING("CALL FOR FAM"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -9046,7 +9046,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ROCK_BLAST] =
     {
-        .name = COMPOUND_STRING("Rock Blast"),
+        .name = COMPOUND_STRING("ROCK BLAST"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -9069,7 +9069,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SHOCK_WAVE] =
     {
-        .name = COMPOUND_STRING("Sparking Kic"),
+        .name = COMPOUND_STRING("SPARKING KIC"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -9091,7 +9091,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WATER_PULSE] =
     {
-        .name = COMPOUND_STRING("Acid"),
+        .name = COMPOUND_STRING("ACID"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -9138,7 +9138,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PSYCHO_BOOST] =
     {
-        .name = COMPOUND_STRING("Fickle Attac"),
+        .name = COMPOUND_STRING("FICKLE ATTAC"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -9186,7 +9186,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GRAVITY] =
     {
-        .name = COMPOUND_STRING("Sleeping Gas"),
+        .name = COMPOUND_STRING("SLEEPING GAS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Asleep."),
@@ -9211,7 +9211,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MIRACLE_EYE] =
     {
-        .name = COMPOUND_STRING("Fade to Blac"),
+        .name = COMPOUND_STRING("FADE TO BLAC"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Confused."),
@@ -9235,7 +9235,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WAKE_UP_SLAP] =
     {
-        .name = COMPOUND_STRING("Stone Barrage"),
+        .name = COMPOUND_STRING("STONE BARRAGE"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -9258,7 +9258,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HAMMER_ARM] =
     {
-        .name = COMPOUND_STRING("Boulder Smash"),
+        .name = COMPOUND_STRING("BOULDER SMASH"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -9304,7 +9304,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HEALING_WISH] =
     {
-        .name = COMPOUND_STRING("Energy Conve"),
+        .name = COMPOUND_STRING("ENERGY CONVE"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -9329,7 +9329,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BRINE] =
     {
-        .name = COMPOUND_STRING("Jellyfish St"),
+        .name = COMPOUND_STRING("JELLYFISH ST"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Poisoned (10 HP/turn)."),
@@ -9523,7 +9523,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CLOSE_COMBAT] =
     {
-        .name = COMPOUND_STRING("Rock Seal"),
+        .name = COMPOUND_STRING("ROCK SEAL"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -9612,7 +9612,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FLING] =
     {
-        .name = COMPOUND_STRING("Fling"),
+        .name = COMPOUND_STRING("FLING"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -9634,7 +9634,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PSYCHO_SHIFT] =
     {
-        .name = COMPOUND_STRING("Eerie Light"),
+        .name = COMPOUND_STRING("EERIE LIGHT"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Confused."),
@@ -9678,7 +9678,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HEAL_BLOCK] =
     {
-        .name = COMPOUND_STRING("Bad Dreams"),
+        .name = COMPOUND_STRING("BAD DREAMS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Asleep."),
@@ -9721,7 +9721,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_POWER_TRICK] =
     {
-        .name = COMPOUND_STRING("Bother"),
+        .name = COMPOUND_STRING("BOTHER"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -9857,7 +9857,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_POWER_SWAP] =
     {
-        .name = COMPOUND_STRING("Dark Mind"),
+        .name = COMPOUND_STRING("DARK MIND"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -9880,7 +9880,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GUARD_SWAP] =
     {
-        .name = COMPOUND_STRING("Psy Horror"),
+        .name = COMPOUND_STRING("PSY HORROR"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Asleep."),
@@ -9947,7 +9947,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WORRY_SEED] =
     {
-        .name = COMPOUND_STRING("Strength in "),
+        .name = COMPOUND_STRING("STRENGTH IN "),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -10018,7 +10018,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HEART_SWAP] =
     {
-        .name = COMPOUND_STRING("Push Aside"),
+        .name = COMPOUND_STRING("PUSH ASIDE"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -10041,7 +10041,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_AQUA_RING] =
     {
-        .name = COMPOUND_STRING("Aurora Wave"),
+        .name = COMPOUND_STRING("AURORA WAVE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Confused."),
@@ -10066,7 +10066,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MAGNET_RISE] =
     {
-        .name = COMPOUND_STRING("Gigashock"),
+        .name = COMPOUND_STRING("GIGASHOCK"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -10092,7 +10092,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FLARE_BLITZ] =
     {
-        .name = COMPOUND_STRING("Flames of Rage"),
+        .name = COMPOUND_STRING("FLAMES OF RAGE"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage for\n"
             "each extra Energy attached."),
@@ -10116,7 +10116,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FORCE_PALM] =
     {
-        .name = COMPOUND_STRING("Bone Toss"),
+        .name = COMPOUND_STRING("BONE TOSS"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -10138,7 +10138,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_AURA_SPHERE] =
     {
-        .name = COMPOUND_STRING("Call for Fri"),
+        .name = COMPOUND_STRING("CALL FOR FRI"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -10238,7 +10238,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_NIGHT_SLASH] =
     {
-        .name = COMPOUND_STRING("Fling"),
+        .name = COMPOUND_STRING("FLING"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -10262,7 +10262,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_AQUA_TAIL] =
     {
-        .name = COMPOUND_STRING("Hide in Shel"),
+        .name = COMPOUND_STRING("HIDE IN SHEL"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -10284,7 +10284,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SEED_BOMB] =
     {
-        .name = COMPOUND_STRING("Boyfriends"),
+        .name = COMPOUND_STRING("BOYFRIENDS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -10452,7 +10452,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DRAIN_PUNCH] =
     {
-        .name = COMPOUND_STRING("Bone Attack"),
+        .name = COMPOUND_STRING("BONE ATTACK"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),
@@ -10477,7 +10477,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_VACUUM_WAVE] =
     {
-        .name = COMPOUND_STRING("Wail"),
+        .name = COMPOUND_STRING("WAIL"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -10498,7 +10498,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FOCUS_BLAST] =
     {
-        .name = COMPOUND_STRING("Focus Blast"),
+        .name = COMPOUND_STRING("FOCUS BLAST"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -10520,7 +10520,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ENERGY_BALL] =
     {
-        .name = COMPOUND_STRING("Horn Hazard"),
+        .name = COMPOUND_STRING("HORN HAZARD"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -10688,7 +10688,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_AVALANCHE] =
     {
-        .name = COMPOUND_STRING("Avalanche"),
+        .name = COMPOUND_STRING("AVALANCHE"),
         .description = COMPOUND_STRING(
             "Deals 60 HP damage to the\n"
             "Defending Pokémon."),
@@ -10754,7 +10754,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_THUNDER_FANG] =
     {
-        .name = COMPOUND_STRING("Surprise Thunder"),
+        .name = COMPOUND_STRING("SURPRISE THUNDER"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -10812,7 +10812,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FIRE_FANG] =
     {
-        .name = COMPOUND_STRING("Fireworks"),
+        .name = COMPOUND_STRING("FIREWORKS"),
         .description = COMPOUND_STRING(
             "Discard 1 Energy attached\n"
             "to this Pokémon to attack."),
@@ -10883,7 +10883,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PSYCHO_CUT] =
     {
-        .name = COMPOUND_STRING("Prophecy"),
+        .name = COMPOUND_STRING("PROPHECY"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -10906,7 +10906,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ZEN_HEADBUTT] =
     {
-        .name = COMPOUND_STRING("Psypunch"),
+        .name = COMPOUND_STRING("PSYPUNCH"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -11028,7 +11028,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TRICK_ROOM] =
     {
-        .name = COMPOUND_STRING("Bench Manipu"),
+        .name = COMPOUND_STRING("BENCH MANIPU"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 20 damage\n"
             "times number of heads."),
@@ -11076,7 +11076,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DISCHARGE] =
     {
-        .name = COMPOUND_STRING("Magnetism"),
+        .name = COMPOUND_STRING("MAGNETISM"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -11097,7 +11097,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LAVA_PLUME] =
     {
-        .name = COMPOUND_STRING("Flame Tail"),
+        .name = COMPOUND_STRING("FLAME TAIL"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -11118,7 +11118,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LEAF_STORM] =
     {
-        .name = COMPOUND_STRING("Horn Rush"),
+        .name = COMPOUND_STRING("HORN RUSH"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -11139,7 +11139,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_POWER_WHIP] =
     {
-        .name = COMPOUND_STRING("Swift Lunge"),
+        .name = COMPOUND_STRING("SWIFT LUNGE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If tails, this\n"
             "Pokémon takes 20 HP recoil."),
@@ -11357,7 +11357,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GRASS_KNOT] =
     {
-        .name = COMPOUND_STRING("Suspicious S"),
+        .name = COMPOUND_STRING("SUSPICIOUS S"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Confused."),
@@ -11466,7 +11466,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CHARGE_BEAM] =
     {
-        .name = COMPOUND_STRING("Magnetic Sto"),
+        .name = COMPOUND_STRING("MAGNETIC STO"),
         .description = COMPOUND_STRING(
             "Heals 20 HP of damage from\n"
             "this Pokémon."),
@@ -11487,7 +11487,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WOOD_HAMMER] =
     {
-        .name = COMPOUND_STRING("Nosedive"),
+        .name = COMPOUND_STRING("NOSEDIVE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If tails, this\n"
             "Pokémon takes 20 HP recoil."),
@@ -11510,7 +11510,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_AQUA_JET] =
     {
-        .name = COMPOUND_STRING("Irongrip"),
+        .name = COMPOUND_STRING("IRONGRIP"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -11698,7 +11698,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LUNAR_DANCE] =
     {
-        .name = COMPOUND_STRING("Juggling"),
+        .name = COMPOUND_STRING("JUGGLING"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -11744,7 +11744,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MAGMA_STORM] =
     {
-        .name = COMPOUND_STRING("Flame Inferno"),
+        .name = COMPOUND_STRING("FLAME INFERNO"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage for\n"
             "each extra Energy attached."),
@@ -11790,7 +11790,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SEED_FLARE] =
     {
-        .name = COMPOUND_STRING("Flitter"),
+        .name = COMPOUND_STRING("FLITTER"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -11919,7 +11919,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GUARD_SPLIT] =
     {
-        .name = COMPOUND_STRING("Energy Spike"),
+        .name = COMPOUND_STRING("ENERGY SPIKE"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -11942,7 +11942,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_POWER_SPLIT] =
     {
-        .name = COMPOUND_STRING("Psycrush"),
+        .name = COMPOUND_STRING("PSYCRUSH"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -11965,7 +11965,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WONDER_ROOM] =
     {
-        .name = COMPOUND_STRING("Energy Absor"),
+        .name = COMPOUND_STRING("ENERGY ABSOR"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -11988,7 +11988,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PSYSHOCK] =
     {
-        .name = COMPOUND_STRING("Psyshock"),
+        .name = COMPOUND_STRING("PSYSHOCK"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -12084,7 +12084,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TELEKINESIS] =
     {
-        .name = COMPOUND_STRING("Telekinesis"),
+        .name = COMPOUND_STRING("TELEKINESIS"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -12108,7 +12108,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MAGIC_ROOM] =
     {
-        .name = COMPOUND_STRING("Psyburn"),
+        .name = COMPOUND_STRING("PSYBURN"),
         .description = COMPOUND_STRING(
             "Deals 40 HP damage to the\n"
             "Defending Pokémon."),
@@ -12154,7 +12154,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_STORM_THROW] =
     {
-        .name = COMPOUND_STRING("Bone Headbutt"),
+        .name = COMPOUND_STRING("BONE HEADBUTT"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -12177,7 +12177,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FLAME_BURST] =
     {
-        .name = COMPOUND_STRING("Flame Pillar"),
+        .name = COMPOUND_STRING("FLAME PILLAR"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -12271,7 +12271,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SYNCHRONOISE] =
     {
-        .name = COMPOUND_STRING("Complete Rec"),
+        .name = COMPOUND_STRING("COMPLETE REC"),
         .description = COMPOUND_STRING(
             "Heals 20 HP of damage from\n"
             "this Pokémon."),
@@ -12292,7 +12292,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ELECTRO_BALL] =
     {
-        .name = COMPOUND_STRING("Superconduct"),
+        .name = COMPOUND_STRING("SUPERCONDUCT"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -12314,7 +12314,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SOAK] =
     {
-        .name = COMPOUND_STRING("Salt Water"),
+        .name = COMPOUND_STRING("SALT WATER"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -12338,7 +12338,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FLAME_CHARGE] =
     {
-        .name = COMPOUND_STRING("Burning Fire"),
+        .name = COMPOUND_STRING("BURNING FIRE"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage for\n"
             "each extra Energy attached."),
@@ -12385,7 +12385,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LOW_SWEEP] =
     {
-        .name = COMPOUND_STRING("Stretch Kick"),
+        .name = COMPOUND_STRING("STRETCH KICK"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -12622,7 +12622,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_STORED_POWER] =
     {
-        .name = COMPOUND_STRING("Psycho Blast"),
+        .name = COMPOUND_STRING("PSYCHO BLAST"),
         .description = COMPOUND_STRING(
             "Discards 1 Energy attached\n"
             "to the Defending Pokémon."),
@@ -12643,7 +12643,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_QUICK_GUARD] =
     {
-        .name = COMPOUND_STRING("Jab"),
+        .name = COMPOUND_STRING("JAB"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -12670,7 +12670,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ALLY_SWITCH] =
     {
-        .name = COMPOUND_STRING("Dark Amplification"),
+        .name = COMPOUND_STRING("DARK AMPLIFICATION"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -12694,7 +12694,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SCALD] =
     {
-        .name = COMPOUND_STRING("Double-Edged"),
+        .name = COMPOUND_STRING("DOUBLE-EDGED"),
         .description = COMPOUND_STRING(
             "Deals 80 HP damage to the\n"
             "Defending Pokémon."),
@@ -12741,7 +12741,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HEAL_PULSE] =
     {
-        .name = COMPOUND_STRING("Mystery Atta"),
+        .name = COMPOUND_STRING("MYSTERY ATTA"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -12842,7 +12842,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CIRCLE_THROW] =
     {
-        .name = COMPOUND_STRING("Special Punc"),
+        .name = COMPOUND_STRING("SPECIAL PUNC"),
         .description = COMPOUND_STRING(
             "Deals 40 HP damage to the\n"
             "Defending Pokémon."),
@@ -12866,7 +12866,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_INCINERATE] =
     {
-        .name = COMPOUND_STRING("Magma Punch"),
+        .name = COMPOUND_STRING("MAGMA PUNCH"),
         .description = COMPOUND_STRING(
             "Deals 40 HP damage to the\n"
             "Defending Pokémon."),
@@ -12978,7 +12978,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FINAL_GAMBIT] =
     {
-        .name = COMPOUND_STRING("Mountain Breaker"),
+        .name = COMPOUND_STRING("MOUNTAIN BREAKER"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -13029,7 +13029,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_INFERNO] =
     {
-        .name = COMPOUND_STRING("Playing with Fire"),
+        .name = COMPOUND_STRING("PLAYING WITH FIRE"),
         .description = COMPOUND_STRING(
             "Deals +10 extra damage for\n"
             "each extra Energy attached."),
@@ -13050,7 +13050,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WATER_PLEDGE] =
     {
-        .name = COMPOUND_STRING("Water Bomb"),
+        .name = COMPOUND_STRING("WATER BOMB"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -13072,7 +13072,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FIRE_PLEDGE] =
     {
-        .name = COMPOUND_STRING("Wildfire"),
+        .name = COMPOUND_STRING("WILDFIRE"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -13094,7 +13094,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GRASS_PLEDGE] =
     {
-        .name = COMPOUND_STRING("Sprout"),
+        .name = COMPOUND_STRING("SPROUT"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -13116,7 +13116,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_VOLT_SWITCH] =
     {
-        .name = COMPOUND_STRING("Microwave"),
+        .name = COMPOUND_STRING("MICROWAVE"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -13255,7 +13255,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ELECTROWEB] =
     {
-        .name = COMPOUND_STRING("Magnetic Lines"),
+        .name = COMPOUND_STRING("MAGNETIC LINES"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -13276,7 +13276,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WILD_CHARGE] =
     {
-        .name = COMPOUND_STRING("Group Spark"),
+        .name = COMPOUND_STRING("GROUP SPARK"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -13345,7 +13345,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HEART_STAMP] =
     {
-        .name = COMPOUND_STRING("Devolution B"),
+        .name = COMPOUND_STRING("DEVOLUTION B"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -13367,7 +13367,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HORN_LEECH] =
     {
-        .name = COMPOUND_STRING("Foul Odor"),
+        .name = COMPOUND_STRING("FOUL ODOR"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Confused."),
@@ -13391,7 +13391,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SACRED_SWORD] =
     {
-        .name = COMPOUND_STRING("One-Two Strike"),
+        .name = COMPOUND_STRING("ONE-TWO STRIKE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -13415,7 +13415,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_RAZOR_SHELL] =
     {
-        .name = COMPOUND_STRING("Slap"),
+        .name = COMPOUND_STRING("SLAP"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -13438,7 +13438,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HEAT_CRASH] =
     {
-        .name = COMPOUND_STRING("Dive Bomb"),
+        .name = COMPOUND_STRING("DIVE BOMB"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -13461,7 +13461,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LEAF_TORNADO] =
     {
-        .name = COMPOUND_STRING("Petal Whirlw"),
+        .name = COMPOUND_STRING("PETAL WHIRLW"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 30 damage\n"
             "times number of heads."),
@@ -13509,7 +13509,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_COTTON_GUARD] =
     {
-        .name = COMPOUND_STRING("Scatter Spor"),
+        .name = COMPOUND_STRING("SCATTER SPOR"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -13578,7 +13578,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TAIL_SLAP] =
     {
-        .name = COMPOUND_STRING("Tail Slap"),
+        .name = COMPOUND_STRING("TAIL SLAP"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -13601,7 +13601,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_HURRICANE] =
     {
-        .name = COMPOUND_STRING("Hurricane"),
+        .name = COMPOUND_STRING("HURRICANE"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -13673,7 +13673,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SEARING_SHOT] =
     {
-        .name = COMPOUND_STRING("Dry Up"),
+        .name = COMPOUND_STRING("DRY UP"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -13747,7 +13747,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SECRET_SWORD] =
     {
-        .name = COMPOUND_STRING("Ram"),
+        .name = COMPOUND_STRING("RAM"),
         .description = COMPOUND_STRING(
             "Powerful strike; user also\n"
             "takes 20 HP recoil damage."),
@@ -13795,7 +13795,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BOLT_STRIKE] =
     {
-        .name = COMPOUND_STRING("Speed Ball"),
+        .name = COMPOUND_STRING("SPEED BALL"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -13817,7 +13817,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BLUE_FLARE] =
     {
-        .name = COMPOUND_STRING("Fire Wing"),
+        .name = COMPOUND_STRING("FIRE WING"),
         .description = COMPOUND_STRING(
             "Deals 50 HP damage to the\n"
             "Defending Pokémon."),
@@ -14026,7 +14026,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FUSION_BOLT] =
     {
-        .name = COMPOUND_STRING("Energy Spike"),
+        .name = COMPOUND_STRING("ENERGY SPIKE"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -14074,7 +14074,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MAT_BLOCK] =
     {
-        .name = COMPOUND_STRING("Sharp Sickle"),
+        .name = COMPOUND_STRING("SHARP SICKLE"),
         .description = COMPOUND_STRING(
             "Deals 30 HP damage to the\n"
             "Defending Pokémon."),
@@ -14284,7 +14284,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ION_DELUGE] =
     {
-        .name = COMPOUND_STRING("Chain Lightning"),
+        .name = COMPOUND_STRING("CHAIN LIGHTNING"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -14308,7 +14308,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PARABOLIC_CHARGE] =
     {
-        .name = COMPOUND_STRING("Energy Bomb"),
+        .name = COMPOUND_STRING("ENERGY BOMB"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -14331,7 +14331,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FORESTS_CURSE] =
     {
-        .name = COMPOUND_STRING("Toxic Spore"),
+        .name = COMPOUND_STRING("TOXIC SPORE"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Poisoned (10 HP/turn)."),
@@ -14355,7 +14355,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PETAL_BLIZZARD] =
     {
-        .name = COMPOUND_STRING("Stir Up Twister"),
+        .name = COMPOUND_STRING("STIR UP TWISTER"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -14377,7 +14377,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FREEZE_DRY] =
     {
-        .name = COMPOUND_STRING("Freeze Dry"),
+        .name = COMPOUND_STRING("FREEZE DRY"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -14542,7 +14542,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GRASSY_TERRAIN] =
     {
-        .name = COMPOUND_STRING("Rainbow Powder"),
+        .name = COMPOUND_STRING("RAINBOW POWDER"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Poisoned."),
@@ -14592,7 +14592,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ELECTRIFY] =
     {
-        .name = COMPOUND_STRING("Lightning Fl"),
+        .name = COMPOUND_STRING("LIGHTNING FL"),
         .description = COMPOUND_STRING(
             "Foe must flip a coin to hit\n"
             "during their next turn."),
@@ -14841,7 +14841,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_STEAM_ERUPTION] =
     {
-        .name = COMPOUND_STRING("Strange Beam"),
+        .name = COMPOUND_STRING("STRANGE BEAM"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to the\n"
             "Defending Pokémon."),
@@ -14889,7 +14889,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_WATER_SHURIKEN] =
     {
-        .name = COMPOUND_STRING("Spinning Att"),
+        .name = COMPOUND_STRING("SPINNING ATT"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -14941,7 +14941,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SPIKY_SHIELD] =
     {
-        .name = COMPOUND_STRING("Venom Powder"),
+        .name = COMPOUND_STRING("VENOM POWDER"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Poisoned."),
@@ -14994,7 +14994,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_EERIE_IMPULSE] =
     {
-        .name = COMPOUND_STRING("Thunder Atta"),
+        .name = COMPOUND_STRING("THUNDER ATTA"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -15090,7 +15090,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_MAGNETIC_FLUX] =
     {
-        .name = COMPOUND_STRING("Raging Thund"),
+        .name = COMPOUND_STRING("RAGING THUND"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -15140,7 +15140,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ELECTRIC_TERRAIN] =
     {
-        .name = COMPOUND_STRING("Thunder Cras"),
+        .name = COMPOUND_STRING("THUNDER CRAS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -15269,7 +15269,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_NUZZLE] =
     {
-        .name = COMPOUND_STRING("Thunderstorm"),
+        .name = COMPOUND_STRING("THUNDERSTORM"),
         .description = COMPOUND_STRING(
             "Flip a coin. If tails, this\n"
             "Pokémon takes 20 HP recoil."),
@@ -15482,7 +15482,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ORIGIN_PULSE] =
     {
-        .name = COMPOUND_STRING("Star Freeze"),
+        .name = COMPOUND_STRING("STAR FREEZE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -15708,7 +15708,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SPARKLING_ARIA] =
     {
-        .name = COMPOUND_STRING("Spinning Shower"),
+        .name = COMPOUND_STRING("SPINNING SHOWER"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -15807,7 +15807,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_STRENGTH_SAP] =
     {
-        .name = COMPOUND_STRING("Regeneration"),
+        .name = COMPOUND_STRING("REGENERATION"),
         .description = COMPOUND_STRING(
             "Heals 20 HP of damage from\n"
             "this Pokémon."),
@@ -15831,7 +15831,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SOLAR_BLADE] =
     {
-        .name = COMPOUND_STRING("Dissolve"),
+        .name = COMPOUND_STRING("DISSOLVE"),
         .description = COMPOUND_STRING(
             "Discards 1 Energy attached\n"
             "to the Defending Pokémon."),
@@ -15857,7 +15857,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LEAFAGE] =
     {
-        .name = COMPOUND_STRING("Lure"),
+        .name = COMPOUND_STRING("LURE"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -16078,7 +16078,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LUNGE] =
     {
-        .name = COMPOUND_STRING("Lunge"),
+        .name = COMPOUND_STRING("LUNGE"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -16292,7 +16292,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TROP_KICK] =
     {
-        .name = COMPOUND_STRING("Sticky Hands"),
+        .name = COMPOUND_STRING("STICKY HANDS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -16626,7 +16626,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LIQUIDATION] =
     {
-        .name = COMPOUND_STRING("Rapid Evolut"),
+        .name = COMPOUND_STRING("RAPID EVOLUT"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -16748,7 +16748,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_TEARFUL_LOOK] =
     {
-        .name = COMPOUND_STRING("Sonicboom"),
+        .name = COMPOUND_STRING("SONICBOOM"),
         .description = COMPOUND_STRING(
             "Deals 20 HP damage to the\n"
             "Defending Pokémon."),
@@ -16772,7 +16772,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_ZING_ZAP] =
     {
-        .name = COMPOUND_STRING("Thunder"),
+        .name = COMPOUND_STRING("THUNDER"),
         .description = COMPOUND_STRING(
             "Flip a coin. If tails, this\n"
             "Pokémon takes 20 HP recoil."),
@@ -16863,7 +16863,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_PLASMA_FISTS] =
     {
-        .name = COMPOUND_STRING("Big Thunder"),
+        .name = COMPOUND_STRING("BIG THUNDER"),
         .description = COMPOUND_STRING(
             "Bolsters defense and guards\n"
             "against the next attack."),
@@ -16937,7 +16937,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SPLISHY_SPLASH] =
     {
-        .name = COMPOUND_STRING("Trickle"),
+        .name = COMPOUND_STRING("TRICKLE"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -17001,7 +17001,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BOUNCY_BUBBLE] =
     {
-        .name = COMPOUND_STRING("Tentacle Grip"),
+        .name = COMPOUND_STRING("TENTACLE GRIP"),
         .description = COMPOUND_STRING(
             "Draws 1 card from your deck\n"
             "after attacking."),
@@ -17112,7 +17112,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SAPPY_SEED] =
     {
-        .name = COMPOUND_STRING("Sludge Punch"),
+        .name = COMPOUND_STRING("SLUDGE PUNCH"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Poisoned (10 HP/turn)."),
@@ -17256,7 +17256,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SNIPE_SHOT] =
     {
-        .name = COMPOUND_STRING("Corrosive Liquid"),
+        .name = COMPOUND_STRING("CORROSIVE LIQUID"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -17488,7 +17488,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FISHIOUS_REND] =
     {
-        .name = COMPOUND_STRING("Ice Breath"),
+        .name = COMPOUND_STRING("ICE BREATH"),
         .description = COMPOUND_STRING(
             "Deals 10 HP damage to 1 of\n"
             "opponent's Benched Pokémon."),
@@ -17608,7 +17608,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_DRUM_BEATING] =
     {
-        .name = COMPOUND_STRING("Foul Gas"),
+        .name = COMPOUND_STRING("FOUL GAS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Poisoned."),
@@ -17793,7 +17793,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_BRANCH_POKE] =
     {
-        .name = COMPOUND_STRING("Confusion Ga"),
+        .name = COMPOUND_STRING("CONFUSION GA"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Confused."),
@@ -17840,7 +17840,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_APPLE_ACID] =
     {
-        .name = COMPOUND_STRING("Gas Explosio"),
+        .name = COMPOUND_STRING("GAS EXPLOSIO"),
         .description = COMPOUND_STRING(
             "Powerful strike; user also\n"
             "takes 20 HP recoil damage."),
@@ -17862,7 +17862,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GRAV_APPLE] =
     {
-        .name = COMPOUND_STRING("Mass Explosion"),
+        .name = COMPOUND_STRING("MASS EXPLOSION"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 20 damage\n"
             "times number of heads."),
@@ -17937,7 +17937,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_LIFE_DEW] =
     {
-        .name = COMPOUND_STRING("Cold Breath"),
+        .name = COMPOUND_STRING("COLD BREATH"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Asleep."),
@@ -18245,7 +18245,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_GRASSY_GLIDE] =
     {
-        .name = COMPOUND_STRING("Stun Gas"),
+        .name = COMPOUND_STRING("STUN GAS"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Poisoned."),
@@ -18390,7 +18390,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_POLTERGEIST] =
     {
-        .name = COMPOUND_STRING("Poltergeist"),
+        .name = COMPOUND_STRING("POLTERGEIST"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 10 damage\n"
             "times number of heads."),
@@ -18551,7 +18551,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_JUNGLE_HEALING] =
     {
-        .name = COMPOUND_STRING("Poison Whip"),
+        .name = COMPOUND_STRING("POISON WHIP"),
         .description = COMPOUND_STRING(
             "The Defending Pokémon is\n"
             "now Poisoned (10 HP/turn)."),
@@ -18732,7 +18732,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_THUNDEROUS_KICK] =
     {
-        .name = COMPOUND_STRING("Double Kick"),
+        .name = COMPOUND_STRING("DOUBLE KICK"),
         .description = COMPOUND_STRING(
             "Flip coins: deals 20 damage\n"
             "times number of heads."),
@@ -19011,7 +19011,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_CHLOROBLAST] =
     {
-        .name = COMPOUND_STRING("Slashing Str"),
+        .name = COMPOUND_STRING("SLASHING STR"),
         .description = COMPOUND_STRING(
             "Deals 40 HP damage to the\n"
             "Defending Pokémon."),
@@ -19515,7 +19515,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_SPICY_EXTRACT] =
     {
-        .name = COMPOUND_STRING("Slicing Thro"),
+        .name = COMPOUND_STRING("SLICING THRO"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, this\n"
             "attack deals +20 damage."),
@@ -19765,7 +19765,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_FLOWER_TRICK] =
     {
-        .name = COMPOUND_STRING("Irongrip"),
+        .name = COMPOUND_STRING("IRONGRIP"),
         .description = COMPOUND_STRING(
             "Flip a coin. If heads, the\n"
             "Defending mon is Paralyzed."),
@@ -20040,7 +20040,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
 
     [MOVE_POUNCE] =
     {
-        .name = COMPOUND_STRING("Pounce"),
+        .name = COMPOUND_STRING("POUNCE"),
         .description = COMPOUND_STRING(
             "Reduces damage taken during\n"
             "opponent's next turn."),

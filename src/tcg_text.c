@@ -6,17 +6,10 @@
 #include "constants/characters.h"
 
 // Cards that only show their species name or their mapped item name keep
-// .name = NULL in the catalog. Derive a title-cased TCG display name from
-// gSpeciesInfo[].speciesName or gItemsInfo[].name so the text is not stored a
-// second time; variant cards keep explicit name strings.
+// .name = NULL in the catalog. Return the canonical uppercase species/item
+// text directly, matching the HnS non-TCG tables so no name is stored twice.
 const u8 *TcgCard_GetName(const struct TcgCardInfo *info)
 {
-    static u8 sNameBuffer[4][POKEMON_NAME_LENGTH + 1];
-    static u8 sNameBufferIndex;
-    const u8 *speciesName;
-    u8 *name;
-    u32 i;
-
     if (info == NULL)
         return NULL;
     if (info->name != NULL)
@@ -27,18 +20,7 @@ const u8 *TcgCard_GetName(const struct TcgCardInfo *info)
             return GetItemName((enum Item)info->equivItemId);
         return NULL;
     }
-
-    speciesName = GetSpeciesName(info->species);
-    name = sNameBuffer[sNameBufferIndex++ % ARRAY_COUNT(sNameBuffer)];
-    for (i = 0; i < POKEMON_NAME_LENGTH && speciesName[i] != EOS; i++)
-    {
-        u8 ch = speciesName[i];
-        if (i > 0 && ch >= CHAR_A && ch <= CHAR_Z)
-            ch += CHAR_a - CHAR_A;
-        name[i] = ch;
-    }
-    name[i] = EOS;
-    return name;
+    return GetSpeciesName(info->species);
 }
 
 // Trainer cards whose text exactly matches their mapped item row keep

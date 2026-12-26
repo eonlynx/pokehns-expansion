@@ -445,7 +445,7 @@ const u8 *GetSpeciesName(u16 species)
     }
 }
 
-static const u8 sStubItemName[] = "Potion";
+static const u8 sStubItemName[] = "POTION";
 static const u8 sStubItemDescription[] = "Heals 20 HP.";
 const u8 *GetItemName(enum Item itemId)
 {
@@ -1420,13 +1420,13 @@ static void TestCatalogAndPowerSourceInvariants(void)
 
     // TCG2 data differences. Short attack names come from the move table;
     // names longer than the move-table's 12-byte entries stay on the card.
-    Check(strstr(moves, ".name = COMPOUND_STRING(\"Dry Up\"),") != NULL
-       && strstr(moves, ".name = COMPOUND_STRING(\"Fire Wing\"),") != NULL
-       && strstr(moves, ".name = COMPOUND_STRING(\"Clear Profit\"),") != NULL
+    Check(strstr(moves, ".name = COMPOUND_STRING(\"DRY UP\"),") != NULL
+       && strstr(moves, ".name = COMPOUND_STRING(\"FIRE WING\"),") != NULL
+       && strstr(moves, ".name = COMPOUND_STRING(\"CLEAR PROFIT\"),") != NULL
        && strstr(cards, "sCardM1Name_111[]") == NULL
        && strstr(cards, "sCardM2Name_340[]") == NULL,
           "Moltres Lv37 and Meowth Lv14 reuse canonical move-table attack names");
-    Check(strstr(cards, "sCardM1Name_194[] = _(\"Superconductivity\")") != NULL,
+    Check(strstr(cards, "sCardM1Name_194[] = _(\"SUPERCONDUCTIVITY\")") != NULL,
           "long Magnemite Lv15 attack name remains an explicit card override");
 
     // Animation remaps are present in the catalog and move table.
@@ -1439,9 +1439,9 @@ static void TestCatalogAndPowerSourceInvariants(void)
           "Tearful Look script is wired in moves_info");
     Check(strstr(moves, ".battleAnimScript = gBattleAnimMove_LowSweep,") != NULL,
           "Low Sweep script is wired for Double Kick");
-    Check(strstr(moves, ".name = COMPOUND_STRING(\"Sonicboom\"),") != NULL, "Sonicboom move row is named");
-    Check(strstr(moves, ".name = COMPOUND_STRING(\"Sharp Sickle\"),") != NULL, "Sharp Sickle move row is named");
-    Check(strstr(moves, ".name = COMPOUND_STRING(\"Fling\"),") != NULL, "Fling move row is named");
+    Check(strstr(moves, ".name = COMPOUND_STRING(\"SONICBOOM\"),") != NULL, "Sonicboom move row is named");
+    Check(strstr(moves, ".name = COMPOUND_STRING(\"SHARP SICKLE\"),") != NULL, "Sharp Sickle move row is named");
+    Check(strstr(moves, ".name = COMPOUND_STRING(\"FLING\"),") != NULL, "Fling move row is named");
 
     // 60 Powers: 26 manual, 8 on-play and 26 passive.
     manualCount = FunctionCaseCount(tcg, "bool8 TcgPowerIsManuallyActivatable(", manualSeen);
@@ -4569,7 +4569,7 @@ static void TestVanillaModeDataIsolationInHost(void)
 
         Check(tcgItems != NULL
            && strstr(tcgItems, "[ITEM_EXP_SHARE] =") != NULL
-           && strstr(tcgItems, ".name = ITEM_NAME(\"Bill\")") != NULL
+           && strstr(tcgItems, ".name = ITEM_NAME(\"BILL\")") != NULL
            && strstr(tcgItems, "Draw 2 cards from\\n") != NULL,
               "the TCG item table keeps Bill for TCG mode");
 
@@ -5096,11 +5096,10 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     {
         Check(strstr(tcgText, "const u8 *TcgCard_GetName(const struct TcgCardInfo *info)") != NULL
            && strstr(tcgText, "if (info->name != NULL)\n        return info->name;") != NULL
-           && strstr(tcgText, "speciesName = GetSpeciesName(info->species);") != NULL
-           && strstr(tcgText, "ch >= CHAR_A && ch <= CHAR_Z") != NULL
            && strstr(tcgText, "return GetItemName((enum Item)info->equivItemId);") != NULL
-           && strstr(tcgText, "name[i] = EOS;") != NULL,
-              "TcgCard_GetName derives title-cased names from canonical species text and mapped item names");
+           && strstr(tcgText, "return GetSpeciesName(info->species);") != NULL
+           && strstr(tcgText, "ch >= CHAR_A") == NULL,
+              "TcgCard_GetName returns canonical uppercase species/item names without title-casing");
         Check(strstr(tcgText, "const u8 *TcgCard_GetDescription(const struct TcgCardInfo *info)") != NULL
            && strstr(tcgText, "return GetItemDescription((enum Item)info->equivItemId);") != NULL,
               "TcgCard_GetDescription falls back to the mapped item description");
@@ -5164,16 +5163,16 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
 static void TestTcgCardNameDerivationInHost(void)
 {
     static const u8 sExpectedBulbasaur[] = {
-        CHAR_B, CHAR_u, CHAR_l, CHAR_b, CHAR_a, CHAR_s, CHAR_a, CHAR_u, CHAR_r, EOS
+        CHAR_B, CHAR_U, CHAR_L, CHAR_B, CHAR_A, CHAR_S, CHAR_A, CHAR_U, CHAR_R, EOS
     };
     static const u8 sExpectedMetapod[] = {
-        CHAR_M, CHAR_e, CHAR_t, CHAR_a, CHAR_p, CHAR_o, CHAR_d, EOS
+        CHAR_M, CHAR_E, CHAR_T, CHAR_A, CHAR_P, CHAR_O, CHAR_D, EOS
     };
     static const u8 sExpectedNidoranF[] = {
-        CHAR_N, CHAR_i, CHAR_d, CHAR_o, CHAR_r, CHAR_a, CHAR_n, CHAR_FEMALE, EOS
+        CHAR_N, CHAR_I, CHAR_D, CHAR_O, CHAR_R, CHAR_A, CHAR_N, CHAR_FEMALE, EOS
     };
     static const u8 sExpectedNidoranM[] = {
-        CHAR_N, CHAR_i, CHAR_d, CHAR_o, CHAR_r, CHAR_a, CHAR_n, CHAR_MALE, EOS
+        CHAR_N, CHAR_I, CHAR_D, CHAR_O, CHAR_R, CHAR_A, CHAR_N, CHAR_MALE, EOS
     };
     static const u8 sExplicitName[] = "ExplicitCard";
     struct TcgCardInfo info;
@@ -5200,15 +5199,17 @@ static void TestTcgCardNameDerivationInHost(void)
     info.species = SPECIES_NIDORAN_M;
     nidoranM = TcgCard_GetName(&info);
 
-    Check(bulbasaur != metapod && bulbasaur != nidoranF && bulbasaur != nidoranM
-       && metapod != nidoranF && metapod != nidoranM && nidoranF != nidoranM,
-          "derived card names use rotating buffers so consecutive lookups stay stable");
+    Check(bulbasaur == GetSpeciesName(SPECIES_BULBASAUR)
+       && metapod == GetSpeciesName(SPECIES_METAPOD)
+       && nidoranF == GetSpeciesName(SPECIES_NIDORAN_F)
+       && nidoranM == GetSpeciesName(SPECIES_NIDORAN_M),
+          "derived card names return canonical species names directly");
     Check(memcmp(bulbasaur, sExpectedBulbasaur, sizeof(sExpectedBulbasaur)) == 0
        && memcmp(metapod, sExpectedMetapod, sizeof(sExpectedMetapod)) == 0,
-          "derived card names title-case canonical species text");
+          "derived card names preserve canonical uppercase species text");
     Check(memcmp(nidoranF, sExpectedNidoranF, sizeof(sExpectedNidoranF)) == 0
        && memcmp(nidoranM, sExpectedNidoranM, sizeof(sExpectedNidoranM)) == 0,
-          "Nidoran card names derive the same gender glyphs as species names");
+          "Nidoran card names preserve the same gender glyphs as species names");
 
     memset(&info, 0, sizeof(info));
     info.species = SPECIES_NONE;

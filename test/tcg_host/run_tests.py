@@ -325,7 +325,12 @@ def verify_hns_tcg_world():
 def verify_tcg_card_name_dedup():
     """Audit species/item-derived card names and explicit variant/Trainer overrides."""
     sys.path.insert(0, str(ROOT / "tools"))
-    from tcg_species_names import load_species_names, normalize_gender_glyphs, tcg_species_title
+    from tcg_species_names import (
+        load_species_names,
+        normalize_gender_glyphs,
+        tcg_species_display_name,
+        tcg_upper_ascii,
+    )
     from tcg_item_text import can_use_item_name, load_items
 
     species_names = load_species_names(ROOT)
@@ -394,7 +399,7 @@ def verify_tcg_card_name_dedup():
         if symbol == "NULL":
             species_name = species_names.get(species) if species != "SPECIES_NONE" else None
             if species_name:
-                derived = tcg_species_title(species_name)
+                derived = tcg_species_display_name(species_name)
                 if not derived or derived.startswith("?"):
                     raise SystemExit(f"ERROR: card {cid} has unusable speciesName {species_name!r}")
                 species_derived_ids.add(cid)
@@ -415,8 +420,11 @@ def verify_tcg_card_name_dedup():
                 trainer_explicit += 1
             species_name = species_names.get(species) if species != "SPECIES_NONE" else None
             if species_name:
-                title = tcg_species_title(species_name)
-                if display == title or (display == normalize_gender_glyphs(title) and display != title):
+                canonical = tcg_species_display_name(species_name)
+                candidate = tcg_upper_ascii(display)
+                if candidate == canonical or (
+                    candidate == normalize_gender_glyphs(canonical) and candidate != canonical
+                ):
                     raise SystemExit(
                         f"ERROR: card {cid} keeps duplicate species name {display!r}; use .name = NULL"
                     )
@@ -430,26 +438,32 @@ def verify_tcg_card_name_dedup():
     unused_symbols = sorted(all_symbols - used_symbols)
     if unused_symbols:
         raise SystemExit(f"ERROR: unreferenced sCardName symbols remain: {unused_symbols[:8]}")
+    lowercase_names = [
+        unescape(name) for name in raw_names.values()
+        if any("a" <= ch <= "z" for ch in unescape(name))
+    ]
+    if lowercase_names:
+        raise SystemExit(f"ERROR: TCG card names must stay uppercase: {lowercase_names[:4]}")
 
     if not {25, 26, 30, 31}.issubset(species_derived_ids):
         raise SystemExit("ERROR: Nidoran cards must derive species names with gender glyphs")
     for cid, glyph in ((25, "♀"), (26, "♀"), (30, "♂"), (31, "♂")):
         body = dict(blocks)[str(cid)]
         species = re.search(r"\.species = ([^,]+),", body).group(1).strip()
-        if not tcg_species_title(species_names[species]).endswith(glyph):
+        if not tcg_species_display_name(species_names[species]).endswith(glyph):
             raise SystemExit(f"ERROR: card {cid} does not derive expected Nidoran glyph {glyph}")
+    if not {297, 298, 567, 625}.issubset(species_derived_ids):
+        raise SystemExit("ERROR: Mr. Mime/Mr. Rime/Sirfetch'd cards must derive canonical uppercase species names")
     if not {382, 383, 387, 399, 407}.issubset(item_derived_ids):
         raise SystemExit("ERROR: mapped Trainer/special cards must derive item names")
-    if explicit_names.get(384) != "Energy Removal" or explicit_names.get(385) != "Professor Oak":
+    if explicit_names.get(384) != "ENERGY REMOVAL" or explicit_names.get(385) != "PROFESSOR OAK":
         raise SystemExit("ERROR: mismatched Trainer card/item rows must keep explicit card names")
-    if explicit_names.get(395) != "Super Energy Rem." or explicit_names.get(398) != "Gust of Wind":
+    if explicit_names.get(395) != "SUPER ENERGY REM." or explicit_names.get(398) != "GUST OF WIND":
         raise SystemExit("ERROR: mismatched Trainer card/item rows must keep explicit card names")
-    if explicit_names.get(410) != "Switch" or explicit_names.get(412) != "Pokémon Trader":
+    if explicit_names.get(410) != "SWITCH" or explicit_names.get(412) != "POK\u00e9MON TRADER":
         raise SystemExit("ERROR: mismatched Trainer card/item rows must keep explicit card names")
-    if explicit_names.get(6) != "Dark Ivysaur" or explicit_names.get(85) != "Dark Charizard":
+    if explicit_names.get(6) != "DARK IVYSAUR" or explicit_names.get(85) != "DARK CHARIZARD":
         raise SystemExit("ERROR: Dark variant cards must keep their explicit card names")
-    if explicit_names.get(297) != "Mr. Mime":
-        raise SystemExit("ERROR: special-capitalization Mr. Mime must keep its explicit card name")
     if trainer_explicit == 0:
         raise SystemExit("ERROR: unmatched Trainer cards must keep explicit card names")
 
@@ -471,6 +485,13 @@ def verify_tcg_move_text_dedup():
     )
 
     moves = load_move_text(ROOT)
+    lowercase_moves = [
+        name for info in moves.values()
+        if info.get("name") and any("a" <= ch <= "z" for ch in info["name"])
+        for name in [info["name"]]
+    ]
+    if lowercase_moves:
+        raise SystemExit(f"ERROR: TCG move names must stay uppercase: {lowercase_moves[:4]}")
     cards_text = (ROOT / "src/data/tcg_cards.h").read_text(encoding="utf-8", errors="replace")
     raw = {
         match.group(1): match.group(2)
@@ -563,9 +584,9 @@ def verify_tcg_move_text_dedup():
     def card_body(cid):
         return dict(blocks)[str(cid)]
 
-    if moves["MOVE_POISON_POWDER"]["name"] != "Poisonpowder":
+    if moves["MOVE_POISON_POWDER"]["name"] != "POISONPOWDER":
         raise SystemExit("ERROR: canonical Poisonpowder move name changed unexpectedly")
-    if moves["MOVE_WHIRLWIND"]["name"] != "Whirlwind":
+    if moves["MOVE_WHIRLWIND"]["name"] != "WHIRLWIND":
         raise SystemExit("ERROR: canonical Whirlwind move name changed unexpectedly")
     for cid, slot in ((4, 1), (4, 2), (14, 1), (111, 1), (111, 2), (255, 1), (340, 2)):
         body = card_body(cid)
@@ -596,6 +617,12 @@ def verify_tcg_item_text_dedup():
     from tcg_move_text import unescape_c
 
     items = load_items(ROOT)
+    lowercase_items = [
+        info["name"] for info in items.values()
+        if info.get("name") and any("a" <= ch <= "z" for ch in info["name"])
+    ]
+    if lowercase_items:
+        raise SystemExit(f"ERROR: TCG item names must stay uppercase: {lowercase_items[:4]}")
     species_names = load_species_names(ROOT)
     cards_text = (ROOT / "src/data/tcg_cards.h").read_text(encoding="utf-8", errors="replace")
     raw = {
@@ -681,12 +708,12 @@ def verify_tcg_item_text_dedup():
         if ".name = NULL," not in body or ".description = NULL," not in body:
             raise SystemExit(f"ERROR: card {cid} should reuse mapped item name and description")
     for cid, expected in (
-        (384, "Energy Removal"),
-        (385, "Professor Oak"),
-        (395, "Super Energy Rem."),
-        (398, "Gust of Wind"),
-        (410, "Switch"),
-        (412, "Pokémon Trader"),
+        (384, "ENERGY REMOVAL"),
+        (385, "PROFESSOR OAK"),
+        (395, "SUPER ENERGY REM."),
+        (398, "GUST OF WIND"),
+        (410, "SWITCH"),
+        (412, "POK\u00e9MON TRADER"),
     ):
         body = cards[cid]
         name_symbol = re.search(r"\.name = ([^,]+),", body).group(1).strip()
@@ -695,7 +722,7 @@ def verify_tcg_item_text_dedup():
         _, _, display = resolve(name_symbol)
         if display != expected:
             raise SystemExit(f"ERROR: card {cid} explicit name changed to {display!r}")
-    if items["ITEM_SUPER_POTION"]["name"] != "Super Potion":
+    if items["ITEM_SUPER_POTION"]["name"] != "SUPER POTION":
         raise SystemExit("ERROR: canonical Super Potion item name changed unexpectedly")
 
     print(

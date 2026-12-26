@@ -21,7 +21,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import tcg_asm_parser
-from tcg_species_names import is_species_derived_card_name, load_species_names
+from tcg_species_names import (
+    is_species_derived_card_name,
+    load_species_names,
+    tcg_upper_ascii,
+)
 from tcg_move_text import (
     can_use_move_table_description,
     can_use_move_table_name,
@@ -1143,6 +1147,8 @@ def main():
         item_text = load_items(ROOT)
         emitted_strings = {}
         def write_card_string(prefix, cid, text):
+            if prefix.endswith("Name"):
+                text = tcg_upper_ascii(text)
             key = esc_c(text)
             name = f'{prefix}_{cid}'
             if key in emitted_strings:

@@ -2,9 +2,10 @@
 """Resolve species display data used to deduplicate TCG card names.
 
 TCG cards whose printed name is just the species name store ``.name = NULL``
-and derive their title-cased display name from ``gSpeciesInfo[].speciesName``
-at runtime.  Variant cards (Dark Charizard, Alolan Diglett, Trainer cards,
-and the few names with special capitalization) keep an explicit name string.
+and derive their uppercase display name from ``gSpeciesInfo[].speciesName``
+at runtime, matching the HnS non-TCG tables.  Variant cards (Dark Charizard,
+Alolan Diglett, Trainer cards, and mismatched special names) keep an explicit
+name string.
 """
 
 import re
@@ -86,15 +87,16 @@ def load_species_names(root=None):
     return resolved
 
 
-def tcg_species_title(name):
-    """Mirror TcgCard_GetName's charmap title-casing (A-Z after byte 0)."""
-    chars = []
-    for index, char in enumerate(name):
-        if index > 0 and "A" <= char <= "Z":
-            chars.append(chr(ord(char) + 32))
-        else:
-            chars.append(char)
-    return "".join(chars)
+def tcg_upper_ascii(name):
+    """Uppercase ASCII letters only, matching HnS's POKéMON-style names."""
+    return "".join(
+        chr(ord(char) - 32) if "a" <= char <= "z" else char for char in name
+    )
+
+
+def tcg_species_display_name(name):
+    """Mirror TcgCard_GetName's canonical uppercase species display name."""
+    return tcg_upper_ascii(name)
 
 
 def normalize_gender_glyphs(name):
@@ -110,5 +112,6 @@ def is_species_derived_card_name(species_symbol, card_name, names=None):
     species_name = names.get(species_symbol)
     if not species_name:
         return False
-    title = tcg_species_title(species_name)
-    return card_name == title or card_name == normalize_gender_glyphs(title)
+    display = tcg_species_display_name(species_name)
+    candidate = tcg_upper_ascii(card_name)
+    return candidate == display or candidate == normalize_gender_glyphs(display)
