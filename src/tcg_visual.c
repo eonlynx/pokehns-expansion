@@ -613,13 +613,12 @@ void TcgAnim_RestoreBattleLayerForAnimation(u16 animationId)
     TcgAnim_RestoreBattleVisuals();
     if (!TcgAnim_ChangesBackground(animationId))
         return;
-    // A cosmetic or background-neutral animation never owns the BG0 layer.
-    // Even for a background-changing animation, never reload the map while a
-    // message/printer is still using B_WIN_MSG.
-    if (TcgUi_IsSuspended() || TcgMessage_IsBusyRaw())
-        return;
-    LoadBattleTextboxAndBackground();
-    FillAroundBattleWindows();
+    // The animation script normally restores its own background, but a timeout
+    // or abort can leave the temporary backdrop in place. Reload only the BG3
+    // environment tiles/palette; do NOT reload BG0's textbox map here because
+    // TCG owns its live window tilemap and rebuilding it over the active
+    // message/trainer interface corrupts the textbox and bottom background row.
+    DrawMainBattleBackground();
     TcgUi_RestoreBattlePalettes();
     TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
 }

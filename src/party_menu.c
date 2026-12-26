@@ -330,6 +330,7 @@ static enum CanMoveBeLearned CanTeachMove(struct Pokemon *, enum Move);
 static void DisplayPartyPokemonBarDetail(u8, const u8 *, u8, const u8 *);
 static void DisplayPartyPokemonBarDetailToFit(u8 windowId, const u8 *str, u8 color, const u8 *align, u32 width);
 static void DisplayTcgCardKind(u8 windowId, const u8 *str, u8 y, u8 rightEdge);
+static void DisplayTcgHandCardData(u8 slot);
 static void DisplayPartyPokemonLevel(u8, struct PartyMenuBox *);
 static void DisplayPartyPokemonGender(u8, u16, u8 *, struct PartyMenuBox *);
 static void DisplayPartyPokemonHP(u16 hp, u16 maxHp, struct PartyMenuBox *menuBox);
@@ -379,6 +380,7 @@ static void Task_CancelChooseMonYesNo(u8);
 static void PartyMenuDisplayYesNoMenu(void);
 static void Task_HandleCancelChooseMonYesNoInput(u8);
 static void Task_ReturnToChooseMonAfterText(u8);
+static void Task_ReturnToChooseMonAfterTcgHandError(u8);
 static void UpdateCurrentPartySelection(s8 *, s8);
 static void UpdatePartySelectionSingleLayout(s8 *, s8);
 static void UpdatePartySelectionDoubleLayout(s8 *, s8);
@@ -437,6 +439,7 @@ static u16 GetFieldMoveMonSpecies(void);
 static void UpdatePartyMonHPBar(u8, struct Pokemon *);
 static void SpriteCB_UpdatePartyMonIcon(struct Sprite *);
 static void SpriteCB_BouncePartyMonIcon(struct Sprite *);
+static void SpriteCB_BounceTcgTrainerIcon(struct Sprite *);
 static void ShowOrHideHeldItemSprite(enum Item, struct PartyMenuBox *);
 static void CreateHeldItemSpriteForTrade(u8, bool8);
 static void SpriteCB_HeldItem(struct Sprite *);
@@ -580,6 +583,12 @@ static const u8 sText_TcgBasicForActive[] = _("Only Basic Pokémon can\nbe chose
 static const u8 sText_TcgCannotPlayCard[] = _("Cannot play this card\nright now!");
 static const u8 sText_TcgSupporterKind[] = _("SUPPORTER");
 static const u8 sText_TcgItemKind[] = _("ITEM");
+static const u8 sText_TcgPokemonKind[] = _("POKéMON");
+static const u8 sText_TcgHpPrefix[] = _("HP ");
+static const u8 sText_TcgCardFallback[] = _("Card");
+static const u8 sText_TcgHandChooseCard[] = _("Choose a card.");
+static const u8 sText_TcgHandNoCards[] = _("You have no cards.");
+static const u8 sText_TcgHandDoWhat[] = _("Do what with this card?");
 
 // static const data
 #include "data/party_menu.h"
@@ -1060,7 +1069,8 @@ static bool8 IsTcgTrainerIconSprite(u8 spriteId)
 
     if (spriteId >= MAX_SPRITES || !gSprites[spriteId].inUse)
         return FALSE;
-    if (gSprites[spriteId].callback != SpriteCallbackDummy)
+    if (gSprites[spriteId].callback != SpriteCallbackDummy
+     && gSprites[spriteId].callback != SpriteCB_BounceTcgTrainerIcon)
         return FALSE;
 
     for (i = 0; i < TCG_HAND_WINDOW_COUNT; i++)
@@ -1069,6 +1079,22 @@ static bool8 IsTcgTrainerIconSprite(u8 spriteId)
             return TRUE;
     }
     return FALSE;
+}
+
+static void ClearTcgHandBgArtifacts(void)
+{
+    u16 fill;
+    u32 col;
+
+    if (!sViewingTcgHand || sPartyBgTilemapBuffer == NULL)
+        return;
+
+    // The vanilla party background carries the non-TCG "SEL/ORDER" hint
+    // strip on row 15. HAND does not use those shortcuts, so repaint the row
+    // with the surrounding striped background tile.
+    fill = sPartyBgTilemapBuffer[15 * 32 + 2];
+    for (col = 2; col < 30; col++)
+        sPartyBgTilemapBuffer[15 * 32 + col] = fill;
 }
 
 static bool8 AllocPartyMenuBg(void)
@@ -1106,6 +1132,8 @@ static bool8 AllocPartyMenuBgGfx(void)
         if (!IsDma3ManagerBusyWithBgCopy())
         {
             DecompressDataWithHeaderWram(gPartyMenuBg_Tilemap, sPartyBgTilemapBuffer);
+            ClearTcgHandBgArtifacts();
+            ScheduleBgCopyTilemapToVram(1);
             sPartyMenuInternal->data[0]++;
         }
         break;
@@ -1273,6 +1301,12 @@ static void DisplayPartyPokemonData(u8 slot)
     struct Pokemon *mon = GetPartyMonFromPartyMenuId(slot);
     u16 cardId = sViewingTcgHand ? GetMonCardId(mon) : 0;
     const struct TcgCardInfo *info = sViewingTcgHand ? GetTcgCardInfo(cardId) : NULL;
+
+    if (sViewingTcgHand)
+    {
+        DisplayTcgHandCardData(slot);
+        return;
+    }
 
     if (info != NULL && (info->cardType == CARD_TYPE_TRAINER_ITEM || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
     {
@@ -2403,6 +2437,22 @@ static void Task_ReturnToChooseMonAfterText(u8 taskId)
     }
 }
 
+// Hand errors (first-turn Trainer lock, full Bench, invalid Active choice...) stay
+// visible until the player explicitly acknowledges them with A or B.
+static void Task_ReturnToChooseMonAfterTcgHandError(u8 taskId)
+{
+    if (IsPartyMenuTextPrinterActive() == TRUE)
+        return;
+    if (!JOY_NEW(A_BUTTON | B_BUTTON))
+        return;
+
+    PlaySE(SE_SELECT);
+    ClearStdWindowAndFrameToTransparent(WIN_MSG, FALSE);
+    ClearWindowTilemap(WIN_MSG);
+    DisplayPartyMenuStdMessage(PARTY_MSG_CHOOSE_MON);
+    gTasks[taskId].func = Task_HandleChooseMonInput;
+}
+
 static void DisplayGaveHeldItemMessage(struct Pokemon *mon, enum Item item, bool8 keepOpen, u8 unused)
 {
     GetMonNickname(mon, gStringVar1);
@@ -2988,6 +3038,70 @@ static void DisplayPartyPokemonBarDetailToFit(u8 windowId, const u8 *str, u8 col
     AddTextPrinterParameterized3(windowId, GetFontIdToFit(str, FONT_SMALL, 0, width), align[0], align[1], sFontColorTable[color], 0, str);
 }
 
+static void DisplayTcgHandCardData(u8 slot)
+{
+    struct Pokemon *mon = GetPartyMonFromPartyMenuId(slot);
+    struct PartyMenuBox *menuBox = &sPartyMenuBoxes[slot];
+    u16 cardId = GetMonCardId(mon);
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    u8 name[48];
+    u8 code[16];
+    const u8 *cardName;
+    u8 rightEdge;
+    u8 isPokemon;
+    u8 nameX;
+    u8 nameY;
+    u32 nameWidth;
+
+    menuBox->infoRects->blitFunc(menuBox->windowId, 0, 0, 0, 0, TRUE);
+    if (info == NULL)
+        return;
+
+    isPokemon = !(info->cardType == CARD_TYPE_TRAINER_ITEM
+               || info->cardType == CARD_TYPE_TRAINER_SUPPORTER);
+    rightEdge = menuBox->infoRects->dimensions[16]
+              + menuBox->infoRects->dimensions[18] + 2;
+    nameX = menuBox->infoRects->dimensions[0];
+    nameY = menuBox->infoRects->dimensions[1];
+
+    cardName = TcgCard_GetName(info);
+    if (cardName == NULL)
+        cardName = sText_TcgCardFallback;
+    StringCopyN(name, cardName, sizeof(name) - 1);
+    name[sizeof(name) - 1] = EOS;
+
+    if (isPokemon)
+    {
+        u8 hpText[16];
+        u8 *ptr = StringCopy(hpText, sText_TcgHpPrefix);
+        u8 hpX;
+
+        ConvertIntToDecimalStringN(ptr, GetMonData(mon, MON_DATA_MAX_HP),
+                                   STR_CONV_MODE_LEFT_ALIGN, 3);
+        hpX = GetStringRightAlignXOffset(FONT_SMALL, hpText, rightEdge);
+        AddTextPrinterParameterized3(menuBox->windowId, FONT_SMALL, hpX, nameY,
+                                     sFontColorTable[0], 0, hpText);
+        nameWidth = (hpX > nameX + 4) ? (hpX - nameX - 4) : 16;
+    }
+    else
+    {
+        nameWidth = rightEdge - nameX;
+    }
+
+    DisplayPartyPokemonBarDetailToFit(menuBox->windowId, name, 0,
+        &menuBox->infoRects->dimensions[0], nameWidth);
+
+    TcgFormatCardCode(cardId, code);
+    DisplayPartyPokemonBarDetail(menuBox->windowId, code, 0,
+        &menuBox->infoRects->dimensions[4]);
+    DisplayTcgCardKind(menuBox->windowId,
+        isPokemon ? sText_TcgPokemonKind
+                  : ((info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+                     ? sText_TcgSupporterKind : sText_TcgItemKind),
+        menuBox->infoRects->dimensions[13], rightEdge);
+    CopyWindowToVram(menuBox->windowId, COPYWIN_GFX);
+}
+
 static void DisplayPartyPokemonNickname(struct Pokemon *mon, struct PartyMenuBox *menuBox, u8 c)
 {
     u8 nickname[32];
@@ -2999,22 +3113,14 @@ static void DisplayPartyPokemonNickname(struct Pokemon *mon, struct PartyMenuBox
         if (c == 1)
             menuBox->infoRects->blitFunc(menuBox->windowId, menuBox->infoRects->dimensions[0] >> 3, menuBox->infoRects->dimensions[1] >> 3, menuBox->infoRects->dimensions[2] >> 3, menuBox->infoRects->dimensions[3] >> 3, FALSE);
         if (sViewingTcgHand && cardInfo != NULL)
-            TcgFormatCardCodeName(cardInfo->cardId, nickname);
+            StringCopyN(nickname, cardName, sizeof(nickname) - 1);
+        else if (sViewingTcgHand)
+            GetMonNickname(mon, nickname);
         else if (cardName != NULL)
             StringCopyN(nickname, cardName, sizeof(nickname) - 1);
         else
             GetMonNickname(mon, nickname);
         nickname[sizeof(nickname) - 1] = EOS;
-
-        if (sViewingTcgHand)
-        {
-            u8 length = 0;
-
-            while (nickname[length] != EOS)
-                length++;
-            if (length > 17)
-                nickname[17] = EOS;
-        }
 
         DisplayPartyPokemonBarDetailToFit(menuBox->windowId, nickname, 0,
             menuBox->infoRects->dimensions,
@@ -3243,6 +3349,7 @@ static void PartyMenuRemoveWindow(u8 *ptr)
 void DisplayPartyMenuStdMessage(u32 stringId)
 {
     u8 *windowPtr = &sPartyMenuInternal->windowId[1];
+    const u8 *str = sActionStringTable[stringId];
 
     if (*windowPtr != WINDOW_NONE)
         PartyMenuRemoveWindow(windowPtr);
@@ -3252,7 +3359,9 @@ void DisplayPartyMenuStdMessage(u32 stringId)
         switch (stringId)
         {
         case PARTY_MSG_DO_WHAT_WITH_MON:
-            *windowPtr = AddWindow(&sDoWhatWithMonMsgWindowTemplate);
+            *windowPtr = AddWindow(sViewingTcgHand
+                ? &sTcgHandDefaultMsgWindowTemplate
+                : &sDoWhatWithMonMsgWindowTemplate);
             break;
         case PARTY_MSG_DO_WHAT_WITH_ITEM:
             *windowPtr = AddWindow(&sDoWhatWithItemMsgWindowTemplate);
@@ -3277,18 +3386,26 @@ void DisplayPartyMenuStdMessage(u32 stringId)
             break;
         }
 
-        if (stringId == PARTY_MSG_CHOOSE_MON)
+        if (sViewingTcgHand)
+        {
+            if (stringId == PARTY_MSG_CHOOSE_MON)
+                str = (TcgHand_GetCount() == 0)
+                    ? sText_TcgHandNoCards : sText_TcgHandChooseCard;
+            else if (stringId == PARTY_MSG_DO_WHAT_WITH_MON)
+                str = sText_TcgHandDoWhat;
+        }
+        else if (stringId == PARTY_MSG_CHOOSE_MON)
         {
             if (sPartyMenuInternal->chooseHalf)
-                stringId = PARTY_MSG_CHOOSE_MON_AND_CONFIRM;
+                str = sActionStringTable[PARTY_MSG_CHOOSE_MON_AND_CONFIRM];
             else if (!ShouldUseChooseMonText())
-                stringId = PARTY_MSG_CHOOSE_MON_OR_CANCEL;
+                str = sActionStringTable[PARTY_MSG_CHOOSE_MON_OR_CANCEL];
 
-            if (!sViewingTcgHand && gPlayerPartyCount == 0)
-                stringId = PARTY_MSG_NO_POKEMON;
+            if (gPlayerPartyCount == 0)
+                str = sActionStringTable[PARTY_MSG_NO_POKEMON];
         }
         DrawStdFrameWithCustomTileAndPalette(*windowPtr, FALSE, 0x4F, 13);
-        StringExpandPlaceholders(gStringVar4, sActionStringTable[stringId]);
+        StringExpandPlaceholders(gStringVar4, str);
         AddTextPrinterParameterized(*windowPtr, FONT_NORMAL, gStringVar4, 0, 1, 0, 0);
         ScheduleBgCopyTilemapToVram(2);
     }
@@ -4487,8 +4604,9 @@ static void CursorCb_SendMon(u8 taskId)
         if (gPartyMenu.slotId >= TCG_HAND_MAX || handIndex >= gTcgHand.count)
         {
             PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+            PlaySE(SE_FAILURE);
             DisplayPartyMenuMessage(sText_TcgCannotSelectCard, TRUE);
-            gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+            gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;
             return;
         }
 
@@ -4497,8 +4615,9 @@ static void CursorCb_SendMon(u8 taskId)
         if (info == NULL)
         {
             PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+            PlaySE(SE_FAILURE);
             DisplayPartyMenuMessage(sText_TcgCannotSelectCard, TRUE);
-            gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+            gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;
             return;
         }
 
@@ -4508,8 +4627,9 @@ static void CursorCb_SendMon(u8 taskId)
           || cardId == CARD_CLEFAIRY_DOLL))
         {
             PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+            PlaySE(SE_FAILURE);
             DisplayPartyMenuMessage(sText_TcgBasicForActive, TRUE);
-            gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+            gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;
             return;
         }
 
@@ -4525,7 +4645,7 @@ static void CursorCb_SendMon(u8 taskId)
                 PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
                 PlaySE(SE_FAILURE);
                 DisplayPartyMenuMessage(failure != NULL ? failure : TCG_TEXT_TRAINER_GENERIC, TRUE);
-                gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+                gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;
                 return;
             }
 
@@ -4547,8 +4667,9 @@ static void CursorCb_SendMon(u8 taskId)
             {
                 SyncTcgHandToPartyMenu();
                 PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+                PlaySE(SE_FAILURE);
                 DisplayPartyMenuMessage(TCG_TEXT_BENCH_FULL, TRUE);
-                gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+                gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;
                 return;
             }
 
@@ -4594,8 +4715,9 @@ static void CursorCb_SendMon(u8 taskId)
         gTcgBattleState.pendingHandCardIndex = 0xFF;
         SyncTcgHandToPartyMenu();
         PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+        PlaySE(SE_FAILURE);
         DisplayPartyMenuMessage(sText_TcgCannotPlayCard, TRUE);
-        gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+        gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;
         return;
     }
 
@@ -5166,12 +5288,17 @@ static void AnimateSelectedPartyIcon(u8 spriteId, u8 animNum)
         return;
 
     // Trainer-card icons own their tiles (the shared item atlas). The normal
-    // icon callback would overwrite them with the placeholder every frame.
+    // icon callback would overwrite them with the placeholder every frame, so
+    // use a dedicated bounce callback that only updates the vertical offset.
     if (IsTcgTrainerIconSprite(spriteId))
     {
+        gSprites[spriteId].data[0] = 0;
+        gSprites[spriteId].data[1] = 0;
         gSprites[spriteId].x2 = 0;
-        gSprites[spriteId].y2 = (animNum == 0) ? 0 : -2;
-        gSprites[spriteId].callback = SpriteCallbackDummy;
+        gSprites[spriteId].y2 = 0;
+        gSprites[spriteId].callback = (animNum == 0)
+            ? SpriteCallbackDummy
+            : SpriteCB_BounceTcgTrainerIcon;
         return;
     }
 
@@ -5219,6 +5346,20 @@ static void SpriteCB_BouncePartyMonIcon(struct Sprite *sprite)
             sprite->y2 = -3;
         else
             sprite->y2 = 1;
+    }
+}
+
+static void SpriteCB_BounceTcgTrainerIcon(struct Sprite *sprite)
+{
+    if (sprite->data[1] == 0)
+    {
+        sprite->data[0] ^= 1;
+        sprite->y2 = (sprite->data[0] != 0) ? -3 : 1;
+        sprite->data[1] = 6;
+    }
+    else
+    {
+        sprite->data[1]--;
     }
 }
 

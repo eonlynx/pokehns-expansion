@@ -77,6 +77,9 @@ static void TcgPlayer_ShowFullScreenMessage(enum BattlerId battler, const u8 *te
 static void TcgPlayer_FullScreenMessageWait(enum BattlerId battler);
 static void TcgPlayer_ShowMainPrompt(enum BattlerId battler);
 static void TcgFieldSelection_ShowStaticPrompt(void);
+static void TcgPlayer_ShowPromotionConfirm(enum BattlerId battler, u8 slot);
+static void TcgPlayer_PromotionConfirmInput(enum BattlerId battler);
+static void TcgPlayer_CommitPromotion(enum BattlerId battler);
 static void TcgPlayer_ClearPendingMoveCommand(enum BattlerId battler);
 static bool8 TcgPlayer_PowerUsableAtSlot(u8 slot);
 static void Tcg_SetBattlerSpriteInvisible(enum BattlerId battler, bool8 invisible);
@@ -2599,6 +2602,163 @@ static void TcgPlayer_UseWildShortcut(enum BattlerId battler, u8 slot)
     BtlController_Complete(battler);
 }
 
+static void TcgPlayer_CancelPromotionConfirm(enum BattlerId battler)
+{
+    u8 slot = gTcgBattleState.selectedFieldSlot;
+
+    TcgBench_RestoreGroupPriority();
+    HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+    PlaySE(SE_SELECT);
+    TcgMessage_Reset();
+    TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
+
+    sTcgFieldPromptNeedsRefresh = TRUE;
+    sTcgFieldBlinkTimer = 0;
+    gTcgBattleState.fieldTargetBlinkState = 0;
+    Tcg_SetBattlerSpriteInvisible(B_BATTLER_0, FALSE);
+    Tcg_SetBattlerSpriteInvisible(B_BATTLER_1, FALSE);
+    Tcg_SetTrainerSpriteInvisible(B_BATTLER_0, FALSE);
+    UpdateTcgBenchHealthboxes();
+    TcgFieldSelection_RefreshCursor(B_SIDE_PLAYER, slot);
+    gBattlerControllerFuncs[battler] = Task_HandleFieldSelection;
+}
+
+static void TcgPlayer_ShowPromotionConfirm(enum BattlerId battler, u8 slot)
+{
+    u8 nick[TCG_SLOT_NAME_BUFFER_LEN];
+    u8 line[128];
+    u8 *ptr;
+
+    Tcg_GetSlotNickname(B_SIDE_PLAYER, slot, nick);
+    ptr = StringCopy(line, TCG_TEXT_PROMOTE_CONFIRM_PREFIX);
+    ptr = StringCopy(ptr, (nick[0] != EOS) ? nick : TCG_TEXT_A_CARD);
+    ptr = StringCopy(ptr, TCG_TEXT_PROMOTE_CONFIRM_SUFFIX);
+    *ptr = EOS;
+
+    TcgBenchUi_HideActionCursor();
+    TcgBench_SetGroupPriority(1);
+    sTcgFieldBlinkTimer = 0;
+    gTcgBattleState.fieldTargetBlinkState = 0;
+    UpdateTcgBenchHealthboxes();
+    gBattle_BG0_X = 0;
+    gBattle_BG0_Y = 0;
+    TcgMessage_PrepareWindow(B_WIN_YESNO);
+    TcgCursor_LoadPalette();
+    TcgMessage_Show(B_WIN_MSG, line);
+
+    HandleBattleWindow(YESNOBOX_X_Y, 0);
+    BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
+    // Default to No so a hurried second A press does not commit the change.
+    gMultiUsePlayerCursor = 1;
+    BattleCreateYesNoCursorAt(1);
+
+    gBattlerControllerFuncs[battler] = TcgPlayer_PromotionConfirmInput;
+}
+
+static void TcgPlayer_PromotionConfirmInput(enum BattlerId battler)
+{
+    if (TcgMessage_IsBusy())
+        return;
+
+    if (JOY_NEW(DPAD_UP) && gMultiUsePlayerCursor != 0)
+    {
+        PlaySE(SE_SELECT);
+        BattleDestroyYesNoCursorAt(gMultiUsePlayerCursor);
+        gMultiUsePlayerCursor = 0;
+        BattleCreateYesNoCursorAt(0);
+    }
+    if (JOY_NEW(DPAD_DOWN) && gMultiUsePlayerCursor == 0)
+    {
+        PlaySE(SE_SELECT);
+        BattleDestroyYesNoCursorAt(gMultiUsePlayerCursor);
+        gMultiUsePlayerCursor = 1;
+        BattleCreateYesNoCursorAt(1);
+    }
+    if (JOY_NEW(A_BUTTON))
+    {
+        u8 choice = gMultiUsePlayerCursor;
+
+        TcgBench_RestoreGroupPriority();
+        HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+        PlaySE(SE_SELECT);
+        TcgMessage_Reset();
+
+        if (choice == 0)
+            TcgPlayer_CommitPromotion(battler);
+        else
+            TcgPlayer_CancelPromotionConfirm(battler);
+        return;
+    }
+    if (JOY_NEW(B_BUTTON))
+        TcgPlayer_CancelPromotionConfirm(battler);
+}
+
+static void TcgPlayer_CommitPromotion(enum BattlerId battler)
+{
+    u8 side = gTcgBattleState.selectedFieldSide;
+    u8 slot = gTcgBattleState.selectedFieldSlot;
+    struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][slot];
+
+    TCG_LOG("[TCG-PROMO] confirm side=%d slot=%d pending=%d action=%d outcome=%d species=%d hp=%d",
+            side, slot, gTcgBattleState.pendingPromotionSide, sTcgFieldSelectAction,
+            gBattleOutcome, GetMonData(mon, MON_DATA_SPECIES), GetMonData(mon, MON_DATA_HP));
+
+    if (side != B_SIDE_PLAYER
+     || slot < 1 || slot >= MAX_FIELD_POKEMON
+     || GetMonData(mon, MON_DATA_SPECIES) == SPECIES_NONE
+     || GetMonData(mon, MON_DATA_HP) == 0)
+    {
+        PlaySE(SE_FAILURE);
+        TcgFieldSelection_ShowErrorAndPrompt(TCG_TEXT_MUST_CHOOSE_ACTIVE);
+        gBattlerControllerFuncs[battler] = Task_HandleFieldSelection;
+        return;
+    }
+
+    // H3.89: the selector only opens for the player's own KO promotion. If a
+    // stale cleanup cleared the pending side, restore it before the confirm so
+    // a valid Bench pick cannot bounce back into "Choose your new Active
+    // Pokemon!" forever.
+    if (gTcgBattleState.pendingPromotionSide == 0xFF && gBattleOutcome == 0)
+        gTcgBattleState.pendingPromotionSide = B_SIDE_PLAYER;
+
+    if (!TcgPromotion_SelectBenchSlot(slot))
+    {
+        // Never loop on a failed promotion: retry with the first legal Bench
+        // slot before showing the error.
+        u8 fallback = TcgPlayer_FindFirstLivingBench();
+
+        TCG_LOG("[TCG-PROMO] select-failed slot=%d fallback=%d", slot, fallback);
+        if (fallback == 0xFF || !TcgPromotion_SelectBenchSlot(fallback))
+        {
+            TCG_LOG("[TCG-PROMO] select-failed-all slot=%d fallback=%d", slot, fallback);
+            PlaySE(SE_FAILURE);
+            TcgFieldSelection_ShowErrorAndPrompt(TCG_TEXT_MUST_CHOOSE_ACTIVE);
+            gBattlerControllerFuncs[battler] = Task_HandleFieldSelection;
+            return;
+        }
+    }
+
+    PlaySE(SE_SELECT);
+    sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
+    sTcgFieldSelectCard = 0;
+    sPlayerInitialFieldSelectionActive = FALSE;
+    gTcgBattleState.fieldTargetBlinkState = 0;
+    Tcg_SetBattlerSpriteInvisible(B_BATTLER_0, FALSE);
+    Tcg_SetBattlerSpriteInvisible(B_BATTLER_1, FALSE);
+    Tcg_SetTrainerSpriteInvisible(B_BATTLER_0, FALSE);
+    TcgBenchUi_HideSelection();
+    TcgBenchUi_HideActionCursor();
+    UpdateTcgBenchHealthboxes();
+
+    // Let BattleScript_TcgFaintedMon own the switch-in presentation. The
+    // controller must be able to answer the getswitchedmondata / switchinanim
+    // commands emitted by that script; BattleControllerDummy would drop them
+    // and leave the battle waiting forever.
+    TcgMessage_Reset();
+    gBattlerControllerFuncs[battler] = PlayerBufferRunCommand;
+    TcgPromotion_ContinueFaint();
+}
+
 static void Task_HandleFieldSelection(enum BattlerId battler)
 {
     u8 side = gTcgBattleState.selectedFieldSide;
@@ -3153,10 +3313,6 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
         {
             struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][slot];
 
-            TCG_LOG("[TCG-PROMO] confirm side=%d slot=%d pending=%d action=%d outcome=%d species=%d hp=%d",
-                    side, slot, gTcgBattleState.pendingPromotionSide, sTcgFieldSelectAction,
-                    gBattleOutcome, GetMonData(mon, MON_DATA_SPECIES), GetMonData(mon, MON_DATA_HP));
-
             if (side != B_SIDE_PLAYER
              || slot < 1 || slot >= MAX_FIELD_POKEMON
              || GetMonData(mon, MON_DATA_SPECIES) == SPECIES_NONE
@@ -3167,48 +3323,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
                 return;
             }
 
-            // H3.89: the selector only opens for the player's own KO
-            // promotion. If a stale cleanup cleared the pending side, restore
-            // it before the confirm so a valid Bench pick cannot bounce back
-            // into "Choose your new Active Pokemon!" forever.
-            if (gTcgBattleState.pendingPromotionSide == 0xFF && gBattleOutcome == 0)
-                gTcgBattleState.pendingPromotionSide = B_SIDE_PLAYER;
-
-            if (!TcgPromotion_SelectBenchSlot(slot))
-            {
-                // Never loop on a failed promotion: retry with the first legal
-                // Bench slot before showing the error.
-                u8 fallback = TcgPlayer_FindFirstLivingBench();
-
-                TCG_LOG("[TCG-PROMO] select-failed slot=%d fallback=%d", slot, fallback);
-                if (fallback == 0xFF || !TcgPromotion_SelectBenchSlot(fallback))
-                {
-                    TCG_LOG("[TCG-PROMO] select-failed-all slot=%d fallback=%d", slot, fallback);
-                    PlaySE(SE_FAILURE);
-                    TcgFieldSelection_ShowErrorAndPrompt(TCG_TEXT_MUST_CHOOSE_ACTIVE);
-                    return;
-                }
-            }
-
-            PlaySE(SE_SELECT);
-            sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
-            sTcgFieldSelectCard = 0;
-            sPlayerInitialFieldSelectionActive = FALSE;
-            gTcgBattleState.fieldTargetBlinkState = 0;
-            Tcg_SetBattlerSpriteInvisible(B_BATTLER_0, FALSE);
-            Tcg_SetBattlerSpriteInvisible(B_BATTLER_1, FALSE);
-            Tcg_SetTrainerSpriteInvisible(B_BATTLER_0, FALSE);
-            TcgBenchUi_HideSelection();
-            TcgBenchUi_HideActionCursor();
-            UpdateTcgBenchHealthboxes();
-
-            // Let BattleScript_TcgFaintedMon own the switch-in presentation.
-            // The controller must be able to answer the getswitchedmondata /
-            // switchinanim commands emitted by that script; BattleControllerDummy
-            // would drop them and leave the battle waiting forever.
-            TcgMessage_Reset();
-            gBattlerControllerFuncs[battler] = PlayerBufferRunCommand;
-            TcgPromotion_ContinueFaint();
+            TcgPlayer_ShowPromotionConfirm(battler, slot);
             return;
         }
 

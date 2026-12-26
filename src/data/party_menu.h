@@ -63,12 +63,12 @@ static const struct PartyMenuBoxInfoRects sPartyBoxInfoRects[] =
     {
         BlitBitmapToPartyWindow_HandColumn,
         {
-             16,  3, 72, 13, // Nickname (Trainer cards only in HAND)
-             16, 13, 32,  8, // Level / card number
-             54, 13,  8,  8, // Gender
-             60, 13, 24,  8, // HP
-             84, 13, 18,  8, // Max HP
-             56, 10, 48,  3  // HP bar (vanilla frame/prefix in tilemap)
+             24,  3, 72, 13, // Nickname / card name (hand)
+             32, 13, 32,  8, // Level / card number (hand, indented)
+             54, 13,  8,  8, // Gender (unused in hand)
+             60, 13, 24,  8, // HP (unused in hand)
+             84, 13, 18,  8, // Max HP (unused in hand)
+             56, 10, 48,  3  // HP bar (unused in hand)
         },
         60, 4, 48, 16        // Description text
     },

@@ -1616,15 +1616,11 @@ void UpdateTcgBenchHealthboxes(void)
             continue;
         }
 
-        bool8 showMaxHp = (gBattleSpritesDataPtr != NULL)
-            ? gBattleSpritesDataPtr->battlerData[activeBattler].hpNumbersNoBars
-            : FALSE;
         for (u8 slot = 1; slot <= 3; slot++)
         {
                 struct Pokemon *mon = &gParties[trainer][slot];
                 u16 species = GetMonData(mon, MON_DATA_SPECIES);
                 u16 hp = GetMonData(mon, MON_DATA_HP);
-                u16 maxHp = GetMonData(mon, MON_DATA_MAX_HP);
                 if (species == SPECIES_NONE || hp == 0)
                 {
                     UpdateTcgBenchIcon(side, slot, mon, leftId, TRUE);
@@ -1644,15 +1640,12 @@ void UpdateTcgBenchHealthboxes(void)
 
                 u8 lineBuf[16];
                 u8 *ptr = ConvertIntToDecimalStringN(lineBuf, hp, STR_CONV_MODE_LEFT_ALIGN, 3);
-                if (showMaxHp)
-                {
-                    *ptr++ = CHAR_SLASH;
-                    ptr = ConvertIntToDecimalStringN(ptr, maxHp, STR_CONV_MODE_LEFT_ALIGN, 3);
-                }
                 *ptr = EOS;
 
                 // The HP label is its own OBJ sprite so it stays readable over
-                // the 32x32 bench icon and never leaves the healthbox.
+                // the 32x32 bench icon and never leaves the healthbox. Bench
+                // labels always show a single HP value; only the Active
+                // healthbox toggles between bars and hp/maxHp text.
                 struct TcgBenchSlotLayout layout;
 
                 TcgBenchUi_GetSlotLayout(side, slot, gSprites[leftId].x, gSprites[leftId].y, &layout);

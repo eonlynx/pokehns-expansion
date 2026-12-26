@@ -84,6 +84,8 @@ extern const u8 TCG_TEXT_GOT_BASIC[];
 extern const u8 TCG_TEXT_TRAINER_NO_SWITCH_BENCH[];
 extern const u8 TCG_TEXT_CHOOSE_NEW_ACTIVE[];
 extern const u8 TCG_TEXT_MUST_CHOOSE_ACTIVE[];
+extern const u8 TCG_TEXT_PROMOTE_CONFIRM_PREFIX[];
+extern const u8 TCG_TEXT_PROMOTE_CONFIRM_SUFFIX[];
 extern const u8 TCG_TEXT_BENCH_SNIPER_PROMPT[];
 extern const u8 TCG_TEXT_HEAL_TARGET_PROMPT[];
 extern const u8 TCG_TEXT_POWER_TARGET_PROMPT[];

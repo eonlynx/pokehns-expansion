@@ -2851,16 +2851,21 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "static void DisplayTcgCardKind(u8 windowId, const u8 *str, u8 y, u8 rightEdge)") != NULL,
               "HAND renders the 14-tile card column, empty slots and Trainer card kind labels");
         Check(strstr(party, "if (sViewingTcgHand)\n        return; // TCG cards have no gender symbols") != NULL
-           && strstr(party, "if (sViewingTcgHand)\n        return;\n\n    if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)") != NULL
-           && strstr(party, "const u8 *cardName = TcgCard_GetName(cardInfo);") != NULL
-           && strstr(party, "if (sViewingTcgHand && cardInfo != NULL)\n            TcgFormatCardCodeName(cardInfo->cardId, nickname);") != NULL
-           && strstr(party, "else if (cardName != NULL)\n            StringCopyN(nickname, cardName, sizeof(nickname) - 1);") != NULL
-           && strstr(party, "if (length > 17)\n                nickname[17] = EOS;") != NULL
-           && strstr(party, "if (cardId != 0)\n                        TcgFormatCardCode(cardId, str);") != NULL
-           && strstr(party, "TcgFormatCardNumber(cardId, str + 2);") == NULL
-           && strstr(party, "u8 *ptr = ConvertIntToDecimalStringN(gStringVar1, hp, STR_CONV_MODE_LEFT_ALIGN, 4);") != NULL
-           && strstr(party, "*ptr++ = CHAR_SLASH;\n        *ptr++ = CHAR_SPACE;") != NULL,
-              "HAND card boxes show code-prefixed card names, plain card codes, no gender and combined right-aligned HP");
+           && strstr(party, "if (sViewingTcgHand)\n    {\n        DisplayTcgHandCardData(slot);\n        return;\n    }") != NULL
+           && strstr(party, "static void DisplayTcgHandCardData(u8 slot)") != NULL
+           && strstr(party, "TcgFormatCardCodeName") == NULL
+           && strstr(party, "if (length > 17)\n                nickname[17] = EOS;") == NULL
+           && strstr(party, "StringCopyN(name, cardName, sizeof(name) - 1);") != NULL
+           && strstr(party, "u8 *ptr = StringCopy(hpText, sText_TcgHpPrefix);") != NULL
+           && strstr(party, "ConvertIntToDecimalStringN(ptr, GetMonData(mon, MON_DATA_MAX_HP),") != NULL
+           && strstr(party, "DisplayTcgCardKind(menuBox->windowId,\n        isPokemon ? sText_TcgPokemonKind\n                  : ((info->cardType == CARD_TYPE_TRAINER_SUPPORTER)\n                     ? sText_TcgSupporterKind : sText_TcgItemKind),") != NULL
+           && strstr(party, "TcgFormatCardCode(cardId, code);") != NULL
+           && strstr(party, "nameWidth = (hpX > nameX + 4) ? (hpX - nameX - 4) : 16;") != NULL
+           && strstr(party, "menuBox->infoRects->blitFunc(menuBox->windowId, 0, 0, 0, 0, TRUE);") != NULL,
+              "HAND cards use name-only line 1 with right-aligned HP, line 2 card code plus POKéMON/ITEM/SUPPORTER, no HP bar and no duplicate code prefix");
+        Check(strstr(partyData, "24,  3, 72, 13, // Nickname / card name (hand)") != NULL
+           && strstr(partyData, "32, 13, 32,  8, // Level / card number (hand, indented)") != NULL,
+              "HAND card text starts clear of the icon and the card number is indented under the name");
         Check(strstr(party, "static void CursorCb_Summary(u8 taskId)") != NULL
            && strstr(party, "if (sViewingTcgHand\n     && (gPartyMenu.slotId >= TCG_HAND_MAX\n      || GetMonData(&sTcgHandMons[gPartyMenu.slotId], MON_DATA_SPECIES) == SPECIES_NONE))") != NULL
            && strstr(party, "u8 handCount = TcgHand_GetCount();") != NULL
@@ -2898,6 +2903,31 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "COMPOUND_STRING(\"SUPPORTER\")") == NULL
            && strstr(party, "COMPOUND_STRING(\"ITEM\")") == NULL,
               "HAND messages use persistent charmap strings for the slow text printer instead of dead compound literals");
+        Check(strstr(party, "static const u8 sText_TcgHandChooseCard[] = _(\"Choose a card.\");") != NULL
+           && strstr(party, "static const u8 sText_TcgHandNoCards[] = _(\"You have no cards.\");") != NULL
+           && strstr(party, "static const u8 sText_TcgHandDoWhat[] = _(\"Do what with this card?\");") != NULL
+           && strstr(party, "str = (TcgHand_GetCount() == 0)\n                    ? sText_TcgHandNoCards : sText_TcgHandChooseCard;") != NULL
+           && strstr(party, "else if (stringId == PARTY_MSG_DO_WHAT_WITH_MON)\n                str = sText_TcgHandDoWhat;") != NULL
+           && strstr(party, "case PARTY_MSG_DO_WHAT_WITH_MON:\n            *windowPtr = AddWindow(sViewingTcgHand\n                ? &sTcgHandDefaultMsgWindowTemplate\n                : &sDoWhatWithMonMsgWindowTemplate);") != NULL,
+              "HAND uses card-generic choose/action messages and reports no cards instead of POKéMON wording");
+        Check(strstr(party, "static void Task_ReturnToChooseMonAfterTcgHandError(u8 taskId)") != NULL
+           && strstr(party, "if (IsPartyMenuTextPrinterActive() == TRUE)\n        return;\n    if (!JOY_NEW(A_BUTTON | B_BUTTON))\n        return;") != NULL
+           && strstr(party, "DisplayPartyMenuMessage(failure != NULL ? failure : TCG_TEXT_TRAINER_GENERIC, TRUE);\n                gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;") != NULL
+           && strstr(party, "DisplayPartyMenuMessage(TCG_TEXT_BENCH_FULL, TRUE);\n                gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;") != NULL
+           && strstr(party, "DisplayPartyMenuMessage(sText_TcgCannotPlayCard, TRUE);\n        gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;") != NULL
+           && CountSubstring(party, "Task_ReturnToChooseMonAfterTcgHandError") >= 8
+           && strstr(party, "gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;\n                return;\n            }\n\n            gTcgBattleState.pendingTrainerCard = cardId;") != NULL,
+              "all HAND error messages stay on screen until the player presses A/B");
+        Check(strstr(party, "static void ClearTcgHandBgArtifacts(void)") != NULL
+           && strstr(party, "fill = sPartyBgTilemapBuffer[15 * 32 + 2];") != NULL
+           && strstr(party, "for (col = 2; col < 30; col++)\n        sPartyBgTilemapBuffer[15 * 32 + col] = fill;") != NULL
+           && strstr(party, "DecompressDataWithHeaderWram(gPartyMenuBg_Tilemap, sPartyBgTilemapBuffer);\n            ClearTcgHandBgArtifacts();") != NULL,
+              "HAND replaces the non-TCG SEL/ORDER background strip with striped background tiles");
+        Check(strstr(party, "static void SpriteCB_BounceTcgTrainerIcon(struct Sprite *sprite)") != NULL
+           && strstr(party, "&& gSprites[spriteId].callback != SpriteCB_BounceTcgTrainerIcon") != NULL
+           && strstr(party, "gSprites[spriteId].callback = (animNum == 0)\n            ? SpriteCallbackDummy\n            : SpriteCB_BounceTcgTrainerIcon;") != NULL
+           && strstr(party, "sprite->y2 = (sprite->data[0] != 0) ? -3 : 1;") != NULL,
+              "Trainer card icons bounce up/down with a dedicated callback that preserves shared tiles");
         Check(strstr(party, "#include \"global.h\"\n#include \"tcg.h\"\n#include \"tcg_hand.h\"") != NULL
            && strstr(party, "gTcgHand.count") != NULL
            && strstr(party, "if (sViewingTcgHand)\n                RestoreTcgFieldFromPartyMenu();") == NULL
@@ -5427,6 +5457,35 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(tcgSrc, "case 'B': first = 'B'; second = 'E'; break; // Beginning") != NULL
            && strstr(tcgSrc, "case 'M': first = 'P'; second = 'R'; break; // Promo") != NULL,
               "two-letter expansion code helpers cover Ambition/Beginning/Promo and prefix card names");
+        Check(strstr(tcgText, "const u8 TCG_TEXT_PROMOTE_CONFIRM_PREFIX[] = _(\"Put \");") != NULL
+           && strstr(tcgText, "const u8 TCG_TEXT_PROMOTE_CONFIRM_SUFFIX[] = _(\" as your\\nnew Active Pok") != NULL
+           && strstr(tcgMessageH, "extern const u8 TCG_TEXT_PROMOTE_CONFIRM_PREFIX[];") != NULL
+           && strstr(tcgMessageH, "extern const u8 TCG_TEXT_PROMOTE_CONFIRM_SUFFIX[];") != NULL
+           && strstr(playerController, "static void TcgPlayer_ShowPromotionConfirm(enum BattlerId battler, u8 slot)") != NULL
+           && strstr(playerController, "gBattlerControllerFuncs[battler] = TcgPlayer_PromotionConfirmInput;") != NULL
+           && strstr(playerController, "TcgMessage_Reset();\n\n        if (choice == 0)\n            TcgPlayer_CommitPromotion(battler);\n        else\n            TcgPlayer_CancelPromotionConfirm(battler);") != NULL
+           && strstr(playerController, "TcgPlayer_ShowPromotionConfirm(battler, slot);\n            return;") != NULL
+           && strstr(playerController, "TcgPlayer_CancelPromotionConfirm(battler);") != NULL
+           && strstr(playerController, "gMultiUsePlayerCursor = 1;\n    BattleCreateYesNoCursorAt(1);") != NULL,
+              "choosing a Bench replacement opens a Yes/No confirmation and only promotes on Yes, cancel restores selection");
+        Check(strstr(battleInterface, "bool8 showMaxHp") == NULL
+           && strstr(battleInterface, "u8 *ptr = ConvertIntToDecimalStringN(lineBuf, hp, STR_CONV_MODE_LEFT_ALIGN, 3);\n                *ptr = EOS;") != NULL
+           && strstr(battleInterface, "Bench\n                // labels always show a single HP value") != NULL,
+              "TCG Bench healthboxes always show a single HP value instead of hp/maxHp");
+        Check(strstr(tcgVisual, "void TcgAnim_RestoreBattleLayerForAnimation(u16 animationId)") != NULL
+           && strstr(tcgVisual, "DrawMainBattleBackground();\n    TcgUi_RestoreBattlePalettes();\n    TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);") != NULL
+           && strstr(tcgVisual, "if (TcgUi_IsSuspended() || TcgMessage_IsBusyRaw())\n        return;\n    LoadBattleTextboxAndBackground();") == NULL,
+              "TCG background-animation restore reloads only the BG3 environment and never rebuilds BG0's live textbox map");
+    }
+
+    {
+        char *trainerRules = ReadSourceFile("src/tcg_trainer_rules.c");
+        Check(trainerRules != NULL
+           && strstr(trainerRules, "TCG_TRAINER_RULE(CARD_PROFESSOR_OAK,       TCG_TRAINER_TARGET_NONE,       B_ANIM_HELD_ITEM_EFFECT),") != NULL
+           && strstr(trainerRules, "TCG_TRAINER_RULE(CARD_GAMBLER,             TCG_TRAINER_TARGET_NONE,       B_ANIM_HELD_ITEM_EFFECT),") != NULL
+           && strstr(trainerRules, "B_ANIM_RAINBOW") == NULL,
+              "Professor Oak and Gambler use a safe draw animation instead of the background-changing rainbow sequence");
+        free(trainerRules);
     }
 
     if (tcgText != NULL)
