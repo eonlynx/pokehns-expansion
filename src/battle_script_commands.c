@@ -1966,6 +1966,10 @@ static void Cmd_effectivenesssound(void)
         {
             sTcgPostAnimationEffectDone = TRUE;
             TcgMove_ApplyPostAnimationEffect(gBattlerAttacker, gBattlerTarget, gCurrentMove);
+            // Run after the card post effect so a forced switch mask is
+            // already set: TcgRestoreActiveSprite then leaves the switching
+            // side alone and Whirlwind's slid-off target does not pop back.
+            TcgAnim_EnsureActiveVisible();
         }
         // Status/zero-damage TCG attacks do not play a vanilla hit sound.
         if (gBattleStruct->moveDamage[gBattlerTarget] <= 0)

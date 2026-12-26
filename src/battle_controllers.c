@@ -2225,7 +2225,12 @@ static void Controller_DoMoveAnimation(enum BattlerId battler)
             if (gBattleTypeFlags & BATTLE_TYPE_TCG)
             {
                 TCG_LOG("[TCG-ANIM] moveComplete battler=%d move=%d", battler, move);
-                TcgAnim_EnsureActiveVisible();
+                // Card attacks restore Active sprites in effectivenesssound
+                // after TcgMove_ApplyPostAnimationEffect() has set any forced
+                // switch mask. Restoring here would pop Whirlwind's slid-off
+                // target back on screen before the switch can hide it.
+                if (!TcgMove_IsCardMove(battler, move))
+                    TcgAnim_EnsureActiveVisible();
                 sTcgMoveAnimWaitFrames[battler] = 0;
             }
             gBattleSpritesDataPtr->healthBoxesData[battler].animationState = 0;
