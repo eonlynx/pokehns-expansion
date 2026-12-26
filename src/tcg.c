@@ -52,6 +52,8 @@
 #include "data/trainer_variant_decks.h"
 #endif
 
+STATIC_ASSERT(TCG_DEFAULT_DECK_PAGE_SIZE == TOTAL_BOXES_COUNT, DefaultDeckPageMatchesBoxes);
+
 EWRAM_DATA struct TcgBattleState gTcgBattleState = {0};
 
 static EWRAM_DATA u8 sTcgDefeatedWildName[POKEMON_NAME_LENGTH + 1];
@@ -1062,65 +1064,32 @@ void SyncCurrentDeckToBox0(void)
     }
 }
 
-u8 GetUnlockedDefaultDeckIndexForBox(u8 boxId)
+u8 GetDefaultDeckIndexForBox(u8 boxId)
 {
-    if (boxId >= TOTAL_BOXES_COUNT)
-        return 0xFF;
-
-    u8 found = 0;
-    for (u8 idx = 0; idx < MAX_DEFAULT_DECKS; idx++)
-    {
-        if (TcgSave_Get()->unlockedDefaultDecksMask & (1u << idx))
-        {
-            if (found == boxId)
-                return idx;
-            found++;
-        }
-    }
-    return 0xFF;
-}
-
-static u8 GetLockedDefaultDeckWallpaper(u8 lockedSlot)
-{
-    u32 mask = TcgSave_Get()->unlockedDefaultDecksMask;
-
-    for (u8 idx = 0; idx < MAX_DEFAULT_DECKS; idx++)
-    {
-        if (mask & (1u << idx))
-            continue;
-        if (lockedSlot == 0)
-            return gDefaultDecks[idx].wallpaper;
-        lockedSlot--;
-    }
-    return 0;
+    return TcgDefaultDeckIndexForPageBox(gTcgBattleState.pcDefaultPage, boxId);
 }
 
 void SyncDefaultDecksToBoxes(void)
 {
+    struct TcgSaveData *save = TcgSave_Get();
+    u32 mask;
+
     if (gPokemonStoragePtr == NULL)
         return;
 
     SyncTcgPokedexFlags();
+    mask = (save != NULL) ? save->unlockedDefaultDecksMask : 0;
     for (u8 boxId = 0; boxId < TOTAL_BOXES_COUNT; boxId++)
     {
-        u8 deckIdx = GetUnlockedDefaultDeckIndexForBox(boxId);
-        if (deckIdx < MAX_DEFAULT_DECKS)
+        u8 deckIdx = GetDefaultDeckIndexForBox(boxId);
+
+        if (deckIdx >= MAX_DEFAULT_DECKS)
+            PopulateBoxWithDeckData(boxId, NULL, NULL, 0);
+        else if (mask & (1u << deckIdx))
             PopulateBoxWithDefaultDeck(boxId, &gDefaultDecks[deckIdx]);
         else
-            PopulateBoxWithDeckData(boxId, NULL, NULL,
-                GetLockedDefaultDeckWallpaper(boxId - GetUnlockedDefaultDeckCount()));
+            PopulateBoxWithDeckData(boxId, NULL, NULL, gDefaultDecks[deckIdx].wallpaper);
     }
-}
-
-u8 GetUnlockedDefaultDeckCount(void)
-{
-    u32 mask = TcgSave_Get()->unlockedDefaultDecksMask;
-    u8 count = 0;
-
-    for (u8 idx = 0; idx < MAX_DEFAULT_DECKS; idx++)
-        if (mask & (1u << idx))
-            count++;
-    return count;
 }
 
 void SyncCustomDecksToBoxes(void)

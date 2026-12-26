@@ -1186,7 +1186,8 @@ static void PrintItemDescription(int itemIndex)
                 if (cardInfo->cardType == CARD_TYPE_TRAINER_ITEM
                  || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER)
                 {
-                    const u8 *description = TcgCard_GetDescriptionText(cardInfo, descBuf, sizeof(descBuf));
+                    const u8 *description = TcgCard_GetDescriptionText(cardInfo, descBuf, sizeof(descBuf),
+                        FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 3);
                     str = (description != NULL) ? description : GetItemDescription(itemId);
                 }
                 else

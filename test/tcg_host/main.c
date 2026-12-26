@@ -79,6 +79,39 @@ u32 gBattleTypeFlags;
 u32 gBattleTurnCounter;
 struct BattlePokemon gBattleMons[MAX_BATTLERS_COUNT];
 
+// Minimal GetStringWidth for tcg_text.c on the host: enough of the GBA text
+// glyph widths to exercise width-aware Pokémon/PKMN compaction offline.
+s32 GetStringWidth(u8 fontId, const u8 *str, s16 letterSpacing)
+{
+    s32 width = 0;
+    s32 glyphWidth = (fontId == 7) ? 5 : 6; // FONT_NARROW == 7, FONT_NORMAL == 1
+
+    (void)letterSpacing;
+    if (str == NULL)
+        return 0;
+    while (*str != EOS)
+    {
+        u8 ch = *str++;
+
+        if (ch == CHAR_SPACE)
+            width += 3;
+        else if (ch == CHAR_NEWLINE)
+            break;
+        else if (ch == CHAR_PK || ch == CHAR_MN)
+            width += glyphWidth * 2;
+        else if ((ch >= CHAR_A && ch <= CHAR_Z)
+              || (ch >= CHAR_a && ch <= CHAR_Z + (CHAR_a - CHAR_A))
+              || (ch >= CHAR_0 && ch <= CHAR_9)
+              || ch == CHAR_e_ACUTE)
+            width += glyphWidth;
+        else if (ch == CHAR_PERIOD || ch == CHAR_COMMA || ch == CHAR_SGL_QUOTE_RIGHT)
+            width += 3;
+        else
+            width += glyphWidth;
+    }
+    return width;
+}
+
 static bool sCoinFlip = TRUE;
 static bool sCanReceiveStatus = TRUE;
 static int sStatusSetCalls;
@@ -2677,7 +2710,7 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
            && strstr(itemMenu, "end = TcgFormatCardCode(cardInfo->cardId, dest);") != NULL
            && strstr(itemMenu, "end = StringCopy(end, cardName);") != NULL
            && strstr(itemMenu, "TcgFormatCardNumber(cardInfo->cardId, end);") == NULL
-           && strstr(itemMenu, "const u8 *description = TcgCard_GetDescriptionText(cardInfo, descBuf, sizeof(descBuf));") != NULL
+           && strstr(itemMenu, "const u8 *description = TcgCard_GetDescriptionText(cardInfo, descBuf, sizeof(descBuf),\n                        FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 3);") != NULL
            && strstr(itemMenu, "str = (cardInfo->description != NULL) ? cardInfo->description : GetItemDescription(itemId);") == NULL
            && strstr(itemMenu, "CreateTempMonFromCardId(&sBagSummaryMon, gSpecialVar_ItemId);") != NULL
            && strstr(itemMenu, "ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, &sBagSummaryMon, 0, 0, CB2_ReturnToBagMenuPocket);") != NULL,
@@ -3166,7 +3199,8 @@ static void TestTcgPhase4BSummaryInHost(void)
         Check(strstr(summary, "static void CopyMonToSummaryStruct(struct Pokemon *mon)") != NULL
            && strstr(summary, "if (Tcg_IsModeEnabled())\n        {\n            struct TcgSaveData *tcg = TcgSave_Get();") != NULL
            && strstr(summary, "gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS") != NULL
-           && strstr(summary, "GetUnlockedDefaultDeckIndexForBox(boxId)") != NULL
+           && strstr(summary, "GetDefaultDeckIndexForBox(boxId)") != NULL
+           && strstr(summary, "u8 deckIdx = GetDefaultDeckIndexForBox(boxId);\n                    if (deckIdx < MAX_DEFAULT_DECKS && pos < DECK_SIZE\n                     && (tcg->unlockedDefaultDecksMask & (1u << deckIdx)))\n                        cardId = gDefaultDecks[deckIdx].cards[pos];") != NULL
            && strstr(summary, "gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS") != NULL
            && strstr(summary, "TcgCustomDeck_GetCard(&tcg->customDecks[boxId], pos)") != NULL
            && strstr(summary, "tcg->isCurrentDeckDefault") != NULL
@@ -3302,10 +3336,10 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "static const u8 sText_CardStage1[] = _(\"Stage 1 {PKMN}\");") != NULL
            && strstr(summary, "static const u8 sText_CardStage2[] = _(\"Stage 2 {PKMN}\");") != NULL
            && strstr(summary, "Basic Pokémon") == NULL
-           && strstr(summary, "sText_TcgPokemonType[] = _(\"Pokémon\")") != NULL
+           && strstr(summary, "sText_TcgPokemonType[] = _(\"Pokémon\")") == NULL
            && strstr(summary, "sText_TcgTypeTrainer") == NULL
            && strstr(summary, "sText_TcgNone") == NULL
-           && strstr(summary, "static const u8 sText_TcgPokemonType[] = _(\"POKéMON\");") == NULL
+           && strstr(summary, "static const u8 sText_TcgPokemonType[] = _(\"POKéMON\");") != NULL
            && strstr(summary, "case 'S': return sText_TcgExpansionSkyFlying;") != NULL
            && strstr(summary, "static const u8 sText_TcgExpansionSkyFlying[] = _(\"Sky Flying {PKMN}\");") != NULL
            && strstr(summary, "for (c = 19; c <= 29; c++)\n        skills[6 * 32 + c] = skills[13 * 32 + c];") != NULL
@@ -3359,8 +3393,9 @@ static void TestTcgPhase4BSummaryInHost(void)
 
     if (summary != NULL)
     {
-        Check(strstr(summary, "const u8 *description = TcgCard_GetDescriptionText(info, descBuf, sizeof(descBuf));") != NULL,
-              "Trainer summary memo reads the same shared item descriptions as the bag");
+        Check(strstr(summary, "u32 memoMaxWidth = (memoWin < WINDOWS_MAX) ? WindowWidthPx(memoWin) : 0;\n                const u8 *description = TcgCard_GetDescriptionText(info, descBuf, sizeof(descBuf),\n                    FONT_NORMAL, memoMaxWidth);") != NULL
+           && strstr(summary, "TcgFormatCardText(desc, descBuf, sizeof(descBuf),\n                        FONT_NORMAL, WindowWidthPx(windowId) - 6);") != NULL,
+              "Trainer summary memo and move descriptions format Pokémon for their window widths");
     }
 
     if (tcgCards != NULL && gfxRules != NULL)
@@ -3479,15 +3514,68 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "sStorage->curBoxTitleSprites[2] = sStorage->nextBoxTitleSprites[2];") != NULL,
               "box titles and the choose-box popup show full default deck names via a three-sprite title");
         Check(strstr(storage, "static EWRAM_DATA u8 sDeckDisplayNameBuf[40];") != NULL
-           && strstr(storage, "u8 *ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,\n                    boxId + 1, STR_CONV_MODE_LEFT_ALIGN, 2);") != NULL
-           && strstr(storage, "*ptr++ = CHAR_SLASH;\n                *ptr++ = CHAR_SPACE;") != NULL
-           && strstr(storage, "if (baseName != NULL)\n            {\n                u8 *ptr = ConvertIntToDecimalStringN") != NULL,
-              "default deck PC titles are numbered '1/ ...', '2/ ...' including locked boxes");
-        Check(strstr(tcgSrc, "static u8 GetLockedDefaultDeckWallpaper(u8 lockedSlot)") != NULL
-           && strstr(tcgSrc, "return gDefaultDecks[idx].wallpaper;") != NULL
-           && strstr(tcgSrc, "PopulateBoxWithDeckData(boxId, NULL, NULL,\n                GetLockedDefaultDeckWallpaper(boxId - GetUnlockedDefaultDeckCount()));") != NULL
+           && strstr(storage, "u8 *ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,\n                        deckIdx + 1, STR_CONV_MODE_LEFT_ALIGN, 2);") != NULL
+           && strstr(storage, "*ptr++ = CHAR_SLASH;\n                    *ptr++ = CHAR_SPACE;") != NULL
+           && strstr(storage, "if (deckIdx < MAX_DEFAULT_DECKS)\n            {\n                const u8 *baseName = gDefaultDecks[deckIdx].name;") != NULL,
+              "default deck PC titles use canonical deck numbers 1/..32/ including locked boards");
+        Check(strstr(tcgSrc, "STATIC_ASSERT(TCG_DEFAULT_DECK_PAGE_SIZE == TOTAL_BOXES_COUNT, DefaultDeckPageMatchesBoxes);") != NULL
+           && strstr(tcgSrc, "u8 GetDefaultDeckIndexForBox(u8 boxId)\n{\n    return TcgDefaultDeckIndexForPageBox(gTcgBattleState.pcDefaultPage, boxId);\n}") != NULL
+           && strstr(tcgSrc, "else if (mask & (1u << deckIdx))\n            PopulateBoxWithDefaultDeck(boxId, &gDefaultDecks[deckIdx]);\n        else\n            PopulateBoxWithDeckData(boxId, NULL, NULL, gDefaultDecks[deckIdx].wallpaper);") != NULL
            && strstr(tcgSrc, "gPokemonStoragePtr->boxWallpapers[boxId] = wallpaper;\n        for (u32 i = 0; i < IN_BOX_COUNT; i++)\n            ZeroBoxMonData(&gPokemonStoragePtr->boxes[boxId][i]);") != NULL,
-              "locked default deck boxes keep their assigned wallpaper instead of all sharing wallpaper 0");
+              "default decks map canonically by page and locked decks keep their own wallpaper");
+        Check(TcgDefaultDeckIndexForPageBox(0, 0) == 0
+           && TcgDefaultDeckIndexForPageBox(0, 2) == 2
+           && TcgDefaultDeckIndexForPageBox(0, 4) == 4
+           && TcgDefaultDeckIndexForPageBox(0, 13) == 13
+           && TcgDefaultDeckIndexForPageBox(1, 0) == 14
+           && TcgDefaultDeckIndexForPageBox(1, 13) == 27
+           && TcgDefaultDeckIndexForPageBox(2, 3) == 31
+           && TcgDefaultDeckIndexForPageBox(2, 4) == 0xFF
+           && TcgDefaultDeckIndexForPageBox(3, 0) == 0xFF,
+              "32 default decks keep canonical slots across the 14-box pages (starters at 1/3/5 and tail at 29..32)");
+        {
+            bool seen[MAX_DEFAULT_DECKS] = {0};
+            bool mappingOk = TRUE;
+            u32 mapped = 0;
+
+            for (u8 page = 0; page < TCG_DEFAULT_DECK_PAGE_COUNT; page++)
+            {
+                for (u8 boxId = 0; boxId < TCG_DEFAULT_DECK_PAGE_SIZE; boxId++)
+                {
+                    u8 index = TcgDefaultDeckIndexForPageBox(page, boxId);
+                    u32 expected = (u32)page * TCG_DEFAULT_DECK_PAGE_SIZE + boxId;
+
+                    if (expected < MAX_DEFAULT_DECKS)
+                    {
+                        if (index != expected || seen[index])
+                            mappingOk = FALSE;
+                        else
+                        {
+                            seen[index] = TRUE;
+                            mapped++;
+                        }
+                    }
+                    else if (index != 0xFF)
+                    {
+                        mappingOk = FALSE;
+                    }
+                }
+            }
+            Check(mappingOk && mapped == MAX_DEFAULT_DECKS,
+                  "paging exposes every one of the 32 default decks exactly once with no compacted renumbering");
+        }
+        Check(strstr(storage, "static u8 GetChooseBoxMenuBoxCount(void)") != NULL
+           && strstr(storage, "static void SetUpDefaultDeckScroll(s8 direction)") != NULL
+           && strstr(storage, "SetUpDefaultDeckScroll(1);") != NULL
+           && strstr(storage, "SetUpDefaultDeckScroll(-1);") != NULL
+           && strstr(storage, "gTcgBattleState.pcDefaultPage = newPage;\n        SyncDefaultDecksToBoxes();") != NULL
+           && strstr(storage, "if (++sChooseBoxMenu->curBox >= count)") != NULL
+           && strstr(tcgHeader, "u8 pcDefaultPage;") != NULL
+           && strstr(tcgHeader, "static inline u8 TcgDefaultDeckIndexForPageBox") != NULL,
+              "default-deck PC scrolls and jumps across pages while base box navigation stays unchanged");
+        Check(strstr(storage, "u8 deckIdx = GetDefaultDeckIndexForBox(boxId);\n        if (deckIdx < MAX_DEFAULT_DECKS\n         && (tcg->unlockedDefaultDecksMask & (1u << deckIdx))\n         && CanBuildDefaultDeck(deckIdx)") != NULL
+           && strstr(storage, "u8 deckIdx = GetDefaultDeckIndexForBox(boxId);\n        if (deckIdx < MAX_DEFAULT_DECKS\n         && (tcg->unlockedDefaultDecksMask & (1u << deckIdx)))\n            cardId = gDefaultDecks[deckIdx].cards[pos];") != NULL,
+              "locked canonical default deck slots stay empty and cannot be selected or projected as current");
         Check(strstr(tcgHeader, "#define TCG_STANDARD_WALLPAPER_COUNT 16") != NULL
            && strstr(tcgHeader, "#define TCG_BOX_DEFAULT_WALLPAPER_COUNT 4") != NULL
            && strstr(storage, "SetBoxWallpaper(boxId, boxId % (MAX_DEFAULT_WALLPAPER + 1));") != NULL
@@ -5025,7 +5113,7 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(shopSrc, "if (Tcg_IsModeEnabled())\n    {\n        CreateShopMenu(MART_TYPE_TCG);") != NULL
        && strstr(shopSrc, "SetTcgCardShopInventory();") != NULL
        && strstr(shopSrc, "TcgWorld_GetShopTier") != NULL
-       && strstr(shopSrc, "const u8 *cardDescription = TcgCard_GetDescriptionText(info, cardDescBuf, sizeof(cardDescBuf));") != NULL
+       && strstr(shopSrc, "const u8 *cardDescription = TcgCard_GetDescriptionText(info, cardDescBuf, sizeof(cardDescBuf),\n                    FONT_NORMAL, WindowWidthPx(WIN_ITEM_DESCRIPTION) - 3);") != NULL
        && strstr(shopSrc, "AddCardToBag(tItemId, tItemCount)") != NULL,
           "HnS marts switch to the audited Gen 1 TCG card shop only when TCG mode is enabled");
     Check(strstr(storySrc, "TcgHns_Script_OnGymVictory") != NULL
@@ -5505,7 +5593,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
         Check(strstr(playerController, "desc = TCG_TEXT_RETREAT_DESCRIPTION;") != NULL
            && strstr(playerController, "sText_TcgRetreatDescription") == NULL
            && strstr(playerController, "desc = COMPOUND_STRING(") == NULL
-           && strstr(tcgText, "const u8 TCG_TEXT_RETREAT_DESCRIPTION[] = _(\"Switch Active PKMN with\\na Bench PKMN.\");") != NULL,
+           && strstr(tcgText, "const u8 TCG_TEXT_RETREAT_DESCRIPTION[] = _(\"Switch Active Pokémon with\\na Bench Pokémon.\");") != NULL,
               "battle and summary Retreat share the persistent uppercase RETREAT label and description");
 
         Check(strstr(battleInterface, "activeBattler = gSprites[healthboxSpriteId].hMain_Battler;") != NULL
@@ -5519,7 +5607,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
         Check(CountSubstring(playerController, "u8 cat_desc[7] = _(\"CAT: \");") == 1
            && CountSubstring(playerController, "u8 pwr_desc[7] = _(\"DMG: \");") == 0
            && CountSubstring(playerController, "u8 acc_desc[7] = _(\"ACC: \");") == 1
-           && strstr(playerController, "TcgFormatCardText(desc, descBuf, sizeof(descBuf));\n    descEnd = StringCopy(gDisplayedStringBattle, descBuf);") != NULL
+           && strstr(playerController, "TcgFormatCardText(desc, descBuf, sizeof(descBuf),\n        FONT_NARROW, WindowWidthPx(B_WIN_MOVE_DESCRIPTION));\n    descEnd = StringCopy(gDisplayedStringBattle, descBuf);") != NULL
            && strstr(playerController, "WrapFontIdToFit(gDisplayedStringBattle, descEnd, FONT_NORMAL, WindowWidthPx(B_WIN_MOVE_DESCRIPTION));") != NULL
            && strstr(playerController, "ptr = StringCopy(gDisplayedStringBattle, TCG_TEXT_DAMAGE_PREFIX);") != NULL
            && strstr(playerController, "GetMoveEffectivenessIcon(CheckTargetTypeEffectiveness(battler))") != NULL
@@ -5896,6 +5984,7 @@ static void TestTcgCardNameDerivationInHost(void)
           "TcgCard_GetDescription handles a NULL card safely");
 
     {
+        enum { HOST_FONT_NORMAL = 1, HOST_FONT_NARROW = 7 };
         static const u8 sWithPokemon[] = {
             CHAR_S, CHAR_w, CHAR_i, CHAR_t, CHAR_c, CHAR_h, CHAR_SPACE,
             CHAR_P, CHAR_o, CHAR_k, CHAR_e_ACUTE, CHAR_m, CHAR_o, CHAR_n,
@@ -5905,17 +5994,81 @@ static void TestTcgCardNameDerivationInHost(void)
             CHAR_S, CHAR_w, CHAR_i, CHAR_t, CHAR_c, CHAR_h, CHAR_SPACE,
             CHAR_PK, CHAR_MN, CHAR_PERIOD, EOS
         };
-        u8 out[32];
+        static const u8 sBadLineOnly[] = {
+            CHAR_f, CHAR_r, CHAR_o, CHAR_m, CHAR_SPACE, CHAR_1, CHAR_SPACE,
+            CHAR_o, CHAR_f, CHAR_SPACE, CHAR_y, CHAR_o, CHAR_u, CHAR_r, CHAR_SPACE,
+            CHAR_P, CHAR_o, CHAR_k, CHAR_e_ACUTE, CHAR_m, CHAR_o, CHAR_n,
+            CHAR_PERIOD, EOS
+        };
+        static const u8 sBadLineCompact[] = {
+            CHAR_f, CHAR_r, CHAR_o, CHAR_m, CHAR_SPACE, CHAR_1, CHAR_SPACE,
+            CHAR_o, CHAR_f, CHAR_SPACE, CHAR_y, CHAR_o, CHAR_u, CHAR_r, CHAR_SPACE,
+            CHAR_PK, CHAR_MN, CHAR_PERIOD, EOS
+        };
+        static const u8 sMixedLines[] = {
+            CHAR_P, CHAR_o, CHAR_k, CHAR_e_ACUTE, CHAR_m, CHAR_o, CHAR_n,
+            CHAR_PERIOD, CHAR_NEWLINE,
+            CHAR_f, CHAR_r, CHAR_o, CHAR_m, CHAR_SPACE, CHAR_1, CHAR_SPACE,
+            CHAR_o, CHAR_f, CHAR_SPACE, CHAR_y, CHAR_o, CHAR_u, CHAR_r, CHAR_SPACE,
+            CHAR_P, CHAR_o, CHAR_k, CHAR_e_ACUTE, CHAR_m, CHAR_o, CHAR_n,
+            CHAR_PERIOD, EOS
+        };
+        static const u8 sMixedLinesExpected[] = {
+            CHAR_P, CHAR_o, CHAR_k, CHAR_e_ACUTE, CHAR_m, CHAR_o, CHAR_n,
+            CHAR_PERIOD, CHAR_NEWLINE,
+            CHAR_f, CHAR_r, CHAR_o, CHAR_m, CHAR_SPACE, CHAR_1, CHAR_SPACE,
+            CHAR_o, CHAR_f, CHAR_SPACE, CHAR_y, CHAR_o, CHAR_u, CHAR_r, CHAR_SPACE,
+            CHAR_PK, CHAR_MN, CHAR_PERIOD, EOS
+        };
+        u8 out[64];
+        s32 fullWidth = GetStringWidth(HOST_FONT_NORMAL, sWithPokemon, 0);
+        s32 shortLineWidth = GetStringWidth(HOST_FONT_NORMAL, sBadLineOnly, 0);
+        s32 compactLineWidth = GetStringWidth(HOST_FONT_NORMAL, sBadLineCompact, 0);
 
-        TcgFormatCardText(sWithPokemon, out, sizeof(out));
+        Check(shortLineWidth > 109 && shortLineWidth > compactLineWidth && compactLineWidth <= 109,
+              "host width model places the Potion line between PKMN and full Pokémon widths");
+
+        TcgFormatCardText(sWithPokemon, out, sizeof(out), HOST_FONT_NORMAL, fullWidth);
+        Check(memcmp(out, sWithPokemon, sizeof(sWithPokemon)) == 0,
+              "TCG description formatter keeps full Pokémon when the line fits");
+
+        TcgFormatCardText(sWithPokemon, out, sizeof(out), HOST_FONT_NORMAL, fullWidth - 1);
         Check(memcmp(out, sExpectedPkmn, sizeof(sExpectedPkmn)) == 0,
-              "TCG description formatter replaces Pokémon with the compact PKMN glyphs");
+              "TCG description formatter falls back to compact PKMN when the line overflows");
+
+        TcgFormatCardText(sBadLineOnly, out, sizeof(out), HOST_FONT_NORMAL, shortLineWidth);
+        Check(memcmp(out, sBadLineOnly, sizeof(sBadLineOnly)) == 0,
+              "TCG description formatter preserves full Pokémon up to the exact fit width");
+
+        TcgFormatCardText(sBadLineOnly, out, sizeof(out), HOST_FONT_NORMAL, 109);
+        Check(shortLineWidth > 109 && compactLineWidth <= 109
+           && memcmp(out, sBadLineCompact, sizeof(sBadLineCompact)) == 0,
+              "Potion-style overflow line compacts Pokémon to PKMN at bag width");
+
+        TcgFormatCardText(sMixedLines, out, sizeof(out), HOST_FONT_NORMAL, 109);
+        Check(memcmp(out, sMixedLinesExpected, sizeof(sMixedLinesExpected)) == 0,
+              "line-aware formatting keeps full Pokémon on lines that fit and compacts only overflowing lines");
+
+        TcgFormatCardText(sBadLineOnly, out, sizeof(out), HOST_FONT_NARROW, shortLineWidth);
+        Check(memcmp(out, sBadLineOnly, sizeof(sBadLineOnly)) == 0,
+              "narrow-font overflows still use the same width-aware rule");
+
+        TcgFormatCardText(sWithPokemon, out, sizeof(out), HOST_FONT_NORMAL, 0);
+        Check(memcmp(out, sWithPokemon, sizeof(sWithPokemon)) == 0,
+              "zero width disables PKMN compaction");
+
         info.description = sWithPokemon;
         info.equivItemId = ITEM_NONE;
-        Check(TcgCard_GetDescriptionText(&info, out, sizeof(out)) == out
+        Check(TcgCard_GetDescriptionText(&info, out, sizeof(out), HOST_FONT_NORMAL, 0) == out
+           && memcmp(out, sWithPokemon, sizeof(sWithPokemon)) == 0,
+              "TcgCard_GetDescriptionText returns the shared width-aware description");
+        Check(TcgCard_GetDescriptionText(&info, out, sizeof(out), HOST_FONT_NORMAL, fullWidth) == out
+           && memcmp(out, sWithPokemon, sizeof(sWithPokemon)) == 0,
+              "TcgCard_GetDescriptionText keeps fit Pokémon lines for summary/bag/shop callers");
+        Check(TcgCard_GetDescriptionText(&info, out, sizeof(out), HOST_FONT_NORMAL, fullWidth - 1) == out
            && memcmp(out, sExpectedPkmn, sizeof(sExpectedPkmn)) == 0,
-              "TcgCard_GetDescriptionText returns the same formatted card description used by bag and summary");
-        Check(TcgCard_GetDescriptionText(NULL, out, sizeof(out)) == NULL,
+              "TcgCard_GetDescriptionText compacts only overflowing lines");
+        Check(TcgCard_GetDescriptionText(NULL, out, sizeof(out), HOST_FONT_NORMAL, 109) == NULL,
               "TcgCard_GetDescriptionText fails safely for a missing card");
     }
 }

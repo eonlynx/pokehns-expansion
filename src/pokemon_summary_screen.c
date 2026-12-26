@@ -859,7 +859,7 @@ static const u8 sText_TcgCardInfoTab[] = _("CARD INFO");
 static const u8 sText_TcgCardStatsTab[] = _("CARD STATS");
 static const u8 sText_TcgMovesTab[] = _("MOVES");
 static const u8 sText_TcgTrainerLabel[] = _("TRAINER");
-static const u8 sText_TcgPokemonType[] = _("Pokémon");
+static const u8 sText_TcgPokemonType[] = _("POKéMON");
 static const u8 sText_TcgItemEffect[] = _("Play during your turn\nbefore attacking.");
 static const u8 sText_TcgSupporterEffect[] = _("Limit 1 Supporter\ncard per turn.");
 static const u8 sText_TcgSameName[] = _("Up to 2 cards with\nthe same name.");
@@ -1763,8 +1763,9 @@ static void CopyMonToSummaryStruct(struct Pokemon *mon)
 
                 if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
                 {
-                    u8 deckIdx = GetUnlockedDefaultDeckIndexForBox(boxId);
-                    if (deckIdx < MAX_DEFAULT_DECKS && pos < DECK_SIZE)
+                    u8 deckIdx = GetDefaultDeckIndexForBox(boxId);
+                    if (deckIdx < MAX_DEFAULT_DECKS && pos < DECK_SIZE
+                     && (tcg->unlockedDefaultDecksMask & (1u << deckIdx)))
                         cardId = gDefaultDecks[deckIdx].cards[pos];
                 }
                 else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)
@@ -4342,7 +4343,9 @@ static void PrintInfoPageText(void)
 
             {
                 u8 descBuf[TCG_CARD_DESC_BUFFER_SIZE];
-                const u8 *description = TcgCard_GetDescriptionText(info, descBuf, sizeof(descBuf));
+                u32 memoMaxWidth = (memoWin < WINDOWS_MAX) ? WindowWidthPx(memoWin) : 0;
+                const u8 *description = TcgCard_GetDescriptionText(info, descBuf, sizeof(descBuf),
+                    FONT_NORMAL, memoMaxWidth);
                 if (description != NULL)
                     PrintTextOnWindow(memoWin, description, 0, 1, 0, 0);
             }
@@ -5343,7 +5346,8 @@ static void PrintMoveDetails(enum Move move)
                 {
                     u8 descBuf[TCG_CARD_DESC_BUFFER_SIZE];
 
-                    TcgFormatCardText(desc, descBuf, sizeof(descBuf));
+                    TcgFormatCardText(desc, descBuf, sizeof(descBuf),
+                        FONT_NORMAL, WindowWidthPx(windowId) - 6);
                     PrintTextOnWindowToFit(windowId, descBuf, 6, 1, 0, 0);
                 }
             }

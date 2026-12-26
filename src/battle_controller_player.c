@@ -5610,7 +5610,8 @@ static void TcgMoveSelectionDisplayMoveDescription(enum BattlerId battler)
 
     LoadMessageBoxAndBorderGfx();
     DrawStdWindowFrame(B_WIN_MOVE_DESCRIPTION, FALSE);
-    TcgFormatCardText(desc, descBuf, sizeof(descBuf));
+    TcgFormatCardText(desc, descBuf, sizeof(descBuf),
+        FONT_NARROW, WindowWidthPx(B_WIN_MOVE_DESCRIPTION));
     descEnd = StringCopy(gDisplayedStringBattle, descBuf);
     WrapFontIdToFit(gDisplayedStringBattle, descEnd, FONT_NORMAL, WindowWidthPx(B_WIN_MOVE_DESCRIPTION));
     BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_DESCRIPTION);

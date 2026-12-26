@@ -2109,16 +2109,39 @@ static void ChooseBoxMenu_DestroySprites(void)
     }
 }
 
+static u8 GetChooseBoxMenuBoxCount(void)
+{
+    if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
+    {
+        u32 pageStart = (u32)gTcgBattleState.pcDefaultPage * TOTAL_BOXES_COUNT;
+        u32 remaining;
+
+        if (pageStart >= MAX_DEFAULT_DECKS)
+            return 0;
+        remaining = MAX_DEFAULT_DECKS - pageStart;
+        return (remaining < TOTAL_BOXES_COUNT) ? remaining : TOTAL_BOXES_COUNT;
+    }
+    return TOTAL_BOXES_COUNT;
+}
+
 static void ChooseBoxMenu_MoveRight(void)
 {
-    if (++sChooseBoxMenu->curBox >= TOTAL_BOXES_COUNT)
+    u8 count = GetChooseBoxMenuBoxCount();
+
+    if (count == 0)
+        return;
+    if (++sChooseBoxMenu->curBox >= count)
         sChooseBoxMenu->curBox = 0;
     ChooseBoxMenu_PrintInfo();
 }
 
 static void ChooseBoxMenu_MoveLeft(void)
 {
-    sChooseBoxMenu->curBox = (sChooseBoxMenu->curBox == 0 ? TOTAL_BOXES_COUNT - 1 : sChooseBoxMenu->curBox - 1);
+    u8 count = GetChooseBoxMenuBoxCount();
+
+    if (count == 0)
+        return;
+    sChooseBoxMenu->curBox = (sChooseBoxMenu->curBox == 0 ? count - 1 : sChooseBoxMenu->curBox - 1);
     ChooseBoxMenu_PrintInfo();
 }
 
@@ -2132,18 +2155,22 @@ static const u8 *GetDeckDisplayName(u8 boxId)
     {
         if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
         {
-            u8 deckIdx = GetUnlockedDefaultDeckIndexForBox(boxId);
-            const u8 *baseName = (deckIdx < MAX_DEFAULT_DECKS)
-                ? gDefaultDecks[deckIdx].name : GetBoxNamePtr(boxId);
+            u8 deckIdx = GetDefaultDeckIndexForBox(boxId);
 
-            if (baseName != NULL)
+            if (deckIdx < MAX_DEFAULT_DECKS)
             {
-                u8 *ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,
-                    boxId + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
-                *ptr++ = CHAR_SLASH;
-                *ptr++ = CHAR_SPACE;
-                StringCopy(ptr, baseName);
-                return sDeckDisplayNameBuf;
+                const u8 *baseName = gDefaultDecks[deckIdx].name;
+
+                if (baseName != NULL)
+                {
+                    // Canonical deck number stays fixed across storage pages.
+                    u8 *ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,
+                        deckIdx + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
+                    *ptr++ = CHAR_SLASH;
+                    *ptr++ = CHAR_SPACE;
+                    StringCopy(ptr, baseName);
+                    return sDeckDisplayNameBuf;
+                }
             }
         }
         else if ((gTcgBattleState.pcStorageMode == TCG_PC_MODE_CURRENT_DECK
@@ -2609,6 +2636,28 @@ enum {
     MSTATE_WAIT_ITEM_ANIM,
 };
 
+static void SetUpDefaultDeckScroll(s8 direction)
+{
+    u8 deckIdx = GetDefaultDeckIndexForBox(StorageGetCurrentBox());
+    u8 newDeckIdx;
+    u8 newPage;
+
+    if (deckIdx >= MAX_DEFAULT_DECKS)
+        deckIdx = 0;
+    if (direction > 0)
+        newDeckIdx = (deckIdx + 1 < MAX_DEFAULT_DECKS) ? deckIdx + 1 : 0;
+    else
+        newDeckIdx = (deckIdx > 0) ? deckIdx - 1 : MAX_DEFAULT_DECKS - 1;
+
+    newPage = newDeckIdx / TOTAL_BOXES_COUNT;
+    if (newPage != gTcgBattleState.pcDefaultPage)
+    {
+        gTcgBattleState.pcDefaultPage = newPage;
+        SyncDefaultDecksToBoxes();
+    }
+    sStorage->newCurrBoxId = newDeckIdx % TOTAL_BOXES_COUNT;
+}
+
 static void Task_PokeStorageMain(u8 taskId)
 {
     switch (sStorage->state)
@@ -2664,34 +2713,56 @@ static void Task_PokeStorageMain(u8 taskId)
             break;
         case INPUT_SCROLL_RIGHT:
             PlaySE(SE_SELECT);
-            sStorage->newCurrBoxId = StorageGetCurrentBox() + 1;
-            if (sStorage->newCurrBoxId >= TOTAL_BOXES_COUNT)
-                sStorage->newCurrBoxId = 0;
-            if (sStorage->boxOption != OPTION_MOVE_ITEMS)
+            if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
             {
+                SetUpDefaultDeckScroll(1);
                 SetUpScrollToBox(sStorage->newCurrBoxId);
+                sStorage->scrollDirection = 1;
+                sStorage->scrollSpeed = 6;
                 sStorage->state = MSTATE_SCROLL_BOX;
             }
             else
             {
-                TryHideItemAtCursor();
-                sStorage->state = MSTATE_SCROLL_BOX_ITEM;
+                sStorage->newCurrBoxId = StorageGetCurrentBox() + 1;
+                if (sStorage->newCurrBoxId >= TOTAL_BOXES_COUNT)
+                    sStorage->newCurrBoxId = 0;
+                if (sStorage->boxOption != OPTION_MOVE_ITEMS)
+                {
+                    SetUpScrollToBox(sStorage->newCurrBoxId);
+                    sStorage->state = MSTATE_SCROLL_BOX;
+                }
+                else
+                {
+                    TryHideItemAtCursor();
+                    sStorage->state = MSTATE_SCROLL_BOX_ITEM;
+                }
             }
             break;
         case INPUT_SCROLL_LEFT:
             PlaySE(SE_SELECT);
-            sStorage->newCurrBoxId = StorageGetCurrentBox() - 1;
-            if (sStorage->newCurrBoxId < 0)
-                sStorage->newCurrBoxId = TOTAL_BOXES_COUNT - 1;
-            if (sStorage->boxOption != OPTION_MOVE_ITEMS)
+            if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
             {
+                SetUpDefaultDeckScroll(-1);
                 SetUpScrollToBox(sStorage->newCurrBoxId);
+                sStorage->scrollDirection = -1;
+                sStorage->scrollSpeed = -6;
                 sStorage->state = MSTATE_SCROLL_BOX;
             }
             else
             {
-                TryHideItemAtCursor();
-                sStorage->state = MSTATE_SCROLL_BOX_ITEM;
+                sStorage->newCurrBoxId = StorageGetCurrentBox() - 1;
+                if (sStorage->newCurrBoxId < 0)
+                    sStorage->newCurrBoxId = TOTAL_BOXES_COUNT - 1;
+                if (sStorage->boxOption != OPTION_MOVE_ITEMS)
+                {
+                    SetUpScrollToBox(sStorage->newCurrBoxId);
+                    sStorage->state = MSTATE_SCROLL_BOX;
+                }
+                else
+                {
+                    TryHideItemAtCursor();
+                    sStorage->state = MSTATE_SCROLL_BOX_ITEM;
+                }
             }
             break;
         case INPUT_DEPOSIT:
@@ -4089,8 +4160,9 @@ static bool8 TrySetCurrentDeckFromBox(u8 boxId)
 
     if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
     {
-        u8 deckIdx = GetUnlockedDefaultDeckIndexForBox(boxId);
+        u8 deckIdx = GetDefaultDeckIndexForBox(boxId);
         if (deckIdx < MAX_DEFAULT_DECKS
+         && (tcg->unlockedDefaultDecksMask & (1u << deckIdx))
          && CanBuildDefaultDeck(deckIdx)
          && ValidateDefaultDeck(&gDefaultDecks[deckIdx]))
         {
@@ -4616,8 +4688,9 @@ static u16 GetBoxCardIdWithFallback(u8 boxId, u8 pos)
 
     if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
     {
-        u8 deckIdx = GetUnlockedDefaultDeckIndexForBox(boxId);
-        if (deckIdx < MAX_DEFAULT_DECKS)
+        u8 deckIdx = GetDefaultDeckIndexForBox(boxId);
+        if (deckIdx < MAX_DEFAULT_DECKS
+         && (tcg->unlockedDefaultDecksMask & (1u << deckIdx)))
             cardId = gDefaultDecks[deckIdx].cards[pos];
     }
     else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)

@@ -5,6 +5,10 @@
 #include "item.h"
 #include "constants/characters.h"
 
+// Defined in src/text.c. Declared here so the host harness can link tcg_text.c
+// without pulling in the full engine text renderer.
+s32 GetStringWidth(u8 fontId, const u8 *str, s16 letterSpacing);
+
 // Cards that only show their species name or their mapped item name keep
 // .name = NULL in the catalog. Return the canonical uppercase species/item
 // text directly, matching the HnS non-TCG tables so no name is stored twice.
@@ -36,15 +40,51 @@ const u8 *TcgCard_GetDescription(const struct TcgCardInfo *info)
     return NULL;
 }
 
-// TCG card/move descriptions use the compact PKMN abbreviation instead of
-// the full word Pokémon so three-line bag/summary boxes do not clip. The
-// replacement happens at display time: bag, summary, shop and battle all call
-// this helper on the shared description source, so there is only one copy of
-// each description in ROM and every screen stays in sync.
-u8 *TcgFormatCardText(const u8 *src, u8 *dst, u32 dstSize)
+static bool8 TcgIsPokemonWord(const u8 *text)
+{
+    return text[0] == CHAR_P
+        && text[1] == CHAR_o
+        && text[2] == CHAR_k
+        && text[3] == CHAR_e_ACUTE
+        && text[4] == CHAR_m
+        && text[5] == CHAR_o
+        && text[6] == CHAR_n;
+}
+
+// Replace the rightmost remaining "Pokémon" in [lineStart, *out) with the
+// two-glyph PKMN form until the line fits maxWidthPx.
+static bool8 TcgCompactRightmostPokemon(u8 *dst, u32 *out, u32 lineStart)
+{
+    u32 i;
+    s32 match = -1;
+
+    for (i = lineStart; i + 7 <= *out; i++)
+    {
+        if (TcgIsPokemonWord(&dst[i]))
+            match = (s32)i;
+    }
+    if (match < 0)
+        return FALSE;
+
+    dst[match] = CHAR_PK;
+    dst[match + 1] = CHAR_MN;
+    memmove(&dst[match + 2], &dst[match + 7], (*out - (u32)(match + 7)) + 1);
+    *out -= 5;
+    return TRUE;
+}
+
+// TCG card/move descriptions keep the full word "Pokémon" whenever the line
+// fits the caller's text box. Only lines that would overflow fall back to the
+// compact PKMN glyph pair, one occurrence at a time. maxWidthPx == 0 disables
+// compaction entirely. The replacement happens at display time: bag, summary,
+// shop and battle all call this helper on the shared description source, so
+// there is only one copy of each description in ROM and every screen stays in
+// sync.
+u8 *TcgFormatCardText(const u8 *src, u8 *dst, u32 dstSize, u32 fontId, u32 maxWidthPx)
 {
     u32 in = 0;
     u32 out = 0;
+    u32 lineStart = 0;
 
     if (dst == NULL || dstSize == 0)
         return dst;
@@ -56,35 +96,50 @@ u8 *TcgFormatCardText(const u8 *src, u8 *dst, u32 dstSize)
 
     while (src[in] != EOS && out + 1 < dstSize)
     {
-        if (src[in] == CHAR_P
-         && src[in + 1] == CHAR_o
-         && src[in + 2] == CHAR_k
-         && src[in + 3] == CHAR_e_ACUTE
-         && src[in + 4] == CHAR_m
-         && src[in + 5] == CHAR_o
-         && src[in + 6] == CHAR_n
-         && out + 2 < dstSize)
+        u8 ch = src[in++];
+
+        if (ch == CHAR_NEWLINE)
         {
-            dst[out++] = CHAR_PK;
-            dst[out++] = CHAR_MN;
-            in += 7;
+            dst[out] = EOS;
+            if (maxWidthPx != 0)
+            {
+                while (GetStringWidth((u8)fontId, &dst[lineStart], 0) > maxWidthPx)
+                {
+                    if (!TcgCompactRightmostPokemon(dst, &out, lineStart))
+                        break;
+                    dst[out] = EOS;
+                }
+            }
+            if (out + 1 < dstSize)
+                dst[out++] = CHAR_NEWLINE;
+            lineStart = out;
         }
         else
         {
-            dst[out++] = src[in++];
+            dst[out++] = ch;
         }
     }
+
     dst[out] = EOS;
+    if (maxWidthPx != 0)
+    {
+        while (GetStringWidth((u8)fontId, &dst[lineStart], 0) > maxWidthPx)
+        {
+            if (!TcgCompactRightmostPokemon(dst, &out, lineStart))
+                break;
+            dst[out] = EOS;
+        }
+    }
     return dst;
 }
 
-const u8 *TcgCard_GetDescriptionText(const struct TcgCardInfo *info, u8 *dst, u32 dstSize)
+const u8 *TcgCard_GetDescriptionText(const struct TcgCardInfo *info, u8 *dst, u32 dstSize, u32 fontId, u32 maxWidthPx)
 {
     const u8 *src = TcgCard_GetDescription(info);
 
     if (src == NULL)
         return NULL;
-    return TcgFormatCardText(src, dst, dstSize);
+    return TcgFormatCardText(src, dst, dstSize, fontId, maxWidthPx);
 }
 
 // Static-lifetime TCG message strings. Keeping these as real arrays (rather
@@ -204,7 +259,7 @@ const u8 TCG_TEXT_ACTION_MENU_ACTIVE_BOTH_GRAY[] = _("{COLOR 11}{SHADOW 15}FIGHT
 const u8 TCG_TEXT_ACTION_MENU_BENCH_BOTH_GRAY[] = _("{COLOR 11}{SHADOW 15}FIGHT{CLEAR_TO 56}ENERGY{COLOR 13}{SHADOW 15}\nSUMMARY{CLEAR_TO 56}DONE");
 const u8 TCG_TEXT_ACTION_MENU_FOE[] = _("-----{CLEAR_TO 56}-----\nSUMMARY{CLEAR_TO 56}DONE");
 const u8 TCG_TEXT_RETREAT_LABEL[] = _("RETREAT");
-const u8 TCG_TEXT_RETREAT_DESCRIPTION[] = _("Switch Active PKMN with\na Bench PKMN.");
+const u8 TCG_TEXT_RETREAT_DESCRIPTION[] = _("Switch Active Pokémon with\na Bench Pokémon.");
 const u8 TCG_TEXT_COST_PREFIX[] = _("COST/");
 const u8 TCG_TEXT_DAMAGE_PREFIX[] = _("DAMAGE/");
 const u8 TCG_TEXT_PARTNER_PREFIX[] = _("Partner will use:\n");

@@ -124,6 +124,10 @@ struct TcgCardInfo {
 // Shared pixel width for the Summary memo and Bag description card text.
 #define TCG_CARD_MEMO_WIDTH 104
 #define TCG_CARD_DESC_BUFFER_SIZE 192
+// Default decks live in a 14-box storage window and are paged in ROM order:
+// canonical deck index = page * 14 + physical box.
+#define TCG_DEFAULT_DECK_PAGE_SIZE 14
+#define TCG_DEFAULT_DECK_PAGE_COUNT ((MAX_DEFAULT_DECKS + TCG_DEFAULT_DECK_PAGE_SIZE - 1) / TCG_DEFAULT_DECK_PAGE_SIZE)
 
 #define DECK_SIZE 20
 #define MAX_CUSTOM_DECKS 14
@@ -135,6 +139,17 @@ struct TcgCardInfo {
 // (Forest, City, Desert, Savanna = MAX_DEFAULT_WALLPAPER + 1). Custom decks
 // must mirror that same box cycle instead of inventing new defaults.
 #define TCG_BOX_DEFAULT_WALLPAPER_COUNT 4
+
+static inline u8 TcgDefaultDeckIndexForPageBox(u8 page, u8 boxId)
+{
+    u32 index;
+
+    if (page >= TCG_DEFAULT_DECK_PAGE_COUNT || boxId >= TCG_DEFAULT_DECK_PAGE_SIZE)
+        return 0xFF;
+    index = (u32)page * TCG_DEFAULT_DECK_PAGE_SIZE + boxId;
+    return (index < MAX_DEFAULT_DECKS) ? (u8)index : 0xFF;
+}
+
 #define MAX_FIELD_POKEMON 4
 
 // Runtime thematic/variant decks may use 16 visible name characters
@@ -283,6 +298,7 @@ struct TcgBattleState {
     u8 pendingOpponentAllPrizes; // Opponent reached the prize target
     u8 pcStorageMode;
     u8 pcDefaultBox;             // Independently remembered Default Decks box
+    u8 pcDefaultPage;            // Default Decks page (14 canonical decks per page)
     u8 pcCustomBox;              // Independently remembered Custom Decks box
     u8 selectedFieldSide;
     u8 selectedFieldSlot;
@@ -325,8 +341,8 @@ u8 *TcgFormatCardCode(u16 cardId, u8 *dest);
 u8 *TcgFormatCardCodeName(u16 cardId, u8 *dest);
 const u8 *TcgCard_GetName(const struct TcgCardInfo *info);
 const u8 *TcgCard_GetDescription(const struct TcgCardInfo *info);
-const u8 *TcgCard_GetDescriptionText(const struct TcgCardInfo *info, u8 *dst, u32 dstSize);
-u8 *TcgFormatCardText(const u8 *src, u8 *dst, u32 dstSize);
+const u8 *TcgCard_GetDescriptionText(const struct TcgCardInfo *info, u8 *dst, u32 dstSize, u32 fontId, u32 maxWidthPx);
+u8 *TcgFormatCardText(const u8 *src, u8 *dst, u32 dstSize, u32 fontId, u32 maxWidthPx);
 const u8 *TcgCard_GetMoveName(const struct TcgCardInfo *info, u8 slot);
 void TcgCard_BuildMemoText(const struct TcgCardInfo *info, u8 *dst, u32 maxWidthPx);
 
@@ -503,8 +519,7 @@ void SyncCurrentDeckToBox0(void);
 void SyncDefaultDecksToBoxes(void);
 void SyncCustomDecksToBoxes(void);
 void SaveBoxesToCustomDecks(void);
-u8 GetUnlockedDefaultDeckIndexForBox(u8 boxId);
-u8 GetUnlockedDefaultDeckCount(void);
+u8 GetDefaultDeckIndexForBox(u8 boxId);
 bool8 CanBuildDefaultDeck(u8 deckIndex);
 bool8 CanBuildCustomDeck(const struct TcgCustomDeck *deck);
 bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId);
