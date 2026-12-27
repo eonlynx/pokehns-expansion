@@ -230,7 +230,7 @@ void TcgHns_Script_OnRivalEncounter(struct ScriptContext *ctx)
 
 #define TAG_NURSE_QUICK_SWAP_MENU_TILES 0xF2A0
 #define TAG_NURSE_QUICK_SWAP_MENU_PAL   0xF2A4
-#define TAG_NURSE_QUICK_SWAP_RED_PAL    0xF2A8
+#define TAG_NURSE_QUICK_SWAP_GREEN_PAL  0xF2A8
 
 static EWRAM_DATA struct MonMarkingsMenu *sNurseQuickSwapMenu = NULL;
 
@@ -283,7 +283,7 @@ static bool8 TcgHns_StartNurseQuickSwapMenu(void)
     sNurseQuickSwapMenu->baseTileTag = TAG_NURSE_QUICK_SWAP_MENU_TILES;
     sNurseQuickSwapMenu->basePaletteTag = TAG_NURSE_QUICK_SWAP_MENU_PAL;
     InitMonMarkingsMenu(sNurseQuickSwapMenu);
-    sNurseQuickSwapMenu->quickSwapRedPaletteTag = TAG_NURSE_QUICK_SWAP_RED_PAL;
+    sNurseQuickSwapMenu->quickSwapAltPaletteTag = TAG_NURSE_QUICK_SWAP_GREEN_PAL;
     BufferMonMarkingsMenuTiles();
     CompactMonMarkingsMenuWindow();
 
@@ -297,7 +297,7 @@ static bool8 TcgHns_StartNurseQuickSwapMenu(void)
             sNurseQuickSwapMenu->quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;
     }
 
-    OpenTcgQuickSwapMenu(sNurseQuickSwapMenu->quickSwapStates, TAG_NURSE_QUICK_SWAP_RED_PAL, 0xa0, 0x20);
+    OpenTcgQuickSwapMenu(sNurseQuickSwapMenu->quickSwapStates, TAG_NURSE_QUICK_SWAP_GREEN_PAL, TRUE, 0xa0, 0x20);
 
     taskId = CreateTask(Task_NurseQuickSwapMenu, 80);
     if (taskId >= NUM_TASKS || gTasks[taskId].func != Task_NurseQuickSwapMenu)

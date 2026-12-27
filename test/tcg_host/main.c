@@ -3747,9 +3747,10 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "[MSG_QUICK_SWAP_OCCUPIED]  = {COMPOUND_STRING(\"That QUICK SWAP slot is\\nalready occupied!\"), MSG_VAR_NONE},") != NULL
            && strstr(storage, "[MSG_DECK_SET_CURRENT]     = {COMPOUND_STRING(\"QUICK SWAP slot\\nupdated!\"),  MSG_VAR_NONE},") != NULL
            && strstr(storage, "Set as current deck!") == NULL
-           && strstr(storage, "OpenTcgQuickSwapMenu(sStorage->markMenu.quickSwapStates, PALTAG_QUICK_SWAP_RED, 0xb0, 0x20);") != NULL
+           && strstr(storage, "OpenTcgQuickSwapMenu(sStorage->markMenu.quickSwapStates, PALTAG_QUICK_SWAP_RED, FALSE, 0xb0, 0x20);") != NULL
            && strstr(storage, "TcgQuickSwap_AssignDeckRef(slot, sStorage->quickSwapTargetRef)") != NULL
-           && strstr(storage, "else if (TcgQuickSwap_IsSlotCurrent(slot) || ref == sStorage->quickSwapTargetRef)\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_CURRENT;\n        else\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;") != NULL
+           && strstr(storage, "else if (ref == sStorage->quickSwapTargetRef)\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_CURRENT;\n        else\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;") != NULL
+           && strstr(storage, "TcgQuickSwap_IsSlotCurrent(slot)") == NULL
            && CountSubstring(storage, "SetQuickSwapMenuStates();") == 2
            && strstr(storage, "case QUICK_SWAP_INPUT_OCCUPIED:\n" ) == NULL
            && strstr(storage, "else if (input == QUICK_SWAP_INPUT_OCCUPIED)\n            {\n                PlaySE(SE_FAILURE);\n                PrintMessage(MSG_QUICK_SWAP_OCCUPIED);\n            }") != NULL
@@ -3757,8 +3758,12 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "HandleTcgQuickSwapMenuInput(&slot, FALSE)") != NULL
            && strstr(markingsSrc, "static const u16 sQuickSwapRed_Pal[16]") != NULL
            && strstr(markingsSrc, "[7] = RGB(31, 8, 8),") != NULL
+           && strstr(markingsSrc, "static const u16 sQuickSwapGreen_Pal[16]") != NULL
+           && strstr(markingsSrc, "[2] = RGB(4, 31, 4),") != NULL
+           && strstr(markingsSrc, "[7] = RGB(8, 31, 8),") != NULL
+           && strstr(markingsSrc, "palettes[paletteCount].data = sMenu->quickSwapUseGreenPalette ? sQuickSwapGreen_Pal : sQuickSwapRed_Pal;") != NULL
            && strstr(markingsSrc, "RGB(16, 2, 2)") == NULL
-           && strstr(markingsSrc, "void OpenTcgQuickSwapMenu(const u8 *states, u16 redPaletteTag, s16 x, s16 y)") != NULL
+           && strstr(markingsSrc, "void OpenTcgQuickSwapMenu(const u8 *states, u16 altPaletteTag, bool8 useGreenPalette, s16 x, s16 y)") != NULL
            && strstr(markingsSrc, "u8 HandleTcgQuickSwapMenuInput(u8 *selectedSlot, bool8 chooserMode)") != NULL
            && strstr(markingsHeader, "u8 HandleTcgQuickSwapMenuInput(u8 *selectedSlot, bool8 chooserMode);") != NULL
            && strstr(markingsHeader, "QUICK_SWAP_INPUT_EMPTY,") != NULL
@@ -3767,10 +3772,10 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(markingsSrc, "void CompactMonMarkingsMenuWindow(void)\n{\n    u8 *tiles = sMenu->windowSpriteTiles;") != NULL
            && strstr(markingsSrc, "memcpy(tiles + 9 * 0x100, tiles + 13 * 0x100, 0x100);\n    memset(tiles + 10 * 0x100, 0, 6 * 0x100);") != NULL
            && strstr(storage, "BufferMonMarkingsMenuTiles();\n            if (Tcg_IsModeEnabled())\n                CompactMonMarkingsMenuWindow();") != NULL
-           && strstr(markingsSrc, "if (state == QUICK_SWAP_SLOT_OCCUPIED && sMenu->quickSwapRedPaletteLoaded)\n                sprite->oam.paletteNum = sMenu->quickSwapRedPaletteSlot;") != NULL
+           && strstr(markingsSrc, "if (state == QUICK_SWAP_SLOT_OCCUPIED && sMenu->quickSwapAltPaletteLoaded)\n                sprite->oam.paletteNum = sMenu->quickSwapAltPaletteSlot;") != NULL
            && strstr(markingsSrc, "if (chooserMode)\n        {\n            if (state == QUICK_SWAP_SLOT_AVAILABLE)\n                return QUICK_SWAP_INPUT_EMPTY;\n            sMenu->quickSwapSelected = sMenu->cursorPos;\n            if (selectedSlot != NULL)\n                *selectedSlot = sMenu->cursorPos;\n            return QUICK_SWAP_INPUT_SELECTED;\n        }") != NULL
            && strstr(markingsSrc, "// Create OK/Cancel text sprite (quick-swap menus use the four icons only)\n    sMenu->textSprite = NULL;\n    if (!sMenu->quickSwapMode)") != NULL,
-              "quick-swap menu shows gray available slots, red occupied slots, and black for both the current deck slot and the deck being edited; chooser mode rejects empty slots and the compact window has four options only");
+              "deck-view quick-swap menu shows gray available slots, black for the viewed deck's assigned slot, and red for slots occupied by other decks; chooser mode rejects empty slots and the compact window has four options only");
         Check(strstr(storage, "static const u8 sQuickSwapSlotGlyphs[TCG_QUICK_SWAP_SLOTS] =\n{\n    0xE4, // {EMOJI_CIRCLE}\n    0xE6, // {EMOJI_SQUARE}\n    0x16, // {TRIANGLE} (upward)\n    0xE7, // {EMOJI_HEART}\n};") != NULL
            && strstr(storage, "0xE5, // {EMOJI_TRIANGLE}") == NULL
            && strstr(storage, "else if (isDefault)\n    {\n        if (deckIdx >= MAX_DEFAULT_DECKS)\n            deckIdx = 0;\n        StringCopy(ptr, gDefaultDecks[deckIdx].name);\n    }") != NULL,
@@ -3804,7 +3809,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "if (TcgPcIsSingleDeckView())\n    {\n        sStorage->arrowSprites[0] = NULL;\n        sStorage->arrowSprites[1] = NULL;\n        return;\n    }") != NULL
            && strstr(storage, "if (sStorage->arrowSprites[0] == NULL || sStorage->arrowSprites[1] == NULL)\n        return;") != NULL,
               "single-deck TCG views (start menu DECK, battle DECK) hide the box scroll arrows while PC quick-swap shows them");
-        Check(strstr(storage, "if (sStorage->boxOption != OPTION_MOVE_ITEMS)\n        {\n            sStorage->markMenu.baseTileTag = GFXTAG_MARKING_MENU;\n            sStorage->markMenu.basePaletteTag = PALTAG_MARKING_MENU;\n            InitMonMarkingsMenu(&sStorage->markMenu);\n            sStorage->markMenu.quickSwapRedPaletteTag = PALTAG_QUICK_SWAP_RED;") != NULL
+        Check(strstr(storage, "if (sStorage->boxOption != OPTION_MOVE_ITEMS)\n        {\n            sStorage->markMenu.baseTileTag = GFXTAG_MARKING_MENU;\n            sStorage->markMenu.basePaletteTag = PALTAG_MARKING_MENU;\n            InitMonMarkingsMenu(&sStorage->markMenu);\n            sStorage->markMenu.quickSwapAltPaletteTag = PALTAG_QUICK_SWAP_RED;") != NULL
            && strstr(storage, "TCG deck PC has no marking menu") == NULL
            && strstr(storage, "PALTAG_MARKING_MENU_2, // Used implicitly by CreateMonMarkingsMenuSprites") != NULL
            && strstr(storage, "PALTAG_QUICK_SWAP_RED,") != NULL
@@ -5363,8 +5368,9 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(storySrc, "if (input == QUICK_SWAP_INPUT_CANCEL)\n        gSpecialVar_Result = MULTI_B_PRESSED;\n    else if (input == QUICK_SWAP_INPUT_SELECTED)\n        gSpecialVar_Result = slot;") != NULL
        && strstr(storySrc, "TcgHns_CloseNurseQuickSwapMenu();\n    ScriptContext_Enable();\n    DestroyTask(taskId);") != NULL
        && strstr(storySrc, "sNurseQuickSwapMenu = Alloc(sizeof(*sNurseQuickSwapMenu));") != NULL
-       && strstr(storySrc, "sNurseQuickSwapMenu->baseTileTag = TAG_NURSE_QUICK_SWAP_MENU_TILES;\n    sNurseQuickSwapMenu->basePaletteTag = TAG_NURSE_QUICK_SWAP_MENU_PAL;\n    InitMonMarkingsMenu(sNurseQuickSwapMenu);\n    sNurseQuickSwapMenu->quickSwapRedPaletteTag = TAG_NURSE_QUICK_SWAP_RED_PAL;\n    BufferMonMarkingsMenuTiles();\n    CompactMonMarkingsMenuWindow();") != NULL
-       && strstr(storySrc, "OpenTcgQuickSwapMenu(sNurseQuickSwapMenu->quickSwapStates, TAG_NURSE_QUICK_SWAP_RED_PAL, 0xa0, 0x20);") != NULL
+       && strstr(storySrc, "sNurseQuickSwapMenu->baseTileTag = TAG_NURSE_QUICK_SWAP_MENU_TILES;\n    sNurseQuickSwapMenu->basePaletteTag = TAG_NURSE_QUICK_SWAP_MENU_PAL;\n    InitMonMarkingsMenu(sNurseQuickSwapMenu);\n    sNurseQuickSwapMenu->quickSwapAltPaletteTag = TAG_NURSE_QUICK_SWAP_GREEN_PAL;\n    BufferMonMarkingsMenuTiles();\n    CompactMonMarkingsMenuWindow();") != NULL
+       && strstr(storySrc, "OpenTcgQuickSwapMenu(sNurseQuickSwapMenu->quickSwapStates, TAG_NURSE_QUICK_SWAP_GREEN_PAL, TRUE, 0xa0, 0x20);") != NULL
+       && strstr(storySrc, "sNurseQuickSwapMenu->quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;") != NULL
        && strstr(storySrc, "taskId = CreateTask(Task_NurseQuickSwapMenu, 80);\n    if (taskId >= NUM_TASKS || gTasks[taskId].func != Task_NurseQuickSwapMenu)\n    {\n        TcgHns_CloseNurseQuickSwapMenu();\n        return FALSE;\n    }") != NULL
        && strstr(storySrc, "ScriptContext_Stop();\n    ctx->waitAfterCallNative = TRUE;") != NULL,
           "TCG nurse greets exactly like the vanilla nurse (or starts faster joy at the quick-swap question), opens the shared four-icon quick-swap menu shifted left and down, and uses slow heal animation or faster-joy direct confirmation");

@@ -31,6 +31,12 @@ static const u16 sQuickSwapRed_Pal[16] =
     [2] = RGB(31, 4, 4),
     [7] = RGB(31, 8, 8),
 };
+static const u16 sQuickSwapGreen_Pal[16] =
+{
+    [1] = RGB(31, 31, 31),
+    [2] = RGB(4, 31, 4),
+    [7] = RGB(8, 31, 8),
+};
 
 static const struct OamData sOamData_MenuWindow =
 {
@@ -299,10 +305,11 @@ void InitMonMarkingsMenu(struct MonMarkingsMenu *ptr)
     sMenu = ptr;
     sMenu->quickSwapMode = FALSE;
     sMenu->quickSwapSelected = 0;
-    sMenu->quickSwapRedPaletteLoaded = FALSE;
+    sMenu->quickSwapAltPaletteLoaded = FALSE;
+    sMenu->quickSwapUseGreenPalette = FALSE;
     sMenu->quickSwapNormalPaletteSlot = 0xFF;
-    sMenu->quickSwapRedPaletteSlot = 0xFF;
-    sMenu->quickSwapRedPaletteTag = 0;
+    sMenu->quickSwapAltPaletteSlot = 0xFF;
+    sMenu->quickSwapAltPaletteTag = 0;
     memset(sMenu->quickSwapStates, 0, sizeof(sMenu->quickSwapStates));
 }
 
@@ -384,15 +391,16 @@ void OpenMonMarkingsMenu(u8 markings, s16 x, s16 y)
     CreateMonMarkingsMenuSprites(x, y, sMenu->baseTileTag, sMenu->basePaletteTag);
 }
 
-void OpenTcgQuickSwapMenu(const u8 *states, u16 redPaletteTag, s16 x, s16 y)
+void OpenTcgQuickSwapMenu(const u8 *states, u16 altPaletteTag, bool8 useGreenPalette, s16 x, s16 y)
 {
     u16 i;
     sMenu->cursorPos = 0;
     sMenu->quickSwapMode = TRUE;
     sMenu->quickSwapSelected = 0;
-    sMenu->quickSwapRedPaletteTag = redPaletteTag;
-    sMenu->quickSwapRedPaletteLoaded = FALSE;
-    sMenu->quickSwapRedPaletteSlot = 0xFF;
+    sMenu->quickSwapAltPaletteTag = altPaletteTag;
+    sMenu->quickSwapAltPaletteLoaded = FALSE;
+    sMenu->quickSwapAltPaletteSlot = 0xFF;
+    sMenu->quickSwapUseGreenPalette = useGreenPalette;
     sMenu->markings = 0;
     for (i = 0; i < NUM_MON_MARKINGS; i++)
     {
@@ -414,11 +422,11 @@ void FreeMonMarkingsMenu(void)
         FreeSpriteTilesByTag(sMenu->baseTileTag + i);
         FreeSpritePaletteByTag(sMenu->basePaletteTag + i);
     }
-    if (sMenu->quickSwapMode && sMenu->quickSwapRedPaletteLoaded)
+    if (sMenu->quickSwapMode && sMenu->quickSwapAltPaletteLoaded)
     {
-        FreeSpritePaletteByTag(sMenu->quickSwapRedPaletteTag);
-        sMenu->quickSwapRedPaletteLoaded = FALSE;
-        sMenu->quickSwapRedPaletteSlot = 0xFF;
+        FreeSpritePaletteByTag(sMenu->quickSwapAltPaletteTag);
+        sMenu->quickSwapAltPaletteLoaded = FALSE;
+        sMenu->quickSwapAltPaletteSlot = 0xFF;
     }
     sMenu->quickSwapMode = FALSE;
     for (i = 0; i < ARRAY_COUNT(sMenu->windowSprites); i++)
@@ -583,8 +591,8 @@ static void CreateMonMarkingsMenuSprites(s16 x, s16 y, u16 baseTileTag, u16 base
     paletteCount++;
     if (sMenu->quickSwapMode)
     {
-        palettes[paletteCount].data = sQuickSwapRed_Pal;
-        palettes[paletteCount].tag = sMenu->quickSwapRedPaletteTag;
+        palettes[paletteCount].data = sMenu->quickSwapUseGreenPalette ? sQuickSwapGreen_Pal : sQuickSwapRed_Pal;
+        palettes[paletteCount].tag = sMenu->quickSwapAltPaletteTag;
         paletteCount++;
     }
 
@@ -593,8 +601,8 @@ static void CreateMonMarkingsMenuSprites(s16 x, s16 y, u16 baseTileTag, u16 base
     sMenu->quickSwapNormalPaletteSlot = IndexOfSpritePaletteTag(basePaletteTag + 1);
     if (sMenu->quickSwapMode)
     {
-        sMenu->quickSwapRedPaletteSlot = IndexOfSpritePaletteTag(sMenu->quickSwapRedPaletteTag);
-        sMenu->quickSwapRedPaletteLoaded = (sMenu->quickSwapRedPaletteSlot != 0xFF);
+        sMenu->quickSwapAltPaletteSlot = IndexOfSpritePaletteTag(sMenu->quickSwapAltPaletteTag);
+        sMenu->quickSwapAltPaletteLoaded = (sMenu->quickSwapAltPaletteSlot != 0xFF);
     }
 
     // Create window sprites
@@ -687,8 +695,8 @@ static void SpriteCB_Marking(struct Sprite *sprite)
         else
         {
             StartSpriteAnim(sprite, 2 * sprite->sMarkingId + 1);
-            if (state == QUICK_SWAP_SLOT_OCCUPIED && sMenu->quickSwapRedPaletteLoaded)
-                sprite->oam.paletteNum = sMenu->quickSwapRedPaletteSlot;
+            if (state == QUICK_SWAP_SLOT_OCCUPIED && sMenu->quickSwapAltPaletteLoaded)
+                sprite->oam.paletteNum = sMenu->quickSwapAltPaletteSlot;
             else if (sMenu->quickSwapNormalPaletteSlot != 0xFF)
                 sprite->oam.paletteNum = sMenu->quickSwapNormalPaletteSlot;
         }

@@ -2844,7 +2844,7 @@ static void Task_InitPokeStorage(u8 taskId)
             sStorage->markMenu.baseTileTag = GFXTAG_MARKING_MENU;
             sStorage->markMenu.basePaletteTag = PALTAG_MARKING_MENU;
             InitMonMarkingsMenu(&sStorage->markMenu);
-            sStorage->markMenu.quickSwapRedPaletteTag = PALTAG_QUICK_SWAP_RED;
+            sStorage->markMenu.quickSwapAltPaletteTag = PALTAG_QUICK_SWAP_RED;
             BufferMonMarkingsMenuTiles();
             if (Tcg_IsModeEnabled())
                 CompactMonMarkingsMenuWindow();
@@ -4636,7 +4636,7 @@ static void SetQuickSwapMenuStates(void)
 
         if (ref == 0)
             sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_AVAILABLE;
-        else if (TcgQuickSwap_IsSlotCurrent(slot) || ref == sStorage->quickSwapTargetRef)
+        else if (ref == sStorage->quickSwapTargetRef)
             sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_CURRENT;
         else
             sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;
@@ -4663,7 +4663,7 @@ static void Task_ShowQuickSwapMenu(u8 taskId)
             sStorage->quickSwapTargetRef = TcgQuickSwap_EncodeDeck(isDefault, deckIdx);
             SetQuickSwapMenuStates();
             PrintMessage(MSG_QUICK_SWAP_CHOOSE);
-            OpenTcgQuickSwapMenu(sStorage->markMenu.quickSwapStates, PALTAG_QUICK_SWAP_RED, 0xb0, 0x20);
+            OpenTcgQuickSwapMenu(sStorage->markMenu.quickSwapStates, PALTAG_QUICK_SWAP_RED, FALSE, 0xb0, 0x20);
             sStorage->state = 1;
         }
         break;

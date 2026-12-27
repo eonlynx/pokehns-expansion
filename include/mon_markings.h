@@ -40,17 +40,18 @@ struct MonMarkingsMenu
     u8 quickSwapMode;
     u8 quickSwapStates[NUM_MON_MARKINGS];
     u8 quickSwapSelected;
-    bool8 quickSwapRedPaletteLoaded;
+    bool8 quickSwapAltPaletteLoaded;
+    bool8 quickSwapUseGreenPalette;
     u8 quickSwapNormalPaletteSlot;
-    u8 quickSwapRedPaletteSlot;
-    u16 quickSwapRedPaletteTag;
+    u8 quickSwapAltPaletteSlot;
+    u16 quickSwapAltPaletteTag;
 };
 
 void InitMonMarkingsMenu(struct MonMarkingsMenu *ptr);
 void BufferMonMarkingsMenuTiles(void);
 void CompactMonMarkingsMenuWindow(void);
 void OpenMonMarkingsMenu(u8 markings, s16 x, s16 y);
-void OpenTcgQuickSwapMenu(const u8 *states, u16 redPaletteTag, s16 x, s16 y);
+void OpenTcgQuickSwapMenu(const u8 *states, u16 altPaletteTag, bool8 useGreenPalette, s16 x, s16 y);
 void FreeMonMarkingsMenu(void);
 bool8 HandleMonMarkingsMenuInput(void);
 u8 HandleTcgQuickSwapMenuInput(u8 *selectedSlot, bool8 chooserMode);
