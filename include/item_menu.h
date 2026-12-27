@@ -124,5 +124,7 @@ void DisplayItemMessageOnField(u8 taskId, const u8 *string, TaskFunc callback);
 void CloseItemMessage(u8 taskId);
 void ItemMenu_RotomCatalog(u8 taskId);
 void SortItemsInBag(struct BagPocket *pocket, enum BagSortOptions type);
+void SortTcgBinderPocket(enum Pocket pocketId, enum BagSortOptions type);
+void MoveTcgBinderCardInPocket(enum Pocket pocketId, u32 from, u32 to);
 
 #endif //GUARD_ITEM_MENU_H

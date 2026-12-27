@@ -123,25 +123,290 @@ static enum Pocket TcgCardBagPocket(u16 cardId)
     return POCKET_BINDER_COLORLESS;
 }
 
+#define TCG_BINDER_ORDER_BITS 10
+#define TCG_BINDER_ORDER_BYTES ((NUM_TCG_CARDS * TCG_BINDER_ORDER_BITS + 7) / 8)
+#define TCG_BINDER_ORDER_MAGIC 0x54424F31
+
+static EWRAM_DATA u8 sTcgBinderOrder[TCG_BINDER_ORDER_BYTES];
+static EWRAM_DATA u32 sTcgBinderOrderMagic;
+
+static u16 TcgBinderOrder_Get(u32 index)
+{
+    u32 bitPos = index * TCG_BINDER_ORDER_BITS;
+    u32 bytePos = bitPos >> 3;
+    u32 shift = bitPos & 7;
+    u16 word = sTcgBinderOrder[bytePos] | (sTcgBinderOrder[bytePos + 1] << 8);
+
+    return (word >> shift) & 0x3FF;
+}
+
+static void TcgBinderOrder_Set(u32 index, u16 cardId)
+{
+    u32 bitPos = index * TCG_BINDER_ORDER_BITS;
+    u32 bytePos = bitPos >> 3;
+    u32 shift = bitPos & 7;
+    u16 word = sTcgBinderOrder[bytePos] | (sTcgBinderOrder[bytePos + 1] << 8);
+
+    word = (word & ~(u16)(0x3FF << shift)) | (u16)((cardId & 0x3FF) << shift);
+    sTcgBinderOrder[bytePos] = word & 0xFF;
+    sTcgBinderOrder[bytePos + 1] = word >> 8;
+}
+
+static void TcgBinderOrder_Init(void)
+{
+    u32 i;
+
+    if (sTcgBinderOrderMagic == TCG_BINDER_ORDER_MAGIC)
+        return;
+    for (i = 0; i < gTcgCardCount && i < NUM_TCG_CARDS; i++)
+        TcgBinderOrder_Set(i, i + 1);
+    sTcgBinderOrderMagic = TCG_BINDER_ORDER_MAGIC;
+}
+
+static u16 TcgBinderOrder_TotalCards(void)
+{
+    return (gTcgCardCount < NUM_TCG_CARDS) ? gTcgCardCount : NUM_TCG_CARDS;
+}
+
 static struct ItemSlot BagPocket_GetTcgSlotData(enum Pocket pocketId, u32 pocketPos)
 {
     struct TcgSaveData *save = TcgSave_Get();
     u32 seen = 0;
-    u16 cardId;
+    u32 i;
+    u16 limit;
 
     if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
         return (struct ItemSlot){ ITEM_NONE, 0 };
 
-    for (cardId = 1; cardId <= gTcgCardCount; cardId++)
+    TcgBinderOrder_Init();
+    limit = TcgBinderOrder_TotalCards();
+    for (i = 0; i < limit; i++)
     {
+        u16 cardId = TcgBinderOrder_Get(i);
+
+        if (cardId == 0 || cardId > gTcgCardCount || !TcgCardMatchesBagPocket(cardId, pocketId))
+            continue;
         u16 count = TcgSave_GetCardCount(cardId);
-        if (count == 0 || !TcgCardMatchesBagPocket(cardId, pocketId))
+        if (count == 0)
             continue;
         if (seen == pocketPos)
             return (struct ItemSlot){ .itemId = (enum Item)cardId, .quantity = count };
         seen++;
     }
     return (struct ItemSlot){ ITEM_NONE, 0 };
+}
+
+static const u8 sTcgBinderEmptyName[] = _("");
+
+static const u8 *TcgBinder_GetCardName(u16 cardId)
+{
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    const u8 *name = (info != NULL) ? TcgCard_GetName(info) : NULL;
+
+    return (name != NULL) ? name : sTcgBinderEmptyName;
+}
+
+static u16 TcgBinder_GetCodePrefix(u8 setCode)
+{
+    switch (setCode)
+    {
+    case 'A': return (u16)(('A' << 8) | 'M'); // Ambition
+    case 'B': return (u16)(('B' << 8) | 'E'); // Beginning
+    case 'F': return (u16)(('F' << 8) | 'O'); // Fossil
+    case 'L': return (u16)(('L' << 8) | 'E'); // Legendary
+    case 'P': return (u16)(('P' << 8) | 'S'); // Psychic
+    case 'R': return (u16)(('R' << 8) | 'O'); // Rocket
+    case 'S': return (u16)(('S' << 8) | 'K'); // Sky Flying
+    case 'M': return (u16)(('M' << 8) | 'P'); // Promo
+    case 'X': return (u16)(('X' << 8) | 'S');
+    case 'Y': return (u16)(('Y' << 8) | 'S');
+    case 'Z': return (u16)(('Z' << 8) | 'S');
+    default:  return 0;
+    }
+}
+
+static s32 TcgBinder_CompareByIndex(u16 a, u16 b)
+{
+    const struct TcgCardInfo *infoA = GetTcgCardInfo(a);
+    const struct TcgCardInfo *infoB = GetTcgCardInfo(b);
+    u16 prefixA = (infoA != NULL) ? TcgBinder_GetCodePrefix(infoA->setCode) : 0;
+    u16 prefixB = (infoB != NULL) ? TcgBinder_GetCodePrefix(infoB->setCode) : 0;
+    u8 numberA = (infoA != NULL) ? infoA->setNumber : 0;
+    u8 numberB = (infoB != NULL) ? infoB->setNumber : 0;
+
+    if (prefixA < prefixB)
+        return -1;
+    if (prefixA > prefixB)
+        return 1;
+    if (numberA < numberB)
+        return -1;
+    if (numberA > numberB)
+        return 1;
+    if (a < b)
+        return -1;
+    if (a > b)
+        return 1;
+    return 0;
+}
+
+static s32 TcgBinder_CompareByName(u16 a, u16 b)
+{
+    s32 cmp = StringCompare(TcgBinder_GetCardName(a), TcgBinder_GetCardName(b));
+
+    if (cmp != 0)
+        return cmp;
+    return TcgBinder_CompareByIndex(a, b);
+}
+
+static s32 TcgBinder_CompareByAmount(u16 a, u16 b)
+{
+    u16 countA = TcgSave_GetCardCount(a);
+    u16 countB = TcgSave_GetCardCount(b);
+
+    if (countA > countB)
+        return -1;
+    if (countA < countB)
+        return 1;
+    return TcgBinder_CompareByName(a, b);
+}
+
+static s32 TcgBinder_CompareCards(u16 a, u16 b, enum BagSortOptions type)
+{
+    switch (type)
+    {
+    case SORT_BY_AMOUNT:
+        return TcgBinder_CompareByAmount(a, b);
+    case SORT_BY_INDEX:
+        return TcgBinder_CompareByIndex(a, b);
+    case SORT_ALPHABETICALLY:
+    default:
+        return TcgBinder_CompareByName(a, b);
+    }
+}
+
+void SortTcgBinderPocket(enum Pocket pocketId, enum BagSortOptions type)
+{
+    u16 cards[BAG_TCG_POCKET_CAPACITY];
+    u32 count = 0;
+    u32 i;
+    u32 limit;
+
+    if (!IsBinderBagPocket(pocketId))
+        return;
+    TcgBinderOrder_Init();
+    limit = TcgBinderOrder_TotalCards();
+    for (i = 0; i < limit; i++)
+    {
+        u16 cardId = TcgBinderOrder_Get(i);
+
+        if (!TcgCardMatchesBagPocket(cardId, pocketId))
+            continue;
+        if (count >= ARRAY_COUNT(cards))
+            return;
+        cards[count++] = cardId;
+    }
+
+    for (i = 1; i < count; i++)
+    {
+        u16 key = cards[i];
+        u32 j = i;
+
+        while (j > 0 && TcgBinder_CompareCards(cards[j - 1], key, type) > 0)
+        {
+            cards[j] = cards[j - 1];
+            j--;
+        }
+        cards[j] = key;
+    }
+
+    count = 0;
+    for (i = 0; i < limit; i++)
+    {
+        u16 cardId = TcgBinderOrder_Get(i);
+
+        if (TcgCardMatchesBagPocket(cardId, pocketId))
+            TcgBinderOrder_Set(i, cards[count++]);
+    }
+}
+
+static bool8 TcgBinder_OwnedListContains(const u16 *owned, u32 count, u16 cardId)
+{
+    u32 i;
+
+    for (i = 0; i < count; i++)
+    {
+        if (owned[i] == cardId)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+void MoveTcgBinderCardInPocket(enum Pocket pocketId, u32 from, u32 to)
+{
+    u16 owned[BAG_TCG_POCKET_CAPACITY];
+    u32 count = 0;
+    u32 i;
+    u32 limit;
+    u32 ownedPos = 0;
+    u16 nextCandidate = 1;
+
+    if (!IsBinderBagPocket(pocketId))
+        return;
+    TcgBinderOrder_Init();
+    limit = TcgBinderOrder_TotalCards();
+    for (i = 0; i < limit; i++)
+    {
+        u16 cardId = TcgBinderOrder_Get(i);
+
+        if (!TcgCardMatchesBagPocket(cardId, pocketId)
+         || TcgSave_GetCardCount(cardId) == 0)
+            continue;
+        if (count >= ARRAY_COUNT(owned))
+            return;
+        owned[count++] = cardId;
+    }
+    if (from >= count)
+        return;
+    if (to > count)
+        to = count;
+
+    if (from != to)
+    {
+        s8 shift = (to > from) ? 1 : -1;
+        u16 moved = owned[from];
+
+        if (to > from)
+            to--;
+        for (i = from; i != to; i += shift)
+            owned[i] = owned[i + shift];
+        owned[to] = moved;
+    }
+
+    // Keep owned cards together at the front of the pocket order; hidden
+    // unowned cards fill the remaining positions.
+    for (i = 0; i < limit; i++)
+    {
+        u16 cardId = TcgBinderOrder_Get(i);
+
+        if (!TcgCardMatchesBagPocket(cardId, pocketId))
+            continue;
+        if (ownedPos < count)
+        {
+            TcgBinderOrder_Set(i, owned[ownedPos++]);
+        }
+        else
+        {
+            while (nextCandidate <= limit)
+            {
+                u16 candidate = nextCandidate++;
+
+                if (TcgCardMatchesBagPocket(candidate, pocketId)
+                 && !TcgBinder_OwnedListContains(owned, count, candidate))
+                    break;
+            }
+            TcgBinderOrder_Set(i, nextCandidate - 1);
+        }
+    }
 }
 
 static void BagPocket_SetTcgSlotData(enum Pocket pocketId, u32 pocketPos, struct ItemSlot newSlot)
@@ -804,7 +1069,10 @@ static inline void NONNULL BagPocket_MoveItemSlot(struct BagPocket *pocket, u32 
 void MoveItemSlotInPocket(enum Pocket pocketId, u32 from, u32 to)
 {
     if (IsTcgBagPocket(pocketId))
-        return; // TCG binder pockets have no manual swap/sort ordering
+    {
+        MoveTcgBinderCardInPocket(pocketId, from, to);
+        return;
+    }
     BagPocket_MoveItemSlot(&gBagPockets[pocketId], from, to);
 }
 

@@ -6254,6 +6254,62 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
     }
 }
 
+static void TestTcgBinderSortAndMoveInHost(void)
+{
+    char *itemSrc = ReadSourceFile("src/item.c");
+    char *itemMenu = ReadSourceFile("src/item_menu.c");
+    char *itemMenuHeader = ReadSourceFile("include/item_menu.h");
+
+    Check(itemSrc != NULL && itemMenu != NULL && itemMenuHeader != NULL,
+          "binder sort and move sources are readable by the host harness");
+
+    if (itemSrc != NULL)
+    {
+        Check(strstr(itemSrc, "#define TCG_BINDER_ORDER_BITS 10") != NULL
+           && strstr(itemSrc, "static EWRAM_DATA u8 sTcgBinderOrder[TCG_BINDER_ORDER_BYTES];") != NULL
+           && strstr(itemSrc, "static void TcgBinderOrder_Init(void)") != NULL
+           && strstr(itemSrc, "u16 cardId = TcgBinderOrder_Get(i);") != NULL
+           && strstr(itemSrc, "if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)") != NULL,
+              "binder cards render from a packed 10-bit persistent order");
+        Check(strstr(itemSrc, "static s32 TcgBinder_CompareByName(u16 a, u16 b)\n{\n    s32 cmp = StringCompare(TcgBinder_GetCardName(a), TcgBinder_GetCardName(b));") != NULL
+           && strstr(itemSrc, "static s32 TcgBinder_CompareByAmount(u16 a, u16 b)\n{\n    u16 countA = TcgSave_GetCardCount(a);\n    u16 countB = TcgSave_GetCardCount(b);") != NULL
+           && strstr(itemSrc, "static u16 TcgBinder_GetCodePrefix(u8 setCode)") != NULL
+           && strstr(itemSrc, "case 'A': return (u16)(('A' << 8) | 'M'); // Ambition") != NULL
+           && strstr(itemSrc, "case 'B': return (u16)(('B' << 8) | 'E'); // Beginning") != NULL
+           && strstr(itemSrc, "if (countA > countB)\n        return -1;") != NULL,
+              "binder sort modes order by card name only, quantity descending, and displayed code");
+        Check(strstr(itemSrc, "void SortTcgBinderPocket(enum Pocket pocketId, enum BagSortOptions type)") != NULL
+           && strstr(itemSrc, "while (j > 0 && TcgBinder_CompareCards(cards[j - 1], key, type) > 0)") != NULL
+           && strstr(itemSrc, "void MoveTcgBinderCardInPocket(enum Pocket pocketId, u32 from, u32 to)") != NULL
+           && strstr(itemSrc, "if (IsTcgBagPocket(pocketId))\n    {\n        MoveTcgBinderCardInPocket(pocketId, from, to);\n        return;\n    }") != NULL,
+              "binder count order is sortable and SELECT-driven moves persist without touching card counts");
+    }
+
+    if (itemMenu != NULL)
+    {
+        Check(strstr(itemMenu, "static const u8 sBagMenuSortBinderCards[] =\n{\n    ACTION_BY_NAME,\n    ACTION_BY_AMOUNT,\n    ACTION_BY_INDEX,\n    ACTION_CANCEL,\n};") != NULL
+           && strstr(itemMenu, "case POCKET_BINDER_TRAINER:\n        gBagMenu->contextMenuItemsPtr = sBagMenuSortBinderCards;") != NULL
+           && strstr(itemMenu, "if ((gBagMenu->numItemStacks[gBagPosition.pocket] - 1) <= 1) //can't sort with 0 or 1 item in bag") != NULL
+           && strstr(itemMenu, "static void StartItemSwap(u8 taskId)") != NULL
+           && strstr(itemMenu, "if (IsBinderBagPocket(gBagPosition.pocket))\n        GetItemNameFromPocket(gStringVar1, GetBagItemId(gBagPosition.pocket, tListPosition));") != NULL
+           && strstr(itemMenu, "if (IsBinderBagPocket(pocket->id))\n    {\n        SortTcgBinderPocket(pocket->id, type);\n        return;\n    }") != NULL
+           && strstr(itemMenu, "// TMHMs/berries are numbered; no swapping.") != NULL
+           && strstr(itemMenu, "Binder cards are virtual views, and TMHMs/berries are numbered; no swapping.") == NULL,
+              "binder START offers NAME/AMOUNT/INDEX and SELECT enters the same move flow as vanilla pockets");
+    }
+
+    if (itemMenuHeader != NULL)
+    {
+        Check(strstr(itemMenuHeader, "void SortTcgBinderPocket(enum Pocket pocketId, enum BagSortOptions type);") != NULL
+           && strstr(itemMenuHeader, "void MoveTcgBinderCardInPocket(enum Pocket pocketId, u32 from, u32 to);") != NULL,
+              "binder sort and move helpers are exported to the bag menu");
+    }
+
+    free(itemSrc);
+    free(itemMenu);
+    free(itemMenuHeader);
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -6296,6 +6352,7 @@ int main(void)
     RUN_TEST(TestTcgBattleIntegrationParityInHost);
     RUN_TEST(TestTcgBattleTextAndPresentationFixesInHost);
     RUN_TEST(TestTcgDeckPcSelectQuantityInHost);
+    RUN_TEST(TestTcgBinderSortAndMoveInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

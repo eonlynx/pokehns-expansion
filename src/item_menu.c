@@ -1563,8 +1563,7 @@ static void Task_BagMenu_HandleInput(u8 taskId)
             }
             else if (JOY_NEW(START_BUTTON))
             {
-                if (IsBinderBagPocket(gBagPosition.pocket)
-                 || (gBagMenu->numItemStacks[gBagPosition.pocket] - 1) <= 1) //can't sort with 0 or 1 item in bag
+                if ((gBagMenu->numItemStacks[gBagPosition.pocket] - 1) <= 1) //can't sort with 0 or 1 item in bag
                 {
                     static const u8 sText_NothingToSort[] = _("There's nothing to sort!");
                     PlaySE(SE_FAILURE);
@@ -1835,10 +1834,9 @@ static bool8 CanSwapItems(void)
     if (gBagPosition.location == ITEMMENULOCATION_FIELD
      || gBagPosition.location == ITEMMENULOCATION_BATTLE)
     {
-        // Binder cards are virtual views, and TMHMs/berries are numbered; no swapping.
+        // TMHMs/berries are numbered; no swapping.
         if (gBagPosition.pocket != POCKET_TM_HM
-         && gBagPosition.pocket != POCKET_BERRIES
-         && !IsBinderBagPocket(gBagPosition.pocket))
+         && gBagPosition.pocket != POCKET_BERRIES)
             return TRUE;
     }
     return FALSE;
@@ -1851,7 +1849,10 @@ static void StartItemSwap(u8 taskId)
     ListMenuSetTemplateField(tListTaskId, LISTFIELD_CURSORKIND, CURSOR_INVISIBLE);
     tListPosition = gBagPosition.scrollPosition[gBagPosition.pocket] + gBagPosition.cursorPosition[gBagPosition.pocket];
     gBagMenu->toSwapPos = tListPosition;
-    CopyItemName(GetBagItemId(gBagPosition.pocket, tListPosition), gStringVar1);
+    if (IsBinderBagPocket(gBagPosition.pocket))
+        GetItemNameFromPocket(gStringVar1, GetBagItemId(gBagPosition.pocket, tListPosition));
+    else
+        CopyItemName(GetBagItemId(gBagPosition.pocket, tListPosition), gStringVar1);
     StringExpandPlaceholders(gStringVar4, gText_MoveVar1Where);
     FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
     BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
@@ -3491,6 +3492,14 @@ static const u8 sBagMenuSortBerriesTMsHMs[] =
     ACTION_CANCEL,
 };
 
+static const u8 sBagMenuSortBinderCards[] =
+{
+    ACTION_BY_NAME,
+    ACTION_BY_AMOUNT,
+    ACTION_BY_INDEX,
+    ACTION_CANCEL,
+};
+
 static void AddBagSortSubMenu(void)
 {
     switch (gBagPosition.pocket)
@@ -3510,6 +3519,18 @@ static void AddBagSortSubMenu(void)
         gBagMenu->contextMenuItemsPtr = sBagMenuSortBerriesTMsHMs;
         memcpy(&gBagMenu->contextMenuItemsBuffer, &sBagMenuSortBerriesTMsHMs, NELEMS(sBagMenuSortBerriesTMsHMs));
         gBagMenu->contextMenuNumItems = NELEMS(sBagMenuSortBerriesTMsHMs);
+        break;
+    case POCKET_BINDER_GRASS:
+    case POCKET_BINDER_FIRE:
+    case POCKET_BINDER_WATER:
+    case POCKET_BINDER_LIGHTNING:
+    case POCKET_BINDER_FIGHTING:
+    case POCKET_BINDER_PSYCHIC:
+    case POCKET_BINDER_COLORLESS:
+    case POCKET_BINDER_TRAINER:
+        gBagMenu->contextMenuItemsPtr = sBagMenuSortBinderCards;
+        memcpy(&gBagMenu->contextMenuItemsBuffer, &sBagMenuSortBinderCards, NELEMS(sBagMenuSortBinderCards));
+        gBagMenu->contextMenuNumItems = NELEMS(sBagMenuSortBinderCards);
         break;
     default:
         gBagMenu->contextMenuItemsPtr = sBagMenuSortItems;
@@ -3601,6 +3622,12 @@ static void Task_SortFinish(u8 taskId)
 
 void SortItemsInBag(struct BagPocket *pocket, enum BagSortOptions type)
 {
+    if (IsBinderBagPocket(pocket->id))
+    {
+        SortTcgBinderPocket(pocket->id, type);
+        return;
+    }
+
     switch (type)
     {
     case SORT_ALPHABETICALLY:
