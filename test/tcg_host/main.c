@@ -3747,7 +3747,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "[MSG_QUICK_SWAP_OCCUPIED]  = {COMPOUND_STRING(\"That QUICK SWAP slot is\\nalready occupied!\"), MSG_VAR_NONE},") != NULL
            && strstr(storage, "[MSG_DECK_SET_CURRENT]     = {COMPOUND_STRING(\"QUICK SWAP slot\\nupdated!\"),  MSG_VAR_NONE},") != NULL
            && strstr(storage, "Set as current deck!") == NULL
-           && strstr(storage, "OpenTcgQuickSwapMenu(sStorage->markMenu.quickSwapStates, PALTAG_QUICK_SWAP_RED, 0xb0, 0x10);") != NULL
+           && strstr(storage, "OpenTcgQuickSwapMenu(sStorage->markMenu.quickSwapStates, PALTAG_QUICK_SWAP_RED, 0xb0, 0x18);") != NULL
            && strstr(storage, "TcgQuickSwap_AssignDeckRef(slot, sStorage->quickSwapTargetRef)") != NULL
            && strstr(storage, "else if (ref == targetRef && TcgQuickSwap_IsSlotCurrent(slot))\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_CURRENT;\n        else\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;") != NULL
            && strstr(storage, "case QUICK_SWAP_INPUT_OCCUPIED:\n" ) == NULL
@@ -5340,7 +5340,8 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(nurseScript, "msgbox gText_WouldYouLikeToRestYourPkmn, MSGBOX_YESNO") != NULL
        && strstr(nurseScript, "special HealPlayerParty") != NULL,
           "vanilla nurse healing stays untouched outside TCG mode and routes TCG saves to the quick-swap nurse");
-    Check(strstr(sharedSrc, "TcgHns_EventScript_PkmnCenterNurse::\nTcgHns_EventScript_PkmnCenterNurse_Ask::\n\tmessage TcgHns_Text_NurseQuickSwapAsk\n\twaitmessage\n\tcallnative TcgHns_Script_OpenNurseQuickSwapMenu\n\tgoto_if_eq VAR_RESULT, MULTI_B_PRESSED, TcgHns_EventScript_PkmnCenterNurse_Goodbye") != NULL
+    Check(strstr(sharedSrc, "TcgHns_EventScript_PkmnCenterNurse::\nTcgHns_EventScript_PkmnCenterNurse_Ask::\n\tgoto_if_set FLAG_EVEN_FASTER_JOY, TcgHns_EventScript_PkmnCenterNurse_AskFast\n\tmessage TcgHns_Text_NurseQuickSwapAsk\n\twaitmessage\n\tgoto TcgHns_EventScript_PkmnCenterNurse_OpenMenu\n\nTcgHns_EventScript_PkmnCenterNurse_AskFast::\n\tmessage TcgHns_Text_NurseQuickSwapAskFast\n\twaitmessage\n\nTcgHns_EventScript_PkmnCenterNurse_OpenMenu::\n\tcallnative TcgHns_Script_OpenNurseQuickSwapMenu\n\tgoto_if_eq VAR_RESULT, MULTI_B_PRESSED, TcgHns_EventScript_PkmnCenterNurse_Goodbye") != NULL
+       && strstr(sharedSrc, "TcgHns_Text_NurseQuickSwapAskFast:\n\t.string \"Which QUICK SWAP deck should be\\n\"\n\t.string \"your current deck?$\"") != NULL
        && strstr(sharedSrc, "callnative TcgHns_Script_SetQuickSwapCurrent\n\tgoto_if_eq VAR_RESULT, FALSE, TcgHns_EventScript_PkmnCenterNurse_Empty\n\tgoto TcgHns_EventScript_PkmnCenterNurse_Heal") != NULL
        && strstr(sharedSrc, "TcgHns_EventScript_PkmnCenterNurse_Heal::\n\tgoto_if_set FLAG_EVEN_FASTER_JOY, TcgHns_EventScript_PkmnCenterNurse_HealFast\n\tmessage TcgHns_Text_NurseQuickSwapTake\n\twaitmessage\n\tincrementgamestat GAME_STAT_USED_POKECENTER") != NULL
        && strstr(sharedSrc, "dofieldeffect FLDEFF_POKECENTER_HEAL\n\twaitfieldeffect FLDEFF_POKECENTER_HEAL") != NULL
@@ -5362,10 +5363,10 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(storySrc, "TcgHns_CloseNurseQuickSwapMenu();\n    ScriptContext_Enable();\n    DestroyTask(taskId);") != NULL
        && strstr(storySrc, "sNurseQuickSwapMenu = Alloc(sizeof(*sNurseQuickSwapMenu));") != NULL
        && strstr(storySrc, "sNurseQuickSwapMenu->baseTileTag = TAG_NURSE_QUICK_SWAP_MENU_TILES;\n    sNurseQuickSwapMenu->basePaletteTag = TAG_NURSE_QUICK_SWAP_MENU_PAL;\n    InitMonMarkingsMenu(sNurseQuickSwapMenu);\n    sNurseQuickSwapMenu->quickSwapRedPaletteTag = TAG_NURSE_QUICK_SWAP_RED_PAL;\n    BufferMonMarkingsMenuTiles();\n    CompactMonMarkingsMenuWindow();") != NULL
-       && strstr(storySrc, "OpenTcgQuickSwapMenu(sNurseQuickSwapMenu->quickSwapStates, TAG_NURSE_QUICK_SWAP_RED_PAL, 0xb0, 0x10);") != NULL
+       && strstr(storySrc, "OpenTcgQuickSwapMenu(sNurseQuickSwapMenu->quickSwapStates, TAG_NURSE_QUICK_SWAP_RED_PAL, 0xa8, 0x18);") != NULL
        && strstr(storySrc, "taskId = CreateTask(Task_NurseQuickSwapMenu, 80);\n    if (taskId >= NUM_TASKS || gTasks[taskId].func != Task_NurseQuickSwapMenu)\n    {\n        TcgHns_CloseNurseQuickSwapMenu();\n        return FALSE;\n    }") != NULL
        && strstr(storySrc, "ScriptContext_Stop();\n    ctx->waitAfterCallNative = TRUE;") != NULL,
-          "TCG nurse greets exactly like the vanilla nurse, opens the shared four-icon quick-swap menu, and uses slow heal animation or faster-joy direct confirmation");
+          "TCG nurse greets exactly like the vanilla nurse (or starts faster joy at the quick-swap question), opens the shared four-icon quick-swap menu shifted left and down, and uses slow heal animation or faster-joy direct confirmation");
     Check(strstr(sharedSrc, "MULTI_TCG_QUICK_SWAP") == NULL
        && strstr(sharedSrc, "multichoice") == NULL
        && strstr(scriptMenuH, "MultichoiceList_TcgQuickSwap") == NULL

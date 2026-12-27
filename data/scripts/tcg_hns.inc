@@ -83,8 +83,16 @@ TcgHns_EventScript_RivalReward::
 
 TcgHns_EventScript_PkmnCenterNurse::
 TcgHns_EventScript_PkmnCenterNurse_Ask::
+	goto_if_set FLAG_EVEN_FASTER_JOY, TcgHns_EventScript_PkmnCenterNurse_AskFast
 	message TcgHns_Text_NurseQuickSwapAsk
 	waitmessage
+	goto TcgHns_EventScript_PkmnCenterNurse_OpenMenu
+
+TcgHns_EventScript_PkmnCenterNurse_AskFast::
+	message TcgHns_Text_NurseQuickSwapAskFast
+	waitmessage
+
+TcgHns_EventScript_PkmnCenterNurse_OpenMenu::
 	callnative TcgHns_Script_OpenNurseQuickSwapMenu
 	goto_if_eq VAR_RESULT, MULTI_B_PRESSED, TcgHns_EventScript_PkmnCenterNurse_Goodbye
 	copyvar VAR_0x8004, VAR_RESULT
@@ -189,6 +197,10 @@ TcgHns_Text_NurseQuickSwapAsk:
 	.string "the POKéMON CENTER.\p"
 	.string "We can switch your current deck\n"
 	.string "to a QUICK SWAP deck for you.\p"
+	.string "Which QUICK SWAP deck should be\n"
+	.string "your current deck?$"
+
+TcgHns_Text_NurseQuickSwapAskFast:
 	.string "Which QUICK SWAP deck should be\n"
 	.string "your current deck?$"
 

@@ -4660,7 +4660,7 @@ static void Task_ShowQuickSwapMenu(u8 taskId)
             sStorage->quickSwapTargetRef = TcgQuickSwap_EncodeDeck(isDefault, deckIdx);
             SetQuickSwapMenuStates(sStorage->quickSwapTargetRef);
             PrintMessage(MSG_QUICK_SWAP_CHOOSE);
-            OpenTcgQuickSwapMenu(sStorage->markMenu.quickSwapStates, PALTAG_QUICK_SWAP_RED, 0xb0, 0x10);
+            OpenTcgQuickSwapMenu(sStorage->markMenu.quickSwapStates, PALTAG_QUICK_SWAP_RED, 0xb0, 0x18);
             sStorage->state = 1;
         }
         break;
