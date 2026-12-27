@@ -1207,8 +1207,8 @@ static const struct StorageMessage sMessages[] =
     [MSG_EXIT_DECK]            = {COMPOUND_STRING("Exit from the DECK?"),        MSG_VAR_NONE},
     [MSG_CONTINUE_DECK]        = {COMPOUND_STRING("Continue DECK operations?"),  MSG_VAR_NONE},
     [MSG_JUMP_TO_WHICH_DECK]   = {COMPOUND_STRING("Jump to which DECK?"),        MSG_VAR_NONE},
-    [MSG_CANT_ADD_DEFAULT_DECK] = {COMPOUND_STRING("Can't add to Default Deck."), MSG_VAR_NONE},
-    [MSG_CANT_ADD_CURRENT_DECK] = {COMPOUND_STRING("Can't add to current Deck."),  MSG_VAR_NONE},
+    [MSG_CANT_ADD_DEFAULT_DECK] = {COMPOUND_STRING("Can't add to DEFAULT DECK."), MSG_VAR_NONE},
+    [MSG_CANT_ADD_CURRENT_DECK] = {COMPOUND_STRING("Can't add to CURRENT DECK."),  MSG_VAR_NONE},
 };
 
 static bool8 IsBoxMonNuzlockeDead(u8 boxId, u8 position)
@@ -7050,6 +7050,7 @@ static void InitCursor(void)
     sAutoActionOn = FALSE;
     ClearSavedCursorPos();
     CreateCursorSprites();
+    sStorage->cursorFlipTimer = 0;
     sStorage->cursorPrevHorizPos = 1;
     sStorage->inBoxMovingMode = MOVE_MODE_NORMAL;
     TryRefreshDisplayMon();
@@ -7058,6 +7059,9 @@ static void InitCursor(void)
 static void InitCursorOnReopen(void)
 {
     CreateCursorSprites();
+    sStorage->cursorFlipTimer = 0;
+    if (sStorage->cursorSprite != NULL)
+        sStorage->cursorSprite->vFlip = (sCursorArea == CURSOR_AREA_BUTTONS);
     ReshowDisplayMon();
     sStorage->cursorPrevHorizPos = 1;
     sStorage->inBoxMovingMode = MOVE_MODE_NORMAL;

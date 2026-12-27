@@ -3610,8 +3610,8 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "case INPUT_ADD_CARDS:\n            HandleTcgAddCards();\n            break;") != NULL
            && strstr(storage, "gSpecialVar_ItemId = ITEM_NONE;\n            gSpecialVar_Result = FALSE;\n            SetPokeStorageTask(Task_GiveItemFromBag);") != NULL,
               "top-left ADD CARDS opens the PC bag only in custom decks and reports Added/Limit messages using TCG save counts");
-        Check(strstr(storage, "[MSG_CANT_ADD_DEFAULT_DECK] = {COMPOUND_STRING(\"Can't add to Default Deck.\"), MSG_VAR_NONE},") != NULL
-           && strstr(storage, "[MSG_CANT_ADD_CURRENT_DECK] = {COMPOUND_STRING(\"Can't add to current Deck.\"),  MSG_VAR_NONE},") != NULL
+        Check(strstr(storage, "[MSG_CANT_ADD_DEFAULT_DECK] = {COMPOUND_STRING(\"Can't add to DEFAULT DECK.\"), MSG_VAR_NONE},") != NULL
+           && strstr(storage, "[MSG_CANT_ADD_CURRENT_DECK] = {COMPOUND_STRING(\"Can't add to CURRENT DECK.\"),  MSG_VAR_NONE},") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n                return (cursorPosition == 0) ? INPUT_ADD_CARDS : INPUT_CLOSE_BOX;") != NULL
            && strstr(storage, "static bool8 TcgPcCanAddCards(void)\n{\n    return Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS;\n}") != NULL
            && strstr(storage, "LoadPalette(TcgPcCanAddCards() ? gStorageSystemPartyMenu_Pal : sTcgAddCardsGray_Pal,\n            BG_PLTT_ID(1), PLTT_SIZE_4BPP);") != NULL
@@ -3619,6 +3619,9 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "static const u16 sTcgAddCardsButton_Tilemap[] = INCBIN_U16(\"graphics/pokemon_storage/add_cards_button.bin\");") != NULL
            && strstr(storage, "static const u16 sTcgAddCardsGray_Pal[]      = INCBIN_U16(\"graphics/pokemon_storage/add_cards_gray.gbapal\");") != NULL,
               "top-left button is active/colored in custom decks and gray with a context message in other deck views");
+        Check(strstr(storage, "static void InitCursorOnReopen(void)\n{\n    CreateCursorSprites();\n    sStorage->cursorFlipTimer = 0;\n    if (sStorage->cursorSprite != NULL)\n        sStorage->cursorSprite->vFlip = (sCursorArea == CURSOR_AREA_BUTTONS);") != NULL
+           && strstr(storage, "sAutoActionOn = FALSE;\n    ClearSavedCursorPos();\n    CreateCursorSprites();\n    sStorage->cursorFlipTimer = 0;") != NULL,
+              "reopening storage restores the hand cursor vertical flip state from the active cursor area");
         Check(strstr(storage, "[MSG_EXIT_DECK]            = {COMPOUND_STRING(\"Exit from the DECK?\"),        MSG_VAR_NONE},") != NULL
            && strstr(storage, "[MSG_CONTINUE_DECK]        = {COMPOUND_STRING(\"Continue DECK operations?\"),  MSG_VAR_NONE},") != NULL
            && strstr(storage, "[MSG_JUMP_TO_WHICH_DECK]   = {COMPOUND_STRING(\"Jump to which DECK?\"),        MSG_VAR_NONE},") != NULL
@@ -3632,6 +3635,44 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "TilemapUtil_SetMap(TILEMAPID_PKMN_DATA, 1,\n        Tcg_IsModeEnabled() ? sTcgCardData_Tilemap : sPkmnData_Tilemap, 8, 4);") != NULL
            && strstr(storage, "StringAppend(numBoxMonsText, Tcg_IsModeEnabled() ? sText_OutOf20 : sText_OutOf30);") != NULL,
               "TCG storage swaps PKMN DATA for CARD DATA and shows /20 deck counts");
+        {
+            char *cardData = ReadSourceFile("graphics/pokemon_storage/card_data.bin");
+            char *pkmnData = ReadSourceFile("graphics/pokemon_storage/pkmn_data.bin");
+            char *closeDeck = ReadSourceFile("graphics/pokemon_storage/close_deck_button.bin");
+            char *addCards = ReadSourceFile("graphics/pokemon_storage/add_cards_button.bin");
+            bool tilesFit = cardData != NULL && pkmnData != NULL && closeDeck != NULL && addCards != NULL;
+
+            if (tilesFit)
+            {
+                for (int i = 0; i < 32; i++)
+                {
+                    u16 c = (u8)cardData[i * 2] | ((u16)(u8)cardData[i * 2 + 1] << 8);
+                    u16 p = (u8)pkmnData[i * 2] | ((u16)(u8)pkmnData[i * 2 + 1] << 8);
+                    if ((c & 0x3FF) > 0x1BF)
+                        tilesFit = FALSE;
+                    if (((i >= 4 && i <= 7) || (i >= 12 && i <= 15)) && c != p)
+                        tilesFit = FALSE;
+                }
+                for (int i = 0; i < 36; i++)
+                {
+                    u16 e = (u8)closeDeck[i * 2] | ((u16)(u8)closeDeck[i * 2 + 1] << 8);
+                    if ((e & 0x3FF) > 0x1BF)
+                        tilesFit = FALSE;
+                }
+                for (int i = 0; i < 24; i++)
+                {
+                    u16 e = (u8)addCards[i * 2] | ((u16)(u8)addCards[i * 2 + 1] << 8);
+                    if ((e & 0x3FF) > 0x1BF)
+                        tilesFit = FALSE;
+                }
+            }
+            Check(tilesFit,
+                  "TCG storage art stays below the BG1 window tile region and CARD DATA keeps the original DATA half alignment");
+            free(cardData);
+            free(pkmnData);
+            free(closeDeck);
+            free(addCards);
+        }
         Check(strstr(storage, "case MENU_SET_CURRENT:\n            if (TrySetCurrentDeckFromBox(StorageGetCurrentBox()))") != NULL
            && strstr(storage, "MENU_ADD_CARDS") == NULL
            && strstr(storage, "SetMenuText(MENU_SET_CURRENT);\n            SetMenuText(MENU_JUMP);\n            SetMenuText(MENU_WALLPAPER);\n            SetMenuText(MENU_NAME);\n            SetMenuText(MENU_CANCEL);") != NULL,
