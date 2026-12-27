@@ -300,6 +300,12 @@ struct ContestResources
     void *boxBlinkTiles1;
     void *boxBlinkTiles2;
     void *animBgTileBuffer;
+    // Formerly fixed offsets in gHeap, which forced the whole heap to reserve
+    // the 0x18000-0x1B204 region even when no contest was running.
+    u8 *unzippedContestAudienceGfx;
+    u8 *contestAudienceFrame2Gfx;
+    struct ContestTempSave *tempSave;
+    u8 contestDebugMode;
 };
 
 struct ContestCategory
@@ -320,10 +326,10 @@ extern const struct ContestCategory gContestCategoryInfo[CONTEST_CATEGORIES_COUN
 #define eContestAI (*gContestResources->aiData)
 #define eContestExcitement (*gContestResources->excitement)
 #define eContestGfxState (gContestResources->gfxState)
-#define eUnzippedContestAudience_Gfx (gHeap + 0x18000)
-#define eContestAudienceFrame2_Gfx (gHeap + 0x19000)
-#define eContestDebugMode (gHeap[0x1a000])
-#define eContestTempSave (*(struct ContestTempSave *)(gHeap + 0x1a004))
+#define eUnzippedContestAudience_Gfx (gContestResources->unzippedContestAudienceGfx)
+#define eContestAudienceFrame2_Gfx (gContestResources->contestAudienceFrame2Gfx)
+#define eContestDebugMode (gContestResources->contestDebugMode)
+#define eContestTempSave (*gContestResources->tempSave)
 
 extern struct ContestPokemon gContestMons[CONTESTANT_COUNT];
 extern s16 gContestMonRound1Points[CONTESTANT_COUNT];

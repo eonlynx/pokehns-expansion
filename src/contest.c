@@ -912,26 +912,6 @@ static const struct CompressedSpriteSheet sSpriteSheets_ContestantsTurnBlinkEffe
     }
 };
 
-static const struct SpritePalette sSpritePalettes_ContestantsTurnBlinkEffect[CONTESTANT_COUNT] =
-{
-    {
-        .data = eContestTempSave.cachedWindowPalettes[5],
-        .tag = TAG_BLINK_EFFECT_CONTESTANT0
-    },
-    {
-        .data = eContestTempSave.cachedWindowPalettes[6],
-        .tag = TAG_BLINK_EFFECT_CONTESTANT1
-    },
-    {
-        .data = eContestTempSave.cachedWindowPalettes[7],
-        .tag = TAG_BLINK_EFFECT_CONTESTANT2
-    },
-    {
-        .data = eContestTempSave.cachedWindowPalettes[8],
-        .tag = TAG_BLINK_EFFECT_CONTESTANT3
-    }
-};
-
 static const struct OamData sOam_ContestantsTurnBlinkEffect =
 {
     .y = 0,
@@ -1193,12 +1173,18 @@ static void AllocContestResources(void)
     gContestResources->boxBlinkTiles1 = AllocZeroed(0x800);
     gContestResources->boxBlinkTiles2 = AllocZeroed(0x800);
     gContestResources->animBgTileBuffer = AllocZeroed(0x2000);
+    gContestResources->unzippedContestAudienceGfx = AllocZeroed(0x1000);
+    gContestResources->contestAudienceFrame2Gfx = AllocZeroed(0x1000);
+    gContestResources->tempSave = AllocZeroed(sizeof(struct ContestTempSave));
     gBattleAnimBgTileBuffer = gContestResources->animBgTileBuffer;
     gBattleAnimBgTilemapBuffer = gContestResources->contestBgTilemaps[1];
 }
 
 static void FreeContestResources(void)
 {
+    FREE_AND_SET_NULL(gContestResources->unzippedContestAudienceGfx);
+    FREE_AND_SET_NULL(gContestResources->contestAudienceFrame2Gfx);
+    FREE_AND_SET_NULL(gContestResources->tempSave);
     FREE_AND_SET_NULL(gContestResources->contest);
     FREE_AND_SET_NULL(gContestResources->status);
     FREE_AND_SET_NULL(gContestResources->appealResults);
@@ -4157,8 +4143,14 @@ static u8 CreateContestantBoxBlinkSprites(u8 contestant)
     u8 spriteId1, spriteId2;
     u8 x = gContestantTurnOrder[contestant] * 40 + 32;
 
+    struct SpritePalette palette =
+    {
+        eContestTempSave.cachedWindowPalettes[5 + contestant],
+        TAG_BLINK_EFFECT_CONTESTANT0 + contestant,
+    };
+
     LoadCompressedSpriteSheet(&sSpriteSheets_ContestantsTurnBlinkEffect[contestant]);
-    LoadSpritePalette(&sSpritePalettes_ContestantsTurnBlinkEffect[contestant]);
+    LoadSpritePalette(&palette);
     spriteId1 = CreateSprite(&sSpriteTemplates_ContestantsTurnBlinkEffect[contestant], 184, x, 29);
     spriteId2 = CreateSprite(&sSpriteTemplates_ContestantsTurnBlinkEffect[contestant], 248, x, 29);
     gSprites[spriteId2].oam.tileNum += 64;
