@@ -4636,7 +4636,7 @@ static void SetQuickSwapMenuStates(void)
 
         if (ref == 0)
             sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_AVAILABLE;
-        else if (TcgQuickSwap_IsSlotCurrent(slot))
+        else if (TcgQuickSwap_IsSlotCurrent(slot) || ref == sStorage->quickSwapTargetRef)
             sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_CURRENT;
         else
             sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;

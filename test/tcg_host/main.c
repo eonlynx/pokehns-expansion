@@ -3749,8 +3749,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "Set as current deck!") == NULL
            && strstr(storage, "OpenTcgQuickSwapMenu(sStorage->markMenu.quickSwapStates, PALTAG_QUICK_SWAP_RED, 0xb0, 0x20);") != NULL
            && strstr(storage, "TcgQuickSwap_AssignDeckRef(slot, sStorage->quickSwapTargetRef)") != NULL
-           && strstr(storage, "else if (TcgQuickSwap_IsSlotCurrent(slot))\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_CURRENT;\n        else\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;") != NULL
-           && strstr(storage, "ref == targetRef") == NULL
+           && strstr(storage, "else if (TcgQuickSwap_IsSlotCurrent(slot) || ref == sStorage->quickSwapTargetRef)\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_CURRENT;\n        else\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;") != NULL
            && CountSubstring(storage, "SetQuickSwapMenuStates();") == 2
            && strstr(storage, "case QUICK_SWAP_INPUT_OCCUPIED:\n" ) == NULL
            && strstr(storage, "else if (input == QUICK_SWAP_INPUT_OCCUPIED)\n            {\n                PlaySE(SE_FAILURE);\n                PrintMessage(MSG_QUICK_SWAP_OCCUPIED);\n            }") != NULL
@@ -3771,7 +3770,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(markingsSrc, "if (state == QUICK_SWAP_SLOT_OCCUPIED && sMenu->quickSwapRedPaletteLoaded)\n                sprite->oam.paletteNum = sMenu->quickSwapRedPaletteSlot;") != NULL
            && strstr(markingsSrc, "if (chooserMode)\n        {\n            if (state == QUICK_SWAP_SLOT_AVAILABLE)\n                return QUICK_SWAP_INPUT_EMPTY;\n            sMenu->quickSwapSelected = sMenu->cursorPos;\n            if (selectedSlot != NULL)\n                *selectedSlot = sMenu->cursorPos;\n            return QUICK_SWAP_INPUT_SELECTED;\n        }") != NULL
            && strstr(markingsSrc, "// Create OK/Cancel text sprite (quick-swap menus use the four icons only)\n    sMenu->textSprite = NULL;\n    if (!sMenu->quickSwapMode)") != NULL,
-              "quick-swap menu shows gray available slots, red occupied slots, and black current slot regardless of the deck being edited; chooser mode rejects empty slots and the compact window has four options only");
+              "quick-swap menu shows gray available slots, red occupied slots, and black for both the current deck slot and the deck being edited; chooser mode rejects empty slots and the compact window has four options only");
         Check(strstr(storage, "static const u8 sQuickSwapSlotGlyphs[TCG_QUICK_SWAP_SLOTS] =\n{\n    0xE4, // {EMOJI_CIRCLE}\n    0xE6, // {EMOJI_SQUARE}\n    0x16, // {TRIANGLE} (upward)\n    0xE7, // {EMOJI_HEART}\n};") != NULL
            && strstr(storage, "0xE5, // {EMOJI_TRIANGLE}") == NULL
            && strstr(storage, "else if (isDefault)\n    {\n        if (deckIdx >= MAX_DEFAULT_DECKS)\n            deckIdx = 0;\n        StringCopy(ptr, gDefaultDecks[deckIdx].name);\n    }") != NULL,
