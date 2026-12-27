@@ -29,7 +29,7 @@ static const u16 sQuickSwapRed_Pal[16] =
 {
     [1] = RGB(31, 31, 31),
     [2] = RGB(31, 4, 4),
-    [7] = RGB(16, 2, 2),
+    [7] = RGB(31, 8, 8),
 };
 
 static const struct OamData sOamData_MenuWindow =
@@ -359,6 +359,20 @@ void BufferMonMarkingsMenuTiles(void)
     while (BufferMenuFrameTiles());
 }
 
+// Keep only the four icon rows of the markings window (80 px instead of the
+// original 6-row 112 px frame), removing the two empty option slots below.
+void CompactMonMarkingsMenuWindow(void)
+{
+    u8 *tiles = sMenu->windowSpriteTiles;
+
+    // Strips 0..13 hold top border, 12 middle rows and bottom border (8 px
+    // each). Keep the top border, 8 middle strips (4 icon rows) and bottom
+    // border; clear the remaining 48 px so the lower 64x64 sprite shows only
+    // the new bottom edge.
+    memcpy(tiles + 9 * 0x100, tiles + 13 * 0x100, 0x100);
+    memset(tiles + 10 * 0x100, 0, 6 * 0x100);
+}
+
 void OpenMonMarkingsMenu(u8 markings, s16 x, s16 y)
 {
     u16 i;
@@ -481,7 +495,7 @@ bool8 HandleMonMarkingsMenuInput(void)
     return TRUE;
 }
 
-u8 HandleTcgQuickSwapMenuInput(u8 *selectedSlot)
+u8 HandleTcgQuickSwapMenuInput(u8 *selectedSlot, bool8 chooserMode)
 {
     if (selectedSlot != NULL)
         *selectedSlot = 0xFF;
@@ -506,6 +520,15 @@ u8 HandleTcgQuickSwapMenuInput(u8 *selectedSlot)
     {
         u8 state = sMenu->quickSwapStates[sMenu->cursorPos];
 
+        if (chooserMode)
+        {
+            if (state == QUICK_SWAP_SLOT_AVAILABLE)
+                return QUICK_SWAP_INPUT_EMPTY;
+            sMenu->quickSwapSelected = sMenu->cursorPos;
+            if (selectedSlot != NULL)
+                *selectedSlot = sMenu->cursorPos;
+            return QUICK_SWAP_INPUT_SELECTED;
+        }
         if (state == QUICK_SWAP_SLOT_OCCUPIED)
             return QUICK_SWAP_INPUT_OCCUPIED;
         sMenu->quickSwapSelected = sMenu->cursorPos;

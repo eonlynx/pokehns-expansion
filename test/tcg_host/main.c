@@ -3463,10 +3463,11 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
     char *generator = ReadSourceFile("tools/generate_tcg_data.py");
     char *globalH = ReadSourceFile("include/global.h");
     char *markingsSrc = ReadSourceFile("src/mon_markings.c");
+    char *markingsHeader = ReadSourceFile("include/mon_markings.h");
 
     Check(storage != NULL && storageHeader != NULL && startMenu != NULL && tcgHeader != NULL
        && tcgSrc != NULL && tcgSave != NULL && decks != NULL && generator != NULL
-       && globalH != NULL && markingsSrc != NULL,
+       && globalH != NULL && markingsSrc != NULL && markingsHeader != NULL,
           "Phase 4B deck PC sources are readable by the host harness");
 
     if (storageHeader != NULL)
@@ -3530,13 +3531,36 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
         Check(strstr(storage, "static const u8 *GetDeckDisplayName(u8 boxId)") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled() && tcg != NULL && tcg->magic == TCG_SAVE_MAGIC)") != NULL
            && strstr(storage, "boxName = GetDefaultDeckDisplayName(deckIdx);\n        numInBox = GetDefaultDeckCardCount(deckIdx);") != NULL
-           && strstr(storage, "fontId = GetFontIdToFit(boxName, FONT_NORMAL, 0, 64);") != NULL
-           && strstr(storage, "struct Sprite *curBoxTitleSprites[3];") != NULL
-           && strstr(storage, "struct Sprite *nextBoxTitleSprites[3];") != NULL
-           && strstr(storage, "DrawTextWindowAndBufferTilesWithFont(sStorage->boxTitleText, sStorage->boxTitleTiles, 0, 0, 3, titleFont);") != NULL
+           && strstr(storage, "fontId = GetFontIdToFit(boxName, FONT_NORMAL, 0, CHOOSE_BOX_MENU_TEXT_WIDTH);") != NULL
+           && strstr(storage, "struct Sprite *curBoxTitleSprites[4];") != NULL
+           && strstr(storage, "struct Sprite *nextBoxTitleSprites[4];") != NULL
+           && CountSubstring(storage, "struct SpriteSheet spriteSheet = {sStorage->boxTitleTiles, 0x400, GFXTAG_BOX_TITLE};") == 2
+           && CountSubstring(storage, "DrawTextWindowAndBufferTilesWithFont(sStorage->boxTitleText, sStorage->boxTitleTiles, 0, 0, 4, titleFont);") == 2
+           && CountSubstring(storage, "GetFontIdToFit(displayName, FONT_NORMAL, 0, titleWidth)") == 2
+           && CountSubstring(storage, "// Title is split across four sprites\n    for (i = 0; i < 4; i++)") == 2
+           && strstr(storage, "static const union AnimCmd sAnim_BoxTitle_Right3[] =\n{\n    ANIMCMD_FRAME(24, 5),\n    ANIMCMD_END\n};") != NULL
+           && strstr(storage, "static u32 GetBoxTitleMaxWidth(void)\n{\n    return Tcg_IsModeEnabled() ? 120 : 96;\n}") != NULL
+           && strstr(storage, "u32 fontId = GetFontIdToFit(string, FONT_NORMAL, 0, GetBoxTitleMaxWidth());") != NULL
+           && strstr(storage, "return DISPLAY_WIDTH - 64 - GetStringWidth(fontId, string, 0) / 2;") != NULL
            && CountSubstring(storage, "const u8 *displayName = GetDeckDisplayName(boxId);") >= 2
-           && strstr(storage, "sStorage->curBoxTitleSprites[2] = sStorage->nextBoxTitleSprites[2];") != NULL,
-              "box titles and the choose-box popup show full default deck names via a three-sprite title");
+           && strstr(storage, "sStorage->curBoxTitleSprites[3] = sStorage->nextBoxTitleSprites[3];") != NULL,
+              "box titles show full default deck names via a four-sprite 120px TCG title (96px vanilla)");
+        Check(strstr(storage, "#define CHOOSE_BOX_MENU_TEXT_WIDTH 64") != NULL
+           && strstr(storage, "static u32 GetDeckNameGlyphLength(const u8 *str)\n{\n    if (*str == CHAR_EXTRA_SYMBOL || *str == CHAR_KEYPAD_ICON\n     || *str == CHAR_DYNAMIC || *str == PLACEHOLDER_BEGIN)\n        return 2;\n    return 1;\n}") != NULL
+           && strstr(storage, "static void CopyDeckNameRange(u8 *dst, const u8 *src, u32 start, u32 end)") != NULL
+           && strstr(storage, "static bool8 SplitChooseBoxMenuName(const u8 *name, u8 *line1, u8 *line2)\n{\n    u32 i;\n    u32 total = StringLength(name);") != NULL
+           && strstr(storage, "if (Tcg_IsModeEnabled()\n     && GetStringWidth(FONT_NORMAL, boxName, 0) > CHOOSE_BOX_MENU_TEXT_WIDTH\n     && SplitChooseBoxMenuName(boxName, boxNameLine1, boxNameLine2))\n    {\n        template.height = 5;\n        twoLines = TRUE;\n    }") != NULL
+           && strstr(storage, "AddTextPrinterParameterized3(windowId, FONT_SMALL, center, 0, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, boxNameLine1);") != NULL
+           && strstr(storage, "AddTextPrinterParameterized3(windowId, FONT_SMALL, center, 13, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, boxNameLine2);") != NULL
+           && strstr(storage, "fontId = twoLines ? FONT_SMALL : FONT_NORMAL;\n    center = GetStringCenterAlignXOffset(fontId, numBoxMonsText, CHOOSE_BOX_MENU_TEXT_WIDTH);\n    AddTextPrinterParameterized3(windowId, fontId, center, twoLines ? 25 : 17, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, numBoxMonsText);") != NULL
+           && strstr(storage, "u8 *dst = (u8 *)OBJ_VRAM0 + 0x100 + (GetSpriteTileStartByTag(sChooseBoxMenu->tileTag) * 32);") != NULL
+           && strstr(storage, "CpuCopy32((void *)winTileData, dst, 0x500);") != NULL
+           && strstr(storage, "for (tile = 0; tile < 8; tile++)") != NULL
+           && strstr(storage, "CpuCopy32((void *)(sChooseBoxMenuCenter_Gfx + 0x500 + tile * 32 + 20),") != NULL
+           && strstr(storage, "dst + 0x400 + tile * 32 + 20, 12);") != NULL
+           && strstr(storage, "fontId = GetFontIdToFit(boxName, FONT_NORMAL, 0, CHOOSE_BOX_MENU_TEXT_WIDTH);\n        center = GetStringCenterAlignXOffset(fontId, boxName, CHOOSE_BOX_MENU_TEXT_WIDTH);\n        AddTextPrinterParameterized3(windowId, fontId, center, 1, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, boxName);") != NULL
+           && strstr(storage, "CpuCopy32((void *)winTileData, dst, 0x400);") != NULL,
+              "JUMP popup wraps long TCG deck names into two lines with the count inside the five-tile window and restores the bottom border");
         Check(strstr(storage, "static EWRAM_DATA u8 sDeckDisplayNameBuf[40];") != NULL
            && strstr(storage, "static const u8 *GetDefaultDeckDisplayName(u8 deckIdx)") != NULL
            && strstr(storage, "    ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,\n        deckIdx + 1, STR_CONV_MODE_LEFT_ALIGN, 2);") != NULL
@@ -3719,19 +3743,37 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "[MENU_QUICK_SWAP]  = COMPOUND_STRING(\"QUICK SWAP\"),") != NULL
            && strstr(storage, "SET CURRENT") == NULL,
               "default/custom deck title menus replace SET CURRENT with QUICK SWAP and open the quick-swap icon menu");
-        Check(strstr(storage, "[MSG_QUICK_SWAP_CHOOSE]    = {COMPOUND_STRING(\"Choose a QUICK SWAP icon.\"), MSG_VAR_NONE},") != NULL
+        Check(strstr(storage, "[MSG_QUICK_SWAP_CHOOSE]    = {COMPOUND_STRING(\"Choose a QUICK SWAP\\nicon for this deck.\"), MSG_VAR_NONE},") != NULL
            && strstr(storage, "[MSG_QUICK_SWAP_OCCUPIED]  = {COMPOUND_STRING(\"That QUICK SWAP slot is\\nalready occupied!\"), MSG_VAR_NONE},") != NULL
+           && strstr(storage, "[MSG_DECK_SET_CURRENT]     = {COMPOUND_STRING(\"QUICK SWAP slot\\nupdated!\"),  MSG_VAR_NONE},") != NULL
+           && strstr(storage, "Set as current deck!") == NULL
            && strstr(storage, "OpenTcgQuickSwapMenu(sStorage->markMenu.quickSwapStates, PALTAG_QUICK_SWAP_RED, 0xb0, 0x10);") != NULL
            && strstr(storage, "TcgQuickSwap_AssignDeckRef(slot, sStorage->quickSwapTargetRef)") != NULL
            && strstr(storage, "else if (ref == targetRef && TcgQuickSwap_IsSlotCurrent(slot))\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_CURRENT;\n        else\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;") != NULL
            && strstr(storage, "case QUICK_SWAP_INPUT_OCCUPIED:\n" ) == NULL
            && strstr(storage, "else if (input == QUICK_SWAP_INPUT_OCCUPIED)\n            {\n                PlaySE(SE_FAILURE);\n                PrintMessage(MSG_QUICK_SWAP_OCCUPIED);\n            }") != NULL
            && strstr(storage, "if (TcgQuickSwap_AssignDeckRef(slot, sStorage->quickSwapTargetRef))\n                {\n                    SetQuickSwapMenuStates(sStorage->quickSwapTargetRef);\n                    PlaySE(SE_SELECT);\n                    PrintMessage(MSG_DECK_SET_CURRENT);\n                }") != NULL
+           && strstr(storage, "HandleTcgQuickSwapMenuInput(&slot, FALSE)") != NULL
            && strstr(markingsSrc, "static const u16 sQuickSwapRed_Pal[16]") != NULL
+           && strstr(markingsSrc, "[7] = RGB(31, 8, 8),") != NULL
+           && strstr(markingsSrc, "RGB(16, 2, 2)") == NULL
            && strstr(markingsSrc, "void OpenTcgQuickSwapMenu(const u8 *states, u16 redPaletteTag, s16 x, s16 y)") != NULL
-           && strstr(markingsSrc, "u8 HandleTcgQuickSwapMenuInput(u8 *selectedSlot)") != NULL
-           && strstr(markingsSrc, "if (state == QUICK_SWAP_SLOT_OCCUPIED && sMenu->quickSwapRedPaletteLoaded)\n                sprite->oam.paletteNum = sMenu->quickSwapRedPaletteSlot;") != NULL,
-              "quick-swap menu shows gray available slots, red occupied slots, and black current slot; red reports occupied");
+           && strstr(markingsSrc, "u8 HandleTcgQuickSwapMenuInput(u8 *selectedSlot, bool8 chooserMode)") != NULL
+           && strstr(markingsHeader, "u8 HandleTcgQuickSwapMenuInput(u8 *selectedSlot, bool8 chooserMode);") != NULL
+           && strstr(markingsHeader, "QUICK_SWAP_INPUT_EMPTY,") != NULL
+           && strstr(markingsHeader, "QUICK_SWAP_INPUT_SELECTED,") != NULL
+           && strstr(markingsHeader, "void CompactMonMarkingsMenuWindow(void);") != NULL
+           && strstr(markingsSrc, "void CompactMonMarkingsMenuWindow(void)\n{\n    u8 *tiles = sMenu->windowSpriteTiles;") != NULL
+           && strstr(markingsSrc, "memcpy(tiles + 9 * 0x100, tiles + 13 * 0x100, 0x100);\n    memset(tiles + 10 * 0x100, 0, 6 * 0x100);") != NULL
+           && strstr(storage, "BufferMonMarkingsMenuTiles();\n            if (Tcg_IsModeEnabled())\n                CompactMonMarkingsMenuWindow();") != NULL
+           && strstr(markingsSrc, "if (state == QUICK_SWAP_SLOT_OCCUPIED && sMenu->quickSwapRedPaletteLoaded)\n                sprite->oam.paletteNum = sMenu->quickSwapRedPaletteSlot;") != NULL
+           && strstr(markingsSrc, "if (chooserMode)\n        {\n            if (state == QUICK_SWAP_SLOT_AVAILABLE)\n                return QUICK_SWAP_INPUT_EMPTY;\n            sMenu->quickSwapSelected = sMenu->cursorPos;\n            if (selectedSlot != NULL)\n                *selectedSlot = sMenu->cursorPos;\n            return QUICK_SWAP_INPUT_SELECTED;\n        }") != NULL
+           && strstr(markingsSrc, "// Create OK/Cancel text sprite (quick-swap menus use the four icons only)\n    sMenu->textSprite = NULL;\n    if (!sMenu->quickSwapMode)") != NULL,
+              "quick-swap menu shows gray available slots, red occupied slots, and black current slot; chooser mode rejects empty slots and the compact window has four options only");
+        Check(strstr(storage, "static const u8 sQuickSwapSlotGlyphs[TCG_QUICK_SWAP_SLOTS] =\n{\n    0xE4, // {EMOJI_CIRCLE}\n    0xE6, // {EMOJI_SQUARE}\n    0x16, // {TRIANGLE} (upward)\n    0xE7, // {EMOJI_HEART}\n};") != NULL
+           && strstr(storage, "0xE5, // {EMOJI_TRIANGLE}") == NULL
+           && strstr(storage, "else if (isDefault)\n    {\n        if (deckIdx >= MAX_DEFAULT_DECKS)\n            deckIdx = 0;\n        StringCopy(ptr, gDefaultDecks[deckIdx].name);\n    }") != NULL,
+              "quick-swap titles use the upward triangle glyph and omit the 1/ default-deck prefix");
         Check(strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        if (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
            && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS\n              || gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
            && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n        {\n            if (sIsMonBeingMoved)") != NULL
@@ -3880,6 +3922,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
     free(generator);
     free(globalH);
     free(markingsSrc);
+    free(markingsHeader);
 }
 
 static void TestTcgPhase4CMusicInHost(void)
@@ -5008,6 +5051,8 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
     char *eventScripts = ReadSourceFile("data/event_scripts.s");
     char *globalH = ReadSourceFile("include/global.h");
     char *shopSrc = ReadSourceFile("src/shop.c");
+    char *scriptMenuH = ReadSourceFile("src/data/script_menu.h");
+    char *scriptMenuConstH = ReadSourceFile("include/constants/script_menu.h");
     u32 progress;
     u16 cardsA[5], cardsB[5], cardsTiny[2];
     u32 seedA = 12345, seedB = 12345, seedTiny = 777;
@@ -5068,14 +5113,17 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
 
     Check(worldSrc != NULL && worldHeader != NULL && storySrc != NULL && tcgSrc != NULL
        && tcgSaveSrc != NULL && labSrc != NULL && sharedSrc != NULL && nurseScript != NULL
-       && eventScripts != NULL && globalH != NULL && shopSrc != NULL,
+       && eventScripts != NULL && globalH != NULL && shopSrc != NULL
+       && scriptMenuH != NULL && scriptMenuConstH != NULL,
           "Phase 6 HnS TCG sources and scripts are readable by the host harness");
     if (worldSrc == NULL || worldHeader == NULL || storySrc == NULL || tcgSrc == NULL
      || tcgSaveSrc == NULL || labSrc == NULL || sharedSrc == NULL || nurseScript == NULL
-     || eventScripts == NULL || globalH == NULL || shopSrc == NULL)
+     || eventScripts == NULL || globalH == NULL || shopSrc == NULL
+     || scriptMenuH == NULL || scriptMenuConstH == NULL)
     {
         free(worldSrc); free(worldHeader); free(storySrc); free(tcgSrc); free(tcgSaveSrc);
         free(labSrc); free(sharedSrc); free(nurseScript); free(eventScripts); free(globalH); free(shopSrc);
+        free(scriptMenuH); free(scriptMenuConstH);
         return;
     }
 
@@ -5292,21 +5340,41 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(nurseScript, "msgbox gText_WouldYouLikeToRestYourPkmn, MSGBOX_YESNO") != NULL
        && strstr(nurseScript, "special HealPlayerParty") != NULL,
           "vanilla nurse healing stays untouched outside TCG mode and routes TCG saves to the quick-swap nurse");
-    Check(strstr(sharedSrc, "TcgHns_EventScript_PkmnCenterNurse::\nTcgHns_EventScript_PkmnCenterNurse_Ask::\n\tmessage TcgHns_Text_NurseQuickSwapAsk\n\twaitmessage\n\tmultichoice 17, 6, MULTI_TCG_QUICK_SWAP, FALSE") != NULL
+    Check(strstr(sharedSrc, "TcgHns_EventScript_PkmnCenterNurse::\nTcgHns_EventScript_PkmnCenterNurse_Ask::\n\tmessage TcgHns_Text_NurseQuickSwapAsk\n\twaitmessage\n\tcallnative TcgHns_Script_OpenNurseQuickSwapMenu\n\tgoto_if_eq VAR_RESULT, MULTI_B_PRESSED, TcgHns_EventScript_PkmnCenterNurse_Goodbye") != NULL
        && strstr(sharedSrc, "callnative TcgHns_Script_SetQuickSwapCurrent\n\tgoto_if_eq VAR_RESULT, FALSE, TcgHns_EventScript_PkmnCenterNurse_Empty\n\tgoto TcgHns_EventScript_PkmnCenterNurse_Heal") != NULL
+       && strstr(sharedSrc, "TcgHns_EventScript_PkmnCenterNurse_Heal::\n\tgoto_if_set FLAG_EVEN_FASTER_JOY, TcgHns_EventScript_PkmnCenterNurse_HealFast\n\tmessage TcgHns_Text_NurseQuickSwapTake\n\twaitmessage\n\tincrementgamestat GAME_STAT_USED_POKECENTER") != NULL
        && strstr(sharedSrc, "dofieldeffect FLDEFF_POKECENTER_HEAL\n\twaitfieldeffect FLDEFF_POKECENTER_HEAL") != NULL
        && strstr(sharedSrc, "TcgHns_Text_NurseQuickSwapAsk:\n\t.string \"Hello, and welcome to\\n\"\n\t.string \"the POKéMON CENTER.\\p\"\n\t.string \"We can switch your current deck\\n\"\n\t.string \"to a QUICK SWAP deck for you.\\p\"") != NULL
        && strstr(sharedSrc, "We restore your tired") == NULL
+       && strstr(sharedSrc, "TcgHns_Text_NurseQuickSwapTake:\n\t.string \"Okay, I'll switch your deck\\n\"\n\t.string \"for a few seconds.$\"") != NULL
+       && strstr(sharedSrc, "TcgHns_Text_NurseQuickSwapDone:\n\t.string \"Thank you for waiting.\\p\"\n\t.string \"Your current deck is now\\n\"\n\t.string \"{STR_VAR_1}!$\"") != NULL
+       && strstr(sharedSrc, "TcgHns_EventScript_PkmnCenterNurse_HealFast::\n\tincrementgamestat GAME_STAT_USED_POKECENTER\n\tplayse SE_FASTER_JOY_HEAL\n\tmessage TcgHns_Text_NurseQuickSwapFastDone\n\twaitmessage\n\tapplymovement VAR_0x800B, Movement_PkmnCenterNurse_Bow\n\twaitmovement 0\n\tmessage gText_WeHopeToSeeYouAgain") != NULL
+       && strstr(sharedSrc, "TcgHns_Text_NurseQuickSwapFastDone:\n\t.string \"Your current deck is now\\n\"\n\t.string \"{STR_VAR_1}!$\"") != NULL
+       && strstr(sharedSrc, "MULTI_TCG_QUICK_SWAP") == NULL
+       && strstr(sharedSrc, "multichoice") == NULL
        && strstr(storySrc, "void TcgHns_Script_SetQuickSwapCurrent(struct ScriptContext *ctx)") != NULL
-       && strstr(storySrc, "if (!TcgQuickSwap_SetCurrentSlot(slot))\n        return;") != NULL,
-          "TCG nurse greets exactly like the vanilla nurse, asks which quick-swap symbol should be current, and plays the heal animation");
-    Check(strstr(sharedSrc, "MultichoiceList_TcgQuickSwap") == NULL
-       && strstr(ReadSourceFile("src/data/script_menu.h"), "MultichoiceList_TcgQuickSwap[] =\n{\n    {COMPOUND_STRING(\"{EMOJI_CIRCLE} CIRCLE\")},\n    {COMPOUND_STRING(\"{EMOJI_SQUARE} SQUARE\")},\n    {COMPOUND_STRING(\"{EMOJI_TRIANGLE} TRIANGLE\")},\n    {COMPOUND_STRING(\"{EMOJI_HEART} HEART\")},\n};") != NULL
-       && strstr(ReadSourceFile("include/constants/script_menu.h"), "#define MULTI_TCG_QUICK_SWAP               178") != NULL,
-          "nurse quick-swap multichoice lists circle, square, triangle and heart symbols in slot order");
+       && strstr(storySrc, "if (!TcgQuickSwap_SetCurrentSlot(slot))\n        return;") != NULL
+       && strstr(storySrc, "#include \"mon_markings.h\"") != NULL
+       && strstr(storySrc, "void TcgHns_Script_OpenNurseQuickSwapMenu(struct ScriptContext *ctx)") != NULL
+       && strstr(storySrc, "static void Task_NurseQuickSwapMenu(u8 taskId)\n{\n    u8 slot = 0xFF;\n    u8 input = HandleTcgQuickSwapMenuInput(&slot, TRUE);") != NULL
+       && strstr(storySrc, "if (input == QUICK_SWAP_INPUT_EMPTY)\n    {\n        PlaySE(SE_FAILURE);\n        return;\n    }") != NULL
+       && strstr(storySrc, "if (input == QUICK_SWAP_INPUT_CANCEL)\n        gSpecialVar_Result = MULTI_B_PRESSED;\n    else if (input == QUICK_SWAP_INPUT_SELECTED)\n        gSpecialVar_Result = slot;") != NULL
+       && strstr(storySrc, "TcgHns_CloseNurseQuickSwapMenu();\n    ScriptContext_Enable();\n    DestroyTask(taskId);") != NULL
+       && strstr(storySrc, "sNurseQuickSwapMenu = Alloc(sizeof(*sNurseQuickSwapMenu));") != NULL
+       && strstr(storySrc, "sNurseQuickSwapMenu->baseTileTag = TAG_NURSE_QUICK_SWAP_MENU_TILES;\n    sNurseQuickSwapMenu->basePaletteTag = TAG_NURSE_QUICK_SWAP_MENU_PAL;\n    InitMonMarkingsMenu(sNurseQuickSwapMenu);\n    sNurseQuickSwapMenu->quickSwapRedPaletteTag = TAG_NURSE_QUICK_SWAP_RED_PAL;\n    BufferMonMarkingsMenuTiles();\n    CompactMonMarkingsMenuWindow();") != NULL
+       && strstr(storySrc, "OpenTcgQuickSwapMenu(sNurseQuickSwapMenu->quickSwapStates, TAG_NURSE_QUICK_SWAP_RED_PAL, 0xb0, 0x10);") != NULL
+       && strstr(storySrc, "taskId = CreateTask(Task_NurseQuickSwapMenu, 80);\n    if (taskId >= NUM_TASKS || gTasks[taskId].func != Task_NurseQuickSwapMenu)\n    {\n        TcgHns_CloseNurseQuickSwapMenu();\n        return FALSE;\n    }") != NULL
+       && strstr(storySrc, "ScriptContext_Stop();\n    ctx->waitAfterCallNative = TRUE;") != NULL,
+          "TCG nurse greets exactly like the vanilla nurse, opens the shared four-icon quick-swap menu, and uses slow heal animation or faster-joy direct confirmation");
+    Check(strstr(sharedSrc, "MULTI_TCG_QUICK_SWAP") == NULL
+       && strstr(sharedSrc, "multichoice") == NULL
+       && strstr(scriptMenuH, "MultichoiceList_TcgQuickSwap") == NULL
+       && strstr(scriptMenuConstH, "MULTI_TCG_QUICK_SWAP") == NULL,
+          "nurse quick-swap menu no longer uses a script multichoice list; it shares the four-icon markings menu");
 
     free(worldSrc); free(worldHeader); free(storySrc); free(tcgSrc); free(tcgSaveSrc);
     free(labSrc); free(sharedSrc); free(nurseScript); free(eventScripts); free(globalH); free(shopSrc);
+    free(scriptMenuH); free(scriptMenuConstH);
 }
 
 static void TestVanillaModeDataIsolationInHost(void)

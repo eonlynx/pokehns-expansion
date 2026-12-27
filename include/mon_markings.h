@@ -15,6 +15,8 @@ enum {
     QUICK_SWAP_INPUT_OCCUPIED,
     QUICK_SWAP_INPUT_CURRENT,
     QUICK_SWAP_INPUT_AVAILABLE,
+    QUICK_SWAP_INPUT_EMPTY,
+    QUICK_SWAP_INPUT_SELECTED,
 };
 
 struct MonMarkingsMenu
@@ -46,11 +48,12 @@ struct MonMarkingsMenu
 
 void InitMonMarkingsMenu(struct MonMarkingsMenu *ptr);
 void BufferMonMarkingsMenuTiles(void);
+void CompactMonMarkingsMenuWindow(void);
 void OpenMonMarkingsMenu(u8 markings, s16 x, s16 y);
 void OpenTcgQuickSwapMenu(const u8 *states, u16 redPaletteTag, s16 x, s16 y);
 void FreeMonMarkingsMenu(void);
 bool8 HandleMonMarkingsMenuInput(void);
-u8 HandleTcgQuickSwapMenuInput(u8 *selectedSlot);
+u8 HandleTcgQuickSwapMenuInput(u8 *selectedSlot, bool8 chooserMode);
 struct Sprite *CreateMonMarkingAllCombosSprite(u16 tileTag, u16 paletteTag, const u16 *palette);
 struct Sprite *CreateMonMarkingComboSprite(u16 tileTag, u16 paletteTag, const u16 *palette);
 void UpdateMonMarkingTiles(u8 markings, void *dest);

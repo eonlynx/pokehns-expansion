@@ -3,13 +3,20 @@
 #include "tcg_world.h"
 #include "event_data.h"
 #include "item.h"
+#include "main.h"
+#include "malloc.h"
+#include "mon_markings.h"
 #include "money.h"
 #include "overworld.h"
 #include "pokemon_storage_system.h"
 #include "random.h"
 #include "script.h"
+#include "sound.h"
 #include "string_util.h"
+#include "task.h"
 #include "constants/characters.h"
+#include "constants/script_menu.h"
+#include "constants/songs.h"
 #include "constants/vars.h"
 
 #if IS_HNS
@@ -219,6 +226,102 @@ void TcgHns_Script_OnRivalEncounter(struct ScriptContext *ctx)
     TcgHns_SetStringToCardName(gStringVar2, cards[0]);
     TcgHns_SetStringToCardName(gStringVar3, count > 1 ? cards[1] : cards[0]);
     gSpecialVar_Result = TRUE;
+}
+
+#define TAG_NURSE_QUICK_SWAP_MENU_TILES 0xF2A0
+#define TAG_NURSE_QUICK_SWAP_MENU_PAL   0xF2A4
+#define TAG_NURSE_QUICK_SWAP_RED_PAL    0xF2A8
+
+static EWRAM_DATA struct MonMarkingsMenu *sNurseQuickSwapMenu = NULL;
+
+static void TcgHns_CloseNurseQuickSwapMenu(void)
+{
+    FreeMonMarkingsMenu();
+    if (sNurseQuickSwapMenu != NULL)
+    {
+        Free(sNurseQuickSwapMenu);
+        sNurseQuickSwapMenu = NULL;
+    }
+}
+
+static void Task_NurseQuickSwapMenu(u8 taskId)
+{
+    u8 slot = 0xFF;
+    u8 input = HandleTcgQuickSwapMenuInput(&slot, TRUE);
+
+    if (input == QUICK_SWAP_INPUT_NONE)
+        return;
+    if (input == QUICK_SWAP_INPUT_EMPTY)
+    {
+        PlaySE(SE_FAILURE);
+        return;
+    }
+    if (input == QUICK_SWAP_INPUT_CANCEL)
+        gSpecialVar_Result = MULTI_B_PRESSED;
+    else if (input == QUICK_SWAP_INPUT_SELECTED)
+        gSpecialVar_Result = slot;
+    else
+        return;
+
+    TcgHns_CloseNurseQuickSwapMenu();
+    ScriptContext_Enable();
+    DestroyTask(taskId);
+}
+
+static bool8 TcgHns_StartNurseQuickSwapMenu(void)
+{
+    u8 slot;
+    u8 taskId;
+
+    if (sNurseQuickSwapMenu != NULL)
+        TcgHns_CloseNurseQuickSwapMenu();
+
+    sNurseQuickSwapMenu = Alloc(sizeof(*sNurseQuickSwapMenu));
+    if (sNurseQuickSwapMenu == NULL)
+        return FALSE;
+
+    sNurseQuickSwapMenu->baseTileTag = TAG_NURSE_QUICK_SWAP_MENU_TILES;
+    sNurseQuickSwapMenu->basePaletteTag = TAG_NURSE_QUICK_SWAP_MENU_PAL;
+    InitMonMarkingsMenu(sNurseQuickSwapMenu);
+    sNurseQuickSwapMenu->quickSwapRedPaletteTag = TAG_NURSE_QUICK_SWAP_RED_PAL;
+    BufferMonMarkingsMenuTiles();
+    CompactMonMarkingsMenuWindow();
+
+    for (slot = 0; slot < TCG_QUICK_SWAP_SLOTS; slot++)
+    {
+        if (TcgQuickSwap_GetSlotDeck(slot) == 0)
+            sNurseQuickSwapMenu->quickSwapStates[slot] = QUICK_SWAP_SLOT_AVAILABLE;
+        else if (TcgQuickSwap_IsSlotCurrent(slot))
+            sNurseQuickSwapMenu->quickSwapStates[slot] = QUICK_SWAP_SLOT_CURRENT;
+        else
+            sNurseQuickSwapMenu->quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;
+    }
+
+    OpenTcgQuickSwapMenu(sNurseQuickSwapMenu->quickSwapStates, TAG_NURSE_QUICK_SWAP_RED_PAL, 0xb0, 0x10);
+
+    taskId = CreateTask(Task_NurseQuickSwapMenu, 80);
+    if (taskId >= NUM_TASKS || gTasks[taskId].func != Task_NurseQuickSwapMenu)
+    {
+        TcgHns_CloseNurseQuickSwapMenu();
+        return FALSE;
+    }
+    return TRUE;
+}
+
+void TcgHns_Script_OpenNurseQuickSwapMenu(struct ScriptContext *ctx)
+{
+    if (!Tcg_IsModeEnabled())
+    {
+        gSpecialVar_Result = MULTI_B_PRESSED;
+        return;
+    }
+    if (!TcgHns_StartNurseQuickSwapMenu())
+    {
+        gSpecialVar_Result = MULTI_B_PRESSED;
+        return;
+    }
+    ScriptContext_Stop();
+    ctx->waitAfterCallNative = TRUE;
 }
 
 void TcgHns_Script_SetQuickSwapCurrent(struct ScriptContext *ctx)

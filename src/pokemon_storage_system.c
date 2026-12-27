@@ -486,8 +486,8 @@ struct PokemonStorageSystemData
     u16 boxTitlePal[16];
     u16 boxTitlePalOffset;
     u16 boxTitleAltPalOffset;
-    struct Sprite *curBoxTitleSprites[3];
-    struct Sprite *nextBoxTitleSprites[3];
+    struct Sprite *curBoxTitleSprites[4];
+    struct Sprite *nextBoxTitleSprites[4];
     struct Sprite *arrowSprites[2];
     u32 wallpaperPalBits;
     s16 wallpaperSetId;
@@ -849,6 +849,7 @@ static void CycleBoxTitleSprites(void);
 static void SpriteCB_IncomingBoxTitle(struct Sprite *);
 static void SpriteCB_OutgoingBoxTitle(struct Sprite *);
 static void CycleBoxTitleColor(void);
+static u32 GetBoxTitleMaxWidth(void);
 static s16 GetBoxTitleBaseX(const u8 *);
 
 // Wallpaper
@@ -1225,8 +1226,8 @@ static const struct StorageMessage sMessages[] =
     [MSG_CANT_STORE_MAIL]      = {COMPOUND_STRING("MAIL can't be stored!"),      MSG_VAR_NONE},
     [MSG_NUZLOCKE_FAINTED]     = {COMPOUND_STRING("fainted in Nuzlocke!"),       MSG_VAR_NONE},
     [MSG_ONE_TYPE_BLOCKED]     = {COMPOUND_STRING("Wrong type!"), MSG_VAR_NONE},
-    [MSG_DECK_SET_CURRENT]     = {COMPOUND_STRING("Set as current deck!"),       MSG_VAR_NONE},
-    [MSG_QUICK_SWAP_CHOOSE]    = {COMPOUND_STRING("Choose a QUICK SWAP icon."), MSG_VAR_NONE},
+    [MSG_DECK_SET_CURRENT]     = {COMPOUND_STRING("QUICK SWAP slot\nupdated!"),  MSG_VAR_NONE},
+    [MSG_QUICK_SWAP_CHOOSE]    = {COMPOUND_STRING("Choose a QUICK SWAP\nicon for this deck."), MSG_VAR_NONE},
     [MSG_QUICK_SWAP_OCCUPIED]  = {COMPOUND_STRING("That QUICK SWAP slot is\nalready occupied!"), MSG_VAR_NONE},
     [MSG_DECK_INVALID]         = {COMPOUND_STRING("Need 20 owned cards\nwith at least 1 Basic!"), MSG_VAR_NONE},
     [MSG_DECK_LOCKED]          = {COMPOUND_STRING("You need to unlock\nthis DECK first."), MSG_VAR_NONE},
@@ -1460,11 +1461,18 @@ static const union AnimCmd sAnim_BoxTitle_Right2[] =
     ANIMCMD_END
 };
 
+static const union AnimCmd sAnim_BoxTitle_Right3[] =
+{
+    ANIMCMD_FRAME(24, 5),
+    ANIMCMD_END
+};
+
 static const union AnimCmd *const sAnims_BoxTitle[] =
 {
     sAnim_BoxTitle_Left,
     sAnim_BoxTitle_Right,
-    sAnim_BoxTitle_Right2
+    sAnim_BoxTitle_Right2,
+    sAnim_BoxTitle_Right3
 };
 
 static const struct SpriteTemplate sSpriteTemplate_BoxTitle =
@@ -2273,7 +2281,7 @@ static const u8 sQuickSwapSlotGlyphs[TCG_QUICK_SWAP_SLOTS] =
 {
     0xE4, // {EMOJI_CIRCLE}
     0xE6, // {EMOJI_SQUARE}
-    0xE5, // {EMOJI_TRIANGLE}
+    0x16, // {TRIANGLE} (upward)
     0xE7, // {EMOJI_HEART}
 };
 
@@ -2296,9 +2304,6 @@ static const u8 *GetQuickSwapDeckDisplayName(u8 slot)
     {
         if (deckIdx >= MAX_DEFAULT_DECKS)
             deckIdx = 0;
-        ptr = ConvertIntToDecimalStringN(ptr, deckIdx + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
-        *ptr++ = CHAR_SLASH;
-        *ptr++ = CHAR_SPACE;
         StringCopy(ptr, gDefaultDecks[deckIdx].name);
     }
     else
@@ -2343,9 +2348,106 @@ static const u8 *GetDeckDisplayName(u8 boxId)
     return GetBoxNamePtr(boxId);
 }
 
+#define CHOOSE_BOX_MENU_TEXT_WIDTH 64
+
+static u32 GetDeckNameGlyphLength(const u8 *str)
+{
+    if (*str == CHAR_EXTRA_SYMBOL || *str == CHAR_KEYPAD_ICON
+     || *str == CHAR_DYNAMIC || *str == PLACEHOLDER_BEGIN)
+        return 2;
+    return 1;
+}
+
+static void CopyDeckNameRange(u8 *dst, const u8 *src, u32 start, u32 end)
+{
+    u32 i;
+
+    while (start < end && src[start] == CHAR_SPACE)
+        start++;
+    while (end > start && src[end - 1] == CHAR_SPACE)
+        end--;
+    for (i = start; i < end;)
+    {
+        u32 len = GetDeckNameGlyphLength(&src[i]);
+
+        if (i + len > end)
+            len = end - i;
+        while (len--)
+            *dst++ = src[i++];
+    }
+    *dst = EOS;
+}
+
+static bool8 SplitChooseBoxMenuName(const u8 *name, u8 *line1, u8 *line2)
+{
+    u32 i;
+    u32 total = StringLength(name);
+    u32 bestSplit = 0;
+    u32 bestWorst = 0xFFFFFFFF;
+    bool8 found = FALSE;
+
+    // Prefer breaking at a space so words stay whole.
+    for (i = 0; i < total; i += GetDeckNameGlyphLength(&name[i]))
+    {
+        if (name[i] == CHAR_SPACE)
+        {
+            u32 width1, width2, worst;
+
+            CopyDeckNameRange(line1, name, 0, i);
+            CopyDeckNameRange(line2, name, i + 1, total);
+            if (line1[0] != EOS && line2[0] != EOS)
+            {
+                width1 = GetStringWidth(FONT_SMALL, line1, 0);
+                width2 = GetStringWidth(FONT_SMALL, line2, 0);
+                worst = (width1 > width2) ? width1 : width2;
+                if (width1 <= CHOOSE_BOX_MENU_TEXT_WIDTH
+                 && width2 <= CHOOSE_BOX_MENU_TEXT_WIDTH
+                 && (!found || worst < bestWorst))
+                {
+                    bestSplit = i;
+                    bestWorst = worst;
+                    found = TRUE;
+                }
+            }
+        }
+    }
+    if (!found)
+    {
+        // No usable space: split between glyphs as evenly as possible.
+        for (i = GetDeckNameGlyphLength(name); i < total;
+             i += GetDeckNameGlyphLength(&name[i]))
+        {
+            u32 width1, width2, worst;
+
+            CopyDeckNameRange(line1, name, 0, i);
+            CopyDeckNameRange(line2, name, i, total);
+            if (line1[0] == EOS || line2[0] == EOS)
+                continue;
+            width1 = GetStringWidth(FONT_SMALL, line1, 0);
+            width2 = GetStringWidth(FONT_SMALL, line2, 0);
+            worst = (width1 > width2) ? width1 : width2;
+            if (width1 <= CHOOSE_BOX_MENU_TEXT_WIDTH
+             && width2 <= CHOOSE_BOX_MENU_TEXT_WIDTH
+             && (!found || worst < bestWorst))
+            {
+                bestSplit = i;
+                bestWorst = worst;
+                found = TRUE;
+            }
+        }
+    }
+    if (!found)
+        return FALSE;
+    CopyDeckNameRange(line1, name, 0, bestSplit);
+    CopyDeckNameRange(line2, name, bestSplit + (name[bestSplit] == CHAR_SPACE), total);
+    return TRUE;
+}
+
 static void ChooseBoxMenu_PrintInfo(void)
 {
     u8 numBoxMonsText[16];
+    u8 boxNameLine1[40];
+    u8 boxNameLine2[40];
     struct WindowTemplate template;
     u8 windowId;
     const u8 *boxName;
@@ -2353,6 +2455,7 @@ static void ChooseBoxMenu_PrintInfo(void)
     u32 winTileData;
     u32 fontId;
     s32 center;
+    bool8 twoLines = FALSE;
 
     if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
     {
@@ -2371,23 +2474,63 @@ static void ChooseBoxMenu_PrintInfo(void)
     template.width = 8;
     template.height = 4;
 
+    if (Tcg_IsModeEnabled()
+     && GetStringWidth(FONT_NORMAL, boxName, 0) > CHOOSE_BOX_MENU_TEXT_WIDTH
+     && SplitChooseBoxMenuName(boxName, boxNameLine1, boxNameLine2))
+    {
+        template.height = 5;
+        twoLines = TRUE;
+    }
+
     windowId = AddWindow(&template);
     FillWindowPixelBuffer(windowId, PIXEL_FILL(4));
 
-    // Print box name. Default decks can use 16 characters, so pick the widest
-    // font that still fits the 64-pixel title window.
-    fontId = GetFontIdToFit(boxName, FONT_NORMAL, 0, 64);
-    center = GetStringCenterAlignXOffset(fontId, boxName, 64);
-    AddTextPrinterParameterized3(windowId, fontId, center, 1, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, boxName);
+    if (twoLines)
+    {
+        // Long TCG names use two small-font lines plus the card count.
+        center = GetStringCenterAlignXOffset(FONT_SMALL, boxNameLine1, CHOOSE_BOX_MENU_TEXT_WIDTH);
+        AddTextPrinterParameterized3(windowId, FONT_SMALL, center, 0, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, boxNameLine1);
+        center = GetStringCenterAlignXOffset(FONT_SMALL, boxNameLine2, CHOOSE_BOX_MENU_TEXT_WIDTH);
+        AddTextPrinterParameterized3(windowId, FONT_SMALL, center, 13, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, boxNameLine2);
+    }
+    else
+    {
+        // Print box name. Default decks can use 16 characters, so pick the widest
+        // font that still fits the 64-pixel title window.
+        fontId = GetFontIdToFit(boxName, FONT_NORMAL, 0, CHOOSE_BOX_MENU_TEXT_WIDTH);
+        center = GetStringCenterAlignXOffset(fontId, boxName, CHOOSE_BOX_MENU_TEXT_WIDTH);
+        AddTextPrinterParameterized3(windowId, fontId, center, 1, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, boxName);
+    }
 
     // Print #/30 for number of Pokémon in the box
     ConvertIntToDecimalStringN(numBoxMonsText, numInBox, STR_CONV_MODE_RIGHT_ALIGN, 2);
     StringAppend(numBoxMonsText, Tcg_IsModeEnabled() ? sText_OutOf20 : sText_OutOf30);
-    center = GetStringCenterAlignXOffset(FONT_NORMAL, numBoxMonsText, 64);
-    AddTextPrinterParameterized3(windowId, FONT_NORMAL, center, 17, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, numBoxMonsText);
+    fontId = twoLines ? FONT_SMALL : FONT_NORMAL;
+    center = GetStringCenterAlignXOffset(fontId, numBoxMonsText, CHOOSE_BOX_MENU_TEXT_WIDTH);
+    AddTextPrinterParameterized3(windowId, fontId, center, twoLines ? 25 : 17, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, numBoxMonsText);
 
     winTileData = GetWindowAttribute(windowId, WINDOW_TILE_DATA);
-    CpuCopy32((void *)winTileData, (void *)OBJ_VRAM0 + 0x100 + (GetSpriteTileStartByTag(sChooseBoxMenu->tileTag) * 32), 0x400);
+    {
+        u8 *dst = (u8 *)OBJ_VRAM0 + 0x100 + (GetSpriteTileStartByTag(sChooseBoxMenu->tileTag) * 32);
+
+        if (twoLines)
+        {
+            u32 tile;
+
+            CpuCopy32((void *)winTileData, dst, 0x500);
+            // The taller window overwrites the popup's bottom border; restore
+            // the lower three pixel rows of tile row 5 for every column.
+            for (tile = 0; tile < 8; tile++)
+            {
+                CpuCopy32((void *)(sChooseBoxMenuCenter_Gfx + 0x500 + tile * 32 + 20),
+                          dst + 0x400 + tile * 32 + 20, 12);
+            }
+        }
+        else
+        {
+            CpuCopy32((void *)winTileData, dst, 0x400);
+        }
+    }
 
     RemoveWindow(windowId);
 }
@@ -2700,6 +2843,8 @@ static void Task_InitPokeStorage(u8 taskId)
             InitMonMarkingsMenu(&sStorage->markMenu);
             sStorage->markMenu.quickSwapRedPaletteTag = PALTAG_QUICK_SWAP_RED;
             BufferMonMarkingsMenuTiles();
+            if (Tcg_IsModeEnabled())
+                CompactMonMarkingsMenuWindow();
         }
         else
         {
@@ -4522,7 +4667,7 @@ static void Task_ShowQuickSwapMenu(u8 taskId)
     case 1:
         {
             u8 slot = 0xFF;
-            u8 input = HandleTcgQuickSwapMenuInput(&slot);
+            u8 input = HandleTcgQuickSwapMenuInput(&slot, FALSE);
 
             if (input == QUICK_SWAP_INPUT_NONE)
                 break;
@@ -7169,9 +7314,10 @@ static void InitBoxTitle(u8 boxId)
 {
     u8 tagIndex;
     s16 x;
+    u32 titleWidth = GetBoxTitleMaxWidth();
     u16 i;
 
-    struct SpriteSheet spriteSheet = {sStorage->boxTitleTiles, 0x300, GFXTAG_BOX_TITLE};
+    struct SpriteSheet spriteSheet = {sStorage->boxTitleTiles, 0x400, GFXTAG_BOX_TITLE};
     struct SpritePalette palettes[] = {
         {sStorage->boxTitlePal, PALTAG_BOX_TITLE},
         {}
@@ -7198,15 +7344,15 @@ static void InitBoxTitle(u8 boxId)
 
     {
         const u8 *displayName = GetDeckDisplayName(boxId);
-        u32 titleFont = GetFontIdToFit(displayName, FONT_NORMAL, 0, 96);
+        u32 titleFont = GetFontIdToFit(displayName, FONT_NORMAL, 0, titleWidth);
         StringCopy(sStorage->boxTitleText, displayName);
-        DrawTextWindowAndBufferTilesWithFont(sStorage->boxTitleText, sStorage->boxTitleTiles, 0, 0, 3, titleFont);
+        DrawTextWindowAndBufferTilesWithFont(sStorage->boxTitleText, sStorage->boxTitleTiles, 0, 0, 4, titleFont);
         LoadSpriteSheet(&spriteSheet);
         x = GetBoxTitleBaseX(displayName);
     }
 
-    // Title is split across three sprites
-    for (i = 0; i < 3; i++)
+    // Title is split across four sprites
+    for (i = 0; i < 4; i++)
     {
         u8 spriteId = CreateSprite(&sSpriteTemplate_BoxTitle, x + i * 32, 28, 24);
         sStorage->curBoxTitleSprites[i] = &gSprites[spriteId];
@@ -7227,8 +7373,9 @@ static void CreateIncomingBoxTitle(u8 boxId, s8 direction)
 {
     u16 palOffset;
     s16 x, adjustedX;
+    u32 titleWidth = GetBoxTitleMaxWidth();
     u16 i;
-    struct SpriteSheet spriteSheet = {sStorage->boxTitleTiles, 0x300, GFXTAG_BOX_TITLE};
+    struct SpriteSheet spriteSheet = {sStorage->boxTitleTiles, 0x400, GFXTAG_BOX_TITLE};
     struct SpriteTemplate template = sSpriteTemplate_BoxTitle;
 
     sStorage->boxTitleCycleId = (sStorage->boxTitleCycleId == 0);
@@ -7247,9 +7394,9 @@ static void CreateIncomingBoxTitle(u8 boxId, s8 direction)
 
     {
         const u8 *displayName = GetDeckDisplayName(boxId);
-        u32 titleFont = GetFontIdToFit(displayName, FONT_NORMAL, 0, 96);
+        u32 titleFont = GetFontIdToFit(displayName, FONT_NORMAL, 0, titleWidth);
         StringCopy(sStorage->boxTitleText, displayName);
-        DrawTextWindowAndBufferTilesWithFont(sStorage->boxTitleText, sStorage->boxTitleTiles, 0, 0, 3, titleFont);
+        DrawTextWindowAndBufferTilesWithFont(sStorage->boxTitleText, sStorage->boxTitleTiles, 0, 0, 4, titleFont);
         LoadSpriteSheet(&spriteSheet);
         LoadPalette(sBoxTitleColors[GetBoxWallpaper(boxId)], palOffset, sizeof(sBoxTitleColors[0]));
         x = GetBoxTitleBaseX(displayName);
@@ -7257,8 +7404,8 @@ static void CreateIncomingBoxTitle(u8 boxId, s8 direction)
     adjustedX = x;
     adjustedX += direction * 192;
 
-    // Title is split across three sprites
-    for (i = 0; i < 3; i++)
+    // Title is split across four sprites
+    for (i = 0; i < 4; i++)
     {
         u8 spriteId = CreateSprite(&template, i * 32 + adjustedX, 28, 24);
 
@@ -7285,6 +7432,7 @@ static void CycleBoxTitleSprites(void)
     sStorage->curBoxTitleSprites[0] = sStorage->nextBoxTitleSprites[0];
     sStorage->curBoxTitleSprites[1] = sStorage->nextBoxTitleSprites[1];
     sStorage->curBoxTitleSprites[2] = sStorage->nextBoxTitleSprites[2];
+    sStorage->curBoxTitleSprites[3] = sStorage->nextBoxTitleSprites[3];
 }
 
 static void SpriteCB_IncomingBoxTitle(struct Sprite *sprite)
@@ -7326,9 +7474,14 @@ static void CycleBoxTitleColor(void)
         CpuCopy16(sBoxTitleColors[wallpaperId], &gPlttBufferUnfaded[sStorage->boxTitleAltPalOffset], PLTT_SIZEOF(2));
 }
 
+static u32 GetBoxTitleMaxWidth(void)
+{
+    return Tcg_IsModeEnabled() ? 120 : 96;
+}
+
 static s16 GetBoxTitleBaseX(const u8 *string)
 {
-    u32 fontId = GetFontIdToFit(string, FONT_NORMAL, 0, 96);
+    u32 fontId = GetFontIdToFit(string, FONT_NORMAL, 0, GetBoxTitleMaxWidth());
     return DISPLAY_WIDTH - 64 - GetStringWidth(fontId, string, 0) / 2;
 }
 

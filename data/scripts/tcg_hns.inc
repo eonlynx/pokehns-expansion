@@ -85,7 +85,7 @@ TcgHns_EventScript_PkmnCenterNurse::
 TcgHns_EventScript_PkmnCenterNurse_Ask::
 	message TcgHns_Text_NurseQuickSwapAsk
 	waitmessage
-	multichoice 17, 6, MULTI_TCG_QUICK_SWAP, FALSE
+	callnative TcgHns_Script_OpenNurseQuickSwapMenu
 	goto_if_eq VAR_RESULT, MULTI_B_PRESSED, TcgHns_EventScript_PkmnCenterNurse_Goodbye
 	copyvar VAR_0x8004, VAR_RESULT
 	callnative TcgHns_Script_SetQuickSwapCurrent
@@ -98,7 +98,9 @@ TcgHns_EventScript_PkmnCenterNurse_Empty::
 	end
 
 TcgHns_EventScript_PkmnCenterNurse_Heal::
-	closemessage
+	goto_if_set FLAG_EVEN_FASTER_JOY, TcgHns_EventScript_PkmnCenterNurse_HealFast
+	message TcgHns_Text_NurseQuickSwapTake
+	waitmessage
 	incrementgamestat GAME_STAT_USED_POKECENTER
 	hidefollower 0
 	applymovement VAR_0x800B, Movement_PkmnCenterNurse_Turn
@@ -108,6 +110,17 @@ TcgHns_EventScript_PkmnCenterNurse_Heal::
 	applymovement VAR_0x800B, Common_Movement_WalkInPlaceFasterDown
 	waitmovement 0
 	message TcgHns_Text_NurseQuickSwapDone
+	waitmessage
+	applymovement VAR_0x800B, Movement_PkmnCenterNurse_Bow
+	waitmovement 0
+	message gText_WeHopeToSeeYouAgain
+	goto EventScript_PkmnCenterNurse_PlayerTurn
+	end
+
+TcgHns_EventScript_PkmnCenterNurse_HealFast::
+	incrementgamestat GAME_STAT_USED_POKECENTER
+	playse SE_FASTER_JOY_HEAL
+	message TcgHns_Text_NurseQuickSwapFastDone
 	waitmessage
 	applymovement VAR_0x800B, Movement_PkmnCenterNurse_Bow
 	waitmovement 0
@@ -183,7 +196,15 @@ TcgHns_Text_NurseQuickSwapEmpty:
 	.string "There's no deck in that\n"
 	.string "QUICK SWAP slot.$"
 
+TcgHns_Text_NurseQuickSwapTake:
+	.string "Okay, I'll switch your deck\n"
+	.string "for a few seconds.$"
+
 TcgHns_Text_NurseQuickSwapDone:
 	.string "Thank you for waiting.\p"
+	.string "Your current deck is now\n"
+	.string "{STR_VAR_1}!$"
+
+TcgHns_Text_NurseQuickSwapFastDone:
 	.string "Your current deck is now\n"
 	.string "{STR_VAR_1}!$"
