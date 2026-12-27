@@ -167,9 +167,11 @@ struct TcgDefaultDeck {
 #define DEFAULT_DECK_CHARMANDER 2
 #define DEFAULT_DECK_SQUIRTLE   4
 
+// Quick-swap slots use the TCG_QUICK_SWAP_* encoding from global.h.
+// Icon order: circle, square, triangle, heart.
 enum TcgPcStorageMode {
     TCG_PC_MODE_VIEW_ONLY = 0,
-    TCG_PC_MODE_CURRENT_DECK,
+    TCG_PC_MODE_QUICK_SWAP,
     TCG_PC_MODE_DEFAULT_DECKS,
     TCG_PC_MODE_CUSTOM_DECKS,
 };
@@ -516,8 +518,21 @@ void TcgClampHandState(void);
 void TcgSanitizeBattleSpecies(void);
 void SyncBattlerStructFromPartyMon(u8 battler);
 void SyncCurrentDeckToBox0(void);
+void SyncQuickSwapDecksToBoxes(void);
 void SyncDefaultDecksToBoxes(void);
 void SyncCustomDecksToBoxes(void);
+u16 TcgQuickSwap_EncodeDeck(bool8 isDefault, u8 deckIndex);
+bool8 TcgQuickSwap_DecodeDeck(u16 ref, bool8 *isDefault, u8 *deckIndex);
+bool8 TcgQuickSwap_CanUseDeck(bool8 isDefault, u8 deckIndex);
+void TcgQuickSwap_EnsureMigrated(void);
+u16 TcgQuickSwap_GetSlotDeck(u8 slot);
+bool8 TcgQuickSwap_GetSlotInfo(u8 slot, bool8 *isDefault, u8 *deckIndex);
+bool8 TcgQuickSwap_IsSlotCurrent(u8 slot);
+bool8 TcgQuickSwap_AssignDeckRef(u8 slot, u16 ref);
+bool8 TcgQuickSwap_AssignDeck(u8 slot, bool8 isDefault, u8 deckIndex);
+bool8 TcgQuickSwap_SetCurrentSlot(u8 slot);
+u8 TcgQuickSwap_FindCurrentSlot(void);
+u16 TcgQuickSwap_GetSlotCard(u8 slot, u8 pos);
 void SaveBoxesToCustomDecks(void);
 u8 GetDefaultDeckIndexForBox(u8 boxId);
 bool8 CanBuildDefaultDeck(u8 deckIndex);

@@ -38,7 +38,7 @@ HOST_SOURCES = [
     "src/tcg_text.c",
 ]
 
-MIN_CHECKS = 2358
+MIN_CHECKS = 2363
 
 
 def find_compiler():

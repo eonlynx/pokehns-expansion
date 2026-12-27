@@ -48,6 +48,10 @@ struct TcgDeck
 };
 
 #define TCG_DECK_NAME_LENGTH 8
+#define TCG_QUICK_SWAP_SLOTS 4
+#define TCG_QUICK_SWAP_DEFAULT_FLAG 0x8000
+#define TCG_QUICK_SWAP_CUSTOM_FLAG 0x4000
+#define TCG_QUICK_SWAP_INDEX_MASK 0x00FF
 
 #define TCG_SAVE_MAGIC 0x54434731
 #define TCG_SAVE_CARD_CAPACITY (NUM_TCG_CARDS + 1)
@@ -110,6 +114,7 @@ struct TcgSaveData
     u8 currentDeckIndex;
     u8 cardCounts[TCG_SAVE_CARD_COUNT_BYTES];
     u8 battleStats[TCG_SAVE_BATTLE_STATS_BYTES];
+    u16 quickSwapDecks[TCG_QUICK_SWAP_SLOTS];
 };
 
 struct SaveBlock3

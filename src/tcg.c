@@ -727,6 +727,8 @@ void InitTcgSaveData(void)
     save->unlockedDefaultDecksMask = 0;
     save->progressFlags = 0;
     save->tcgFollowerSpecies = SPECIES_NONE;
+    for (u32 i = 0; i < TCG_QUICK_SWAP_SLOTS; i++)
+        save->quickSwapDecks[i] = 0;
     TcgSave_ClearCardCounts();
 }
 
@@ -905,6 +907,10 @@ void GiveStarterDeck(u8 starterNum)
 
     TcgSave_Get()->isCurrentDeckDefault = TRUE;
     TcgSave_Get()->currentDeckIndex = deckIndex;
+    for (u32 i = 0; i < TCG_QUICK_SWAP_SLOTS; i++)
+        TcgSave_Get()->quickSwapDecks[i] = 0;
+    TcgSave_Get()->quickSwapDecks[0] = TcgQuickSwap_EncodeDeck(TRUE, deckIndex);
+    TcgSave_Get()->progressFlags |= TCG_PROGRESS_QUICK_SWAP_READY;
     TcgSave_Get()->unlockedDefaultDecksMask |= (1 << deckIndex);
     // Register the chosen starter as the persistent overworld follower for
     // the rest of the save.
@@ -1129,6 +1135,242 @@ void SaveBoxesToCustomDecks(void)
         }
         for (u32 pos = 0; pos < DECK_SIZE; pos++)
             TcgCustomDeck_SetCard(deck, pos, tempCards[pos]);
+    }
+}
+
+static void PopulateEmptyQuickSwapBox(u8 boxId, u8 wallpaper)
+{
+    if (gPokemonStoragePtr == NULL || boxId >= TOTAL_BOXES_COUNT)
+        return;
+    StringCopyN(gPokemonStoragePtr->boxNames[boxId], COMPOUND_STRING("EMPTY"), BOX_NAME_LENGTH);
+    gPokemonStoragePtr->boxNames[boxId][BOX_NAME_LENGTH] = EOS;
+    gPokemonStoragePtr->boxWallpapers[boxId] = wallpaper;
+    for (u32 i = 0; i < IN_BOX_COUNT; i++)
+        ZeroBoxMonData(&gPokemonStoragePtr->boxes[boxId][i]);
+}
+
+u16 TcgQuickSwap_EncodeDeck(bool8 isDefault, u8 deckIndex)
+{
+    if (isDefault)
+    {
+        if (deckIndex >= MAX_DEFAULT_DECKS)
+            return 0;
+        return TCG_QUICK_SWAP_DEFAULT_FLAG | deckIndex;
+    }
+    if (deckIndex >= MAX_CUSTOM_DECKS)
+        return 0;
+    return TCG_QUICK_SWAP_CUSTOM_FLAG | deckIndex;
+}
+
+bool8 TcgQuickSwap_DecodeDeck(u16 ref, bool8 *isDefault, u8 *deckIndex)
+{
+    bool8 defaultFlag = (ref & TCG_QUICK_SWAP_DEFAULT_FLAG) != 0;
+    bool8 customFlag = (ref & TCG_QUICK_SWAP_CUSTOM_FLAG) != 0;
+    u8 index = ref & TCG_QUICK_SWAP_INDEX_MASK;
+
+    if (ref == 0 || defaultFlag == customFlag)
+        return FALSE;
+    if (defaultFlag)
+    {
+        if (index >= MAX_DEFAULT_DECKS)
+            return FALSE;
+        if (isDefault != NULL)
+            *isDefault = TRUE;
+    }
+    else
+    {
+        if (index >= MAX_CUSTOM_DECKS)
+            return FALSE;
+        if (isDefault != NULL)
+            *isDefault = FALSE;
+    }
+    if (deckIndex != NULL)
+        *deckIndex = index;
+    return TRUE;
+}
+
+bool8 TcgQuickSwap_CanUseDeck(bool8 isDefault, u8 deckIndex)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return FALSE;
+    if (isDefault)
+    {
+        if (deckIndex >= MAX_DEFAULT_DECKS)
+            return FALSE;
+        if (!(save->unlockedDefaultDecksMask & (1u << deckIndex)))
+            return FALSE;
+        return CanBuildDefaultDeck(deckIndex) && ValidateDefaultDeck(&gDefaultDecks[deckIndex]);
+    }
+    if (deckIndex >= MAX_CUSTOM_DECKS)
+        return FALSE;
+    return CanBuildCustomDeck(&save->customDecks[deckIndex])
+        && ValidateCustomDeck(&save->customDecks[deckIndex]);
+}
+
+void TcgQuickSwap_EnsureMigrated(void)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    bool8 hasSlot = FALSE;
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return;
+    if (save->progressFlags & TCG_PROGRESS_QUICK_SWAP_READY)
+        return;
+    for (u32 i = 0; i < TCG_QUICK_SWAP_SLOTS; i++)
+    {
+        bool8 isDefault;
+        u8 deckIndex;
+
+        if (!TcgQuickSwap_DecodeDeck(save->quickSwapDecks[i], &isDefault, &deckIndex)
+         || !TcgQuickSwap_CanUseDeck(isDefault, deckIndex))
+        {
+            save->quickSwapDecks[i] = 0;
+            continue;
+        }
+        hasSlot = TRUE;
+    }
+    if (!hasSlot && TcgQuickSwap_CanUseDeck(save->isCurrentDeckDefault, save->currentDeckIndex))
+        save->quickSwapDecks[0] = TcgQuickSwap_EncodeDeck(
+            save->isCurrentDeckDefault, save->currentDeckIndex);
+    save->progressFlags |= TCG_PROGRESS_QUICK_SWAP_READY;
+}
+
+u16 TcgQuickSwap_GetSlotDeck(u8 slot)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u16 ref;
+    bool8 isDefault;
+    u8 deckIndex;
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC || slot >= TCG_QUICK_SWAP_SLOTS)
+        return 0;
+    TcgQuickSwap_EnsureMigrated();
+    ref = save->quickSwapDecks[slot];
+    return TcgQuickSwap_DecodeDeck(ref, &isDefault, &deckIndex) ? ref : 0;
+}
+
+bool8 TcgQuickSwap_GetSlotInfo(u8 slot, bool8 *isDefault, u8 *deckIndex)
+{
+    u16 ref = TcgQuickSwap_GetSlotDeck(slot);
+    return TcgQuickSwap_DecodeDeck(ref, isDefault, deckIndex);
+}
+
+bool8 TcgQuickSwap_IsSlotCurrent(u8 slot)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    bool8 isDefault;
+    u8 deckIndex;
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return FALSE;
+    if (!TcgQuickSwap_GetSlotInfo(slot, &isDefault, &deckIndex))
+        return FALSE;
+    return (save->isCurrentDeckDefault ? TRUE : FALSE) == isDefault
+        && save->currentDeckIndex == deckIndex;
+}
+
+u8 TcgQuickSwap_FindCurrentSlot(void)
+{
+    for (u8 slot = 0; slot < TCG_QUICK_SWAP_SLOTS; slot++)
+    {
+        if (TcgQuickSwap_IsSlotCurrent(slot))
+            return slot;
+    }
+    return 0xFF;
+}
+
+bool8 TcgQuickSwap_AssignDeckRef(u8 slot, u16 ref)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    bool8 isDefault;
+    u8 deckIndex;
+
+    if (slot >= TCG_QUICK_SWAP_SLOTS || save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return FALSE;
+    TcgQuickSwap_EnsureMigrated();
+    if (!TcgQuickSwap_DecodeDeck(ref, &isDefault, &deckIndex))
+        return FALSE;
+    if (!TcgQuickSwap_CanUseDeck(isDefault, deckIndex))
+        return FALSE;
+    if (save->quickSwapDecks[slot] != 0 && save->quickSwapDecks[slot] != ref)
+        return FALSE;
+    for (u8 i = 0; i < TCG_QUICK_SWAP_SLOTS; i++)
+    {
+        if (i != slot && save->quickSwapDecks[i] == ref)
+        {
+            save->quickSwapDecks[i] = 0;
+            break;
+        }
+    }
+    save->quickSwapDecks[slot] = ref;
+    save->isCurrentDeckDefault = isDefault ? TRUE : FALSE;
+    save->currentDeckIndex = deckIndex;
+    return TRUE;
+}
+
+bool8 TcgQuickSwap_AssignDeck(u8 slot, bool8 isDefault, u8 deckIndex)
+{
+    return TcgQuickSwap_AssignDeckRef(slot, TcgQuickSwap_EncodeDeck(isDefault, deckIndex));
+}
+
+bool8 TcgQuickSwap_SetCurrentSlot(u8 slot)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u16 ref;
+    bool8 isDefault;
+    u8 deckIndex;
+
+    if (slot >= TCG_QUICK_SWAP_SLOTS || save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return FALSE;
+    TcgQuickSwap_EnsureMigrated();
+    ref = save->quickSwapDecks[slot];
+    if (!TcgQuickSwap_DecodeDeck(ref, &isDefault, &deckIndex))
+        return FALSE;
+    save->isCurrentDeckDefault = isDefault ? TRUE : FALSE;
+    save->currentDeckIndex = deckIndex;
+    return TRUE;
+}
+
+u16 TcgQuickSwap_GetSlotCard(u8 slot, u8 pos)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    bool8 isDefault;
+    u8 deckIndex;
+
+    if (pos >= DECK_SIZE || !TcgQuickSwap_GetSlotInfo(slot, &isDefault, &deckIndex))
+        return 0;
+    if (isDefault)
+        return (deckIndex < MAX_DEFAULT_DECKS) ? gDefaultDecks[deckIndex].cards[pos] : 0;
+    save = TcgSave_Get();
+    if (save == NULL || deckIndex >= MAX_CUSTOM_DECKS)
+        return 0;
+    return TcgCustomDeck_GetCard(&save->customDecks[deckIndex], pos);
+}
+
+void SyncQuickSwapDecksToBoxes(void)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+
+    if (gPokemonStoragePtr == NULL)
+        return;
+    for (u8 slot = 0; slot < TCG_QUICK_SWAP_SLOTS; slot++)
+    {
+        bool8 isDefault;
+        u8 deckIndex;
+
+        if (TcgQuickSwap_GetSlotInfo(slot, &isDefault, &deckIndex))
+        {
+            if (isDefault)
+                PopulateBoxWithDefaultDeck(slot, &gDefaultDecks[deckIndex]);
+            else if (save != NULL)
+                PopulateBoxWithCustomDeck(slot, &save->customDecks[deckIndex]);
+        }
+        else
+        {
+            PopulateEmptyQuickSwapBox(slot, slot % TCG_BOX_DEFAULT_WALLPAPER_COUNT);
+        }
     }
 }
 

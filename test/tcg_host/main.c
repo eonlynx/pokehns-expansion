@@ -3203,9 +3203,10 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "u8 deckIdx = GetDefaultDeckIndexForBox(boxId);\n                    if (deckIdx < MAX_DEFAULT_DECKS && pos < DECK_SIZE\n                     && (tcg->unlockedDefaultDecksMask & (1u << deckIdx)))\n                        cardId = gDefaultDecks[deckIdx].cards[pos];") != NULL
            && strstr(summary, "gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS") != NULL
            && strstr(summary, "TcgCustomDeck_GetCard(&tcg->customDecks[boxId], pos)") != NULL
+           && strstr(summary, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n                {\n                    if (boxId < TCG_QUICK_SWAP_SLOTS && pos < DECK_SIZE)\n                        cardId = TcgQuickSwap_GetSlotCard(boxId, pos);\n                }") != NULL
            && strstr(summary, "tcg->isCurrentDeckDefault") != NULL
            && strstr(summary, "CreateTempMonFromCardId(mon, cardId);") != NULL,
-              "box summaries recover legacy deck cards from TcgSaveData using the active PC mode");
+              "box summaries recover legacy deck cards from TcgSaveData using the active PC mode (including quick-swap slots)");
         Check(strstr(summary, "sum->species = SanitizeSpeciesId(GetMonData(mon, MON_DATA_SPECIES));") != NULL
            && strstr(summary, "sum->species2 = SanitizeSpeciesId(GetMonData(mon, MON_DATA_SPECIES_OR_EGG));") != NULL
            && strstr(summary, "if (GetSummaryCardInfo(mon) != NULL)\n        {\n            sum->sanity = 0;\n            sum->isEgg = FALSE;") != NULL,
@@ -3460,9 +3461,12 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
     char *tcgSave = ReadSourceFile("src/tcg_save.c");
     char *decks = ReadSourceFile("src/data/tcg_decks.h");
     char *generator = ReadSourceFile("tools/generate_tcg_data.py");
+    char *globalH = ReadSourceFile("include/global.h");
+    char *markingsSrc = ReadSourceFile("src/mon_markings.c");
 
     Check(storage != NULL && storageHeader != NULL && startMenu != NULL && tcgHeader != NULL
-       && tcgSrc != NULL && tcgSave != NULL && decks != NULL && generator != NULL,
+       && tcgSrc != NULL && tcgSave != NULL && decks != NULL && generator != NULL
+       && globalH != NULL && markingsSrc != NULL,
           "Phase 4B deck PC sources are readable by the host harness");
 
     if (storageHeader != NULL)
@@ -3483,18 +3487,26 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "static bool8 IsPcMainMenuExit(u8 option)") != NULL
            && strstr(storage, "static const u8 sPcMenuTextDefaultDecks[] = _(\"DEFAULT DECKS\");") != NULL
            && strstr(storage, "static const u8 sPcMenuTextCustomDecks[] = _(\"CUSTOM DECKS\");") != NULL
-           && strstr(storage, "static const u8 sPcMenuTextCurrentDeck[] = _(\"CURRENT DECK\");") != NULL
+           && strstr(storage, "static const u8 sPcMenuTextQuickSwap[] = _(\"QUICK SWAP\");") != NULL
+           && strstr(storage, "static const u8 sPcMenuTextCurrentDeck[]") == NULL
+           && strstr(storage, "CURRENT DECK") == NULL
            && strstr(storage, "case OPTION_WITHDRAW:   return sPcMenuTextDefaultDecks;") != NULL
            && strstr(storage, "case OPTION_DEPOSIT:    return sPcMenuTextCustomDecks;") != NULL
-           && strstr(storage, "case OPTION_MOVE_MONS:  return sPcMenuTextCurrentDeck;") != NULL
+           && strstr(storage, "case OPTION_MOVE_MONS:  return sPcMenuTextQuickSwap;") != NULL
            && strstr(storage, "static const u8 sPcMenuDescCustomDecks[] = _(\"Build and edit your own\\n20-card custom decks.\");") != NULL
            && strstr(storage, "case OPTION_WITHDRAW:   return COMPOUND_STRING") == NULL,
-              "TCG mode replaces the PC main menu with four deck options using persistent strings without changing vanilla labels");
+              "TCG mode replaces the PC main menu with DEFAULT/CUSTOM/QUICK SWAP options and removes CURRENT DECK");
         Check(strstr(storage, "if (Tcg_IsModeEnabled())\n            {\n                SyncTcgPokedexFlags();\n                if (task->tInput == OPTION_WITHDRAW)") != NULL
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_DEFAULT_DECKS;\n                    SyncDefaultDecksToBoxes();\n                    SetCurrentBox(gTcgBattleState.pcDefaultBox);\n                    EnterPokeStorage(OPTION_SELECT_MON);") != NULL
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_CUSTOM_DECKS;\n                    SyncCustomDecksToBoxes();\n                    SetCurrentBox(gTcgBattleState.pcCustomBox);\n                    EnterPokeStorage(OPTION_MOVE_MONS);") != NULL
-           && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;\n                    SetCurrentBox(0);\n                    SyncCurrentDeckToBox0();\n                    EnterPokeStorage(OPTION_SELECT_MON);") != NULL,
-              "default/custom/current deck modes sync the right boxes and keep TCG entry behind the mode gate");
+           && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_QUICK_SWAP;\n                    SyncQuickSwapDecksToBoxes();\n                    curSlot = TcgQuickSwap_FindCurrentSlot();\n                    SetCurrentBox((curSlot < TCG_QUICK_SWAP_SLOTS) ? curSlot : 0);\n                    EnterPokeStorage(OPTION_SELECT_MON);") != NULL
+           && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n        {\n            sPreviousBoxOption = OPTION_MOVE_MONS;\n        }") != NULL,
+              "default/custom/quick-swap deck modes sync the right boxes and keep TCG entry behind the mode gate");
+        Check(strstr(tcgHeader, "TCG_PC_MODE_QUICK_SWAP,") != NULL
+           && strstr(tcgHeader, "TCG_PC_MODE_CURRENT_DECK") == NULL
+           && strstr(globalH, "#define TCG_QUICK_SWAP_SLOTS        4") != NULL
+           && strstr(globalH, "u16 quickSwapDecks[TCG_QUICK_SWAP_SLOTS];") != NULL,
+              "quick-swap mode replaces the old current-deck PC mode in the save/state model");
         Check(strstr(storage, "void ShowDeckStorageSystem(MainCallback exitCallback)\n{\n    if (!Tcg_IsModeEnabled())\n    {\n        if (exitCallback != NULL)\n            SetMainCallback2(exitCallback);\n        return;\n    }\n    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;\n    SyncTcgPokedexFlags();\n    SetCurrentBox(0);\n    SyncCurrentDeckToBox0();\n    sPokeStorageExitCallback = exitCallback;\n    sPokeStorageSkipPcEffects = TRUE;\n    EnterPokeStorage(OPTION_SELECT_MON);\n}") != NULL
            && strstr(storage, "static MainCallback sPokeStorageExitCallback = NULL;") != NULL
            && strstr(storage, "static bool8 sPokeStorageSkipPcEffects;") != NULL
@@ -3577,7 +3589,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
             Check(mappingOk && mapped == MAX_DEFAULT_DECKS,
                   "paging exposes every one of the 32 default decks exactly once with no compacted renumbering");
         }
-        Check(strstr(storage, "static u8 GetChooseBoxMenuBoxCount(void)\n{\n    if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n        return MAX_DEFAULT_DECKS;\n    return TOTAL_BOXES_COUNT;\n}") != NULL
+        Check(strstr(storage, "static u8 GetChooseBoxMenuBoxCount(void)\n{\n    if (Tcg_IsModeEnabled())\n    {\n        if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            return MAX_DEFAULT_DECKS;\n        if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n            return TCG_QUICK_SWAP_SLOTS;\n    }\n    return TOTAL_BOXES_COUNT;\n}") != NULL
            && strstr(storage, "static void SetUpDefaultDeckScroll(s8 direction)") != NULL
            && strstr(storage, "SetUpDefaultDeckScroll(1);") != NULL
            && strstr(storage, "SetUpDefaultDeckScroll(-1);") != NULL
@@ -3585,12 +3597,17 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "if (++sChooseBoxMenu->curBox >= count)") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            CreateChooseBoxMenuSprites(GetDefaultDeckIndexForBox(StorageGetCurrentBox()));") != NULL
            && strstr(storage, "u8 newPage = selected / TOTAL_BOXES_COUNT;\n\n                        if (newPage != gTcgBattleState.pcDefaultPage)\n                        {\n                            gTcgBattleState.pcDefaultPage = newPage;\n                            SyncDefaultDecksToBoxes();\n                        }\n                        sStorage->newCurrBoxId = selected % TOTAL_BOXES_COUNT;") != NULL
+           && strstr(storage, "else if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n                {\n                    if (selected == StorageGetCurrentBox())") != NULL
+           && strstr(storage, "static void SetUpQuickSwapScroll(s8 direction)") != NULL
+           && strstr(storage, "SetUpQuickSwapScroll(1);") != NULL
+           && strstr(storage, "SetUpQuickSwapScroll(-1);") != NULL
            && strstr(tcgHeader, "u8 pcDefaultPage;") != NULL
            && strstr(tcgHeader, "static inline u8 TcgDefaultDeckIndexForPageBox") != NULL,
-              "default-deck PC scrolls and Jump cycles all 32 default decks across storage pages while base box navigation stays unchanged");
-        Check(strstr(storage, "u8 deckIdx = GetDefaultDeckIndexForBox(boxId);\n        if (deckIdx < MAX_DEFAULT_DECKS\n         && (tcg->unlockedDefaultDecksMask & (1u << deckIdx))\n         && CanBuildDefaultDeck(deckIdx)") != NULL
+              "default-deck PC scrolls/Jump cycles all 32 default decks and quick-swap cycles its 4 slots");
+        Check(strstr(storage, "if (deckIdx < MAX_DEFAULT_DECKS && TcgQuickSwap_CanUseDeck(TRUE, deckIdx))") != NULL
+           && strstr(tcgSrc, "if (!(save->unlockedDefaultDecksMask & (1u << deckIndex)))\n            return FALSE;\n        return CanBuildDefaultDeck(deckIndex) && ValidateDefaultDeck(&gDefaultDecks[deckIndex]);") != NULL
            && strstr(storage, "u8 deckIdx = GetDefaultDeckIndexForBox(boxId);\n        if (deckIdx < MAX_DEFAULT_DECKS\n         && (tcg->unlockedDefaultDecksMask & (1u << deckIdx)))\n            cardId = gDefaultDecks[deckIdx].cards[pos];") != NULL,
-              "locked canonical default deck slots stay empty and cannot be selected or projected as current");
+              "locked canonical default deck slots stay empty and cannot be quick-swapped or projected as current");
         Check(strstr(tcgHeader, "#define TCG_STANDARD_WALLPAPER_COUNT 16") != NULL
            && strstr(tcgHeader, "#define TCG_BOX_DEFAULT_WALLPAPER_COUNT 4") != NULL
            && strstr(storage, "SetBoxWallpaper(boxId, boxId % (MAX_DEFAULT_WALLPAPER + 1));") != NULL
@@ -3605,29 +3622,35 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
               "TCG deck generator keeps the thematic default wallpapers and standard thematic range");
         Check(strstr(storage, "static const union AnimCmd sAnim_BoxTitle_Right2[] =") != NULL
            && strstr(storage, "sAnim_BoxTitle_Right2") != NULL
-           && strstr(storage, "static bool8 TrySetCurrentDeckFromBox(u8 boxId)") != NULL
-           && strstr(storage, "tcg->isCurrentDeckDefault = TRUE;\n            tcg->currentDeckIndex = deckIdx;") != NULL
-           && strstr(storage, "tcg->isCurrentDeckDefault = FALSE;\n            tcg->currentDeckIndex = boxId;") != NULL
-           && strstr(storage, "static bool8 TcgEditedCurrentDeckIsValid(void)") != NULL,
-              "setting the current deck validates against gDefaultDecks/custom decks and TcgSaveData");
+           && strstr(storage, "static bool8 TcgGetQuickSwapDeckFromBox(u8 boxId, bool8 *isDefault, u8 *deckIndex)") != NULL
+           && strstr(storage, "static void Task_ShowQuickSwapMenu(u8 taskId)") != NULL
+           && strstr(storage, "static bool8 TcgEditedCurrentDeckIsValid(void)") != NULL
+           && strstr(tcgSrc, "u16 TcgQuickSwap_EncodeDeck(bool8 isDefault, u8 deckIndex)") != NULL
+           && strstr(tcgSrc, "bool8 TcgQuickSwap_AssignDeckRef(u8 slot, u16 ref)") != NULL
+           && strstr(tcgSrc, "bool8 TcgQuickSwap_SetCurrentSlot(u8 slot)") != NULL
+           && strstr(tcgSrc, "void SyncQuickSwapDecksToBoxes(void)") != NULL
+           && strstr(tcgSrc, "TcgSave_Get()->quickSwapDecks[0] = TcgQuickSwap_EncodeDeck(TRUE, deckIndex);") != NULL,
+              "quick-swap encoding lives in TcgSaveData and the starter deck seeds the circle slot");
         Check(strstr(storage, "if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n            SaveBoxesToCustomDecks();") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n        SaveBoxesToCustomDecks();") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n    {\n        sStorage->releaseStatusResolved = TRUE;\n        sStorage->canReleaseMon = TRUE;\n        return;\n    }") != NULL,
               "custom deck moves/releases persist to TcgSaveData and can always release cards");
         Check(strstr(storage, "static bool8 TcgDeckPcExitIsAllowed(void)\n{\n    if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n    {\n        SaveBoxesToCustomDecks();\n        return TcgEditedCurrentDeckIsValid();\n    }\n    return TRUE;\n}") != NULL
+           && strstr(storage, "for (slot = 0; slot < TCG_QUICK_SWAP_SLOTS; slot++)\n    {\n        bool8 isDefault;\n        u8 deckIdx;\n\n        if (TcgQuickSwap_GetSlotInfo(slot, &isDefault, &deckIdx)\n         && !isDefault && deckIdx < MAX_CUSTOM_DECKS\n         && !ValidateCustomDeck(&tcg->customDecks[deckIdx]))\n            return FALSE;\n    }") != NULL
            && CountSubstring(storage, "if (!TcgDeckPcExitIsAllowed())\n            {\n                PlaySE(SE_FAILURE);\n                ClearBottomWindow();\n                PrintMessage(MSG_DECK_INVALID);\n                sStorage->state = 5;\n                break;\n            }") >= 2
            && CountSubstring(storage, "ComputerScreenCloseEffect(") == 2
            && strstr(storage, "case 5:\n        if (JOY_NEW(A_BUTTON | B_BUTTON))\n        {\n            ClearBottomWindow();\n            SetPokeStorageTask(Task_PokeStorageMain);\n        }\n        break;") != NULL,
-              "closing via A/B validates an edited custom deck before the screen-close effect and keeps the PC open on failure");
+              "closing via A/B validates edited custom decks (current or in quick swap) before closing; default decks skip exit validation");
         Check(strstr(storage, "static bool8 TryAddCardToCustomDeckBox") == NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        if (itemId == ITEM_NONE || gTcgBattleState.pcStorageMode != TCG_PC_MODE_CUSTOM_DECKS)\n        {\n            gSpecialVar_Result = FALSE;\n            return;\n        }\n        if (TryAddCardToCustomDeckBox(StorageGetCurrentBox(), itemId))") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n                {\n                    if (gSpecialVar_Result == TRUE)\n                    {\n                        PrintMessage(MSG_CARD_ADDED);\n                    }\n                    else\n                    {\n                        u8 failure = TCG_ADD_CARD_INVALID;\n                        Tcg_GetCustomDeckAddCapacity(StorageGetCurrentBox(), gSpecialVar_ItemId, &failure);\n                        PrintMessage(failure == TCG_ADD_CARD_ALREADY_ADDED\n                            ? MSG_CARD_ALREADY_ADDED : MSG_CARD_LIMIT);\n                    }\n                }") != NULL
-           && strstr(storage, "static void HandleTcgAddCards(void)\n{\n    if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n    {\n        if (CountMonsInBox(StorageGetCurrentBox()) >= TCG_DECK_SIZE)\n        {\n            PlaySE(SE_FAILURE);\n            PrintMessage(MSG_DECK_FULL);\n            sStorage->state = MSTATE_WAIT_MSG;\n        }\n        else\n        {\n            PlaySE(SE_SELECT);\n            gTcgBattleState.pcCustomBox = StorageGetCurrentBox();\n            SaveBoxesToCustomDecks();\n            gSpecialVar_ItemId = ITEM_NONE;\n            gSpecialVar_Result = FALSE;\n            SetPokeStorageTask(Task_GiveItemFromBag);\n        }\n    }\n    else\n    {\n        PlaySE(SE_FAILURE);\n        PrintMessage((gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            ? MSG_CANT_ADD_DEFAULT_DECK : MSG_CANT_ADD_CURRENT_DECK);\n        sStorage->state = MSTATE_WAIT_MSG;\n    }\n}") != NULL
+           && strstr(storage, "static void HandleTcgAddCards(void)\n{\n    if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n    {\n        if (CountMonsInBox(StorageGetCurrentBox()) >= TCG_DECK_SIZE)\n        {\n            PlaySE(SE_FAILURE);\n            PrintMessage(MSG_DECK_FULL);\n            sStorage->state = MSTATE_WAIT_MSG;\n        }\n        else\n        {\n            PlaySE(SE_SELECT);\n            gTcgBattleState.pcCustomBox = StorageGetCurrentBox();\n            SaveBoxesToCustomDecks();\n            gSpecialVar_ItemId = ITEM_NONE;\n            gSpecialVar_Result = FALSE;\n            SetPokeStorageTask(Task_GiveItemFromBag);\n        }\n    }\n    else\n    {\n        PlaySE(SE_FAILURE);\n        PrintMessage((gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            ? MSG_CANT_ADD_DEFAULT_DECK : MSG_CANT_ADD_THIS_DECK);\n        sStorage->state = MSTATE_WAIT_MSG;\n    }\n}") != NULL
            && strstr(storage, "case INPUT_ADD_CARDS:\n            HandleTcgAddCards();\n            break;") != NULL
            && strstr(storage, "gSpecialVar_ItemId = ITEM_NONE;\n            gSpecialVar_Result = FALSE;\n            SetPokeStorageTask(Task_GiveItemFromBag);") != NULL,
               "top-left ADD CARDS opens the PC bag only in custom decks and reports Added/Limit messages using TCG save counts");
         Check(strstr(storage, "[MSG_CANT_ADD_DEFAULT_DECK] = {COMPOUND_STRING(\"Can't add to DEFAULT DECK.\"), MSG_VAR_NONE},") != NULL
-           && strstr(storage, "[MSG_CANT_ADD_CURRENT_DECK] = {COMPOUND_STRING(\"Can't add to CURRENT DECK.\"),  MSG_VAR_NONE},") != NULL
+           && strstr(storage, "[MSG_CANT_ADD_THIS_DECK]   = {COMPOUND_STRING(\"Can't add to this DECK.\"),    MSG_VAR_NONE},") != NULL
+           && strstr(storage, "MSG_CANT_ADD_CURRENT_DECK") == NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n                return (cursorPosition == 0) ? INPUT_ADD_CARDS : INPUT_CLOSE_BOX;") != NULL
            && strstr(storage, "static bool8 TcgPcCanAddCards(void)\n{\n    return Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS;\n}") != NULL
            && strstr(storage, "LoadPalette(TcgPcCanAddCards() ? gStorageSystemPartyMenu_Pal : sTcgAddCardsGray_Pal,\n            BG_PLTT_ID(1), PLTT_SIZE_4BPP);") != NULL
@@ -3689,22 +3712,38 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
             free(closeDeck);
             free(addCards);
         }
-        Check(strstr(storage, "case MENU_SET_CURRENT:\n            if (TrySetCurrentDeckFromBox(StorageGetCurrentBox()))") != NULL
+        Check(strstr(storage, "case MENU_QUICK_SWAP:\n            PlaySE(SE_SELECT);\n            ClearBottomWindow();\n            SetPokeStorageTask(Task_ShowQuickSwapMenu);") != NULL
            && strstr(storage, "MENU_ADD_CARDS") == NULL
-           && strstr(storage, "SetMenuText(MENU_SET_CURRENT);\n            SetMenuText(MENU_JUMP);\n            SetMenuText(MENU_WALLPAPER);\n            SetMenuText(MENU_NAME);\n            SetMenuText(MENU_CANCEL);") != NULL,
-              "custom deck title menu orders Set Current, Jump, Wallpaper, Name, Cancel");
+           && strstr(storage, "SetMenuText(MENU_QUICK_SWAP);\n            SetMenuText(MENU_JUMP);\n            SetMenuText(MENU_WALLPAPER);\n            SetMenuText(MENU_NAME);\n            SetMenuText(MENU_CANCEL);") != NULL
+           && strstr(storage, "SetMenuText(MENU_QUICK_SWAP);\n            SetMenuText(MENU_JUMP);\n            SetMenuText(MENU_CANCEL);") != NULL
+           && strstr(storage, "[MENU_QUICK_SWAP]  = COMPOUND_STRING(\"QUICK SWAP\"),") != NULL
+           && strstr(storage, "SET CURRENT") == NULL,
+              "default/custom deck title menus replace SET CURRENT with QUICK SWAP and open the quick-swap icon menu");
+        Check(strstr(storage, "[MSG_QUICK_SWAP_CHOOSE]    = {COMPOUND_STRING(\"Choose a QUICK SWAP icon.\"), MSG_VAR_NONE},") != NULL
+           && strstr(storage, "[MSG_QUICK_SWAP_OCCUPIED]  = {COMPOUND_STRING(\"That QUICK SWAP slot is\\nalready occupied!\"), MSG_VAR_NONE},") != NULL
+           && strstr(storage, "OpenTcgQuickSwapMenu(sStorage->markMenu.quickSwapStates, PALTAG_QUICK_SWAP_RED, 0xb0, 0x10);") != NULL
+           && strstr(storage, "TcgQuickSwap_AssignDeckRef(slot, sStorage->quickSwapTargetRef)") != NULL
+           && strstr(storage, "else if (ref == targetRef && TcgQuickSwap_IsSlotCurrent(slot))\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_CURRENT;\n        else\n            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;") != NULL
+           && strstr(storage, "case QUICK_SWAP_INPUT_OCCUPIED:\n" ) == NULL
+           && strstr(storage, "else if (input == QUICK_SWAP_INPUT_OCCUPIED)\n            {\n                PlaySE(SE_FAILURE);\n                PrintMessage(MSG_QUICK_SWAP_OCCUPIED);\n            }") != NULL
+           && strstr(storage, "if (TcgQuickSwap_AssignDeckRef(slot, sStorage->quickSwapTargetRef))\n                {\n                    SetQuickSwapMenuStates(sStorage->quickSwapTargetRef);\n                    PlaySE(SE_SELECT);\n                    PrintMessage(MSG_DECK_SET_CURRENT);\n                }") != NULL
+           && strstr(markingsSrc, "static const u16 sQuickSwapRed_Pal[16]") != NULL
+           && strstr(markingsSrc, "void OpenTcgQuickSwapMenu(const u8 *states, u16 redPaletteTag, s16 x, s16 y)") != NULL
+           && strstr(markingsSrc, "u8 HandleTcgQuickSwapMenuInput(u8 *selectedSlot)") != NULL
+           && strstr(markingsSrc, "if (state == QUICK_SWAP_SLOT_OCCUPIED && sMenu->quickSwapRedPaletteLoaded)\n                sprite->oam.paletteNum = sMenu->quickSwapRedPaletteSlot;") != NULL,
+              "quick-swap menu shows gray available slots, red occupied slots, and black current slot; red reports occupied");
         Check(strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        if (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
-           && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
+           && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS\n              || gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
            && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n        {\n            if (sIsMonBeingMoved)") != NULL
            && strstr(storage, "SetMenuText(MENU_WITHDRAW);\n                SetMenuText(MENU_CANCEL);\n                return TRUE;") != NULL
            && strstr(storage, "if (species == SPECIES_NONE)\n                    return FALSE;\n                SetMenuText(MENU_MOVE);\n                SetMenuText(MENU_SUMMARY);\n                SetMenuText(MENU_WITHDRAW);\n                SetMenuText(MENU_CANCEL);") != NULL
-           && strstr(storage, "SetMenuText(MENU_MOVE);\n                    SetMenuText(MENU_SUMMARY);\n                    SetMenuText(MENU_SET_CURRENT);\n                    SetMenuText(MENU_RELEASE);") == NULL,
-              "empty card slots do nothing; custom card menu is Move, Summary, Withdraw, Cancel and SET CURRENT is title-only");
+           && strstr(storage, "SetMenuText(MENU_MOVE);\n                    SetMenuText(MENU_SUMMARY);\n                    SetMenuText(MENU_QUICK_SWAP);\n                    SetMenuText(MENU_RELEASE);") == NULL,
+              "empty card slots do nothing; custom card menu is Move, Summary, Withdraw, Cancel and QUICK SWAP is title-only");
         Check(strstr(storage, "[MSG_DECK_LOCKED]          = {COMPOUND_STRING(\"You need to unlock\\nthis DECK first.\"), MSG_VAR_NONE},") != NULL
-           && strstr(storage, "static u8 GetDeckSetCurrentFailureMessage(u8 boxId)") != NULL
+           && strstr(storage, "static u8 GetDeckQuickSwapFailureMessage(u8 boxId)") != NULL
            && strstr(storage, "if (deckIdx < MAX_DEFAULT_DECKS\n         && !(tcg->unlockedDefaultDecksMask & (1u << deckIdx)))\n            return MSG_DECK_LOCKED;") != NULL
-           && CountSubstring(storage, "PrintMessage(GetDeckSetCurrentFailureMessage(StorageGetCurrentBox()));") >= 2,
-              "Set Current reports a locked-default-deck message separately from the custom-deck validity error");
+           && CountSubstring(storage, "PrintMessage(GetDeckQuickSwapFailureMessage(StorageGetCurrentBox()));") >= 2,
+              "Quick Swap reports a locked-default-deck message separately from the custom-deck validity error");
         Check(strstr(storage, "static u8 WrapStorageMessageText(u8 *text, u32 maxWidthPx)") != NULL
            && strstr(storage, "static void SetStorageMessageWindowLines(u8 lines)") != NULL
            && strstr(storage, "lines = WrapStorageMessageText(sStorage->messageText, WindowWidthPx(WIN_MESSAGE));\n    SetStorageMessageWindowLines(lines);") != NULL
@@ -3718,16 +3757,19 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "    case 2:\n        ReleaseMon();\n        RefreshDisplayMonData();\n        SetPokeStorageTask(Task_PokeStorageMain);\n        break;\n    }\n}") != NULL
            && strstr(storage, "SetReleaseMon(mode, sCursorPosition, RELEASE_ANIM_WITHDRAW);") != NULL,
               "custom-deck Withdraw runs the release animation at 2x speed without release prompts/messages");
-        Check(strstr(storage, "static bool8 TcgPcIsSingleDeckView(void)") != NULL
+        Check(strstr(storage, "static bool8 TcgPcIsSingleDeckView(void)\n{\n    return Tcg_IsModeEnabled()\n        && gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY;\n}") != NULL
            && strstr(storage, "if (TcgPcIsSingleDeckView())\n    {\n        sStorage->arrowSprites[0] = NULL;\n        sStorage->arrowSprites[1] = NULL;\n        return;\n    }") != NULL
            && strstr(storage, "if (sStorage->arrowSprites[0] == NULL || sStorage->arrowSprites[1] == NULL)\n        return;") != NULL,
-              "single-deck TCG views (current deck, start menu DECK, battle DECK) hide the box scroll arrows");
-        Check(strstr(storage, "if (Tcg_IsModeEnabled())\n        {\n            // TCG deck PC has no marking menu or Move Items item sprites.\n            break;\n        }") != NULL
+              "single-deck TCG views (start menu DECK, battle DECK) hide the box scroll arrows while PC quick-swap shows them");
+        Check(strstr(storage, "if (sStorage->boxOption != OPTION_MOVE_ITEMS)\n        {\n            sStorage->markMenu.baseTileTag = GFXTAG_MARKING_MENU;\n            sStorage->markMenu.basePaletteTag = PALTAG_MARKING_MENU;\n            InitMonMarkingsMenu(&sStorage->markMenu);\n            sStorage->markMenu.quickSwapRedPaletteTag = PALTAG_QUICK_SWAP_RED;") != NULL
+           && strstr(storage, "TCG deck PC has no marking menu") == NULL
+           && strstr(storage, "PALTAG_MARKING_MENU_2, // Used implicitly by CreateMonMarkingsMenuSprites") != NULL
+           && strstr(storage, "PALTAG_QUICK_SWAP_RED,") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        CreateTcgTypeIconSprite();\n        return;\n    }") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        UpdateTcgTypeIconDisplay();\n    }\n    else if (sStorage->markingComboSprite != NULL)\n    {\n        if (sStorage->displayMonSpecies != SPECIES_NONE)") != NULL
            && strstr(storage, "sInPartyMenu = (!Tcg_IsModeEnabled() && sStorage->boxOption == OPTION_DEPOSIT);") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled() || sStorage->boxOption != OPTION_DEPOSIT)\n        sCursorArea = CURSOR_AREA_IN_BOX;") != NULL,
-              "TCG PC swaps markings for the card type icon and skips the marking menu/Item-Move sprites while keeping the cursor out of the hidden party column");
+              "TCG PC swaps markings for the card type icon while buffering the marking menu for quick swap and keeping the cursor out of the hidden party column");
         Check(strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Grass[]    = INCBIN_U8(\"graphics/types/grass.4bpp\");") != NULL
            && strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Normal[]   = INCBIN_U8(\"graphics/types/normal.4bpp\");") != NULL
            && strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Trainer[]  = INCBIN_U8(\"graphics/types/trainer.4bpp\");") != NULL
@@ -3774,6 +3816,8 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "s16 bgX = Tcg_IsModeEnabled() ? (2 + 29 * x) : (24 * x);") != NULL
            && strstr(storage, "u8 boxPosition = (GetStorageColumns() * i) + sMultiMove->minColumn;") != NULL,
               "box icons, cursor, columns and multi-move geometry follow the TCG 29x30 5x4 layout while vanilla keeps 24x24 6x5");
+        Check(strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n    {\n        cardId = TcgQuickSwap_GetSlotCard(boxId, pos);\n    }") != NULL,
+              "quick-swap PC card projections read cards from the referenced quick-swap slot");
         Check(strstr(storage, "static u16 GetBoxCardIdWithFallback(u8 boxId, u8 pos)") != NULL
            && strstr(storage, "sStorage->displayMonCardId = GetMonCardId(mon);") != NULL
            && strstr(storage, "sStorage->displayMonCardId = GetBoxCardIdWithFallback(StorageGetCurrentBox(), sCursorPosition);") != NULL
@@ -3834,6 +3878,8 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
     free(tcgSave);
     free(decks);
     free(generator);
+    free(globalH);
+    free(markingsSrc);
 }
 
 static void TestTcgPhase4CMusicInHost(void)
@@ -4958,6 +5004,7 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
     char *tcgSaveSrc = ReadSourceFile("src/tcg_save.c");
     char *labSrc = ReadSourceFile("data/maps/NewBarkTown_Lab_hns/scripts.inc");
     char *sharedSrc = ReadSourceFile("data/scripts/tcg_hns.inc");
+    char *nurseScript = ReadSourceFile("data/scripts/pkmn_center_nurse.inc");
     char *eventScripts = ReadSourceFile("data/event_scripts.s");
     char *globalH = ReadSourceFile("include/global.h");
     char *shopSrc = ReadSourceFile("src/shop.c");
@@ -5016,20 +5063,19 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
     static const char *const untouchedScripts[] = {
         "data/maps/PalletTown_ProfessorOaksLab_Frlg/scripts.inc",
         "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
-        "data/scripts/pkmn_center_nurse.inc",
         "data/scripts/pc.inc",
     };
 
     Check(worldSrc != NULL && worldHeader != NULL && storySrc != NULL && tcgSrc != NULL
-       && tcgSaveSrc != NULL && labSrc != NULL && sharedSrc != NULL && eventScripts != NULL
-       && globalH != NULL && shopSrc != NULL,
+       && tcgSaveSrc != NULL && labSrc != NULL && sharedSrc != NULL && nurseScript != NULL
+       && eventScripts != NULL && globalH != NULL && shopSrc != NULL,
           "Phase 6 HnS TCG sources and scripts are readable by the host harness");
     if (worldSrc == NULL || worldHeader == NULL || storySrc == NULL || tcgSrc == NULL
-     || tcgSaveSrc == NULL || labSrc == NULL || sharedSrc == NULL || eventScripts == NULL
-     || globalH == NULL || shopSrc == NULL)
+     || tcgSaveSrc == NULL || labSrc == NULL || sharedSrc == NULL || nurseScript == NULL
+     || eventScripts == NULL || globalH == NULL || shopSrc == NULL)
     {
         free(worldSrc); free(worldHeader); free(storySrc); free(tcgSrc); free(tcgSaveSrc);
-        free(labSrc); free(sharedSrc); free(eventScripts); free(globalH); free(shopSrc);
+        free(labSrc); free(sharedSrc); free(nurseScript); free(eventScripts); free(globalH); free(shopSrc);
         return;
     }
 
@@ -5242,9 +5288,25 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(storySrc, "TcgHns_Script_ClaimStarterPack") != NULL
        && strstr(storySrc, "TcgHns_AddOpenedPackToCollection") != NULL,
           "HnS story, rival and gym natives are wired to the TCG collection");
+    Check(strstr(nurseScript, ".if IS_HNS\n\tcallnative TcgHns_Script_IsModeActive\n\tgoto_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_PkmnCenterNurse\n.endif") != NULL
+       && strstr(nurseScript, "msgbox gText_WouldYouLikeToRestYourPkmn, MSGBOX_YESNO") != NULL
+       && strstr(nurseScript, "special HealPlayerParty") != NULL,
+          "vanilla nurse healing stays untouched outside TCG mode and routes TCG saves to the quick-swap nurse");
+    Check(strstr(sharedSrc, "TcgHns_EventScript_PkmnCenterNurse::\nTcgHns_EventScript_PkmnCenterNurse_Ask::\n\tmessage TcgHns_Text_NurseQuickSwapAsk\n\twaitmessage\n\tmultichoice 17, 6, MULTI_TCG_QUICK_SWAP, FALSE") != NULL
+       && strstr(sharedSrc, "callnative TcgHns_Script_SetQuickSwapCurrent\n\tgoto_if_eq VAR_RESULT, FALSE, TcgHns_EventScript_PkmnCenterNurse_Empty\n\tgoto TcgHns_EventScript_PkmnCenterNurse_Heal") != NULL
+       && strstr(sharedSrc, "dofieldeffect FLDEFF_POKECENTER_HEAL\n\twaitfieldeffect FLDEFF_POKECENTER_HEAL") != NULL
+       && strstr(sharedSrc, "TcgHns_Text_NurseQuickSwapAsk:\n\t.string \"Hello, and welcome to\\n\"\n\t.string \"the POKéMON CENTER.\\p\"\n\t.string \"We can switch your current deck\\n\"\n\t.string \"to a QUICK SWAP deck for you.\\p\"") != NULL
+       && strstr(sharedSrc, "We restore your tired") == NULL
+       && strstr(storySrc, "void TcgHns_Script_SetQuickSwapCurrent(struct ScriptContext *ctx)") != NULL
+       && strstr(storySrc, "if (!TcgQuickSwap_SetCurrentSlot(slot))\n        return;") != NULL,
+          "TCG nurse greets exactly like the vanilla nurse, asks which quick-swap symbol should be current, and plays the heal animation");
+    Check(strstr(sharedSrc, "MultichoiceList_TcgQuickSwap") == NULL
+       && strstr(ReadSourceFile("src/data/script_menu.h"), "MultichoiceList_TcgQuickSwap[] =\n{\n    {COMPOUND_STRING(\"{EMOJI_CIRCLE} CIRCLE\")},\n    {COMPOUND_STRING(\"{EMOJI_SQUARE} SQUARE\")},\n    {COMPOUND_STRING(\"{EMOJI_TRIANGLE} TRIANGLE\")},\n    {COMPOUND_STRING(\"{EMOJI_HEART} HEART\")},\n};") != NULL
+       && strstr(ReadSourceFile("include/constants/script_menu.h"), "#define MULTI_TCG_QUICK_SWAP               178") != NULL,
+          "nurse quick-swap multichoice lists circle, square, triangle and heart symbols in slot order");
 
     free(worldSrc); free(worldHeader); free(storySrc); free(tcgSrc); free(tcgSaveSrc);
-    free(labSrc); free(sharedSrc); free(eventScripts); free(globalH); free(shopSrc);
+    free(labSrc); free(sharedSrc); free(nurseScript); free(eventScripts); free(globalH); free(shopSrc);
 }
 
 static void TestVanillaModeDataIsolationInHost(void)

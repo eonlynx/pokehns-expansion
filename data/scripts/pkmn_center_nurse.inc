@@ -1,6 +1,10 @@
 Common_EventScript_PkmnCenterNurse::
 	lock
 	faceplayer
+.if IS_HNS
+	callnative TcgHns_Script_IsModeActive
+	goto_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_PkmnCenterNurse
+.endif
 	setvar VAR_0x8004, 0
 	specialvar VAR_RESULT, IsPokecenterChallengeActivated
     goto_if_eq VAR_RESULT, TRUE, EventScript_PkmnCenterNurse_PkmnCenterChallenge_NoVisits

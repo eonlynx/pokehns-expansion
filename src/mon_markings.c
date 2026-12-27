@@ -9,6 +9,7 @@
 #include "sound.h"
 #include "sprite.h"
 #include "text_window.h"
+#include "constants/rgb.h"
 
 #define ANIM_CURSOR (NUM_MON_MARKINGS * 2)
 #define ANIM_TEXT   (ANIM_CURSOR + 1)
@@ -24,6 +25,12 @@ static struct Sprite *CreateMarkingComboSprite(u16, u16, const u16 *, u16);
 
 static const u16 sMonMarkings_Pal[] = INCBIN_U16("graphics/interface/mon_markings.gbapal");
 static const ALIGNED(4) u8 sMonMarkings_Gfx[] = INCBIN_U8("graphics/interface/mon_markings.4bpp"); // Alignment needed for dma copy
+static const u16 sQuickSwapRed_Pal[16] =
+{
+    [1] = RGB(31, 31, 31),
+    [2] = RGB(31, 4, 4),
+    [7] = RGB(16, 2, 2),
+};
 
 static const struct OamData sOamData_MenuWindow =
 {
@@ -290,6 +297,13 @@ static EWRAM_DATA struct MonMarkingsMenu *sMenu = NULL;
 void InitMonMarkingsMenu(struct MonMarkingsMenu *ptr)
 {
     sMenu = ptr;
+    sMenu->quickSwapMode = FALSE;
+    sMenu->quickSwapSelected = 0;
+    sMenu->quickSwapRedPaletteLoaded = FALSE;
+    sMenu->quickSwapNormalPaletteSlot = 0xFF;
+    sMenu->quickSwapRedPaletteSlot = 0xFF;
+    sMenu->quickSwapRedPaletteTag = 0;
+    memset(sMenu->quickSwapStates, 0, sizeof(sMenu->quickSwapStates));
 }
 
 static void BufferMenuWindowTiles(void)
@@ -349,9 +363,31 @@ void OpenMonMarkingsMenu(u8 markings, s16 x, s16 y)
 {
     u16 i;
     sMenu->cursorPos = 0;
+    sMenu->quickSwapMode = FALSE;
     sMenu->markings = markings;
     for (i = 0; i < NUM_MON_MARKINGS; i++)
         sMenu->markingsArray[i] = (sMenu->markings >> i) & 1;
+    CreateMonMarkingsMenuSprites(x, y, sMenu->baseTileTag, sMenu->basePaletteTag);
+}
+
+void OpenTcgQuickSwapMenu(const u8 *states, u16 redPaletteTag, s16 x, s16 y)
+{
+    u16 i;
+    sMenu->cursorPos = 0;
+    sMenu->quickSwapMode = TRUE;
+    sMenu->quickSwapSelected = 0;
+    sMenu->quickSwapRedPaletteTag = redPaletteTag;
+    sMenu->quickSwapRedPaletteLoaded = FALSE;
+    sMenu->quickSwapRedPaletteSlot = 0xFF;
+    sMenu->markings = 0;
+    for (i = 0; i < NUM_MON_MARKINGS; i++)
+    {
+        u8 state = (states != NULL) ? states[i] : QUICK_SWAP_SLOT_AVAILABLE;
+        sMenu->quickSwapStates[i] = state;
+        sMenu->markingsArray[i] = (state != QUICK_SWAP_SLOT_AVAILABLE);
+        if (sMenu->markingsArray[i])
+            sMenu->markings |= (1 << i);
+    }
     CreateMonMarkingsMenuSprites(x, y, sMenu->baseTileTag, sMenu->basePaletteTag);
 }
 
@@ -364,6 +400,13 @@ void FreeMonMarkingsMenu(void)
         FreeSpriteTilesByTag(sMenu->baseTileTag + i);
         FreeSpritePaletteByTag(sMenu->basePaletteTag + i);
     }
+    if (sMenu->quickSwapMode && sMenu->quickSwapRedPaletteLoaded)
+    {
+        FreeSpritePaletteByTag(sMenu->quickSwapRedPaletteTag);
+        sMenu->quickSwapRedPaletteLoaded = FALSE;
+        sMenu->quickSwapRedPaletteSlot = 0xFF;
+    }
+    sMenu->quickSwapMode = FALSE;
     for (i = 0; i < ARRAY_COUNT(sMenu->windowSprites); i++)
     {
         if (!sMenu->windowSprites[i])
@@ -438,6 +481,50 @@ bool8 HandleMonMarkingsMenuInput(void)
     return TRUE;
 }
 
+u8 HandleTcgQuickSwapMenuInput(u8 *selectedSlot)
+{
+    if (selectedSlot != NULL)
+        *selectedSlot = 0xFF;
+
+    if (JOY_NEW(DPAD_UP))
+    {
+        PlaySE(SE_SELECT);
+        if (--sMenu->cursorPos < 0)
+            sMenu->cursorPos = NUM_MON_MARKINGS - 1;
+        return QUICK_SWAP_INPUT_NONE;
+    }
+
+    if (JOY_NEW(DPAD_DOWN))
+    {
+        PlaySE(SE_SELECT);
+        if (++sMenu->cursorPos >= NUM_MON_MARKINGS)
+            sMenu->cursorPos = 0;
+        return QUICK_SWAP_INPUT_NONE;
+    }
+
+    if (JOY_NEW(A_BUTTON))
+    {
+        u8 state = sMenu->quickSwapStates[sMenu->cursorPos];
+
+        if (state == QUICK_SWAP_SLOT_OCCUPIED)
+            return QUICK_SWAP_INPUT_OCCUPIED;
+        sMenu->quickSwapSelected = sMenu->cursorPos;
+        if (selectedSlot != NULL)
+            *selectedSlot = sMenu->cursorPos;
+        if (state == QUICK_SWAP_SLOT_AVAILABLE)
+            return QUICK_SWAP_INPUT_AVAILABLE;
+        return QUICK_SWAP_INPUT_CURRENT;
+    }
+
+    if (JOY_NEW(B_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        return QUICK_SWAP_INPUT_CANCEL;
+    }
+
+    return QUICK_SWAP_INPUT_NONE;
+}
+
 #define sMarkingId data[0]
 #define sCursorYOffset data[0]
 
@@ -453,12 +540,8 @@ static void CreateMonMarkingsMenuSprites(s16 x, s16 y, u16 baseTileTag, u16 base
         {}
     };
 
-    struct SpritePalette palettes[] =
-    {
-        { sMenu->framePalette, basePaletteTag },
-        { gMonMarkingsMenu_Pal, basePaletteTag + 1},
-        {}
-    };
+    struct SpritePalette palettes[4] = {};
+    u32 paletteCount = 0;
 
     struct SpriteTemplate template =
     {
@@ -469,8 +552,27 @@ static void CreateMonMarkingsMenuSprites(s16 x, s16 y, u16 baseTileTag, u16 base
         .callback = SpriteCB_Dummy,
     };
 
+    palettes[paletteCount].data = sMenu->framePalette;
+    palettes[paletteCount].tag = basePaletteTag;
+    paletteCount++;
+    palettes[paletteCount].data = gMonMarkingsMenu_Pal;
+    palettes[paletteCount].tag = basePaletteTag + 1;
+    paletteCount++;
+    if (sMenu->quickSwapMode)
+    {
+        palettes[paletteCount].data = sQuickSwapRed_Pal;
+        palettes[paletteCount].tag = sMenu->quickSwapRedPaletteTag;
+        paletteCount++;
+    }
+
     LoadSpriteSheets(sheets);
     LoadSpritePalettes(palettes);
+    sMenu->quickSwapNormalPaletteSlot = IndexOfSpritePaletteTag(basePaletteTag + 1);
+    if (sMenu->quickSwapMode)
+    {
+        sMenu->quickSwapRedPaletteSlot = IndexOfSpritePaletteTag(sMenu->quickSwapRedPaletteTag);
+        sMenu->quickSwapRedPaletteLoaded = (sMenu->quickSwapRedPaletteSlot != 0xFF);
+    }
 
     // Create window sprites
     for (i = 0; i < ARRAY_COUNT(sMenu->windowSprites); i++)
@@ -510,22 +612,22 @@ static void CreateMonMarkingsMenuSprites(s16 x, s16 y, u16 baseTileTag, u16 base
         }
     }
 
-    // Create OK/Cancel text sprite
-    template.callback = SpriteCallbackDummy;
-    spriteId = CreateSprite(&template, 0, 0, 0);
-    if (spriteId != MAX_SPRITES)
+    // Create OK/Cancel text sprite (quick-swap menus use the four icons only)
+    sMenu->textSprite = NULL;
+    if (!sMenu->quickSwapMode)
     {
-        sMenu->textSprite = &gSprites[spriteId];
-        sMenu->textSprite->oam.shape = SPRITE_SHAPE(32x32);
-        sMenu->textSprite->oam.size = SPRITE_SIZE(32x32);
-        StartSpriteAnim(sMenu->textSprite, ANIM_TEXT);
-        sMenu->textSprite->x = x + 32;
-        sMenu->textSprite->y = y + 80;
-        CalcCenterToCornerVec(sMenu->textSprite, SPRITE_SHAPE(32x16), SPRITE_SIZE(32x16), ST_OAM_AFFINE_OFF);
-    }
-    else
-    {
-        sMenu->textSprite = NULL;
+        template.callback = SpriteCallbackDummy;
+        spriteId = CreateSprite(&template, 0, 0, 0);
+        if (spriteId != MAX_SPRITES)
+        {
+            sMenu->textSprite = &gSprites[spriteId];
+            sMenu->textSprite->oam.shape = SPRITE_SHAPE(32x32);
+            sMenu->textSprite->oam.size = SPRITE_SIZE(32x32);
+            StartSpriteAnim(sMenu->textSprite, ANIM_TEXT);
+            sMenu->textSprite->x = x + 32;
+            sMenu->textSprite->y = y + 80;
+            CalcCenterToCornerVec(sMenu->textSprite, SPRITE_SHAPE(32x16), SPRITE_SIZE(32x16), ST_OAM_AFFINE_OFF);
+        }
     }
 
     // Create cursor sprite
@@ -549,6 +651,26 @@ static void SpriteCB_Dummy(struct Sprite *sprite)
 
 static void SpriteCB_Marking(struct Sprite *sprite)
 {
+    if (sMenu->quickSwapMode)
+    {
+        u8 state = sMenu->quickSwapStates[sprite->sMarkingId];
+
+        if (state == QUICK_SWAP_SLOT_AVAILABLE)
+        {
+            StartSpriteAnim(sprite, 2 * sprite->sMarkingId);
+            if (sMenu->quickSwapNormalPaletteSlot != 0xFF)
+                sprite->oam.paletteNum = sMenu->quickSwapNormalPaletteSlot;
+        }
+        else
+        {
+            StartSpriteAnim(sprite, 2 * sprite->sMarkingId + 1);
+            if (state == QUICK_SWAP_SLOT_OCCUPIED && sMenu->quickSwapRedPaletteLoaded)
+                sprite->oam.paletteNum = sMenu->quickSwapRedPaletteSlot;
+            else if (sMenu->quickSwapNormalPaletteSlot != 0xFF)
+                sprite->oam.paletteNum = sMenu->quickSwapNormalPaletteSlot;
+        }
+        return;
+    }
     if (sMenu->markingsArray[sprite->sMarkingId])
         StartSpriteAnim(sprite, 2 * sprite->sMarkingId + 1); // Set marking 'on'
     else

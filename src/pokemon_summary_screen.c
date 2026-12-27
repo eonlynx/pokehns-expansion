@@ -1773,6 +1773,11 @@ static void CopyMonToSummaryStruct(struct Pokemon *mon)
                     if (boxId < MAX_CUSTOM_DECKS && pos < DECK_SIZE)
                         cardId = TcgCustomDeck_GetCard(&tcg->customDecks[boxId], pos);
                 }
+                else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)
+                {
+                    if (boxId < TCG_QUICK_SWAP_SLOTS && pos < DECK_SIZE)
+                        cardId = TcgQuickSwap_GetSlotCard(boxId, pos);
+                }
                 else
                 {
                     const u16 *deckCards = NULL;

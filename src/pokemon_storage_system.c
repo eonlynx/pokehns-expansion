@@ -88,8 +88,7 @@ static bool8 TcgPcCanAddCards(void)
 static bool8 TcgPcIsSingleDeckView(void)
 {
     return Tcg_IsModeEnabled()
-        && (gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY
-         || gTcgBattleState.pcStorageMode == TCG_PC_MODE_CURRENT_DECK);
+        && gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY;
 }
 
 // PC main menu options
@@ -149,6 +148,8 @@ enum {
     MSG_NUZLOCKE_FAINTED,
     MSG_ONE_TYPE_BLOCKED,
     MSG_DECK_SET_CURRENT,
+    MSG_QUICK_SWAP_CHOOSE,
+    MSG_QUICK_SWAP_OCCUPIED,
     MSG_DECK_INVALID,
     MSG_DECK_LOCKED,
     MSG_DECK_FULL,
@@ -161,7 +162,7 @@ enum {
     MSG_DEPOSIT_IN_WHICH_DECK,
     MSG_DECK_IS_FULL,
     MSG_CANT_ADD_DEFAULT_DECK,
-    MSG_CANT_ADD_CURRENT_DECK,
+    MSG_CANT_ADD_THIS_DECK,
 };
 
 // IDs for how to resolve variables in the above messages
@@ -218,7 +219,7 @@ enum {
     MENU_MACHINE,
     MENU_SIMPLE,
     MENU_SELECT,
-    MENU_SET_CURRENT,
+    MENU_QUICK_SWAP,
 };
 #define MENU_WALLPAPER_SETS_START MENU_SCENERY_1
 #define MENU_WALLPAPERS_START MENU_FOREST
@@ -305,7 +306,9 @@ enum {
     PALTAG_ITEM_ICON_1, // Used implicitly in CreateItemIconSprites
     PALTAG_ITEM_ICON_2, // Used implicitly in CreateItemIconSprites
     PALTAG_MARKING_MENU,
+    PALTAG_MARKING_MENU_2, // Used implicitly by CreateMonMarkingsMenuSprites
     PALTAG_TCG_TYPE_ICON,
+    PALTAG_QUICK_SWAP_RED,
 };
 
 enum {
@@ -561,6 +564,7 @@ struct PokemonStorageSystemData
     const u8 *tcgTypeIconGfx;
     u8 tcgTypeIconPalSlot;
     struct MonMarkingsMenu markMenu;
+    u16 quickSwapTargetRef;
     struct ChooseBoxMenu chooseBoxMenu;
     struct Pokemon movingMon;
     struct Pokemon tempMon;
@@ -646,6 +650,7 @@ static void Task_GiveItemFromBag(u8);
 static void Task_ItemToBag(u8);
 static void Task_TakeItemForMoving(u8);
 static void Task_ShowMarkMenu(u8);
+static void Task_ShowQuickSwapMenu(u8);
 static void Task_ShowMonSummary(u8);
 static void Task_ReleaseMon(u8);
 static void Task_TcgWithdrawCard(u8);
@@ -866,8 +871,10 @@ static void SetUpScrollToBox(u8);
 static bool8 ScrollToBox(void);
 static s8 DetermineBoxScrollDirection(u8);
 static void SetCurrentBox(u8);
-static bool8 TrySetCurrentDeckFromBox(u8 boxId);
-static u8 GetDeckSetCurrentFailureMessage(u8 boxId);
+static bool8 TcgGetQuickSwapDeckFromBox(u8 boxId, bool8 *isDefault, u8 *deckIndex);
+static u8 GetDeckQuickSwapFailureMessage(u8 boxId);
+static void SetQuickSwapMenuStates(u16 targetRef);
+static const u8 *GetQuickSwapDeckDisplayName(u8 slot);
 static struct BoxPokemon *GetCursorBoxMon(void);
 
 // Misc
@@ -960,10 +967,10 @@ static bool8 IsPcMainMenuExit(u8 option)
 
 static const u8 sPcMenuTextDefaultDecks[] = _("DEFAULT DECKS");
 static const u8 sPcMenuTextCustomDecks[] = _("CUSTOM DECKS");
-static const u8 sPcMenuTextCurrentDeck[] = _("CURRENT DECK");
+static const u8 sPcMenuTextQuickSwap[] = _("QUICK SWAP");
 static const u8 sPcMenuDescDefaultDecks[] = _("View and select unlocked\ndefault decks.");
 static const u8 sPcMenuDescCustomDecks[] = _("Build and edit your own\n20-card custom decks.");
-static const u8 sPcMenuDescCurrentDeck[] = _("View the 20 cards in your\ncurrent active deck.");
+static const u8 sPcMenuDescQuickSwap[] = _("View the decks in your\nQUICK SWAP slots.");
 
 static const u8 *GetPcMainMenuText(u8 option)
 {
@@ -974,7 +981,7 @@ static const u8 *GetPcMainMenuText(u8 option)
     {
     case OPTION_WITHDRAW:   return sPcMenuTextDefaultDecks;
     case OPTION_DEPOSIT:    return sPcMenuTextCustomDecks;
-    case OPTION_MOVE_MONS:  return sPcMenuTextCurrentDeck;
+    case OPTION_MOVE_MONS:  return sPcMenuTextQuickSwap;
     default:                return sMainMenuTexts[OPTION_EXIT].text;
     }
 }
@@ -988,7 +995,7 @@ static const u8 *GetPcMainMenuDesc(u8 option)
     {
     case OPTION_WITHDRAW:   return sPcMenuDescDefaultDecks;
     case OPTION_DEPOSIT:    return sPcMenuDescCustomDecks;
-    case OPTION_MOVE_MONS:  return sPcMenuDescCurrentDeck;
+    case OPTION_MOVE_MONS:  return sPcMenuDescQuickSwap;
     default:                return sMainMenuTexts[OPTION_EXIT].desc;
     }
 }
@@ -1218,7 +1225,9 @@ static const struct StorageMessage sMessages[] =
     [MSG_CANT_STORE_MAIL]      = {COMPOUND_STRING("MAIL can't be stored!"),      MSG_VAR_NONE},
     [MSG_NUZLOCKE_FAINTED]     = {COMPOUND_STRING("fainted in Nuzlocke!"),       MSG_VAR_NONE},
     [MSG_ONE_TYPE_BLOCKED]     = {COMPOUND_STRING("Wrong type!"), MSG_VAR_NONE},
-    [MSG_DECK_SET_CURRENT]     = {COMPOUND_STRING("Set as CURRENT DECK!"),       MSG_VAR_NONE},
+    [MSG_DECK_SET_CURRENT]     = {COMPOUND_STRING("Set as current deck!"),       MSG_VAR_NONE},
+    [MSG_QUICK_SWAP_CHOOSE]    = {COMPOUND_STRING("Choose a QUICK SWAP icon."), MSG_VAR_NONE},
+    [MSG_QUICK_SWAP_OCCUPIED]  = {COMPOUND_STRING("That QUICK SWAP slot is\nalready occupied!"), MSG_VAR_NONE},
     [MSG_DECK_INVALID]         = {COMPOUND_STRING("Need 20 owned cards\nwith at least 1 Basic!"), MSG_VAR_NONE},
     [MSG_DECK_LOCKED]          = {COMPOUND_STRING("You need to unlock\nthis DECK first."), MSG_VAR_NONE},
     [MSG_DECK_FULL]            = {COMPOUND_STRING("This DECK has 20 cards!"),    MSG_VAR_NONE},
@@ -1231,7 +1240,7 @@ static const struct StorageMessage sMessages[] =
     [MSG_DEPOSIT_IN_WHICH_DECK] = {COMPOUND_STRING("Deposit in which DECK?"),     MSG_VAR_NONE},
     [MSG_DECK_IS_FULL]         = {COMPOUND_STRING("The DECK is full."),          MSG_VAR_NONE},
     [MSG_CANT_ADD_DEFAULT_DECK] = {COMPOUND_STRING("Can't add to DEFAULT DECK."), MSG_VAR_NONE},
-    [MSG_CANT_ADD_CURRENT_DECK] = {COMPOUND_STRING("Can't add to CURRENT DECK."),  MSG_VAR_NONE},
+    [MSG_CANT_ADD_THIS_DECK]   = {COMPOUND_STRING("Can't add to this DECK."),    MSG_VAR_NONE},
 };
 
 static bool8 IsBoxMonNuzlockeDead(u8 boxId, u8 position)
@@ -1856,9 +1865,12 @@ static void Task_PCMainMenu(u8 taskId)
                 }
                 else if (task->tInput == OPTION_MOVE_MONS)
                 {
-                    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;
-                    SetCurrentBox(0);
-                    SyncCurrentDeckToBox0();
+                    u8 curSlot;
+
+                    gTcgBattleState.pcStorageMode = TCG_PC_MODE_QUICK_SWAP;
+                    SyncQuickSwapDecksToBoxes();
+                    curSlot = TcgQuickSwap_FindCurrentSlot();
+                    SetCurrentBox((curSlot < TCG_QUICK_SWAP_SLOTS) ? curSlot : 0);
                     EnterPokeStorage(OPTION_SELECT_MON);
                 }
                 else
@@ -1951,6 +1963,10 @@ static void CB2_ExitPokeStorage(void)
         {
             gTcgBattleState.pcCustomBox = gPokemonStoragePtr->currentBox;
             sPreviousBoxOption = OPTION_DEPOSIT;
+        }
+        else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)
+        {
+            sPreviousBoxOption = OPTION_MOVE_MONS;
         }
         else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY)
         {
@@ -2181,8 +2197,13 @@ static void ChooseBoxMenu_DestroySprites(void)
 
 static u8 GetChooseBoxMenuBoxCount(void)
 {
-    if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
-        return MAX_DEFAULT_DECKS;
+    if (Tcg_IsModeEnabled())
+    {
+        if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
+            return MAX_DEFAULT_DECKS;
+        if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)
+            return TCG_QUICK_SWAP_SLOTS;
+    }
     return TOTAL_BOXES_COUNT;
 }
 
@@ -2248,6 +2269,50 @@ static u8 GetDefaultDeckCardCount(u8 deckIdx)
     return count;
 }
 
+static const u8 sQuickSwapSlotGlyphs[TCG_QUICK_SWAP_SLOTS] =
+{
+    0xE4, // {EMOJI_CIRCLE}
+    0xE6, // {EMOJI_SQUARE}
+    0xE5, // {EMOJI_TRIANGLE}
+    0xE7, // {EMOJI_HEART}
+};
+
+static const u8 *GetQuickSwapDeckDisplayName(u8 slot)
+{
+    bool8 isDefault = FALSE;
+    u8 deckIdx = 0;
+    u8 *ptr = sDeckDisplayNameBuf;
+
+    if (slot >= TCG_QUICK_SWAP_SLOTS)
+        slot = 0;
+    *ptr++ = CHAR_EXTRA_SYMBOL;
+    *ptr++ = sQuickSwapSlotGlyphs[slot];
+    *ptr++ = CHAR_SPACE;
+    if (!TcgQuickSwap_GetSlotInfo(slot, &isDefault, &deckIdx))
+    {
+        StringCopy(ptr, COMPOUND_STRING("EMPTY"));
+    }
+    else if (isDefault)
+    {
+        if (deckIdx >= MAX_DEFAULT_DECKS)
+            deckIdx = 0;
+        ptr = ConvertIntToDecimalStringN(ptr, deckIdx + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
+        *ptr++ = CHAR_SLASH;
+        *ptr++ = CHAR_SPACE;
+        StringCopy(ptr, gDefaultDecks[deckIdx].name);
+    }
+    else
+    {
+        struct TcgSaveData *tcg = TcgSave_Get();
+
+        if (tcg != NULL && deckIdx < MAX_CUSTOM_DECKS)
+            StringCopy(ptr, tcg->customDecks[deckIdx].name);
+        else
+            *ptr = EOS;
+    }
+    return sDeckDisplayNameBuf;
+}
+
 static const u8 *GetDeckDisplayName(u8 boxId)
 {
     struct TcgSaveData *tcg = TcgSave_Get();
@@ -2261,8 +2326,12 @@ static const u8 *GetDeckDisplayName(u8 boxId)
             if (deckIdx < MAX_DEFAULT_DECKS)
                 return GetDefaultDeckDisplayName(deckIdx);
         }
-        else if ((gTcgBattleState.pcStorageMode == TCG_PC_MODE_CURRENT_DECK
-               || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY)
+        else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP
+              && boxId < TCG_QUICK_SWAP_SLOTS)
+        {
+            return GetQuickSwapDeckDisplayName(boxId);
+        }
+        else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY
               && boxId == 0
               && tcg->isCurrentDeckDefault)
         {
@@ -2622,16 +2691,14 @@ static void Task_InitPokeStorage(u8 taskId)
         if (IsInitBoxActive())
             return;
 
-        if (Tcg_IsModeEnabled())
-        {
-            // TCG deck PC has no marking menu or Move Items item sprites.
+        if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY)
             break;
-        }
         if (sStorage->boxOption != OPTION_MOVE_ITEMS)
         {
             sStorage->markMenu.baseTileTag = GFXTAG_MARKING_MENU;
             sStorage->markMenu.basePaletteTag = PALTAG_MARKING_MENU;
             InitMonMarkingsMenu(&sStorage->markMenu);
+            sStorage->markMenu.quickSwapRedPaletteTag = PALTAG_QUICK_SWAP_RED;
             BufferMonMarkingsMenuTiles();
         }
         else
@@ -2782,6 +2849,18 @@ static void SetUpDefaultDeckScroll(s8 direction)
     sStorage->newCurrBoxId = newDeckIdx % TOTAL_BOXES_COUNT;
 }
 
+static void SetUpQuickSwapScroll(s8 direction)
+{
+    u8 curSlot = StorageGetCurrentBox();
+
+    if (curSlot >= TCG_QUICK_SWAP_SLOTS)
+        curSlot = 0;
+    if (direction > 0)
+        sStorage->newCurrBoxId = (curSlot + 1 < TCG_QUICK_SWAP_SLOTS) ? curSlot + 1 : 0;
+    else
+        sStorage->newCurrBoxId = (curSlot > 0) ? curSlot - 1 : TCG_QUICK_SWAP_SLOTS - 1;
+}
+
 static void HandleTcgAddCards(void)
 {
     if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)
@@ -2806,7 +2885,7 @@ static void HandleTcgAddCards(void)
     {
         PlaySE(SE_FAILURE);
         PrintMessage((gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
-            ? MSG_CANT_ADD_DEFAULT_DECK : MSG_CANT_ADD_CURRENT_DECK);
+            ? MSG_CANT_ADD_DEFAULT_DECK : MSG_CANT_ADD_THIS_DECK);
         sStorage->state = MSTATE_WAIT_MSG;
     }
 }
@@ -2873,6 +2952,14 @@ static void Task_PokeStorageMain(u8 taskId)
                 sStorage->scrollSpeed = 6;
                 sStorage->state = MSTATE_SCROLL_BOX;
             }
+            else if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)
+            {
+                SetUpQuickSwapScroll(1);
+                SetUpScrollToBox(sStorage->newCurrBoxId);
+                sStorage->scrollDirection = 1;
+                sStorage->scrollSpeed = 6;
+                sStorage->state = MSTATE_SCROLL_BOX;
+            }
             else
             {
                 sStorage->newCurrBoxId = StorageGetCurrentBox() + 1;
@@ -2895,6 +2982,14 @@ static void Task_PokeStorageMain(u8 taskId)
             if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
             {
                 SetUpDefaultDeckScroll(-1);
+                SetUpScrollToBox(sStorage->newCurrBoxId);
+                sStorage->scrollDirection = -1;
+                sStorage->scrollSpeed = -6;
+                sStorage->state = MSTATE_SCROLL_BOX;
+            }
+            else if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)
+            {
+                SetUpQuickSwapScroll(-1);
                 SetUpScrollToBox(sStorage->newCurrBoxId);
                 sStorage->scrollDirection = -1;
                 sStorage->scrollSpeed = -6;
@@ -3275,19 +3370,10 @@ static void Task_OnSelectedMon(u8 taskId)
             PlaySE(SE_SELECT);
             SetPokeStorageTask(Task_ShowMarkMenu);
             break;
-        case MENU_SET_CURRENT:
-            if (TrySetCurrentDeckFromBox(StorageGetCurrentBox()))
-            {
-                PlaySE(SE_SELECT);
-                PrintMessage(MSG_DECK_SET_CURRENT);
-                sStorage->state = 6;
-            }
-            else
-            {
-                PlaySE(SE_FAILURE);
-                PrintMessage(GetDeckSetCurrentFailureMessage(StorageGetCurrentBox()));
-                sStorage->state = 6;
-            }
+        case MENU_QUICK_SWAP:
+            PlaySE(SE_SELECT);
+            ClearBottomWindow();
+            SetPokeStorageTask(Task_ShowQuickSwapMenu);
             break;
         case MENU_TAKE:
             PlaySE(SE_SELECT);
@@ -4085,19 +4171,10 @@ static void Task_HandleBoxOptions(u8 taskId)
             ClearBottomWindow();
             SetPokeStorageTask(Task_JumpBox);
             break;
-        case MENU_SET_CURRENT:
-            AnimateBoxScrollArrows(TRUE);
-            if (TrySetCurrentDeckFromBox(StorageGetCurrentBox()))
-            {
-                PlaySE(SE_SELECT);
-                PrintMessage(MSG_DECK_SET_CURRENT);
-            }
-            else
-            {
-                PlaySE(SE_FAILURE);
-                PrintMessage(GetDeckSetCurrentFailureMessage(StorageGetCurrentBox()));
-            }
-            sStorage->state = 3;
+        case MENU_QUICK_SWAP:
+            PlaySE(SE_SELECT);
+            ClearBottomWindow();
+            SetPokeStorageTask(Task_ShowQuickSwapMenu);
             break;
         }
         break;
@@ -4248,6 +4325,19 @@ static void Task_JumpBox(u8 taskId)
                         sStorage->state++;
                     }
                 }
+                else if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)
+                {
+                    if (selected == StorageGetCurrentBox())
+                    {
+                        AnimateBoxScrollArrows(TRUE);
+                        SetPokeStorageTask(Task_PokeStorageMain);
+                    }
+                    else
+                    {
+                        sStorage->newCurrBoxId = selected;
+                        sStorage->state++;
+                    }
+                }
                 else if (selected == StorageGetCurrentBox())
                 {
                     AnimateBoxScrollArrows(TRUE);
@@ -4336,7 +4426,7 @@ static void Task_GiveItemFromBag(u8 taskId)
     }
 }
 
-static u8 GetDeckSetCurrentFailureMessage(u8 boxId)
+static u8 GetDeckQuickSwapFailureMessage(u8 boxId)
 {
     struct TcgSaveData *tcg = TcgSave_Get();
 
@@ -4352,23 +4442,22 @@ static u8 GetDeckSetCurrentFailureMessage(u8 boxId)
     return MSG_DECK_INVALID;
 }
 
-static bool8 TrySetCurrentDeckFromBox(u8 boxId)
+static bool8 TcgGetQuickSwapDeckFromBox(u8 boxId, bool8 *isDefault, u8 *deckIndex)
 {
     struct TcgSaveData *tcg = TcgSave_Get();
 
     if (!Tcg_IsModeEnabled() || tcg == NULL || tcg->magic != TCG_SAVE_MAGIC)
         return FALSE;
-
     if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
     {
         u8 deckIdx = GetDefaultDeckIndexForBox(boxId);
-        if (deckIdx < MAX_DEFAULT_DECKS
-         && (tcg->unlockedDefaultDecksMask & (1u << deckIdx))
-         && CanBuildDefaultDeck(deckIdx)
-         && ValidateDefaultDeck(&gDefaultDecks[deckIdx]))
+
+        if (deckIdx < MAX_DEFAULT_DECKS && TcgQuickSwap_CanUseDeck(TRUE, deckIdx))
         {
-            tcg->isCurrentDeckDefault = TRUE;
-            tcg->currentDeckIndex = deckIdx;
+            if (isDefault != NULL)
+                *isDefault = TRUE;
+            if (deckIndex != NULL)
+                *deckIndex = deckIdx;
             return TRUE;
         }
         return FALSE;
@@ -4376,12 +4465,12 @@ static bool8 TrySetCurrentDeckFromBox(u8 boxId)
     else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)
     {
         SaveBoxesToCustomDecks();
-        if (boxId < MAX_CUSTOM_DECKS
-         && CanBuildCustomDeck(&tcg->customDecks[boxId])
-         && ValidateCustomDeck(&tcg->customDecks[boxId]))
+        if (boxId < MAX_CUSTOM_DECKS && TcgQuickSwap_CanUseDeck(FALSE, boxId))
         {
-            tcg->isCurrentDeckDefault = FALSE;
-            tcg->currentDeckIndex = boxId;
+            if (isDefault != NULL)
+                *isDefault = FALSE;
+            if (deckIndex != NULL)
+                *deckIndex = boxId;
             return TRUE;
         }
         return FALSE;
@@ -4389,19 +4478,118 @@ static bool8 TrySetCurrentDeckFromBox(u8 boxId)
     return FALSE;
 }
 
+static void SetQuickSwapMenuStates(u16 targetRef)
+{
+    u8 slot;
+
+    for (slot = 0; slot < TCG_QUICK_SWAP_SLOTS; slot++)
+    {
+        u16 ref = TcgQuickSwap_GetSlotDeck(slot);
+
+        if (ref == 0)
+            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_AVAILABLE;
+        else if (ref == targetRef && TcgQuickSwap_IsSlotCurrent(slot))
+            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_CURRENT;
+        else
+            sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;
+    }
+}
+
+static void Task_ShowQuickSwapMenu(u8 taskId)
+{
+    switch (sStorage->state)
+    {
+    case 0:
+        {
+            bool8 isDefault;
+            u8 deckIdx;
+
+            if (!TcgGetQuickSwapDeckFromBox(StorageGetCurrentBox(), &isDefault, &deckIdx))
+            {
+                AnimateBoxScrollArrows(TRUE);
+                PlaySE(SE_FAILURE);
+                PrintMessage(GetDeckQuickSwapFailureMessage(StorageGetCurrentBox()));
+                sStorage->state = 3;
+                break;
+            }
+            sStorage->quickSwapTargetRef = TcgQuickSwap_EncodeDeck(isDefault, deckIdx);
+            SetQuickSwapMenuStates(sStorage->quickSwapTargetRef);
+            PrintMessage(MSG_QUICK_SWAP_CHOOSE);
+            OpenTcgQuickSwapMenu(sStorage->markMenu.quickSwapStates, PALTAG_QUICK_SWAP_RED, 0xb0, 0x10);
+            sStorage->state = 1;
+        }
+        break;
+    case 1:
+        {
+            u8 slot = 0xFF;
+            u8 input = HandleTcgQuickSwapMenuInput(&slot);
+
+            if (input == QUICK_SWAP_INPUT_NONE)
+                break;
+            if (input == QUICK_SWAP_INPUT_CANCEL || input == QUICK_SWAP_INPUT_CURRENT)
+            {
+                if (input == QUICK_SWAP_INPUT_CURRENT)
+                    PlaySE(SE_SELECT);
+                FreeMonMarkingsMenu();
+                ClearBottomWindow();
+                AnimateBoxScrollArrows(TRUE);
+                SetPokeStorageTask(Task_PokeStorageMain);
+            }
+            else if (input == QUICK_SWAP_INPUT_OCCUPIED)
+            {
+                PlaySE(SE_FAILURE);
+                PrintMessage(MSG_QUICK_SWAP_OCCUPIED);
+            }
+            else if (input == QUICK_SWAP_INPUT_AVAILABLE)
+            {
+                if (TcgQuickSwap_AssignDeckRef(slot, sStorage->quickSwapTargetRef))
+                {
+                    SetQuickSwapMenuStates(sStorage->quickSwapTargetRef);
+                    PlaySE(SE_SELECT);
+                    PrintMessage(MSG_DECK_SET_CURRENT);
+                }
+                else
+                {
+                    PlaySE(SE_FAILURE);
+                    PrintMessage(GetDeckQuickSwapFailureMessage(StorageGetCurrentBox()));
+                }
+            }
+        }
+        break;
+    case 3:
+        if (JOY_NEW(A_BUTTON | B_BUTTON | DPAD_ANY))
+        {
+            ClearBottomWindow();
+            SetPokeStorageTask(Task_PokeStorageMain);
+        }
+        break;
+    }
+}
+
 static bool8 TcgEditedCurrentDeckIsValid(void)
 {
     struct TcgSaveData *tcg = TcgSave_Get();
+    u8 slot;
 
     if (!Tcg_IsModeEnabled() || gTcgBattleState.pcStorageMode != TCG_PC_MODE_CUSTOM_DECKS)
         return TRUE;
     if (tcg == NULL || tcg->magic != TCG_SAVE_MAGIC)
         return TRUE;
-    if (tcg->isCurrentDeckDefault)
-        return TRUE;
-    if (tcg->currentDeckIndex >= MAX_CUSTOM_DECKS)
-        return TRUE;
-    return ValidateCustomDeck(&tcg->customDecks[tcg->currentDeckIndex]);
+    if (!tcg->isCurrentDeckDefault
+     && tcg->currentDeckIndex < MAX_CUSTOM_DECKS
+     && !ValidateCustomDeck(&tcg->customDecks[tcg->currentDeckIndex]))
+        return FALSE;
+    for (slot = 0; slot < TCG_QUICK_SWAP_SLOTS; slot++)
+    {
+        bool8 isDefault;
+        u8 deckIdx;
+
+        if (TcgQuickSwap_GetSlotInfo(slot, &isDefault, &deckIdx)
+         && !isDefault && deckIdx < MAX_CUSTOM_DECKS
+         && !ValidateCustomDeck(&tcg->customDecks[deckIdx]))
+            return FALSE;
+    }
+    return TRUE;
 }
 
 static bool8 TcgDeckPcExitIsAllowed(void)
@@ -5071,6 +5259,10 @@ static u16 GetBoxCardIdWithFallback(u8 boxId, u8 pos)
     {
         if (boxId < MAX_CUSTOM_DECKS)
             cardId = TcgCustomDeck_GetCard(&tcg->customDecks[boxId], pos);
+    }
+    else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)
+    {
+        cardId = TcgQuickSwap_GetSlotCard(boxId, pos);
     }
     else if (tcg->isCurrentDeckDefault)
     {
@@ -9343,17 +9535,23 @@ static void AddBoxOptionsMenu(void)
     {
         if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
         {
-            SetMenuText(MENU_SET_CURRENT);
+            SetMenuText(MENU_QUICK_SWAP);
             SetMenuText(MENU_JUMP);
             SetMenuText(MENU_CANCEL);
             return;
         }
         else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)
         {
-            SetMenuText(MENU_SET_CURRENT);
+            SetMenuText(MENU_QUICK_SWAP);
             SetMenuText(MENU_JUMP);
             SetMenuText(MENU_WALLPAPER);
             SetMenuText(MENU_NAME);
+            SetMenuText(MENU_CANCEL);
+            return;
+        }
+        else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)
+        {
+            SetMenuText(MENU_JUMP);
             SetMenuText(MENU_CANCEL);
             return;
         }
@@ -9387,7 +9585,8 @@ static bool8 SetMenuTexts_Mon(void)
             SetMenuText(MENU_CANCEL);
             return TRUE;
         }
-        else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
+        else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS
+              || gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)
         {
             if (species == SPECIES_NONE)
                 return FALSE;
@@ -9774,7 +9973,7 @@ static const u8 *const sMenuTexts[] =
     [MENU_MACHINE]     = COMPOUND_STRING("MACHINE"),
     [MENU_SIMPLE]      = COMPOUND_STRING("SIMPLE"),
     [MENU_SELECT]      = COMPOUND_STRING("SELECT"),
-    [MENU_SET_CURRENT] = COMPOUND_STRING("SET CURRENT"),
+    [MENU_QUICK_SWAP]  = COMPOUND_STRING("QUICK SWAP"),
 };
 
 static void SetMenuText(u8 textId)

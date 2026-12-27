@@ -1252,6 +1252,14 @@ static const struct MenuAction MultichoiceList_BattleModeHns[] =
     {gText_Exit},
 };
 
+static const struct MenuAction MultichoiceList_TcgQuickSwap[] =
+{
+    {COMPOUND_STRING("{EMOJI_CIRCLE} CIRCLE")},
+    {COMPOUND_STRING("{EMOJI_SQUARE} SQUARE")},
+    {COMPOUND_STRING("{EMOJI_TRIANGLE} TRIANGLE")},
+    {COMPOUND_STRING("{EMOJI_HEART} HEART")},
+};
+
 static const struct MenuAction MultichoiceList_Exit[] =
 {
     {gText_Exit},
@@ -1443,6 +1451,7 @@ static const struct MultichoiceListStruct sMultichoiceLists[] =
     [MULTI_BATTLE_MODE_HNS]            = MULTICHOICE(MultichoiceList_BattleModeHns),
     [MULTI_FOSSIL_HNS]                = MULTICHOICE(MultichoiceList_FossilHns),
     [MULTI_GAME_CORNER_DOLLS2]         = MULTICHOICE(MultichoiceList_GameCornerDolls2),
+    [MULTI_TCG_QUICK_SWAP]             = MULTICHOICE(MultichoiceList_TcgQuickSwap),
 };
 
 const u8 *const gStdStrings[] =

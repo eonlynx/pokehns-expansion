@@ -81,6 +81,47 @@ TcgHns_EventScript_RivalReward::
 	closemessage
 	return
 
+TcgHns_EventScript_PkmnCenterNurse::
+TcgHns_EventScript_PkmnCenterNurse_Ask::
+	message TcgHns_Text_NurseQuickSwapAsk
+	waitmessage
+	multichoice 17, 6, MULTI_TCG_QUICK_SWAP, FALSE
+	goto_if_eq VAR_RESULT, MULTI_B_PRESSED, TcgHns_EventScript_PkmnCenterNurse_Goodbye
+	copyvar VAR_0x8004, VAR_RESULT
+	callnative TcgHns_Script_SetQuickSwapCurrent
+	goto_if_eq VAR_RESULT, FALSE, TcgHns_EventScript_PkmnCenterNurse_Empty
+	goto TcgHns_EventScript_PkmnCenterNurse_Heal
+
+TcgHns_EventScript_PkmnCenterNurse_Empty::
+	msgbox TcgHns_Text_NurseQuickSwapEmpty, MSGBOX_DEFAULT
+	goto TcgHns_EventScript_PkmnCenterNurse_Ask
+	end
+
+TcgHns_EventScript_PkmnCenterNurse_Heal::
+	closemessage
+	incrementgamestat GAME_STAT_USED_POKECENTER
+	hidefollower 0
+	applymovement VAR_0x800B, Movement_PkmnCenterNurse_Turn
+	waitmovement 0
+	dofieldeffect FLDEFF_POKECENTER_HEAL
+	waitfieldeffect FLDEFF_POKECENTER_HEAL
+	applymovement VAR_0x800B, Common_Movement_WalkInPlaceFasterDown
+	waitmovement 0
+	message TcgHns_Text_NurseQuickSwapDone
+	waitmessage
+	applymovement VAR_0x800B, Movement_PkmnCenterNurse_Bow
+	waitmovement 0
+	message gText_WeHopeToSeeYouAgain
+	goto EventScript_PkmnCenterNurse_PlayerTurn
+	end
+
+TcgHns_EventScript_PkmnCenterNurse_Goodbye::
+	applymovement VAR_0x800B, Movement_PkmnCenterNurse_Bow
+	waitmovement 0
+	message gText_WeHopeToSeeYouAgain
+	goto EventScript_PkmnCenterNurse_PlayerTurn
+	end
+
 TcgHns_Text_StarterDeckOffer:
 	.string "A new way to battle is spreading:\n"
 	.string "the POKéMON TRADING CARD GAME!\p"
@@ -93,8 +134,8 @@ TcgHns_Text_ReceivedStarterDeck:
 
 TcgHns_Text_DeckPcIntro:
 	.string "This PC manages your TCG decks.\p"
-	.string "You can edit custom decks, check the\l"
-	.string "current deck, and swap unlocked\l"
+	.string "You can edit custom decks, manage\l"
+	.string "QUICK SWAP decks, and swap unlocked\l"
 	.string "default decks here.$"
 
 TcgHns_Text_PackVendorOffer:
@@ -129,3 +170,20 @@ TcgHns_Text_RivalReward:
 	.string "Your rival sparked your TCG spirit!\p"
 	.string "You unlocked the {STR_VAR_1} deck and\l"
 	.string "got {STR_VAR_2} and {STR_VAR_3}!$"
+
+TcgHns_Text_NurseQuickSwapAsk:
+	.string "Hello, and welcome to\n"
+	.string "the POKéMON CENTER.\p"
+	.string "We can switch your current deck\n"
+	.string "to a QUICK SWAP deck for you.\p"
+	.string "Which QUICK SWAP deck should be\n"
+	.string "your current deck?$"
+
+TcgHns_Text_NurseQuickSwapEmpty:
+	.string "There's no deck in that\n"
+	.string "QUICK SWAP slot.$"
+
+TcgHns_Text_NurseQuickSwapDone:
+	.string "Thank you for waiting.\p"
+	.string "Your current deck is now\n"
+	.string "{STR_VAR_1}!$"

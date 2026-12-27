@@ -343,6 +343,12 @@ struct ChallengeSettings
 
 // TCG Portable save state. Kept in SaveBlock3 alongside the HnS fields.
 #define TCG_SAVE_MAGIC 0x54434731 /* 'TCG1' */
+// Four quick-swap slots (circle, square, triangle, heart). Each entry encodes
+// an empty slot as 0, or a default/custom deck index with a type flag.
+#define TCG_QUICK_SWAP_SLOTS        4
+#define TCG_QUICK_SWAP_DEFAULT_FLAG 0x8000
+#define TCG_QUICK_SWAP_CUSTOM_FLAG  0x4000
+#define TCG_QUICK_SWAP_INDEX_MASK   0x00FF
 #define TCG_SAVE_CARD_CAPACITY (NUM_TCG_CARDS + 1)
 // Packed collection counts: 4 bits per card (0..15 copies). Keeping the full
 // card-ID space addressable costs half of the old byte-per-card table and
@@ -422,6 +428,7 @@ struct TcgSaveData
     u8 currentDeckIndex;
     u8 cardCounts[TCG_SAVE_CARD_COUNT_BYTES];
     u8 battleStats[TCG_SAVE_BATTLE_STATS_BYTES];
+    u16 quickSwapDecks[TCG_QUICK_SWAP_SLOTS];
 };
 
 struct SaveBlock3

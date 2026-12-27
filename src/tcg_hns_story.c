@@ -221,6 +221,33 @@ void TcgHns_Script_OnRivalEncounter(struct ScriptContext *ctx)
     gSpecialVar_Result = TRUE;
 }
 
+void TcgHns_Script_SetQuickSwapCurrent(struct ScriptContext *ctx)
+{
+    struct TcgSaveData *save;
+    bool8 isDefault = FALSE;
+    u8 deckIndex = 0;
+    u8 slot = gSpecialVar_0x8004;
+
+    (void)ctx;
+    gSpecialVar_Result = FALSE;
+    if (!Tcg_IsModeEnabled())
+        return;
+    if (!TcgQuickSwap_SetCurrentSlot(slot))
+        return;
+    save = TcgSave_Get();
+    if (save == NULL || !TcgQuickSwap_GetSlotInfo(slot, &isDefault, &deckIndex))
+        return;
+    if (isDefault)
+    {
+        TcgHns_SetStringToDeckName(gStringVar1, deckIndex);
+    }
+    else if (deckIndex < MAX_CUSTOM_DECKS)
+    {
+        StringCopy(gStringVar1, save->customDecks[deckIndex].name);
+    }
+    gSpecialVar_Result = TRUE;
+}
+
 // gymId 0..7: Johto gyms (Violet..Blackthorn); 8..15: Kanto gyms
 // (Pewter..Viridian). Each first clear unlocks the leader deck and one pack.
 void TcgHns_Script_OnGymVictory(struct ScriptContext *ctx)
