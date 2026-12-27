@@ -535,6 +535,7 @@ enum TcgAddCardResult
 u8 Tcg_CountCardInCustomDeckBox(u8 boxId, u16 cardId);
 u8 Tcg_GetCustomDeckAddCapacity(u8 boxId, u16 cardId, u8 *failure);
 u8 Tcg_AddCardsToCustomDeckBox(u8 boxId, u16 cardId, u8 count);
+u8 Tcg_SetCardCountInCustomDeckBox(u8 boxId, u16 cardId, u8 count);
 bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId);
 void RestorePlayerPartyAfterBattle(void);
 void UpdateTcgBenchHealthboxes(void);

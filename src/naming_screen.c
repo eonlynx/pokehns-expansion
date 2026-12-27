@@ -31,6 +31,7 @@
 #include "constants/event_objects.h"
 #include "constants/rgb.h"
 #include "nuzlocke.h"
+#include "tcg.h"
 
 enum {
     INPUT_NONE,
@@ -328,6 +329,7 @@ static const u8 sPageColumnXPos[KBPAGE_COUNT][KBCOL_COUNT] = {
 };
 
 static const struct NamingScreenTemplate *const sNamingScreenTemplates[];
+static const struct NamingScreenTemplate sDeckNamingScreenTemplate;
 static const struct SubspriteTable sSubspriteTable_PageSwapFrame[];
 static const struct SubspriteTable sSubspriteTable_PageSwapText[];
 static const struct SubspriteTable sSubspriteTable_Button[];
@@ -500,6 +502,8 @@ static void NamingScreen_Init(void)
     sNamingScreen->bgToReveal = 0;
     sNamingScreen->bgToHide = 1;
     sNamingScreen->template = sNamingScreenTemplates[sNamingScreen->templateNum];
+    if (Tcg_IsModeEnabled() && sNamingScreen->templateNum == NAMING_SCREEN_BOX)
+        sNamingScreen->template = &sDeckNamingScreenTemplate;
     sNamingScreen->currentPage = sNamingScreen->template->initialPage;
     sNamingScreen->inputCharBaseXPos = (DISPLAY_WIDTH - sNamingScreen->template->maxChars * 8) / 2 + 6;
     if (sNamingScreen->templateNum == NAMING_SCREEN_WALDA)
@@ -2294,6 +2298,17 @@ static const struct NamingScreenTemplate sPCBoxNamingTemplate =
     .initialPage = KBPAGE_LETTERS_UPPER,
     .unused = 19,
     .title = COMPOUND_STRING("BOX NAME?"),
+};
+
+static const struct NamingScreenTemplate sDeckNamingScreenTemplate =
+{
+    .copyExistingString = FALSE,
+    .maxChars = BOX_NAME_LENGTH,
+    .iconFunction = 2,
+    .addGenderIcon = FALSE,
+    .initialPage = KBPAGE_LETTERS_UPPER,
+    .unused = 19,
+    .title = COMPOUND_STRING("DECK NAME?"),
 };
 
 static const struct NamingScreenTemplate sMonNamingScreenTemplate =

@@ -1280,6 +1280,85 @@ bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)
     return Tcg_AddCardsToCustomDeckBox(boxId, cardId, 1) == 1;
 }
 
+u8 Tcg_SetCardCountInCustomDeckBox(u8 boxId, u16 cardId, u8 count)
+{
+    struct TcgSaveData *save;
+    struct TcgCustomDeck *deck;
+    const struct TcgCardInfo *info;
+    u32 total = 0;
+    u32 sameCardCount = 0;
+    u32 sameSpeciesCount = 0;
+    u32 owned;
+    u32 otherSpecies;
+    u32 otherCards;
+    u32 maxTotal;
+    u16 cards[DECK_SIZE] = {0};
+    u32 writeIdx = 0;
+
+    if (boxId >= MAX_CUSTOM_DECKS || cardId == 0)
+        return 0;
+
+    info = GetTcgCardInfo(cardId);
+    if (info == NULL)
+        return 0;
+
+    SaveBoxesToCustomDecks();
+    save = TcgSave_Get();
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return 0;
+    deck = &save->customDecks[boxId];
+
+    for (u32 i = 0; i < DECK_SIZE; i++)
+    {
+        u16 cid = TcgCustomDeck_GetCard(deck, i);
+        if (cid != 0)
+        {
+            total++;
+            if (cid == cardId)
+                sameCardCount++;
+            const struct TcgCardInfo *other = GetTcgCardInfo(cid);
+            if (info->species != SPECIES_NONE && other && other->species == info->species)
+                sameSpeciesCount++;
+        }
+    }
+
+    owned = GetCardQuantityInBag(cardId);
+    maxTotal = (owned > 2) ? 2 : owned;
+    if (info->species != SPECIES_NONE)
+    {
+        otherSpecies = (sameSpeciesCount > sameCardCount) ? sameSpeciesCount - sameCardCount : 0;
+        if (otherSpecies >= 2)
+            maxTotal = 0;
+        else if (2 - otherSpecies < maxTotal)
+            maxTotal = 2 - otherSpecies;
+    }
+    otherCards = total - sameCardCount;
+    if (otherCards >= DECK_SIZE)
+        maxTotal = 0;
+    else if (DECK_SIZE - otherCards < maxTotal)
+        maxTotal = DECK_SIZE - otherCards;
+
+    if (count > maxTotal)
+        count = maxTotal;
+    if (count == sameCardCount)
+        return count;
+
+    // Keep the other deck cards in order and append the requested copies.
+    for (u32 i = 0; i < DECK_SIZE; i++)
+    {
+        u16 cid = TcgCustomDeck_GetCard(deck, i);
+        if (cid != 0 && cid != cardId && writeIdx < DECK_SIZE)
+            cards[writeIdx++] = cid;
+    }
+    for (u32 i = 0; i < count && writeIdx < DECK_SIZE; i++)
+        cards[writeIdx++] = cardId;
+    for (u32 i = 0; i < DECK_SIZE; i++)
+        TcgCustomDeck_SetCard(deck, i, cards[i]);
+
+    PopulateBoxWithCustomDeck(boxId, deck);
+    return count;
+}
+
 // TCG Pocket is a one-Active-per-side game. The engine must always run as a
 // two-battler singles battle; the Bench is TCG state, never engine battlers.
 // This is the single format invariant of the port. Link and recorded battles

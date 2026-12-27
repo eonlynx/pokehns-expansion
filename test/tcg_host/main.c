@@ -3615,7 +3615,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "if (Tcg_IsModeEnabled())\n                return (cursorPosition == 0) ? INPUT_ADD_CARDS : INPUT_CLOSE_BOX;") != NULL
            && strstr(storage, "static bool8 TcgPcCanAddCards(void)\n{\n    return Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS;\n}") != NULL
            && strstr(storage, "LoadPalette(TcgPcCanAddCards() ? gStorageSystemPartyMenu_Pal : sTcgAddCardsGray_Pal,\n            BG_PLTT_ID(1), PLTT_SIZE_4BPP);") != NULL
-           && strstr(storage, "TilemapUtil_SetMap(TILEMAPID_PARTY_MENU, 1, sTcgAddCardsButton_Tilemap, 12, 2);") != NULL
+           && strstr(storage, "TilemapUtil_SetMap(TILEMAPID_PARTY_MENU, 1, sTcgAddCardsButton_Tilemap, 9, 2);") != NULL
            && strstr(storage, "static const u16 sTcgAddCardsButton_Tilemap[] = INCBIN_U16(\"graphics/pokemon_storage/add_cards_button.bin\");") != NULL
            && strstr(storage, "static const u16 sTcgAddCardsGray_Pal[]      = INCBIN_U16(\"graphics/pokemon_storage/add_cards_gray.gbapal\");") != NULL,
               "top-left button is active/colored in custom decks and gray with a context message in other deck views");
@@ -3659,7 +3659,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
                     if ((e & 0x3FF) > 0x1BF)
                         tilesFit = FALSE;
                 }
-                for (int i = 0; i < 24; i++)
+                for (int i = 0; i < 18; i++)
                 {
                     u16 e = (u8)addCards[i * 2] | ((u16)(u8)addCards[i * 2 + 1] << 8);
                     if ((e & 0x3FF) > 0x1BF)
@@ -6170,30 +6170,42 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
     char *storage = ReadSourceFile("src/pokemon_storage_system.c");
     char *tcgSrc = ReadSourceFile("src/tcg.c");
     char *tcgHeader = ReadSourceFile("include/tcg.h");
+    char *namingScreen = ReadSourceFile("src/naming_screen.c");
 
-    Check(itemMenu != NULL && storage != NULL && tcgSrc != NULL && tcgHeader != NULL,
+    Check(itemMenu != NULL && storage != NULL && tcgSrc != NULL && tcgHeader != NULL
+       && namingScreen != NULL,
           "deck PC SELECT quantity sources are readable by the host harness");
 
     if (itemMenu != NULL)
     {
         Check(strstr(itemMenu, "ACTION_SELECT_CARD, ACTION_SUMMARY,\n    ACTION_CANCEL,      ACTION_DUMMY,") != NULL
            && strstr(itemMenu, "[ACTION_SELECT_CARD]       = {COMPOUND_STRING(\"SELECT\"),    {ItemMenu_SelectCard}},") != NULL
+           && strstr(itemMenu, "[ACTION_DESELECT_CARD]     = {COMPOUND_STRING(\"DESELECT\"),  {ItemMenu_SelectCard}},") != NULL
            && strstr(itemMenu, "ItemMenu_AddCard") == NULL,
-              "PC binder card action is SELECT, not ADD");
+              "PC binder card action is SELECT, with DESELECT available for fully selected cards");
+        Check(strstr(itemMenu, "static bool8 IsTcgPcCardFullySelected(u16 cardId)") != NULL
+           && strstr(itemMenu, "if (IsTcgPcCardFullySelected(gSpecialVar_ItemId))\n                gBagMenu->contextMenuItemsBuffer[0] = ACTION_DESELECT_CARD;") != NULL
+           && strstr(itemMenu, "if (IsTcgPcCardFullySelected(gSpecialVar_ItemId))\n    {\n        Tcg_SetCardCountInCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, 0);") != NULL,
+              "PC binder swaps SELECT to DESELECT once every owned copy is selected and clears it from the deck");
         Check(strstr(itemMenu, "static const u8 sTcgCardBadgeAll_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge.4bpp\");") != NULL
            && strstr(itemMenu, "static const u8 sTcgCardBadgeSome_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge_hold.4bpp\");") != NULL
-           && strstr(itemMenu, "const u8 *badgeGfx = (selectedCount >= itemSlot.quantity)\n                    ? sTcgCardBadgeAll_Gfx : sTcgCardBadgeSome_Gfx;") != NULL
-           && strstr(itemMenu, "BlitBitmapToWindow(windowId, badgeGfx, 96, y - 1, 24, 16);") != NULL
+           && strstr(itemMenu, "bool8 allSelected = (selectedCount >= itemSlot.quantity);\n                const u8 *badgeGfx = allSelected\n                    ? sTcgCardBadgeAll_Gfx : sTcgCardBadgeSome_Gfx;") != NULL
+           && strstr(itemMenu, "sText_TcgBadgeQuantity[] = _(\"× {STR_VAR_1}\");") != NULL
+           && strstr(itemMenu, "[COLORID_TCG_BADGE_ALL]  = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,   TEXT_COLOR_LIGHT_RED},") != NULL
+           && strstr(itemMenu, "[COLORID_TCG_BADGE_SOME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,   13}") != NULL
+           && strstr(itemMenu, "BagMenu_Print(windowId, FONT_SMALL_NARROW, gStringVar4, offset, y - 1, 0, 0, TEXT_SKIP_DRAW, badgeColor);") != NULL
            && strstr(itemMenu, "selectedCount = Tcg_CountCardInCustomDeckBox(gTcgBattleState.pcCustomBox, itemSlot.itemId);") != NULL,
-              "binder PC rows draw red all-selected and hold partial badges with the selected copy count");
-        Check(strstr(itemMenu, "maxAdd = Tcg_GetCustomDeckAddCapacity(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, &failure);") != NULL
-           && strstr(itemMenu, "if (maxAdd == 0)") != NULL
-           && strstr(itemMenu, "if (maxAdd == 1)\n    {\n        Tcg_AddCardsToCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, 1);\n        RestoreTcgPcBinderList(taskId, TRUE);\n        return;\n    }") != NULL
+              "binder PC rows center a thin spaced x N badge using red all-selected or hold partial colors");
+        Check(strstr(itemMenu, "selected = Tcg_CountCardInCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId);") != NULL
+           && strstr(itemMenu, "maxAdd = Tcg_GetCustomDeckAddCapacity(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, &failure);\n    maxTotal = selected + maxAdd;") != NULL
+           && strstr(itemMenu, "if (maxTotal == 0)") != NULL
+           && strstr(itemMenu, "if (selected == 0 && maxTotal == 1)\n    {\n        Tcg_SetCardCountInCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, 1);\n        RestoreTcgPcBinderList(taskId, TRUE);\n        return;\n    }") != NULL
            && strstr(itemMenu, "sText_AddCardHowManyVar1[] = _(\"Add how many\\n{STR_VAR_1}?\");") != NULL
-           && strstr(itemMenu, "tItemCount = 1;\n    tQuantity = maxAdd;") != NULL
+           && strstr(itemMenu, "tItemCount = (selected > 0) ? selected : 1;\n    tQuantity = maxTotal;") != NULL
            && strstr(itemMenu, "AddItemQuantityWindow(ITEMWIN_QUANTITY);\n    gTasks[taskId].func = Task_ChooseHowManyToAddCard;") != NULL
-           && strstr(itemMenu, "if (AdjustQuantityAccordingToDPadInput(&tItemCount, tQuantity) == TRUE)\n    {\n        PrintItemQuantity(gBagMenu->windowIds[ITEMWIN_QUANTITY], tItemCount);\n    }") != NULL,
-              "SELECT adds one copy immediately or opens the shop-style 1..max quantity selector");
+           && strstr(itemMenu, "if (AdjustTcgCardQuantity(&tItemCount, tQuantity) == TRUE)") != NULL
+           && strstr(itemMenu, "Tcg_SetCardCountInCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, tItemCount);") != NULL,
+              "SELECT edits the card total from x0 (deselect) up to the allowed maximum via the shop-style quantity selector");
         Check(strstr(itemMenu, "sText_AlreadyAddedThisCard[] = _(\"You already added\\nthis card!\");") != NULL
            && strstr(itemMenu, "case TCG_ADD_CARD_ALREADY_ADDED:\n        return sText_AlreadyAddedThisCard;") != NULL
            && strstr(itemMenu, "sText_MaxTwoCopiesOrDeckFull[] = _(\"Max 2 copies or\\n20 cards!\");") != NULL
@@ -6217,12 +6229,23 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
     {
         Check(strstr(tcgHeader, "enum TcgAddCardResult") != NULL
            && strstr(tcgHeader, "u8 Tcg_GetCustomDeckAddCapacity(u8 boxId, u16 cardId, u8 *failure);") != NULL
+           && strstr(tcgHeader, "u8 Tcg_SetCardCountInCustomDeckBox(u8 boxId, u16 cardId, u8 count);") != NULL
            && strstr(tcgSrc, "u8 Tcg_CountCardInCustomDeckBox(u8 boxId, u16 cardId)") != NULL
            && strstr(tcgSrc, "remainingOwned = (owned > sameCardCount) ? owned - sameCardCount : 0;") != NULL
            && strstr(tcgSrc, "if (remainingOwned == 0)\n                *failure = TCG_ADD_CARD_ALREADY_ADDED;") != NULL
            && strstr(tcgSrc, "u8 Tcg_AddCardsToCustomDeckBox(u8 boxId, u16 cardId, u8 count)") != NULL
+           && strstr(tcgSrc, "u8 Tcg_SetCardCountInCustomDeckBox(u8 boxId, u16 cardId, u8 count)\n{") != NULL
+           && strstr(tcgSrc, "for (u32 i = 0; i < count && writeIdx < DECK_SIZE; i++)\n        cards[writeIdx++] = cardId;") != NULL
            && strstr(tcgSrc, "bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)\n{\n    return Tcg_AddCardsToCustomDeckBox(boxId, cardId, 1) == 1;\n}") != NULL,
-              "TCG helpers distinguish exhausted owned copies from copy/deck limits and add selected copies in one pass");
+              "TCG helpers distinguish exhausted owned copies from copy/deck limits and can set a card's selected total");
+    }
+
+    if (namingScreen != NULL)
+    {
+        Check(strstr(namingScreen, "static const struct NamingScreenTemplate sDeckNamingScreenTemplate =") != NULL
+           && strstr(namingScreen, ".title = COMPOUND_STRING(\"DECK NAME?\"),") != NULL
+           && strstr(namingScreen, "if (Tcg_IsModeEnabled() && sNamingScreen->templateNum == NAMING_SCREEN_BOX)\n        sNamingScreen->template = &sDeckNamingScreenTemplate;") != NULL,
+              "TCG storage naming screen shows DECK NAME? while vanilla keeps BOX NAME?");
     }
 }
 

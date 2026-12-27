@@ -124,6 +124,7 @@ enum {
     ACTION_BY_INDEX,
     ACTION_SUMMARY,
     ACTION_SELECT_CARD,
+    ACTION_DESELECT_CARD,
     ACTION_REGISTER_TAP,
     ACTION_REGISTER_HOLD,
     ACTION_DUMMY,
@@ -213,8 +214,10 @@ static void PrintThereIsNoPokemon(u8);
 static void Task_ChooseHowManyToToss(u8);
 static void AskTossItems(u8);
 static void Task_ChooseHowManyToAddCard(u8);
+static bool8 AdjustTcgCardQuantity(s16 *quantity, s16 max);
 static void RestoreTcgPcBinderList(u8, bool8);
 static bool8 IsTcgPcBinderCardList(void);
+static bool8 IsTcgPcCardFullySelected(u16 cardId);
 static const u8 *GetTcgAddCardFailureText(u8);
 static void Task_RemoveItemFromBag(u8);
 static void Task_TossItemFromBag(u8 taskId);
@@ -276,6 +279,7 @@ static const u8 sText_AddCardHowManyVar1[] = _("Add how many\n{STR_VAR_1}?");
 static const u8 sText_AlreadyAddedThisCard[] = _("You already added\nthis card!");
 static const u8 sText_MaxTwoCopiesOrDeckFull[] = _("Max 2 copies or\n20 cards!");
 static const u8 sText_DeckHas20Cards[] = _("This DECK has\n20 cards!");
+static const u8 sText_TcgBadgeQuantity[] = _("× {STR_VAR_1}");
 static const u8 sText_NoRoomForItems[] = _("There's no room to\nstore items.");
 static const u8 sText_CantStoreImportantItems[] = _("Important items\ncan't be stored in\nthe PC!");
 static const u8 sText_BagModeBag[] = _("{L_BUTTON} BAG");
@@ -370,6 +374,7 @@ static const struct MenuAction sItemMenuActions[] = {
     [ACTION_BY_INDEX]          = {COMPOUND_STRING("INDEX"),     {ItemMenu_SortByIndex}},
     [ACTION_SUMMARY]           = {COMPOUND_STRING("SUMMARY"),   {ItemMenu_Summary}},
     [ACTION_SELECT_CARD]       = {COMPOUND_STRING("SELECT"),    {ItemMenu_SelectCard}},
+    [ACTION_DESELECT_CARD]     = {COMPOUND_STRING("DESELECT"),  {ItemMenu_SelectCard}},
     [ACTION_REGISTER_TAP]      = {COMPOUND_STRING("TAP"),      {ItemMenu_Register}},
     [ACTION_REGISTER_HOLD]     = {COMPOUND_STRING("HOLD"),     {ItemMenu_RegisterHold}},
     [ACTION_DUMMY]             = {gText_EmptyString2, {NULL}}
@@ -517,7 +522,8 @@ enum {
     COLORID_UNUSED,
     COLORID_TMHM_INFO,
     COLORID_BAG_MODE,
-    COLORID_TCG_BADGE,
+    COLORID_TCG_BADGE_ALL,
+    COLORID_TCG_BADGE_SOME,
     COLORID_NONE = 0xFF
 };
 static const u8 sFontColorTable[][3] = {
@@ -528,7 +534,10 @@ static const u8 sFontColorTable[][3] = {
     [COLORID_UNUSED]      = {TEXT_COLOR_DARK_GRAY,   TEXT_COLOR_WHITE,      TEXT_COLOR_LIGHT_GRAY},
     [COLORID_TMHM_INFO]   = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5,  TEXT_DYNAMIC_COLOR_1},
     [COLORID_BAG_MODE]    = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_DARK_GRAY},
-    [COLORID_TCG_BADGE]   = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_WHITE}
+    // Hide the small badge glyph shadow against each badge fill so only the
+    // thin 1px foreground strokes remain.
+    [COLORID_TCG_BADGE_ALL]  = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,   TEXT_COLOR_LIGHT_RED},
+    [COLORID_TCG_BADGE_SOME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,   13}
 };
 
 static const struct WindowTemplate sDefaultBagWindows[] =
@@ -1149,6 +1158,14 @@ static bool8 IsTcgPcBinderCardList(void)
         && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS;
 }
 
+static bool8 IsTcgPcCardFullySelected(u16 cardId)
+{
+    u16 owned = GetCardQuantityInBag(cardId);
+    u8 selected = Tcg_CountCardInCustomDeckBox(gTcgBattleState.pcCustomBox, cardId);
+
+    return selected > 0 && selected >= owned;
+}
+
 static const u8 *GetTcgAddCardFailureText(u8 failure)
 {
     switch (failure)
@@ -1200,14 +1217,17 @@ static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
             {
                 // Same red/hold badge background as vanilla registered key
                 // items, without the SEL glyphs, showing selected copies.
-                const u8 *badgeGfx = (selectedCount >= itemSlot.quantity)
+                bool8 allSelected = (selectedCount >= itemSlot.quantity);
+                const u8 *badgeGfx = allSelected
                     ? sTcgCardBadgeAll_Gfx : sTcgCardBadgeSome_Gfx;
+                u8 badgeColor = allSelected
+                    ? COLORID_TCG_BADGE_ALL : COLORID_TCG_BADGE_SOME;
 
                 BlitBitmapToWindow(windowId, badgeGfx, 96, y - 1, 24, 16);
                 ConvertIntToDecimalStringN(gStringVar1, selectedCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
-                StringExpandPlaceholders(gStringVar4, gText_xVar1);
+                StringExpandPlaceholders(gStringVar4, sText_TcgBadgeQuantity);
                 offset = 96 + GetStringCenterAlignXOffset(FONT_SMALL_NARROW, gStringVar4, 24);
-                BagMenu_Print(windowId, FONT_SMALL_NARROW, gStringVar4, offset, y + 2, 0, 0, TEXT_SKIP_DRAW, COLORID_TCG_BADGE);
+                BagMenu_Print(windowId, FONT_SMALL_NARROW, gStringVar4, offset, y - 1, 0, 0, TEXT_SKIP_DRAW, badgeColor);
             }
             else
             {
@@ -1935,7 +1955,11 @@ static void OpenContextMenu(u8 taskId)
         }
         else if (gBagPosition.location == ITEMMENULOCATION_PCBOX)
         {
-            gBagMenu->contextMenuItemsPtr = sContextMenuItems_TcgCardsPcBox;
+            memcpy(gBagMenu->contextMenuItemsBuffer, sContextMenuItems_TcgCardsPcBox,
+                sizeof(sContextMenuItems_TcgCardsPcBox));
+            if (IsTcgPcCardFullySelected(gSpecialVar_ItemId))
+                gBagMenu->contextMenuItemsBuffer[0] = ACTION_DESELECT_CARD;
+            gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;
             gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_TcgCardsPcBox);
         }
         else
@@ -2596,7 +2620,9 @@ static void ItemMenu_SelectCard(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
     u8 failure = TCG_ADD_CARD_INVALID;
+    u8 selected;
     u8 maxAdd;
+    u8 maxTotal;
     u8 *end;
 
     RemoveContextWindow();
@@ -2606,8 +2632,17 @@ static void ItemMenu_SelectCard(u8 taskId)
         return;
     }
 
+    selected = Tcg_CountCardInCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId);
+    if (IsTcgPcCardFullySelected(gSpecialVar_ItemId))
+    {
+        Tcg_SetCardCountInCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, 0);
+        RestoreTcgPcBinderList(taskId, TRUE);
+        return;
+    }
+
     maxAdd = Tcg_GetCustomDeckAddCapacity(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, &failure);
-    if (maxAdd == 0)
+    maxTotal = selected + maxAdd;
+    if (maxTotal == 0)
     {
         PrintItemDescription(tListPosition);
         BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);
@@ -2615,15 +2650,15 @@ static void ItemMenu_SelectCard(u8 taskId)
         return;
     }
 
-    if (maxAdd == 1)
+    if (selected == 0 && maxTotal == 1)
     {
-        Tcg_AddCardsToCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, 1);
+        Tcg_SetCardCountInCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, 1);
         RestoreTcgPcBinderList(taskId, TRUE);
         return;
     }
 
-    tItemCount = 1;
-    tQuantity = maxAdd;
+    tItemCount = (selected > 0) ? selected : 1;
+    tQuantity = maxTotal;
     GetItemNameFromPocket(gStringVar1, gSpecialVar_ItemId);
     end = gStringVar1 + StringLength(gStringVar1);
     WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
@@ -2652,11 +2687,45 @@ static void RestoreTcgPcBinderList(u8 taskId, bool8 redrawList)
     ReturnToItemList(taskId);
 }
 
+static bool8 AdjustTcgCardQuantity(s16 *quantity, s16 max)
+{
+    s16 before = *quantity;
+
+    switch (JOY_REPEAT(DPAD_ANY))
+    {
+    case DPAD_UP:
+        (*quantity)++;
+        if (*quantity > max)
+            *quantity = 0;
+        break;
+    case DPAD_DOWN:
+        (*quantity)--;
+        if (*quantity < 0)
+            *quantity = max;
+        break;
+    case DPAD_RIGHT:
+        *quantity = max;
+        break;
+    case DPAD_LEFT:
+        *quantity -= 10;
+        if (*quantity < 0)
+            *quantity = 0;
+        break;
+    default:
+        return FALSE;
+    }
+
+    if (*quantity == before)
+        return FALSE;
+    PlaySE(SE_SELECT);
+    return TRUE;
+}
+
 static void Task_ChooseHowManyToAddCard(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
 
-    if (AdjustQuantityAccordingToDPadInput(&tItemCount, tQuantity) == TRUE)
+    if (AdjustTcgCardQuantity(&tItemCount, tQuantity) == TRUE)
     {
         PrintItemQuantity(gBagMenu->windowIds[ITEMWIN_QUANTITY], tItemCount);
     }
@@ -2664,7 +2733,7 @@ static void Task_ChooseHowManyToAddCard(u8 taskId)
     {
         PlaySE(SE_SELECT);
         BagMenu_RemoveWindow(ITEMWIN_QUANTITY);
-        Tcg_AddCardsToCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, tItemCount);
+        Tcg_SetCardCountInCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, tItemCount);
         RestoreTcgPcBinderList(taskId, TRUE);
     }
     else if (JOY_NEW(B_BUTTON))

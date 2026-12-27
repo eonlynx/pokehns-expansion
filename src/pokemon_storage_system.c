@@ -158,6 +158,8 @@ enum {
     MSG_EXIT_DECK,
     MSG_CONTINUE_DECK,
     MSG_JUMP_TO_WHICH_DECK,
+    MSG_DEPOSIT_IN_WHICH_DECK,
+    MSG_DECK_IS_FULL,
     MSG_CANT_ADD_DEFAULT_DECK,
     MSG_CANT_ADD_CURRENT_DECK,
 };
@@ -1207,6 +1209,8 @@ static const struct StorageMessage sMessages[] =
     [MSG_EXIT_DECK]            = {COMPOUND_STRING("Exit from the DECK?"),        MSG_VAR_NONE},
     [MSG_CONTINUE_DECK]        = {COMPOUND_STRING("Continue DECK operations?"),  MSG_VAR_NONE},
     [MSG_JUMP_TO_WHICH_DECK]   = {COMPOUND_STRING("Jump to which DECK?"),        MSG_VAR_NONE},
+    [MSG_DEPOSIT_IN_WHICH_DECK] = {COMPOUND_STRING("Deposit in which DECK?"),     MSG_VAR_NONE},
+    [MSG_DECK_IS_FULL]         = {COMPOUND_STRING("The DECK is full."),          MSG_VAR_NONE},
     [MSG_CANT_ADD_DEFAULT_DECK] = {COMPOUND_STRING("Can't add to DEFAULT DECK."), MSG_VAR_NONE},
     [MSG_CANT_ADD_CURRENT_DECK] = {COMPOUND_STRING("Can't add to CURRENT DECK."),  MSG_VAR_NONE},
 };
@@ -3427,7 +3431,7 @@ static void Task_DepositMenu(u8 taskId)
     switch (sStorage->state)
     {
     case 0:
-        PrintMessage(MSG_DEPOSIT_IN_WHICH_BOX);
+        PrintMessage(Tcg_IsModeEnabled() ? MSG_DEPOSIT_IN_WHICH_DECK : MSG_DEPOSIT_IN_WHICH_BOX);
         LoadChooseBoxMenuGfx(&sStorage->chooseBoxMenu, GFXTAG_CHOOSE_BOX_MENU, PALTAG_MISC_1, 3, FALSE);
         CreateChooseBoxMenuSprites(sDepositBoxId);
         sStorage->state++;
@@ -3455,7 +3459,7 @@ static void Task_DepositMenu(u8 taskId)
             }
             else
             {
-                PrintMessage(MSG_BOX_IS_FULL);
+                PrintMessage(Tcg_IsModeEnabled() ? MSG_DECK_IS_FULL : MSG_BOX_IS_FULL);
                 sStorage->state = 4;
             }
             break;
@@ -3478,7 +3482,7 @@ static void Task_DepositMenu(u8 taskId)
     case 4:
         if (JOY_NEW(A_BUTTON | B_BUTTON | DPAD_ANY))
         {
-            PrintMessage(MSG_DEPOSIT_IN_WHICH_BOX);
+            PrintMessage(Tcg_IsModeEnabled() ? MSG_DEPOSIT_IN_WHICH_DECK : MSG_DEPOSIT_IN_WHICH_BOX);
             sStorage->state = 1;
         }
         break;
@@ -4939,11 +4943,11 @@ static void InitSupplementalTilemaps(void)
     {
         LoadPalette(TcgPcCanAddCards() ? gStorageSystemPartyMenu_Pal : sTcgAddCardsGray_Pal,
             BG_PLTT_ID(1), PLTT_SIZE_4BPP);
-        TilemapUtil_SetMap(TILEMAPID_PARTY_MENU, 1, sTcgAddCardsButton_Tilemap, 12, 2);
+        TilemapUtil_SetMap(TILEMAPID_PARTY_MENU, 1, sTcgAddCardsButton_Tilemap, 9, 2);
         TilemapUtil_SetMap(TILEMAPID_CLOSE_BUTTON, 1, sTcgCloseDeckButton_Tilemap, 9, 4);
         TilemapUtil_SetPos(TILEMAPID_PARTY_MENU, 10, 0);
         TilemapUtil_SetPos(TILEMAPID_CLOSE_BUTTON, 21, 0);
-        TilemapUtil_SetRect(TILEMAPID_PARTY_MENU, 0, 0, 12, 2);
+        TilemapUtil_SetRect(TILEMAPID_PARTY_MENU, 0, 0, 9, 2);
         UpdateCloseBoxButtonTilemap(TRUE);
         TilemapUtil_Update(TILEMAPID_PARTY_MENU);
         ScheduleBgCopyTilemapToVram(1);
