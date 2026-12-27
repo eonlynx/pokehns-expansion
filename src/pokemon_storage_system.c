@@ -874,7 +874,7 @@ static s8 DetermineBoxScrollDirection(u8);
 static void SetCurrentBox(u8);
 static bool8 TcgGetQuickSwapDeckFromBox(u8 boxId, bool8 *isDefault, u8 *deckIndex);
 static u8 GetDeckQuickSwapFailureMessage(u8 boxId);
-static void SetQuickSwapMenuStates(u16 targetRef);
+static void SetQuickSwapMenuStates(void);
 static const u8 *GetQuickSwapDeckDisplayName(u8 slot);
 static struct BoxPokemon *GetCursorBoxMon(void);
 
@@ -4623,7 +4623,7 @@ static bool8 TcgGetQuickSwapDeckFromBox(u8 boxId, bool8 *isDefault, u8 *deckInde
     return FALSE;
 }
 
-static void SetQuickSwapMenuStates(u16 targetRef)
+static void SetQuickSwapMenuStates(void)
 {
     u8 slot;
 
@@ -4633,7 +4633,7 @@ static void SetQuickSwapMenuStates(u16 targetRef)
 
         if (ref == 0)
             sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_AVAILABLE;
-        else if (ref == targetRef && TcgQuickSwap_IsSlotCurrent(slot))
+        else if (TcgQuickSwap_IsSlotCurrent(slot))
             sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_CURRENT;
         else
             sStorage->markMenu.quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;
@@ -4658,7 +4658,7 @@ static void Task_ShowQuickSwapMenu(u8 taskId)
                 break;
             }
             sStorage->quickSwapTargetRef = TcgQuickSwap_EncodeDeck(isDefault, deckIdx);
-            SetQuickSwapMenuStates(sStorage->quickSwapTargetRef);
+            SetQuickSwapMenuStates();
             PrintMessage(MSG_QUICK_SWAP_CHOOSE);
             OpenTcgQuickSwapMenu(sStorage->markMenu.quickSwapStates, PALTAG_QUICK_SWAP_RED, 0xb0, 0x20);
             sStorage->state = 1;
@@ -4689,7 +4689,7 @@ static void Task_ShowQuickSwapMenu(u8 taskId)
             {
                 if (TcgQuickSwap_AssignDeckRef(slot, sStorage->quickSwapTargetRef))
                 {
-                    SetQuickSwapMenuStates(sStorage->quickSwapTargetRef);
+                    SetQuickSwapMenuStates();
                     PlaySE(SE_SELECT);
                     PrintMessage(MSG_DECK_SET_CURRENT);
                 }
