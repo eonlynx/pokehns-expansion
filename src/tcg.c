@@ -1305,8 +1305,6 @@ bool8 TcgQuickSwap_AssignDeckRef(u8 slot, u16 ref)
         }
     }
     save->quickSwapDecks[slot] = ref;
-    save->isCurrentDeckDefault = isDefault ? TRUE : FALSE;
-    save->currentDeckIndex = deckIndex;
     return TRUE;
 }
 
