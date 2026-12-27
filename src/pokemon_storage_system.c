@@ -4304,6 +4304,16 @@ static bool8 TcgEditedCurrentDeckIsValid(void)
     return ValidateCustomDeck(&tcg->customDecks[tcg->currentDeckIndex]);
 }
 
+static bool8 TcgDeckPcExitIsAllowed(void)
+{
+    if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)
+    {
+        SaveBoxesToCustomDecks();
+        return TcgEditedCurrentDeckIsValid();
+    }
+    return TRUE;
+}
+
 static void Task_OnCloseBoxPressed(u8 taskId)
 {
     switch (sStorage->state)
@@ -4343,6 +4353,14 @@ static void Task_OnCloseBoxPressed(u8 taskId)
             SetPokeStorageTask(Task_PokeStorageMain);
             break;
         case 0:
+            if (!TcgDeckPcExitIsAllowed())
+            {
+                PlaySE(SE_FAILURE);
+                ClearBottomWindow();
+                PrintMessage(MSG_DECK_INVALID);
+                sStorage->state = 5;
+                break;
+            }
             PlaySE(SE_PC_OFF);
             ClearBottomWindow();
             sStorage->state++;
@@ -4356,17 +4374,6 @@ static void Task_OnCloseBoxPressed(u8 taskId)
     case 4:
         if (!IsComputerScreenCloseEffectActive())
         {
-            if (Tcg_IsModeEnabled())
-            {
-                if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)
-                    SaveBoxesToCustomDecks();
-                if (!TcgEditedCurrentDeckIsValid())
-                {
-                    PrintMessage(MSG_DECK_INVALID);
-                    sStorage->state = 5;
-                    break;
-                }
-            }
             UpdateBoxToSendMons();
             gPlayerPartyCount = CalculatePlayerPartyCount();
             if (sStorage->boxOption == OPTION_SELECT_MON)
@@ -4439,6 +4446,14 @@ static void Task_OnBPressed(u8 taskId)
             break;
         case 1:
         case MENU_B_PRESSED:
+            if (!TcgDeckPcExitIsAllowed())
+            {
+                PlaySE(SE_FAILURE);
+                ClearBottomWindow();
+                PrintMessage(MSG_DECK_INVALID);
+                sStorage->state = 5;
+                break;
+            }
             PlaySE(SE_PC_OFF);
             ClearBottomWindow();
             sStorage->state++;
@@ -4452,17 +4467,6 @@ static void Task_OnBPressed(u8 taskId)
     case 4:
         if (!IsComputerScreenCloseEffectActive())
         {
-            if (Tcg_IsModeEnabled())
-            {
-                if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)
-                    SaveBoxesToCustomDecks();
-                if (!TcgEditedCurrentDeckIsValid())
-                {
-                    PrintMessage(MSG_DECK_INVALID);
-                    sStorage->state = 5;
-                    break;
-                }
-            }
             UpdateBoxToSendMons();
             gPlayerPartyCount = CalculatePlayerPartyCount();
             if (sStorage->boxOption == OPTION_SELECT_MON)
