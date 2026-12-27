@@ -3563,10 +3563,12 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
               "JUMP popup wraps long TCG deck names into two lines with the count inside the five-tile window, restores the bottom border, and clears the extra strip when returning to a single-line name");
         Check(strstr(storage, "static EWRAM_DATA u8 sDeckDisplayNameBuf[40];") != NULL
            && strstr(storage, "static const u8 *GetDefaultDeckDisplayName(u8 deckIdx)") != NULL
+           && strstr(storage, "static const u8 sLockedDeckName[] = _(\"LOCKED\");") != NULL
            && strstr(storage, "    ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,\n        deckIdx + 1, STR_CONV_MODE_LEFT_ALIGN, 2);") != NULL
            && strstr(storage, "*ptr++ = CHAR_SLASH;\n    *ptr++ = CHAR_SPACE;") != NULL
-           && strstr(storage, "baseName = gDefaultDecks[deckIdx].name;") != NULL,
-              "default deck PC titles use canonical deck numbers 1/..32/ including locked boards");
+           && strstr(storage, "locked = (tcg == NULL || tcg->magic != TCG_SAVE_MAGIC\n           || !(tcg->unlockedDefaultDecksMask & (1u << deckIdx)));") != NULL
+           && strstr(storage, "baseName = locked ? sLockedDeckName : gDefaultDecks[deckIdx].name;") != NULL,
+              "default deck PC titles use canonical deck numbers 1/..32/ and show LOCKED for locked boards");
         Check(strstr(tcgSrc, "STATIC_ASSERT(TCG_DEFAULT_DECK_PAGE_SIZE == TOTAL_BOXES_COUNT, DefaultDeckPageMatchesBoxes);") != NULL
            && strstr(tcgSrc, "u8 GetDefaultDeckIndexForBox(u8 boxId)\n{\n    return TcgDefaultDeckIndexForPageBox(gTcgBattleState.pcDefaultPage, boxId);\n}") != NULL
            && strstr(tcgSrc, "else if (mask & (1u << deckIdx))\n            PopulateBoxWithDefaultDeck(boxId, &gDefaultDecks[deckIdx]);\n        else\n            PopulateBoxWithDeckData(boxId, NULL, NULL, gDefaultDecks[deckIdx].wallpaper);") != NULL

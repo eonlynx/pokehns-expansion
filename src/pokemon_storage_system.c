@@ -2240,17 +2240,20 @@ static EWRAM_DATA u8 sDeckDisplayNameBuf[40];
 
 static const u8 *GetDefaultDeckDisplayName(u8 deckIdx)
 {
+    static const u8 sLockedDeckName[] = _("LOCKED");
+    static const u8 sEmptyDeckName[] = _("");
     const u8 *baseName;
+    struct TcgSaveData *tcg = TcgSave_Get();
     u8 *ptr;
+    bool8 locked;
 
     if (deckIdx >= MAX_DEFAULT_DECKS)
         deckIdx = 0;
-    baseName = gDefaultDecks[deckIdx].name;
+    locked = (tcg == NULL || tcg->magic != TCG_SAVE_MAGIC
+           || !(tcg->unlockedDefaultDecksMask & (1u << deckIdx)));
+    baseName = locked ? sLockedDeckName : gDefaultDecks[deckIdx].name;
     if (baseName == NULL)
-    {
-        static const u8 sEmptyDeckName[] = _("");
         baseName = sEmptyDeckName;
-    }
     // Canonical deck number stays fixed across storage pages.
     ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,
         deckIdx + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
