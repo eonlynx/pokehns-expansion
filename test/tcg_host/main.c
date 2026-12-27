@@ -2701,7 +2701,7 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
            && strstr(itemMenu, "if (gBagPosition.pocket >= POCKETS_COUNT)\n            gBagPosition.pocket = DefaultBagPocketForGame();") != NULL,
               "TCG opens on the Binder Grass pocket and non-TCG opens on normal Items");
         Check(strstr(itemMenu, "[ACTION_SUMMARY]           = {COMPOUND_STRING(\"SUMMARY\"),   {ItemMenu_Summary}},") != NULL
-           && strstr(itemMenu, "[ACTION_ADD_CARD]          = {COMPOUND_STRING(\"ADD\"),       {ItemMenu_AddCard}},") != NULL
+           && strstr(itemMenu, "[ACTION_SELECT_CARD]       = {COMPOUND_STRING(\"SELECT\"),    {ItemMenu_SelectCard}},") != NULL
            && strstr(itemMenu, "static const u8 sContextMenuItems_TcgCardsPocket[] = {") != NULL
            && strstr(itemMenu, "static const u8 sContextMenuItems_TcgCardsBattle[] = {") != NULL
            && strstr(itemMenu, "static const u8 sContextMenuItems_TcgCardsPcBox[] = {") != NULL,
@@ -3605,8 +3605,8 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
               "closing via A/B validates an edited custom deck and keeps the PC open on failure");
         Check(strstr(storage, "static bool8 TryAddCardToCustomDeckBox") == NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        if (itemId == ITEM_NONE || gTcgBattleState.pcStorageMode != TCG_PC_MODE_CUSTOM_DECKS)\n        {\n            gSpecialVar_Result = FALSE;\n            return;\n        }\n        if (TryAddCardToCustomDeckBox(StorageGetCurrentBox(), itemId))") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n                {\n                    if (gSpecialVar_Result == TRUE)\n                        PrintMessage(MSG_CARD_ADDED);\n                    else\n                        PrintMessage(MSG_CARD_LIMIT);\n                }") != NULL
-           && strstr(storage, "static void HandleTcgAddCards(void)\n{\n    if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n    {\n        if (CountMonsInBox(StorageGetCurrentBox()) >= TCG_DECK_SIZE)\n        {\n            PlaySE(SE_FAILURE);\n            PrintMessage(MSG_DECK_FULL);\n            sStorage->state = MSTATE_WAIT_MSG;\n        }\n        else\n        {\n            PlaySE(SE_SELECT);\n            gSpecialVar_ItemId = ITEM_NONE;\n            gSpecialVar_Result = FALSE;\n            SetPokeStorageTask(Task_GiveItemFromBag);\n        }\n    }\n    else\n    {\n        PlaySE(SE_FAILURE);\n        PrintMessage((gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            ? MSG_CANT_ADD_DEFAULT_DECK : MSG_CANT_ADD_CURRENT_DECK);\n        sStorage->state = MSTATE_WAIT_MSG;\n    }\n}") != NULL
+           && strstr(storage, "if (Tcg_IsModeEnabled())\n                {\n                    if (gSpecialVar_Result == TRUE)\n                    {\n                        PrintMessage(MSG_CARD_ADDED);\n                    }\n                    else\n                    {\n                        u8 failure = TCG_ADD_CARD_INVALID;\n                        Tcg_GetCustomDeckAddCapacity(StorageGetCurrentBox(), gSpecialVar_ItemId, &failure);\n                        PrintMessage(failure == TCG_ADD_CARD_ALREADY_ADDED\n                            ? MSG_CARD_ALREADY_ADDED : MSG_CARD_LIMIT);\n                    }\n                }") != NULL
+           && strstr(storage, "static void HandleTcgAddCards(void)\n{\n    if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n    {\n        if (CountMonsInBox(StorageGetCurrentBox()) >= TCG_DECK_SIZE)\n        {\n            PlaySE(SE_FAILURE);\n            PrintMessage(MSG_DECK_FULL);\n            sStorage->state = MSTATE_WAIT_MSG;\n        }\n        else\n        {\n            PlaySE(SE_SELECT);\n            gTcgBattleState.pcCustomBox = StorageGetCurrentBox();\n            SaveBoxesToCustomDecks();\n            gSpecialVar_ItemId = ITEM_NONE;\n            gSpecialVar_Result = FALSE;\n            SetPokeStorageTask(Task_GiveItemFromBag);\n        }\n    }\n    else\n    {\n        PlaySE(SE_FAILURE);\n        PrintMessage((gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            ? MSG_CANT_ADD_DEFAULT_DECK : MSG_CANT_ADD_CURRENT_DECK);\n        sStorage->state = MSTATE_WAIT_MSG;\n    }\n}") != NULL
            && strstr(storage, "case INPUT_ADD_CARDS:\n            HandleTcgAddCards();\n            break;") != NULL
            && strstr(storage, "gSpecialVar_ItemId = ITEM_NONE;\n            gSpecialVar_Result = FALSE;\n            SetPokeStorageTask(Task_GiveItemFromBag);") != NULL,
               "top-left ADD CARDS opens the PC bag only in custom decks and reports Added/Limit messages using TCG save counts");
@@ -6123,6 +6123,68 @@ static void TestTcgCardNameDerivationInHost(void)
     }
 }
 
+static void TestTcgDeckPcSelectQuantityInHost(void)
+{
+    char *itemMenu = ReadSourceFile("src/item_menu.c");
+    char *storage = ReadSourceFile("src/pokemon_storage_system.c");
+    char *tcgSrc = ReadSourceFile("src/tcg.c");
+    char *tcgHeader = ReadSourceFile("include/tcg.h");
+
+    Check(itemMenu != NULL && storage != NULL && tcgSrc != NULL && tcgHeader != NULL,
+          "deck PC SELECT quantity sources are readable by the host harness");
+
+    if (itemMenu != NULL)
+    {
+        Check(strstr(itemMenu, "ACTION_SELECT_CARD, ACTION_SUMMARY,\n    ACTION_CANCEL,      ACTION_DUMMY,") != NULL
+           && strstr(itemMenu, "[ACTION_SELECT_CARD]       = {COMPOUND_STRING(\"SELECT\"),    {ItemMenu_SelectCard}},") != NULL
+           && strstr(itemMenu, "ItemMenu_AddCard") == NULL,
+              "PC binder card action is SELECT, not ADD");
+        Check(strstr(itemMenu, "static const u8 sTcgCardBadgeAll_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge.4bpp\");") != NULL
+           && strstr(itemMenu, "static const u8 sTcgCardBadgeSome_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge_hold.4bpp\");") != NULL
+           && strstr(itemMenu, "const u8 *badgeGfx = (selectedCount >= itemSlot.quantity)\n                    ? sTcgCardBadgeAll_Gfx : sTcgCardBadgeSome_Gfx;") != NULL
+           && strstr(itemMenu, "BlitBitmapToWindow(windowId, badgeGfx, 96, y - 1, 24, 16);") != NULL
+           && strstr(itemMenu, "selectedCount = Tcg_CountCardInCustomDeckBox(gTcgBattleState.pcCustomBox, itemSlot.itemId);") != NULL,
+              "binder PC rows draw red all-selected and hold partial badges with the selected copy count");
+        Check(strstr(itemMenu, "maxAdd = Tcg_GetCustomDeckAddCapacity(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, &failure);") != NULL
+           && strstr(itemMenu, "if (maxAdd == 0)") != NULL
+           && strstr(itemMenu, "if (maxAdd == 1)\n    {\n        Tcg_AddCardsToCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, 1);\n        RestoreTcgPcBinderList(taskId, TRUE);\n        return;\n    }") != NULL
+           && strstr(itemMenu, "sText_AddCardHowManyVar1[] = _(\"Add how many\\n{STR_VAR_1}?\");") != NULL
+           && strstr(itemMenu, "tItemCount = 1;\n    tQuantity = maxAdd;") != NULL
+           && strstr(itemMenu, "AddItemQuantityWindow(ITEMWIN_QUANTITY);\n    gTasks[taskId].func = Task_ChooseHowManyToAddCard;") != NULL
+           && strstr(itemMenu, "if (AdjustQuantityAccordingToDPadInput(&tItemCount, tQuantity) == TRUE)\n    {\n        PrintItemQuantity(gBagMenu->windowIds[ITEMWIN_QUANTITY], tItemCount);\n    }") != NULL,
+              "SELECT adds one copy immediately or opens the shop-style 1..max quantity selector");
+        Check(strstr(itemMenu, "sText_AlreadyAddedThisCard[] = _(\"You already added\\nthis card!\");") != NULL
+           && strstr(itemMenu, "case TCG_ADD_CARD_ALREADY_ADDED:\n        return sText_AlreadyAddedThisCard;") != NULL
+           && strstr(itemMenu, "sText_MaxTwoCopiesOrDeckFull[] = _(\"Max 2 copies or\\n20 cards!\");") != NULL
+           && strstr(itemMenu, "sText_DeckHas20Cards[] = _(\"This DECK has\\n20 cards!\");") != NULL
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled() && gBagPosition.location == ITEMMENULOCATION_PCBOX)\n            gSpecialVar_ItemId = ITEM_NONE;") != NULL,
+              "SELECT reports already-added/copy-limit/deck-full separately and PC bag exit skips legacy add");
+    }
+
+    if (storage != NULL)
+    {
+        Check(strstr(storage, "[MSG_CARD_ALREADY_ADDED]   = {COMPOUND_STRING(\"You already added\\nthis card!\"), MSG_VAR_NONE},") != NULL
+           && strstr(storage, "Tcg_GetCustomDeckAddCapacity(StorageGetCurrentBox(), gSpecialVar_ItemId, &failure);") != NULL
+           && strstr(storage, "PrintMessage(failure == TCG_ADD_CARD_ALREADY_ADDED\n                            ? MSG_CARD_ALREADY_ADDED : MSG_CARD_LIMIT);") != NULL,
+              "storage fallback prints already-added instead of the 20-card limit for exhausted owned copies");
+        Check(strstr(storage, "gTcgBattleState.pcCustomBox = StorageGetCurrentBox();\n            SaveBoxesToCustomDecks();") != NULL
+           && strstr(storage, "GoToBagMenu(ITEMMENULOCATION_PCBOX,\n            Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS,\n            CB2_ReturnToPokeStorage);") != NULL,
+              "ADD CARDS syncs the target custom box and opens the binder pocket in TCG");
+    }
+
+    if (tcgSrc != NULL && tcgHeader != NULL)
+    {
+        Check(strstr(tcgHeader, "enum TcgAddCardResult") != NULL
+           && strstr(tcgHeader, "u8 Tcg_GetCustomDeckAddCapacity(u8 boxId, u16 cardId, u8 *failure);") != NULL
+           && strstr(tcgSrc, "u8 Tcg_CountCardInCustomDeckBox(u8 boxId, u16 cardId)") != NULL
+           && strstr(tcgSrc, "remainingOwned = (owned > sameCardCount) ? owned - sameCardCount : 0;") != NULL
+           && strstr(tcgSrc, "if (remainingOwned == 0)\n                *failure = TCG_ADD_CARD_ALREADY_ADDED;") != NULL
+           && strstr(tcgSrc, "u8 Tcg_AddCardsToCustomDeckBox(u8 boxId, u16 cardId, u8 count)") != NULL
+           && strstr(tcgSrc, "bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)\n{\n    return Tcg_AddCardsToCustomDeckBox(boxId, cardId, 1) == 1;\n}") != NULL,
+              "TCG helpers distinguish exhausted owned copies from copy/deck limits and add selected copies in one pass");
+    }
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -6164,6 +6226,7 @@ int main(void)
     RUN_TEST(TestVanillaModeDataIsolationInHost);
     RUN_TEST(TestTcgBattleIntegrationParityInHost);
     RUN_TEST(TestTcgBattleTextAndPresentationFixesInHost);
+    RUN_TEST(TestTcgDeckPcSelectQuantityInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

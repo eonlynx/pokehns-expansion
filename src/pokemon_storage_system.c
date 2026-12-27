@@ -154,6 +154,7 @@ enum {
     MSG_DECK_FULL,
     MSG_CARD_ADDED,
     MSG_CARD_LIMIT,
+    MSG_CARD_ALREADY_ADDED,
     MSG_EXIT_DECK,
     MSG_CONTINUE_DECK,
     MSG_JUMP_TO_WHICH_DECK,
@@ -1202,6 +1203,7 @@ static const struct StorageMessage sMessages[] =
     [MSG_DECK_FULL]            = {COMPOUND_STRING("This DECK has 20 cards!"),    MSG_VAR_NONE},
     [MSG_CARD_ADDED]           = {COMPOUND_STRING("Added card to DECK!"),        MSG_VAR_NONE},
     [MSG_CARD_LIMIT]           = {COMPOUND_STRING("Max 2 copies or 20 cards!"),  MSG_VAR_NONE},
+    [MSG_CARD_ALREADY_ADDED]   = {COMPOUND_STRING("You already added\nthis card!"), MSG_VAR_NONE},
     [MSG_EXIT_DECK]            = {COMPOUND_STRING("Exit from the DECK?"),        MSG_VAR_NONE},
     [MSG_CONTINUE_DECK]        = {COMPOUND_STRING("Continue DECK operations?"),  MSG_VAR_NONE},
     [MSG_JUMP_TO_WHICH_DECK]   = {COMPOUND_STRING("Jump to which DECK?"),        MSG_VAR_NONE},
@@ -2635,9 +2637,16 @@ static void Task_ReshowPokeStorage(u8 taskId)
                 if (Tcg_IsModeEnabled())
                 {
                     if (gSpecialVar_Result == TRUE)
+                    {
                         PrintMessage(MSG_CARD_ADDED);
+                    }
                     else
-                        PrintMessage(MSG_CARD_LIMIT);
+                    {
+                        u8 failure = TCG_ADD_CARD_INVALID;
+                        Tcg_GetCustomDeckAddCapacity(StorageGetCurrentBox(), gSpecialVar_ItemId, &failure);
+                        PrintMessage(failure == TCG_ADD_CARD_ALREADY_ADDED
+                            ? MSG_CARD_ALREADY_ADDED : MSG_CARD_LIMIT);
+                    }
                 }
                 else
                 {
@@ -2716,6 +2725,8 @@ static void HandleTcgAddCards(void)
         else
         {
             PlaySE(SE_SELECT);
+            gTcgBattleState.pcCustomBox = StorageGetCurrentBox();
+            SaveBoxesToCustomDecks();
             gSpecialVar_ItemId = ITEM_NONE;
             gSpecialVar_Result = FALSE;
             SetPokeStorageTask(Task_GiveItemFromBag);
@@ -4521,7 +4532,9 @@ static void Task_ChangeScreen(u8 taskId)
         break;
     case SCREEN_CHANGE_ITEM_FROM_BAG:
         FreePokeStorageData();
-        GoToBagMenu(ITEMMENULOCATION_PCBOX, 0, CB2_ReturnToPokeStorage);
+        GoToBagMenu(ITEMMENULOCATION_PCBOX,
+            Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS,
+            CB2_ReturnToPokeStorage);
         break;
     }
 

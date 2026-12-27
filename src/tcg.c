@@ -1145,22 +1145,40 @@ bool8 CanBuildCustomDeck(const struct TcgCustomDeck *deck)
     return ValidateCustomDeck(deck);
 }
 
-bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)
+u8 Tcg_CountCardInCustomDeckBox(u8 boxId, u16 cardId)
 {
-    if (boxId >= MAX_CUSTOM_DECKS || cardId == 0)
-        return FALSE;
+    struct TcgSaveData *save = TcgSave_Get();
+    u8 count = 0;
 
-    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-    if (!info)
-        return FALSE;
+    if (!save || save->magic != TCG_SAVE_MAGIC || boxId >= MAX_CUSTOM_DECKS || cardId == 0)
+        return 0;
 
-    SaveBoxesToCustomDecks();
-    struct TcgCustomDeck *deck = &TcgSave_Get()->customDecks[boxId];
+    for (u32 i = 0; i < DECK_SIZE; i++)
+    {
+        if (TcgCustomDeck_GetCard(&save->customDecks[boxId], i) == cardId)
+            count++;
+    }
+    return count;
+}
 
-    // Check total cards in deck < 20
+static u8 GetCustomDeckAddCapacity(const struct TcgCustomDeck *deck, u16 cardId,
+                                   const struct TcgCardInfo *info, u8 *failure)
+{
     u32 count = 0;
     u32 sameCardCount = 0;
     u32 sameSpeciesCount = 0;
+    u32 owned;
+    u32 remainingOwned;
+    u32 copyRoom;
+    u32 speciesRoom;
+    u32 deckRoom;
+    u32 capacity;
+
+    if (failure != NULL)
+        *failure = TCG_ADD_CARD_INVALID;
+    if (deck == NULL || info == NULL)
+        return 0;
+
     for (u32 i = 0; i < DECK_SIZE; i++)
     {
         u16 cid = TcgCustomDeck_GetCard(deck, i);
@@ -1175,26 +1193,91 @@ bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)
         }
     }
 
-    if (count >= DECK_SIZE)
-        return FALSE;
-    if (sameCardCount >= 2)
-        return FALSE;
-    if (info->species != SPECIES_NONE && sameSpeciesCount >= 2)
-        return FALSE;
-    if (sameCardCount + 1 > GetCardQuantityInBag(cardId))
-        return FALSE;
+    owned = GetCardQuantityInBag(cardId);
+    remainingOwned = (owned > sameCardCount) ? owned - sameCardCount : 0;
+    copyRoom = (sameCardCount < 2) ? 2 - sameCardCount : 0;
+    speciesRoom = (info->species == SPECIES_NONE) ? 0xFF
+        : ((sameSpeciesCount < 2) ? 2 - sameSpeciesCount : 0);
+    deckRoom = (count < DECK_SIZE) ? DECK_SIZE - count : 0;
 
-    for (u32 i = 0; i < DECK_SIZE; i++)
+    capacity = remainingOwned;
+    if (copyRoom < capacity)
+        capacity = copyRoom;
+    if (speciesRoom < capacity)
+        capacity = speciesRoom;
+    if (deckRoom < capacity)
+        capacity = deckRoom;
+
+    if (capacity == 0)
+    {
+        if (failure != NULL)
+        {
+            if (remainingOwned == 0)
+                *failure = TCG_ADD_CARD_ALREADY_ADDED;
+            else if (copyRoom == 0 || speciesRoom == 0)
+                *failure = TCG_ADD_CARD_COPY_LIMIT;
+            else if (deckRoom == 0)
+                *failure = TCG_ADD_CARD_DECK_FULL;
+        }
+        return 0;
+    }
+
+    if (failure != NULL)
+        *failure = TCG_ADD_CARD_OK;
+    return (u8)capacity;
+}
+
+u8 Tcg_GetCustomDeckAddCapacity(u8 boxId, u16 cardId, u8 *failure)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+
+    if (!save || save->magic != TCG_SAVE_MAGIC || boxId >= MAX_CUSTOM_DECKS || info == NULL)
+    {
+        if (failure != NULL)
+            *failure = TCG_ADD_CARD_INVALID;
+        return 0;
+    }
+    return GetCustomDeckAddCapacity(&save->customDecks[boxId], cardId, info, failure);
+}
+
+u8 Tcg_AddCardsToCustomDeckBox(u8 boxId, u16 cardId, u8 count)
+{
+    struct TcgCustomDeck *deck;
+    const struct TcgCardInfo *info;
+    u8 capacity;
+    u8 added = 0;
+
+    if (boxId >= MAX_CUSTOM_DECKS || cardId == 0 || count == 0)
+        return 0;
+
+    info = GetTcgCardInfo(cardId);
+    if (info == NULL)
+        return 0;
+
+    SaveBoxesToCustomDecks();
+    deck = &TcgSave_Get()->customDecks[boxId];
+    capacity = GetCustomDeckAddCapacity(deck, cardId, info, NULL);
+    if (count > capacity)
+        count = capacity;
+
+    for (u32 i = 0; i < DECK_SIZE && added < count; i++)
     {
         if (TcgCustomDeck_GetCard(deck, i) == 0)
         {
             TcgCustomDeck_SetCard(deck, i, cardId);
-            break;
+            added++;
         }
     }
 
-    PopulateBoxWithCustomDeck(boxId, deck);
-    return TRUE;
+    if (added > 0)
+        PopulateBoxWithCustomDeck(boxId, deck);
+    return added;
+}
+
+bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)
+{
+    return Tcg_AddCardsToCustomDeckBox(boxId, cardId, 1) == 1;
 }
 
 // TCG Pocket is a one-Active-per-side game. The engine must always run as a

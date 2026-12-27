@@ -522,6 +522,19 @@ void SaveBoxesToCustomDecks(void);
 u8 GetDefaultDeckIndexForBox(u8 boxId);
 bool8 CanBuildDefaultDeck(u8 deckIndex);
 bool8 CanBuildCustomDeck(const struct TcgCustomDeck *deck);
+
+enum TcgAddCardResult
+{
+    TCG_ADD_CARD_OK = 0,
+    TCG_ADD_CARD_ALREADY_ADDED,
+    TCG_ADD_CARD_COPY_LIMIT,
+    TCG_ADD_CARD_DECK_FULL,
+    TCG_ADD_CARD_INVALID,
+};
+
+u8 Tcg_CountCardInCustomDeckBox(u8 boxId, u16 cardId);
+u8 Tcg_GetCustomDeckAddCapacity(u8 boxId, u16 cardId, u8 *failure);
+u8 Tcg_AddCardsToCustomDeckBox(u8 boxId, u16 cardId, u8 count);
 bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId);
 void RestorePlayerPartyAfterBattle(void);
 void UpdateTcgBenchHealthboxes(void);
