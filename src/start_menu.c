@@ -793,7 +793,7 @@ static bool8 StartMenuPokemonCallback(void)
         RemoveExtraStartMenuWindows();
         CleanupOverworldWindowsAndTilemaps();
         if (Tcg_IsModeEnabled())
-            ShowDeckStorageSystem(CB2_ReturnToField);
+            ShowDeckStorageSystem(CB2_ReturnToFieldWithOpenMenu);
         else
             SetMainCallback2(CB2_PartyMenuFromStartMenu);
 

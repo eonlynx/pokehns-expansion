@@ -3495,10 +3495,22 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_CUSTOM_DECKS;\n                    SyncCustomDecksToBoxes();\n                    SetCurrentBox(gTcgBattleState.pcCustomBox);\n                    EnterPokeStorage(OPTION_MOVE_MONS);") != NULL
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;\n                    SetCurrentBox(0);\n                    SyncCurrentDeckToBox0();\n                    EnterPokeStorage(OPTION_SELECT_MON);") != NULL,
               "default/custom/current deck modes sync the right boxes and keep TCG entry behind the mode gate");
-        Check(strstr(storage, "void ShowDeckStorageSystem(MainCallback exitCallback)\n{\n    if (!Tcg_IsModeEnabled())\n    {\n        if (exitCallback != NULL)\n            SetMainCallback2(exitCallback);\n        return;\n    }\n    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;\n    SyncTcgPokedexFlags();\n    SetCurrentBox(0);\n    SyncCurrentDeckToBox0();\n    sPokeStorageExitCallback = exitCallback;\n    EnterPokeStorage(OPTION_SELECT_MON);\n}") != NULL
+        Check(strstr(storage, "void ShowDeckStorageSystem(MainCallback exitCallback)\n{\n    if (!Tcg_IsModeEnabled())\n    {\n        if (exitCallback != NULL)\n            SetMainCallback2(exitCallback);\n        return;\n    }\n    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;\n    SyncTcgPokedexFlags();\n    SetCurrentBox(0);\n    SyncCurrentDeckToBox0();\n    sPokeStorageExitCallback = exitCallback;\n    sPokeStorageSkipPcEffects = TRUE;\n    EnterPokeStorage(OPTION_SELECT_MON);\n}") != NULL
            && strstr(storage, "static MainCallback sPokeStorageExitCallback = NULL;") != NULL
+           && strstr(storage, "static bool8 sPokeStorageSkipPcEffects;") != NULL
            && strstr(storage, "if (sPokeStorageExitCallback != NULL)\n        {\n            MainCallback cb = sPokeStorageExitCallback;\n            sPokeStorageExitCallback = NULL;\n            sMovingItemId = ITEM_NONE;\n            FreePokeStorageData();\n            SetMainCallback2(cb);\n            break;\n        }") != NULL,
-              "ShowDeckStorageSystem opens the current deck read-only and exits to the supplied callback");
+              "ShowDeckStorageSystem opens the current deck read-only without PC effects and exits to the supplied callback");
+        Check(strstr(storage, "case STATE_ENTER_PC:\n        if (!gPaletteFade.active)\n        {\n            sPokeStorageSkipPcEffects = FALSE;") != NULL
+           && strstr(storage, "sAutoActionOn = FALSE;\n    ClearSavedCursorPos();\n    CreateCursorSprites();\n    sStorage->cursorFlipTimer = 0;") != NULL
+           && strstr(storage, "case 0:\n        if (sPokeStorageSkipPcEffects)\n        {\n            BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);\n        }\n        else\n        {\n            PlaySE(SE_PC_LOGIN);\n            ComputerScreenOpenEffect(20, 0, 1);\n        }") != NULL
+           && strstr(storage, "case 1:\n        if (sPokeStorageSkipPcEffects)\n        {\n            if (!UpdatePaletteFade())\n                SetPokeStorageTask(Task_PokeStorageMain);\n        }\n        else if (!IsComputerScreenOpenEffectActive())") != NULL,
+              "start-menu/battle deck views fade in like the bag without the PC login sound/effect while PC entries keep them");
+        Check(strstr(storage, "static bool8 TcgDeckPcExitPromptsEnabled(void)\n{\n    if (!Tcg_IsModeEnabled())\n        return TRUE;\n    return gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS;\n}") != NULL
+           && CountSubstring(storage, "else if (!TcgDeckPcExitPromptsEnabled())\n        {\n            sStorage->state = 3;\n        }") == 2
+           && strstr(storage, "case 3:\n        if (sPokeStorageSkipPcEffects)\n        {\n            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);\n        }\n        else\n        {\n            PlaySE(SE_PC_OFF);\n            ComputerScreenCloseEffect(20, 0, 1);\n        }") != NULL
+           && strstr(storage, "case 3:\n        if (sPokeStorageSkipPcEffects)\n        {\n            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);\n        }\n        else\n        {\n            PlaySE(SE_PC_OFF);\n            ComputerScreenCloseEffect(20, 0, 0);\n        }") != NULL
+           && CountSubstring(storage, "if (UpdatePaletteFade())\n                break;") == 2,
+              "non-custom TCG decks close directly and start-menu/battle views fade out like the bag with no PC power-off effect while PC exits keep them");
         Check(strstr(storage, "if (sStorage->taskId >= NUM_TASKS || gTasks[sStorage->taskId].func != Task_InitPokeStorage)") != NULL
            && CountSubstring(storage, "if (taskId >= NUM_TASKS || gTasks[taskId].func != Task_PCMainMenu)") >= 2
            && strstr(storage, "if (taskId >= NUM_TASKS || gTasks[taskId].func != Task_InitBox)\n        return;") != NULL,
@@ -3629,12 +3641,12 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
         Check(strstr(storage, "[MSG_EXIT_DECK]            = {COMPOUND_STRING(\"Exit from the DECK?\"),        MSG_VAR_NONE},") != NULL
            && strstr(storage, "[MSG_CONTINUE_DECK]        = {COMPOUND_STRING(\"Continue DECK operations?\"),  MSG_VAR_NONE},") != NULL
            && strstr(storage, "[MSG_JUMP_TO_WHICH_DECK]   = {COMPOUND_STRING(\"Jump to which DECK?\"),        MSG_VAR_NONE},") != NULL
-           && strstr(storage, "PrintMessage(Tcg_IsModeEnabled() ? MSG_EXIT_DECK : MSG_EXIT_BOX);") != NULL
-           && strstr(storage, "PrintMessage(Tcg_IsModeEnabled() ? MSG_CONTINUE_DECK : MSG_CONTINUE_BOX);") != NULL
+           && strstr(storage, "else if (!TcgDeckPcExitPromptsEnabled())\n        {\n            sStorage->state = 3;\n        }\n        else\n        {\n            PlaySE(SE_SELECT);\n            PrintMessage(Tcg_IsModeEnabled() ? MSG_EXIT_DECK : MSG_EXIT_BOX);") != NULL
+           && strstr(storage, "else if (!TcgDeckPcExitPromptsEnabled())\n        {\n            sStorage->state = 3;\n        }\n        else\n        {\n            PlaySE(SE_SELECT);\n            PrintMessage(Tcg_IsModeEnabled() ? MSG_CONTINUE_DECK : MSG_CONTINUE_BOX);") != NULL
            && strstr(storage, "PrintMessage(Tcg_IsModeEnabled() ? MSG_JUMP_TO_WHICH_DECK : MSG_JUMP_TO_WHICH_BOX);") != NULL
            && strstr(storage, "static const u16 sTcgCloseDeckButton_Tilemap[] = INCBIN_U16(\"graphics/pokemon_storage/close_deck_button.bin\");") != NULL
            && strstr(storage, "TilemapUtil_SetMap(TILEMAPID_CLOSE_BUTTON, 1, sTcgCloseDeckButton_Tilemap, 9, 4);") != NULL,
-              "TCG close/continue/jump prompts and button art say DECK while vanilla keeps BOX");
+              "DECK close/continue prompts remain only for custom decks while jump/button art still say DECK");
         Check(strstr(storage, "static const u16 sTcgCardData_Tilemap[]      = INCBIN_U16(\"graphics/pokemon_storage/card_data.bin\");") != NULL
            && strstr(storage, "TilemapUtil_SetMap(TILEMAPID_PKMN_DATA, 1,\n        Tcg_IsModeEnabled() ? sTcgCardData_Tilemap : sPkmnData_Tilemap, 8, 4);") != NULL
            && strstr(storage, "StringAppend(numBoxMonsText, Tcg_IsModeEnabled() ? sText_OutOf20 : sText_OutOf30);") != NULL,
@@ -3791,8 +3803,8 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
     {
         Check(strstr(startMenu, "#include \"pokemon_storage_system.h\"") != NULL
            && strstr(startMenu, "#include \"tcg.h\"") != NULL
-           && strstr(startMenu, "if (Tcg_IsModeEnabled())\n            ShowDeckStorageSystem(CB2_ReturnToField);\n        else\n            SetMainCallback2(CB2_PartyMenuFromStartMenu);") != NULL,
-              "start menu opens the deck PC only when TCG mode is enabled and preserves the HnS party menu otherwise");
+           && strstr(startMenu, "if (Tcg_IsModeEnabled())\n            ShowDeckStorageSystem(CB2_ReturnToFieldWithOpenMenu);\n        else\n            SetMainCallback2(CB2_PartyMenuFromStartMenu);") != NULL,
+              "start menu opens the deck PC only when TCG mode is enabled and returns like the bag with the menu reopened");
         Check(strstr(startMenu, "static const u8 sText_MenuDeck[] = _(\"DECK\");") != NULL
            && strstr(startMenu, "if (action == MENU_ACTION_POKEMON && Tcg_IsModeEnabled())\n                text = sText_MenuDeck;") != NULL
            && strstr(startMenu, "StringExpandPlaceholders(gStringVar4, text);") != NULL,

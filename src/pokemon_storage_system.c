@@ -616,6 +616,7 @@ EWRAM_DATA static bool8 sAutoActionOn = 0;
 EWRAM_DATA static bool8 sJustOpenedBag = 0;
 EWRAM_DATA static bool8 sRefreshDisplayMonGfx = FALSE;
 static MainCallback sPokeStorageExitCallback = NULL;
+static bool8 sPokeStorageSkipPcEffects;
 
 // Main tasks
 static void Task_InitPokeStorage(u8);
@@ -1816,6 +1817,7 @@ static void Task_PCMainMenu(u8 taskId)
     case STATE_ENTER_PC:
         if (!gPaletteFade.active)
         {
+            sPokeStorageSkipPcEffects = FALSE;
             CleanupOverworldWindowsAndTilemaps();
             if (Tcg_IsModeEnabled())
             {
@@ -2362,6 +2364,7 @@ void ShowDeckStorageSystem(MainCallback exitCallback)
     SetCurrentBox(0);
     SyncCurrentDeckToBox0();
     sPokeStorageExitCallback = exitCallback;
+    sPokeStorageSkipPcEffects = TRUE;
     EnterPokeStorage(OPTION_SELECT_MON);
 }
 
@@ -2645,13 +2648,27 @@ static void Task_ShowPokeStorage(u8 taskId)
     switch (sStorage->state)
     {
     case 0:
-        PlaySE(SE_PC_LOGIN);
-        ComputerScreenOpenEffect(20, 0, 1);
+        if (sPokeStorageSkipPcEffects)
+        {
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
+        }
+        else
+        {
+            PlaySE(SE_PC_LOGIN);
+            ComputerScreenOpenEffect(20, 0, 1);
+        }
         sStorage->state++;
         break;
     case 1:
-        if (!IsComputerScreenOpenEffectActive())
+        if (sPokeStorageSkipPcEffects)
+        {
+            if (!UpdatePaletteFade())
+                SetPokeStorageTask(Task_PokeStorageMain);
+        }
+        else if (!IsComputerScreenOpenEffectActive())
+        {
             SetPokeStorageTask(Task_PokeStorageMain);
+        }
         break;
     }
 }
@@ -4379,6 +4396,13 @@ static bool8 TcgDeckPcExitIsAllowed(void)
     return TRUE;
 }
 
+static bool8 TcgDeckPcExitPromptsEnabled(void)
+{
+    if (!Tcg_IsModeEnabled())
+        return TRUE;
+    return gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS;
+}
+
 static void Task_OnCloseBoxPressed(u8 taskId)
 {
     switch (sStorage->state)
@@ -4393,6 +4417,10 @@ static void Task_OnCloseBoxPressed(u8 taskId)
         else if (IsMovingItem())
         {
             SetPokeStorageTask(Task_CloseBoxWhileHoldingItem);
+        }
+        else if (!TcgDeckPcExitPromptsEnabled())
+        {
+            sStorage->state = 3;
         }
         else
         {
@@ -4426,29 +4454,42 @@ static void Task_OnCloseBoxPressed(u8 taskId)
                 sStorage->state = 5;
                 break;
             }
-            PlaySE(SE_PC_OFF);
             ClearBottomWindow();
             sStorage->state++;
             break;
         }
         break;
     case 3:
-        ComputerScreenCloseEffect(20, 0, 1);
+        if (sPokeStorageSkipPcEffects)
+        {
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+        }
+        else
+        {
+            PlaySE(SE_PC_OFF);
+            ComputerScreenCloseEffect(20, 0, 1);
+        }
         sStorage->state++;
         break;
     case 4:
-        if (!IsComputerScreenCloseEffectActive())
+        if (sPokeStorageSkipPcEffects)
         {
-            UpdateBoxToSendMons();
-            gPlayerPartyCount = CalculatePlayerPartyCount();
-            if (sStorage->boxOption == OPTION_SELECT_MON)
-            {
-                gSpecialVar_0x8004 = PARTY_NOTHING_CHOSEN;
-                gSpecialVar_Result = FALSE;
-            }
-            sStorage->screenChangeType = SCREEN_CHANGE_EXIT_BOX;
-            SetPokeStorageTask(Task_ChangeScreen);
+            if (UpdatePaletteFade())
+                break;
         }
+        else if (IsComputerScreenCloseEffectActive())
+        {
+            break;
+        }
+        UpdateBoxToSendMons();
+        gPlayerPartyCount = CalculatePlayerPartyCount();
+        if (sStorage->boxOption == OPTION_SELECT_MON)
+        {
+            gSpecialVar_0x8004 = PARTY_NOTHING_CHOSEN;
+            gSpecialVar_Result = FALSE;
+        }
+        sStorage->screenChangeType = SCREEN_CHANGE_EXIT_BOX;
+        SetPokeStorageTask(Task_ChangeScreen);
         break;
     case 5:
         if (JOY_NEW(A_BUTTON | B_BUTTON))
@@ -4487,6 +4528,10 @@ static void Task_OnBPressed(u8 taskId)
         {
             SetPokeStorageTask(Task_CloseBoxWhileHoldingItem);
         }
+        else if (!TcgDeckPcExitPromptsEnabled())
+        {
+            sStorage->state = 3;
+        }
         else
         {
             PlaySE(SE_SELECT);
@@ -4519,29 +4564,42 @@ static void Task_OnBPressed(u8 taskId)
                 sStorage->state = 5;
                 break;
             }
-            PlaySE(SE_PC_OFF);
             ClearBottomWindow();
             sStorage->state++;
             break;
         }
         break;
     case 3:
-        ComputerScreenCloseEffect(20, 0, 0);
+        if (sPokeStorageSkipPcEffects)
+        {
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+        }
+        else
+        {
+            PlaySE(SE_PC_OFF);
+            ComputerScreenCloseEffect(20, 0, 0);
+        }
         sStorage->state++;
         break;
     case 4:
-        if (!IsComputerScreenCloseEffectActive())
+        if (sPokeStorageSkipPcEffects)
         {
-            UpdateBoxToSendMons();
-            gPlayerPartyCount = CalculatePlayerPartyCount();
-            if (sStorage->boxOption == OPTION_SELECT_MON)
-            {
-                gSpecialVar_0x8004  = PARTY_NOTHING_CHOSEN;
-                gSpecialVar_Result  = FALSE;
-            }
-            sStorage->screenChangeType = SCREEN_CHANGE_EXIT_BOX;
-            SetPokeStorageTask(Task_ChangeScreen);
+            if (UpdatePaletteFade())
+                break;
         }
+        else if (IsComputerScreenCloseEffectActive())
+        {
+            break;
+        }
+        UpdateBoxToSendMons();
+        gPlayerPartyCount = CalculatePlayerPartyCount();
+        if (sStorage->boxOption == OPTION_SELECT_MON)
+        {
+            gSpecialVar_0x8004  = PARTY_NOTHING_CHOSEN;
+            gSpecialVar_Result  = FALSE;
+        }
+        sStorage->screenChangeType = SCREEN_CHANGE_EXIT_BOX;
+        SetPokeStorageTask(Task_ChangeScreen);
         break;
     case 5:
         if (JOY_NEW(A_BUTTON | B_BUTTON))
@@ -11584,6 +11642,7 @@ void UpdateSpeciesSpritePSS(struct BoxPokemon *boxMon)
 
 void ChooseMonFromStorage(void)
 {
+    sPokeStorageSkipPcEffects = FALSE;
     EnterPokeStorage(OPTION_SELECT_MON);
 }
 
