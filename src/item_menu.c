@@ -441,7 +441,7 @@ static const u8 sContextMenuItems_Give[] = {
 
 static const u8 sContextMenuItems_TcgCardsPocket[] = {
     ACTION_SUMMARY,     ACTION_TOSS,
-    ACTION_CANCEL,      ACTION_DUMMY,
+    ACTION_DUMMY,       ACTION_CANCEL,
 };
 
 // In battle the Bag only displays card summaries for TCG pockets; cards are
@@ -452,7 +452,7 @@ static const u8 sContextMenuItems_TcgCardsBattle[] = {
 
 static const u8 sContextMenuItems_TcgCardsPcBox[] = {
     ACTION_SELECT_CARD, ACTION_SUMMARY,
-    ACTION_CANCEL,      ACTION_DUMMY,
+    ACTION_DUMMY,       ACTION_CANCEL,
 };
 
 static const u8 sContextMenuItems_Cancel[] = {

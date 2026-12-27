@@ -8963,7 +8963,7 @@ static u8 HandleInput_OnBox(void)
         {
             retVal = INPUT_MOVE_CURSOR;
             cursorArea = CURSOR_AREA_BUTTONS;
-            cursorPosition = Tcg_IsModeEnabled() ? 1 : 0;
+            cursorPosition = 0;
             sStorage->cursorFlipTimer = 1;
             break;
         }

@@ -3720,8 +3720,10 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "if (Tcg_IsModeEnabled()\n         && (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY))\n        {\n            if (JOY_NEW(A_BUTTON | DPAD_LEFT | DPAD_RIGHT))\n            {\n                PlaySE(SE_FAILURE);\n                return INPUT_NONE;\n            }\n        }") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n                cursorPosition = DECK_SIZE - 1;") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n                return (cursorPosition == 0) ? INPUT_ADD_CARDS : INPUT_CLOSE_BOX;\n            return (cursorPosition == 0) ? INPUT_SHOW_PARTY : INPUT_CLOSE_BOX;") != NULL
+           && strstr(storage, "if (JOY_REPEAT(DPAD_UP))\n        {\n            retVal = INPUT_MOVE_CURSOR;\n            cursorArea = CURSOR_AREA_BUTTONS;\n            cursorPosition = 0;\n            sStorage->cursorFlipTimer = 1;\n            break;\n        }") != NULL
+           && strstr(storage, "cursorPosition = Tcg_IsModeEnabled() ? 1 : 0;") == NULL
            && strstr(storage, "if (JOY_REPEAT(DPAD_LEFT))\n                cursorPosition = (cursorPosition == 0) ? 1 : cursorPosition - 1;\n            else\n                cursorPosition = (cursorPosition >= 1) ? 0 : cursorPosition + 1;") != NULL,
-              "view-only/battle deck PC keeps box-title/scroll restrictions while both top buttons stay reachable");
+              "view-only/battle deck PC keeps box-title/scroll restrictions, both top buttons stay reachable, and Up from the title selects the left button like vanilla");
         Check(strstr(storage, "u8 columns = GetStorageColumns();\n    u16 slots = GetStorageSlotCount();") != NULL
            && strstr(storage, "if (sCursorPosition >= columns)\n            {\n                cursorPosition -= columns;") != NULL
            && strstr(storage, "if (cursorPosition >= slots)\n            {\n                cursorArea = CURSOR_AREA_BUTTONS;\n                cursorPosition = (cursorPosition - slots) / 3;") != NULL
@@ -6182,11 +6184,15 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
 
     if (itemMenu != NULL)
     {
-        Check(strstr(itemMenu, "ACTION_SELECT_CARD, ACTION_SUMMARY,\n    ACTION_CANCEL,      ACTION_DUMMY,") != NULL
+        Check(strstr(itemMenu, "ACTION_SELECT_CARD, ACTION_SUMMARY,\n    ACTION_DUMMY,       ACTION_CANCEL,") != NULL
+           && strstr(itemMenu, "ACTION_SUMMARY,     ACTION_TOSS,\n    ACTION_DUMMY,       ACTION_CANCEL,") != NULL
+           && strstr(itemMenu, "ACTION_SELECT_CARD, ACTION_SUMMARY,\n    ACTION_CANCEL,      ACTION_DUMMY,") == NULL
+           && strstr(itemMenu, "ACTION_SUMMARY,     ACTION_TOSS,\n    ACTION_CANCEL,      ACTION_DUMMY,") == NULL
+           && strstr(itemMenu, "ACTION_SUMMARY]           = {COMPOUND_STRING(\"SUMMARY\"),   {ItemMenu_Summary}},") != NULL
            && strstr(itemMenu, "[ACTION_SELECT_CARD]       = {COMPOUND_STRING(\"SELECT\"),    {ItemMenu_SelectCard}},") != NULL
            && strstr(itemMenu, "[ACTION_DESELECT_CARD]     = {COMPOUND_STRING(\"DESELECT\"),  {ItemMenu_SelectCard}},") != NULL
            && strstr(itemMenu, "ItemMenu_AddCard") == NULL,
-              "PC binder card action is SELECT, with DESELECT available for fully selected cards");
+              "PC/bag binder context menus keep CANCEL on the right side and SELECT/DESELECT on the top-left");
         Check(strstr(itemMenu, "static bool8 IsTcgPcCardFullySelected(u16 cardId)") != NULL
            && strstr(itemMenu, "if (IsTcgPcCardFullySelected(gSpecialVar_ItemId))\n                gBagMenu->contextMenuItemsBuffer[0] = ACTION_DESELECT_CARD;") != NULL
            && strstr(itemMenu, "if (IsTcgPcCardFullySelected(gSpecialVar_ItemId))\n    {\n        Tcg_SetCardCountInCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, 0);") != NULL,
