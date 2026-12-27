@@ -3505,7 +3505,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
               "PC menu, storage entry/reopen and box init validate task creation failures");
         Check(strstr(storage, "static const u8 *GetDeckDisplayName(u8 boxId)") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled() && tcg != NULL && tcg->magic == TCG_SAVE_MAGIC)") != NULL
-           && strstr(storage, "const u8 *boxName = GetDeckDisplayName(sChooseBoxMenu->curBox);") != NULL
+           && strstr(storage, "boxName = GetDefaultDeckDisplayName(deckIdx);\n        numInBox = GetDefaultDeckCardCount(deckIdx);") != NULL
            && strstr(storage, "fontId = GetFontIdToFit(boxName, FONT_NORMAL, 0, 64);") != NULL
            && strstr(storage, "struct Sprite *curBoxTitleSprites[3];") != NULL
            && strstr(storage, "struct Sprite *nextBoxTitleSprites[3];") != NULL
@@ -3514,9 +3514,10 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "sStorage->curBoxTitleSprites[2] = sStorage->nextBoxTitleSprites[2];") != NULL,
               "box titles and the choose-box popup show full default deck names via a three-sprite title");
         Check(strstr(storage, "static EWRAM_DATA u8 sDeckDisplayNameBuf[40];") != NULL
-           && strstr(storage, "u8 *ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,\n                        deckIdx + 1, STR_CONV_MODE_LEFT_ALIGN, 2);") != NULL
-           && strstr(storage, "*ptr++ = CHAR_SLASH;\n                    *ptr++ = CHAR_SPACE;") != NULL
-           && strstr(storage, "if (deckIdx < MAX_DEFAULT_DECKS)\n            {\n                const u8 *baseName = gDefaultDecks[deckIdx].name;") != NULL,
+           && strstr(storage, "static const u8 *GetDefaultDeckDisplayName(u8 deckIdx)") != NULL
+           && strstr(storage, "    ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,\n        deckIdx + 1, STR_CONV_MODE_LEFT_ALIGN, 2);") != NULL
+           && strstr(storage, "*ptr++ = CHAR_SLASH;\n    *ptr++ = CHAR_SPACE;") != NULL
+           && strstr(storage, "baseName = gDefaultDecks[deckIdx].name;") != NULL,
               "default deck PC titles use canonical deck numbers 1/..32/ including locked boards");
         Check(strstr(tcgSrc, "STATIC_ASSERT(TCG_DEFAULT_DECK_PAGE_SIZE == TOTAL_BOXES_COUNT, DefaultDeckPageMatchesBoxes);") != NULL
            && strstr(tcgSrc, "u8 GetDefaultDeckIndexForBox(u8 boxId)\n{\n    return TcgDefaultDeckIndexForPageBox(gTcgBattleState.pcDefaultPage, boxId);\n}") != NULL
@@ -3564,15 +3565,17 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
             Check(mappingOk && mapped == MAX_DEFAULT_DECKS,
                   "paging exposes every one of the 32 default decks exactly once with no compacted renumbering");
         }
-        Check(strstr(storage, "static u8 GetChooseBoxMenuBoxCount(void)") != NULL
+        Check(strstr(storage, "static u8 GetChooseBoxMenuBoxCount(void)\n{\n    if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n        return MAX_DEFAULT_DECKS;\n    return TOTAL_BOXES_COUNT;\n}") != NULL
            && strstr(storage, "static void SetUpDefaultDeckScroll(s8 direction)") != NULL
            && strstr(storage, "SetUpDefaultDeckScroll(1);") != NULL
            && strstr(storage, "SetUpDefaultDeckScroll(-1);") != NULL
            && strstr(storage, "gTcgBattleState.pcDefaultPage = newPage;\n        SyncDefaultDecksToBoxes();") != NULL
            && strstr(storage, "if (++sChooseBoxMenu->curBox >= count)") != NULL
+           && strstr(storage, "if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            CreateChooseBoxMenuSprites(GetDefaultDeckIndexForBox(StorageGetCurrentBox()));") != NULL
+           && strstr(storage, "u8 newPage = selected / TOTAL_BOXES_COUNT;\n\n                        if (newPage != gTcgBattleState.pcDefaultPage)\n                        {\n                            gTcgBattleState.pcDefaultPage = newPage;\n                            SyncDefaultDecksToBoxes();\n                        }\n                        sStorage->newCurrBoxId = selected % TOTAL_BOXES_COUNT;") != NULL
            && strstr(tcgHeader, "u8 pcDefaultPage;") != NULL
            && strstr(tcgHeader, "static inline u8 TcgDefaultDeckIndexForPageBox") != NULL,
-              "default-deck PC scrolls and jumps across pages while base box navigation stays unchanged");
+              "default-deck PC scrolls and Jump cycles all 32 default decks across storage pages while base box navigation stays unchanged");
         Check(strstr(storage, "u8 deckIdx = GetDefaultDeckIndexForBox(boxId);\n        if (deckIdx < MAX_DEFAULT_DECKS\n         && (tcg->unlockedDefaultDecksMask & (1u << deckIdx))\n         && CanBuildDefaultDeck(deckIdx)") != NULL
            && strstr(storage, "u8 deckIdx = GetDefaultDeckIndexForBox(boxId);\n        if (deckIdx < MAX_DEFAULT_DECKS\n         && (tcg->unlockedDefaultDecksMask & (1u << deckIdx)))\n            cardId = gDefaultDecks[deckIdx].cards[pos];") != NULL,
               "locked canonical default deck slots stay empty and cannot be selected or projected as current");
@@ -6191,7 +6194,7 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
         Check(strstr(itemMenu, "static const u8 sTcgCardBadgeAll_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge.4bpp\");") != NULL
            && strstr(itemMenu, "static const u8 sTcgCardBadgeSome_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge_hold.4bpp\");") != NULL
            && strstr(itemMenu, "bool8 allSelected = (selectedCount >= itemSlot.quantity);\n                const u8 *badgeGfx = allSelected\n                    ? sTcgCardBadgeAll_Gfx : sTcgCardBadgeSome_Gfx;") != NULL
-           && strstr(itemMenu, "sText_TcgBadgeQuantity[] = _(\"× {STR_VAR_1}\");") != NULL
+           && strstr(itemMenu, "sText_TcgBadgeQuantity[] = _(\"x {STR_VAR_1}\");") != NULL
            && strstr(itemMenu, "[COLORID_TCG_BADGE_ALL]  = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,   TEXT_COLOR_LIGHT_RED},") != NULL
            && strstr(itemMenu, "[COLORID_TCG_BADGE_SOME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,   13}") != NULL
            && strstr(itemMenu, "BagMenu_Print(windowId, FONT_SMALL_NARROW, gStringVar4, offset, y - 1, 0, 0, TEXT_SKIP_DRAW, badgeColor);") != NULL
@@ -6236,7 +6239,8 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
            && strstr(tcgSrc, "if (remainingOwned == 0)\n                *failure = TCG_ADD_CARD_ALREADY_ADDED;") != NULL
            && strstr(tcgSrc, "u8 Tcg_AddCardsToCustomDeckBox(u8 boxId, u16 cardId, u8 count)") != NULL
            && strstr(tcgSrc, "u8 Tcg_SetCardCountInCustomDeckBox(u8 boxId, u16 cardId, u8 count)\n{") != NULL
-           && strstr(tcgSrc, "for (u32 i = 0; i < count && writeIdx < DECK_SIZE; i++)\n        cards[writeIdx++] = cardId;") != NULL
+           && strstr(tcgSrc, "for (u32 pos = 0; pos < DECK_SIZE; pos++)\n        {\n            u16 species = GetBoxMonDataAt(boxId, pos, MON_DATA_SPECIES);\n            u16 cid = (u16)(GetBoxMonDataAt(boxId, pos, MON_DATA_EXP) & 0xFFFF);\n            if (species != SPECIES_NONE && cid != 0)\n                tempCards[pos] = cid;\n        }") != NULL
+           && strstr(tcgSrc, "// Keep every other card (and any empty slot) in place; only add or\n    // remove this card's copies.") != NULL
            && strstr(tcgSrc, "bool8 TryAddCardToCustomDeckBox(u8 boxId, u16 cardId)\n{\n    return Tcg_AddCardsToCustomDeckBox(boxId, cardId, 1) == 1;\n}") != NULL,
               "TCG helpers distinguish exhausted owned copies from copy/deck limits and can set a card's selected total");
     }

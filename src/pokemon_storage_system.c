@@ -1200,7 +1200,7 @@ static const struct StorageMessage sMessages[] =
     [MSG_NUZLOCKE_FAINTED]     = {COMPOUND_STRING("fainted in Nuzlocke!"),       MSG_VAR_NONE},
     [MSG_ONE_TYPE_BLOCKED]     = {COMPOUND_STRING("Wrong type!"), MSG_VAR_NONE},
     [MSG_DECK_SET_CURRENT]     = {COMPOUND_STRING("Set as CURRENT DECK!"),       MSG_VAR_NONE},
-    [MSG_DECK_INVALID]         = {COMPOUND_STRING("Need 20 owned cards & Basic!"), MSG_VAR_NONE},
+    [MSG_DECK_INVALID]         = {COMPOUND_STRING("Need 20 owned cards\nwith at least 1 Basic!"), MSG_VAR_NONE},
     [MSG_DECK_LOCKED]          = {COMPOUND_STRING("You need to unlock\nthis DECK first."), MSG_VAR_NONE},
     [MSG_DECK_FULL]            = {COMPOUND_STRING("This DECK has 20 cards!"),    MSG_VAR_NONE},
     [MSG_CARD_ADDED]           = {COMPOUND_STRING("Added card to DECK!"),        MSG_VAR_NONE},
@@ -2162,15 +2162,7 @@ static void ChooseBoxMenu_DestroySprites(void)
 static u8 GetChooseBoxMenuBoxCount(void)
 {
     if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
-    {
-        u32 pageStart = (u32)gTcgBattleState.pcDefaultPage * TOTAL_BOXES_COUNT;
-        u32 remaining;
-
-        if (pageStart >= MAX_DEFAULT_DECKS)
-            return 0;
-        remaining = MAX_DEFAULT_DECKS - pageStart;
-        return (remaining < TOTAL_BOXES_COUNT) ? remaining : TOTAL_BOXES_COUNT;
-    }
+        return MAX_DEFAULT_DECKS;
     return TOTAL_BOXES_COUNT;
 }
 
@@ -2197,6 +2189,45 @@ static void ChooseBoxMenu_MoveLeft(void)
 
 static EWRAM_DATA u8 sDeckDisplayNameBuf[40];
 
+static const u8 *GetDefaultDeckDisplayName(u8 deckIdx)
+{
+    const u8 *baseName;
+    u8 *ptr;
+
+    if (deckIdx >= MAX_DEFAULT_DECKS)
+        deckIdx = 0;
+    baseName = gDefaultDecks[deckIdx].name;
+    if (baseName == NULL)
+    {
+        static const u8 sEmptyDeckName[] = _("");
+        baseName = sEmptyDeckName;
+    }
+    // Canonical deck number stays fixed across storage pages.
+    ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,
+        deckIdx + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
+    *ptr++ = CHAR_SLASH;
+    *ptr++ = CHAR_SPACE;
+    StringCopy(ptr, baseName);
+    return sDeckDisplayNameBuf;
+}
+
+static u8 GetDefaultDeckCardCount(u8 deckIdx)
+{
+    struct TcgSaveData *tcg = TcgSave_Get();
+    u8 count = 0;
+
+    if (deckIdx >= MAX_DEFAULT_DECKS || tcg == NULL || tcg->magic != TCG_SAVE_MAGIC)
+        return 0;
+    if (!(tcg->unlockedDefaultDecksMask & (1u << deckIdx)))
+        return 0;
+    for (u32 i = 0; i < DECK_SIZE; i++)
+    {
+        if (gDefaultDecks[deckIdx].cards[i] != 0)
+            count++;
+    }
+    return count;
+}
+
 static const u8 *GetDeckDisplayName(u8 boxId)
 {
     struct TcgSaveData *tcg = TcgSave_Get();
@@ -2208,20 +2239,7 @@ static const u8 *GetDeckDisplayName(u8 boxId)
             u8 deckIdx = GetDefaultDeckIndexForBox(boxId);
 
             if (deckIdx < MAX_DEFAULT_DECKS)
-            {
-                const u8 *baseName = gDefaultDecks[deckIdx].name;
-
-                if (baseName != NULL)
-                {
-                    // Canonical deck number stays fixed across storage pages.
-                    u8 *ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,
-                        deckIdx + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
-                    *ptr++ = CHAR_SLASH;
-                    *ptr++ = CHAR_SPACE;
-                    StringCopy(ptr, baseName);
-                    return sDeckDisplayNameBuf;
-                }
-            }
+                return GetDefaultDeckDisplayName(deckIdx);
         }
         else if ((gTcgBattleState.pcStorageMode == TCG_PC_MODE_CURRENT_DECK
                || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY)
@@ -2241,11 +2259,24 @@ static void ChooseBoxMenu_PrintInfo(void)
     u8 numBoxMonsText[16];
     struct WindowTemplate template;
     u8 windowId;
-    const u8 *boxName = GetDeckDisplayName(sChooseBoxMenu->curBox);
-    u8 numInBox = CountMonsInBox(sChooseBoxMenu->curBox);
+    const u8 *boxName;
+    u8 numInBox;
     u32 winTileData;
     u32 fontId;
     s32 center;
+
+    if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
+    {
+        u8 deckIdx = sChooseBoxMenu->curBox;
+
+        boxName = GetDefaultDeckDisplayName(deckIdx);
+        numInBox = GetDefaultDeckCardCount(deckIdx);
+    }
+    else
+    {
+        boxName = GetDeckDisplayName(sChooseBoxMenu->curBox);
+        numInBox = CountMonsInBox(sChooseBoxMenu->curBox);
+    }
 
     memset(&template, 0, sizeof(template));
     template.width = 8;
@@ -4137,29 +4168,63 @@ static void Task_JumpBox(u8 taskId)
     case 0:
         PrintMessage(Tcg_IsModeEnabled() ? MSG_JUMP_TO_WHICH_DECK : MSG_JUMP_TO_WHICH_BOX);
         LoadChooseBoxMenuGfx(&sStorage->chooseBoxMenu, GFXTAG_CHOOSE_BOX_MENU, PALTAG_MISC_1, 3, FALSE);
-        CreateChooseBoxMenuSprites(StorageGetCurrentBox());
+        if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
+            CreateChooseBoxMenuSprites(GetDefaultDeckIndexForBox(StorageGetCurrentBox()));
+        else
+            CreateChooseBoxMenuSprites(StorageGetCurrentBox());
         sStorage->state++;
         break;
     case 1:
-        sStorage->newCurrBoxId = HandleChooseBoxMenuInput();
-        switch (sStorage->newCurrBoxId)
         {
-        case BOXID_NONE_CHOSEN:
-            break;
-        default:
-            ClearBottomWindow();
-            DestroyChooseBoxMenuSprites();
-            FreeChooseBoxMenu();
-            if (sStorage->newCurrBoxId == BOXID_CANCELED || sStorage->newCurrBoxId == StorageGetCurrentBox())
+            u8 selected = HandleChooseBoxMenuInput();
+
+            switch (selected)
             {
-                AnimateBoxScrollArrows(TRUE);
-                SetPokeStorageTask(Task_PokeStorageMain);
+            case BOXID_NONE_CHOSEN:
+                break;
+            default:
+                ClearBottomWindow();
+                DestroyChooseBoxMenuSprites();
+                FreeChooseBoxMenu();
+                if (selected == BOXID_CANCELED)
+                {
+                    AnimateBoxScrollArrows(TRUE);
+                    SetPokeStorageTask(Task_PokeStorageMain);
+                }
+                else if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
+                {
+                    u8 currentDeckIdx = GetDefaultDeckIndexForBox(StorageGetCurrentBox());
+
+                    if (selected == currentDeckIdx)
+                    {
+                        AnimateBoxScrollArrows(TRUE);
+                        SetPokeStorageTask(Task_PokeStorageMain);
+                    }
+                    else
+                    {
+                        u8 newPage = selected / TOTAL_BOXES_COUNT;
+
+                        if (newPage != gTcgBattleState.pcDefaultPage)
+                        {
+                            gTcgBattleState.pcDefaultPage = newPage;
+                            SyncDefaultDecksToBoxes();
+                        }
+                        sStorage->newCurrBoxId = selected % TOTAL_BOXES_COUNT;
+                        sStorage->state++;
+                    }
+                }
+                else if (selected == StorageGetCurrentBox())
+                {
+                    AnimateBoxScrollArrows(TRUE);
+                    SetPokeStorageTask(Task_PokeStorageMain);
+                }
+                else
+                {
+                    sStorage->newCurrBoxId = selected;
+                    sStorage->state++;
+                }
+                break;
             }
-            else
-            {
-                sStorage->state++;
-            }
-            break;
         }
         break;
     case 2:

@@ -1119,14 +1119,13 @@ void SaveBoxesToCustomDecks(void)
         deck->wallpaper = gPokemonStoragePtr->boxWallpapers[boxId];
 
         u16 tempCards[DECK_SIZE] = {0};
-        u32 writeIdx = 0;
 
-        for (u32 pos = 0; pos < IN_BOX_COUNT; pos++)
+        for (u32 pos = 0; pos < DECK_SIZE; pos++)
         {
             u16 species = GetBoxMonDataAt(boxId, pos, MON_DATA_SPECIES);
             u16 cid = (u16)(GetBoxMonDataAt(boxId, pos, MON_DATA_EXP) & 0xFFFF);
-            if (species != SPECIES_NONE && cid != 0 && writeIdx < DECK_SIZE)
-                tempCards[writeIdx++] = cid;
+            if (species != SPECIES_NONE && cid != 0)
+                tempCards[pos] = cid;
         }
         for (u32 pos = 0; pos < DECK_SIZE; pos++)
             TcgCustomDeck_SetCard(deck, pos, tempCards[pos]);
@@ -1292,8 +1291,7 @@ u8 Tcg_SetCardCountInCustomDeckBox(u8 boxId, u16 cardId, u8 count)
     u32 otherSpecies;
     u32 otherCards;
     u32 maxTotal;
-    u16 cards[DECK_SIZE] = {0};
-    u32 writeIdx = 0;
+    u32 kept = 0;
 
     if (boxId >= MAX_CUSTOM_DECKS || cardId == 0)
         return 0;
@@ -1343,17 +1341,26 @@ u8 Tcg_SetCardCountInCustomDeckBox(u8 boxId, u16 cardId, u8 count)
     if (count == sameCardCount)
         return count;
 
-    // Keep the other deck cards in order and append the requested copies.
+    // Keep every other card (and any empty slot) in place; only add or
+    // remove this card's copies.
     for (u32 i = 0; i < DECK_SIZE; i++)
     {
-        u16 cid = TcgCustomDeck_GetCard(deck, i);
-        if (cid != 0 && cid != cardId && writeIdx < DECK_SIZE)
-            cards[writeIdx++] = cid;
+        if (TcgCustomDeck_GetCard(deck, i) == cardId)
+        {
+            if (kept < count)
+                kept++;
+            else
+                TcgCustomDeck_SetCard(deck, i, 0);
+        }
     }
-    for (u32 i = 0; i < count && writeIdx < DECK_SIZE; i++)
-        cards[writeIdx++] = cardId;
-    for (u32 i = 0; i < DECK_SIZE; i++)
-        TcgCustomDeck_SetCard(deck, i, cards[i]);
+    for (u32 i = 0; i < DECK_SIZE && kept < count; i++)
+    {
+        if (TcgCustomDeck_GetCard(deck, i) == 0)
+        {
+            TcgCustomDeck_SetCard(deck, i, cardId);
+            kept++;
+        }
+    }
 
     PopulateBoxWithCustomDeck(boxId, deck);
     return count;
