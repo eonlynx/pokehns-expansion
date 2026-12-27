@@ -3723,11 +3723,23 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "if (sStorage->arrowSprites[0] == NULL || sStorage->arrowSprites[1] == NULL)\n        return;") != NULL,
               "single-deck TCG views (current deck, start menu DECK, battle DECK) hide the box scroll arrows");
         Check(strstr(storage, "if (Tcg_IsModeEnabled())\n        {\n            // TCG deck PC has no marking menu or Move Items item sprites.\n            break;\n        }") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        sStorage->markingComboSprite = NULL;\n        sStorage->markingComboTilesPtr = NULL;\n        return;\n    }") != NULL
-           && strstr(storage, "if (sStorage->markingComboSprite != NULL)\n    {\n        if (sStorage->displayMonSpecies != SPECIES_NONE)") != NULL
+           && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        CreateTcgTypeIconSprite();\n        return;\n    }") != NULL
+           && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        UpdateTcgTypeIconDisplay();\n    }\n    else if (sStorage->markingComboSprite != NULL)\n    {\n        if (sStorage->displayMonSpecies != SPECIES_NONE)") != NULL
            && strstr(storage, "sInPartyMenu = (!Tcg_IsModeEnabled() && sStorage->boxOption == OPTION_DEPOSIT);") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled() || sStorage->boxOption != OPTION_DEPOSIT)\n        sCursorArea = CURSOR_AREA_IN_BOX;") != NULL,
-              "TCG PC skips marking/Item-Move sprites and keeps the cursor out of the hidden party column");
+              "TCG PC swaps markings for the card type icon and skips the marking menu/Item-Move sprites while keeping the cursor out of the hidden party column");
+        Check(strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Grass[]    = INCBIN_U8(\"graphics/types/grass.4bpp\");") != NULL
+           && strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Normal[]   = INCBIN_U8(\"graphics/types/normal.4bpp\");") != NULL
+           && strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Trainer[]  = INCBIN_U8(\"graphics/types/trainer.4bpp\");") != NULL
+           && strstr(storage, "static void CreateTcgTypeIconSprite(void)") != NULL
+           && strstr(storage, "static const u8 *GetTcgTypeIconGfx(const struct TcgCardInfo *info)") != NULL
+           && strstr(storage, "return sTcgTypeIcon_Trainer;") != NULL
+           && strstr(storage, "case ENERGY_GRASS:     return sTcgTypeIcon_Grass;") != NULL
+           && strstr(storage, "static u8 GetTcgTypeIconPaletteIndex(const struct TcgCardInfo *info)") != NULL
+           && strstr(storage, "LoadPalette(gMoveTypes_Pal + GetTcgTypeIconPaletteIndex(cardInfo) * 16,\n                OBJ_PLTT_ID(sStorage->tcgTypeIconPalSlot), PLTT_SIZE_4BPP);") != NULL
+           && strstr(storage, "if (sStorage->displayMonCardId != 0)\n        cardInfo = GetTcgCardInfo(sStorage->displayMonCardId);") != NULL
+           && strstr(storage, "CpuCopy32(gfx, sStorage->tcgTypeIconTilesPtr, 0x100);") != NULL,
+              "every deck view renders the selected card's Grass/Fire/Water/.../Trainer type badge in the old markings slot");
         Check(strstr(storage, "case INPUT_SHOW_PARTY:\n            if (sStorage->boxOption != OPTION_MOVE_MONS && sStorage->boxOption != OPTION_MOVE_ITEMS && sStorage->boxOption != OPTION_SELECT_MON)") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled()\n         && (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY))\n        {\n            if (JOY_NEW(A_BUTTON | DPAD_LEFT | DPAD_RIGHT))\n            {\n                PlaySE(SE_FAILURE);\n                return INPUT_NONE;\n            }\n        }") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n                cursorPosition = DECK_SIZE - 1;") != NULL

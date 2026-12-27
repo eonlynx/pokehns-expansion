@@ -305,6 +305,7 @@ enum {
     PALTAG_ITEM_ICON_1, // Used implicitly in CreateItemIconSprites
     PALTAG_ITEM_ICON_2, // Used implicitly in CreateItemIconSprites
     PALTAG_MARKING_MENU,
+    PALTAG_TCG_TYPE_ICON,
 };
 
 enum {
@@ -327,6 +328,7 @@ enum {
     GFXTAG_MARKING_COMBO,
     GFXTAG_17, // Unused
     GFXTAG_MON_ICON,
+    GFXTAG_TCG_TYPE_ICON,
 };
 
 // The maximum number of Pokémon icons that can appear on-screen.
@@ -555,6 +557,9 @@ struct PokemonStorageSystemData
     struct Sprite *markingComboSprite;
     struct Sprite *waveformSprites[2];
     u16 *markingComboTilesPtr;
+    u16 *tcgTypeIconTilesPtr;
+    const u8 *tcgTypeIconGfx;
+    u8 tcgTypeIconPalSlot;
     struct MonMarkingsMenu markMenu;
     struct ChooseBoxMenu chooseBoxMenu;
     struct Pokemon movingMon;
@@ -883,6 +888,8 @@ static void InitPalettesAndSprites(void);
 static void RefreshDisplayMonData(void);
 static void CreateDisplayMonSprite(void);
 static void CreateMarkingComboSprite(void);
+static void CreateTcgTypeIconSprite(void);
+static void UpdateTcgTypeIconDisplay(void);
 static void CreateWaveformSprites(void);
 static void ClearBottomWindow(void);
 static void InitSupplementalTilemaps(void);
@@ -1069,6 +1076,17 @@ static const u16 sWaveform_Pal[]             = INCBIN_U16("graphics/pokemon_stor
 static const u32 sWaveform_Gfx[]             = INCBIN_U32("graphics/pokemon_storage/waveform.4bpp");
 static const u16 sUnused_Pal[]               = INCBIN_U16("graphics/pokemon_storage/unused.gbapal");
 static const u16 sTextWindows_Pal[]          = INCBIN_U16("graphics/pokemon_storage/text_windows.gbapal");
+
+static const ALIGNED(4) u8 sTcgTypeIcon_Grass[]    = INCBIN_U8("graphics/types/grass.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Fire[]     = INCBIN_U8("graphics/types/fire.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Water[]    = INCBIN_U8("graphics/types/water.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Electric[] = INCBIN_U8("graphics/types/electric.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Psychic[]  = INCBIN_U8("graphics/types/psychic.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Fighting[] = INCBIN_U8("graphics/types/fight.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Dark[]     = INCBIN_U8("graphics/types/dark.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Steel[]    = INCBIN_U8("graphics/types/steel.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Normal[]   = INCBIN_U8("graphics/types/normal.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Trainer[]  = INCBIN_U8("graphics/types/trainer.4bpp");
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
@@ -4794,8 +4812,7 @@ static void CreateMarkingComboSprite(void)
 {
     if (Tcg_IsModeEnabled())
     {
-        sStorage->markingComboSprite = NULL;
-        sStorage->markingComboTilesPtr = NULL;
+        CreateTcgTypeIconSprite();
         return;
     }
 
@@ -4805,6 +4822,133 @@ static void CreateMarkingComboSprite(void)
     sStorage->markingComboSprite->x = 40;
     sStorage->markingComboSprite->y = 150;
     sStorage->markingComboTilesPtr = (void *) OBJ_VRAM0 + 32 * GetSpriteTileStartByTag(GFXTAG_MARKING_COMBO);
+}
+
+static void CreateTcgTypeIconSprite(void)
+{
+    static const struct OamData sOamData_TcgTypeIcon =
+    {
+        .shape = SPRITE_SHAPE(32x16),
+        .size = SPRITE_SIZE(32x16),
+        .priority = 1,
+    };
+    static const union AnimCmd sAnim_TcgTypeIcon[] =
+    {
+        ANIMCMD_FRAME(0, 0),
+        ANIMCMD_END
+    };
+    static const union AnimCmd *const sAnims_TcgTypeIcon[] =
+    {
+        sAnim_TcgTypeIcon
+    };
+    static const struct SpriteTemplate sSpriteTemplate_TcgTypeIcon =
+    {
+        .tileTag = GFXTAG_TCG_TYPE_ICON,
+        .paletteTag = PALTAG_TCG_TYPE_ICON,
+        .oam = &sOamData_TcgTypeIcon,
+        .anims = sAnims_TcgTypeIcon,
+    };
+    struct SpriteSheet sheet = { sTcgTypeIcon_Normal, 0x100, GFXTAG_TCG_TYPE_ICON };
+    struct SpritePalette palette = { gMoveTypes_Pal, PALTAG_TCG_TYPE_ICON };
+    u8 palSlot;
+    u8 spriteId;
+
+    sStorage->markingComboSprite = NULL;
+    sStorage->markingComboTilesPtr = NULL;
+    sStorage->tcgTypeIconTilesPtr = NULL;
+    sStorage->tcgTypeIconGfx = NULL;
+    sStorage->tcgTypeIconPalSlot = 0xFF;
+
+    if (LoadSpriteSheet(&sheet) == TAG_NONE)
+        return;
+    palSlot = LoadSpritePalette(&palette);
+    if (palSlot == 0xFF)
+    {
+        FreeSpriteTilesByTag(GFXTAG_TCG_TYPE_ICON);
+        return;
+    }
+    spriteId = CreateSprite(&sSpriteTemplate_TcgTypeIcon, 40, 150, 1);
+    if (spriteId >= MAX_SPRITES)
+    {
+        FreeSpriteTilesByTag(GFXTAG_TCG_TYPE_ICON);
+        FreeSpritePaletteByTag(PALTAG_TCG_TYPE_ICON);
+        return;
+    }
+    sStorage->markingComboSprite = &gSprites[spriteId];
+    sStorage->markingComboSprite->oam.priority = 1;
+    sStorage->markingComboSprite->subpriority = 1;
+    sStorage->markingComboSprite->invisible = TRUE;
+    sStorage->tcgTypeIconPalSlot = palSlot;
+    sStorage->tcgTypeIconTilesPtr = (u16 *)((u8 *)OBJ_VRAM0 + 32 * GetSpriteTileStartByTag(GFXTAG_TCG_TYPE_ICON));
+}
+
+static const u8 *GetTcgTypeIconGfx(const struct TcgCardInfo *info)
+{
+    if (info == NULL)
+        return NULL;
+    if (info->cardType == CARD_TYPE_TRAINER_ITEM
+     || info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+        return sTcgTypeIcon_Trainer;
+    switch (info->energyType)
+    {
+    case ENERGY_GRASS:     return sTcgTypeIcon_Grass;
+    case ENERGY_FIRE:      return sTcgTypeIcon_Fire;
+    case ENERGY_WATER:     return sTcgTypeIcon_Water;
+    case ENERGY_LIGHTNING: return sTcgTypeIcon_Electric;
+    case ENERGY_PSYCHIC:   return sTcgTypeIcon_Psychic;
+    case ENERGY_FIGHTING:  return sTcgTypeIcon_Fighting;
+    case ENERGY_DARKNESS:  return sTcgTypeIcon_Dark;
+    case ENERGY_METAL:     return sTcgTypeIcon_Steel;
+    case ENERGY_COLORLESS:
+    default:               return sTcgTypeIcon_Normal;
+    }
+}
+
+static u8 GetTcgTypeIconPaletteIndex(const struct TcgCardInfo *info)
+{
+    if (info == NULL)
+        return 0;
+    if (info->cardType == CARD_TYPE_TRAINER_ITEM
+     || info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+        return 2; // Trainer icon uses the third type palette (slot 15)
+    switch (info->energyType)
+    {
+    case ENERGY_GRASS: return 2;
+    case ENERGY_WATER:
+    case ENERGY_PSYCHIC: return 1;
+    default: return 0;
+    }
+}
+
+static void UpdateTcgTypeIconDisplay(void)
+{
+    const struct TcgCardInfo *cardInfo = NULL;
+    const u8 *gfx;
+
+    if (sStorage->markingComboSprite == NULL)
+        return;
+    if (sStorage->displayMonCardId != 0)
+        cardInfo = GetTcgCardInfo(sStorage->displayMonCardId);
+    gfx = GetTcgTypeIconGfx(cardInfo);
+    if (gfx == NULL)
+    {
+        sStorage->tcgTypeIconGfx = NULL;
+        sStorage->markingComboSprite->invisible = TRUE;
+        return;
+    }
+    if (sStorage->tcgTypeIconGfx != gfx)
+    {
+        sStorage->tcgTypeIconGfx = gfx;
+        if (sStorage->tcgTypeIconTilesPtr != NULL)
+            CpuCopy32(gfx, sStorage->tcgTypeIconTilesPtr, 0x100);
+        if (sStorage->tcgTypeIconPalSlot != 0xFF)
+        {
+            LoadPalette(gMoveTypes_Pal + GetTcgTypeIconPaletteIndex(cardInfo) * 16,
+                OBJ_PLTT_ID(sStorage->tcgTypeIconPalSlot), PLTT_SIZE_4BPP);
+            sStorage->markingComboSprite->oam.paletteNum = sStorage->tcgTypeIconPalSlot;
+        }
+    }
+    sStorage->markingComboSprite->invisible = FALSE;
 }
 
 static void CreateWaveformSprites(void)
@@ -5025,7 +5169,11 @@ static void PrintDisplayMonInfo(void)
     }
 
     CopyWindowToVram(WIN_DISPLAY_INFO, COPYWIN_GFX);
-    if (sStorage->markingComboSprite != NULL)
+    if (Tcg_IsModeEnabled())
+    {
+        UpdateTcgTypeIconDisplay();
+    }
+    else if (sStorage->markingComboSprite != NULL)
     {
         if (sStorage->displayMonSpecies != SPECIES_NONE)
         {
