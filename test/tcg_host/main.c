@@ -3559,8 +3559,8 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "CpuCopy32((void *)(sChooseBoxMenuCenter_Gfx + 0x500 + tile * 32 + 20),") != NULL
            && strstr(storage, "dst + 0x400 + tile * 32 + 20, 12);") != NULL
            && strstr(storage, "fontId = GetFontIdToFit(boxName, FONT_NORMAL, 0, CHOOSE_BOX_MENU_TEXT_WIDTH);\n        center = GetStringCenterAlignXOffset(fontId, boxName, CHOOSE_BOX_MENU_TEXT_WIDTH);\n        AddTextPrinterParameterized3(windowId, fontId, center, 1, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, boxName);") != NULL
-           && strstr(storage, "CpuCopy32((void *)winTileData, dst, 0x400);") != NULL,
-              "JUMP popup wraps long TCG deck names into two lines with the count inside the five-tile window and restores the bottom border");
+           && strstr(storage, "CpuCopy32((void *)winTileData, dst, 0x400);\n            // Restore the unchanged bottom strip so a previous two-line name\n            // and count cannot leave remnants below a short one-line name.\n            CpuCopy32((void *)(sChooseBoxMenuCenter_Gfx + 0x500), dst + 0x400, 0x100);") != NULL,
+              "JUMP popup wraps long TCG deck names into two lines with the count inside the five-tile window, restores the bottom border, and clears the extra strip when returning to a single-line name");
         Check(strstr(storage, "static EWRAM_DATA u8 sDeckDisplayNameBuf[40];") != NULL
            && strstr(storage, "static const u8 *GetDefaultDeckDisplayName(u8 deckIdx)") != NULL
            && strstr(storage, "    ptr = ConvertIntToDecimalStringN(sDeckDisplayNameBuf,\n        deckIdx + 1, STR_CONV_MODE_LEFT_ALIGN, 2);") != NULL

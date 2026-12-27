@@ -2529,6 +2529,9 @@ static void ChooseBoxMenu_PrintInfo(void)
         else
         {
             CpuCopy32((void *)winTileData, dst, 0x400);
+            // Restore the unchanged bottom strip so a previous two-line name
+            // and count cannot leave remnants below a short one-line name.
+            CpuCopy32((void *)(sChooseBoxMenuCenter_Gfx + 0x500), dst + 0x400, 0x100);
         }
     }
 
