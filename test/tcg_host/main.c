@@ -5363,7 +5363,7 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(storySrc, "TcgHns_CloseNurseQuickSwapMenu();\n    ScriptContext_Enable();\n    DestroyTask(taskId);") != NULL
        && strstr(storySrc, "sNurseQuickSwapMenu = Alloc(sizeof(*sNurseQuickSwapMenu));") != NULL
        && strstr(storySrc, "sNurseQuickSwapMenu->baseTileTag = TAG_NURSE_QUICK_SWAP_MENU_TILES;\n    sNurseQuickSwapMenu->basePaletteTag = TAG_NURSE_QUICK_SWAP_MENU_PAL;\n    InitMonMarkingsMenu(sNurseQuickSwapMenu);\n    sNurseQuickSwapMenu->quickSwapRedPaletteTag = TAG_NURSE_QUICK_SWAP_RED_PAL;\n    BufferMonMarkingsMenuTiles();\n    CompactMonMarkingsMenuWindow();") != NULL
-       && strstr(storySrc, "OpenTcgQuickSwapMenu(sNurseQuickSwapMenu->quickSwapStates, TAG_NURSE_QUICK_SWAP_RED_PAL, 0xa8, 0x20);") != NULL
+       && strstr(storySrc, "OpenTcgQuickSwapMenu(sNurseQuickSwapMenu->quickSwapStates, TAG_NURSE_QUICK_SWAP_RED_PAL, 0xa0, 0x20);") != NULL
        && strstr(storySrc, "taskId = CreateTask(Task_NurseQuickSwapMenu, 80);\n    if (taskId >= NUM_TASKS || gTasks[taskId].func != Task_NurseQuickSwapMenu)\n    {\n        TcgHns_CloseNurseQuickSwapMenu();\n        return FALSE;\n    }") != NULL
        && strstr(storySrc, "ScriptContext_Stop();\n    ctx->waitAfterCallNative = TRUE;") != NULL,
           "TCG nurse greets exactly like the vanilla nurse (or starts faster joy at the quick-swap question), opens the shared four-icon quick-swap menu shifted left and down, and uses slow heal animation or faster-joy direct confirmation");

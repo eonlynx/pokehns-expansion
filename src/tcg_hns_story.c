@@ -297,7 +297,7 @@ static bool8 TcgHns_StartNurseQuickSwapMenu(void)
             sNurseQuickSwapMenu->quickSwapStates[slot] = QUICK_SWAP_SLOT_OCCUPIED;
     }
 
-    OpenTcgQuickSwapMenu(sNurseQuickSwapMenu->quickSwapStates, TAG_NURSE_QUICK_SWAP_RED_PAL, 0xa8, 0x20);
+    OpenTcgQuickSwapMenu(sNurseQuickSwapMenu->quickSwapStates, TAG_NURSE_QUICK_SWAP_RED_PAL, 0xa0, 0x20);
 
     taskId = CreateTask(Task_NurseQuickSwapMenu, 80);
     if (taskId >= NUM_TASKS || gTasks[taskId].func != Task_NurseQuickSwapMenu)
