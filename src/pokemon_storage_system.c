@@ -5206,7 +5206,7 @@ static void CreateTcgTypeIconSprite(void)
         FreeSpriteTilesByTag(GFXTAG_TCG_TYPE_ICON);
         return;
     }
-    spriteId = CreateSprite(&sSpriteTemplate_TcgTypeIcon, 40, 150, 1);
+    spriteId = CreateSprite(&sSpriteTemplate_TcgTypeIcon, 40, 142, 1);
     if (spriteId >= MAX_SPRITES)
     {
         FreeSpriteTilesByTag(GFXTAG_TCG_TYPE_ICON);
