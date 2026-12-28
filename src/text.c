@@ -33,6 +33,7 @@ static u16 FontFunc_Narrower(struct TextPrinter *);
 static u16 FontFunc_SmallNarrower(struct TextPrinter *);
 static u16 FontFunc_ShortNarrow(struct TextPrinter *);
 static u16 FontFunc_ShortNarrower(struct TextPrinter *);
+static u16 FontFunc_TcgPrefix(struct TextPrinter *);
 static void DecompressGlyph_Small(u16, bool32);
 static void DecompressGlyph_Normal(u16, bool32);
 static void DecompressGlyph_Short(u16, bool32);
@@ -43,6 +44,7 @@ static void DecompressGlyph_Narrower(u16, bool32);
 static void DecompressGlyph_SmallNarrower(u16, bool32);
 static void DecompressGlyph_ShortNarrow(u16, bool32);
 static void DecompressGlyph_ShortNarrower(u16, bool32);
+static void DecompressGlyph_TcgPrefix(u16, bool32);
 static u32 GetGlyphWidth_Small(u16, bool32);
 static u32 GetGlyphWidth_Normal(u16, bool32);
 static u32 GetGlyphWidth_Short(u16, bool32);
@@ -52,6 +54,8 @@ static u32 GetGlyphWidth_Narrower(u16, bool32);
 static u32 GetGlyphWidth_SmallNarrower(u16, bool32);
 static u32 GetGlyphWidth_ShortNarrow(u16, bool32);
 static u32 GetGlyphWidth_ShortNarrower(u16, bool32);
+static u32 GetGlyphWidth_TcgPrefix(u16, bool32);
+static u8 GetTcgPrefixYOffset(u8 fontId);
 static struct TextPrinter *AllocateTextPrinter(void);
 static u32 GetNumTextPrinters(void);
 static void FreeFinishedTextPrinters(void);
@@ -88,6 +92,7 @@ static const struct GlyphWidthFunc sGlyphWidthFuncs[] =
     { FONT_SMALL_NARROWER, GetGlyphWidth_SmallNarrower },
     { FONT_SHORT_NARROW,   GetGlyphWidth_ShortNarrow },
     { FONT_SHORT_NARROWER, GetGlyphWidth_ShortNarrower },
+    { FONT_TCG_PREFIX,     GetGlyphWidth_TcgPrefix },
 };
 
 struct
@@ -270,6 +275,17 @@ static const struct FontInfo sFontInfos[] =
         .color.accent = 1,
         .color.shadow = 3,
     },
+    [FONT_TCG_PREFIX] = {
+        .fontFunction = FontFunc_TcgPrefix,
+        .maxLetterWidth = 4,
+        .maxLetterHeight = 6,
+        .letterSpacing = 0,
+        .lineSpacing = 0,
+        .color.foreground = 2,
+        .color.background = 1,
+        .color.accent = 1,
+        .color.shadow = 3,
+    },
 };
 
 static const u8 sMenuCursorDimensions[][2] =
@@ -288,6 +304,7 @@ static const u8 sMenuCursorDimensions[][2] =
     [FONT_SMALL_NARROWER] = { 8,   8 },
     [FONT_SHORT_NARROW]   = { 8,  14 },
     [FONT_SHORT_NARROWER] = { 8,  14 },
+    [FONT_TCG_PREFIX]     = { 4,   6 },
 };
 
 // these three arrays are most for readability, ie instead of returning a magic number 8
@@ -1182,6 +1199,16 @@ static u16 FontFunc_ShortNarrower(struct TextPrinter *textPrinter)
     return RenderText(textPrinter);
 }
 
+static u16 FontFunc_TcgPrefix(struct TextPrinter *textPrinter)
+{
+    if (!textPrinter->hasFontIdBeenSet)
+    {
+        textPrinter->fontId = FONT_TCG_PREFIX;
+        textPrinter->hasFontIdBeenSet = TRUE;
+    }
+    return RenderText(textPrinter);
+}
+
 void TextPrinterInitDownArrowCounters(struct TextPrinter *textPrinter)
 {
     if (gTextFlags.autoScroll == 1)
@@ -1347,6 +1374,19 @@ void DrawDownArrow(u8 windowId, u16 x, u16 y, u8 bgColor, bool32 drawArrow, u8 *
     }
 }
 
+static u8 GetTcgPrefixYOffset(u8 fontId)
+{
+    switch (fontId)
+    {
+    case FONT_NORMAL:
+    case FONT_NARROW:
+    case FONT_NARROWER:
+        return 7;
+    default:
+        return 6;
+    }
+}
+
 static u16 RenderText(struct TextPrinter *textPrinter)
 {
     u16 currChar;
@@ -1497,6 +1537,17 @@ static u16 RenderText(struct TextPrinter *textPrinter)
                 textPrinter->printerTemplate.currentY = textPrinter->printerTemplate.y + *textPrinter->printerTemplate.currentChar;
                 textPrinter->printerTemplate.currentChar++;
                 return RENDER_REPEAT;
+            case EXT_CTRL_CODE_TCG_PREFIX:
+                textPrinter->savedFontId = textPrinter->fontId;
+                textPrinter->savedY = textPrinter->printerTemplate.currentY;
+                textPrinter->fontId = FONT_TCG_PREFIX;
+                textPrinter->printerTemplate.currentY = textPrinter->savedY
+                    + GetTcgPrefixYOffset(textPrinter->savedFontId);
+                return RENDER_REPEAT;
+            case EXT_CTRL_CODE_TCG_PREFIX_END:
+                textPrinter->fontId = textPrinter->savedFontId;
+                textPrinter->printerTemplate.currentY = textPrinter->savedY;
+                return RENDER_REPEAT;
             case EXT_CTRL_CODE_FILL_WINDOW:
                 if (textPrinter->printerTemplate.type == WINDOW_TEXT_PRINTER)
                 {
@@ -1631,6 +1682,9 @@ static u16 RenderText(struct TextPrinter *textPrinter)
             break;
         case FONT_SHORT_NARROWER:
             DecompressGlyph_ShortNarrower(currChar, textPrinter->japanese);
+            break;
+        case FONT_TCG_PREFIX:
+            DecompressGlyph_TcgPrefix(currChar, textPrinter->japanese);
             break;
         case FONT_BRAILLE:
             break;
@@ -1837,7 +1891,9 @@ s32 GetStringWidth(u8 fontId, const u8 *str, s16 letterSpacing)
     bool32 isJapanese;
     int minGlyphWidth;
     u32 (*func)(u16 fontId, bool32 isJapanese);
+    u32 (*savedFunc)(u16 fontId, bool32 isJapanese) = NULL;
     int localLetterSpacing;
+    int savedLetterSpacing = 0;
     u32 lineWidth;
     const u8 *bufferPointer;
     int glyphWidth;
@@ -1932,6 +1988,21 @@ s32 GetStringWidth(u8 fontId, const u8 *str, s16 letterSpacing)
                     return 0;
                 if (letterSpacing == -1)
                     localLetterSpacing = GetFontAttribute(*str, FONTATTR_LETTER_SPACING);
+                break;
+            case EXT_CTRL_CODE_TCG_PREFIX:
+                savedFunc = func;
+                savedLetterSpacing = localLetterSpacing;
+                func = GetFontWidthFunc(FONT_TCG_PREFIX);
+                if (func == NULL)
+                    return 0;
+                localLetterSpacing = 0;
+                break;
+            case EXT_CTRL_CODE_TCG_PREFIX_END:
+                if (savedFunc != NULL)
+                {
+                    func = savedFunc;
+                    localLetterSpacing = savedLetterSpacing;
+                }
                 break;
             case EXT_CTRL_CODE_CLEAR:
                 glyphWidth = *++str;
@@ -2036,6 +2107,7 @@ u8 RenderTextHandleBold(u8 *pixels, u8 fontId, u8 *str)
     int strPos;
     int temp;
     int temp2;
+    u8 savedFontId = fontId;
 
     union TextColor savedTextColors = SaveTextColors();
 
@@ -2094,6 +2166,13 @@ u8 RenderTextHandleBold(u8 *pixels, u8 fontId, u8 *str)
             case EXT_CTRL_CODE_FONT:
                 fontId = strLocal[strPos++];
                 break;
+            case EXT_CTRL_CODE_TCG_PREFIX:
+                savedFontId = fontId;
+                fontId = FONT_TCG_PREFIX;
+                break;
+            case EXT_CTRL_CODE_TCG_PREFIX_END:
+                fontId = savedFontId;
+                break;
             case EXT_CTRL_CODE_PLAY_BGM:
             case EXT_CTRL_CODE_PLAY_SE:
                 ++strPos;
@@ -2135,6 +2214,9 @@ u8 RenderTextHandleBold(u8 *pixels, u8 fontId, u8 *str)
             {
             case FONT_BOLD:
                 DecompressGlyph_Bold(temp);
+                break;
+            case FONT_TCG_PREFIX:
+                DecompressGlyph_TcgPrefix(temp, TRUE);
                 break;
             case FONT_NORMAL:
             default:
@@ -2622,6 +2704,101 @@ static u32 GetGlyphWidth_ShortNarrower(u16 glyphId, bool32 isJapanese)
         return gFontShortNarrowerLatinGlyphWidths[glyphId];
 }
 
+// Compact 3x5 uppercase glyphs used for the two-letter TCG card code prefix.
+// Each row is a 3-bit mask, leftmost pixel in bit 2. A 1px shadow is added
+// down-right so the prefix matches the regular font's shadow direction.
+static const u8 sTcgPrefixGlyphRows[27][5] =
+{
+    { 2, 5, 7, 5, 5 }, // A
+    { 6, 5, 6, 5, 6 }, // B
+    { 3, 4, 4, 4, 3 }, // C
+    { 6, 5, 5, 5, 6 }, // D
+    { 7, 4, 6, 4, 7 }, // E
+    { 7, 4, 6, 4, 4 }, // F
+    { 3, 4, 5, 5, 3 }, // G
+    { 5, 5, 7, 5, 5 }, // H
+    { 7, 2, 2, 2, 7 }, // I
+    { 1, 1, 1, 5, 2 }, // J
+    { 5, 5, 6, 5, 5 }, // K
+    { 4, 4, 4, 4, 7 }, // L
+    { 5, 7, 7, 5, 5 }, // M
+    { 5, 7, 7, 7, 5 }, // N
+    { 2, 5, 5, 5, 2 }, // O
+    { 6, 5, 6, 4, 4 }, // P
+    { 2, 5, 5, 7, 3 }, // Q
+    { 6, 5, 6, 5, 5 }, // R
+    { 3, 4, 2, 1, 6 }, // S
+    { 7, 2, 2, 2, 2 }, // T
+    { 5, 5, 5, 5, 7 }, // U
+    { 5, 5, 5, 5, 2 }, // V
+    { 5, 5, 5, 7, 5 }, // W
+    { 5, 5, 2, 5, 5 }, // X
+    { 5, 5, 2, 2, 2 }, // Y
+    { 7, 1, 2, 4, 7 }, // Z
+    { 6, 1, 2, 0, 2 }, // fallback '?'
+};
+
+static void DecompressGlyph_TcgPrefix(u16 glyphId, bool32 isJapanese)
+{
+    u8 pixels[6][4] = {0};
+    u16 rows[8];
+    u32 glyph = 26;
+    u32 x, y;
+
+    (void)isJapanese;
+    if (glyphId >= CHAR_A && glyphId <= CHAR_Z)
+        glyph = glyphId - CHAR_A;
+
+    for (y = 0; y < 5; y++)
+    {
+        for (x = 0; x < 3; x++)
+        {
+            if (sTcgPrefixGlyphRows[glyph][y] & (1 << (2 - x)))
+                pixels[y][x] = 1;
+        }
+    }
+    for (y = 0; y < 5; y++)
+    {
+        for (x = 0; x < 3; x++)
+        {
+            if ((sTcgPrefixGlyphRows[glyph][y] & (1 << (2 - x)))
+             && pixels[y + 1][x + 1] == 0)
+                pixels[y + 1][x + 1] = 2;
+        }
+    }
+
+    for (y = 0; y < 8; y++)
+    {
+        rows[y] = 0xFFFF;
+        if (y < 6)
+        {
+            for (x = 0; x < 4; x++)
+            {
+                u8 code = pixels[y][x];
+
+                if (code != 0)
+                {
+                    u32 shift = (7 - x) * 2;
+
+                    rows[y] = (rows[y] & ~(3 << shift)) | ((u16)code << shift);
+                }
+            }
+        }
+    }
+
+    DecompressGlyphTile(rows, gCurGlyph.gfxBufferTop);
+    CpuFill32(0, gCurGlyph.gfxBufferBottom, 0x20);
+    gCurGlyph.width = 4;
+    gCurGlyph.height = 6;
+}
+
+static u32 GetGlyphWidth_TcgPrefix(u16 glyphId, bool32 isJapanese)
+{
+    (void)glyphId;
+    (void)isJapanese;
+    return 4;
+}
+
 static const s8 sNarrowerFontIds[] =
 {
     [FONT_SMALL] = FONT_SMALL_NARROW,
@@ -2638,6 +2815,7 @@ static const s8 sNarrowerFontIds[] =
     [FONT_SMALL_NARROWER] = -1,
     [FONT_SHORT_NARROW] = FONT_SHORT_NARROWER,
     [FONT_SHORT_NARROWER] = -1,
+    [FONT_TCG_PREFIX] = -1,
 };
 
 // If the narrowest font ID doesn't fit the text, we still return that

@@ -297,6 +297,8 @@ u8 *TcgFormatCardCode(u16 cardId, u8 *dest)
     case 'Z': first = 'Z'; second = 'S'; break;
     default:  first = 0;   second = 0;   break;
     }
+    *dest++ = EXT_CTRL_CODE_BEGIN;
+    *dest++ = EXT_CTRL_CODE_TCG_PREFIX;
     if (first >= 'A' && first <= 'Z' && second >= 'A' && second <= 'Z')
     {
         *dest++ = CHAR_A + (first - 'A');
@@ -307,6 +309,8 @@ u8 *TcgFormatCardCode(u16 cardId, u8 *dest)
         *dest++ = CHAR_QUESTION_MARK;
         *dest++ = CHAR_QUESTION_MARK;
     }
+    *dest++ = EXT_CTRL_CODE_BEGIN;
+    *dest++ = EXT_CTRL_CODE_TCG_PREFIX_END;
     dest = ConvertIntToDecimalStringN(dest, info->setNumber, STR_CONV_MODE_LEADING_ZEROS, 2);
     *dest = EOS;
     return dest;

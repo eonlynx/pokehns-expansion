@@ -385,6 +385,8 @@ u8 *StringExpandPlaceholders(u8 *dest, const u8 *src)
             case EXT_CTRL_CODE_ENG:
             case EXT_CTRL_CODE_PAUSE_MUSIC:
             case EXT_CTRL_CODE_RESUME_MUSIC:
+            case EXT_CTRL_CODE_TCG_PREFIX:
+            case EXT_CTRL_CODE_TCG_PREFIX_END:
                 break;
             case EXT_CTRL_CODE_COLOR_HIGHLIGHT_SHADOW:
             case EXT_CTRL_CODE_TEXT_COLORS:
@@ -739,6 +741,8 @@ u8 GetExtCtrlCodeLength(u8 code)
         [EXT_CTRL_CODE_ACCENT]                 = 2,
         [EXT_CTRL_CODE_BACKGROUND]             = 2,
         [EXT_CTRL_CODE_TEXT_COLORS]            = 4,
+        [EXT_CTRL_CODE_TCG_PREFIX]             = 1,
+        [EXT_CTRL_CODE_TCG_PREFIX_END]         = 1,
     };
 
     u8 length = 0;

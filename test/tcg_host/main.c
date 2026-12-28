@@ -5538,6 +5538,8 @@ static void TestTcgBattleIntegrationParityInHost(void)
     char *gfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
     char *mallocHeader = ReadSourceFile("include/malloc.h");
     char *itemMenu = ReadSourceFile("src/item_menu.c");
+    char *charactersHeader = ReadSourceFile("include/constants/characters.h");
+    char *stringUtilSrc = ReadSourceFile("src/string_util.c");
     char *textSrc = ReadSourceFile("src/text.c");
     char *moveEffects = ReadSourceFile("src/data/battle_move_effects.h");
     char *tcgSrc = ReadSourceFile("src/tcg.c");
@@ -5548,7 +5550,8 @@ static void TestTcgBattleIntegrationParityInHost(void)
     Check(reshow != NULL && mainSrc != NULL && battleMessage != NULL
        && battleMessageHeader != NULL && tcgMessage != NULL
        && battleInterface != NULL && gfxSfx != NULL && mallocHeader != NULL
-       && itemMenu != NULL && textSrc != NULL && moveEffects != NULL
+       && itemMenu != NULL && charactersHeader != NULL && stringUtilSrc != NULL
+       && textSrc != NULL && moveEffects != NULL
        && tcgSrc != NULL && fallbackTable != NULL && cardConstants != NULL
        && playerController != NULL,
           "TCG battle integration sources are readable by the host harness");
@@ -5670,6 +5673,19 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(gfxSfx, "gMonSpritesGfxPtr->spritesGfx[i] = gMonSpritesGfxPtr->firstDecompressed + (i * MON_PIC_SIZE * 4);") != NULL
            && strstr(mallocHeader, "#define HEAP_SIZE 0x1D500") != NULL,
               "battle heap keeps the expanded 0x1D500 budget and four mon gfx frames per battler so windows, TCG messages and five-frame trainer backs never overwrite the heap");
+        Check(strstr(charactersHeader, "#define EXT_CTRL_CODE_TCG_PREFIX             0x1D") != NULL
+           && strstr(charactersHeader, "#define EXT_CTRL_CODE_TCG_PREFIX_END         0x1E") != NULL
+           && strstr(textSrc, "static const u8 sTcgPrefixGlyphRows[27][5] =") != NULL
+           && strstr(textSrc, "[FONT_TCG_PREFIX] = {\n        .fontFunction = FontFunc_TcgPrefix,\n        .maxLetterWidth = 4,\n        .maxLetterHeight = 6,") != NULL
+           && strstr(textSrc, "static u8 GetTcgPrefixYOffset(u8 fontId)\n{\n    switch (fontId)\n    {\n    case FONT_NORMAL:\n    case FONT_NARROW:\n    case FONT_NARROWER:\n        return 7;\n    default:\n        return 6;\n    }\n}") != NULL
+           && strstr(textSrc, "case EXT_CTRL_CODE_TCG_PREFIX:\n                textPrinter->savedFontId = textPrinter->fontId;\n                textPrinter->savedY = textPrinter->printerTemplate.currentY;\n                textPrinter->fontId = FONT_TCG_PREFIX;\n                textPrinter->printerTemplate.currentY = textPrinter->savedY\n                    + GetTcgPrefixYOffset(textPrinter->savedFontId);\n                return RENDER_REPEAT;\n            case EXT_CTRL_CODE_TCG_PREFIX_END:\n                textPrinter->fontId = textPrinter->savedFontId;\n                textPrinter->printerTemplate.currentY = textPrinter->savedY;\n                return RENDER_REPEAT;") != NULL
+           && strstr(textSrc, "static void DecompressGlyph_TcgPrefix(u16 glyphId, bool32 isJapanese)") != NULL
+           && strstr(textSrc, "DecompressGlyphTile(rows, gCurGlyph.gfxBufferTop);\n    CpuFill32(0, gCurGlyph.gfxBufferBottom, 0x20);\n    gCurGlyph.width = 4;\n    gCurGlyph.height = 6;") != NULL
+           && strstr(tcgSrc, "*dest++ = EXT_CTRL_CODE_BEGIN;\n    *dest++ = EXT_CTRL_CODE_TCG_PREFIX;\n    if (first >= 'A' && first <= 'Z' && second >= 'A' && second <= 'Z')") != NULL
+           && strstr(tcgSrc, "*dest++ = EXT_CTRL_CODE_BEGIN;\n    *dest++ = EXT_CTRL_CODE_TCG_PREFIX_END;\n    dest = ConvertIntToDecimalStringN(dest, info->setNumber, STR_CONV_MODE_LEADING_ZEROS, 2);") != NULL
+           && strstr(stringUtilSrc, "[EXT_CTRL_CODE_TCG_PREFIX]             = 1,\n        [EXT_CTRL_CODE_TCG_PREFIX_END]         = 1,") != NULL
+           && strstr(battleInterface, "if (tcgCardText)\n        {\n            xPos = 5;\n        }\n        else\n        {\n            endPtr = ConvertIntToDecimalStringN(text + 2, lvl, STR_CONV_MODE_LEFT_ALIGN, 3);\n            xPos = 5 * (3 - (endPtr - (text + 2)));\n        }") != NULL,
+              "TCG card-code prefixes use compact 3x5 uppercase glyphs with bottom alignment offsets for large and small base fonts, and the healthbox Gen4 layout keeps the code x position stable");
         Check(strstr(itemMenu, "#define BAG_LIST_NAME_WIDTH (max(ITEM_NAME_LENGTH, MOVE_NAME_LENGTH) + 15)") != NULL
            && strstr(itemMenu, "static EWRAM_DATA u8 *sListBuffer2 = 0;") != NULL
            && strstr(itemMenu, "static void AllocateBagItemListBuffers(void)\n{\n    sListBuffer1 = Alloc(sizeof(*sListBuffer1));\n}") != NULL
@@ -5817,6 +5833,8 @@ static void TestTcgBattleIntegrationParityInHost(void)
     free(gfxSfx);
     free(mallocHeader);
     free(itemMenu);
+    free(charactersHeader);
+    free(stringUtilSrc);
     free(textSrc);
     free(moveEffects);
     free(tcgSrc);

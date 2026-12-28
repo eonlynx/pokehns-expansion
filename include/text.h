@@ -29,6 +29,7 @@ enum {
     FONT_SMALL_NARROWER,
     FONT_SHORT_NARROW,
     FONT_SHORT_NARROWER,
+    FONT_TCG_PREFIX,
 };
 
 #define FONT_MALE FONT_NORMAL
@@ -132,7 +133,9 @@ struct TextPrinter
     u8 minLetterSpacing;
 
     u8 textSpeed;
-    u8 padding[3];
+    u8 savedFontId;
+    u8 savedY;
+    u8 padding;
 
     struct TextPrinter *nextPrinter;
 

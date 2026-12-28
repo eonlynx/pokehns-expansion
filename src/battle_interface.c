@@ -2255,15 +2255,13 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
 
         if (tcgCardText)
         {
-            endPtr = text + 2;
-            while (*endPtr != EOS)
-                endPtr++;
+            xPos = 5;
         }
         else
         {
             endPtr = ConvertIntToDecimalStringN(text + 2, lvl, STR_CONV_MODE_LEFT_ALIGN, 3);
+            xPos = 5 * (3 - (endPtr - (text + 2)));
         }
-        xPos = 5 * (3 - (endPtr - (text + 2)));
         if (!tcgCardText && GetIndicatorPalTag(battler) != TAG_NONE)
             xPos -= 5;
 
