@@ -2209,6 +2209,7 @@ void BeginTcgTurn(u8 side)
             {
                 u16 totalCost = 0;
                 u8 dominantType = info->energyType;
+                u8 have;
                 for (u8 t = 0; t < NUM_ENERGY_TYPES; t++)
                 {
                     totalCost += cost->energyCount[t];
@@ -2217,10 +2218,20 @@ void BeginTcgTurn(u8 side)
                 }
                 if (dominantType >= NUM_ENERGY_TYPES)
                     dominantType = ENERGY_COLORLESS;
-                while (gTcgBattleState.slotEnergyCount[B_SIDE_OPPONENT][0] < totalCost)
+                have = gTcgBattleState.slotEnergyCount[B_SIDE_OPPONENT][0];
+                // The opponent AI still attaches this turn's generated Energy
+                // during STEP_ENERGY. Count that pending Energy so the scripted
+                // opening grant only fills the gap to the cheapest attack cost
+                // instead of adding an extra Energy (which produced two icons on
+                // the wild Pok�mon's first attachment).
+                if (gTcgBattleState.energyAvailable[B_SIDE_OPPONENT]
+                 && have < totalCost)
+                    have++;
+                while (have < totalCost)
                 {
                     gTcgBattleState.slotEnergyByType[B_SIDE_OPPONENT][0][dominantType]++;
                     gTcgBattleState.slotEnergyCount[B_SIDE_OPPONENT][0]++;
+                    have++;
                 }
             }
         }
