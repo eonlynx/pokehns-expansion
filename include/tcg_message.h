@@ -130,6 +130,8 @@ extern const u8 TCG_TEXT_POWER_NO_TARGET[];
 extern const u8 TCG_TEXT_CARD_PLAY_FAILED[];
 extern const u8 TCG_TEXT_FOE_FIELD[];
 extern const u8 TCG_TEXT_DISABLED_PREFIX[];
+extern const u8 TCG_TEXT_ABILITY_PREFIX[];
+extern const u8 TCG_TEXT_ABILITY_DISABLED_PREFIX[];
 extern const u8 TCG_TEXT_ENERGY_TO[];
 
 // --- Main action menu --------------------------------------------------------
@@ -226,6 +228,7 @@ void TcgMessage_Show(u8 windowId, const u8 *text);
 bool32 TcgMessage_Queue(u8 windowId, const u8 *text, u16 autoDelay);
 bool32 TcgMessage_IsBusy(void);
 bool32 TcgMessage_IsPrinting(u8 windowId);
+void TcgUi_LoadBattleTextPalette(void);
 void TcgUi_RestoreBattlePalettes(void);
 void TcgMessage_PrepareWindow(u8 windowId);
 void TcgMessage_Print(u8 windowId, const u8 *text);

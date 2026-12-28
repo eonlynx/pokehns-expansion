@@ -114,6 +114,8 @@
 #define PSS_DATA_WINDOW_MOVE_DESCRIPTION 2
 #define PSS_DATA_WINDOW_MOVE_DAMAGE_TCG 3
 #define PSS_DATA_WINDOW_MOVE_COST_TCG 4
+// sTextColors entry: dark cyan foreground with the normal dark gray shadow.
+#define PSS_TEXT_COLOR_TCG_ABILITY 13
 
 #define MOVE_SELECTOR_SPRITES_COUNT 10
 #define TYPE_ICON_SPRITE_COUNT (MAX_MON_MOVES + 1)
@@ -830,7 +832,8 @@ static const u8 sTextColors[][3] =
     {0, 1, 2},
     {0, 3, 4},
     {0, 5, 6},
-    {0, 7, 8}
+    {0, 7, 8},
+    {0, 8, 4} // PSS_TEXT_COLOR_TCG_ABILITY: dark cyan with normal dark shadow
 };
 // Palette bank 9 also holds the energy/ability icons, where index 2 is the
 // Ability badge fill. Keep TCG cost/damage text on index 15 for its shadow.
@@ -5153,7 +5156,7 @@ static void PrintMoveNameAndPP(u8 moveIndex)
         {
             const u8 *pName = (cardInfo->powerName != NULL && cardInfo->powerName[0] != EOS) ? cardInfo->powerName : sText_AbilityHeader;
 
-            PrintTextOnWindowToFit(moveNameWindowId, pName, 0, y, 0, 1);
+            PrintTextOnWindowToFit(moveNameWindowId, pName, 0, y, 0, PSS_TEXT_COLOR_TCG_ABILITY);
             PrintTcgAbilityIcon(costWindowId, y);
             PrintTcgMoveDamage(damageWindowId, 0, y);
             return;

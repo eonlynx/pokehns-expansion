@@ -238,6 +238,15 @@ static void TcgMessage_TouchProgress(void)
     sTcgMessageLastProgressFrame = gMain.vblankCounter1;
 }
 
+static const u16 sTcgBattleTextPalette[] = INCBIN_U16("graphics/battle_interface/text_tcg.gbapal");
+
+void TcgUi_LoadBattleTextPalette(void)
+{
+    // Same colors as gBattleWindowTextPalette except palette 5 indices 8/9,
+    // which hold the usable / non-activatable Ability name cyan pair.
+    LoadPalette(sTcgBattleTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
+}
+
 void TcgUi_RestoreBattlePalettes(void)
 {
     if (sTcgBattleEnding)
@@ -252,7 +261,10 @@ void TcgUi_RestoreBattlePalettes(void)
         LoadPalette(GetWindowFrameTilesPal(gSaveBlock2Ptr->optionsWindowFrameType)->pal,
                     BG_PLTT_ID(1), PLTT_SIZE_4BPP);
     }
-    LoadPalette(gBattleWindowTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgUi_LoadBattleTextPalette();
+    else
+        LoadPalette(gBattleWindowTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
     TcgCursor_LoadPalette();
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
         TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);

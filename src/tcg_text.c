@@ -239,6 +239,10 @@ const u8 TCG_TEXT_FOE_FIELD[] = _("You can't use the\nopposing side's field!");
 // lose contrast: palette 5 index 11 is a light gray, shadow 15 is the same
 // highlight used by available FIGHT/ENERGY and move names (foreground 13).
 const u8 TCG_TEXT_DISABLED_PREFIX[] = _("{COLOR 11}{SHADOW 15}");
+// Ability moves use the TCG battle text palette's cyan pair: index 8 is the
+// usable tone, index 9 the lighter tone for a currently non-activatable Power.
+const u8 TCG_TEXT_ABILITY_PREFIX[] = _("{COLOR 8}{SHADOW 15}");
+const u8 TCG_TEXT_ABILITY_DISABLED_PREFIX[] = _("{COLOR 9}{SHADOW 15}");
 const u8 TCG_TEXT_ENERGY_TO[] = _(" Energy\nto ");
 const u8 TCG_TEXT_WHAT_WILL[] = _("What will ");
 const u8 TCG_TEXT_DO[] = _(" do?");

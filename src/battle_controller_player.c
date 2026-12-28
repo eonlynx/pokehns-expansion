@@ -5315,6 +5315,8 @@ static void TcgMoveSelectionDisplayMoveNames(enum BattlerId battler)
     {
         enum Move move = bench ? TcgBenchMoveAt(info, i) : moveInfo->moves[i];
         bool8 gray = FALSE;
+        bool8 isAbility = (move == MOVE_HELPING_HAND && info != NULL && info->pokemonPowerId != 0);
+        const u8 *prefix = NULL;
 
         MoveSelectionDestroyCursorAt(i);
 
@@ -5363,13 +5365,18 @@ static void TcgMoveSelectionDisplayMoveNames(enum BattlerId battler)
             gray = !TcgPlayer_AttackUsable(battler, move, info, costEnergySlot);
         }
 
-        if (gray)
+        if (isAbility)
+            prefix = gray ? TCG_TEXT_ABILITY_DISABLED_PREFIX : TCG_TEXT_ABILITY_PREFIX;
+        else if (gray)
+            prefix = TCG_TEXT_DISABLED_PREFIX;
+
+        if (prefix != NULL)
         {
             u8 raw[64];
             u8 *ptr;
 
             StringCopy(raw, name);
-            ptr = StringCopy(gDisplayedStringBattle, TCG_TEXT_DISABLED_PREFIX);
+            ptr = StringCopy(gDisplayedStringBattle, prefix);
             StringCopy(ptr, raw);
         }
         else

@@ -33,6 +33,7 @@
 #include "rtc.h"
 #include "data/battle_environment.h"
 #include "tcg_energy_icons.h"
+#include "tcg_message.h"
 
 // .rodata
 
@@ -1075,6 +1076,8 @@ void LoadBattleMenuWindowGfx(void)
     LoadUserWindowBorderGfx(2, 0x12, BG_PLTT_ID(1));
     LoadUserWindowBorderGfx(2, 0x22, BG_PLTT_ID(1));
     LoadPalette(gBattleWindowTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgUi_LoadBattleTextPalette();
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
         TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
 
