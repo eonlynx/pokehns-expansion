@@ -527,7 +527,7 @@ void RemoveBagSprite(u8 id)
 void AddBagVisualSprite(u8 bagPocketId)
 {
     u8 *spriteId = &gBagMenu->spriteIds[ITEMMENUSPRITE_BAG];
-    *spriteId = CreateSprite(&sBagSpriteTemplate, 80, 66, 0);
+    *spriteId = CreateSprite(&sBagSpriteTemplate, Tcg_IsModeEnabled() ? 72 : 68, 66, 0);
     SetBagVisualPocketId(bagPocketId, FALSE);
 }
 

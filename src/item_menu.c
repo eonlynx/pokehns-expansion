@@ -68,30 +68,37 @@
                             max(BAG_BERRIES_COUNT,         \
                                 BAG_POKEBALLS_COUNT)))))) + 1)
 
-enum {
-    BAG_MODE_BAG,
-    BAG_MODE_BINDER,
-};
-
-static u8 BagModeForPocket(u8 pocketId)
-{
-    return IsBinderBagPocket((enum Pocket)pocketId) ? BAG_MODE_BINDER : BAG_MODE_BAG;
-}
-
-static u8 FirstBagPocketForMode(u8 mode)
-{
-    return mode == BAG_MODE_BINDER ? POCKET_BINDER_GRASS : POCKET_ITEMS;
-}
+#define TCG_COMBINED_BINDER_COUNT (POCKET_BINDER_TRAINER - POCKET_BINDER_GRASS + 1)
+#define TCG_COMBINED_BAG_COUNT    (POCKET_KEY_ITEMS - POCKET_ITEMS + 1)
+#define TCG_COMBINED_POCKET_COUNT (TCG_COMBINED_BINDER_COUNT + TCG_COMBINED_BAG_COUNT)
 
 static u8 DefaultBagPocketForGame(void)
 {
     return Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS;
 }
 
-static void GetBagPocketBounds(u8 mode, u8 *firstPocket, u8 *lastPocket)
+static u8 CombinedBagSlotForPocket(u8 pocketId)
 {
-    *firstPocket = FirstBagPocketForMode(mode);
-    *lastPocket = (mode == BAG_MODE_BINDER) ? POCKET_BINDER_TRAINER : POCKET_KEY_ITEMS;
+    if (pocketId >= POCKET_BINDER_GRASS && pocketId <= POCKET_BINDER_TRAINER)
+        return pocketId - POCKET_BINDER_GRASS;
+    if (pocketId >= POCKET_ITEMS && pocketId <= POCKET_KEY_ITEMS)
+        return TCG_COMBINED_BINDER_COUNT + (pocketId - POCKET_ITEMS);
+    return 0;
+}
+
+static u8 CombinedBagPocketForSlot(u8 slot)
+{
+    if (slot >= TCG_COMBINED_POCKET_COUNT)
+        slot %= TCG_COMBINED_POCKET_COUNT;
+    if (slot < TCG_COMBINED_BINDER_COUNT)
+        return POCKET_BINDER_GRASS + slot;
+    return POCKET_ITEMS + (slot - TCG_COMBINED_BINDER_COUNT);
+}
+
+static s16 CombinedBagSwitchDirection(u8 currentPocket, u8 targetPocket)
+{
+    return (CombinedBagSlotForPocket(targetPocket) > CombinedBagSlotForPocket(currentPocket))
+        ? MENU_CURSOR_DELTA_RIGHT : MENU_CURSOR_DELTA_LEFT;
 }
 
 // Up to 8 item slots can be visible at a time
@@ -196,7 +203,6 @@ static u8 BagMenu_AddWindow(u8);
 static u8 GetSwitchBagPocketDirection(void);
 static void SwitchBagPocket(u8, s16, bool16);
 static void SwitchBagPocketTo(u8, u8, s16, bool16);
-static void SwitchBagPocketMode(u8, u8);
 static bool8 CanSwapItems(void);
 static void StartItemSwap(u8 taskId);
 static void Task_SwitchBagPocket(u8);
@@ -282,8 +288,7 @@ static const u8 sText_DeckHas20Cards[] = _("This DECK has\n20 cards!");
 static const u8 sText_TcgBadgeQuantity[] = _("x {STR_VAR_1}");
 static const u8 sText_NoRoomForItems[] = _("There's no room to\nstore items.");
 static const u8 sText_CantStoreImportantItems[] = _("Important items\ncan't be stored in\nthe PC!");
-static const u8 sText_BagModeBag[] = _("{L_BUTTON} BAG");
-static const u8 sText_BagModeBinder[] = _("{R_BUTTON} BINDER");
+static const u8 sText_BagModeHeader[] = _("{L_BUTTON} BINDER {R_BUTTON} BAG");
 static const u16 sBagModeHeaderPalette[] = INCBIN_U16("graphics/interface/option_menu_text_custom.gbapal");
 
 static void Task_LoadBagSortOptions(u8 taskId);
@@ -599,9 +604,9 @@ static const struct WindowTemplate sDefaultBagWindows[] =
     [WIN_BAG_MODE] = {
         .bg = 0,
         .tilemapLeft = 0,
-        .tilemapTop = 5,
-        .width = 6,
-        .height = 3,
+        .tilemapTop = 3,
+        .width = 14,
+        .height = 2,
         .paletteNum = 2,
         .baseBlock = 0x280,
     },
@@ -1523,19 +1528,26 @@ static void Task_BagMenu_HandleInput(u8 taskId)
 
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE && !gPaletteFade.active)
     {
-        if (!gBagMenu->pocketSwitchDisabled)
+        if (!gBagMenu->pocketSwitchDisabled && Tcg_IsModeEnabled())
         {
-            bool8 isBinder = IsBinderBagPocket(gBagPosition.pocket);
-            if (JOY_NEW(L_BUTTON) && isBinder)
+            if (JOY_NEW(L_BUTTON))
             {
-                PlaySECursorMove(SE_SELECT);
-                SwitchBagPocketMode(taskId, BAG_MODE_BAG);
+                if (gBagPosition.pocket != POCKET_BINDER_GRASS)
+                {
+                    PlaySECursorMove(SE_SELECT);
+                    SwitchBagPocketTo(taskId, POCKET_BINDER_GRASS,
+                        CombinedBagSwitchDirection(gBagPosition.pocket, POCKET_BINDER_GRASS), FALSE);
+                }
                 return;
             }
-            if (JOY_NEW(R_BUTTON) && !isBinder)
+            if (JOY_NEW(R_BUTTON))
             {
-                PlaySECursorMove(SE_SELECT);
-                SwitchBagPocketMode(taskId, BAG_MODE_BINDER);
+                if (gBagPosition.pocket != POCKET_ITEMS)
+                {
+                    PlaySECursorMove(SE_SELECT);
+                    SwitchBagPocketTo(taskId, POCKET_ITEMS,
+                        CombinedBagSwitchDirection(gBagPosition.pocket, POCKET_ITEMS), FALSE);
+                }
                 return;
             }
         }
@@ -1654,30 +1666,39 @@ static u8 GetSwitchBagPocketDirection(void)
 
 static void ChangeBagPocketId(u8 *bagPocketId, s8 deltaBagPocketId)
 {
-    u8 mode = BagModeForPocket(*bagPocketId);
-    u8 firstPocket, lastPocket;
-
-    GetBagPocketBounds(mode, &firstPocket, &lastPocket);
-    if (*bagPocketId < firstPocket || *bagPocketId > lastPocket)
-        *bagPocketId = firstPocket;
-
-    if (deltaBagPocketId > 0)
+    if (Tcg_IsModeEnabled())
     {
-        if (*bagPocketId >= lastPocket)
-            *bagPocketId = firstPocket;
-        else
-            *bagPocketId += deltaBagPocketId;
-    }
-    else if (deltaBagPocketId < 0)
-    {
-        if (*bagPocketId <= firstPocket)
-            *bagPocketId = lastPocket;
-        else
-            *bagPocketId += deltaBagPocketId;
-    }
+        s16 slot = CombinedBagSlotForPocket(*bagPocketId) + deltaBagPocketId;
 
-    if (*bagPocketId < firstPocket || *bagPocketId > lastPocket)
-        *bagPocketId = firstPocket;
+        while (slot < 0)
+            slot += TCG_COMBINED_POCKET_COUNT;
+        while (slot >= TCG_COMBINED_POCKET_COUNT)
+            slot -= TCG_COMBINED_POCKET_COUNT;
+        *bagPocketId = CombinedBagPocketForSlot(slot);
+    }
+    else
+    {
+        if (*bagPocketId > POCKET_KEY_ITEMS)
+            *bagPocketId = POCKET_ITEMS;
+
+        if (deltaBagPocketId > 0)
+        {
+            if (*bagPocketId >= POCKET_KEY_ITEMS)
+                *bagPocketId = POCKET_ITEMS;
+            else
+                *bagPocketId += deltaBagPocketId;
+        }
+        else if (deltaBagPocketId < 0)
+        {
+            if (*bagPocketId <= POCKET_ITEMS)
+                *bagPocketId = POCKET_KEY_ITEMS;
+            else
+                *bagPocketId += deltaBagPocketId;
+        }
+
+        if (*bagPocketId > POCKET_KEY_ITEMS)
+            *bagPocketId = POCKET_ITEMS;
+    }
 }
 
 static void SwitchBagPocketTo(u8 taskId, u8 newPocket, s16 direction, bool16 skipEraseList)
@@ -1727,24 +1748,11 @@ static void SwitchBagPocket(u8 taskId, s16 deltaBagPocketId, bool16 skipEraseLis
     SwitchBagPocketTo(taskId, newPocket, deltaBagPocketId, skipEraseList);
 }
 
-static void SwitchBagPocketMode(u8 taskId, u8 mode)
-{
-    u8 newPocket;
-    s16 direction;
-
-    if (BagModeForPocket(gBagPosition.pocket) == mode)
-        return;
-    newPocket = FirstBagPocketForMode(mode);
-    direction = (newPocket > gBagPosition.pocket) ? MENU_CURSOR_DELTA_RIGHT : MENU_CURSOR_DELTA_LEFT;
-    SwitchBagPocketTo(taskId, newPocket, direction, FALSE);
-}
-
 static void Task_SwitchBagPocket(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
 
-    if (!MenuHelpers_IsLinkActive() && !IsWallysBag()
-     && BagModeForPocket(gBagPosition.pocket) == BagModeForPocket(gBagMenu->pocketSwitchTarget))
+    if (!MenuHelpers_IsLinkActive() && !IsWallysBag())
     {
         switch (GetSwitchBagPocketDirection())
         {
@@ -1808,22 +1816,43 @@ static void DrawItemListBgRow(u8 y)
 
 static void DrawPocketIndicators(u8 pocketId)
 {
-    u8 mode = BagModeForPocket(pocketId);
-    u8 firstPocket, lastPocket, count, startCol, i;
+    u8 i, row, col;
+    u16 tile;
 
-    GetBagPocketBounds(mode, &firstPocket, &lastPocket);
-    count = lastPocket - firstPocket + 1;
-    // 6 dots (cols 4..9) and 8 dots (cols 3..10) are both centered on the
-    // 14-column left panel.
-    startCol = (mode == BAG_MODE_BINDER) ? 3 : 4;
-
-    // Clear the full indicator strip (normal uses 6 dots at cols 4..9,
-    // binder uses 8 dots at cols 3..10) before drawing the current mode.
-    FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);
-    for (i = 0; i < count; i++)
+    if (Tcg_IsModeEnabled())
     {
-        u16 tile = (firstPocket + i == pocketId) ? 0x102B : 0x1017;
-        FillBgTilemapBufferRect_Palette0(2, tile, startCol + i, 3, 1, 1);
+        u8 selectedSlot = CombinedBagSlotForPocket(pocketId);
+
+        // The single-line BINDER/BAG button hint takes over the old row-3
+        // indicator strip. Dots move above the item preview cell as four
+        // rows: 4 binder + 4 binder, then 3 bag + 3 bag.
+        FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);
+        FillBgTilemapBufferRect_Palette0(2, 0x0002, 0, 4, 5, 4);
+        for (i = 0; i < TCG_COMBINED_POCKET_COUNT; i++)
+        {
+            if (i < TCG_COMBINED_BINDER_COUNT)
+            {
+                row = 4 + i / 4;
+                col = i % 4;
+            }
+            else
+            {
+                u8 bagSlot = i - TCG_COMBINED_BINDER_COUNT;
+                row = 6 + bagSlot / 3;
+                col = 1 + bagSlot % 3;
+            }
+            tile = (i == selectedSlot) ? 0x102B : 0x1017;
+            FillBgTilemapBufferRect_Palette0(2, tile, col, row, 1, 1);
+        }
+    }
+    else
+    {
+        // Non-TCG keeps the vanilla six-pocket row at cols 5..10, row 3.
+        for (i = 0; i < TCG_COMBINED_BAG_COUNT; i++)
+        {
+            tile = (POCKET_ITEMS + i == pocketId) ? 0x102B : 0x1017;
+            FillBgTilemapBufferRect_Palette0(2, tile, 5 + i, 3, 1, 1);
+        }
     }
     ScheduleBgCopyTilemapToVram(2);
 }
@@ -3287,9 +3316,13 @@ static void CreateBagPocketTypeIcon(u8 pocketId)
 
 static void PrintBagModeHeader(void)
 {
+    int offset;
+
+    if (!Tcg_IsModeEnabled())
+        return;
     FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));
-    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeBag, 0, 0, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);
-    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeBinder, 0, 12, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);
+    offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);
+    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 0, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);
     CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);
 }
 
@@ -3309,8 +3342,11 @@ static void LoadBagMenuTextWindows(void)
         FillWindowPixelBuffer(i, PIXEL_FILL(0));
         PutWindowTilemap(i);
     }
-    FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));
-    PutWindowTilemap(WIN_BAG_MODE);
+    if (Tcg_IsModeEnabled())
+    {
+        FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));
+        PutWindowTilemap(WIN_BAG_MODE);
+    }
     ScheduleBgCopyTilemapToVram(0);
     ScheduleBgCopyTilemapToVram(1);
 }

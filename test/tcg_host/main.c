@@ -2826,26 +2826,25 @@ static void TestTcgBagBinderModesInHost(void)
 
     if (itemMenu != NULL)
     {
-        Check(strstr(itemMenu, "static const u8 sText_BagModeBag[] = _(\"{L_BUTTON} BAG\");") != NULL
-           && strstr(itemMenu, "static const u8 sText_BagModeBinder[] = _(\"{R_BUTTON} BINDER\");") != NULL
+        Check(strstr(itemMenu, "static const u8 sText_BagModeHeader[] = _(\"{L_BUTTON} BINDER {R_BUTTON} BAG\");") != NULL
            && strstr(itemMenu, "static const u16 sBagModeHeaderPalette[] = INCBIN_U16(\"graphics/interface/option_menu_text_custom.gbapal\");") != NULL
-           && strstr(itemMenu, "[WIN_BAG_MODE] = {\n        .bg = 0,\n        .tilemapLeft = 0,\n        .tilemapTop = 5,\n        .width = 6,\n        .height = 3,\n        .paletteNum = 2,\n        .baseBlock = 0x280,\n    },") != NULL
+           && strstr(itemMenu, "[WIN_BAG_MODE] = {\n        .bg = 0,\n        .tilemapLeft = 0,\n        .tilemapTop = 3,\n        .width = 14,\n        .height = 2,\n        .paletteNum = 2,\n        .baseBlock = 0x280,\n    },") != NULL
            && strstr(itemMenu, "[WIN_POCKET_NAME] = {\n        .bg = 0,\n        .tilemapLeft = 4,\n        .tilemapTop = 1,\n        .width = 8,\n        .height = 2,") != NULL
-           && strstr(itemMenu, "BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeBag, 0, 0, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);") != NULL
-           && strstr(itemMenu, "BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeBinder, 0, 12, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);") != NULL
-           && strstr(itemMenu, "CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);") != NULL
+           && strstr(itemMenu, "if (!Tcg_IsModeEnabled())\n        return;\n    FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n    offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);\n    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 0, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);\n    CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);") != NULL
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n    {\n        FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n        PutWindowTilemap(WIN_BAG_MODE);\n    }") != NULL
            && strstr(itemMenu, "LoadPalette(sBagModeHeaderPalette, BG_PLTT_ID(2), PLTT_SIZE_4BPP);") != NULL,
-              "bag mode header stacks L BAG over R BINDER above the selected item icon with white button backgrounds");
+              "TCG bag mode header is one centered L BINDER R BAG line on the old top indicator row while non-TCG hides it");
         Check(strstr(itemMenu, ".firstY = 16,") != NULL
            && strstr(itemMenu, ".secondY = 16,") != NULL
            && strstr(itemMenu, "ShiftBagBannerRowsForModeHeader") == NULL
            && strstr(itemMenu, "DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            gBagMenu->graphicsLoadState++;") != NULL,
               "bag banner and pocket title stay in their original top position above the pocket indicators");
-        Check(strstr(itemMenu, "startCol = (mode == BAG_MODE_BINDER) ? 3 : 4;") != NULL
-           && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);") != NULL
-           && strstr(itemMenu, "u16 tile = (firstPocket + i == pocketId) ? 0x102B : 0x1017;") != NULL
-           && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, tile, startCol + i, 3, 1, 1);") != NULL,
-              "pocket indicators stay on row 3 and center 6 normal dots (cols 4..9) and 8 binder dots (cols 3..10)");
+        Check(strstr(itemMenu, "if (Tcg_IsModeEnabled())\n    {\n        u8 selectedSlot = CombinedBagSlotForPocket(pocketId);") != NULL
+           && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);\n        FillBgTilemapBufferRect_Palette0(2, 0x0002, 0, 4, 5, 4);") != NULL
+           && strstr(itemMenu, "if (i < TCG_COMBINED_BINDER_COUNT)\n            {\n                row = 4 + i / 4;\n                col = i % 4;\n            }\n            else\n            {\n                u8 bagSlot = i - TCG_COMBINED_BINDER_COUNT;\n                row = 6 + bagSlot / 3;\n                col = 1 + bagSlot % 3;\n            }") != NULL
+           && strstr(itemMenu, "tile = (i == selectedSlot) ? 0x102B : 0x1017;\n            FillBgTilemapBufferRect_Palette0(2, tile, col, row, 1, 1);") != NULL
+           && strstr(itemMenu, "for (i = 0; i < TCG_COMBINED_BAG_COUNT; i++)\n        {\n            tile = (POCKET_ITEMS + i == pocketId) ? 0x102B : 0x1017;\n            FillBgTilemapBufferRect_Palette0(2, tile, 5 + i, 3, 1, 1);\n        }") != NULL,
+              "TCG pocket indicators are 4+4 binder and 3+3 bag dots above the item icon; non-TCG keeps vanilla six dots at cols 5..10 row 3");
         Check(strstr(itemMenu, "LoadCompressedSpriteSheet(&gSpriteSheet_MoveTypes);") != NULL
            && strstr(itemMenu, "LoadPalette(gMoveTypes_Pal, OBJ_PLTT_ID(13), 3 * PLTT_SIZE_4BPP);") != NULL
            && strstr(itemMenu, "CreateBagPocketTypeIcon(gBagPosition.pocket);") != NULL
@@ -2857,19 +2856,19 @@ static void TestTcgBagBinderModesInHost(void)
            && strstr(itemMenu, "if (!IsBinderPocketName(pocketName1))") != NULL
            && strstr(itemMenu, "if (pocketName2 != NULL && !IsBinderPocketName(pocketName2))") != NULL,
               "binder header replaces pocket names with type badge sprites including the new Trainer badge");
-        Check(strstr(itemMenuIcons, "CreateSprite(&sBagSpriteTemplate, 80, 66, 0);") != NULL,
-              "bag backpack sprite shifts right clear of the lowered L BAG/R BINDER labels");
+        Check(strstr(itemMenuIcons, "CreateSprite(&sBagSpriteTemplate, Tcg_IsModeEnabled() ? 72 : 68, 66, 0);") != NULL,
+              "TCG bag sprite shifts one tile left to x=72 while non-TCG restores vanilla x=68");
         Check(strstr(itemMenu, "TcgCard_BuildMemoText(cardInfo, gStringVar4, TCG_CARD_MEMO_WIDTH);") != NULL
            && strstr(itemMenu, "cardInfo->cardType == CARD_TYPE_TRAINER_ITEM\n                 || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER") != NULL,
               "bag descriptions show the summary ability/moves memo for Pokemon cards and effect text for Trainer cards");
-        Check(strstr(itemMenu, "return mode == BAG_MODE_BINDER ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
-           && strstr(itemMenu, "*lastPocket = (mode == BAG_MODE_BINDER) ? POCKET_BINDER_TRAINER : POCKET_KEY_ITEMS;") != NULL
-           && strstr(itemMenu, "if (JOY_NEW(L_BUTTON) && isBinder)\n            {\n                PlaySECursorMove(SE_SELECT);\n                SwitchBagPocketMode(taskId, BAG_MODE_BAG);") != NULL
-           && strstr(itemMenu, "if (JOY_NEW(R_BUTTON) && !isBinder)\n            {\n                PlaySECursorMove(SE_SELECT);\n                SwitchBagPocketMode(taskId, BAG_MODE_BINDER);") != NULL
+        Check(strstr(itemMenu, "if (pocketId >= POCKET_BINDER_GRASS && pocketId <= POCKET_BINDER_TRAINER)\n        return pocketId - POCKET_BINDER_GRASS;") != NULL
+           && strstr(itemMenu, "return TCG_COMBINED_BINDER_COUNT + (pocketId - POCKET_ITEMS);") != NULL
+           && strstr(itemMenu, "return (CombinedBagSlotForPocket(targetPocket) > CombinedBagSlotForPocket(currentPocket))\n        ? MENU_CURSOR_DELTA_RIGHT : MENU_CURSOR_DELTA_LEFT;") != NULL
+           && strstr(itemMenu, "if (JOY_NEW(L_BUTTON))\n            {\n                if (gBagPosition.pocket != POCKET_BINDER_GRASS)\n                {\n                    PlaySECursorMove(SE_SELECT);\n                    SwitchBagPocketTo(taskId, POCKET_BINDER_GRASS,\n                        CombinedBagSwitchDirection(gBagPosition.pocket, POCKET_BINDER_GRASS), FALSE);\n                }\n                return;\n            }\n            if (JOY_NEW(R_BUTTON))\n            {\n                if (gBagPosition.pocket != POCKET_ITEMS)\n                {\n                    PlaySECursorMove(SE_SELECT);\n                    SwitchBagPocketTo(taskId, POCKET_ITEMS,\n                        CombinedBagSwitchDirection(gBagPosition.pocket, POCKET_ITEMS), FALSE);\n                }\n                return;\n            }") != NULL
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n    {\n        s16 slot = CombinedBagSlotForPocket(*bagPocketId) + deltaBagPocketId;") != NULL
            && strstr(itemMenu, "if (JOY_NEW(DPAD_LEFT))\n    {\n        PlaySECursorMove(SE_SELECT);\n        return SWITCH_POCKET_LEFT;\n    }\n    if (JOY_NEW(DPAD_RIGHT))\n    {\n        PlaySECursorMove(SE_SELECT);\n        return SWITCH_POCKET_RIGHT;\n    }\n    return SWITCH_POCKET_NONE;") != NULL,
-              "raw L/R switch BAG/BINDER modes and DPAD left/right cycles only within the active mode range");
-        Check(strstr(itemMenu, "newPocket = FirstBagPocketForMode(mode);") != NULL
-           && strstr(itemMenu, "return Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
+              "TCG combines 8 binder then 6 bag pockets in one DPAD carousel; L jumps to BINDER grass (slot 1) and R to BAG items (slot 9), while non-TCG cycles only the six vanilla bag pockets");
+        Check(strstr(itemMenu, "return Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
            && strstr(itemMenu, "GoToBagMenu(ITEMMENULOCATION_FIELD, DefaultBagPocketForGame(), CB2_ReturnToFieldWithOpenMenu);") != NULL
            && strstr(itemMenu, "gBagPosition.pocket = DefaultBagPocketForGame();") != NULL,
               "default open is normal BAG for non-TCG and BINDER (Grass) for TCG");
