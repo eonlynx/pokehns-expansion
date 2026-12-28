@@ -4334,7 +4334,7 @@ static void PrintTcgMoveDamage(u8 windowId, u32 damage, u8 y)
     FillWindowPixelRect(windowId, PIXEL_FILL(0), 0, y - 1, windowWidth, 16);
     if (damage == 0)
     {
-        text = gText_ThreeDashes;
+        text = gText_TwoDashes;
     }
     else
     {
@@ -5176,20 +5176,45 @@ static void PrintMoveNameAndPP(u8 moveIndex)
         }
         else
         {
-            FillWindowPixelRect(moveNameWindowId, PIXEL_FILL(0), 0, moveIndex * 16,
-                                WindowWidthPx(moveNameWindowId), 16);
-            CopyWindowToVram(moveNameWindowId, COPYWIN_GFX);
+            PrintTextOnWindow(moveNameWindowId, gText_OneDash, 0, y, 0, 1);
             PrintTcgMoveCost(costWindowId, NULL, y);
             PrintTcgMoveDamage(damageWindowId, 0, y);
             return;
         }
     }
 
+    if (cardInfo != NULL && sMonSummaryScreen->currPageIndex == PSS_PAGE_CONTEST_MOVES
+     && moveIndex == 0 && cardInfo->pokemonPowerId != 0)
+    {
+        ppValueWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_PP);
+        PrintTextOnWindow(moveNameWindowId, gText_OneDash, 0, moveIndex * 16 + 1, 0, 1);
+        PrintTextOnWindow(ppValueWindowId, gText_TwoDashes,
+            GetStringCenterAlignXOffset(FONT_NORMAL, gText_TwoDashes, 44),
+            moveIndex * 16 + 1, 0, 12);
+        return;
+    }
+
     ppValueWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_PP);
     if (move != 0)
     {
+        const u8 *mName = GetMoveName(move);
+
+        if (cardInfo != NULL && sMonSummaryScreen->currPageIndex == PSS_PAGE_CONTEST_MOVES)
+        {
+            u8 atkSlot = (cardInfo->pokemonPowerId != 0) ? (moveIndex - 1) : moveIndex;
+
+            if (move == MOVE_RETREAT)
+                mName = sText_CardRetreat;
+            else if (atkSlot == 0 && cardInfo->move1 != 0)
+                mName = (cardInfo->move1Name != NULL && cardInfo->move1Name[0] != EOS)
+                    ? cardInfo->move1Name : GetMoveName(cardInfo->move1);
+            else if (atkSlot == 1 && cardInfo->move2 != 0)
+                mName = (cardInfo->move2Name != NULL && cardInfo->move2Name[0] != EOS)
+                    ? cardInfo->move2Name : GetMoveName(cardInfo->move2);
+        }
+
         pp = CalculatePPWithBonus(move, summary->ppBonuses, moveIndex);
-        PrintTextOnWindowToFit(moveNameWindowId, GetMoveName(move), 0, moveIndex * 16 + 1, 0, 1);
+        PrintTextOnWindowToFit(moveNameWindowId, mName, 0, moveIndex * 16 + 1, 0, 1);
         ConvertIntToDecimalStringN(gStringVar1, summary->pp[moveIndex], STR_CONV_MODE_RIGHT_ALIGN, 2);
         ConvertIntToDecimalStringN(gStringVar2, pp, STR_CONV_MODE_RIGHT_ALIGN, 2);
         DynamicPlaceholderTextUtil_Reset();
@@ -5377,7 +5402,7 @@ static void PrintMoveDetails(enum Move move)
 
                 if (power == 0)
                 {
-                    PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, gText_ThreeDashes, 17);
+                    PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, gText_TwoDashes, 17);
                 }
                 else
                 {
@@ -5692,12 +5717,15 @@ static void SetContestMoveTypeIcons(void)
 {
     u8 i;
     struct PokeSummary *summary = &sMonSummaryScreen->summary;
+    const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
+
     for (i = 0; i < MAX_MON_MOVES; i++)
     {
-        if (summary->moves[i] != MOVE_NONE)
-            SetTypeSpritePosAndPal(NUMBER_OF_MON_TYPES + GetMoveContestCategory(summary->moves[i]), 85, 32 + (i * 16), i + SPRITE_ARR_ID_TYPE);
-        else
+        if (summary->moves[i] == MOVE_NONE
+         || (cardInfo != NULL && i == 0 && cardInfo->pokemonPowerId != 0))
             SetSpriteInvisibility(i + SPRITE_ARR_ID_TYPE, TRUE);
+        else
+            SetTypeSpritePosAndPal(NUMBER_OF_MON_TYPES + GetMoveContestCategory(summary->moves[i]), 85, 32 + (i * 16), i + SPRITE_ARR_ID_TYPE);
     }
 }
 

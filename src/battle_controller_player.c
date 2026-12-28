@@ -151,6 +151,7 @@ static bool8 TcgPlayer_TryUsePower(enum BattlerId battler, u8 slot);
 static EWRAM_DATA u16 sTcgPowerPickerCards[TCG_POWER_PICKER_MAX];
 static const u8 sText_Free[] = _("FREE");
 static const u8 sText_Dash[] = _("-");
+static const u8 sText_TwoDashes[] = _("--");
 
 /* ---- TCG player dispatch wrappers ---- */
 static void VanillaHandleInputChooseAction(enum BattlerId battler);
@@ -5512,7 +5513,7 @@ static void TcgMoveSelectionDisplayMoveType(enum BattlerId battler)
     else
     {
         u8 *ptr = StringCopy(gDisplayedStringBattle, TCG_TEXT_DAMAGE_PREFIX);
-        StringCopy(ptr, sText_Dash);
+        StringCopy(ptr, sText_TwoDashes);
     }
 
     BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_TYPE);

@@ -3321,7 +3321,12 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "PrintTcgMoveDamage(damageWindowId, 0, y);") != NULL
            && strstr(summary, "u8 costWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_COST_TCG);") != NULL
            && strstr(summary, "u8 damageWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_DAMAGE_TCG);") != NULL
-           && strstr(summary, "FillWindowPixelRect(moveNameWindowId, PIXEL_FILL(0), 0, moveIndex * 16,\n                                WindowWidthPx(moveNameWindowId), 16);") != NULL
+           && strstr(summary, "PrintTextOnWindow(moveNameWindowId, gText_OneDash, 0, y, 0, 1);") != NULL
+           && strstr(summary, "if (cardInfo != NULL && sMonSummaryScreen->currPageIndex == PSS_PAGE_CONTEST_MOVES\n     && moveIndex == 0 && cardInfo->pokemonPowerId != 0)") != NULL
+           && strstr(summary, "if (move == MOVE_RETREAT)\n                mName = sText_CardRetreat;") != NULL
+           && strstr(summary, "? cardInfo->move1Name : GetMoveName(cardInfo->move1);") != NULL
+           && strstr(summary, "? cardInfo->move2Name : GetMoveName(cardInfo->move2);") != NULL
+           && strstr(summary, "if (summary->moves[i] == MOVE_NONE\n         || (cardInfo != NULL && i == 0 && cardInfo->pokemonPowerId != 0))") != NULL
            && strstr(summary, "[PSS_DATA_WINDOW_MOVE_DAMAGE_TCG] = {\n        .bg = 0,\n        .tilemapLeft = 24,\n        .tilemapTop = 4,\n        .width = 6,\n        .height = 10,\n        .paletteNum = TCG_ENERGY_ICON_PALETTE_SUMMARY,\n        .baseBlock = 697,\n    },") != NULL
            && strstr(summary, "[PSS_DATA_WINDOW_MOVE_COST_TCG] = {\n        .bg = 0,\n        .tilemapLeft = 10,\n        .tilemapTop = 4,\n        .width = 5,\n        .height = 8,\n        .paletteNum = TCG_ENERGY_ICON_PALETTE_SUMMARY,\n        .baseBlock = 757,\n    },") != NULL
            && strstr(summary, "TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_SUMMARY);") != NULL
@@ -3334,7 +3339,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTextColors[0]);") != NULL
            && strstr(summary, "CopyWindowToVram(windowId, COPYWIN_GFX);") != NULL
            && strstr(summary, "static void PrintTcgMoveDamage(u8 windowId, u32 damage, u8 y)") != NULL
-           && strstr(summary, "text = gText_ThreeDashes;") != NULL
+           && strstr(summary, "text = gText_TwoDashes;") != NULL
            && strstr(summary, "ConvertIntToDecimalStringN(gStringVar1, damage, STR_CONV_MODE_LEFT_ALIGN, 3);") != NULL
            && strstr(summary, "x = GetStringCenterAlignXOffset(FONT_NORMAL, text, windowWidth);") != NULL
            && strstr(summary, "PrintTextOnWindow(windowId, text, x, y, 0, 0);") != NULL
@@ -3348,6 +3353,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "ApplySummaryCostWindowPalette(cardInfo);") != NULL
            && strstr(summary, "ApplySummaryCostWindowPalette(NULL);") != NULL
            && strstr(summary, "if (cardInfo == NULL && B_SHOW_CATEGORY_ICON == TRUE)\n                ShowCategoryIcon(GetBattleMoveCategory(move));") != NULL
+           && strstr(summary, "PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, gText_TwoDashes, 17);") != NULL
            && strstr(summary, "PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, gStringVar1, 17);") != NULL,
               "battle move rows show energy costs on the left and damage on the right (--- when absent), while the bottom-left COST value renders energy icons and DAMAGE stays text");
         Check(strstr(summary, "static void TcgPatchSummaryTilemaps(void)") != NULL
@@ -5970,9 +5976,10 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(playerController, "WrapFontIdToFit(gDisplayedStringBattle, descEnd, FONT_NORMAL, WindowWidthPx(B_WIN_MOVE_DESCRIPTION));") != NULL
            && strstr(playerController, "ptr = StringCopy(gDisplayedStringBattle, TCG_TEXT_DAMAGE_PREFIX);") != NULL
            && strstr(playerController, "GetMoveEffectivenessIcon(CheckTargetTypeEffectiveness(battler))") != NULL
-           && strstr(playerController, "u8 *ptr = StringCopy(gDisplayedStringBattle, TCG_TEXT_DAMAGE_PREFIX);\n        StringCopy(ptr, sText_Dash);") != NULL
+           && strstr(playerController, "u8 *ptr = StringCopy(gDisplayedStringBattle, TCG_TEXT_DAMAGE_PREFIX);\n        StringCopy(ptr, sText_TwoDashes);") != NULL
+           && strstr(playerController, "static const u8 sText_TwoDashes[] = _(\"--\");") != NULL
            && strstr(playerController, "MoveSelectionDisplayMoveType(battler);\n        return;") != NULL,
-              "TCG move info shows only the description and formats right panel as COST/ and DAMAGE/ plus effectiveness icon");
+              "TCG move info shows only the description and formats right panel as COST/ and DAMAGE/ plus effectiveness icon, with -- when there is no damage");
 
         Check(strstr(playerController, "FillWindowPixelBuffer(B_WIN_PP, BattleGetWindowFillValue(B_WIN_PP));") != NULL
            && strstr(playerController, "static const u8 sCostTextColors[3] = {14, 13, 15};") != NULL
