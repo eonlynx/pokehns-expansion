@@ -5444,6 +5444,10 @@ static void TcgMoveSelectionDisplayPpString(enum BattlerId battler)
         fallback = sText_Free;
     }
 
+    // Battle animations (for example a Trainer card using B_ANIM_HELD_ITEM_EFFECT)
+    // can repurpose BG palette 8 for the battler-on-BG layer, so always refresh
+    // the energy icon palette before redrawing the cost window.
+    TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
     FillWindowPixelBuffer(B_WIN_PP, BattleGetWindowFillValue(B_WIN_PP));
     windowWidth = WindowWidthPx(B_WIN_PP);
     if (cost != NULL && TcgEnergyCost_BuildLayout(cost, FONT_NARROW, windowWidth, &layout))

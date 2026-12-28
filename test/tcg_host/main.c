@@ -5988,6 +5988,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(playerController, "TcgEnergyCost_DrawToWindow(B_WIN_PP, &layout, 0, 1, sCostTextColors);") != NULL
            && strstr(playerController, "retreatCost.energyCount[ENERGY_COLORLESS] = rc;") != NULL
            && strstr(playerController, "FormatTcgAttackCost") == NULL
+           && strstr(playerController, "TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);\n    FillWindowPixelBuffer(B_WIN_PP, BattleGetWindowFillValue(B_WIN_PP));") != NULL
            && strstr(tcgMessage, "TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);") != NULL
            && strstr(playerController, "gCategoryIconSpriteId = CreateSprite(&gSpriteTemplate_CategoryIcons, 38, 64, 1);") != NULL
            && strstr(energyIconsHeader, "#define TCG_ENERGY_ICON_PALETTE_SUMMARY 9") != NULL
