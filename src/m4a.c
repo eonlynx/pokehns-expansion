@@ -1,5 +1,6 @@
 #include "global.h"
 #include "gba/m4a_internal.h"
+#include "tcg.h"
 #include "global.h"
 
 extern const u8 gCgb3Vol[];
@@ -112,11 +113,13 @@ const struct Song *GetSong(int songID, bool32 gbsEnabled)
 {
     if (gbsEnabled)
     {
+        const struct GBSSongItem *table = Tcg_IsModeEnabled() ? gTcgGBSSongTable : gGBSSongTable;
         int i;
-        for (i = 0; gGBSSongTable[i].songID != 0xFFFFFFFF; i++)
+
+        for (i = 0; table[i].songID != 0xFFFFFFFF; i++)
         {
-            if (gGBSSongTable[i].songID == songID)
-                return &gGBSSongTable[i].song;
+            if (table[i].songID == songID)
+                return &table[i].song;
         }
     }
     return &gSongTable[songID];

@@ -4183,6 +4183,8 @@ static void TestTcgPhase4CMusicInHost(void)
     char *pokemon = ReadSourceFile("src/pokemon.c");
     char *doc = ReadSourceFile("docs/tcg_phase4c_music_correlation.md");
     const char *gbsTable = NULL;
+    const char *tcgGbsTable = NULL;
+    char *gbsBlock = NULL;
 
     Check(makefile != NULL && audioRules != NULL && songTable != NULL && voiceGroups != NULL
        && gbsMacros != NULL && gbsHeader != NULL && gbsSource != NULL && gbsData != NULL
@@ -4191,8 +4193,22 @@ static void TestTcgPhase4CMusicInHost(void)
           "Phase 4C music, GBS, item, m4a and correlation-doc sources are readable by the host harness");
 
     if (songTable != NULL)
-        gbsTable = strstr(songTable, "gGBSSongTable::");
-    Check(gbsTable != NULL, "gGBSSongTable exists in sound/song_table.inc");
+    {
+        gbsTable = strstr(songTable, "\ngGBSSongTable::");
+        tcgGbsTable = strstr(songTable, "\ngTcgGBSSongTable::");
+        if (gbsTable != NULL && tcgGbsTable != NULL && tcgGbsTable > gbsTable)
+        {
+            size_t len = (size_t)(tcgGbsTable - gbsTable);
+            gbsBlock = malloc(len + 1);
+            if (gbsBlock != NULL)
+            {
+                memcpy(gbsBlock, gbsTable, len);
+                gbsBlock[len] = '\0';
+            }
+        }
+    }
+    Check(gbsTable != NULL && tcgGbsTable != NULL,
+          "gGBSSongTable and gTcgGBSSongTable exist in sound/song_table.inc");
 
     if (makefile != NULL)
     {
@@ -4225,10 +4241,11 @@ static void TestTcgPhase4CMusicInHost(void)
     {
         Check(strstr(m4a, "const struct Song *GetSong(int songID, bool32 gbsEnabled)") != NULL
            && strstr(m4a, "if (gbsEnabled)") != NULL
-           && strstr(m4a, "gGBSSongTable[i].songID == songID") != NULL
-           && strstr(m4a, "return &gGBSSongTable[i].song;") != NULL
+           && strstr(m4a, "const struct GBSSongItem *table = Tcg_IsModeEnabled() ? gTcgGBSSongTable : gGBSSongTable;") != NULL
+           && strstr(m4a, "table[i].songID == songID") != NULL
+           && strstr(m4a, "return &table[i].song;") != NULL
            && strstr(m4a, "return &gSongTable[songID];") != NULL,
-              "GetSong consults gGBSSongTable only when gbsEnabled and otherwise returns standard gSongTable");
+              "GetSong selects the TCG GB Sounds table only in TCG mode and keeps vanilla gGBSSongTable otherwise");
     }
     if (itemUse != NULL)
     {
@@ -4283,27 +4300,33 @@ static void TestTcgPhase4CMusicInHost(void)
               "correlation doc states the item-only GB Sounds contract and OFF/ON isolation");
     }
 
-    if (songTable != NULL && gbsTable != NULL)
+    if (songTable != NULL && gbsTable != NULL && tcgGbsTable != NULL)
     {
         Check(strstr(songTable, "song mus_hg_new_bark, MUSIC_PLAYER_BGM, 0") != NULL
-           && (strstr(songTable, "mus_tcg_") == NULL || strstr(songTable, "mus_tcg_") >= gbsTable)
-           && (strstr(songTable, "song_gbs ") == NULL || strstr(songTable, "song_gbs ") >= gbsTable),
-              "standard gSongTable entries are untouched and no TCG header is linked into standard HnS music");
-        Check(CountSubstring(gbsTable, ", gbs_") == 144
-           && CountSubstring(gbsTable, ".4byte 0xFFFFFFFF") == 1
-           && strstr(gbsTable, "song_gbs MUS_DUMMY,") == NULL
-           && strstr(gbsTable, "song_gbs MUS_NONE,") == NULL
-           && strstr(gbsTable, "song_gbs MUS_ROUTE118,") == NULL,
-              "gGBSSongTable keeps TCG replacements and preserves the 144 original HnS GB Sounds mappings where no TCG track applies");
+           && (strstr(songTable, "mus_tcg_") == NULL || strstr(songTable, "mus_tcg_") >= tcgGbsTable)
+           && (strstr(songTable, "song_gbs ") == NULL || strstr(songTable, "song_gbs ") >= gbsTable)
+           && gbsBlock != NULL
+           && strstr(gbsBlock, "mus_tcg_") == NULL
+           && strstr(tcgGbsTable, "mus_tcg_") != NULL,
+              "standard gSongTable entries are untouched; non-TCG gGBSSongTable has no TCG tracks; gTcgGBSSongTable holds the TCG mappings");
+        Check(gbsBlock != NULL
+           && CountSubstring(gbsBlock, ", gbs_") == 207
+           && CountSubstring(tcgGbsTable, ", gbs_") == 144
+           && CountSubstring(gbsBlock, ".4byte 0xFFFFFFFF") == 1
+           && CountSubstring(tcgGbsTable, ".4byte 0xFFFFFFFF") == 1
+           && strstr(tcgGbsTable, "song_gbs MUS_DUMMY,") == NULL
+           && strstr(tcgGbsTable, "song_gbs MUS_NONE,") == NULL
+           && strstr(tcgGbsTable, "song_gbs MUS_ROUTE118,") == NULL,
+              "non-TCG gGBSSongTable is restored to master and gTcgGBSSongTable keeps TCG replacements plus the 144 original mappings");
     }
     else
     {
-        Check(FALSE, "gGBSSongTable could not be partitioned for the standard-table isolation audit");
+        Check(FALSE, "gGBSSongTable/gTcgGBSSongTable could not be partitioned for the standard-table isolation audit");
     }
 
-    if (songTable != NULL && gbsTable != NULL && doc != NULL)
+    if (songTable != NULL && tcgGbsTable != NULL && doc != NULL)
     {
-        const char *cursor = gbsTable;
+        const char *cursor = tcgGbsTable;
         int mappingCount = 0;
         int invalidCount = 0;
 
@@ -4391,12 +4414,12 @@ static void TestTcgPhase4CMusicInHost(void)
             cursor = lineEnd ? lineEnd + 1 : NULL;
         }
         Check(mappingCount == 397 && invalidCount == 0,
-              "all 397 gGBSSongTable entries link valid GB Sounds/TCG headers and match the exact docs correlation table");
+              "all 397 gTcgGBSSongTable entries link valid GB Sounds/TCG headers and match the exact docs correlation table");
         Check(CountDocMusicRows(doc) == mappingCount,
-              "correlation doc has exactly one table row per gGBSSongTable mapping");
+              "correlation doc has exactly one table row per gTcgGBSSongTable mapping");
     }
 
-    if (gbsTable != NULL && doc != NULL)
+    if (tcgGbsTable != NULL && doc != NULL)
     {
         size_t i;
         bool allTargetsLinked = TRUE;
@@ -4412,14 +4435,14 @@ static void TestTcgPhase4CMusicInHost(void)
             track = ReadSourceFile(path);
             if (track == NULL
              || strstr(track, header) == NULL
-             || strstr(gbsTable, header) == NULL
+             || strstr(tcgGbsTable, header) == NULL
              || strstr(doc, header) == NULL)
             {
                 allTargetsLinked = FALSE;
             }
             free(track);
         }
-        Check(allTargetsLinked, "every one of the 51 ported TCG GBS tracks has its header, build file, gGBSSongTable link and doc row");
+        Check(allTargetsLinked, "every one of the 51 ported TCG GBS tracks has its header, build file, gTcgGBSSongTable link and doc row");
     }
 
     if (songTable != NULL)
@@ -4439,6 +4462,7 @@ static void TestTcgPhase4CMusicInHost(void)
 
     free(makefile);
     free(audioRules);
+    free(gbsBlock);
     free(songTable);
     free(voiceGroups);
     free(gbsMacros);

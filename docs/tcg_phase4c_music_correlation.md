@@ -7,8 +7,9 @@ This document is the exact correlation table for the GB Sounds addendum of Phase
 - **Only GB Sounds (the HnS GB Player item `ITEM_GB_PLAYER`, called `ITEM_GB_SOUNDS` in
   the addendum) selects this mapping.** `src/item_use.c` enters `Task_UseGBPlayer` only for
   `ITEM_GB_PLAYER`; using it toggles `FLAG_SYS_GBS_ENABLED` and restores the map music;
-  `src/m4a.c` calls `GetSong(songID, gbsEnabled)` with that flag. `GetSong` only searches
-  `gGBSSongTable` when `gbsEnabled` is true.
+  `src/m4a.c:GetSong` uses the untouched non-TCG `gGBSSongTable` outside TCG mode and the
+  TCG-specific `gTcgGBSSongTable` only while `Tcg_IsModeEnabled()` is true and
+  `gbsEnabled` is set.
 - **GB Sounds OFF:** `GetSong` returns `&gSongTable[songID]`; standard HnS overworld and
   battle music is untouched in every context.
 - **GB Sounds ON:** the TCG correlations added by the TCG port are kept (all 81

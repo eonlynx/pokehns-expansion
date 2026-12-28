@@ -377,6 +377,7 @@ extern const struct Song gSongTable[];
 
 const struct Song *GetSong(int songID, bool32 gbsEnabled);
 extern const struct GBSSongItem gGBSSongTable[];
+extern const struct GBSSongItem gTcgGBSSongTable[];
 
 
 
