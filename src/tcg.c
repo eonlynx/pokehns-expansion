@@ -6480,7 +6480,7 @@ void TcgEffect_ShowBoost(u8 side, u8 slot, u16 amount, bool8 deferred)
 
     TcgEffect_GetSlotNickname(side, slot, line);
     ptr = line + StringLength(line);
-    ptr = StringCopy(ptr, COMPOUND_STRING("'s attack was boosted by "));
+    ptr = StringCopy(ptr, COMPOUND_STRING("'s attack\nwas boosted by "));
     ptr = TcgEffect_AppendNumber(ptr, amount);
     ptr = StringCopy(ptr, COMPOUND_STRING("!"));
     *ptr = EOS;

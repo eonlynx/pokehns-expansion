@@ -6007,7 +6007,8 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
               "field/healthbox refreshes do not snap the bar while the TCG HP animation is active");
 
         Check(strstr(tcgSrc, "void TcgEffect_ShowHeal(u8 side, u8 slot, u16 amount, bool8 deferred)") != NULL
-           && strstr(tcgSrc, "COMPOUND_STRING(\"'s HP\\nwas restored!\")") != NULL,
+           && strstr(tcgSrc, "COMPOUND_STRING(\"'s HP\\nwas restored!\")") != NULL
+           && strstr(tcgSrc, "COMPOUND_STRING(\"'s attack\\nwas boosted by \")") != NULL,
               "TCG healing narration uses the HnS restored-HP wording");
     }
 
