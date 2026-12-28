@@ -4181,12 +4181,18 @@ static void DoBattleIntro(void)
                 battler = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
 
             // A hack that makes fast intro work in trainer battles too.
-            if (B_FAST_INTRO_PKMN_TEXT == TRUE
-                && gBattleTypeFlags & BATTLE_TYPE_TRAINER
-                && !(gBattleTypeFlags & (BATTLE_TYPE_RECORDED | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_RECORDED_IS_MASTER | BATTLE_TYPE_LINK))
-                && gSprites[gHealthboxSpriteIds[battler ^ BIT_SIDE]].callback != SpriteCallbackDummy)
             {
-                return;
+                bool32 waitForHealthbox = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+                    ? gSprites[gHealthboxSpriteIds[battler ^ BIT_SIDE]].callback != SpriteCallbackDummy
+                    : gSprites[gHealthboxSpriteIds[battler ^ BIT_SIDE]].callback == SpriteCallbackDummy;
+
+                if (B_FAST_INTRO_PKMN_TEXT == TRUE
+                    && gBattleTypeFlags & BATTLE_TYPE_TRAINER
+                    && !(gBattleTypeFlags & (BATTLE_TYPE_RECORDED | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_RECORDED_IS_MASTER | BATTLE_TYPE_LINK))
+                    && waitForHealthbox)
+                {
+                    return;
+                }
             }
 
             PrepareStringBattle(STRINGID_INTROSENDOUT, battler);

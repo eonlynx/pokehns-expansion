@@ -2019,10 +2019,9 @@ static void TestTcgBattleResolutionHooksInHost(void)
            && strstr(mainSrc, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n         && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n         && !gTcgBattleState.activeMonPlaced)") != NULL
            && strstr(mainSrc, "case BATTLE_INTRO_STATE_TCG_CHOOSE_ACTIVE:\n        if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))") != NULL,
               "vanilla battle intro never enters the TCG opening-hand states without BATTLE_TYPE_TCG");
-        Check(strstr(mainSrc, "&& gSprites[gHealthboxSpriteIds[battler ^ BIT_SIDE]].callback != SpriteCallbackDummy)") != NULL
-           && strstr(mainSrc, "&& gSprites[gHealthboxSpriteIds[battler ^ BIT_SIDE]].callback == SpriteCallbackDummy)") == NULL
+        Check(strstr(mainSrc, "bool32 waitForHealthbox = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n                    ? gSprites[gHealthboxSpriteIds[battler ^ BIT_SIDE]].callback != SpriteCallbackDummy\n                    : gSprites[gHealthboxSpriteIds[battler ^ BIT_SIDE]].callback == SpriteCallbackDummy;") != NULL
            && strstr(mainSrc, "PrepareStringBattle(STRINGID_INTROSENDOUT, battler);") != NULL,
-              "trainer TCG opening send-out waits while the opponent healthbox animates, then prints Go! <mon> instead of stalling after placement");
+              "trainer opening send-out keeps the vanilla healthbox wait outside TCG and the inverted TCG wait inside TCG");
         Check(strstr(mainSrc, "TcgTurn_IsActiveSide(GetBattlerSide(battler))") != NULL,
               "battle main gates inactive TCG sides from action selection");
         Check(strstr(mainSrc, "TcgMessage_ResetForBattleEnd();") != NULL,
