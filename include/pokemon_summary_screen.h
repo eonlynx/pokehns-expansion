@@ -10,8 +10,16 @@ extern u8 gLastViewedMonIndex;
 extern const struct SpriteTemplate gSpriteTemplate_MoveTypes;
 extern const struct CompressedSpriteSheet gSpriteSheet_MoveTypes;
 // Type badge frames: types 0..NUMBER_OF_MON_TYPES-1, contest 21..25, Trainer 26.
+// TCG-only energy badge variants follow Trainer, ordered like enum TcgEnergyType.
 #define TYPE_ICON_FRAME_TRAINER (NUMBER_OF_MON_TYPES + CONTEST_CATEGORIES_COUNT)
-#define TYPE_ICON_FRAME_COUNT (TYPE_ICON_FRAME_TRAINER + 1)
+#define TCG_TYPE_BADGE_COUNT 9
+#define TYPE_ICON_FRAME_TCG_BASE (TYPE_ICON_FRAME_TRAINER + 1)
+#define TYPE_ICON_FRAME_COUNT (TYPE_ICON_FRAME_TCG_BASE + TCG_TYPE_BADGE_COUNT)
+// The 3 TCG badge palette banks are appended to gMoveTypes_Pal after the 3
+// vanilla type palettes and loaded into otherwise unused OBJ slots in TCG mode.
+#define TCG_TYPE_BADGE_PALETTE_OFFSET 3
+#define TCG_TYPE_BADGE_BANK_COUNT 3
+#define TCG_TYPE_BADGE_OBJ_SLOT_0 10
 extern const struct CompressedSpriteSheet gSpriteSheet_CategoryIcons;
 extern const struct SpritePalette gSpritePal_CategoryIcons;
 extern const struct SpriteTemplate gSpriteTemplate_CategoryIcons;

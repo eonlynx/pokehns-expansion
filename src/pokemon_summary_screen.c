@@ -915,6 +915,9 @@ static const u8 sMovesPPLayout[] = _("{PP}{DYNAMIC 0}/{DYNAMIC 1}");
 #define TAG_SHINY_STAR_PAL  30005
 #define TAG_SHINY_STAR_TILE 30006
 #define TAG_FRIENDSHIP_ICON 30007
+#define TAG_TCG_TYPE_BADGE_0 30008
+#define TAG_TCG_TYPE_BADGE_1 30009
+#define TAG_TCG_TYPE_BADGE_2 30010
 
 enum
 {
@@ -1105,6 +1108,42 @@ static const union AnimCmd sSpriteAnim_TypeTrainer[] = {
     ANIMCMD_FRAME(TYPE_ICON_FRAME_TRAINER * 8, 0, FALSE, FALSE),
     ANIMCMD_END
 };
+static const union AnimCmd sSpriteAnim_TcgGrass[] = {
+    ANIMCMD_FRAME((TYPE_ICON_FRAME_TCG_BASE + ENERGY_GRASS) * 8, 0, FALSE, FALSE),
+    ANIMCMD_END
+};
+static const union AnimCmd sSpriteAnim_TcgFire[] = {
+    ANIMCMD_FRAME((TYPE_ICON_FRAME_TCG_BASE + ENERGY_FIRE) * 8, 0, FALSE, FALSE),
+    ANIMCMD_END
+};
+static const union AnimCmd sSpriteAnim_TcgWater[] = {
+    ANIMCMD_FRAME((TYPE_ICON_FRAME_TCG_BASE + ENERGY_WATER) * 8, 0, FALSE, FALSE),
+    ANIMCMD_END
+};
+static const union AnimCmd sSpriteAnim_TcgLightn[] = {
+    ANIMCMD_FRAME((TYPE_ICON_FRAME_TCG_BASE + ENERGY_LIGHTNING) * 8, 0, FALSE, FALSE),
+    ANIMCMD_END
+};
+static const union AnimCmd sSpriteAnim_TcgPsychic[] = {
+    ANIMCMD_FRAME((TYPE_ICON_FRAME_TCG_BASE + ENERGY_PSYCHIC) * 8, 0, FALSE, FALSE),
+    ANIMCMD_END
+};
+static const union AnimCmd sSpriteAnim_TcgFightn[] = {
+    ANIMCMD_FRAME((TYPE_ICON_FRAME_TCG_BASE + ENERGY_FIGHTING) * 8, 0, FALSE, FALSE),
+    ANIMCMD_END
+};
+static const union AnimCmd sSpriteAnim_TcgDarkns[] = {
+    ANIMCMD_FRAME((TYPE_ICON_FRAME_TCG_BASE + ENERGY_DARKNESS) * 8, 0, FALSE, FALSE),
+    ANIMCMD_END
+};
+static const union AnimCmd sSpriteAnim_TcgMetal[] = {
+    ANIMCMD_FRAME((TYPE_ICON_FRAME_TCG_BASE + ENERGY_METAL) * 8, 0, FALSE, FALSE),
+    ANIMCMD_END
+};
+static const union AnimCmd sSpriteAnim_TcgColrls[] = {
+    ANIMCMD_FRAME((TYPE_ICON_FRAME_TCG_BASE + ENERGY_COLORLESS) * 8, 0, FALSE, FALSE),
+    ANIMCMD_END
+};
 static const union AnimCmd *const sSpriteAnimTable_MoveTypes[TYPE_ICON_FRAME_COUNT] = {
     [TYPE_NONE] = sSpriteAnim_TypeNone,
     [TYPE_NORMAL] = sSpriteAnim_TypeNormal,
@@ -1133,6 +1172,15 @@ static const union AnimCmd *const sSpriteAnimTable_MoveTypes[TYPE_ICON_FRAME_COU
     [NUMBER_OF_MON_TYPES + CONTEST_CATEGORY_SMART] = sSpriteAnim_CategorySmart,
     [NUMBER_OF_MON_TYPES + CONTEST_CATEGORY_TOUGH] = sSpriteAnim_CategoryTough,
     [TYPE_ICON_FRAME_TRAINER] = sSpriteAnim_TypeTrainer,
+    [TYPE_ICON_FRAME_TCG_BASE + ENERGY_GRASS] = sSpriteAnim_TcgGrass,
+    [TYPE_ICON_FRAME_TCG_BASE + ENERGY_FIRE] = sSpriteAnim_TcgFire,
+    [TYPE_ICON_FRAME_TCG_BASE + ENERGY_WATER] = sSpriteAnim_TcgWater,
+    [TYPE_ICON_FRAME_TCG_BASE + ENERGY_LIGHTNING] = sSpriteAnim_TcgLightn,
+    [TYPE_ICON_FRAME_TCG_BASE + ENERGY_PSYCHIC] = sSpriteAnim_TcgPsychic,
+    [TYPE_ICON_FRAME_TCG_BASE + ENERGY_FIGHTING] = sSpriteAnim_TcgFightn,
+    [TYPE_ICON_FRAME_TCG_BASE + ENERGY_DARKNESS] = sSpriteAnim_TcgDarkns,
+    [TYPE_ICON_FRAME_TCG_BASE + ENERGY_METAL] = sSpriteAnim_TcgMetal,
+    [TYPE_ICON_FRAME_TCG_BASE + ENERGY_COLORLESS] = sSpriteAnim_TcgColrls,
 };
 
 const struct CompressedSpriteSheet gSpriteSheet_MoveTypes =
@@ -1680,6 +1728,21 @@ static void InitBGs(void)
     ShowBg(3);
 }
 
+static void LoadTcgTypeBadgePalettes(void)
+{
+    u8 i;
+
+    for (i = 0; i < TCG_TYPE_BADGE_BANK_COUNT; i++)
+    {
+        struct SpritePalette palette = {
+            .data = gMoveTypes_Pal + (TCG_TYPE_BADGE_PALETTE_OFFSET + i) * 16,
+            .tag = TAG_TCG_TYPE_BADGE_0 + i,
+        };
+
+        LoadSpritePaletteInSlot(&palette, TCG_TYPE_BADGE_OBJ_SLOT_0 + i);
+    }
+}
+
 static bool8 DecompressGraphics(void)
 {
     switch (sMonSummaryScreen->switchCounter)
@@ -1742,6 +1805,8 @@ static bool8 DecompressGraphics(void)
         break;
     case 12:
         LoadPalette(gMoveTypes_Pal, OBJ_PLTT_ID(13), 3 * PLTT_SIZE_4BPP);
+        if (Tcg_IsModeEnabled())
+            LoadTcgTypeBadgePalettes();
         LoadCompressedSpriteSheet(&gSpriteSheet_CategoryIcons);
         LoadSpritePalette(&gSpritePal_CategoryIcons);
         LoadCompressedSpriteSheet(&sSpriteSheet_FriendshipIcon);
@@ -5623,28 +5688,36 @@ void SetTypeSpritePosAndPal(enum Type typeId, u8 x, u8 y, u8 spriteArrayId)
     SetSpriteInvisibility(spriteArrayId, FALSE);
 }
 
-static enum Type TcgEnergyToBattleType(u8 energyType)
+static u8 TcgEnergyTypeBadgePaletteNum(u8 energyType)
 {
     switch (energyType)
     {
-    case ENERGY_GRASS:     return TYPE_GRASS;
-    case ENERGY_FIRE:      return TYPE_FIRE;
-    case ENERGY_WATER:     return TYPE_WATER;
-    case ENERGY_LIGHTNING: return TYPE_ELECTRIC;
-    case ENERGY_PSYCHIC:   return TYPE_PSYCHIC;
-    case ENERGY_FIGHTING:  return TYPE_FIGHTING;
-    case ENERGY_DARKNESS:  return TYPE_DARK;
-    case ENERGY_METAL:     return TYPE_STEEL;
-    case ENERGY_COLORLESS: return TYPE_NORMAL;
-    default:               return TYPE_NORMAL;
+    case ENERGY_LIGHTNING:
+    case ENERGY_FIGHTING:
+    case ENERGY_DARKNESS:
+    case ENERGY_METAL:
+        return TCG_TYPE_BADGE_OBJ_SLOT_0 + 1;
+    default:
+        return TCG_TYPE_BADGE_OBJ_SLOT_0;
     }
+}
+
+static void SetTcgEnergyTypeSpritePosAndPal(u8 energyType, u8 x, u8 y, u8 spriteArrayId)
+{
+    struct Sprite *sprite = &gSprites[sMonSummaryScreen->spriteIds[spriteArrayId]];
+
+    StartSpriteAnim(sprite, TYPE_ICON_FRAME_TCG_BASE + energyType);
+    sprite->oam.paletteNum = TcgEnergyTypeBadgePaletteNum(energyType);
+    sprite->x = x + 16;
+    sprite->y = y + 8;
+    SetSpriteInvisibility(spriteArrayId, FALSE);
 }
 
 static void SetTrainerTypeSpritePosAndPal(u8 x, u8 y, u8 spriteArrayId)
 {
     struct Sprite *sprite = &gSprites[sMonSummaryScreen->spriteIds[spriteArrayId]];
     StartSpriteAnim(sprite, TYPE_ICON_FRAME_TRAINER);
-    sprite->oam.paletteNum = 15;
+    sprite->oam.paletteNum = TCG_TYPE_BADGE_OBJ_SLOT_0 + 2;
     sprite->x = x + 16;
     sprite->y = y + 8;
     SetSpriteInvisibility(spriteArrayId, FALSE);
@@ -5675,12 +5748,11 @@ static void SetMonTypeIcons(void)
             u32 panelLeft = sPageInfoTemplate[PSS_DATA_WINDOW_INFO_ABILITY].tilemapLeft * 8;
             u32 typeX = panelLeft + GetStringWidth(FONT_NORMAL, COMPOUND_STRING("TYPE/"), 0);
             u32 weakX = panelLeft + GetStringWidth(FONT_NORMAL, COMPOUND_STRING("WEAKNESS/"), 0);
-            enum Type cardType = TcgEnergyToBattleType(cardInfo->energyType);
 
-            SetTypeSpritePosAndPal(cardType, typeX, 32, SPRITE_ARR_ID_TYPE);
+            SetTcgEnergyTypeSpritePosAndPal(cardInfo->energyType, typeX, 32, SPRITE_ARR_ID_TYPE);
             if (cardInfo->weaknessType < NUM_ENERGY_TYPES)
             {
-                SetTypeSpritePosAndPal(TcgEnergyToBattleType(cardInfo->weaknessType), weakX, 48, SPRITE_ARR_ID_TYPE + 1);
+                SetTcgEnergyTypeSpritePosAndPal(cardInfo->weaknessType, weakX, 48, SPRITE_ARR_ID_TYPE + 1);
                 SetSpriteInvisibility(SPRITE_ARR_ID_TYPE + 1, FALSE);
             }
             else

@@ -3443,14 +3443,16 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, sText_Dash, weakLabelWidth, 1, 0, 0);") != NULL
            && strstr(summary, "if (sMonSummaryScreen->maxPageIndex < sMonSummaryScreen->minPageIndex)") != NULL,
               "TCG summary patches CARD INFO/STATS headers, matches EXP header width, uses explicit rarity and WEAKNESS/-");
-        Check(strstr(summary, "static enum Type TcgEnergyToBattleType(u8 energyType)") != NULL
-           && strstr(summary, "static enum Type TcgMoveDisplayType") == NULL
+        Check(strstr(summary, "static u8 TcgEnergyTypeBadgePaletteNum(u8 energyType)") != NULL
+           && strstr(summary, "static void SetTcgEnergyTypeSpritePosAndPal(u8 energyType, u8 x, u8 y, u8 spriteArrayId)") != NULL
+           && strstr(summary, "static enum Type TcgEnergyToBattleType") == NULL
            && strstr(summary, "const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);\n\n    if (summary->isEgg)") != NULL
-           && strstr(summary, "SetTypeSpritePosAndPal(cardType, typeX, 32, SPRITE_ARR_ID_TYPE);") != NULL
-           && strstr(summary, "SetTypeSpritePosAndPal(TcgEnergyToBattleType(cardInfo->weaknessType), weakX, 48, SPRITE_ARR_ID_TYPE + 1);") != NULL
+           && strstr(summary, "SetTcgEnergyTypeSpritePosAndPal(cardInfo->energyType, typeX, 32, SPRITE_ARR_ID_TYPE);") != NULL
+           && strstr(summary, "SetTcgEnergyTypeSpritePosAndPal(cardInfo->weaknessType, weakX, 48, SPRITE_ARR_ID_TYPE + 1);") != NULL
            && strstr(summary, "if (cardInfo != NULL)\n    {\n        for (i = 0; i < MAX_MON_MOVES; i++)\n            SetSpriteInvisibility(i + SPRITE_ARR_ID_TYPE, TRUE);\n        return;\n    }") != NULL
-           && strstr(summary, "case ENERGY_COLORLESS: return TYPE_NORMAL;") != NULL,
-              "card type and weakness badges use mapped battle types while TCG move rows hide the old type badges");
+           && strstr(summary, "LoadTcgTypeBadgePalettes();") != NULL
+           && strstr(summary, "StartSpriteAnim(sprite, TYPE_ICON_FRAME_TCG_BASE + energyType);") != NULL,
+               "TCG summary card type and weakness badges use dedicated TCG energy frames/palettes while non-TCG uses vanilla type frames");
         Check(strstr(summary, "static const union AnimCmd sSpriteAnim_TypeTrainer[]") != NULL
            && strstr(summary, "ANIMCMD_FRAME(TYPE_ICON_FRAME_TRAINER * 8, 0, FALSE, FALSE),") != NULL
            && strstr(summary, "sSpriteAnimTable_MoveTypes[TYPE_ICON_FRAME_COUNT]") != NULL
@@ -3458,9 +3460,9 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, ".size = TYPE_ICON_FRAME_COUNT * 0x100,") != NULL
            && strstr(summary, "static void SetTrainerTypeSpritePosAndPal(u8 x, u8 y, u8 spriteArrayId)") != NULL
            && strstr(summary, "StartSpriteAnim(sprite, TYPE_ICON_FRAME_TRAINER);") != NULL
-           && strstr(summary, "sprite->oam.paletteNum = 15;") != NULL
+           && strstr(summary, "sprite->oam.paletteNum = TCG_TYPE_BADGE_OBJ_SLOT_0 + 2;") != NULL
            && strstr(summary, "SetTrainerTypeSpritePosAndPal(typeX, 32, SPRITE_ARR_ID_TYPE);") != NULL,
-              "Trainer cards draw a dedicated palette-15 TRAINER badge frame instead of TYPE/TRAINER text");
+               "Trainer cards draw a dedicated TCG-plane trainer badge frame instead of TYPE/TRAINER text");
         Check(strstr(summary, "if (Tcg_IsModeEnabled() && SummaryCardIsTrainer(GetSummaryCardInfo(&sMonSummaryScreen->currentMon)))\n        return FALSE;") != NULL,
               "Trainer cards hide the A Pokédex prompt and cannot open the Pokédex screen");
         Check(strstr(summary, "if (GetSummaryCardInfo(mon) != NULL)\n    {\n        sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_BALL] = SPRITE_NONE;\n        return;\n    }") != NULL
@@ -3492,12 +3494,15 @@ static void TestTcgPhase4BSummaryInHost(void)
 
     if (tcgCards != NULL && gfxRules != NULL)
     {
-        Check(strstr(gfxRules, "$(TYPESGFXDIR)/move_types.4bpp: $(types:%=$(TYPESGFXDIR)/%.4bpp) $(contest_types:%=$(TYPESGFXDIR)/contest_%.4bpp) $(TYPESGFXDIR)/trainer.4bpp") != NULL
+        Check(strstr(gfxRules, "$(TYPESGFXDIR)/move_types.4bpp: $(types:%=$(TYPESGFXDIR)/%.4bpp) $(contest_types:%=$(TYPESGFXDIR)/contest_%.4bpp) $(TYPESGFXDIR)/trainer.4bpp $(tcg_types:%=$(TYPESGFXDIR)/%.4bpp)") != NULL
+           && strstr(gfxRules, "types := none normal fight flying poison ground rock bug ghost steel mystery fire water grass electric psychic ice dragon dark fairy stellar") != NULL
+           && strstr(gfxRules, "tcg_types := tcg_grass tcg_fire tcg_water tcg_lightn tcg_psychic tcg_fightn tcg_darkns tcg_metal tcg_colrls") != NULL
+           && strstr(gfxRules, "move_types_6.gbapal") != NULL
            && strstr(tcgCards, ".cardType = CARD_TYPE_TRAINER_ITEM,\n        .rarity = TCG_RARITY_") != NULL
            && strstr(tcgCards, ".cardType = CARD_TYPE_TRAINER_SUPPORTER,\n        .rarity = TCG_RARITY_") != NULL
            && strstr(tcgCards, ".cardType = CARD_TYPE_TRAINER_ITEM,\n        .energyType") == NULL
            && strstr(tcgCards, ".cardType = CARD_TYPE_TRAINER_SUPPORTER,\n        .energyType") == NULL,
-              "Trainer Item/Supporter cards store explicit rarity data and trainer badge art is appended to move_types");
+               "Trainer Item/Supporter cards store explicit rarity data while TCG-only badges are appended after the untouched vanilla type frames");
     }
 
     free(summary);
@@ -3938,18 +3943,31 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "sInPartyMenu = (!Tcg_IsModeEnabled() && sStorage->boxOption == OPTION_DEPOSIT);") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled() || sStorage->boxOption != OPTION_DEPOSIT)\n        sCursorArea = CURSOR_AREA_IN_BOX;") != NULL,
               "TCG PC swaps markings for the card type icon while buffering the marking menu for quick swap and keeping the cursor out of the hidden party column");
-        Check(strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Grass[]    = INCBIN_U8(\"graphics/types/grass.4bpp\");") != NULL
-           && strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Normal[]   = INCBIN_U8(\"graphics/types/normal.4bpp\");") != NULL
+        Check(strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Grass[]    = INCBIN_U8(\"graphics/types/tcg_grass.4bpp\");") != NULL
+           && strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Lightn[]   = INCBIN_U8(\"graphics/types/tcg_lightn.4bpp\");") != NULL
+           && strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Colrls[]   = INCBIN_U8(\"graphics/types/tcg_colrls.4bpp\");") != NULL
+           && strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Darkns[]   = INCBIN_U8(\"graphics/types/tcg_darkns.4bpp\");") != NULL
+           && strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Metal[]    = INCBIN_U8(\"graphics/types/tcg_metal.4bpp\");") != NULL
+           && strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Fightn[]   = INCBIN_U8(\"graphics/types/tcg_fightn.4bpp\");") != NULL
            && strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Trainer[]  = INCBIN_U8(\"graphics/types/trainer.4bpp\");") != NULL
+           && strstr(storage, "struct SpriteSheet sheet = { sTcgTypeIcon_Colrls, 0x100, GFXTAG_TCG_TYPE_ICON };") != NULL
+           && strstr(storage, "struct SpritePalette palette = { gMoveTypes_Pal + TCG_TYPE_BADGE_PALETTE_OFFSET * 16, PALTAG_TCG_TYPE_ICON };") != NULL
            && strstr(storage, "static void CreateTcgTypeIconSprite(void)") != NULL
            && strstr(storage, "static const u8 *GetTcgTypeIconGfx(const struct TcgCardInfo *info)") != NULL
            && strstr(storage, "return sTcgTypeIcon_Trainer;") != NULL
            && strstr(storage, "case ENERGY_GRASS:     return sTcgTypeIcon_Grass;") != NULL
+           && strstr(storage, "case ENERGY_LIGHTNING: return sTcgTypeIcon_Lightn;") != NULL
+           && strstr(storage, "case ENERGY_FIGHTING:  return sTcgTypeIcon_Fightn;") != NULL
+           && strstr(storage, "case ENERGY_DARKNESS:  return sTcgTypeIcon_Darkns;") != NULL
+           && strstr(storage, "case ENERGY_METAL:     return sTcgTypeIcon_Metal;") != NULL
+           && strstr(storage, "default:               return sTcgTypeIcon_Colrls;") != NULL
            && strstr(storage, "static u8 GetTcgTypeIconPaletteIndex(const struct TcgCardInfo *info)") != NULL
+           && strstr(storage, "return TCG_TYPE_BADGE_PALETTE_OFFSET + 2;") != NULL
+           && strstr(storage, "return TCG_TYPE_BADGE_PALETTE_OFFSET + 1;") != NULL
            && strstr(storage, "LoadPalette(gMoveTypes_Pal + GetTcgTypeIconPaletteIndex(cardInfo) * 16,\n                OBJ_PLTT_ID(sStorage->tcgTypeIconPalSlot), PLTT_SIZE_4BPP);") != NULL
            && strstr(storage, "if (sStorage->displayMonCardId != 0)\n        cardInfo = GetTcgCardInfo(sStorage->displayMonCardId);") != NULL
            && strstr(storage, "CpuCopy32(gfx, sStorage->tcgTypeIconTilesPtr, 0x100);") != NULL,
-              "every deck view renders the selected card's Grass/Fire/Water/.../Trainer type badge in the old markings slot");
+               "every deck view renders the selected card's TCG badge in the old markings slot using TCG-only badge assets");
         Check(strstr(storage, "case INPUT_SHOW_PARTY:\n            if (sStorage->boxOption != OPTION_MOVE_MONS && sStorage->boxOption != OPTION_MOVE_ITEMS && sStorage->boxOption != OPTION_SELECT_MON)") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled()\n         && (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY))\n        {\n            if (JOY_NEW(A_BUTTON | DPAD_LEFT | DPAD_RIGHT))\n            {\n                PlaySE(SE_FAILURE);\n                return INPUT_NONE;\n            }\n        }") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n                cursorPosition = DECK_SIZE - 1;") != NULL

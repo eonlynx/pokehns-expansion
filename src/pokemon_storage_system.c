@@ -1093,15 +1093,15 @@ static const u32 sWaveform_Gfx[]             = INCBIN_U32("graphics/pokemon_stor
 static const u16 sUnused_Pal[]               = INCBIN_U16("graphics/pokemon_storage/unused.gbapal");
 static const u16 sTextWindows_Pal[]          = INCBIN_U16("graphics/pokemon_storage/text_windows.gbapal");
 
-static const ALIGNED(4) u8 sTcgTypeIcon_Grass[]    = INCBIN_U8("graphics/types/grass.4bpp");
-static const ALIGNED(4) u8 sTcgTypeIcon_Fire[]     = INCBIN_U8("graphics/types/fire.4bpp");
-static const ALIGNED(4) u8 sTcgTypeIcon_Water[]    = INCBIN_U8("graphics/types/water.4bpp");
-static const ALIGNED(4) u8 sTcgTypeIcon_Electric[] = INCBIN_U8("graphics/types/electric.4bpp");
-static const ALIGNED(4) u8 sTcgTypeIcon_Psychic[]  = INCBIN_U8("graphics/types/psychic.4bpp");
-static const ALIGNED(4) u8 sTcgTypeIcon_Fighting[] = INCBIN_U8("graphics/types/fight.4bpp");
-static const ALIGNED(4) u8 sTcgTypeIcon_Dark[]     = INCBIN_U8("graphics/types/dark.4bpp");
-static const ALIGNED(4) u8 sTcgTypeIcon_Steel[]    = INCBIN_U8("graphics/types/steel.4bpp");
-static const ALIGNED(4) u8 sTcgTypeIcon_Normal[]   = INCBIN_U8("graphics/types/normal.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Grass[]    = INCBIN_U8("graphics/types/tcg_grass.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Fire[]     = INCBIN_U8("graphics/types/tcg_fire.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Water[]    = INCBIN_U8("graphics/types/tcg_water.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Lightn[]   = INCBIN_U8("graphics/types/tcg_lightn.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Psychic[]  = INCBIN_U8("graphics/types/tcg_psychic.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Fightn[]   = INCBIN_U8("graphics/types/tcg_fightn.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Darkns[]   = INCBIN_U8("graphics/types/tcg_darkns.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Metal[]    = INCBIN_U8("graphics/types/tcg_metal.4bpp");
+static const ALIGNED(4) u8 sTcgTypeIcon_Colrls[]   = INCBIN_U8("graphics/types/tcg_colrls.4bpp");
 static const ALIGNED(4) u8 sTcgTypeIcon_Trainer[]  = INCBIN_U8("graphics/types/trainer.4bpp");
 
 static const struct WindowTemplate sWindowTemplates[] =
@@ -5337,8 +5337,8 @@ static void CreateTcgTypeIconSprite(void)
         .oam = &sOamData_TcgTypeIcon,
         .anims = sAnims_TcgTypeIcon,
     };
-    struct SpriteSheet sheet = { sTcgTypeIcon_Normal, 0x100, GFXTAG_TCG_TYPE_ICON };
-    struct SpritePalette palette = { gMoveTypes_Pal, PALTAG_TCG_TYPE_ICON };
+    struct SpriteSheet sheet = { sTcgTypeIcon_Colrls, 0x100, GFXTAG_TCG_TYPE_ICON };
+    struct SpritePalette palette = { gMoveTypes_Pal + TCG_TYPE_BADGE_PALETTE_OFFSET * 16, PALTAG_TCG_TYPE_ICON };
     u8 palSlot;
     u8 spriteId;
 
@@ -5383,29 +5383,32 @@ static const u8 *GetTcgTypeIconGfx(const struct TcgCardInfo *info)
     case ENERGY_GRASS:     return sTcgTypeIcon_Grass;
     case ENERGY_FIRE:      return sTcgTypeIcon_Fire;
     case ENERGY_WATER:     return sTcgTypeIcon_Water;
-    case ENERGY_LIGHTNING: return sTcgTypeIcon_Electric;
+    case ENERGY_LIGHTNING: return sTcgTypeIcon_Lightn;
     case ENERGY_PSYCHIC:   return sTcgTypeIcon_Psychic;
-    case ENERGY_FIGHTING:  return sTcgTypeIcon_Fighting;
-    case ENERGY_DARKNESS:  return sTcgTypeIcon_Dark;
-    case ENERGY_METAL:     return sTcgTypeIcon_Steel;
+    case ENERGY_FIGHTING:  return sTcgTypeIcon_Fightn;
+    case ENERGY_DARKNESS:  return sTcgTypeIcon_Darkns;
+    case ENERGY_METAL:     return sTcgTypeIcon_Metal;
     case ENERGY_COLORLESS:
-    default:               return sTcgTypeIcon_Normal;
+    default:               return sTcgTypeIcon_Colrls;
     }
 }
 
 static u8 GetTcgTypeIconPaletteIndex(const struct TcgCardInfo *info)
 {
     if (info == NULL)
-        return 0;
+        return TCG_TYPE_BADGE_PALETTE_OFFSET;
     if (info->cardType == CARD_TYPE_TRAINER_ITEM
      || info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
-        return 2; // Trainer icon uses the third type palette (slot 15)
+        return TCG_TYPE_BADGE_PALETTE_OFFSET + 2;
     switch (info->energyType)
     {
-    case ENERGY_GRASS: return 2;
-    case ENERGY_WATER:
-    case ENERGY_PSYCHIC: return 1;
-    default: return 0;
+    case ENERGY_LIGHTNING:
+    case ENERGY_FIGHTING:
+    case ENERGY_DARKNESS:
+    case ENERGY_METAL:
+        return TCG_TYPE_BADGE_PALETTE_OFFSET + 1;
+    default:
+        return TCG_TYPE_BADGE_PALETTE_OFFSET;
     }
 }
 
