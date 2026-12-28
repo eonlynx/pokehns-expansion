@@ -3832,9 +3832,11 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "AFFINEANIMCMD_FRAME(-4, -4, 0, 60)") == NULL
            && strstr(storage, "if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n                SetPokeStorageTask(Task_TcgWithdrawCard);\n            else\n                SetPokeStorageTask(Task_WithdrawMon);") != NULL
            && strstr(storage, "static void Task_TcgWithdrawCard(u8 taskId)\n{\n    switch (sStorage->state)\n    {\n    case 0:\n        InitTcgWithdrawCard();") != NULL
+           && strstr(storage, "    case 1:\n        if (sStorage->releaseMonSpritePtr == NULL || *sStorage->releaseMonSpritePtr == NULL)\n            sStorage->state++;\n        else if (!TryHideReleaseMon())\n            sStorage->state++;\n        break;") != NULL
+           && strstr(storage, "->invisible || TryHideReleaseMon()") == NULL
            && strstr(storage, "    case 2:\n        ReleaseMon();\n        RefreshDisplayMonData();\n        SetPokeStorageTask(Task_PokeStorageMain);\n        break;\n    }\n}") != NULL
            && strstr(storage, "SetReleaseMon(mode, sCursorPosition, RELEASE_ANIM_WITHDRAW);") != NULL,
-              "custom-deck Withdraw runs the same release animation speed as Release without release prompts/messages");
+              "custom-deck Withdraw waits for the full release animation at the same speed as Release without release prompts/messages");
         Check(strstr(storage, "static bool8 TcgPcIsSingleDeckView(void)\n{\n    return Tcg_IsModeEnabled()\n        && gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY;\n}") != NULL
            && strstr(storage, "if (TcgPcIsSingleDeckView())\n    {\n        sStorage->arrowSprites[0] = NULL;\n        sStorage->arrowSprites[1] = NULL;\n        return;\n    }") != NULL
            && strstr(storage, "if (sStorage->arrowSprites[0] == NULL || sStorage->arrowSprites[1] == NULL)\n        return;") != NULL,

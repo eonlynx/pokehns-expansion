@@ -3980,7 +3980,7 @@ static void Task_TcgWithdrawCard(u8 taskId)
     case 1:
         if (sStorage->releaseMonSpritePtr == NULL || *sStorage->releaseMonSpritePtr == NULL)
             sStorage->state++;
-        else if ((*sStorage->releaseMonSpritePtr)->invisible || TryHideReleaseMon())
+        else if (!TryHideReleaseMon())
             sStorage->state++;
         break;
     case 2:
