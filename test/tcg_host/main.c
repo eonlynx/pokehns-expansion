@@ -6402,9 +6402,10 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
     char *tcgSrc = ReadSourceFile("src/tcg.c");
     char *tcgHeader = ReadSourceFile("include/tcg.h");
     char *namingScreen = ReadSourceFile("src/naming_screen.c");
+    char *textSrc = ReadSourceFile("src/text.c");
 
     Check(itemMenu != NULL && storage != NULL && tcgSrc != NULL && tcgHeader != NULL
-       && namingScreen != NULL,
+       && namingScreen != NULL && textSrc != NULL,
           "deck PC SELECT quantity sources are readable by the host harness");
 
     if (itemMenu != NULL)
@@ -6425,12 +6426,21 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
         Check(strstr(itemMenu, "static const u8 sTcgCardBadgeAll_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge.4bpp\");") != NULL
            && strstr(itemMenu, "static const u8 sTcgCardBadgeSome_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge_hold.4bpp\");") != NULL
            && strstr(itemMenu, "bool8 allSelected = (selectedCount >= itemSlot.quantity);\n                const u8 *badgeGfx = allSelected\n                    ? sTcgCardBadgeAll_Gfx : sTcgCardBadgeSome_Gfx;") != NULL
+           && strstr(itemMenu, "TCG_BADGE_SHADOW_RED = 7,\n    TCG_BADGE_SHADOW_GREEN = 8,\n    TCG_BADGE_SHADOW_GRAY = 9,") != NULL
+           && strstr(itemMenu, "static const u16 sTcgBadgeShadowPalette[] =\n{\n    RGB(20, 0, 0),\n    RGB(0, 20, 0),\n    RGB(12, 12, 12),\n};") != NULL
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n            LoadPalette(sTcgBadgeShadowPalette, BG_PLTT_ID(1) + TCG_BADGE_SHADOW_RED,\n                sizeof(sTcgBadgeShadowPalette));") != NULL
            && strstr(itemMenu, "sText_TcgBadgeQuantity[] = _(\"× {STR_VAR_1}\");") != NULL
-           && strstr(itemMenu, "[COLORID_TCG_BADGE_ALL]  = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY},") != NULL
-           && strstr(itemMenu, "[COLORID_TCG_BADGE_SOME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY}") != NULL
-           && strstr(itemMenu, "BagMenu_Print(windowId, FONT_SMALL_NARROW, gStringVar4, offset, y - 1, 0, 0, TEXT_SKIP_DRAW, badgeColor);") != NULL
+           && strstr(itemMenu, "[COLORID_TCG_BADGE_ALL]  = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TCG_BADGE_SHADOW_RED},") != NULL
+           && strstr(itemMenu, "[COLORID_TCG_BADGE_SOME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TCG_BADGE_SHADOW_GRAY}") != NULL
+           && strstr(itemMenu, "offset = 96 + GetStringCenterAlignXOffset(FONT_TCG_BADGE, gStringVar4, 24);\n                BagMenu_Print(windowId, FONT_TCG_BADGE, gStringVar4, offset, y - 1, 0, 0, TEXT_SKIP_DRAW, badgeColor);") != NULL
+           && strstr(textSrc, "[FONT_TCG_BADGE] = {\n        .fontFunction = FontFunc_TcgBadge,\n        .maxLetterWidth = 6,\n        .maxLetterHeight = 12,") != NULL
+           && strstr(textSrc, "static void DecompressGlyph_TcgBadge(u16 glyphId, bool32 isJapanese)") != NULL
+           && strstr(textSrc, "0x11, // #...#\n        0x0A, // .#.#.\n        0x04, // ..#..\n        0x0A, // .#.#.\n        0x11, // #...#") != NULL
+           && strstr(textSrc, "pixels[6 + y][x] = 1;") != NULL
+           && strstr(textSrc, "pixels[6 + y + 1][x + 1] = 2;") != NULL
+           && strstr(textSrc, "if (glyphId == CHAR_MULT_SIGN)\n        return 6;") != NULL
            && strstr(itemMenu, "selectedCount = Tcg_CountCardInCustomDeckBox(gTcgBattleState.pcCustomBox, itemSlot.itemId);") != NULL,
-              "binder PC rows center a thin spaced × N badge using red all-selected or hold partial colors with the same visible shadow as unselected quantities");
+              "binder PC rows center a bottom-aligned × N badge using a dedicated compact font with clean 5x5 multiplication glyph, and badge-fill-matched red/green/gray shadows loaded in TCG mode only");
         Check(strstr(itemMenu, "selected = Tcg_CountCardInCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId);") != NULL
            && strstr(itemMenu, "maxAdd = Tcg_GetCustomDeckAddCapacity(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, &failure);\n    maxTotal = selected + maxAdd;") != NULL
            && strstr(itemMenu, "if (maxTotal == 0)") != NULL

@@ -34,6 +34,7 @@ static u16 FontFunc_SmallNarrower(struct TextPrinter *);
 static u16 FontFunc_ShortNarrow(struct TextPrinter *);
 static u16 FontFunc_ShortNarrower(struct TextPrinter *);
 static u16 FontFunc_TcgPrefix(struct TextPrinter *);
+static u16 FontFunc_TcgBadge(struct TextPrinter *);
 static void DecompressGlyph_Small(u16, bool32);
 static void DecompressGlyph_Normal(u16, bool32);
 static void DecompressGlyph_Short(u16, bool32);
@@ -45,6 +46,7 @@ static void DecompressGlyph_SmallNarrower(u16, bool32);
 static void DecompressGlyph_ShortNarrow(u16, bool32);
 static void DecompressGlyph_ShortNarrower(u16, bool32);
 static void DecompressGlyph_TcgPrefix(u16, bool32);
+static void DecompressGlyph_TcgBadge(u16, bool32);
 static u32 GetGlyphWidth_Small(u16, bool32);
 static u32 GetGlyphWidth_Normal(u16, bool32);
 static u32 GetGlyphWidth_Short(u16, bool32);
@@ -55,6 +57,7 @@ static u32 GetGlyphWidth_SmallNarrower(u16, bool32);
 static u32 GetGlyphWidth_ShortNarrow(u16, bool32);
 static u32 GetGlyphWidth_ShortNarrower(u16, bool32);
 static u32 GetGlyphWidth_TcgPrefix(u16, bool32);
+static u32 GetGlyphWidth_TcgBadge(u16, bool32);
 static u8 GetTcgPrefixYOffset(u8 fontId);
 static struct TextPrinter *AllocateTextPrinter(void);
 static u32 GetNumTextPrinters(void);
@@ -93,6 +96,7 @@ static const struct GlyphWidthFunc sGlyphWidthFuncs[] =
     { FONT_SHORT_NARROW,   GetGlyphWidth_ShortNarrow },
     { FONT_SHORT_NARROWER, GetGlyphWidth_ShortNarrower },
     { FONT_TCG_PREFIX,     GetGlyphWidth_TcgPrefix },
+    { FONT_TCG_BADGE,      GetGlyphWidth_TcgBadge },
 };
 
 struct
@@ -286,6 +290,17 @@ static const struct FontInfo sFontInfos[] =
         .color.accent = 1,
         .color.shadow = 3,
     },
+    [FONT_TCG_BADGE] = {
+        .fontFunction = FontFunc_TcgBadge,
+        .maxLetterWidth = 6,
+        .maxLetterHeight = 12,
+        .letterSpacing = 0,
+        .lineSpacing = 0,
+        .color.foreground = 2,
+        .color.background = 1,
+        .color.accent = 1,
+        .color.shadow = 3,
+    },
 };
 
 static const u8 sMenuCursorDimensions[][2] =
@@ -305,6 +320,7 @@ static const u8 sMenuCursorDimensions[][2] =
     [FONT_SHORT_NARROW]   = { 8,  14 },
     [FONT_SHORT_NARROWER] = { 8,  14 },
     [FONT_TCG_PREFIX]     = { 4,   6 },
+    [FONT_TCG_BADGE]      = { 6,  12 },
 };
 
 // these three arrays are most for readability, ie instead of returning a magic number 8
@@ -1209,6 +1225,16 @@ static u16 FontFunc_TcgPrefix(struct TextPrinter *textPrinter)
     return RenderText(textPrinter);
 }
 
+static u16 FontFunc_TcgBadge(struct TextPrinter *textPrinter)
+{
+    if (!textPrinter->hasFontIdBeenSet)
+    {
+        textPrinter->fontId = FONT_TCG_BADGE;
+        textPrinter->hasFontIdBeenSet = TRUE;
+    }
+    return RenderText(textPrinter);
+}
+
 void TextPrinterInitDownArrowCounters(struct TextPrinter *textPrinter)
 {
     if (gTextFlags.autoScroll == 1)
@@ -1685,6 +1711,9 @@ static u16 RenderText(struct TextPrinter *textPrinter)
             break;
         case FONT_TCG_PREFIX:
             DecompressGlyph_TcgPrefix(currChar, textPrinter->japanese);
+            break;
+        case FONT_TCG_BADGE:
+            DecompressGlyph_TcgBadge(currChar, textPrinter->japanese);
             break;
         case FONT_BRAILLE:
             break;
@@ -2799,6 +2828,89 @@ static u32 GetGlyphWidth_TcgPrefix(u16 glyphId, bool32 isJapanese)
     return 4;
 }
 
+// Badge digits reuse the compact small-narrow font. The multiplication sign is
+// redrawn as a clean 5x5 glyph bottom-aligned with the digits (their foreground
+// ends on row 10) with a 1px down-right shadow on row 11, all inside 6 pixels.
+static void DecompressGlyph_TcgBadge(u16 glyphId, bool32 isJapanese)
+{
+    static const u8 sMultFgRows[5] =
+    {
+        0x11, // #...#
+        0x0A, // .#.#.
+        0x04, // ..#..
+        0x0A, // .#.#.
+        0x11, // #...#
+    };
+    u16 tileRows[8];
+    u8 pixels[12][6];
+    u32 x, y;
+
+    if (glyphId != CHAR_MULT_SIGN)
+    {
+        DecompressGlyph_SmallNarrow(glyphId, isJapanese);
+        return;
+    }
+
+    for (y = 0; y < 12; y++)
+        for (x = 0; x < 6; x++)
+            pixels[y][x] = 0;
+
+    for (y = 0; y < 5; y++)
+    {
+        for (x = 0; x < 5; x++)
+        {
+            if (sMultFgRows[y] & (1 << (4 - x)))
+                pixels[6 + y][x] = 1;
+        }
+    }
+    for (y = 0; y < 5; y++)
+    {
+        for (x = 0; x < 5; x++)
+        {
+            if ((sMultFgRows[y] & (1 << (4 - x))) && pixels[6 + y + 1][x + 1] == 0)
+                pixels[6 + y + 1][x + 1] = 2;
+        }
+    }
+
+    for (y = 0; y < 12; y++)
+    {
+        u16 row = 0xFFFF;
+
+        for (x = 0; x < 6; x++)
+        {
+            if (pixels[y][x] != 0)
+            {
+                u32 shift = (7 - x) * 2;
+
+                row = (row & ~(3 << shift)) | (pixels[y][x] << shift);
+            }
+        }
+
+        if (y < 8)
+            tileRows[y] = row;
+        else
+            tileRows[y - 8] = row;
+        if (y == 7)
+        {
+            DecompressGlyphTile(tileRows, gCurGlyph.gfxBufferTop);
+            for (x = 0; x < 8; x++)
+                tileRows[x] = 0xFFFF;
+        }
+    }
+    DecompressGlyphTile(tileRows, gCurGlyph.gfxBufferBottom);
+    gCurGlyph.width = 6;
+    gCurGlyph.height = 12;
+}
+
+static u32 GetGlyphWidth_TcgBadge(u16 glyphId, bool32 isJapanese)
+{
+    if (glyphId == CHAR_MULT_SIGN)
+        return 6;
+    if (isJapanese == TRUE)
+        return 8;
+    return gFontSmallNarrowLatinGlyphWidths[glyphId];
+}
+
 static const s8 sNarrowerFontIds[] =
 {
     [FONT_SMALL] = FONT_SMALL_NARROW,
@@ -2816,6 +2928,7 @@ static const s8 sNarrowerFontIds[] =
     [FONT_SHORT_NARROW] = FONT_SHORT_NARROWER,
     [FONT_SHORT_NARROWER] = -1,
     [FONT_TCG_PREFIX] = -1,
+    [FONT_TCG_BADGE] = -1,
 };
 
 // If the narrowest font ID doesn't fit the text, we still return that

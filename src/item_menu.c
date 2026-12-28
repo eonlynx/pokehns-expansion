@@ -519,6 +519,20 @@ static const u8 sRegisteredSelectHold_Gfx[] = INCBIN_U8("graphics/bag/select_but
 static const u8 sTcgCardBadgeAll_Gfx[] = INCBIN_U8("graphics/bag/select_badge.4bpp");
 static const u8 sTcgCardBadgeSome_Gfx[] = INCBIN_U8("graphics/bag/select_badge_hold.4bpp");
 
+// BG palette 1 slots used only by the TCG Add Cards quantity badge. They are
+// populated in TCG mode so the badge shadow can be a darker shade of its fill.
+enum {
+    TCG_BADGE_SHADOW_RED = 7,
+    TCG_BADGE_SHADOW_GREEN = 8,
+    TCG_BADGE_SHADOW_GRAY = 9,
+};
+static const u16 sTcgBadgeShadowPalette[] =
+{
+    RGB(20, 0, 0),
+    RGB(0, 20, 0),
+    RGB(12, 12, 12),
+};
+
 enum {
     COLORID_NORMAL,
     COLORID_POCKET_NAME,
@@ -538,10 +552,10 @@ static const u8 sFontColorTable[][3] = {
     [COLORID_UNUSED]      = {TEXT_COLOR_DARK_GRAY,   TEXT_COLOR_WHITE,      TEXT_COLOR_LIGHT_GRAY},
     [COLORID_TMHM_INFO]   = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5,  TEXT_DYNAMIC_COLOR_1},
     [COLORID_BAG_MODE]    = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_DARK_GRAY},
-    // Match the unselected row quantity shadow so the selected-card count
-    // keeps the same multiplication glyph and shadow over each badge fill.
-    [COLORID_TCG_BADGE_ALL]  = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY},
-    [COLORID_TCG_BADGE_SOME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY}
+    // The quantity badge shadow is a darker shade of the badge fill instead
+    // of the light gray used by the unselected rows on the cream list.
+    [COLORID_TCG_BADGE_ALL]  = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TCG_BADGE_SHADOW_RED},
+    [COLORID_TCG_BADGE_SOME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TCG_BADGE_SHADOW_GRAY}
 };
 
 static const struct WindowTemplate sDefaultBagWindows[] =
@@ -1008,6 +1022,9 @@ static bool8 LoadBagMenu_Graphics(void)
             LoadPalette(gBagScreenFemale_Pal, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
         else
             LoadPalette(gBagScreenMale_Pal, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
+        if (Tcg_IsModeEnabled())
+            LoadPalette(sTcgBadgeShadowPalette, BG_PLTT_ID(1) + TCG_BADGE_SHADOW_RED,
+                sizeof(sTcgBadgeShadowPalette));
         gBagMenu->graphicsLoadState++;
         break;
     case 3:
@@ -1264,8 +1281,8 @@ static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
                 BlitBitmapToWindow(windowId, badgeGfx, 96, y - 1, 24, 16);
                 ConvertIntToDecimalStringN(gStringVar1, selectedCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
                 StringExpandPlaceholders(gStringVar4, sText_TcgBadgeQuantity);
-                offset = 96 + GetStringCenterAlignXOffset(FONT_SMALL_NARROW, gStringVar4, 24);
-                BagMenu_Print(windowId, FONT_SMALL_NARROW, gStringVar4, offset, y - 1, 0, 0, TEXT_SKIP_DRAW, badgeColor);
+                offset = 96 + GetStringCenterAlignXOffset(FONT_TCG_BADGE, gStringVar4, 24);
+                BagMenu_Print(windowId, FONT_TCG_BADGE, gStringVar4, offset, y - 1, 0, 0, TEXT_SKIP_DRAW, badgeColor);
             }
             else
             {
