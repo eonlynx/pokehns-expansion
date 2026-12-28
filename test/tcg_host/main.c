@@ -2871,13 +2871,16 @@ static void TestTcgBagBinderModesInHost(void)
            && strstr(itemMenu, "LoadBagPocketHeaderPalette(gBagPosition.pocket);\n        LoadBagItemListBuffers(gBagPosition.pocket);") != NULL
            && strstr(itemMenu, "tilemap[row * 32 + col] = (tilemap[row * 32 + col] & 0x0FFF) | 0x3000;") != NULL
            && strstr(itemMenu, "palette[3] = RGB(16, 15, 14);") != NULL
+           && strstr(itemMenu, "#define TCG_BINDER_COLORLESS_SHADOW_IDX 5") != NULL
+           && strstr(itemMenu, "palette[TCG_BINDER_COLORLESS_SHADOW_IDX] = RGB(22, 22, 22);") != NULL
+           && strstr(itemMenu, "if (tPocketSwitchTimer == 8)\n            LoadBagPocketHeaderPalette(gBagMenu->pocketSwitchTarget);") != NULL
            && strstr(itemMenu, "palette[10] = GetBagPocketHeaderColor(pocketId);") != NULL
            && strstr(itemMenu, "[WIN_POCKET_NAME] = {\n        .bg = 0,\n        .tilemapLeft = 4,\n        .tilemapTop = 1,\n        .width = 8,\n        .height = 2,\n        .paletteNum = 3,") != NULL
            && strstr(itemMenu, "COLORID_TCG_BINDER_NAME") != NULL
            && strstr(itemMenu, "COLORID_TCG_BINDER_DARK_NAME") != NULL
-           && strstr(itemMenu, "fontId1 = IsBinderPocketName(pocketName1) ? FONT_NARROW : FONT_NORMAL;") != NULL
+           && strstr(itemMenu, "fontId1 = IsBinderPocketName(pocketName1) ? FONT_SMALL : FONT_NORMAL;") != NULL
            && strstr(itemMenu, "colorId1 = IsBinderPocketName(pocketName1)\n        ? ((pocketName1 == gPocketNamesStringsTable[POCKET_BINDER_COLORLESS])\n            ? COLORID_TCG_BINDER_DARK_NAME : COLORID_TCG_BINDER_NAME)\n        : COLORID_POCKET_NAME;") != NULL
-           && strstr(itemMenu, "if (pocketName2 != NULL)\n    {\n        fontId2 = IsBinderPocketName(pocketName2) ? FONT_NARROW : FONT_NORMAL;") != NULL
+           && strstr(itemMenu, "if (pocketName2 != NULL)\n    {\n        fontId2 = IsBinderPocketName(pocketName2) ? FONT_SMALL : FONT_NORMAL;") != NULL
            && strstr(itemMenu, "RGB(15, 25, 10), // Grass (energy icon)") != NULL
            && strstr(itemMenu, "RGB(30, 10,  6), // Fire (energy icon)") != NULL
            && strstr(itemMenu, "RGB( 5, 19, 31), // Water (energy icon)") != NULL

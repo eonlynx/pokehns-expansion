@@ -538,6 +538,10 @@ static const u16 sTcgBadgeShadowPalette[] =
     RGB(12, 12, 12),
 };
 
+// Palette bank 3 slot reserved for Colorless's black-on-white pocket name
+// shadow, kept lighter than the shadow used on colored ribbons.
+#define TCG_BINDER_COLORLESS_SHADOW_IDX 5
+
 enum {
     COLORID_NORMAL,
     COLORID_POCKET_NAME,
@@ -546,7 +550,7 @@ enum {
     COLORID_TMHM_INFO,
     COLORID_BAG_MODE,
     COLORID_TCG_BINDER_NAME, // Bank 3: white foreground, medium gray shadow
-    COLORID_TCG_BINDER_DARK_NAME, // Bank 3: black foreground, gray shadow (white pocket)
+    COLORID_TCG_BINDER_DARK_NAME, // Bank 3: black foreground, lighter gray shadow (white pocket)
     COLORID_NONE = 0xFF
 };
 static const u8 sFontColorTable[][3] = {
@@ -558,7 +562,7 @@ static const u8 sFontColorTable[][3] = {
     [COLORID_TMHM_INFO]   = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5,  TEXT_DYNAMIC_COLOR_1},
     [COLORID_BAG_MODE]    = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_DARK_GRAY},
     [COLORID_TCG_BINDER_NAME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY},
-    [COLORID_TCG_BINDER_DARK_NAME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY}
+    [COLORID_TCG_BINDER_DARK_NAME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TCG_BINDER_COLORLESS_SHADOW_IDX}
 };
 
 static const struct WindowTemplate sDefaultBagWindows[] =
@@ -1832,6 +1836,8 @@ static void Task_SwitchBagPocket(u8 taskId)
             else
                 CopyPocketNameToWindow((u8)(8 - (tPocketSwitchTimer >> 1)));
         }
+        if (tPocketSwitchTimer == 8)
+            LoadBagPocketHeaderPalette(gBagMenu->pocketSwitchTarget);
         if (tPocketSwitchTimer == 16)
             tPocketSwitchState++;
         break;
@@ -3297,8 +3303,9 @@ static void PrintPocketNames(const u8 *pocketName1, const u8 *pocketName2)
     window.height = 2;
     windowId = AddWindow(&window);
     FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
-    // Binder pockets draw their names directly on the tinted header ribbon.
-    fontId1 = IsBinderPocketName(pocketName1) ? FONT_NARROW : FONT_NORMAL;
+    // Binder pockets draw their names directly on the tinted header ribbon
+    // with the same compact height as the battle healthbox names.
+    fontId1 = IsBinderPocketName(pocketName1) ? FONT_SMALL : FONT_NORMAL;
     colorId1 = IsBinderPocketName(pocketName1)
         ? ((pocketName1 == gPocketNamesStringsTable[POCKET_BINDER_COLORLESS])
             ? COLORID_TCG_BINDER_DARK_NAME : COLORID_TCG_BINDER_NAME)
@@ -3307,7 +3314,7 @@ static void PrintPocketNames(const u8 *pocketName1, const u8 *pocketName2)
     BagMenu_Print(windowId, fontId1, pocketName1, offset, 1, 0, 0, TEXT_SKIP_DRAW, colorId1);
     if (pocketName2 != NULL)
     {
-        fontId2 = IsBinderPocketName(pocketName2) ? FONT_NARROW : FONT_NORMAL;
+        fontId2 = IsBinderPocketName(pocketName2) ? FONT_SMALL : FONT_NORMAL;
         colorId2 = IsBinderPocketName(pocketName2)
             ? ((pocketName2 == gPocketNamesStringsTable[POCKET_BINDER_COLORLESS])
                 ? COLORID_TCG_BINDER_DARK_NAME : COLORID_TCG_BINDER_NAME)
@@ -3367,6 +3374,7 @@ static void LoadBagPocketHeaderPalette(u8 pocketId)
     if (Tcg_IsModeEnabled())
     {
         palette[3] = RGB(16, 15, 14); // binder text shadow gray
+        palette[TCG_BINDER_COLORLESS_SHADOW_IDX] = RGB(22, 22, 22); // lighter Colorless shadow
         palette[6] = screenPal[6];
         palette[7] = screenPal[7];
         palette[10] = screenPal[10];
