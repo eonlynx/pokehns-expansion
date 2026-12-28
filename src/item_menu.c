@@ -286,7 +286,7 @@ static const u8 sText_AddCardHowManyVar1[] = _("Add how many\n{STR_VAR_1}?");
 static const u8 sText_AlreadyAddedThisCard[] = _("You already added\nthis card!");
 static const u8 sText_MaxTwoCopiesOrDeckFull[] = _("Max 2 copies or\n20 cards!");
 static const u8 sText_DeckHas20Cards[] = _("This DECK has\n20 cards!");
-static const u8 sText_TcgBadgeQuantity[] = _("x {STR_VAR_1}");
+static const u8 sText_TcgBadgeQuantity[] = _("× {STR_VAR_1}");
 static const u8 sText_NoRoomForItems[] = _("There's no room to\nstore items.");
 static const u8 sText_CantStoreImportantItems[] = _("Important items\ncan't be stored in\nthe PC!");
 static const u8 sText_BagModeHeader[] = _("{L_BUTTON} BINDER {R_BUTTON} BAG");
@@ -540,10 +540,10 @@ static const u8 sFontColorTable[][3] = {
     [COLORID_UNUSED]      = {TEXT_COLOR_DARK_GRAY,   TEXT_COLOR_WHITE,      TEXT_COLOR_LIGHT_GRAY},
     [COLORID_TMHM_INFO]   = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5,  TEXT_DYNAMIC_COLOR_1},
     [COLORID_BAG_MODE]    = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_DARK_GRAY},
-    // Hide the small badge glyph shadow against each badge fill so only the
-    // thin 1px foreground strokes remain.
-    [COLORID_TCG_BADGE_ALL]  = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,   TEXT_COLOR_LIGHT_RED},
-    [COLORID_TCG_BADGE_SOME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,   13}
+    // Match the unselected row quantity shadow so the selected-card count
+    // keeps the same multiplication glyph and shadow over each badge fill.
+    [COLORID_TCG_BADGE_ALL]  = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY},
+    [COLORID_TCG_BADGE_SOME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY}
 };
 
 static const struct WindowTemplate sDefaultBagWindows[] =

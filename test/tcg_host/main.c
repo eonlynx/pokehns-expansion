@@ -2859,8 +2859,8 @@ static void TestTcgBagBinderModesInHost(void)
            && strstr(itemMenu, "if (!IsBinderPocketName(pocketName1))") != NULL
            && strstr(itemMenu, "if (pocketName2 != NULL && !IsBinderPocketName(pocketName2))") != NULL,
               "binder header replaces pocket names with type badge sprites including the new Trainer badge");
-        Check(strstr(itemMenuIcons, "CreateSprite(&sBagSpriteTemplate, Tcg_IsModeEnabled() ? 72 : 68, 66, 0);") != NULL,
-              "TCG bag sprite shifts one tile left to x=72 while non-TCG restores vanilla x=68");
+        Check(strstr(itemMenuIcons, "CreateSprite(&sBagSpriteTemplate, Tcg_IsModeEnabled() ? 72 : 68, Tcg_IsModeEnabled() ? 68 : 66, 0);") != NULL,
+              "TCG bag sprite shifts one tile left to x=72 and 2px down to y=68 while non-TCG restores vanilla x=68/y=66");
         Check(strstr(itemMenu, "TcgCard_BuildMemoText(cardInfo, gStringVar4, TCG_CARD_MEMO_WIDTH);") != NULL
            && strstr(itemMenu, "cardInfo->cardType == CARD_TYPE_TRAINER_ITEM\n                 || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER") != NULL,
               "bag descriptions show the summary ability/moves memo for Pokemon cards and effect text for Trainer cards");
@@ -6398,12 +6398,12 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
         Check(strstr(itemMenu, "static const u8 sTcgCardBadgeAll_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge.4bpp\");") != NULL
            && strstr(itemMenu, "static const u8 sTcgCardBadgeSome_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge_hold.4bpp\");") != NULL
            && strstr(itemMenu, "bool8 allSelected = (selectedCount >= itemSlot.quantity);\n                const u8 *badgeGfx = allSelected\n                    ? sTcgCardBadgeAll_Gfx : sTcgCardBadgeSome_Gfx;") != NULL
-           && strstr(itemMenu, "sText_TcgBadgeQuantity[] = _(\"x {STR_VAR_1}\");") != NULL
-           && strstr(itemMenu, "[COLORID_TCG_BADGE_ALL]  = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,   TEXT_COLOR_LIGHT_RED},") != NULL
-           && strstr(itemMenu, "[COLORID_TCG_BADGE_SOME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,   13}") != NULL
+           && strstr(itemMenu, "sText_TcgBadgeQuantity[] = _(\"× {STR_VAR_1}\");") != NULL
+           && strstr(itemMenu, "[COLORID_TCG_BADGE_ALL]  = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY},") != NULL
+           && strstr(itemMenu, "[COLORID_TCG_BADGE_SOME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY}") != NULL
            && strstr(itemMenu, "BagMenu_Print(windowId, FONT_SMALL_NARROW, gStringVar4, offset, y - 1, 0, 0, TEXT_SKIP_DRAW, badgeColor);") != NULL
            && strstr(itemMenu, "selectedCount = Tcg_CountCardInCustomDeckBox(gTcgBattleState.pcCustomBox, itemSlot.itemId);") != NULL,
-              "binder PC rows center a thin spaced x N badge using red all-selected or hold partial colors");
+              "binder PC rows center a thin spaced × N badge using red all-selected or hold partial colors with the same visible shadow as unselected quantities");
         Check(strstr(itemMenu, "selected = Tcg_CountCardInCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId);") != NULL
            && strstr(itemMenu, "maxAdd = Tcg_GetCustomDeckAddCapacity(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, &failure);\n    maxTotal = selected + maxAdd;") != NULL
            && strstr(itemMenu, "if (maxTotal == 0)") != NULL
