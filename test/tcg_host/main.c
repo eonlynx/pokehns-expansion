@@ -2839,7 +2839,7 @@ static void TestTcgBagBinderModesInHost(void)
         Check(strstr(itemMenu, ".firstY = 16,") != NULL
            && strstr(itemMenu, ".secondY = 16,") != NULL
            && strstr(itemMenu, "ShiftBagBannerRowsForModeHeader") == NULL
-           && strstr(itemMenu, "DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            gBagMenu->graphicsLoadState++;") != NULL,
+           && strstr(itemMenu, "DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            if (Tcg_IsModeEnabled())\n                PatchBagPocketHeaderTilemap();\n            gBagMenu->graphicsLoadState++;") != NULL,
               "bag banner and pocket title stay in their original top position above the pocket indicators");
         Check(strstr(itemMenu, "static void DrawTcgPocketDots(u8 selectedSlot)\n{\n    u8 row, col;\n\n    FillWindowPixelBuffer(WIN_TCG_POCKET_DOTS, PIXEL_FILL(0));\n    for (row = 0; row < 4; row++)\n    {\n        u8 centerY = 2 + row * 8;") != NULL
            && strstr(itemMenu, "if (row < 2)\n        {\n            u8 baseSlot = row * 4;\n\n            for (col = 0; col < 4; col++)\n            {\n                u8 centerX = 8 + col * 8;") != NULL
@@ -2850,17 +2850,24 @@ static void TestTcgBagBinderModesInHost(void)
            && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);\n        ScheduleBgCopyTilemapToVram(2);\n        DrawTcgPocketDots(CombinedBagSlotForPocket(pocketId));") != NULL
            && strstr(itemMenu, "for (i = 0; i < TCG_COMBINED_BAG_COUNT; i++)\n        {\n            tile = (POCKET_ITEMS + i == pocketId) ? 0x102B : 0x1017;\n            FillBgTilemapBufferRect_Palette0(2, tile, 5 + i, 3, 1, 1);\n        }") != NULL,
               "TCG pocket indicators are transparent BG1-window pixel indicators drawn with half-tile x offsets so 4-dot rows are centered on the item preview cell, 3-dot rows sit in their gaps, and the block sits lower near the card preview; non-TCG keeps vanilla six dots at cols 5..10 row 3");
-        Check(strstr(itemMenu, "LoadCompressedSpriteSheet(&gSpriteSheet_MoveTypes);") != NULL
-           && strstr(itemMenu, "LoadPalette(gMoveTypes_Pal, OBJ_PLTT_ID(13), 3 * PLTT_SIZE_4BPP);") != NULL
-           && strstr(itemMenu, "CreateBagPocketTypeIcon(gBagPosition.pocket);") != NULL
-           && strstr(itemMenu, "SetBagPocketTypeIcon(gBagPosition.pocket);") != NULL
-           && strstr(itemMenu, "HideBagPocketTypeIcon();") != NULL
-           && strstr(itemMenu, "TYPE_GRASS, TYPE_FIRE, TYPE_WATER, TYPE_ELECTRIC,") != NULL
-           && strstr(itemMenu, "TYPE_FIGHTING, TYPE_PSYCHIC, TYPE_NORMAL, TYPE_ICON_FRAME_TRAINER,") != NULL
-           && strstr(itemMenu, "CreateSprite(&gSpriteTemplate_MoveTypes, 64, 16, 0)") != NULL
-           && strstr(itemMenu, "if (!IsBinderPocketName(pocketName1))") != NULL
-           && strstr(itemMenu, "if (pocketName2 != NULL && !IsBinderPocketName(pocketName2))") != NULL,
-              "binder header replaces pocket names with type badge sprites including the new Trainer badge");
+        Check(strstr(itemMenu, "static void LoadBagPocketHeaderPalette(u8 pocketId)") != NULL
+           && strstr(itemMenu, "static void PatchBagPocketHeaderTilemap(void)") != NULL
+           && strstr(itemMenu, "LoadBagPocketHeaderPalette(gBagPosition.pocket);\n        gBagMenu->graphicsLoadState++;") != NULL
+           && strstr(itemMenu, "LoadBagPocketHeaderPalette(gBagPosition.pocket);\n        LoadBagItemListBuffers(gBagPosition.pocket);") != NULL
+           && strstr(itemMenu, "tilemap[row * 32 + col] = (tilemap[row * 32 + col] & 0x0FFF) | 0x3000;") != NULL
+           && strstr(itemMenu, "palette[3] = RGB(16, 15, 14);") != NULL
+           && strstr(itemMenu, "palette[10] = GetBagPocketHeaderColor(pocketId);") != NULL
+           && strstr(itemMenu, "[WIN_POCKET_NAME] = {\n        .bg = 0,\n        .tilemapLeft = 4,\n        .tilemapTop = 1,\n        .width = 8,\n        .height = 2,\n        .paletteNum = 3,") != NULL
+           && strstr(itemMenu, "COLORID_TCG_BINDER_NAME") != NULL
+           && strstr(itemMenu, "fontId1 = IsBinderPocketName(pocketName1) ? FONT_NARROW : FONT_NORMAL;") != NULL
+           && strstr(itemMenu, "colorId1 = IsBinderPocketName(pocketName1) ? COLORID_TCG_BINDER_NAME : COLORID_POCKET_NAME;") != NULL
+           && strstr(itemMenu, "if (pocketName2 != NULL)\n    {\n        fontId2 = IsBinderPocketName(pocketName2) ? FONT_NARROW : FONT_NORMAL;") != NULL
+           && strstr(itemMenu, "RGB(15, 25, 10), // Grass") != NULL
+           && strstr(itemMenu, "RGB(13, 20, 18), // Trainer") != NULL
+           && strstr(itemMenu, "CreateBagPocketTypeIcon") == NULL
+           && strstr(itemMenu, "GetBagPocketTypeIcon") == NULL
+           && strstr(itemMenu, "LoadCompressedSpriteSheet(&gSpriteSheet_MoveTypes);") == NULL,
+              "binder header colors the ribbon with the pocket color and draws the pocket name with the font instead of overlaying type badge sprites");
         Check(strstr(itemMenuIcons, "CreateSprite(&sBagSpriteTemplate, Tcg_IsModeEnabled() ? 72 : 68, Tcg_IsModeEnabled() ? 68 : 66, 0);") != NULL,
               "TCG bag sprite shifts one tile left to x=72 and 2px down to y=68 while non-TCG restores vanilla x=68/y=66");
         Check(strstr(itemMenu, "TcgCard_BuildMemoText(cardInfo, gStringVar4, TCG_CARD_MEMO_WIDTH);") != NULL

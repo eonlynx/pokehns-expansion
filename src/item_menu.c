@@ -179,9 +179,8 @@ static void CopyPocketNameToWindow(u32);
 static void PrintBagModeHeader(void);
 static void DrawPocketIndicators(u8);
 static bool8 IsBinderPocketName(const u8 *);
-static void CreateBagPocketTypeIcon(u8);
-static void SetBagPocketTypeIcon(u8);
-static void HideBagPocketTypeIcon(void);
+static void LoadBagPocketHeaderPalette(u8 pocketId);
+static void PatchBagPocketHeaderTilemap(void);
 static void CreatePocketScrollArrowPair(void);
 static void CreatePocketSwitchArrowPair(void);
 static void DestroyPocketSwitchArrowPair(void);
@@ -546,6 +545,7 @@ enum {
     COLORID_UNUSED,
     COLORID_TMHM_INFO,
     COLORID_BAG_MODE,
+    COLORID_TCG_BINDER_NAME, // Bank 3: white foreground, medium gray shadow
     COLORID_NONE = 0xFF
 };
 static const u8 sFontColorTable[][3] = {
@@ -555,7 +555,8 @@ static const u8 sFontColorTable[][3] = {
     [COLORID_GRAY_CURSOR] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_GRAY, TEXT_COLOR_GREEN},
     [COLORID_UNUSED]      = {TEXT_COLOR_DARK_GRAY,   TEXT_COLOR_WHITE,      TEXT_COLOR_LIGHT_GRAY},
     [COLORID_TMHM_INFO]   = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5,  TEXT_DYNAMIC_COLOR_1},
-    [COLORID_BAG_MODE]    = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_DARK_GRAY}
+    [COLORID_BAG_MODE]    = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_DARK_GRAY},
+    [COLORID_TCG_BINDER_NAME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY}
 };
 
 static const struct WindowTemplate sDefaultBagWindows[] =
@@ -584,7 +585,7 @@ static const struct WindowTemplate sDefaultBagWindows[] =
         .tilemapTop = 1,
         .width = 8,
         .height = 2,
-        .paletteNum = 1,
+        .paletteNum = 3,
         .baseBlock = 0x1A1,
     },
     [WIN_TMHM_INFO_ICONS] = {
@@ -952,7 +953,6 @@ static bool8 SetupBagMenu(void)
         break;
     case 15:
         AddBagVisualSprite(gBagPosition.pocket);
-        CreateBagPocketTypeIcon(gBagPosition.pocket);
         gMain.state++;
         break;
     case 16:
@@ -1014,6 +1014,8 @@ static bool8 LoadBagMenu_Graphics(void)
         if (FreeTempTileDataBuffersIfPossible() != TRUE)
         {
             DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);
+            if (Tcg_IsModeEnabled())
+                PatchBagPocketHeaderTilemap();
             gBagMenu->graphicsLoadState++;
         }
         break;
@@ -1025,6 +1027,7 @@ static bool8 LoadBagMenu_Graphics(void)
         if (Tcg_IsModeEnabled())
             LoadPalette(sTcgBadgeShadowPalette, BG_PLTT_ID(1) + TCG_BADGE_SHADOW_RED,
                 sizeof(sTcgBadgeShadowPalette));
+        LoadBagPocketHeaderPalette(gBagPosition.pocket);
         gBagMenu->graphicsLoadState++;
         break;
     case 3:
@@ -1036,14 +1039,6 @@ static bool8 LoadBagMenu_Graphics(void)
         break;
     case 4:
         LoadSpritePalette(&gBagPaletteTable);
-        gBagMenu->graphicsLoadState++;
-        break;
-    case 5:
-        LoadCompressedSpriteSheet(&gSpriteSheet_MoveTypes);
-        gBagMenu->graphicsLoadState++;
-        break;
-    case 6:
-        LoadPalette(gMoveTypes_Pal, OBJ_PLTT_ID(13), 3 * PLTT_SIZE_4BPP);
         gBagMenu->graphicsLoadState++;
         break;
     default:
@@ -1755,7 +1750,6 @@ static void SwitchBagPocketTo(u8 taskId, u8 newPocket, s16 direction, bool16 ski
     if (newPocket >= POCKETS_COUNT || newPocket == gBagPosition.pocket)
         return;
 
-    HideBagPocketTypeIcon();
     tPocketSwitchState = 0;
     tPocketSwitchTimer = 0;
     tPocketSwitchDir = direction;
@@ -1841,7 +1835,7 @@ static void Task_SwitchBagPocket(u8 taskId)
         break;
     case 1:
         gBagPosition.pocket = gBagMenu->pocketSwitchTarget;
-        SetBagPocketTypeIcon(gBagPosition.pocket);
+        LoadBagPocketHeaderPalette(gBagPosition.pocket);
         LoadBagItemListBuffers(gBagPosition.pocket);
         tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, gBagPosition.scrollPosition[gBagPosition.pocket], gBagPosition.cursorPosition[gBagPosition.pocket]);
         PutWindowTilemap(WIN_DESCRIPTION);
@@ -3293,22 +3287,25 @@ static void PrintPocketNames(const u8 *pocketName1, const u8 *pocketName2)
 {
     struct WindowTemplate window = {0};
     u16 windowId;
+    u32 fontId1, fontId2;
+    u8 colorId1, colorId2;
     int offset;
 
     window.width = 16;
     window.height = 2;
     windowId = AddWindow(&window);
     FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
-    // Binder pockets show their type badge (OAM) inside the header ribbon.
-    if (!IsBinderPocketName(pocketName1))
+    // Binder pockets draw their names directly on the tinted header ribbon.
+    fontId1 = IsBinderPocketName(pocketName1) ? FONT_NARROW : FONT_NORMAL;
+    colorId1 = IsBinderPocketName(pocketName1) ? COLORID_TCG_BINDER_NAME : COLORID_POCKET_NAME;
+    offset = GetStringCenterAlignXOffset(fontId1, pocketName1, 0x40);
+    BagMenu_Print(windowId, fontId1, pocketName1, offset, 1, 0, 0, TEXT_SKIP_DRAW, colorId1);
+    if (pocketName2 != NULL)
     {
-        offset = GetStringCenterAlignXOffset(FONT_NORMAL, pocketName1, 0x40);
-        BagMenu_Print(windowId, FONT_NORMAL, pocketName1, offset, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_POCKET_NAME);
-    }
-    if (pocketName2 != NULL && !IsBinderPocketName(pocketName2))
-    {
-        offset = GetStringCenterAlignXOffset(FONT_NORMAL, pocketName2, 0x40);
-        BagMenu_Print(windowId, FONT_NORMAL, pocketName2, offset + 0x40, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_POCKET_NAME);
+        fontId2 = IsBinderPocketName(pocketName2) ? FONT_NARROW : FONT_NORMAL;
+        colorId2 = IsBinderPocketName(pocketName2) ? COLORID_TCG_BINDER_NAME : COLORID_POCKET_NAME;
+        offset = GetStringCenterAlignXOffset(fontId2, pocketName2, 0x40);
+        BagMenu_Print(windowId, fontId2, pocketName2, offset + 0x40, 1, 0, 0, TEXT_SKIP_DRAW, colorId2);
     }
     CpuCopy32((u8 *)GetWindowAttribute(windowId, WINDOW_TILE_DATA), gBagMenu->pocketNameBuffer, sizeof(gBagMenu->pocketNameBuffer));
     RemoveWindow(windowId);
@@ -3329,64 +3326,58 @@ static void CopyPocketNameToWindow(u32 a)
     CopyWindowToVram(WIN_POCKET_NAME, COPYWIN_GFX);
 }
 
-static bool8 GetBagPocketTypeIcon(u8 pocketId, u8 *frame, u8 *palette)
+static u16 GetBagPocketHeaderColor(u8 pocketId)
 {
-    static const u8 sFrames[POCKET_BINDER_TRAINER - POCKET_BINDER_GRASS + 1] =
+    static const u16 sColors[TCG_COMBINED_BINDER_COUNT] =
     {
-        TYPE_GRASS, TYPE_FIRE, TYPE_WATER, TYPE_ELECTRIC,
-        TYPE_FIGHTING, TYPE_PSYCHIC, TYPE_NORMAL, TYPE_ICON_FRAME_TRAINER,
+        RGB(15, 25, 10), // Grass
+        RGB(30, 16,  6), // Fire
+        RGB(13, 18, 30), // Water
+        RGB(31, 26,  6), // Lightning
+        RGB(24,  6,  5), // Fighting
+        RGB(31, 11, 17), // Psychic
+        RGB(21, 21, 15), // Colorless
+        RGB(13, 20, 18), // Trainer
     };
-    static const u8 sPalettes[POCKET_BINDER_TRAINER - POCKET_BINDER_GRASS + 1] =
-    {
-        15, 13, 14, 13, 13, 14, 13, 15,
-    };
-    u32 index;
 
     if (pocketId < POCKET_BINDER_GRASS || pocketId > POCKET_BINDER_TRAINER)
-        return FALSE;
-    index = pocketId - POCKET_BINDER_GRASS;
-    *frame = sFrames[index];
-    *palette = sPalettes[index];
-    return TRUE;
+        return 0;
+    return sColors[pocketId - POCKET_BINDER_GRASS];
 }
 
-static void SetBagPocketTypeIcon(u8 pocketId)
+// BG palette bank 3 backs both the ribbon tiles (bank0 indices 6/7/10/12)
+// and the pocket-name window (bank1 name colors plus white/gray binder text).
+static void LoadBagPocketHeaderPalette(u8 pocketId)
 {
-    u8 spriteId = gBagMenu->spriteIds[ITEMMENUSPRITE_BAG_TYPE];
-    struct Sprite *sprite;
-    u8 frame, palette;
+    const u16 *screenPal = (!IsWallysBag() && gSaveBlock2Ptr->playerGender != MALE)
+        ? gBagScreenFemale_Pal : gBagScreenMale_Pal;
+    u16 palette[16];
+    u8 i;
 
-    if (spriteId == SPRITE_NONE)
-        return;
-    sprite = &gSprites[spriteId];
-    if (!GetBagPocketTypeIcon(pocketId, &frame, &palette))
+    for (i = 0; i < 16; i++)
+        palette[i] = screenPal[16 + i];
+    if (Tcg_IsModeEnabled())
     {
-        sprite->invisible = TRUE;
-        return;
+        palette[3] = RGB(16, 15, 14); // binder text shadow gray
+        palette[6] = screenPal[6];
+        palette[7] = screenPal[7];
+        palette[10] = screenPal[10];
+        if (IsBinderBagPocket(pocketId))
+            palette[10] = GetBagPocketHeaderColor(pocketId);
+        palette[12] = screenPal[12];
     }
-    StartSpriteAnim(sprite, frame);
-    sprite->oam.paletteNum = palette;
-    sprite->invisible = FALSE;
+    LoadPalette(palette, BG_PLTT_ID(3), PLTT_SIZE_4BPP);
 }
 
-static void HideBagPocketTypeIcon(void)
+static void PatchBagPocketHeaderTilemap(void)
 {
-    u8 spriteId = gBagMenu->spriteIds[ITEMMENUSPRITE_BAG_TYPE];
+    u16 *tilemap = (u16 *)gBagMenu->tilemapBuffer;
+    u32 row, col;
 
-    if (spriteId != SPRITE_NONE)
-        gSprites[spriteId].invisible = TRUE;
-}
-
-static void CreateBagPocketTypeIcon(u8 pocketId)
-{
-    u8 spriteId = CreateSprite(&gSpriteTemplate_MoveTypes, 64, 16, 0);
-
-    gBagMenu->spriteIds[ITEMMENUSPRITE_BAG_TYPE] = spriteId;
-    if (spriteId != MAX_SPRITES)
+    for (row = 1; row <= 2; row++)
     {
-        gSprites[spriteId].callback = SpriteCallbackDummy;
-        gSprites[spriteId].oam.paletteNum = 0;
-        SetBagPocketTypeIcon(pocketId);
+        for (col = 3; col <= 12; col++)
+            tilemap[row * 32 + col] = (tilemap[row * 32 + col] & 0x0FFF) | 0x3000;
     }
 }
 
