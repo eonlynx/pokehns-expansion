@@ -6238,8 +6238,8 @@ static void CreateMovingMonIcon(void)
 #define TAG_TCG_DISCARD_ITEM_TINT_PAL 55271
 
 // Average brightness of each shared Pokemon icon palette index across the six
-// icon palettes. Maps the source palette indices onto the red tint ramp so the
-// icon's shading stays readable through the used-card transparency.
+// icon palettes. Maps the source palette indices onto the opaque red tint ramp
+// so the discarded icon's shading and details stay readable.
 static const u8 sTcgDiscardMonLuminance[16] =
 {
     0, 12, 26, 31, 14, 22, 17, 21, 19, 20, 24, 27, 25, 15, 10, 8,
@@ -6247,9 +6247,9 @@ static const u8 sTcgDiscardMonLuminance[16] =
 
 static u16 TcgDiscardTintTone(u8 luminance)
 {
-    u8 r = 31;
-    u8 g = (4 * luminance) / 31;
-    u8 b = (28 * luminance) / 31;
+    u8 r = 17 + (14 * luminance) / 31;
+    u8 g = (6 * luminance) / 31;
+    u8 b = (16 * luminance) / 31;
 
     return RGB(r, g, b);
 }
@@ -6298,7 +6298,10 @@ static void ApplyTcgDiscardTint(struct Sprite *sprite, bool32 isItemIcon)
         palNum = IndexOfSpritePaletteTag(tag);
     }
     if (palNum != 0xFF)
+    {
         sprite->oam.paletteNum = palNum;
+        sprite->oam.objMode = ST_OAM_OBJ_NORMAL;
+    }
 }
 
 static bool32 ShouldBoxmonSpriteBeDiscarded(u32 boxId, u32 boxPosition)

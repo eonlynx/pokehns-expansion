@@ -1121,7 +1121,7 @@ static void TcgHealthboxEnergy_Draw(struct Sprite *sprite, u8 side)
 
     for (i = 0; i < NUM_ENERGY_TYPES; i++)
         cost.energyCount[i] = gTcgBattleState.slotEnergyByType[side][0][i];
-    if (!TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL_NARROWER, 24, TRUE, &layout))
+    if (!TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL, 24, TRUE, &layout))
         return;
     winId = AddWindow(&winTemplate);
     if (winId == WINDOW_NONE)
@@ -2514,12 +2514,13 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
     }
     else
     {
-        // TCG card codes ("BE01") are wider than the original Lv label.
-        // Use the narrower small font so they fit the 24px opponent
-        // right-healthbox region, clamp the start x to >= 0, and stop the
-        // sprite text printer from chaining a clipped glyph into data[1]
-        // (default 0, which is the player's Active battler sprite slot).
-        u8 fontId = tcgCardText ? FONT_SMALL_NARROWER : FONT_SMALL;
+        // TCG card codes ("PS38") use the same small font as the healthbox
+        // name; the two-letter prefix still switches to its compact glyphs.
+        // Right-align within the 24px opponent region, clamp the start x to
+        // >= 0, and stop the sprite text printer from chaining a clipped
+        // glyph into data[1] (default 0, which is the player's Active battler
+        // sprite slot).
+        u8 fontId = FONT_SMALL;
         u32 width = GetStringWidth(fontId, text, 0);
         u32 boxWidth = IsOnPlayerSide(battler) ? 32 : 24;
         u8 left = (width < boxWidth) ? (u8)(boxWidth - width) : 0;

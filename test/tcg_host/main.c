@@ -2524,7 +2524,7 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
               "UpdateLvlInHealthbox draws the plain two-letter TCG card code with caching and keeps Gen4/Gen3 paths");
         Check(strstr(battleInterface, "static void TcgHealthboxEnergy_Draw(struct Sprite *sprite, u8 side)") != NULL
            && strstr(battleInterface, "static const u8 textColors[3] = {3, 13, 15}; // white bg, gray digits, light shadow") != NULL
-           && strstr(battleInterface, "if (!TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL_NARROWER, 24, TRUE, &layout))") != NULL
+           && strstr(battleInterface, "if (!TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL, 24, TRUE, &layout))") != NULL
            && strstr(battleInterface, "FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 2, 24, 11);") != NULL
            && strstr(battleInterface, "x = (layout.width < 24) ? (24 - layout.width) : 0;") != NULL
            && strstr(battleInterface, "TcgEnergyCost_DrawToWindow(winId, &layout, x, 0, textColors);") != NULL
@@ -6043,7 +6043,8 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(energyIcons, "if (compact && n > 1)\n        {\n            if (n > 9)\n                n = 9;\n            layout->tokens[layout->count].isCount = TRUE;") != NULL
            && strstr(energyIcons, "for (i = 0; i < n; i++)") != NULL
            && strstr(energyIcons, "if (maxWidth != 0 && layout->width > maxWidth)\n        BuildTcgEnergyCostLayoutInternal(cost, fontId, TRUE, layout);") != NULL
-           && strstr(energyIcons, "TCG_ENERGY_ICON_NORMAL_SECTION_SIZE + token->energyType * TCG_ENERGY_ICON_SMALL_FRAME_STRIDE") != NULL
+            && strstr(energyIcons, "s32 iconY = y + (layout->small ? 4 : 2);") != NULL
+            && strstr(energyIcons, "TCG_ENERGY_ICON_NORMAL_SECTION_SIZE + token->energyType * TCG_ENERGY_ICON_SMALL_FRAME_STRIDE") != NULL
            && strstr(energyIcons, "BlitBitmapRectToWindow(windowId, frame, 0, 0,") != NULL
            && strstr(energyIcons, "AddTextPrinterParameterized4(windowId, layout->fontId, cursorX, y, 0, 0,\n                                         textColors, TEXT_SKIP_DRAW, digit);") != NULL
            && strstr(energyIconPal, "JASC-PAL\n0100\n16\n0 0 0\n0 0 0\n48 186 168\n255 255 255\n49 57 49\n120 200 80\n240 82 48\n41 156 255\n239 214 49\n156 92 230\n206 57 107\n62 76 122\n126 145 163\n74 74 74\n131 123 115\n213 213 205\n") != NULL,
@@ -6119,13 +6120,13 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
 
     if (battleInterface != NULL)
     {
-        Check(strstr(battleInterface, "u8 fontId = tcgCardText ? FONT_SMALL_NARROWER : FONT_SMALL;") != NULL
+        Check(strstr(battleInterface, "u8 fontId = FONT_SMALL;") != NULL
            && strstr(battleInterface, "u32 boxWidth = IsOnPlayerSide(battler) ? 32 : 24;") != NULL
            && strstr(battleInterface, "u8 left = (width < boxWidth) ? (u8)(boxWidth - width) : 0;") != NULL
            && strstr(battleInterface, "s16 savedNextX = gSprites[spriteId].data[1];") != NULL
            && strstr(battleInterface, "gSprites[spriteId].data[1] = SPRITE_NONE;") != NULL
            && strstr(battleInterface, "AddSpriteTextPrinterParameterized6(spriteId, fontId, left, 3, 0, 0, sHealthBoxTextColor, 0, text);") != NULL,
-              "TCG healthbox card numbers fit the 24px opponent box without sprite text chaining into the battler sprite");
+              "TCG healthbox card numbers use the healthbox name font (the compact two-letter prefix is kept) and fit the 24px opponent box without sprite text chaining into the battler sprite");
     }
 
     if (tcgSrc != NULL && battleMain != NULL)
@@ -6591,6 +6592,7 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
            && strstr(storage, "static u16 TcgDiscardTintTone(u8 luminance)") != NULL
            && strstr(storage, "BuildTcgDiscardTintPal(tintPal, isItemIcon);") != NULL
            && strstr(storage, "sprite->oam.paletteNum = palNum;") != NULL
+           && strstr(storage, "sprite->oam.objMode = ST_OAM_OBJ_NORMAL;") != NULL
            && strstr(storage, "static bool32 ShouldBoxmonSpriteBeDiscarded(u32 boxId, u32 boxPosition)") != NULL
            && strstr(storage, "if (!Tcg_IsModeEnabled() || !gMain.inBattle)\n        return FALSE;") != NULL
            && strstr(storage, "return (copyIdx <= remainingInDeck + discardCount);") != NULL
@@ -6598,7 +6600,7 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
            && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(StorageGetCurrentBox(), boxPosition))\n                ApplyTcgDiscardTint(sStorage->boxMonsSprites[boxPosition], isItemIcon);") != NULL
            && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(sStorage->incomingBoxId, boxPosition))\n                    ApplyTcgDiscardTint(sStorage->boxMonsSprites[boxPosition], isItemIcon);") != NULL
            && strstr(storage, "RGB(31, 0, 0), RGB(31, 0, 0)") == NULL,
-              "in-battle deck view applies a multi-tone red tint palette only to card copies counted in the discard pile, preserving their used-card transparency and internal detail");
+              "in-battle deck view applies an opaque multi-tone red tint palette only to card copies counted in the discard pile, removing their used-card transparency so the discarded art stays readable");
     }
 
     if (tcgSrc != NULL && tcgHeader != NULL)

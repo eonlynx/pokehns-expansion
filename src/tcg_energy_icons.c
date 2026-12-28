@@ -161,7 +161,7 @@ void TcgEnergyCost_DrawToWindow(u8 windowId, const struct TcgEnergyCostLayout *l
                                 s16 x, s16 y, const u8 *textColors)
 {
     s32 cursorX = x;
-    s32 iconY = y + (layout->small ? 5 : 2);
+    s32 iconY = y + (layout->small ? 4 : 2);
     u32 i;
 
     for (i = 0; i < layout->count; i++)
