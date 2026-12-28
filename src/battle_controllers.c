@@ -43,7 +43,9 @@
 static EWRAM_DATA u8 sLinkSendTaskId = 0;
 static EWRAM_DATA u8 sLinkReceiveTaskId = 0;
 
-#define TCG_STRING_WAIT_TIMEOUT_FRAMES 600
+// A full battle line at the slowest text speed can take over 1500 frames to
+// finish printing, so keep the bounded wait above the worst-case print time.
+#define TCG_STRING_WAIT_TIMEOUT_FRAMES 1800
 #define TCG_MOVE_ANIM_TIMEOUT_FRAMES   900
 static EWRAM_DATA u16 sTcgStringWaitFrames[MAX_BATTLERS_COUNT];
 static EWRAM_DATA u16 sTcgMoveAnimWaitFrames[MAX_BATTLERS_COUNT];
@@ -2781,8 +2783,13 @@ void BtlController_HandlePrintString(enum BattlerId battler)
                 faintedBattler = battler;
             if (faintedBattler < MAX_BATTLERS_COUNT)
                 gTcgBattleState.faintMessageMask |= (1u << GetBattlerSide(faintedBattler));
+            // Fainted narration is always manual, even on the rival's turn.
+            TcgMessage_PrintManual(B_WIN_MSG, gDisplayedStringBattle);
         }
-        TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);
+        else
+        {
+            TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);
+        }
     }
     else
         BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);

@@ -3060,7 +3060,7 @@ static void TcgDiscardFaintedSlot(u8 side, u8 slot, struct Pokemon *party)
         ptr = StringCopy(line, name);
         ptr = StringCopy(ptr, TCG_TEXT_FAINTED);
         *ptr = EOS;
-        TcgUi_ShowMessage(B_WIN_MSG, line);
+        TcgUi_ShowMessageManual(B_WIN_MSG, line);
     }
     TCG_LOG("[TCG-FAINT] knockedOut side=%d slot=%d card=%d nick=%s ending=%d outcome=%d",
             side, slot, cardId, nickname, TcgMessage_BattleIsEnding(), gBattleOutcome);

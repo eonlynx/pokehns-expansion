@@ -85,7 +85,6 @@ static EWRAM_DATA u32 sTcgMessageLastProgressFrame;
 static EWRAM_DATA u16 sTcgUiSavedBg0X;
 static EWRAM_DATA u16 sTcgUiSavedBg0Y;
 static EWRAM_DATA bool8 sTcgUiSuspended;
-static EWRAM_DATA u8 sTcgUiMessageWindow;
 static EWRAM_DATA u8 sTcgEffectMessageCount;
 static EWRAM_DATA u32 sTcgMessageDroppedCount;
 static EWRAM_DATA u32 sTcgEffectDroppedCount;
@@ -127,6 +126,16 @@ u32 TcgMessage_GetProgressAge(void)
     return gMain.vblankCounter1 - sTcgMessageLastProgressFrame;
 }
 
+static bool32 TcgMessage_IsFallbackPrinting(void)
+{
+    if (!sTcgFallbackActive || !TcgMessage_IsPrinting(sTcgFallbackWindow))
+        return FALSE;
+    // Active printing is forward progress, not a hang. Refresh the deadline so
+    // slow text speeds never cut a message off mid-sentence.
+    sTcgFallbackDeadlineFrame = gMain.vblankCounter1 + TCG_MSG_WATCHDOG_FRAMES;
+    return TRUE;
+}
+
 bool32 TcgMessage_IsBusyRaw(void)
 {
     if (IsTextPrinterWaitingForInputOnWindow(B_WIN_MSG))
@@ -142,6 +151,9 @@ bool32 TcgMessage_IsBusyRaw(void)
     if (sTcgMessageTaskId < NUM_TASKS
      && gTasks[sTcgMessageTaskId].isActive
      && gTasks[sTcgMessageTaskId].func == Task_TcgMessage)
+        return TRUE;
+
+    if (TcgMessage_IsFallbackPrinting())
         return TRUE;
 
     // A fallback print is only a live owner until its deadline. A stale
@@ -219,7 +231,8 @@ static void TcgMessage_PrintInternal(u8 windowId, const u8 *text, bool8 appendPr
     // Preserve prompt codes from engine strings when manual pauses are
     // allowed; TCG queued/announcement manual messages append their own
     // clear-prompt so the printer shows the down arrow and waits for A.
-    // Automatic messages (including every rival-turn message) strip prompts.
+    // Automatic messages and rival-turn prints (except explicit manual
+    // overrides such as fainted narration) strip prompts.
     if (text != NULL)
     {
         while (srcPos < 255 && text[srcPos] != EOS && len < 255)
@@ -260,6 +273,13 @@ void TcgMessage_Print(u8 windowId, const u8 *text)
     bool8 autoAdvance = TcgMessage_ForceAutoAdvance();
 
     TcgMessage_PrintInternal(windowId, text, FALSE, !autoAdvance);
+}
+
+void TcgMessage_PrintManual(u8 windowId, const u8 *text)
+{
+    // Explicit manual exception (for example "<name> fainted!") stays
+    // A-press gated even while the rival turn is advancing automatically.
+    TcgMessage_PrintInternal(windowId, text, TRUE, TRUE);
 }
 
 static void TcgMessage_TouchProgress(void)
@@ -338,7 +358,6 @@ static void TcgUi_Begin(u8 windowId)
         sTcgUiSuspended = TRUE;
     }
 
-    sTcgUiMessageWindow = windowId;
     gBattle_BG0_X = 0;
     gBattle_BG0_Y = 0;
 }
@@ -348,14 +367,13 @@ static void TcgUi_End(void)
     if (!sTcgUiSuspended)
         return;
 
-    TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
-    if (sTcgUiMessageWindow != B_WIN_MSG)
-        TcgUi_ClearWindowWithBattleFill(sTcgUiMessageWindow);
-
+    // Keep the last message in B_WIN_MSG until the next print overwrites it.
+    // Clearing here left the TCG textbox blank between messages (and made
+    // short automatic lines such as the rival's Energy announcement vanish
+    // the instant they finished printing).
     gBattle_BG0_X = sTcgUiSavedBg0X;
     gBattle_BG0_Y = sTcgUiSavedBg0Y;
     sTcgUiSuspended = FALSE;
-    sTcgUiMessageWindow = 0xFF;
     TcgUi_RestoreBattlePalettes();
 }
 
@@ -395,7 +413,6 @@ static void TcgMessage_ResetInternal(bool8 restoreBattleUi)
         // flash the old textbox on the black screen before the map loads.
         TcgStatus_ClearPendingIcons();
         sTcgUiSuspended = FALSE;
-        sTcgUiMessageWindow = 0xFF;
         sTcgUiSavedBg0X = 0;
         sTcgUiSavedBg0Y = 0;
         DeactivateAllTextPrinters();
@@ -561,7 +578,8 @@ void TcgMessage_ShowWait(u8 windowId, const u8 *text)
     sTcgFallbackDeadlineFrame = gMain.vblankCounter1 + TCG_MSG_WATCHDOG_FRAMES;
 }
 
-static bool32 TcgMessage_QueueInternal(u8 windowId, const u8 *text, u16 autoDelay, bool8 waitForInput)
+static bool32 TcgMessage_QueueInternal(u8 windowId, const u8 *text, u16 autoDelay,
+                                       bool8 waitForInput, bool8 forceManual)
 {
     struct TcgQueuedMessage *entry;
     u8 taskId;
@@ -571,7 +589,7 @@ static bool32 TcgMessage_QueueInternal(u8 windowId, const u8 *text, u16 autoDela
     if (!TcgMessage_EnsureStorage())
         return FALSE;
 
-    if (TcgMessage_ForceAutoAdvance())
+    if (!forceManual && TcgMessage_ForceAutoAdvance())
         waitForInput = FALSE;
 
     TCG_LOG("[TCG-MSG] queue win=%d auto=%d wait=%d ending=%d count=%d",
@@ -627,7 +645,7 @@ static bool32 TcgMessage_QueueInternal(u8 windowId, const u8 *text, u16 autoDela
 
 bool32 TcgMessage_Queue(u8 windowId, const u8 *text, u16 autoDelay)
 {
-    return TcgMessage_QueueInternal(windowId, text, autoDelay, TRUE);
+    return TcgMessage_QueueInternal(windowId, text, autoDelay, TRUE, FALSE);
 }
 
 void TcgUi_ShowMessageEx(u8 windowId, const u8 *text, u16 autoDelay)
@@ -666,7 +684,7 @@ void TcgUi_ShowMessageAutoEx(u8 windowId, const u8 *text, u16 autoDelay)
     TCG_LOG("[TCG-MSG] uiShowAuto win=%d auto=%d ending=%d text=%s",
             windowId, autoDelay, sTcgBattleEnding, text);
 
-    if (TcgMessage_QueueInternal(windowId, text, autoDelay, FALSE))
+    if (TcgMessage_QueueInternal(windowId, text, autoDelay, FALSE, FALSE))
         return;
 
     TcgUi_Begin(windowId);
@@ -679,6 +697,29 @@ void TcgUi_ShowMessageAutoEx(u8 windowId, const u8 *text, u16 autoDelay)
 void TcgUi_ShowMessageAuto(u8 windowId, const u8 *text)
 {
     TcgUi_ShowMessageAutoEx(windowId, text, 70);
+}
+
+void TcgUi_ShowMessageManualEx(u8 windowId, const u8 *text, u16 autoDelay)
+{
+    if (text == NULL)
+        return;
+
+    TCG_LOG("[TCG-MSG] uiShowManual win=%d auto=%d ending=%d text=%s",
+            windowId, autoDelay, sTcgBattleEnding, text);
+
+    if (TcgMessage_QueueInternal(windowId, text, autoDelay, TRUE, TRUE))
+        return;
+
+    TcgUi_Begin(windowId);
+    TcgMessage_PrintInternal(windowId, text, TRUE, TRUE);
+    sTcgFallbackWindow = windowId;
+    sTcgFallbackActive = TRUE;
+    sTcgFallbackDeadlineFrame = gMain.vblankCounter1 + TCG_MSG_WATCHDOG_FRAMES;
+}
+
+void TcgUi_ShowMessageManual(u8 windowId, const u8 *text)
+{
+    TcgUi_ShowMessageManualEx(windowId, text, 70);
 }
 
 bool32 TcgUi_IsSuspended(void)
@@ -746,8 +787,7 @@ bool32 TcgMessage_IsBusy(void)
 
     if (sTcgFallbackActive)
     {
-        if (TcgMessage_IsPrinting(sTcgFallbackWindow)
-         && gMain.vblankCounter1 < sTcgFallbackDeadlineFrame)
+        if (TcgMessage_IsFallbackPrinting())
             return TRUE;
 
         sTcgFallbackActive = FALSE;
@@ -818,7 +858,7 @@ static void Task_TcgMessage(u8 taskId)
         {
             TcgMessage_LogHang("print");
         }
-        if (IsTextPrinterWaitingForInputOnWindow(sTcgCurrentMessage.windowId))
+        if (TcgMessage_IsPrinting(sTcgCurrentMessage.windowId))
             TcgMessage_TouchProgress();
         if (!TcgMessage_IsPrinting(sTcgCurrentMessage.windowId))
         {

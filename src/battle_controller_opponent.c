@@ -1041,6 +1041,13 @@ static void Task_OpponentTrainerCard(u8 taskId)
                 data[6] = 0;
                 return;
             }
+            // Slow text speeds can spend several hundred frames printing a
+            // single line. Active printing is progress, not a stalled owner.
+            if (TcgMessage_IsPrinting(B_WIN_MSG))
+            {
+                data[6] = 0;
+                return;
+            }
             if (data[6] == TCG_OPPONENT_HANG_FRAMES)
             {
                 TCG_LOG(
@@ -1148,6 +1155,11 @@ static void Task_OpponentTrainerCard(u8 taskId)
         if (TcgMessage_IsBusy())
         {
             if (TcgMessage_IsWaitingForInput())
+            {
+                data[6] = 0;
+                return;
+            }
+            if (TcgMessage_IsPrinting(B_WIN_MSG))
             {
                 data[6] = 0;
                 return;
@@ -1580,6 +1592,11 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
             data[6] = 0;
             return;
         }
+        if (TcgMessage_IsPrinting(B_WIN_MSG))
+        {
+            data[6] = 0;
+            return;
+        }
         if (++data[6] > 300)
         {
             TcgMessage_Reset();
@@ -1791,12 +1808,11 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
     case 1:
         if (action == OPP_FIELD_ATTACH_ENERGY)
         {
-            // The announcement waits for A before the flow can continue; no
-            // extra post-print hold is needed once the prompt has cleared.
+            // The announcement stays on screen until the next message
+            // overwrites it; resetting drops only the message task state.
             if (TcgMessage_IsBusy())
                 return;
             TcgMessage_Reset();
-            TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
             data[0] = 2;
             break;
         }
@@ -1977,6 +1993,11 @@ static void Task_TcgOpponentTurn(u8 taskId)
                 data[7] = 0;
                 return;
             }
+            if (TcgMessage_IsPrinting(B_WIN_MSG))
+            {
+                data[7] = 0;
+                return;
+            }
             if (++data[7] > 300)
             {
                 TcgMessage_Reset();
@@ -2086,6 +2107,11 @@ static void Task_TcgOpponentTurn(u8 taskId)
         if (TcgMessage_IsBusy())
         {
             if (TcgMessage_IsWaitingForInput())
+            {
+                data[7] = 0;
+                return;
+            }
+            if (TcgMessage_IsPrinting(B_WIN_MSG))
             {
                 data[7] = 0;
                 return;

@@ -482,6 +482,8 @@ void TcgUi_ShowMessage(u8 windowId, const u8 *text) { (void)windowId; (void)text
 void TcgUi_ShowMessageEx(u8 windowId, const u8 *text, u16 autoDelay) { (void)windowId; (void)text; (void)autoDelay; }
 void TcgUi_ShowMessageAuto(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
 void TcgUi_ShowMessageAutoEx(u8 windowId, const u8 *text, u16 autoDelay) { (void)windowId; (void)text; (void)autoDelay; }
+void TcgUi_ShowMessageManual(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
+void TcgUi_ShowMessageManualEx(u8 windowId, const u8 *text, u16 autoDelay) { (void)windowId; (void)text; (void)autoDelay; }
 bool32 TcgUi_IsSuspended(void) { return FALSE; }
 void TcgUi_ClearWindowWithBattleFill(u8 windowId) { (void)windowId; }
 void TcgMessage_GetSideName(u8 side, u8 *out) { (void)side; out[0] = 0; }
@@ -509,6 +511,7 @@ bool32 TcgMessage_IsWaitingForInput(void) { return FALSE; }
 bool32 TcgMessage_IsPrinting(u8 windowId) { (void)windowId; return FALSE; }
 void TcgMessage_PrepareWindow(u8 windowId) { (void)windowId; }
 void TcgMessage_Print(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
+void TcgMessage_PrintManual(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
 u32 TcgMessage_GetProgressAge(void) { return 0; }
 bool32 TcgMessage_IsBusyRaw(void) { return FALSE; }
 void TcgEffect_ResetMessages(void) { ResetCapturedMessages(); }
@@ -2111,7 +2114,7 @@ static void TestTcgOpponentControllersInHost(void)
         Check(strstr(controllers, "SetBattlerSpriteAffineMode(ST_OAM_AFFINE_NORMAL);\n            BattleAnim_AbortAll();") != NULL,
               "move timeout restores the battler affine binding before aborting the animation");
         Check(strstr(controllers, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // The TCG faint resolver uses this bit") != NULL
-           && strstr(controllers, "TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);\n    }\n    else\n        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);") != NULL,
+           && strstr(controllers, "TcgMessage_PrintManual(B_WIN_MSG, gDisplayedStringBattle);\n        }\n        else\n        {\n            TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);\n        }\n    }\n    else\n        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);") != NULL,
               "battle print string keeps vanilla text output outside TCG");
         Check(strstr(controllers, "void BtlController_HideAllPartyStatusSummaries(void)") != NULL
            && strstr(controllers, "void BtlController_HidePartyStatusSummarySprite(enum BattlerId battler)") != NULL,
@@ -5693,11 +5696,18 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(tcgMessage, "sTcgPrintedText") == NULL
            && strstr(tcgMessage, "void TcgMessage_ShowWait(u8 windowId, const u8 *text)") != NULL
            && strstr(tcgMessage, "void TcgUi_ShowMessageAutoEx(u8 windowId, const u8 *text, u16 autoDelay)") != NULL
+           && strstr(tcgMessage, "void TcgUi_ShowMessageManualEx(u8 windowId, const u8 *text, u16 autoDelay)") != NULL
+           && strstr(tcgMessage, "void TcgMessage_PrintManual(u8 windowId, const u8 *text)") != NULL
            && strstr(tcgMessage, "bool32 TcgMessage_IsWaitingForInput(void)") != NULL
            && strstr(tcgMessage, "static bool8 TcgMessage_ForceAutoAdvance(void)") != NULL
+           && strstr(tcgMessage, "static bool32 TcgMessage_QueueInternal(u8 windowId, const u8 *text, u16 autoDelay,") != NULL
+           && strstr(tcgMessage, "bool8 waitForInput, bool8 forceManual)") != NULL
            && strstr(tcgMessage, "sTcgCurrentMessage.waitForInput, sTcgCurrentMessage.waitForInput);") != NULL
-           && strstr(tcgMessage, "printedText[len++] = CHAR_PROMPT_CLEAR;") != NULL,
-              "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts only for manual messages while rival turns and automatic categories advance on their own");
+           && strstr(tcgMessage, "printedText[len++] = CHAR_PROMPT_CLEAR;") != NULL
+           && strstr(tcgMessage, "static void TcgUi_End(void)\n{\n    if (!sTcgUiSuspended)\n        return;\n\n    // Keep the last message in B_WIN_MSG until the next print overwrites it.") != NULL
+           && strstr(tcgMessage, "static bool32 TcgMessage_IsFallbackPrinting(void)") != NULL
+           && strstr(tcgMessage, "if (TcgMessage_IsPrinting(sTcgCurrentMessage.windowId))") != NULL,
+              "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts only for manual messages while rival turns and automatic categories advance on their own; finished messages persist until the next print");
 
         Check(strstr(battleMessage, "if (windowId == B_WIN_ACTION_MENU\n     && ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))\n        printerTemplate.fontId = FONT_NARROW;") != NULL,
               "TCG action menu uses FONT_NARROW without changing vanilla window fonts");
@@ -6158,9 +6168,10 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
 
         Check(strstr(tcgSrc, "enginePrinted = (gTcgBattleState.faintMessageMask & sideBit) != 0;") != NULL
            && strstr(tcgSrc, "else if (!enginePrinted)\n    {\n        TcgMessage_GetSlotName(side, slot, name);\n        ptr = StringCopy(line, name);\n        ptr = StringCopy(ptr, TCG_TEXT_FAINTED);") != NULL
+           && strstr(tcgSrc, "ptr = StringCopy(ptr, TCG_TEXT_FAINTED);\n        *ptr = EOS;\n        TcgUi_ShowMessageManual(B_WIN_MSG, line);") != NULL
            && strstr(tcgSrc, "void Tcg_ShowWildVictory(void)") != NULL
            && strstr(tcgSrc, "COMPOUND_STRING(\"You defeated the wild\\n\")") != NULL,
-              "engine fainted lines are not duplicated and the fallback TCG KO line keeps the wild victory name");
+              "engine fainted lines are not duplicated and the fallback TCG KO line keeps the wild victory name while staying manual");
 
         Check(strstr(battleMain, "PlayBGM(MUS_HG_VICTORY_WILD);") != NULL
            && strstr(battleMain, "Tcg_ShowWildVictory();") != NULL
@@ -6245,6 +6256,12 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(tcgVisual, "DrawMainBattleBackground();\n    TcgUi_RestoreBattlePalettes();\n    TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);") != NULL
            && strstr(tcgVisual, "if (TcgUi_IsSuspended() || TcgMessage_IsBusyRaw())\n        return;\n    LoadBattleTextboxAndBackground();") == NULL,
               "TCG background-animation restore reloads only the BG3 environment and never rebuilds BG0's live textbox map");
+        Check(strstr(opponentController, "if (TcgMessage_IsBusy())\n                return;\n            TcgMessage_Reset();\n            data[0] = 2;") != NULL
+           && strstr(opponentController, "if (TcgMessage_IsPrinting(B_WIN_MSG))") != NULL
+           && strstr(playerController, "static void TcgPlayer_EndTurnWait(enum BattlerId battler)\n{\n    if (TcgMessage_IsBusy())\n        return;\n\n    TcgPlayerFlow_EndWatch();") != NULL
+           && strstr(battleMain, "gFieldStatuses &= ~STATUS_FIELD_ION_DELUGE;\n\n    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))\n        BattlePutTextOnWindow(gText_EmptyString3, B_WIN_MSG);") != NULL
+           && strstr(tcgSrc, "TcgUi_ShowMessageManual(B_WIN_MSG, line);") != NULL,
+               "finished TCG messages persist until the next print while slow printing resets watchdogs and never cuts the rival Energy announcement");
     }
 
     {
@@ -6260,7 +6277,8 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     if (tcgText != NULL)
     {
         Check(strstr(tcgText, "const u8 TCG_TEXT_FAINTED[] = _(\" fainted!\");") != NULL
-           && strstr(tcgText, "was knocked") == NULL,
+           && strstr(tcgText, "was knocked") == NULL
+           && CountSubstring(tcgText, "takes the 1st turn!\\p") == 3,
               "TCG fallback KO narration uses the same fainted wording as non-TCG battles");
         Check(strstr(tcgText, "const u8 TCG_TEXT_DISABLED_PREFIX[] = _(\"{COLOR 11}{SHADOW 15}\");") != NULL
            && CountSubstring(tcgText, "{COLOR 11}{SHADOW 15}") == 7

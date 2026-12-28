@@ -3972,7 +3972,6 @@ static void DoBattleIntro(void)
             TcgMessage_Reset();
             if (choice == 0)
             {
-                TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
                 gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_TCG_DREW_CARDS_TEXT;
             }
             else
@@ -4426,9 +4425,7 @@ static void TryDoEventsBeforeFirstTurn(void)
         }
         TurnValuesCleanUp(FALSE);
         memset(&gSpecialStatuses, 0, sizeof(gSpecialStatuses));
-        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
-            TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
-        else
+        if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
             BattlePutTextOnWindow(gText_EmptyString3, B_WIN_MSG);
         AssignUsableGimmicks();
         gBattleMainFunc = HandleTurnActionSelectionState;
@@ -4544,9 +4541,7 @@ void BattleTurnPassed(void)
 
     gFieldStatuses &= ~STATUS_FIELD_ION_DELUGE;
 
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
-        TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
-    else
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
         BattlePutTextOnWindow(gText_EmptyString3, B_WIN_MSG);
     AssignUsableGimmicks();
     SetShellSideArmCategory();

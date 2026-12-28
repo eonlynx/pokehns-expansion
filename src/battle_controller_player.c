@@ -1120,7 +1120,6 @@ static void TcgPlayer_CancelTrainerPicker(u8 taskId, enum BattlerId battler)
 {
     PlaySE(SE_SELECT);
     TcgMessage_Reset();
-    TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
     TcgTrainerCards_CancelPendingUse(B_SIDE_PLAYER);
     TcgPlayerFlow_EndWatch();
     TcgFlow_ReturnToMainMenu(battler);
@@ -1593,7 +1592,6 @@ static void Task_TcgPlayerPowerAnimation(u8 taskId)
             {
                 PlaySE(SE_SELECT);
                 TcgMessage_Reset();
-                TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
                 TcgPower_CancelPendingUse(B_SIDE_PLAYER);
                 TcgPlayerFlow_EndWatch();
                 TcgFlow_ReturnToMainMenu(battler);
@@ -2117,7 +2115,6 @@ static void TcgPlayer_FullScreenMessageWait(enum BattlerId battler)
     if (TcgMessage_IsBusy())
         return;
 
-    TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
     TcgPlayerFlow_EndWatch();
     PlayerHandleChooseAction(battler);
 }
@@ -2602,7 +2599,6 @@ static void TcgPlayer_CancelPromotionConfirm(enum BattlerId battler)
     HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
     PlaySE(SE_SELECT);
     TcgMessage_Reset();
-    TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
 
     sTcgFieldPromptNeedsRefresh = TRUE;
     sTcgFieldBlinkTimer = 0;
@@ -2827,7 +2823,6 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
             TcgBenchUi_HideActionCursor();
             UpdateTcgBenchHealthboxes();
             TcgAnim_RestoreBattleVisuals();
-            TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
             TcgPlayerFlow_EndWatch();
             PlayerHandleChooseMove(battler);
             return;
@@ -2868,7 +2863,6 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
         {
             TcgPower_CancelPendingUse(B_SIDE_PLAYER);
             TcgMessage_Reset();
-            TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
         }
 
         gTcgBattleState.pendingFieldCard = 0;
@@ -3559,7 +3553,6 @@ static void TcgPlayer_EndTurnWait(enum BattlerId battler)
     if (TcgMessage_IsBusy())
         return;
 
-    TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
     TcgPlayerFlow_EndWatch();
     BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE,
                                       B_ACTION_NOTHING_FAINTED, 0);
@@ -3625,7 +3618,6 @@ static void TcgPlayer_EndTurnConfirmInput(enum BattlerId battler)
         }
         else
         {
-            TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
             TcgFlow_ReturnToMainMenu(battler);
         }
         return;
@@ -3636,7 +3628,6 @@ static void TcgPlayer_EndTurnConfirmInput(enum BattlerId battler)
         HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
         PlaySE(SE_SELECT);
         TcgMessage_Reset();
-        TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
         TcgFlow_ReturnToMainMenu(battler);
     }
 }
@@ -3805,7 +3796,6 @@ static void TcgPlayer_EnergyFightPromptInput(enum BattlerId battler)
         }
         else
         {
-            TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
             TcgPlayer_OpenFightMenu(battler);
         }
         return;
@@ -3816,7 +3806,6 @@ static void TcgPlayer_EnergyFightPromptInput(enum BattlerId battler)
         HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
         PlaySE(SE_SELECT);
         TcgMessage_Reset();
-        TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
         TcgPlayer_OpenFightMenu(battler);
     }
 }

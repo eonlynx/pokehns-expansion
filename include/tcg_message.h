@@ -234,6 +234,7 @@ void TcgUi_LoadBattleTextPalette(void);
 void TcgUi_RestoreBattlePalettes(void);
 void TcgMessage_PrepareWindow(u8 windowId);
 void TcgMessage_Print(u8 windowId, const u8 *text);
+void TcgMessage_PrintManual(u8 windowId, const u8 *text);
 u32 TcgMessage_GetProgressAge(void);
 #if TCG_DEBUG_LOGS
 void TcgMessage_LogState(u32 tag);
@@ -255,6 +256,8 @@ void TcgUi_ShowMessage(u8 windowId, const u8 *text);
 void TcgUi_ShowMessageEx(u8 windowId, const u8 *text, u16 autoDelay);
 void TcgUi_ShowMessageAuto(u8 windowId, const u8 *text);
 void TcgUi_ShowMessageAutoEx(u8 windowId, const u8 *text, u16 autoDelay);
+void TcgUi_ShowMessageManual(u8 windowId, const u8 *text);
+void TcgUi_ShowMessageManualEx(u8 windowId, const u8 *text, u16 autoDelay);
 bool32 TcgUi_IsSuspended(void);
 void TcgUi_ClearWindowWithBattleFill(u8 windowId);
 
