@@ -3326,6 +3326,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "if (move == MOVE_RETREAT)\n                mName = sText_CardRetreat;") != NULL
            && strstr(summary, "? cardInfo->move1Name : GetMoveName(cardInfo->move1);") != NULL
            && strstr(summary, "? cardInfo->move2Name : GetMoveName(cardInfo->move2);") != NULL
+           && strstr(summary, "u8 currentPp = (cardInfo != NULL) ? pp : summary->pp[moveIndex];") != NULL
            && strstr(summary, "if (summary->moves[i] == MOVE_NONE\n         || (cardInfo != NULL && i == 0 && cardInfo->pokemonPowerId != 0))") != NULL
            && strstr(summary, "[PSS_DATA_WINDOW_MOVE_DAMAGE_TCG] = {\n        .bg = 0,\n        .tilemapLeft = 24,\n        .tilemapTop = 4,\n        .width = 6,\n        .height = 10,\n        .paletteNum = TCG_ENERGY_ICON_PALETTE_SUMMARY,\n        .baseBlock = 697,\n    },") != NULL
            && strstr(summary, "[PSS_DATA_WINDOW_MOVE_COST_TCG] = {\n        .bg = 0,\n        .tilemapLeft = 10,\n        .tilemapTop = 4,\n        .width = 5,\n        .height = 8,\n        .paletteNum = TCG_ENERGY_ICON_PALETTE_SUMMARY,\n        .baseBlock = 757,\n    },") != NULL
