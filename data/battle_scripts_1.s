@@ -4195,7 +4195,8 @@ BattleScript_RivalBattleLostSkipMonRecall::
 
 BattleScript_LocalBattleLost::
 	jumpifbattletype BATTLE_TYPE_DOME, BattleScript_CheckDomeDrew
-	jumpifbyte CMP_EQUAL, gBattleOutcome, B_OUTCOME_DREW, BattleScript_TcgBattleDrew
+	jumpifbattletype BATTLE_TYPE_TCG, BattleScript_LocalBattleLostCheckTcgDraw
+BattleScript_LocalBattleLostAfterTcgDrawCheck::
 	jumpifbattletype BATTLE_TYPE_FRONTIER, BattleScript_LocalBattleLostPrintTrainersWinText
 	jumpifbattletype BATTLE_TYPE_TRAINER_HILL, BattleScript_LocalBattleLostPrintTrainersWinText
 	jumpifbattletype BATTLE_TYPE_EREADER_TRAINER, BattleScript_LocalBattleLostEnd
@@ -4248,6 +4249,10 @@ BattleScript_LocalBattleLostDoTrainer2WinText::
 	printstring STRINGID_TRAINER2WINTEXT
 BattleScript_LocalBattleLostEnd_::
 	end2
+
+BattleScript_LocalBattleLostCheckTcgDraw::
+	jumpifbyte CMP_EQUAL, gBattleOutcome, B_OUTCOME_DREW, BattleScript_TcgBattleDrew
+	goto BattleScript_LocalBattleLostAfterTcgDrawCheck
 
 BattleScript_TcgBattleDrew::
 	printstring STRINGID_TCG_BATTLE_DRAW
