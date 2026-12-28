@@ -6782,6 +6782,105 @@ static void TestTcgBinderSortAndMoveInHost(void)
     free(itemMenuHeader);
 }
 
+static void TestNonTcgIsolationRegressionsInHost(void)
+{
+    char *summary = ReadSourceFile("src/pokemon_summary_screen.c");
+    char *itemMenu = ReadSourceFile("src/item_menu.c");
+    char *m4a = ReadSourceFile("src/m4a.c");
+    char *reshow = ReadSourceFile("src/reshow_battle_screen.c");
+    const char *bagFunction = NULL;
+    const char *reshowSync = NULL;
+
+    Check(summary != NULL && itemMenu != NULL && m4a != NULL && reshow != NULL,
+          "non-TCG isolation regression sources are readable by the host harness");
+
+    if (summary != NULL)
+    {
+        Check(strstr(summary,
+            "    if (cardInfo != NULL)\n"
+            "    {\n"
+            "        gStringVar1[0] = CHAR_EXTRA_SYMBOL;\n"
+            "        gStringVar1[1] = CHAR_NO;\n"
+            "        TcgFormatCardNumber(GetMonCardId(mon), gStringVar1 + 2);\n"
+            "    }\n"
+            "    else\n"
+            "    {\n"
+            "        StringCopy(gStringVar1, gText_LevelSymbol);\n"
+            "        ConvertIntToDecimalStringN(gStringVar2, summary->level, STR_CONV_MODE_LEFT_ALIGN, 3);\n"
+            "        StringAppend(gStringVar1, gStringVar2);\n"
+            "    }\n") != NULL,
+              "non-TCG summary level prefix resolves to Lv/gText_LevelSymbol instead of the card-number glyph");
+    }
+
+    if (itemMenu != NULL)
+    {
+        bagFunction = strstr(itemMenu,
+            "static u8 GetSwitchBagPocketDirection(void)\n"
+            "{\n"
+            "    u8 LRKeys = 0;\n"
+            "\n"
+            "    if (gBagMenu->pocketSwitchDisabled)\n"
+            "        return SWITCH_POCKET_NONE;\n"
+            "    if (!Tcg_IsModeEnabled())\n"
+            "        LRKeys = GetLRKeysPressed();\n"
+            "    if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)\n"
+            "    {\n"
+            "        PlaySECursorMove(SE_SELECT);\n"
+            "        return SWITCH_POCKET_LEFT;\n"
+            "    }\n"
+            "    if (JOY_NEW(DPAD_RIGHT) || LRKeys == MENU_R_PRESSED)\n"
+            "    {\n"
+            "        PlaySECursorMove(SE_SELECT);\n"
+            "        return SWITCH_POCKET_RIGHT;\n"
+            "    }\n"
+            "    return SWITCH_POCKET_NONE;\n"
+            "}");
+        Check(bagFunction != NULL
+           && strstr(itemMenu, "if (!Tcg_IsModeEnabled())\n        LRKeys = GetLRKeysPressed();") != NULL,
+              "non-TCG bag pocket switching still reads GetLRKeysPressed while TCG mode leaves LRKeys untouched");
+        Check(bagFunction != NULL
+           && strstr(bagFunction, "if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)") != NULL
+           && strstr(bagFunction, "return SWITCH_POCKET_LEFT;") != NULL
+           && strstr(bagFunction, "if (JOY_NEW(DPAD_RIGHT) || LRKeys == MENU_R_PRESSED)") != NULL
+           && strstr(bagFunction, "return SWITCH_POCKET_RIGHT;") != NULL,
+              "L and R map to left/right vanilla bag pocket switching outside TCG");
+    }
+
+    if (m4a != NULL)
+    {
+        Check(strstr(m4a, "const struct Song *GetSong(int songID, bool32 gbsEnabled)\n{\n    if (gbsEnabled)\n    {\n        const struct GBSSongItem *table = Tcg_IsModeEnabled() ? gTcgGBSSongTable : gGBSSongTable;") != NULL
+           && strstr(m4a, "return &table[i].song;") != NULL
+           && strstr(m4a, "return &gSongTable[songID];") != NULL,
+              "GetSong returns non-TCG gGBSSongTable mappings when Tcg_IsModeEnabled() is false and falls back to gSongTable when GB Sounds is off");
+    }
+
+    if (reshow != NULL)
+    {
+        reshowSync = strstr(reshow,
+            "    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
+            "    {\n"
+            "        // The hand/party menu frees these to make room for item-icon sprites.\n"
+            "        if (!AllocateMonSpritesGfx())\n"
+            "        {\n"
+            "            // Heap exhausted: rebuilding the battle screen would dereference NULL\n"
+            "            // sprite buffers. Return to the field as a last-resort recovery.\n"
+            "            SetMainCallback2(CB2_ReturnToField);\n"
+            "            return;\n"
+            "        }\n"
+            "        for (u8 b = 0; b < gBattlersCount; b++)\n"
+            "            SyncBattlerStructFromPartyMon(b);\n"
+            "    }\n"
+            "    gPaletteFade.bufferTransferDisabled = 1;");
+        Check(CountSubstring(reshow, "SyncBattlerStructFromPartyMon(") == 1 && reshowSync != NULL,
+              "ReshowBattleScreenAfterMenu only calls SyncBattlerStructFromPartyMon inside the TCG branch and never resyncs battlers in non-TCG battles");
+    }
+
+    free(summary);
+    free(itemMenu);
+    free(m4a);
+    free(reshow);
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -6825,6 +6924,7 @@ int main(void)
     RUN_TEST(TestTcgBattleTextAndPresentationFixesInHost);
     RUN_TEST(TestTcgDeckPcSelectQuantityInHost);
     RUN_TEST(TestTcgBinderSortAndMoveInHost);
+    RUN_TEST(TestNonTcgIsolationRegressionsInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

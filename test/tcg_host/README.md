@@ -24,7 +24,10 @@ snapshot, including the 542+ checks from the source baseline):
   in `docs/tcg_phase4c_music_correlation.md` matches the code, and the standard
   `gSongTable` stays untouched;
 - Phase 4C battle-animation guards for TCG singles coordinates, absent/recycled
-  battler species bounds, general-animation fallback and completion cleanup.
+  battler species bounds, general-animation fallback and completion cleanup;
+- non-TCG isolation regressions: the summary `Lv` prefix, vanilla bag L/R
+  pocket switching, mode-aware GB Sounds table selection, and the TCG-only
+  battler resync/sprite reload in `ReshowBattleScreenAfterMenu`.
 
 The compile list includes the pure logic modules:
 
