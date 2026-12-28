@@ -240,6 +240,7 @@ NewBarkTown_Lab_EventScript_ChoseStarter::
 	hidemonpic
 	removeobject VAR_LAST_TALKED
 	msgbox NewBarkTown_Lab_Text_ChoseStarter, MSGBOX_DEFAULT
+	@ Unique TCG mode selector: keep reachable in both modes; YES enters TCG, NO keeps vanilla/HnS.
 	call TcgHns_EventScript_OfferStarterDeck
 	goto_if_eq VAR_RESULT, TRUE, NewBarkTown_Lab_EventScript_ChoseStarter_Tcg
 	call_if_eq VAR_STARTER_MON, 0, NewBarkTown_Lab_EventScript_GiveStarter_Chikorita

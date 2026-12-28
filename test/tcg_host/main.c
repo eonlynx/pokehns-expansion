@@ -2099,6 +2099,11 @@ static void TestTcgOpponentControllersInHost(void)
            && strstr(opponent, "static bool8 TcgOpponent_TryPower(") != NULL
            && strstr(opponent, "static bool8 TcgOpponent_StartTrainerTask(") != NULL,
               "rival evolution, Bench, Power and Trainer AI actions are present");
+        Check(strstr(opponent, "bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0;\n    enum BattlerId partner = tcg ? GetPartnerBattler(battler) : BATTLE_PARTNER(battler);") != NULL
+           && strstr(opponent, "else if (gSprites[gHealthboxSpriteIds[battler]].callback == SpriteCallbackDummy)\n        {\n            healthboxAnimDone = TRUE;\n        }") != NULL
+           && strstr(opponent, "else if (gSprites[gHealthboxSpriteIds[battler]].callback == SpriteCallbackDummy\n              && gSprites[gHealthboxSpriteIds[BATTLE_PARTNER(battler)]].callback == SpriteCallbackDummy)") != NULL
+           && strstr(opponent, "if (tcg && sTcgOpponentRevealActive)\n        {\n            sTcgOpponentRevealActive = FALSE;\n            gBattlerControllerFuncs[battler] = TcgOpponent_RevealDelayAndEnd;") != NULL,
+              "opponent intro keeps master partner selection, doubles healthbox waits and end-delay outside TCG while preserving the TCG-only reveal path");
         Check(strstr(opponent, "static s8 TcgOpponent_ChooseRetreatSlot(void)") != NULL
            && strstr(opponent, "static u8 TcgOpponent_ChooseEnergySlot(void)") != NULL,
               "rival retreat and Energy attachment selectors are present");
@@ -4534,6 +4539,10 @@ static void TestTcgPhase4CBattleAnimationsInHost(void)
     {
         Check(strstr(gfxSfxUtil, "void BattleAnim_CancelCompletionTasks(void)") != NULL,
               "BattleAnim_CancelCompletionTasks completion cleanup is implemented for animation aborts");
+        Check(CountSubstring(gfxSfxUtil, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || gAnimScriptActive)\n        gAnimScriptCallback();") == 2
+           && strstr(gfxSfxUtil, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && (taskId >= NUM_TASKS || !gTasks[taskId].isActive || gTasks[taskId].func != Task_ClearBitWhenBattleTableAnimDone))") != NULL
+           && strstr(gfxSfxUtil, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && (taskId >= NUM_TASKS || !gTasks[taskId].isActive\n      || gTasks[taskId].func != Task_ClearBitWhenSpecialAnimDone))") != NULL,
+              "table/special animation tasks keep master's unconditional callback and task handling outside TCG while guarding them in TCG mode");
     }
 
     free(battleAnim);
@@ -5335,6 +5344,10 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(sharedSrc, "TcgHns_EventScript_OfferStarterDeck_No::\n\tcallnative TcgHns_Script_DeclineAdventure\n\treturn") != NULL
        && strstr(tcgSaveSrc, "#if IS_HNS\n        // The HnS intro locks the player's yes/no choice once per save.\n        if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)\n            return;\n#endif") != NULL,
           "HnS mode choice is locked once yes or no is selected and cannot be flipped later in the save");
+    Check(strstr(storySrc, "// Unique TCG-mode selector path (via TcgHns_EventScript_OfferStarterDeck):\n// do not gate this on Tcg_IsModeEnabled(), because this function is what turns\n// TCG mode on.") != NULL
+       && strstr(sharedSrc, "@ Unique TCG-mode selector: the lab starter flow calls this once in both modes.\n@ YES enables TCG mode through TcgHns_Script_StartAdventure; NO records the choice\n@ and leaves vanilla/HnS mode off. Keep this reachable so TCG mode can be entered.\nTcgHns_EventScript_OfferStarterDeck::") != NULL
+       && strstr(labSrc, "@ Unique TCG mode selector: keep reachable in both modes; YES enters TCG, NO keeps vanilla/HnS.\n\tcall TcgHns_EventScript_OfferStarterDeck") != NULL,
+           "the HnS starter deck offer is documented as the unique TCG-mode selector and stays reachable in both modes");
     Check(strstr(tcgSrc, "if (!Tcg_IsModeEnabled())\n    {\n        gBattleTypeFlags &= ~BATTLE_TYPE_TCG;\n        return;\n    }") != NULL,
           "vanilla battles clear any stale TCG battle flag when the TCG mode is disabled");
 
@@ -5730,9 +5743,9 @@ static void TestTcgBattleIntegrationParityInHost(void)
         Check(strstr(battleMessage, "#define BATTLE_TEXT_COPY_WINDOWS 3") != NULL
            && strstr(battleMessage, "static EWRAM_DATA u8 sBattleTextCopy[BATTLE_TEXT_COPY_WINDOWS][BATTLE_TEXT_COPY_LENGTH];") != NULL
            && strstr(battleMessage, "u8 *BattleGetTextCopyBuffer(u8 windowId)") != NULL
-           && strstr(battleMessage, "if (windowId < BATTLE_TEXT_COPY_WINDOWS\n     && text != sBattleTextCopy[windowId])") != NULL
+           && strstr(battleMessage, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && windowId < BATTLE_TEXT_COPY_WINDOWS\n     && text != sBattleTextCopy[windowId])") != NULL
            && strstr(battleMessageHeader, "u8 *BattleGetTextCopyBuffer(u8 windowId);") != NULL,
-              "BattlePutTextOnWindow copies dynamic text into persistent per-window buffers");
+              "BattlePutTextOnWindow copies dynamic text into persistent per-window buffers only in TCG battles");
 
         Check(strstr(tcgMessage, "u8 *printedText = BattleGetTextCopyBuffer(windowId);") != NULL
            && strstr(tcgMessage, "BattlePutTextOnWindow(printedText, windowId | B_WIN_COPYTOVRAM);") != NULL

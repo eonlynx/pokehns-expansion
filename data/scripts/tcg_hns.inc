@@ -1,6 +1,9 @@
 @ Phase 6 HnS-only TCG story, shop, pack and deck helpers.
 @ Included from data/event_scripts.s only under #if IS_HNS.
 
+@ Unique TCG-mode selector: the lab starter flow calls this once in both modes.
+@ YES enables TCG mode through TcgHns_Script_StartAdventure; NO records the choice
+@ and leaves vanilla/HnS mode off. Keep this reachable so TCG mode can be entered.
 TcgHns_EventScript_OfferStarterDeck::
 	msgbox TcgHns_Text_StarterDeckOffer, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, TcgHns_EventScript_OfferStarterDeck_No

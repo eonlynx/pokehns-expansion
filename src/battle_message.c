@@ -3953,7 +3953,8 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
         copyToVram = TRUE;
     }
 
-    if (windowId < BATTLE_TEXT_COPY_WINDOWS
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && windowId < BATTLE_TEXT_COPY_WINDOWS
      && text != sBattleTextCopy[windowId])
     {
         u32 i;

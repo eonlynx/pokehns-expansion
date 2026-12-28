@@ -258,27 +258,46 @@ static void Intro_WaitForShinyAnimAndHealthbox(enum BattlerId battler)
 {
     bool8 healthboxAnimDone = FALSE;
     bool8 twoMons;
-    u8 healthboxId = gHealthboxSpriteIds[battler];
+    bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0;
+    enum BattlerId partner = tcg ? GetPartnerBattler(battler) : BATTLE_PARTNER(battler);
 
     twoMons = TwoOpponentIntroMons(battler);
     if (!twoMons || ((twoMons && (gBattleTypeFlags & BATTLE_TYPE_MULTI) && !BATTLE_TWO_VS_ONE_OPPONENT) || (gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS)))
     {
-        // H3.80: a missing/invalid healthbox must not leave the intro waiting
-        // forever; treat it as an animation that already finished.
-        if (healthboxId >= MAX_SPRITES || !gSprites[healthboxId].inUse
-         || gSprites[healthboxId].callback == SpriteCallbackDummy)
+        if (tcg)
+        {
+            u8 healthboxId = gHealthboxSpriteIds[battler];
+
+            // H3.80: a missing/invalid healthbox must not leave the TCG intro
+            // waiting forever; treat it as an animation that already finished.
+            if (healthboxId >= MAX_SPRITES || !gSprites[healthboxId].inUse
+             || gSprites[healthboxId].callback == SpriteCallbackDummy)
+                healthboxAnimDone = TRUE;
+        }
+        else if (gSprites[gHealthboxSpriteIds[battler]].callback == SpriteCallbackDummy)
+        {
             healthboxAnimDone = TRUE;
+        }
         twoMons = FALSE;
     }
     else
     {
-        u8 partnerBox = gHealthboxSpriteIds[GetPartnerBattler(battler)];
+        if (tcg)
+        {
+            u8 healthboxId = gHealthboxSpriteIds[battler];
+            u8 partnerBox = gHealthboxSpriteIds[partner];
 
-        if ((healthboxId >= MAX_SPRITES || !gSprites[healthboxId].inUse
-          || gSprites[healthboxId].callback == SpriteCallbackDummy)
-         && (partnerBox >= MAX_SPRITES || !gSprites[partnerBox].inUse
-          || gSprites[partnerBox].callback == SpriteCallbackDummy))
+            if ((healthboxId >= MAX_SPRITES || !gSprites[healthboxId].inUse
+              || gSprites[healthboxId].callback == SpriteCallbackDummy)
+             && (partnerBox >= MAX_SPRITES || !gSprites[partnerBox].inUse
+              || gSprites[partnerBox].callback == SpriteCallbackDummy))
+                healthboxAnimDone = TRUE;
+        }
+        else if (gSprites[gHealthboxSpriteIds[battler]].callback == SpriteCallbackDummy
+              && gSprites[gHealthboxSpriteIds[BATTLE_PARTNER(battler)]].callback == SpriteCallbackDummy)
+        {
             healthboxAnimDone = TRUE;
+        }
         twoMons = TRUE;
     }
 
@@ -287,12 +306,12 @@ static void Intro_WaitForShinyAnimAndHealthbox(enum BattlerId battler)
         if (twoMons == TRUE)
         {
             if (gBattleSpritesDataPtr->healthBoxesData[battler].finishedShinyMonAnim
-             && gBattleSpritesDataPtr->healthBoxesData[GetPartnerBattler(battler)].finishedShinyMonAnim)
+             && gBattleSpritesDataPtr->healthBoxesData[partner].finishedShinyMonAnim)
             {
                 gBattleSpritesDataPtr->healthBoxesData[battler].triedShinyMonAnim = FALSE;
                 gBattleSpritesDataPtr->healthBoxesData[battler].finishedShinyMonAnim = FALSE;
-                gBattleSpritesDataPtr->healthBoxesData[GetPartnerBattler(battler)].triedShinyMonAnim = FALSE;
-                gBattleSpritesDataPtr->healthBoxesData[GetPartnerBattler(battler)].finishedShinyMonAnim = FALSE;
+                gBattleSpritesDataPtr->healthBoxesData[partner].triedShinyMonAnim = FALSE;
+                gBattleSpritesDataPtr->healthBoxesData[partner].finishedShinyMonAnim = FALSE;
                 FreeShinyStars();
             }
             else
@@ -304,8 +323,8 @@ static void Intro_WaitForShinyAnimAndHealthbox(enum BattlerId battler)
         {
             if (GetBattlerPosition(battler) == B_POSITION_OPPONENT_RIGHT)
             {
-                if (!gBattleSpritesDataPtr->healthBoxesData[GetPartnerBattler(battler)].triedShinyMonAnim
-                 && !gBattleSpritesDataPtr->healthBoxesData[GetPartnerBattler(battler)].finishedShinyMonAnim)
+                if (!gBattleSpritesDataPtr->healthBoxesData[partner].triedShinyMonAnim
+                 && !gBattleSpritesDataPtr->healthBoxesData[partner].finishedShinyMonAnim)
                 {
                     FreeShinyStars();
                 }
@@ -323,7 +342,7 @@ static void Intro_WaitForShinyAnimAndHealthbox(enum BattlerId battler)
         }
 
         gBattleSpritesDataPtr->healthBoxesData[battler].introEndDelay = 3;
-        if (sTcgOpponentRevealActive)
+        if (tcg && sTcgOpponentRevealActive)
         {
             sTcgOpponentRevealActive = FALSE;
             gBattlerControllerFuncs[battler] = TcgOpponent_RevealDelayAndEnd;

@@ -589,10 +589,12 @@ bool8 TryHandleLaunchBattleTableAnimation(u8 activeBattler, u8 atkBattler, u8 de
     gBattleSpritesDataPtr->animationData->animArg = argument;
     LaunchBattleAnimation(ANIM_TYPE_GENERAL, tableId);
     taskId = CreateTask(Task_ClearBitWhenBattleTableAnimDone, 10);
-    if (taskId >= NUM_TASKS || !gTasks[taskId].isActive || gTasks[taskId].func != Task_ClearBitWhenBattleTableAnimDone)
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && (taskId >= NUM_TASKS || !gTasks[taskId].isActive || gTasks[taskId].func != Task_ClearBitWhenBattleTableAnimDone))
     {
         // No task slot to advance/end the script: fail open instead of
-        // leaving gAnimScriptActive stuck forever.
+        // leaving gAnimScriptActive stuck forever. Non-TCG keeps master's
+        // task usage unchanged.
         gAnimScriptActive = FALSE;
         return TRUE;
     }
@@ -623,7 +625,9 @@ void BattleAnim_CancelCompletionTasks(void)
 
 static void Task_ClearBitWhenBattleTableAnimDone(u8 taskId)
 {
-    if (gAnimScriptActive)
+    // Master always drives the callback here. TCG adds the active guard so a
+    // cancelled/reset animation task cannot call through a NULL script pointer.
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || gAnimScriptActive)
         gAnimScriptCallback();
     if (!gAnimScriptActive)
     {
@@ -667,11 +671,13 @@ void InitAndLaunchSpecialAnimation(enum BattlerId activeBattler, enum BattlerId 
     gBattleAnimTarget = defBattler;
     LaunchBattleAnimation(ANIM_TYPE_SPECIAL, tableId);
     taskId = CreateTask(Task_ClearBitWhenSpecialAnimDone, 10);
-    if (taskId >= NUM_TASKS || !gTasks[taskId].isActive
-     || gTasks[taskId].func != Task_ClearBitWhenSpecialAnimDone)
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && (taskId >= NUM_TASKS || !gTasks[taskId].isActive
+      || gTasks[taskId].func != Task_ClearBitWhenSpecialAnimDone))
     {
         // Task table exhausted: fail open instead of writing a stale task id
-        // and leaving specialAnimActive stuck forever.
+        // and leaving specialAnimActive stuck forever. Non-TCG keeps master's
+        // task usage unchanged.
         gAnimScriptActive = FALSE;
         gAnimScriptCallback = BattleAnim_NoOpCallback;
         gBattleSpritesDataPtr->healthBoxesData[activeBattler].specialAnimActive = 0;
@@ -683,7 +689,9 @@ void InitAndLaunchSpecialAnimation(enum BattlerId activeBattler, enum BattlerId 
 
 static void Task_ClearBitWhenSpecialAnimDone(u8 taskId)
 {
-    if (gAnimScriptActive)
+    // Keep master's unconditional callback outside TCG and the safe active
+    // guard only for TCG's cancellable/reset animation lifecycle.
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || gAnimScriptActive)
         gAnimScriptCallback();
     if (!gAnimScriptActive)
     {

@@ -75,8 +75,10 @@ void TcgHns_Script_IsModeActive(struct ScriptContext *ctx)
     gSpecialVar_Result = Tcg_IsModeEnabled() ? TRUE : FALSE;
 }
 
-// Called by the NewBarkTown lab starter choice. Keep VAR_STARTER_MON intact:
-// the HnS translation maps 0/1/2 to the Bulbasaur/Charmander/Squirtle decks.
+// Unique TCG-mode selector path (via TcgHns_EventScript_OfferStarterDeck):
+// do not gate this on Tcg_IsModeEnabled(), because this function is what turns
+// TCG mode on. Called by the NewBarkTown lab starter choice. Keep VAR_STARTER_MON
+// intact: the HnS translation maps 0/1/2 to the Bulbasaur/Charmander/Squirtle decks.
 void TcgHns_Script_StartAdventure(struct ScriptContext *ctx)
 {
     struct TcgSaveData *save;
