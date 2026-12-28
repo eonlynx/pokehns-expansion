@@ -163,6 +163,10 @@ enum {
     MSG_DECK_IS_FULL,
     MSG_CANT_ADD_DEFAULT_DECK,
     MSG_CANT_ADD_THIS_DECK,
+    MSG_COPY_TO_WHICH_DECK,
+    MSG_COPY_DECK_CONFIRM,
+    MSG_COPY_DECK_NOT_EMPTY,
+    MSG_DECK_COPIED,
 };
 
 // IDs for how to resolve variables in the above messages
@@ -175,6 +179,7 @@ enum {
     MSG_VAR_RELEASE_MON_2, // Unused
     MSG_VAR_RELEASE_MON_3,
     MSG_VAR_ITEM_NAME,
+    MSG_VAR_CUSTOM_DECK_NAME,
 };
 
 // IDs for menu selection items. See SetMenuText, HandleMenuInput, etc
@@ -220,6 +225,7 @@ enum {
     MENU_SIMPLE,
     MENU_SELECT,
     MENU_QUICK_SWAP,
+    MENU_COPY,
 };
 #define MENU_WALLPAPER_SETS_START MENU_SCENERY_1
 #define MENU_WALLPAPERS_START MENU_FOREST
@@ -565,6 +571,8 @@ struct PokemonStorageSystemData
     u8 tcgTypeIconPalSlot;
     struct MonMarkingsMenu markMenu;
     u16 quickSwapTargetRef;
+    u8 copyDeckTarget;
+    bool8 copyDeckTargetMode;
     struct ChooseBoxMenu chooseBoxMenu;
     struct Pokemon movingMon;
     struct Pokemon tempMon;
@@ -656,6 +664,7 @@ static void Task_TcgWithdrawCard(u8);
 static void Task_ReshowPokeStorage(u8);
 static void Task_PokeStorageMain(u8);
 static void Task_JumpBox(u8);
+static void Task_CopyDeck(u8);
 static void Task_HandleWallpapers(u8);
 static void Task_NameBox(u8);
 static void Task_PrintCantStoreMail(u8);
@@ -1241,6 +1250,10 @@ static const struct StorageMessage sMessages[] =
     [MSG_DECK_IS_FULL]         = {COMPOUND_STRING("The DECK is full."),          MSG_VAR_NONE},
     [MSG_CANT_ADD_DEFAULT_DECK] = {COMPOUND_STRING("Can't add to DEFAULT DECK."), MSG_VAR_NONE},
     [MSG_CANT_ADD_THIS_DECK]   = {COMPOUND_STRING("Can't add to this DECK."),    MSG_VAR_NONE},
+    [MSG_COPY_TO_WHICH_DECK]   = {COMPOUND_STRING("Copy to which DECK?"),        MSG_VAR_NONE},
+    [MSG_COPY_DECK_CONFIRM]    = {COMPOUND_STRING("Copy to {DYNAMIC 0}?"),       MSG_VAR_CUSTOM_DECK_NAME},
+    [MSG_COPY_DECK_NOT_EMPTY]  = {COMPOUND_STRING("Can't copy to decks that\naren't empty!"), MSG_VAR_NONE},
+    [MSG_DECK_COPIED]          = {COMPOUND_STRING("DECK copied successfully!"),  MSG_VAR_NONE},
 };
 
 static bool8 IsBoxMonNuzlockeDead(u8 boxId, u8 position)
@@ -2206,6 +2219,8 @@ static u8 GetChooseBoxMenuBoxCount(void)
 {
     if (Tcg_IsModeEnabled())
     {
+        if (sStorage->copyDeckTargetMode)
+            return MAX_CUSTOM_DECKS;
         if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
             return MAX_DEFAULT_DECKS;
         if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)
@@ -2277,6 +2292,30 @@ static u8 GetDefaultDeckCardCount(u8 deckIdx)
             count++;
     }
     return count;
+}
+
+static const u8 *GetCustomDeckDisplayName(u8 deckIdx)
+{
+    static const u8 sEmptyDeckName[] = _("DECK");
+    struct TcgSaveData *tcg = TcgSave_Get();
+
+    if (deckIdx >= MAX_CUSTOM_DECKS)
+        deckIdx = 0;
+    if (tcg != NULL && tcg->magic == TCG_SAVE_MAGIC
+     && tcg->customDecks[deckIdx].name[0] != EOS)
+        StringCopy(sDeckDisplayNameBuf, tcg->customDecks[deckIdx].name);
+    else
+        StringCopy(sDeckDisplayNameBuf, sEmptyDeckName);
+    return sDeckDisplayNameBuf;
+}
+
+static u8 GetCustomDeckCardCount(u8 deckIdx)
+{
+    struct TcgSaveData *tcg = TcgSave_Get();
+
+    if (deckIdx >= MAX_CUSTOM_DECKS || tcg == NULL || tcg->magic != TCG_SAVE_MAGIC)
+        return 0;
+    return TcgCustomDeck_GetCardCount(&tcg->customDecks[deckIdx]);
 }
 
 static const u8 sQuickSwapSlotGlyphs[TCG_QUICK_SWAP_SLOTS] =
@@ -2459,7 +2498,14 @@ static void ChooseBoxMenu_PrintInfo(void)
     s32 center;
     bool8 twoLines = FALSE;
 
-    if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
+    if (Tcg_IsModeEnabled() && sStorage->copyDeckTargetMode)
+    {
+        u8 deckIdx = sChooseBoxMenu->curBox;
+
+        boxName = GetCustomDeckDisplayName(deckIdx);
+        numInBox = GetCustomDeckCardCount(deckIdx);
+    }
+    else if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
     {
         u8 deckIdx = sChooseBoxMenu->curBox;
 
@@ -2629,6 +2675,8 @@ static void EnterPokeStorage(u8 boxOption)
     {
         sStorage->boxOption = boxOption;
         sStorage->isReopening = FALSE;
+        sStorage->copyDeckTarget = 0;
+        sStorage->copyDeckTargetMode = FALSE;
         sMovingItemId = ITEM_NONE;
         sStorage->state = 0;
         sStorage->taskId = CreateTask(Task_InitPokeStorage, 3);
@@ -2682,6 +2730,8 @@ static void CB2_ReturnToPokeStorage(void)
     {
         sStorage->boxOption = sCurrentBoxOption;
         sStorage->isReopening = TRUE;
+        sStorage->copyDeckTarget = 0;
+        sStorage->copyDeckTargetMode = FALSE;
         sStorage->state = 0;
         sStorage->taskId = CreateTask(Task_InitPokeStorage, 3);
         if (sStorage->taskId >= NUM_TASKS || gTasks[sStorage->taskId].func != Task_InitPokeStorage)
@@ -4326,6 +4376,11 @@ static void Task_HandleBoxOptions(u8 taskId)
             ClearBottomWindow();
             SetPokeStorageTask(Task_ShowQuickSwapMenu);
             break;
+        case MENU_COPY:
+            PlaySE(SE_SELECT);
+            ClearBottomWindow();
+            SetPokeStorageTask(Task_CopyDeck);
+            break;
         }
         break;
     case 3:
@@ -4510,6 +4565,110 @@ static void Task_JumpBox(u8 taskId)
         if (!ScrollToBox())
         {
             SetCurrentBox(sStorage->newCurrBoxId);
+            SetPokeStorageTask(Task_PokeStorageMain);
+        }
+        break;
+    }
+}
+
+static void Task_CopyDeck(u8 taskId)
+{
+    switch (sStorage->state)
+    {
+    case 0:
+        {
+            struct TcgSaveData *tcg = TcgSave_Get();
+            u8 sourceDeckIdx = GetDefaultDeckIndexForBox(StorageGetCurrentBox());
+
+            if (tcg == NULL || tcg->magic != TCG_SAVE_MAGIC
+             || sourceDeckIdx >= MAX_DEFAULT_DECKS
+             || !(tcg->unlockedDefaultDecksMask & (1u << sourceDeckIdx)))
+            {
+                AnimateBoxScrollArrows(TRUE);
+                PlaySE(SE_FAILURE);
+                PrintMessage(MSG_DECK_LOCKED);
+                sStorage->state = 4;
+                break;
+            }
+            PrintMessage(MSG_COPY_TO_WHICH_DECK);
+            LoadChooseBoxMenuGfx(&sStorage->chooseBoxMenu, GFXTAG_CHOOSE_BOX_MENU, PALTAG_MISC_1, 3, FALSE);
+            sStorage->copyDeckTargetMode = TRUE;
+            CreateChooseBoxMenuSprites(0);
+            sStorage->state = 1;
+        }
+        break;
+    case 1:
+        {
+            u8 selected = HandleChooseBoxMenuInput();
+
+            switch (selected)
+            {
+            case BOXID_NONE_CHOSEN:
+                break;
+            case BOXID_CANCELED:
+                ClearBottomWindow();
+                DestroyChooseBoxMenuSprites();
+                FreeChooseBoxMenu();
+                sStorage->copyDeckTargetMode = FALSE;
+                AnimateBoxScrollArrows(TRUE);
+                SetPokeStorageTask(Task_PokeStorageMain);
+                break;
+            default:
+                ClearBottomWindow();
+                DestroyChooseBoxMenuSprites();
+                FreeChooseBoxMenu();
+                sStorage->copyDeckTargetMode = FALSE;
+                sStorage->copyDeckTarget = selected;
+                if (GetCustomDeckCardCount(selected) != 0)
+                {
+                    PlaySE(SE_FAILURE);
+                    PrintMessage(MSG_COPY_DECK_NOT_EMPTY);
+                    sStorage->state = 4;
+                }
+                else
+                {
+                    PrintMessage(MSG_COPY_DECK_CONFIRM);
+                    ShowYesNoWindow(0);
+                    sStorage->state = 2;
+                }
+                break;
+            }
+        }
+        break;
+    case 2:
+        switch (Menu_ProcessInputNoWrapClearOnChoose())
+        {
+        case MENU_B_PRESSED:
+        case 1:
+            ClearBottomWindow();
+            AnimateBoxScrollArrows(TRUE);
+            SetPokeStorageTask(Task_PokeStorageMain);
+            break;
+        case 0:
+            {
+                u8 sourceDeckIdx = GetDefaultDeckIndexForBox(StorageGetCurrentBox());
+
+                ClearBottomWindow();
+                if (TcgCopyDefaultDeckToCustomDeck(sourceDeckIdx, sStorage->copyDeckTarget))
+                {
+                    PlaySE(SE_SELECT);
+                    PrintMessage(MSG_DECK_COPIED);
+                }
+                else
+                {
+                    PlaySE(SE_FAILURE);
+                    PrintMessage(MSG_COPY_DECK_NOT_EMPTY);
+                }
+                sStorage->state = 4;
+            }
+            break;
+        }
+        break;
+    case 4:
+        if (JOY_NEW(A_BUTTON | B_BUTTON | DPAD_ANY))
+        {
+            ClearBottomWindow();
+            AnimateBoxScrollArrows(TRUE);
             SetPokeStorageTask(Task_PokeStorageMain);
         }
         break;
@@ -5886,6 +6045,9 @@ static void PrintMessage(u8 id)
 
         *txtPtr = EOS;
         DynamicPlaceholderTextUtil_SetPlaceholderPtr(0, sStorage->itemName);
+        break;
+    case MSG_VAR_CUSTOM_DECK_NAME:
+        DynamicPlaceholderTextUtil_SetPlaceholderPtr(0, GetCustomDeckDisplayName(sStorage->copyDeckTarget));
         break;
     }
 
@@ -9693,6 +9855,7 @@ static void AddBoxOptionsMenu(void)
         if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)
         {
             SetMenuText(MENU_QUICK_SWAP);
+            SetMenuText(MENU_COPY);
             SetMenuText(MENU_JUMP);
             SetMenuText(MENU_CANCEL);
             return;
@@ -10131,6 +10294,7 @@ static const u8 *const sMenuTexts[] =
     [MENU_SIMPLE]      = COMPOUND_STRING("SIMPLE"),
     [MENU_SELECT]      = COMPOUND_STRING("SELECT"),
     [MENU_QUICK_SWAP]  = COMPOUND_STRING("QUICK SWAP"),
+    [MENU_COPY]        = COMPOUND_STRING("COPY"),
 };
 
 static void SetMenuText(u8 textId)

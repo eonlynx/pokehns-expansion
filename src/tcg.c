@@ -1138,6 +1138,44 @@ void SaveBoxesToCustomDecks(void)
     }
 }
 
+u8 TcgCustomDeck_GetCardCount(const struct TcgCustomDeck *deck)
+{
+    u8 count = 0;
+
+    if (deck == NULL)
+        return 0;
+    for (u32 i = 0; i < DECK_SIZE; i++)
+    {
+        if (TcgCustomDeck_GetCard(deck, i) != 0)
+            count++;
+    }
+    return count;
+}
+
+bool8 TcgCopyDefaultDeckToCustomDeck(u8 defaultIndex, u8 customIndex)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    struct TcgCustomDeck *target;
+    const struct TcgDefaultDeck *source;
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return FALSE;
+    if (defaultIndex >= MAX_DEFAULT_DECKS || customIndex >= MAX_CUSTOM_DECKS)
+        return FALSE;
+    if (!(save->unlockedDefaultDecksMask & (1u << defaultIndex)))
+        return FALSE;
+    target = &save->customDecks[customIndex];
+    if (TcgCustomDeck_GetCardCount(target) != 0)
+        return FALSE;
+    source = &gDefaultDecks[defaultIndex];
+    // Custom deck names are capped at 8 characters, so keep the target slot's
+    // name and copy the deck's cards and theme into it.
+    target->wallpaper = source->wallpaper;
+    for (u32 i = 0; i < DECK_SIZE; i++)
+        TcgCustomDeck_SetCard(target, i, source->cards[i]);
+    return TRUE;
+}
+
 static void PopulateEmptyQuickSwapBox(u8 boxId, u8 wallpaper)
 {
     if (gPokemonStoragePtr == NULL || boxId >= TOTAL_BOXES_COUNT)

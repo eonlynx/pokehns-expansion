@@ -534,6 +534,8 @@ bool8 TcgQuickSwap_SetCurrentSlot(u8 slot);
 u8 TcgQuickSwap_FindCurrentSlot(void);
 u16 TcgQuickSwap_GetSlotCard(u8 slot, u8 pos);
 void SaveBoxesToCustomDecks(void);
+u8 TcgCustomDeck_GetCardCount(const struct TcgCustomDeck *deck);
+bool8 TcgCopyDefaultDeckToCustomDeck(u8 defaultIndex, u8 customIndex);
 u8 GetDefaultDeckIndexForBox(u8 boxId);
 bool8 CanBuildDefaultDeck(u8 deckIndex);
 bool8 CanBuildCustomDeck(const struct TcgCustomDeck *deck);

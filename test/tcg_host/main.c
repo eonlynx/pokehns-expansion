@@ -3618,7 +3618,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
             Check(mappingOk && mapped == MAX_DEFAULT_DECKS,
                   "paging exposes every one of the 32 default decks exactly once with no compacted renumbering");
         }
-        Check(strstr(storage, "static u8 GetChooseBoxMenuBoxCount(void)\n{\n    if (Tcg_IsModeEnabled())\n    {\n        if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            return MAX_DEFAULT_DECKS;\n        if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n            return TCG_QUICK_SWAP_SLOTS;\n    }\n    return TOTAL_BOXES_COUNT;\n}") != NULL
+        Check(strstr(storage, "static u8 GetChooseBoxMenuBoxCount(void)\n{\n    if (Tcg_IsModeEnabled())\n    {\n        if (sStorage->copyDeckTargetMode)\n            return MAX_CUSTOM_DECKS;\n        if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            return MAX_DEFAULT_DECKS;\n        if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n            return TCG_QUICK_SWAP_SLOTS;\n    }\n    return TOTAL_BOXES_COUNT;\n}") != NULL
            && strstr(storage, "static void SetUpDefaultDeckScroll(s8 direction)") != NULL
            && strstr(storage, "SetUpDefaultDeckScroll(1);") != NULL
            && strstr(storage, "SetUpDefaultDeckScroll(-1);") != NULL
@@ -3744,10 +3744,34 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
         Check(strstr(storage, "case MENU_QUICK_SWAP:\n            PlaySE(SE_SELECT);\n            ClearBottomWindow();\n            SetPokeStorageTask(Task_ShowQuickSwapMenu);") != NULL
            && strstr(storage, "MENU_ADD_CARDS") == NULL
            && strstr(storage, "SetMenuText(MENU_QUICK_SWAP);\n            SetMenuText(MENU_JUMP);\n            SetMenuText(MENU_WALLPAPER);\n            SetMenuText(MENU_NAME);\n            SetMenuText(MENU_CANCEL);") != NULL
-           && strstr(storage, "SetMenuText(MENU_QUICK_SWAP);\n            SetMenuText(MENU_JUMP);\n            SetMenuText(MENU_CANCEL);") != NULL
+           && strstr(storage, "SetMenuText(MENU_QUICK_SWAP);\n            SetMenuText(MENU_COPY);\n            SetMenuText(MENU_JUMP);\n            SetMenuText(MENU_CANCEL);") != NULL
            && strstr(storage, "[MENU_QUICK_SWAP]  = COMPOUND_STRING(\"QUICK SWAP\"),") != NULL
+           && strstr(storage, "[MENU_COPY]        = COMPOUND_STRING(\"COPY\"),") != NULL
            && strstr(storage, "SET CURRENT") == NULL,
-              "default/custom deck title menus replace SET CURRENT with QUICK SWAP and open the quick-swap icon menu");
+              "default/custom deck title menus replace SET CURRENT with QUICK SWAP (and COPY under it for default decks) and open the quick-swap icon menu");
+        Check(strstr(storage, "case MENU_COPY:\n            PlaySE(SE_SELECT);\n            ClearBottomWindow();\n            SetPokeStorageTask(Task_CopyDeck);") != NULL
+           && strstr(storage, "static void Task_CopyDeck(u8 taskId)\n{\n    switch (sStorage->state)\n    {\n    case 0:\n        {\n            struct TcgSaveData *tcg = TcgSave_Get();\n            u8 sourceDeckIdx = GetDefaultDeckIndexForBox(StorageGetCurrentBox());") != NULL
+           && strstr(storage, "PrintMessage(MSG_COPY_TO_WHICH_DECK);\n            LoadChooseBoxMenuGfx(&sStorage->chooseBoxMenu, GFXTAG_CHOOSE_BOX_MENU, PALTAG_MISC_1, 3, FALSE);\n            sStorage->copyDeckTargetMode = TRUE;\n            CreateChooseBoxMenuSprites(0);") != NULL
+           && strstr(storage, "if (GetCustomDeckCardCount(selected) != 0)\n                {\n                    PlaySE(SE_FAILURE);\n                    PrintMessage(MSG_COPY_DECK_NOT_EMPTY);\n                    sStorage->state = 4;\n                }\n                else\n                {\n                    PrintMessage(MSG_COPY_DECK_CONFIRM);\n                    ShowYesNoWindow(0);\n                    sStorage->state = 2;\n                }") != NULL
+           && strstr(storage, "if (TcgCopyDefaultDeckToCustomDeck(sourceDeckIdx, sStorage->copyDeckTarget))\n                {\n                    PlaySE(SE_SELECT);\n                    PrintMessage(MSG_DECK_COPIED);\n                }") != NULL
+           && strstr(storage, "static const u8 *GetCustomDeckDisplayName(u8 deckIdx)") != NULL
+           && strstr(storage, "static u8 GetCustomDeckCardCount(u8 deckIdx)") != NULL
+           && strstr(storage, "if (Tcg_IsModeEnabled() && sStorage->copyDeckTargetMode)\n    {\n        u8 deckIdx = sChooseBoxMenu->curBox;\n\n        boxName = GetCustomDeckDisplayName(deckIdx);\n        numInBox = GetCustomDeckCardCount(deckIdx);\n    }") != NULL
+           && strstr(storage, "case MSG_VAR_CUSTOM_DECK_NAME:\n        DynamicPlaceholderTextUtil_SetPlaceholderPtr(0, GetCustomDeckDisplayName(sStorage->copyDeckTarget));\n        break;") != NULL,
+              "COPY opens a custom-deck chooser from default decks, confirms empty targets, rejects non-empty targets, and shows the copied deck name dynamically");
+        Check(strstr(storage, "[MSG_COPY_TO_WHICH_DECK]   = {COMPOUND_STRING(\"Copy to which DECK?\"),        MSG_VAR_NONE},") != NULL
+           && strstr(storage, "[MSG_COPY_DECK_CONFIRM]    = {COMPOUND_STRING(\"Copy to {DYNAMIC 0}?\"),       MSG_VAR_CUSTOM_DECK_NAME},") != NULL
+           && strstr(storage, "[MSG_COPY_DECK_NOT_EMPTY]  = {COMPOUND_STRING(\"Can't copy to decks that\\naren't empty!\"), MSG_VAR_NONE},") != NULL
+           && strstr(storage, "[MSG_DECK_COPIED]          = {COMPOUND_STRING(\"DECK copied successfully!\"),  MSG_VAR_NONE},") != NULL
+           && strstr(storage, "if (tcg == NULL || tcg->magic != TCG_SAVE_MAGIC\n             || sourceDeckIdx >= MAX_DEFAULT_DECKS\n             || !(tcg->unlockedDefaultDecksMask & (1u << sourceDeckIdx)))\n            {\n                AnimateBoxScrollArrows(TRUE);\n                PlaySE(SE_FAILURE);\n                PrintMessage(MSG_DECK_LOCKED);\n                sStorage->state = 4;\n                break;\n            }") != NULL
+           && strstr(tcgSrc, "u8 TcgCustomDeck_GetCardCount(const struct TcgCustomDeck *deck)") != NULL
+           && strstr(tcgSrc, "bool8 TcgCopyDefaultDeckToCustomDeck(u8 defaultIndex, u8 customIndex)") != NULL
+           && strstr(tcgSrc, "if (!(save->unlockedDefaultDecksMask & (1u << defaultIndex)))\n        return FALSE;\n    target = &save->customDecks[customIndex];\n    if (TcgCustomDeck_GetCardCount(target) != 0)\n        return FALSE;") != NULL
+           && strstr(tcgSrc, "source = &gDefaultDecks[defaultIndex];\n    // Custom deck names are capped at 8 characters, so keep the target slot's\n    // name and copy the deck's cards and theme into it.\n    target->wallpaper = source->wallpaper;\n    for (u32 i = 0; i < DECK_SIZE; i++)\n        TcgCustomDeck_SetCard(target, i, source->cards[i]);") != NULL
+           && strstr(tcgSrc, "StringCopyN(target->name, source->name") == NULL
+           && strstr(tcgHeader, "u8 TcgCustomDeck_GetCardCount(const struct TcgCustomDeck *deck);") != NULL
+           && strstr(tcgHeader, "bool8 TcgCopyDefaultDeckToCustomDeck(u8 defaultIndex, u8 customIndex);") != NULL,
+              "COPY rejects locked default sources, only fills empty custom decks, and copies cards/theme into SaveBlock3 TCG data while keeping the 8-char target deck name");
         Check(strstr(storage, "[MSG_QUICK_SWAP_CHOOSE]    = {COMPOUND_STRING(\"Choose a QUICK SWAP\\nicon for this deck.\"), MSG_VAR_NONE},") != NULL
            && strstr(storage, "[MSG_QUICK_SWAP_OCCUPIED]  = {COMPOUND_STRING(\"That QUICK SWAP slot is\\nalready occupied!\"), MSG_VAR_NONE},") != NULL
            && strstr(storage, "[MSG_DECK_SET_CURRENT]     = {COMPOUND_STRING(\"QUICK SWAP slot\\nupdated!\"),  MSG_VAR_NONE},") != NULL
