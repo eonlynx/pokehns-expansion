@@ -5143,7 +5143,7 @@ static void PrintMoveNameAndPP(u8 moveIndex)
         {
             PrintTextOnWindow(moveNameWindowId, gText_OneDash, 0, moveIndex * 16 + 1, 0, 1);
             PrintTextOnWindow(ppValueWindowId, gText_TwoDashes,
-                GetStringCenterAlignXOffset(FONT_NORMAL, gText_TwoDashes, 44),
+                GetStringCenterAlignXOffset(FONT_NORMAL, gText_TwoDashes, WindowWidthPx(ppValueWindowId)),
                 moveIndex * 16 + 1, 0, 0);
             return;
         }

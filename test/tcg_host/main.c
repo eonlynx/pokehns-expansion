@@ -3314,6 +3314,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "cost = &cardInfo->move2Cost;") != NULL
            && strstr(summary, "PrintTcgMoveCost(ppValueWindowId, cost, moveIndex * 16 + 1);") != NULL
            && strstr(summary, "PrintTcgMoveCost(ppValueWindowId, NULL, 1);") != NULL
+           && strstr(summary, "GetStringCenterAlignXOffset(FONT_NORMAL, gText_TwoDashes, WindowWidthPx(ppValueWindowId)),") != NULL
            && strstr(summary, "ppValueWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_COST_TCG);") != NULL
            && strstr(summary, ".paletteNum = TCG_ENERGY_ICON_PALETTE_SUMMARY,") != NULL
            && strstr(summary, "TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_SUMMARY);") != NULL
