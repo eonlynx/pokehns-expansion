@@ -229,6 +229,10 @@ void TcgMessage_ShowWait(u8 windowId, const u8 *text);
 bool32 TcgMessage_Queue(u8 windowId, const u8 *text, u16 autoDelay);
 bool32 TcgMessage_IsBusy(void);
 bool32 TcgMessage_IsWaitingForInput(void);
+// Engine automatic battle strings also respect the minimum reading hold,
+// measured from the frame the text printer finishes.
+void TcgMessage_ArmAutoPrintHold(void);
+bool32 TcgMessage_AutoPrintStillHolding(void);
 bool32 TcgMessage_IsPrinting(u8 windowId);
 void TcgUi_LoadBattleTextPalette(void);
 void TcgUi_RestoreBattlePalettes(void);

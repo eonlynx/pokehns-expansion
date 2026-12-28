@@ -6553,7 +6553,7 @@ void RunPokemonCheckup(void)
         TcgStatus_SyncFromParty(battler);
 
     if (TcgHasBetweenTurnEffects())
-        TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_BETWEEN_TURNS);
+        TcgUi_ShowMessageAuto(B_WIN_MSG, TCG_TEXT_BETWEEN_TURNS);
 
     for (u8 battler = 0; battler < gBattlersCount; battler++)
     {

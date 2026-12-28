@@ -2312,6 +2312,9 @@ void Controller_WaitForString(enum BattlerId battler)
 {
     if (!IsTextPrinterActiveOnWindow(B_WIN_MSG))
     {
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+         && TcgMessage_AutoPrintStillHolding())
+            return;
         sTcgStringWaitFrames[battler] = 0;
         BtlController_Complete(battler);
         return;
@@ -2789,6 +2792,7 @@ void BtlController_HandlePrintString(enum BattlerId battler)
         else
         {
             TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);
+            TcgMessage_ArmAutoPrintHold();
         }
     }
     else

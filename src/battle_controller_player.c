@@ -3815,6 +3815,13 @@ static void TcgPlayer_EmitSelectedMove(enum BattlerId battler)
     u32 canSelectTarget = 0;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
 
+    // Hide the move-select page immediately. Loading the animated battler
+    // palette writes BG palette bank 8, which the cost window (B_WIN_PP)
+    // shares for its energy icons; without hiding first, that window flashes
+    // as a colored strip for one frame before the move animation starts.
+    gBattle_BG0_X = 0;
+    gBattle_BG0_Y = 0;
+
     TryToHideMoveInfoWindow();
     PlaySE(SE_SELECT);
 
@@ -5009,8 +5016,6 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
             gMoveSelectionCursor[battler] = newCursor;
             PlaySE(SE_SELECT);
             MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 0);
-            if (B_SHOW_EFFECTIVENESS)
-                MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
             MoveSelectionDisplayPpNumber(battler);
             MoveSelectionDisplayMoveType(battler);
             TryMoveSelectionDisplayMoveDescription(battler);
@@ -5038,8 +5043,6 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
             gMoveSelectionCursor[battler] = newCursor;
             PlaySE(SE_SELECT);
             MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 0);
-            if (B_SHOW_EFFECTIVENESS)
-                MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
             MoveSelectionDisplayPpNumber(battler);
             MoveSelectionDisplayMoveType(battler);
             TryMoveSelectionDisplayMoveDescription(battler);
@@ -5067,8 +5070,6 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
             gMoveSelectionCursor[battler] = newCursor;
             PlaySE(SE_SELECT);
             MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 0);
-            if (B_SHOW_EFFECTIVENESS)
-                MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
             MoveSelectionDisplayPpNumber(battler);
             MoveSelectionDisplayMoveType(battler);
             TryMoveSelectionDisplayMoveDescription(battler);
@@ -5089,8 +5090,6 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
             gMoveSelectionCursor[battler] = newCursor;
             PlaySE(SE_SELECT);
             MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 0);
-            if (B_SHOW_EFFECTIVENESS)
-                MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
             MoveSelectionDisplayPpNumber(battler);
             MoveSelectionDisplayMoveType(battler);
             TryMoveSelectionDisplayMoveDescription(battler);
@@ -5128,8 +5127,6 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
             ClearStdWindowAndFrame(B_WIN_MOVE_DESCRIPTION, FALSE);
             CopyWindowToVram(B_WIN_MOVE_DESCRIPTION, COPYWIN_GFX);
             PlaySE(SE_SELECT);
-            if (B_SHOW_EFFECTIVENESS)
-                MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
             MoveSelectionDisplayPpNumber(battler);
             MoveSelectionDisplayMoveType(battler);
         }
@@ -5463,8 +5460,9 @@ static void TcgMoveSelectionDisplayPpString(enum BattlerId battler)
 static void TcgMoveSelectionDisplayPpNumber(enum BattlerId battler)
 {
     MoveSelectionDisplayPpString(battler);
-    gDisplayedStringBattle[0] = EOS;
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_PP_REMAINING);
+    // B_WIN_PP_REMAINING is disabled (0x0) for TCG; the damage/effectiveness
+    // line lives in B_WIN_MOVE_TYPE. Do not issue a no-op full tilemap copy
+    // on a disabled window that shares its base block with B_WIN_MOVE_TYPE.
 }
 
 static void TcgMoveSelectionDisplayMoveType(enum BattlerId battler)

@@ -2313,6 +2313,7 @@ void UpdateOamPriorityInAllHealthboxes(u8 priority, bool32 hideHPBoxes)
             }
             if (!sTcgBenchPriorityOverrideActive)
                 sTcgBenchGroupPriority = priority;
+            TcgBench_InvalidateVisualCaches();
             UpdateTcgBenchHealthboxes();
         }
 

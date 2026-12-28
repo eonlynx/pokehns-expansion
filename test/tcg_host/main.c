@@ -508,6 +508,7 @@ void TcgMessage_ShowWait(u8 windowId, const u8 *text) { (void)windowId; (void)te
 bool32 TcgMessage_Queue(u8 windowId, const u8 *text, u16 autoDelay) { (void)windowId; (void)text; (void)autoDelay; return TRUE; }
 bool32 TcgMessage_IsBusy(void) { return FALSE; }
 bool32 TcgMessage_IsWaitingForInput(void) { return FALSE; }
+bool32 TcgMessage_AutoPrintStillHolding(void) { return FALSE; }
 bool32 TcgMessage_IsPrinting(u8 windowId) { (void)windowId; return FALSE; }
 void TcgMessage_PrepareWindow(u8 windowId) { (void)windowId; }
 void TcgMessage_Print(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
@@ -2114,7 +2115,7 @@ static void TestTcgOpponentControllersInHost(void)
         Check(strstr(controllers, "SetBattlerSpriteAffineMode(ST_OAM_AFFINE_NORMAL);\n            BattleAnim_AbortAll();") != NULL,
               "move timeout restores the battler affine binding before aborting the animation");
         Check(strstr(controllers, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // The TCG faint resolver uses this bit") != NULL
-           && strstr(controllers, "TcgMessage_PrintManual(B_WIN_MSG, gDisplayedStringBattle);\n        }\n        else\n        {\n            TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);\n        }\n    }\n    else\n        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);") != NULL,
+           && strstr(controllers, "TcgMessage_PrintManual(B_WIN_MSG, gDisplayedStringBattle);\n        }\n        else\n        {\n            TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);\n            TcgMessage_ArmAutoPrintHold();\n        }\n    }\n    else\n        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);") != NULL,
               "battle print string keeps vanilla text output outside TCG");
         Check(strstr(controllers, "void BtlController_HideAllPartyStatusSummaries(void)") != NULL
            && strstr(controllers, "void BtlController_HidePartyStatusSummarySprite(enum BattlerId battler)") != NULL,
@@ -2263,7 +2264,8 @@ static void TestTcgPlayerController3DInHost(void)
            && strstr(player, "static void TcgPlayer_EmitSelectedMove(enum BattlerId battler)") != NULL
            && strstr(player, "TcgMove_GetCardEffect(battler, moveInfo->moves[gMoveSelectionCursor[battler]],") != NULL
            && strstr(player, "HasEnoughEnergyForAttack(B_SIDE_PLAYER, costEnergySlot, cost)") != NULL
-           && strstr(player, "TcgPlayer_StartBenchSniperSelection()") != NULL,
+           && strstr(player, "TcgPlayer_StartBenchSniperSelection()") != NULL
+           && strstr(player, "static void TcgPlayer_EmitSelectedMove(enum BattlerId battler)\n{\n    u32 canSelectTarget = 0;\n    struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);\n\n    // Hide the move-select page immediately.") != NULL,
               "TCG attack selection validates card effects, costs and Bench Sniper targets");
         Check(strstr(player, "sTcgMoveSelectionLock != 0") != NULL
            && strstr(player, "sTcgMoveSelectionLock = 2;") != NULL,
@@ -2317,10 +2319,10 @@ static void TestTcgPlayerController3DInHost(void)
            && strstr(tcg, "u8 TcgPower_BuildSelectionList(") != NULL
            && strstr(tcg, "void TcgPower_CancelPendingUse(u8 side)") != NULL,
               "Matter Exchange, Reel In and Special Delivery expose bounded Power selection metadata");
-        Check(strstr(tcg, "if (TcgHasBetweenTurnEffects())\n        TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_BETWEEN_TURNS);") != NULL
+        Check(strstr(tcg, "if (TcgHasBetweenTurnEffects())\n        TcgUi_ShowMessageAuto(B_WIN_MSG, TCG_TEXT_BETWEEN_TURNS);") != NULL
            && strstr(tcg, "status & (STATUS1_POISON | STATUS1_TOXIC_POISON | STATUS1_BURN | STATUS1_SLEEP)") != NULL
            && strstr(tcg, "sTcgParalysisAppliedSide[battler] != gTcgBattleState.currentTurnSide") != NULL
-           && CountSubstring(tcg, "TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_BETWEEN_TURNS);") == 1,
+           && CountSubstring(tcg, "TcgUi_ShowMessageAuto(B_WIN_MSG, TCG_TEXT_BETWEEN_TURNS);") == 1,
               "empty Between Turns checkups are suppressed and only real status effects open the page");
         Check(strstr(tcg, "volatiles.confusionTurns") != NULL
            && strstr(tcg, "confusionTimer") == NULL
@@ -5706,6 +5708,8 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(tcgMessage, "printedText[len++] = CHAR_PROMPT_CLEAR;") != NULL
            && strstr(tcgMessage, "static void TcgUi_End(void)\n{\n    if (!sTcgUiSuspended)\n        return;\n\n    // Keep the last message in B_WIN_MSG until the next print overwrites it.") != NULL
            && strstr(tcgMessage, "static bool32 TcgMessage_IsFallbackPrinting(void)") != NULL
+           && strstr(tcgMessage, "#define TCG_MSG_MIN_AUTO_HOLD_FRAMES 120") != NULL
+           && strstr(tcgMessage, "bool32 TcgMessage_AutoPrintStillHolding(void)") != NULL
            && strstr(tcgMessage, "if (TcgMessage_IsPrinting(sTcgCurrentMessage.windowId))") != NULL,
               "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts only for manual messages while rival turns and automatic categories advance on their own; finished messages persist until the next print");
 
@@ -6190,7 +6194,8 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
         Check(strstr(battleInterface, "void TcgBench_InvalidateVisualCaches(void)") != NULL
            && strstr(battleInterface, "sTcgBenchIconDirtyMask & TCG_BENCH_ICON_DIRTY_BIT(side, slot)") != NULL
            && strstr(battleInterface, "GetMonIconPtr(species, personality)") != NULL
-           && CountSubstring(tcgVisual, "TcgBench_InvalidateVisualCaches();") >= 3
+           && CountSubstring(tcgVisual, "TcgBench_InvalidateVisualCaches();") >= 5
+           && strstr(battleInterface, "TcgBench_InvalidateVisualCaches();\n            UpdateTcgBenchHealthboxes();") != NULL
            && strstr(tcgVisual, "if (!switching") != NULL,
               "post-animation refreshes reload Bench icon/HP digit tiles and skip switching Actives");
 

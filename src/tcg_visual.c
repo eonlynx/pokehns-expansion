@@ -895,6 +895,7 @@ static void Task_TcgVisualSettle(u8 taskId)
         if (sTcgVisualSettleMask & (1u << side))
             TcgSettleBattlerVisual(side);
 
+    TcgBench_InvalidateVisualCaches();
     UpdateTcgBenchHealthboxes();
     sTcgVisualSettleTaskId = TASK_NONE;
     sTcgVisualSettleMask = 0;
@@ -1010,6 +1011,7 @@ static void Task_TcgEnergySettle(u8 taskId)
         }
     }
 
+    TcgBench_InvalidateVisualCaches();
     UpdateTcgBenchHealthboxes();
     sTcgEnergySettleTaskId = TASK_NONE;
     sTcgEnergySettleMask = 0;
