@@ -5708,7 +5708,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(tcgMessage, "printedText[len++] = CHAR_PROMPT_CLEAR;") != NULL
            && strstr(tcgMessage, "static void TcgUi_End(void)\n{\n    if (!sTcgUiSuspended)\n        return;\n\n    // Keep the last message in B_WIN_MSG until the next print overwrites it.") != NULL
            && strstr(tcgMessage, "static bool32 TcgMessage_IsFallbackPrinting(void)") != NULL
-           && strstr(tcgMessage, "#define TCG_MSG_MIN_AUTO_HOLD_FRAMES 60") != NULL
+           && strstr(tcgMessage, "#define TCG_MSG_MIN_AUTO_HOLD_FRAMES 30") != NULL
            && strstr(tcgMessage, "bool32 TcgMessage_AutoPrintStillHolding(void)") != NULL
            && strstr(tcgMessage, "if (TcgMessage_IsPrinting(sTcgCurrentMessage.windowId))") != NULL,
               "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts only for manual messages while rival turns and automatic categories advance on their own; finished messages persist until the next print");
