@@ -2723,14 +2723,15 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
 
     if (itemMenuIcons != NULL && itemIcon != NULL)
     {
-        Check(strstr(itemMenuIcons, "static EWRAM_DATA struct SpriteTemplate sBagIconTemplates[MAX_SPRITES];") != NULL
+        Check(strstr(itemMenuIcons, "sBagIconTemplates") == NULL
            && strstr(itemMenuIcons, "if (Tcg_IsModeEnabled() && itemId != ITEM_LIST_END\n         && IsBinderBagPocket(gBagPosition.pocket)\n         && gBagPosition.pocket != POCKET_BINDER_TRAINER)") != NULL
            && strstr(itemMenuIcons, "GetMonIconTiles(cardInfo->species, FALSE)") != NULL
-           && strstr(itemMenuIcons, "gSprites[iconSpriteId].template = &sBagIconTemplates[iconSpriteId];") != NULL
+           && strstr(itemMenuIcons, "SetSpriteTemplateForSprite(iconSpriteId, &spriteTemplate);") != NULL
            && strstr(itemMenuIcons, "gSprites[iconSpriteId].x2 = isMonIcon ? 20 : 24;") != NULL,
               "binder previews draw real Pokemon card icons and shared item icons for trainer cards");
         Check(strstr(itemIcon, "memset(dest, 0, 0x200);") != NULL
-           && strstr(itemIcon, "EWRAM_DATA static struct SpriteTemplate sItemIconTemplates[MAX_SPRITES];") != NULL
+           && strstr(itemIcon, "sItemIconTemplates") == NULL
+           && CountSubstring(itemIcon, "SetSpriteTemplateForSprite(spriteId, &spriteTemplate);") == 2
            && strstr(itemIcon, "if (IndexOfSpriteTileTag(tilesTag) == 0xFF)") != NULL
            && strstr(itemIcon, "if (LoadSpritePalette(&spritePalette) == 0xFF)") != NULL
            && strstr(itemIcon, "Free(spriteTemplate);") == NULL,
@@ -3856,7 +3857,8 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
               "TCG box icons use the shared card icon palette and fail closed instead of writing 0xFF");
         Check(strstr(storage, "static struct Sprite *CreateMonIconSprite(u16 species, u32 personality, s16 x, s16 y, u8 oamPriority, u8 subpriority, bool32 isEgg)") != NULL
            && strstr(storage, "if (IndexOfSpritePaletteTag(template.paletteTag) == 0xFF)\n        LoadSpritePalette(&gMonIconPaletteTable[template.paletteTag - POKE_ICON_BASE_PAL_TAG]);\n    if (IndexOfSpritePaletteTag(template.paletteTag) == 0xFF)\n        return NULL;") != NULL
-           && strstr(storage, "sStorageMonIconTemplates[spriteId] = template;\n    gSprites[spriteId].template = &sStorageMonIconTemplates[spriteId];") != NULL
+           && strstr(storage, "sStorageMonIconTemplates") == NULL
+           && strstr(storage, "SetSpriteTemplateForSprite(spriteId, &template);") != NULL
            && strstr(storage, "spriteId = CreateSpriteUnchecked(&template, x, y, subpriority);") != NULL
            && strstr(storage, "if (spriteId >= MAX_SPRITES)\n    {\n        RemoveSpeciesFromIconList(GetMonIconListKey(species, personality, isEgg));\n        return NULL;\n    }") != NULL,
               "stored mon icons load palettes on demand, keep template storage alive and fail closed on sprite/palette exhaustion");
@@ -5697,8 +5699,8 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(overworldSrc, "|| (Tcg_IsModeEnabled() && FlagGet(FLAG_BADGE01_GET) && CheckBagHasItem(ITEM_HM05, 1)))") != NULL,
               "saved TCG games resync Pokedex ownership and Flash works from HM05 ownership");
         Check(iconSrc != NULL
-           && strstr(iconSrc, "static struct SpriteTemplate sMonIconSpriteTemplates[MAX_SPRITES];") != NULL
-           && strstr(iconSrc, "gSprites[spriteId].template = &sMonIconSpriteTemplates[spriteId];") != NULL
+           && strstr(iconSrc, "sMonIconSpriteTemplates") == NULL
+           && strstr(iconSrc, "SetSpriteTemplateForSprite(spriteId, &spriteTemplate);") != NULL
            && CountSubstring(iconSrc, "if (spriteId >= MAX_SPRITES)\n        return MAX_SPRITES;") >= 3,
               "mon icon sprites fail closed and keep stable per-sprite templates instead of dangling stack storage");
         Check(cardSrc != NULL

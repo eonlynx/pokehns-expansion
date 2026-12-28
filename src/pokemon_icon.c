@@ -21,11 +21,6 @@ struct MonIconSpriteTemplate
 static u8 CreateMonIconSprite(struct MonIconSpriteTemplate *, s16, s16, u8);
 static void FreeAndDestroyMonIconSprite_(struct Sprite *sprite);
 
-// Stable per-sprite template storage. CreateMonIconSprite() builds the
-// template on the stack; keeping it there left gSprites[].template dangling
-// after the function returned.
-static struct SpriteTemplate sMonIconSpriteTemplates[MAX_SPRITES];
-
 const struct SpritePalette gMonIconPaletteTable[] =
 {
     { gMonIconPalettes[0], POKE_ICON_BASE_PAL_TAG + 0 },
@@ -436,9 +431,11 @@ static u8 CreateMonIconSprite(struct MonIconSpriteTemplate *iconTemplate, s16 x,
     spriteId = CreateSpriteUnchecked(&spriteTemplate, x, y, subpriority);
     if (spriteId >= MAX_SPRITES)
         return MAX_SPRITES;
-    sMonIconSpriteTemplates[spriteId] = spriteTemplate;
-    sMonIconSpriteTemplates[spriteId].images = (const struct SpriteFrameImage *)iconTemplate->image;
-    gSprites[spriteId].template = &sMonIconSpriteTemplates[spriteId];
+    // Use the shared persistent template pool, since the local template
+    // above lives on the stack and gSprites[].template must not dangle.
+    struct SpriteTemplate *storedTemplate = SetSpriteTemplateForSprite(spriteId, &spriteTemplate);
+    if (storedTemplate != NULL)
+        storedTemplate->images = (const struct SpriteFrameImage *)iconTemplate->image;
     gSprites[spriteId].animPaused = TRUE;
     gSprites[spriteId].animBeginning = FALSE;
     gSprites[spriteId].images = (const struct SpriteFrameImage *)iconTemplate->image;

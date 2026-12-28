@@ -26,8 +26,6 @@ enum {
 #define TAG_BERRY_CHECK_CIRCLE_GFX 10000
 #define TAG_BERRY_PIC_PAL 30020
 
-static EWRAM_DATA struct SpriteTemplate sBagIconTemplates[MAX_SPRITES];
-
 struct TilesPal
 {
     const u32 *tiles;
@@ -671,10 +669,7 @@ void AddBagItemIconSprite(enum Item itemId, u8 id)
                     {
                         iconSpriteId = CreateSpriteUnchecked(&spriteTemplate, 0, 0, 0);
                         if (iconSpriteId < MAX_SPRITES)
-                        {
-                            sBagIconTemplates[iconSpriteId] = spriteTemplate;
-                            gSprites[iconSpriteId].template = &sBagIconTemplates[iconSpriteId];
-                        }
+                            SetSpriteTemplateForSprite(iconSpriteId, &spriteTemplate);
                         else
                         {
                             FreeSpriteTilesByTag(id + TAG_ITEM_ICON);

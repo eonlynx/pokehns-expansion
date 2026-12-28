@@ -620,7 +620,6 @@ EWRAM_DATA static s8 sCursorPosition = 0;
 EWRAM_DATA static bool8 sIsMonBeingMoved = 0;
 EWRAM_DATA static u8 sMovingMonOrigBoxId = 0;
 EWRAM_DATA static u8 sMovingMonOrigBoxPos = 0;
-EWRAM_DATA static struct SpriteTemplate sStorageMonIconTemplates[MAX_SPRITES];
 EWRAM_DATA static bool8 sAutoActionOn = 0;
 EWRAM_DATA static bool8 sJustOpenedBag = 0;
 EWRAM_DATA static bool8 sRefreshDisplayMonGfx = FALSE;
@@ -7007,8 +7006,7 @@ static struct Sprite *CreateMonIconSprite(u16 species, u32 personality, s16 x, s
         return NULL;
     }
 
-    sStorageMonIconTemplates[spriteId] = template;
-    gSprites[spriteId].template = &sStorageMonIconTemplates[spriteId];
+    SetSpriteTemplateForSprite(spriteId, &template);
     gSprites[spriteId].oam.tileNum = tileNum;
     gSprites[spriteId].oam.priority = oamPriority;
     gSprites[spriteId].data[0] = GetMonIconListKey(species, personality, isEgg);

@@ -258,6 +258,10 @@ COMMON_DATA u32 gOamMatrixAllocBitmap = 0;
 COMMON_DATA u8 gReservedSpritePaletteCount = 0;
 
 EWRAM_DATA struct Sprite gSprites[MAX_SPRITES + 1] = {0};
+// Shared persistent template storage keyed by sprite id. Different icon
+// subsystems can use one slot pool because a sprite id is only owned by one
+// live sprite at a time.
+static struct SpriteTemplate sCopiedSpriteTemplates[MAX_SPRITES];
 EWRAM_DATA static u8 sSpriteOrder[MAX_SPRITES] = {0};
 EWRAM_DATA static bool8 sShouldProcessSpriteCopyRequests = 0;
 EWRAM_DATA static u8 sSpriteCopyRequestCount = 0;
@@ -444,6 +448,15 @@ u32 CreateSpriteUnchecked(const struct SpriteTemplate *template, s16 x, s16 y, u
             return CreateSpriteAt(i, template, x, y, subpriority);
 
     return MAX_SPRITES;
+}
+
+struct SpriteTemplate *SetSpriteTemplateForSprite(u8 spriteId, const struct SpriteTemplate *template)
+{
+    if (spriteId >= MAX_SPRITES)
+        return NULL;
+    sCopiedSpriteTemplates[spriteId] = *template;
+    gSprites[spriteId].template = &sCopiedSpriteTemplates[spriteId];
+    return &sCopiedSpriteTemplates[spriteId];
 }
 
 u32 CreateSpriteAtEnd(const struct SpriteTemplate *template, s16 x, s16 y, u32 subpriority)

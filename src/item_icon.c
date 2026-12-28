@@ -12,7 +12,6 @@
 // EWRAM vars
 EWRAM_DATA u8 *gItemIconDecompressionBuffer = NULL;
 EWRAM_DATA u8 *gItemIcon4x4Buffer = NULL;
-EWRAM_DATA static struct SpriteTemplate sItemIconTemplates[MAX_SPRITES];
 
 // const rom data
 #include "data/item_icon_table.h"
@@ -128,10 +127,7 @@ u8 AddItemIconSprite(u16 tilesTag, u16 paletteTag, enum Item itemId)
         spriteTemplate.paletteTag = paletteTag;
         spriteId = CreateSpriteUnchecked(&spriteTemplate, 0, 0, 0);
         if (spriteId < MAX_SPRITES)
-        {
-            sItemIconTemplates[spriteId] = spriteTemplate;
-            gSprites[spriteId].template = &sItemIconTemplates[spriteId];
-        }
+            SetSpriteTemplateForSprite(spriteId, &spriteTemplate);
         else
         {
             FreeSpriteTilesByTag(tilesTag);
@@ -183,10 +179,7 @@ u8 AddCustomItemIconSprite(const struct SpriteTemplate *customSpriteTemplate, u1
         spriteTemplate.paletteTag = paletteTag;
         spriteId = CreateSpriteUnchecked(&spriteTemplate, 0, 0, 0);
         if (spriteId < MAX_SPRITES)
-        {
-            sItemIconTemplates[spriteId] = spriteTemplate;
-            gSprites[spriteId].template = &sItemIconTemplates[spriteId];
-        }
+            SetSpriteTemplateForSprite(spriteId, &spriteTemplate);
         else
         {
             FreeSpriteTilesByTag(tilesTag);
