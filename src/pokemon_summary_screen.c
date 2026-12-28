@@ -114,7 +114,9 @@
 #define PSS_DATA_WINDOW_MOVE_DESCRIPTION 2
 #define PSS_DATA_WINDOW_MOVE_DAMAGE_TCG 3
 #define PSS_DATA_WINDOW_MOVE_COST_TCG 4
-// sTextColors entry: dark cyan foreground with the normal dark gray shadow.
+// sTextColors entry: pale cyan foreground with the normal dark gray shadow.
+// Summary normal names are white, so the Ability name uses the pale-cyan tone
+// (bank-6 index 11) rather than battle's dark active-cyan tone.
 #define PSS_TEXT_COLOR_TCG_ABILITY 13
 
 #define MOVE_SELECTOR_SPRITES_COUNT 10
@@ -833,7 +835,7 @@ static const u8 sTextColors[][3] =
     {0, 3, 4},
     {0, 5, 6},
     {0, 7, 8},
-    {0, 8, 4} // PSS_TEXT_COLOR_TCG_ABILITY: dark cyan with normal dark shadow
+    {0, 11, 4} // PSS_TEXT_COLOR_TCG_ABILITY: pale cyan with normal dark shadow
 };
 // Palette bank 9 also holds the energy/ability icons, where index 2 is the
 // Ability badge fill. Keep TCG cost/damage text on index 15 for its shadow.

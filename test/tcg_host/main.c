@@ -3337,7 +3337,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "TcgAbilityIcon_DrawToWindow(windowId, x, y + 2);") != NULL
            && strstr(summary, "PrintTcgAbilityIcon(costWindowId, y);") != NULL
            && strstr(summary, "#define PSS_TEXT_COLOR_TCG_ABILITY 13") != NULL
-           && strstr(summary, "{0, 8, 4} // PSS_TEXT_COLOR_TCG_ABILITY: dark cyan with normal dark shadow") != NULL
+           && strstr(summary, "{0, 11, 4} // PSS_TEXT_COLOR_TCG_ABILITY: pale cyan with normal dark shadow") != NULL
            && strstr(summary, "PrintTextOnWindowToFit(moveNameWindowId, pName, 0, y, 0, PSS_TEXT_COLOR_TCG_ABILITY);") != NULL
            && strstr(summary, "static const u8 sTcgSummaryCostTextColors[3] = {0, 1, 15};") != NULL
            && strstr(summary, "const int areaLeft = 4;") != NULL
@@ -6027,7 +6027,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(tcgMessage, "static const u16 sTcgBattleTextPalette[] = INCBIN_U16(\"graphics/battle_interface/text_tcg.gbapal\");") != NULL
            && strstr(tcgMessage, "LoadPalette(sTcgBattleTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);") != NULL
            && strstr(tcgBattleTextPal, "JASC-PAL\n0100\n16\n0 0 0\n255 0 0\n131 0 0\n255 164 98\n131 82 49\n172 230 172\n123 205 115\n160 160 160\n0 140 189\n74 173 206\n0 0 0\n131 131 131\n74 74 74\n74 74 74\n255 255 255\n213 213 205\n") != NULL,
-              "TCG Ability names use a distinct cyan: usable Powers use the base tone, non-activatable Powers a lighter tint, and summary uses the matching bank-6 cyan");
+              "TCG Ability names use a distinct cyan: usable Powers use the base tone, non-activatable Powers a lighter tint, and summary uses pale cyan against white names");
 
         Check(strstr(playerController, "static u32 CheckTcgWeaknessEffectiveness(") != NULL
            && strstr(playerController, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        return CheckTcgWeaknessEffectiveness(battlerAtk, battlerDef);") != NULL
