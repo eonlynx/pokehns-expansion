@@ -4162,7 +4162,7 @@ static void DoBattleIntro(void)
             {
                 gTcgBattleState.openingTurnDrawDone = TRUE;
                 DrawCardForPlayer();
-                TcgEffect_ShowDraw(B_SIDE_PLAYER, 1, FALSE);
+                TcgEffect_ShowDrawAuto(B_SIDE_PLAYER, 1, FALSE);
                 break;
             }
             if (TcgMessage_IsBusy())

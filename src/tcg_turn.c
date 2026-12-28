@@ -155,5 +155,5 @@ void TcgTurn_ShowBanner(enum BattleSide side)
     ptr = StringCopy(ptr, TCG_TEXT_TURN_PLAYER_SUFFIX);
     *ptr = EOS;
 
-    TcgUi_ShowMessageEx(B_WIN_MSG, line, 70);
+    TcgUi_ShowMessageAutoEx(B_WIN_MSG, line, 70);
 }

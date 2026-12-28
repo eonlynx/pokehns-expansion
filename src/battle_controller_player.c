@@ -580,7 +580,7 @@ void PlayerOpenInitialActiveHand(enum BattlerId battler)
     {
         gTcgBattleState.openingTurnDrawDone = TRUE;
         DrawCardForPlayer();
-        TcgEffect_ShowDraw(B_SIDE_PLAYER, 1, FALSE);
+        TcgEffect_ShowDrawAuto(B_SIDE_PLAYER, 1, FALSE);
     }
     if (TcgMessage_IsBusy())
         return;
@@ -4390,7 +4390,7 @@ static void Task_TcgTurnStartMessage(u8 taskId)
             TcgEnergy_PlayGenerateAnimation(B_SIDE_PLAYER,
                 gTcgBattleState.lastGeneratedEnergyType[B_SIDE_PLAYER]);
         }
-        TcgUi_ShowMessageEx(B_WIN_MSG, line, 70);
+        TcgUi_ShowMessageAuto(B_WIN_MSG, line);
         data[8] = showGeneratedEnergy;
         data[0] = 1;
         break;

@@ -414,7 +414,9 @@ bool32 TcgCoinFlipDeferred(void)
     return sCoinFlip;
 }
 void TcgEffect_ShowText(const u8 *text, bool8 deferred) { (void)deferred; CaptureTestMessage(text); }
+void TcgEffect_ShowTextAuto(const u8 *text, bool8 deferred) { (void)deferred; CaptureTestMessage(text); }
 void TcgEffect_ShowDraw(u8 side, u8 count, bool8 deferred) { (void)side; (void)count; (void)deferred; }
+void TcgEffect_ShowDrawAuto(u8 side, u8 count, bool8 deferred) { (void)side; (void)count; (void)deferred; }
 void TcgEffect_ShowHeal(u8 side, u8 slot, u16 amount, bool8 deferred) { (void)side; (void)slot; (void)amount; (void)deferred; }
 void TcgEffect_ShowEnergyDiscard(u8 side, u8 slot, u8 count, bool8 deferred) { (void)side; (void)slot; (void)count; (void)deferred; }
 void TcgEffect_ShowEnergyAttach(u8 side, u8 slot, u8 count, bool8 deferred) { (void)side; (void)slot; (void)count; (void)deferred; }
@@ -478,6 +480,8 @@ void TcgBenchUi_HideSelection(void) {}
 void TcgBenchUi_HideActionCursor(void) {}
 void TcgUi_ShowMessage(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
 void TcgUi_ShowMessageEx(u8 windowId, const u8 *text, u16 autoDelay) { (void)windowId; (void)text; (void)autoDelay; }
+void TcgUi_ShowMessageAuto(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
+void TcgUi_ShowMessageAutoEx(u8 windowId, const u8 *text, u16 autoDelay) { (void)windowId; (void)text; (void)autoDelay; }
 bool32 TcgUi_IsSuspended(void) { return FALSE; }
 void TcgUi_ClearWindowWithBattleFill(u8 windowId) { (void)windowId; }
 void TcgMessage_GetSideName(u8 side, u8 *out) { (void)side; out[0] = 0; }
@@ -509,6 +513,7 @@ u32 TcgMessage_GetProgressAge(void) { return 0; }
 bool32 TcgMessage_IsBusyRaw(void) { return FALSE; }
 void TcgEffect_ResetMessages(void) { ResetCapturedMessages(); }
 void TcgEffect_QueueMessage(const u8 *text) { CaptureTestMessage(text); }
+void TcgEffect_QueueMessageAuto(const u8 *text) { CaptureTestMessage(text); }
 void TcgEffect_FlushMessages(void) {}
 void PlaySE(u16 songId) { (void)songId; }
 u16 Random(void) { return 0; }
@@ -5687,10 +5692,12 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(tcgMessage, "BattlePutTextOnWindow(printedText, windowId | B_WIN_COPYTOVRAM);") != NULL
            && strstr(tcgMessage, "sTcgPrintedText") == NULL
            && strstr(tcgMessage, "void TcgMessage_ShowWait(u8 windowId, const u8 *text)") != NULL
+           && strstr(tcgMessage, "void TcgUi_ShowMessageAutoEx(u8 windowId, const u8 *text, u16 autoDelay)") != NULL
            && strstr(tcgMessage, "bool32 TcgMessage_IsWaitingForInput(void)") != NULL
-           && strstr(tcgMessage, "TcgMessage_PrintInternal(sTcgCurrentMessage.windowId, sTcgCurrentMessage.text, TRUE);") != NULL
+           && strstr(tcgMessage, "static bool8 TcgMessage_ForceAutoAdvance(void)") != NULL
+           && strstr(tcgMessage, "sTcgCurrentMessage.waitForInput, sTcgCurrentMessage.waitForInput);") != NULL
            && strstr(tcgMessage, "printedText[len++] = CHAR_PROMPT_CLEAR;") != NULL,
-              "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts on queued messages and card-play announcements");
+              "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts only for manual messages while rival turns and automatic categories advance on their own");
 
         Check(strstr(battleMessage, "if (windowId == B_WIN_ACTION_MENU\n     && ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))\n        printerTemplate.fontId = FONT_NARROW;") != NULL,
               "TCG action menu uses FONT_NARROW without changing vanilla window fonts");

@@ -8532,7 +8532,7 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
             ptr = ConvertIntToDecimalStringN(ptr, heads, STR_CONV_MODE_LEFT_ALIGN, 1);
             ptr = StringCopy(ptr, TCG_TEXT_COIN_MULTI_SUFFIX);
             *ptr = EOS;
-            TcgEffect_ShowText(line, TRUE);
+            TcgEffect_ShowTextAuto(line, TRUE);
             dmg = baseHit * heads;
         }
         break;

@@ -2166,7 +2166,7 @@ void BeginTcgTurn(u8 side)
                 DrawCardForPlayer();
             else
                 DrawCardForOpponent();
-            TcgEffect_ShowDraw(side, 1, FALSE);
+            TcgEffect_ShowDrawAuto(side, 1, FALSE);
         }
 
         // H4.5 Clairvoyance: Omanyte reads the opponent's resources to find an
@@ -4062,7 +4062,7 @@ bool32 TcgCoinFlip(void)
 {
     bool32 heads = TcgCoinRoll();
 
-    TcgUi_ShowMessage(B_WIN_MSG, heads ? TCG_TEXT_COIN_HEADS : TCG_TEXT_COIN_TAILS);
+    TcgUi_ShowMessageAuto(B_WIN_MSG, heads ? TCG_TEXT_COIN_HEADS : TCG_TEXT_COIN_TAILS);
     return heads;
 }
 
@@ -6286,7 +6286,7 @@ void Tcg_ShowBattlerText(enum BattlerId battler, const u8 *suffix)
 bool32 TcgCoinFlipDeferred(void)
 {
     bool32 heads = TcgCoinRoll();
-    TcgEffect_QueueMessage(heads ? TCG_TEXT_COIN_HEADS : TCG_TEXT_COIN_TAILS);
+    TcgEffect_QueueMessageAuto(heads ? TCG_TEXT_COIN_HEADS : TCG_TEXT_COIN_TAILS);
     return heads;
 }
 
@@ -6298,6 +6298,16 @@ void TcgEffect_ShowText(const u8 *text, bool8 deferred)
         TcgEffect_QueueMessage(text);
     else
         TcgUi_ShowMessage(B_WIN_MSG, text);
+}
+
+void TcgEffect_ShowTextAuto(const u8 *text, bool8 deferred)
+{
+    if (text == NULL || text[0] == EOS)
+        return;
+    if (deferred)
+        TcgEffect_QueueMessageAuto(text);
+    else
+        TcgUi_ShowMessageAuto(B_WIN_MSG, text);
 }
 
 static void TcgEffect_GetSideName(u8 side, u8 *out)
@@ -6316,9 +6326,8 @@ static u8 *TcgEffect_AppendNumber(u8 *ptr, u32 value)
     return ptr;
 }
 
-void TcgEffect_ShowDraw(u8 side, u8 count, bool8 deferred)
+static void TcgEffect_BuildDrawLine(u8 side, u8 count, u8 *line)
 {
-    u8 line[64];
     u8 *ptr = line;
 
     TcgEffect_GetSideName(side, line);
@@ -6327,7 +6336,22 @@ void TcgEffect_ShowDraw(u8 side, u8 count, bool8 deferred)
     ptr = TcgEffect_AppendNumber(ptr, count);
     ptr = StringCopy(ptr, (count == 1) ? COMPOUND_STRING(" card!") : COMPOUND_STRING(" cards!"));
     *ptr = EOS;
+}
+
+void TcgEffect_ShowDraw(u8 side, u8 count, bool8 deferred)
+{
+    u8 line[64];
+
+    TcgEffect_BuildDrawLine(side, count, line);
     TcgEffect_ShowText(line, deferred);
+}
+
+void TcgEffect_ShowDrawAuto(u8 side, u8 count, bool8 deferred)
+{
+    u8 line[64];
+
+    TcgEffect_BuildDrawLine(side, count, line);
+    TcgEffect_ShowTextAuto(line, deferred);
 }
 
 void TcgEffect_ShowHeal(u8 side, u8 slot, u16 amount, bool8 deferred)
