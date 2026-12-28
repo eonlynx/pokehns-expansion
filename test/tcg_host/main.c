@@ -5673,12 +5673,12 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(reshow, "CreateTcgOpeningOpponentTrainerSprite(battler);") != NULL,
               "reshow rebuilds the TCG opening trainer sprites instead of the hidden Active");
 
-        Check(strstr(reshow, "for (u8 b = 0; b < gBattlersCount; b++)\n        SyncBattlerStructFromPartyMon(b);") != NULL
+        Check(strstr(reshow, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // The hand/party menu frees these to make room for item-icon sprites.") != NULL
+           && strstr(reshow, "for (u8 b = 0; b < gBattlersCount; b++)\n            SyncBattlerStructFromPartyMon(b);") != NULL
            && strstr(reshow, "case 0:\n        ScanlineEffect_Clear();\n        BattleInitBgsAndWindows();\n        AllocateBattleGfxResources();") != NULL
            && strstr(reshow, "ReshowBattleScreen_MarkBattlerSprite(battler, gBattlerSpriteIds[battler]);") != NULL
            && CountSubstring(reshow, "ReshowBattleScreen_MarkBattlerSprite(battler, gBattlerSpriteIds[battler]);") == 2,
-              "reshow restores battle gfx/structs and marks both Active stand-ins");
-
+              "reshow restores battle gfx/structs in TCG mode and marks both Active stand-ins");
         Check(strstr(reshow, "bool32 tcgOpeningPlayerHidden = (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL
            && strstr(reshow, "bool32 tcgOpeningOpponentHidden = (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL
            && strstr(reshow, "if (tcgOpeningPlayerHidden || tcgOpeningOpponentHidden)") != NULL,

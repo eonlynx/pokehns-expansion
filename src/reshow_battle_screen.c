@@ -67,16 +67,19 @@ void ReshowBattleScreenAfterMenu(void)
 {
     ReshowBattleScreen_ResetBattlerSpriteMarks();
 
-    // The hand/party menu frees these to make room for item-icon sprites.
-    if (!AllocateMonSpritesGfx())
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
     {
-        // Heap exhausted: rebuilding the battle screen would dereference NULL
-        // sprite buffers. Return to the field as a last-resort recovery.
-        SetMainCallback2(CB2_ReturnToField);
-        return;
+        // The hand/party menu frees these to make room for item-icon sprites.
+        if (!AllocateMonSpritesGfx())
+        {
+            // Heap exhausted: rebuilding the battle screen would dereference NULL
+            // sprite buffers. Return to the field as a last-resort recovery.
+            SetMainCallback2(CB2_ReturnToField);
+            return;
+        }
+        for (u8 b = 0; b < gBattlersCount; b++)
+            SyncBattlerStructFromPartyMon(b);
     }
-    for (u8 b = 0; b < gBattlersCount; b++)
-        SyncBattlerStructFromPartyMon(b);
     gPaletteFade.bufferTransferDisabled = 1;
     SetHBlankCallback(NULL);
     SetVBlankCallback(NULL);
