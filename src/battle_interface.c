@@ -1160,7 +1160,7 @@ static void SpriteCB_TcgHealthboxEnergy(struct Sprite *sprite)
     sprite->x = right->x + right->x2 + right->centerToCornerVecX + regionX - sprite->centerToCornerVecX;
     sprite->y = right->y + right->y2 + right->centerToCornerVecY + 3 - sprite->centerToCornerVecY;
     sprite->oam.priority = right->oam.priority;
-    sprite->subpriority = (right->subpriority < 255) ? right->subpriority + 1 : 255;
+    sprite->subpriority = (right->subpriority > 0) ? right->subpriority - 1 : 0;
 
     for (i = 0; i < 8; i++)
     {
@@ -1737,6 +1737,21 @@ void UpdateTcgBenchHealthboxes(void)
 
     if (!Tcg_IsWildBattle())
         DestroyTcgWildShortcutIcons();
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        for (u8 side = 0; side < NUM_BATTLE_SIDES; side++)
+        {
+            enum BattlerId activeBattler = (side == B_SIDE_PLAYER)
+                ? GetBattlerAtPosition(B_POSITION_PLAYER_LEFT)
+                : GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
+
+            if (activeBattler < gBattlersCount
+             && gHealthboxSpriteIds[activeBattler] < MAX_SPRITES
+             && gSprites[gHealthboxSpriteIds[activeBattler]].inUse)
+                TcgHealthboxEnergy_Ensure(gHealthboxSpriteIds[activeBattler]);
+        }
+    }
 
     for (u8 side = 0; side < 2; side++)
     {

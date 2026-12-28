@@ -6262,7 +6262,7 @@ static void SpriteCB_TcgDiscardTint(struct Sprite *sprite)
     sprite->y2 = parent->y2;
     sprite->oam.tileNum = parent->oam.tileNum;
     sprite->oam.priority = parent->oam.priority;
-    sprite->subpriority = parent->subpriority;
+    sprite->subpriority = (parent->subpriority > 0) ? parent->subpriority - 1 : 0;
     sprite->hFlip = parent->hFlip;
     sprite->vFlip = parent->vFlip;
     sprite->invisible = parent->invisible;
