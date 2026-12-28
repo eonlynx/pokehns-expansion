@@ -3278,7 +3278,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_TITLE, skillsTitle, 2, 1, 0, 1);") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_BATTLE_MOVES_TITLE, movesTitle, 2, 1, 0, 1);") != NULL,
               "TCG summary tab titles say CARD INFO, CARD STATS and MOVES while vanilla keeps its labels");
-        Check(strstr(summary, "if (tcgInfo != NULL)\n    {\n        statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, sText_TcgHpLabel, 42);") != NULL
+        Check(strstr(summary, "if (tcgInfo != NULL)\n    {\n        SetWindowAttribute(PSS_LABEL_WINDOW_MOVES_POWER_ACC, WINDOW_PALETTE_NUM,\n            TCG_ENERGY_ICON_PALETTE_SUMMARY);\n        statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, sText_TcgHpLabel, 42);") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgHpLabel, statsXPos, 1, 0, 1);") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgExpanLabel, statsXPos, 17, 0, 1);") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgRarityLabel, statsXPos, 33, 0, 1);") != NULL
@@ -3305,8 +3305,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "sText_TcgBagOwnLabel, sText_TcgBattlesUsedLabel, sText_TcgBattlesWonLabel") != NULL
            && strstr(summary, "if (sMonSummaryScreen->currPageIndex == PSS_PAGE_SKILLS\n     && GetSummaryCardInfo(&sMonSummaryScreen->currentMon) == NULL)\n        DrawExperienceProgressBar") != NULL,
               "card EXP section prints owned/used/won rows and skips the XP bar in TCG");
-        Check(strstr(summary, "static void FormatSummaryAttackCost(const struct TcgAttackCost *cost, u8 *dst)") != NULL
-           && strstr(summary, "StringCopy(ptr, COMPOUND_STRING(\"COST/\"));") != NULL
+        Check(strstr(summary, "static void FormatSummaryAttackCost") == NULL
            && strstr(summary, "static void PrintMoveNameAndPP(u8 moveIndex)") != NULL
            && strstr(summary, "if (moveIndex == 0 && cardInfo->pokemonPowerId != 0)") != NULL
            && strstr(summary, "const struct TcgAttackCost *cost = NULL;") != NULL
@@ -3325,10 +3324,18 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTextColors[0]);") != NULL
            && strstr(summary, "AddTextPrinterParameterized4(windowId, FONT_SMALL, x, y, 0, 0,\n                                     sTextColors[0], TEXT_SKIP_DRAW, sText_Dash);") != NULL
            && strstr(summary, "CopyWindowToVram(windowId, COPYWIN_GFX);") != NULL
-           && strstr(summary, "PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, costBuf, 1);") != NULL
+           && strstr(summary, "static void PrintCenteredTcgMoveCostValue(u8 windowId, const struct TcgAttackCost *cost, u8 y)") != NULL
+           && strstr(summary, "!TcgEnergyCost_BuildLayout(cost, FONT_SMALL, whiteWidth, &layout)") != NULL
+           && strstr(summary, "TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTextColors[0]);") != NULL
+           && strstr(summary, "PrintCenteredTcgMoveCostValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, cost, 1);") != NULL
+           && strstr(summary, "static void ApplySummaryCostWindowPalette(const struct TcgCardInfo *tcgInfo)") != NULL
+           && strstr(summary, "SetWindowAttribute(PSS_LABEL_WINDOW_MOVES_POWER_ACC, WINDOW_PALETTE_NUM,\n            TCG_ENERGY_ICON_PALETTE_SUMMARY);") != NULL
+           && strstr(summary, "SetWindowAttribute(PSS_LABEL_WINDOW_MOVES_POWER_ACC, WINDOW_PALETTE_NUM, 6);") != NULL
+           && strstr(summary, "ApplySummaryCostWindowPalette(cardInfo);") != NULL
+           && strstr(summary, "ApplySummaryCostWindowPalette(NULL);") != NULL
            && strstr(summary, "if (cardInfo == NULL && B_SHOW_CATEGORY_ICON == TRUE)\n                ShowCategoryIcon(GetBattleMoveCategory(move));") != NULL
            && strstr(summary, "PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, gStringVar1, 17);") != NULL,
-              "move rows render energy icons (with xN digits only when 3+ symbols are needed) while the bottom-left COST/DAMAGE detail keeps text and non-TCG keeps its category icon");
+              "move rows and the bottom-left COST value render energy icons, while DAMAGE stays text and non-TCG keeps its category icon and palette");
         Check(strstr(summary, "static void TcgPatchSummaryTilemaps(void)") != NULL
            && strstr(summary, "0x00F0, 0x00F1, 0x00F2, 0x00F3, 0x00F4, 0x00F5, 0x00F6") != NULL
            && strstr(summary, "info[8 * 32 + 12 + c] = sCardInfoHeaderTiles[c];") != NULL

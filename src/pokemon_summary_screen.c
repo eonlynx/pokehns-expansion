@@ -3875,6 +3875,8 @@ static void PrintPageNamesAndStats(void)
     }
     if (tcgInfo != NULL)
     {
+        SetWindowAttribute(PSS_LABEL_WINDOW_MOVES_POWER_ACC, WINDOW_PALETTE_NUM,
+            TCG_ENERGY_ICON_PALETTE_SUMMARY);
         statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, sText_TcgHpLabel, 42);
         PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, sText_TcgHpLabel, statsXPos, 1, 0, 1);
         statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, sText_TcgExpanLabel, 42);
@@ -3886,6 +3888,7 @@ static void PrintPageNamesAndStats(void)
     }
     else
     {
+        SetWindowAttribute(PSS_LABEL_WINDOW_MOVES_POWER_ACC, WINDOW_PALETTE_NUM, 6);
         statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, gText_HP4, 42);
         PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_STATS_LEFT, gText_HP4, statsXPos, 1, 0, 1);
         statsXPos = 6 + GetStringCenterAlignXOffset(FONT_NORMAL, gText_Attack3, 42);
@@ -4305,6 +4308,37 @@ static void PrintCenteredTcgMoveStatValue(u8 windowId, const u8 *text, u8 y)
     int x = whiteLeft + GetStringCenterAlignXOffset(FONT_NORMAL, text, whiteWidth);
 
     PrintTextOnWindow(windowId, text, x, y, 0, 0);
+}
+
+static void PrintCenteredTcgMoveCostValue(u8 windowId, const struct TcgAttackCost *cost, u8 y)
+{
+    const int whiteLeft = 42;
+    const int whiteWidth = 30;
+    struct TcgEnergyCostLayout layout;
+    int x;
+
+    if (cost == NULL
+     || !TcgEnergyCost_BuildLayout(cost, FONT_SMALL, whiteWidth, &layout))
+    {
+        PrintCenteredTcgMoveStatValue(windowId, sText_Dash, y);
+        return;
+    }
+
+    x = whiteLeft + (layout.width < whiteWidth ? (whiteWidth - layout.width) / 2 : 0);
+    TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTextColors[0]);
+    CopyWindowToVram(windowId, COPYWIN_GFX);
+}
+
+static void ApplySummaryCostWindowPalette(const struct TcgCardInfo *tcgInfo)
+{
+    u8 palette = (tcgInfo != NULL) ? TCG_ENERGY_ICON_PALETTE_SUMMARY : 6;
+
+    if (GetWindowAttribute(PSS_LABEL_WINDOW_MOVES_POWER_ACC, WINDOW_PALETTE_NUM) == palette)
+        return;
+
+    SetWindowAttribute(PSS_LABEL_WINDOW_MOVES_POWER_ACC, WINDOW_PALETTE_NUM, palette);
+    PutWindowTilemap(PSS_LABEL_WINDOW_MOVES_POWER_ACC);
+    ScheduleBgCopyTilemapToVram(0);
 }
 
 static void PrintInfoPageText(void)
@@ -5031,44 +5065,6 @@ static void Task_PrintBattleMoves(u8 taskId)
     data[0]++;
 }
 
-static void FormatSummaryAttackCost(const struct TcgAttackCost *cost, u8 *dst)
-{
-    u8 *ptr = dst;
-    bool8 hasAny = FALSE;
-    static const u8 sEnergyLetters[NUM_ENERGY_TYPES] = {
-        [ENERGY_GRASS] = CHAR_G,
-        [ENERGY_FIRE] = CHAR_F,
-        [ENERGY_WATER] = CHAR_W,
-        [ENERGY_LIGHTNING] = CHAR_L,
-        [ENERGY_PSYCHIC] = CHAR_P,
-        [ENERGY_FIGHTING] = CHAR_F,
-        [ENERGY_DARKNESS] = CHAR_D,
-        [ENERGY_METAL] = CHAR_M,
-        [ENERGY_COLORLESS] = CHAR_C,
-    };
-
-    StringCopy(ptr, COMPOUND_STRING("COST/"));
-    ptr += 5;
-
-    for (u32 t = 0; t < NUM_ENERGY_TYPES; t++)
-    {
-        if (cost->energyCount[t] > 0)
-        {
-            if (hasAny)
-                *(ptr)++ = CHAR_PLUS;
-            ConvertIntToDecimalStringN(ptr, cost->energyCount[t], STR_CONV_MODE_LEFT_ALIGN, 1);
-            ptr += StringLength(ptr);
-            *(ptr)++ = sEnergyLetters[t];
-            hasAny = TRUE;
-        }
-    }
-
-    if (!hasAny)
-        StringCopy(dst, COMPOUND_STRING("COST/-"));
-    else
-        *ptr = EOS;
-}
-
 static void PrintMoveNameAndPP(u8 moveIndex)
 {
     u8 pp;
@@ -5280,9 +5276,11 @@ static void PrintMoveDetails(enum Move move)
             if (cardInfo != NULL)
             {
                 const u8 *desc = GetMoveDescription(move);
+                const struct TcgAttackCost *cost = NULL;
+                struct TcgAttackCost retreatCost = {0};
                 u32 power = 0;
-                u8 costBuf[16];
-                costBuf[0] = EOS;
+
+                ApplySummaryCostWindowPalette(cardInfo);
 
                 if (move == MOVE_RETREAT)
                 {
@@ -5290,15 +5288,8 @@ static void PrintMoveDetails(enum Move move)
                     power = 0;
                     if (cardInfo->retreatCost > 0)
                     {
-                        u8 *ptr = costBuf;
-                        ConvertIntToDecimalStringN(ptr, cardInfo->retreatCost, STR_CONV_MODE_LEFT_ALIGN, 1);
-                        ptr += StringLength(ptr);
-                        *(ptr)++ = CHAR_C;
-                        *ptr = EOS;
-                    }
-                    else
-                    {
-                        StringCopy(costBuf, sText_Dash);
+                        retreatCost.energyCount[ENERGY_COLORLESS] = cardInfo->retreatCost;
+                        cost = &retreatCost;
                     }
                 }
                 else if (cardInfo->pokemonPowerId != 0 && move == MOVE_HELPING_HAND)
@@ -5306,34 +5297,28 @@ static void PrintMoveDetails(enum Move move)
                     if (cardInfo->powerDescription != NULL && cardInfo->powerDescription[0] != EOS)
                         desc = cardInfo->powerDescription;
                     power = 0;
-                    StringCopy(costBuf, sText_Dash);
                 }
                 else if (move == cardInfo->move1 && cardInfo->move1 != 0)
                 {
                     if (cardInfo->move1Description != NULL && cardInfo->move1Description[0] != EOS)
                         desc = cardInfo->move1Description;
                     power = cardInfo->move1Damage;
-                    u8 fullCost[24];
-                    FormatSummaryAttackCost(&cardInfo->move1Cost, fullCost);
-                    StringCopy(costBuf, fullCost + 5); // skip "COST/"
+                    cost = &cardInfo->move1Cost;
                 }
                 else if (move == cardInfo->move2 && cardInfo->move2 != 0)
                 {
                     if (cardInfo->move2Description != NULL && cardInfo->move2Description[0] != EOS)
                         desc = cardInfo->move2Description;
                     power = cardInfo->move2Damage;
-                    u8 fullCost[24];
-                    FormatSummaryAttackCost(&cardInfo->move2Cost, fullCost);
-                    StringCopy(costBuf, fullCost + 5); // skip "COST/"
+                    cost = &cardInfo->move2Cost;
                 }
                 else
                 {
                     power = 0;
-                    StringCopy(costBuf, sText_Dash);
                 }
 
                 FillWindowPixelRect(PSS_LABEL_WINDOW_MOVES_POWER_ACC, PIXEL_FILL(0), 40, 0, 32, 32);
-                PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, costBuf, 1);
+                PrintCenteredTcgMoveCostValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, cost, 1);
 
                 if (power == 0)
                 {
@@ -5355,6 +5340,7 @@ static void PrintMoveDetails(enum Move move)
             }
             else
             {
+                ApplySummaryCostWindowPalette(NULL);
                 PrintMovePowerAndAccuracy(move);
                 PrintTextOnWindow(windowId, GetMoveDescription(move), 6, 1, 0, 0);
             }
