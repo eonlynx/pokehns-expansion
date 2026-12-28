@@ -41,10 +41,7 @@ struct MemBlock
     u8 data[0];
 };
 
-// 0x14000 (80 KiB) fits the worst-case battle/contest/screen heap peak.
-// The old 0x1C500 size mostly reserved dead tail space for fixed contest
-// offsets that now live in ContestResources, wasting ~33 KiB of EWRAM.
-#define HEAP_SIZE 0x14000
+#define HEAP_SIZE 0x1C500
 extern u8 gHeap[HEAP_SIZE];
 
 #if TESTING || !defined(NDEBUG)

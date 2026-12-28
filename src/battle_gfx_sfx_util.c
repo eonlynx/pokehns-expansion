@@ -1632,13 +1632,7 @@ void ClearTemporarySpeciesSpriteData(enum BattlerId battler, bool32 dontClearTra
 
 bool32 AllocateMonSpritesGfx(void)
 {
-    // Position order: PlayerLeft, OpponentLeft, PlayerRight, OpponentRight.
-    // Only player positions can hold 4-frame trainer backs; opponent
-    // positions need at most 2 mon frames. Sizing each battler exactly saves
-    // 8 KiB of heap versus reserving 4 frames for all four positions.
-    static const u8 sFrameCounts[MAX_BATTLERS_COUNT] = { 4, 2, 4, 2 };
     u8 i = 0, j;
-    u32 frameOffset = 0;
 
     if (gMonSpritesGfxPtr != NULL)
         return TRUE;
@@ -1647,14 +1641,13 @@ bool32 AllocateMonSpritesGfx(void)
     if (gMonSpritesGfxPtr == NULL)
         return FALSE;
 
-    gMonSpritesGfxPtr->firstDecompressed = AllocZeroed(MON_PIC_SIZE * 12);
+    gMonSpritesGfxPtr->firstDecompressed = AllocZeroed(MON_PIC_SIZE * 4 * MAX_BATTLERS_COUNT);
     if (gMonSpritesGfxPtr->firstDecompressed == NULL)
         goto fail;
 
     for (i = 0; i < MAX_BATTLERS_COUNT; i++)
     {
-        gMonSpritesGfxPtr->spritesGfx[i] = gMonSpritesGfxPtr->firstDecompressed + frameOffset;
-        frameOffset += MON_PIC_SIZE * sFrameCounts[i];
+        gMonSpritesGfxPtr->spritesGfx[i] = gMonSpritesGfxPtr->firstDecompressed + (i * MON_PIC_SIZE * 4);
         gMonSpritesGfxPtr->templates[i] = gBattlerSpriteTemplates[i];
 
         for (j = 0; j < MAX_MON_PIC_FRAMES; j++)

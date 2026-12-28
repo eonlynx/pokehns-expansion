@@ -5508,6 +5508,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
     char *tcgMessage = ReadSourceFile("src/tcg_message.c");
     char *battleInterface = ReadSourceFile("src/battle_interface.c");
     char *gfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
+    char *mallocHeader = ReadSourceFile("include/malloc.h");
     char *textSrc = ReadSourceFile("src/text.c");
     char *moveEffects = ReadSourceFile("src/data/battle_move_effects.h");
     char *tcgSrc = ReadSourceFile("src/tcg.c");
@@ -5517,7 +5518,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
 
     Check(reshow != NULL && mainSrc != NULL && battleMessage != NULL
        && battleMessageHeader != NULL && tcgMessage != NULL
-       && battleInterface != NULL && gfxSfx != NULL
+       && battleInterface != NULL && gfxSfx != NULL && mallocHeader != NULL
        && textSrc != NULL && moveEffects != NULL
        && tcgSrc != NULL && fallbackTable != NULL && cardConstants != NULL
        && playerController != NULL,
@@ -5636,6 +5637,10 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(gfxSfx, "if (gMonSpritesGfxPtr == NULL)\n        return FALSE;") != NULL
            && strstr(gfxSfx, "fail:\n    FREE_AND_SET_NULL(gMonSpritesGfxPtr->barFontGfx);") != NULL,
               "AllocateMonSpritesGfx fails closed on heap exhaustion instead of NULL-dereferencing");
+        Check(strstr(gfxSfx, "gMonSpritesGfxPtr->firstDecompressed = AllocZeroed(MON_PIC_SIZE * 4 * MAX_BATTLERS_COUNT);") != NULL
+           && strstr(gfxSfx, "gMonSpritesGfxPtr->spritesGfx[i] = gMonSpritesGfxPtr->firstDecompressed + (i * MON_PIC_SIZE * 4);") != NULL
+           && strstr(mallocHeader, "#define HEAP_SIZE 0x1C500") != NULL,
+              "battle heap keeps the 0x1C500 budget and four mon gfx frames per battler so windows, TCG messages and five-frame trainer backs never overwrite the heap");
     }
 
     {
@@ -5774,6 +5779,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
     free(tcgMessage);
     free(battleInterface);
     free(gfxSfx);
+    free(mallocHeader);
     free(textSrc);
     free(moveEffects);
     free(tcgSrc);
