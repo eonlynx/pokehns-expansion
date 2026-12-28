@@ -41,6 +41,11 @@ void TcgEnergyIcons_LoadPalette(u8 paletteNum)
     LoadPalette(sTcgEnergyIconsPal, BG_PLTT_ID(paletteNum), PLTT_SIZE_4BPP);
 }
 
+const u16 *TcgEnergyIcons_GetPalette(void)
+{
+    return sTcgEnergyIconsPal;
+}
+
 static u32 TcgEnergyCost_TokenWidth(const struct TcgEnergyCostToken *token, u8 fontId, bool8 small)
 {
     if (token->isCount)

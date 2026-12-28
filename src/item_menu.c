@@ -546,6 +546,7 @@ enum {
     COLORID_TMHM_INFO,
     COLORID_BAG_MODE,
     COLORID_TCG_BINDER_NAME, // Bank 3: white foreground, medium gray shadow
+    COLORID_TCG_BINDER_DARK_NAME, // Bank 3: black foreground, gray shadow (white pocket)
     COLORID_NONE = 0xFF
 };
 static const u8 sFontColorTable[][3] = {
@@ -556,7 +557,8 @@ static const u8 sFontColorTable[][3] = {
     [COLORID_UNUSED]      = {TEXT_COLOR_DARK_GRAY,   TEXT_COLOR_WHITE,      TEXT_COLOR_LIGHT_GRAY},
     [COLORID_TMHM_INFO]   = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5,  TEXT_DYNAMIC_COLOR_1},
     [COLORID_BAG_MODE]    = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_DARK_GRAY},
-    [COLORID_TCG_BINDER_NAME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY}
+    [COLORID_TCG_BINDER_NAME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY},
+    [COLORID_TCG_BINDER_DARK_NAME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY}
 };
 
 static const struct WindowTemplate sDefaultBagWindows[] =
@@ -3297,13 +3299,19 @@ static void PrintPocketNames(const u8 *pocketName1, const u8 *pocketName2)
     FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
     // Binder pockets draw their names directly on the tinted header ribbon.
     fontId1 = IsBinderPocketName(pocketName1) ? FONT_NARROW : FONT_NORMAL;
-    colorId1 = IsBinderPocketName(pocketName1) ? COLORID_TCG_BINDER_NAME : COLORID_POCKET_NAME;
+    colorId1 = IsBinderPocketName(pocketName1)
+        ? ((pocketName1 == gPocketNamesStringsTable[POCKET_BINDER_COLORLESS])
+            ? COLORID_TCG_BINDER_DARK_NAME : COLORID_TCG_BINDER_NAME)
+        : COLORID_POCKET_NAME;
     offset = GetStringCenterAlignXOffset(fontId1, pocketName1, 0x40);
     BagMenu_Print(windowId, fontId1, pocketName1, offset, 1, 0, 0, TEXT_SKIP_DRAW, colorId1);
     if (pocketName2 != NULL)
     {
         fontId2 = IsBinderPocketName(pocketName2) ? FONT_NARROW : FONT_NORMAL;
-        colorId2 = IsBinderPocketName(pocketName2) ? COLORID_TCG_BINDER_NAME : COLORID_POCKET_NAME;
+        colorId2 = IsBinderPocketName(pocketName2)
+            ? ((pocketName2 == gPocketNamesStringsTable[POCKET_BINDER_COLORLESS])
+                ? COLORID_TCG_BINDER_DARK_NAME : COLORID_TCG_BINDER_NAME)
+            : COLORID_POCKET_NAME;
         offset = GetStringCenterAlignXOffset(fontId2, pocketName2, 0x40);
         BagMenu_Print(windowId, fontId2, pocketName2, offset + 0x40, 1, 0, 0, TEXT_SKIP_DRAW, colorId2);
     }
@@ -3330,14 +3338,14 @@ static u16 GetBagPocketHeaderColor(u8 pocketId)
 {
     static const u16 sColors[TCG_COMBINED_BINDER_COUNT] =
     {
-        RGB(15, 25, 10), // Grass
-        RGB(30, 16,  6), // Fire
-        RGB(13, 18, 30), // Water
-        RGB(31, 26,  6), // Lightning
-        RGB(24,  6,  5), // Fighting
-        RGB(31, 11, 17), // Psychic
-        RGB(21, 21, 15), // Colorless
-        RGB(13, 20, 18), // Trainer
+        RGB(15, 25, 10), // Grass (energy icon)
+        RGB(30, 10,  6), // Fire (energy icon)
+        RGB( 5, 19, 31), // Water (energy icon)
+        RGB(29, 26,  6), // Lightning (energy icon)
+        RGB(25,  7, 13), // Fighting (energy icon)
+        RGB(19, 11, 28), // Psychic (energy icon)
+        RGB(31, 31, 31), // Colorless (energy icon: white)
+        RGB(13, 20, 18), // Trainer (badge teal; no energy equivalent)
     };
 
     if (pocketId < POCKET_BINDER_GRASS || pocketId > POCKET_BINDER_TRAINER)

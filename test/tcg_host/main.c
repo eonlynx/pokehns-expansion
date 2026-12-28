@@ -2414,10 +2414,13 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
     char *battleBg = ReadSourceFile("src/battle_bg.c");
     char *battleAnim = ReadSourceFile("src/battle_anim.c");
     char *gfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
+    char *energyIcons = ReadSourceFile("src/tcg_energy_icons.c");
+    char *energyIconsHeader = ReadSourceFile("include/tcg_energy_icons.h");
 
     Check(message != NULL && visual != NULL && benchUi != NULL && cardIcons != NULL
        && cursor != NULL && battleInterface != NULL && battleBg != NULL
-       && battleAnim != NULL && gfxSfx != NULL,
+       && battleAnim != NULL && gfxSfx != NULL && energyIcons != NULL
+       && energyIconsHeader != NULL,
           "Phase 4A real UI/render/icon modules are readable by the host harness");
 
     if (message != NULL && visual != NULL && benchUi != NULL && cardIcons != NULL && cursor != NULL)
@@ -2519,6 +2522,17 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
            && strstr(battleInterface, "if (UseGen4BattleUI())") != NULL
            && strstr(battleInterface, "FillSpriteRectColor(spriteId, 8, 5, 24, 11, HEALTHBOX_BG_INDEX);") != NULL,
               "UpdateLvlInHealthbox draws the plain two-letter TCG card code with caching and keeps Gen4/Gen3 paths");
+        Check(strstr(battleInterface, "static void TcgHealthboxEnergy_Draw(struct Sprite *sprite, u8 side)") != NULL
+           && strstr(battleInterface, "static const u8 textColors[3] = {3, 13, 15}; // white bg, gray digits, light shadow") != NULL
+           && strstr(battleInterface, "if (!TcgEnergyCost_BuildLayout(&cost, FONT_NARROW, 24, &layout))") != NULL
+           && strstr(battleInterface, "FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 2, 24, 11);") != NULL
+           && strstr(battleInterface, "TcgEnergyCost_DrawToWindow(winId, &layout, x, 0, textColors);") != NULL
+           && strstr(battleInterface, "sprite->invisible = right->invisible;") != NULL
+           && strstr(battleInterface, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgHealthboxEnergy_Ensure(healthboxSpriteId);") != NULL
+           && strstr(battleInterface, "if (LoadSpritePaletteWithTag(TcgEnergyIcons_GetPalette(), TAG_TCG_HEALTHBOX_ENERGY_PAL) == 0xFF)") != NULL
+           && strstr(energyIcons, "const u16 *TcgEnergyIcons_GetPalette(void)\n{\n    return sTcgEnergyIconsPal;\n}") != NULL
+           && strstr(energyIconsHeader, "const u16 *TcgEnergyIcons_GetPalette(void);") != NULL,
+              "active TCG healthboxes overlay attached Energy icons in cost format (normal first, small when too wide) and hide the overlay at zero Energy so the card code returns");
         Check(strstr(battleInterface, "struct TcgHealthboxNickCache *cache = NULL;") != NULL
            && strstr(battleInterface, "StringCopy(ptr, gText_HealthboxGender_None);") != NULL
            && strstr(battleInterface, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        struct TcgHealthboxNickCache") != NULL,
@@ -2859,10 +2873,17 @@ static void TestTcgBagBinderModesInHost(void)
            && strstr(itemMenu, "palette[10] = GetBagPocketHeaderColor(pocketId);") != NULL
            && strstr(itemMenu, "[WIN_POCKET_NAME] = {\n        .bg = 0,\n        .tilemapLeft = 4,\n        .tilemapTop = 1,\n        .width = 8,\n        .height = 2,\n        .paletteNum = 3,") != NULL
            && strstr(itemMenu, "COLORID_TCG_BINDER_NAME") != NULL
+           && strstr(itemMenu, "COLORID_TCG_BINDER_DARK_NAME") != NULL
            && strstr(itemMenu, "fontId1 = IsBinderPocketName(pocketName1) ? FONT_NARROW : FONT_NORMAL;") != NULL
-           && strstr(itemMenu, "colorId1 = IsBinderPocketName(pocketName1) ? COLORID_TCG_BINDER_NAME : COLORID_POCKET_NAME;") != NULL
+           && strstr(itemMenu, "colorId1 = IsBinderPocketName(pocketName1)\n        ? ((pocketName1 == gPocketNamesStringsTable[POCKET_BINDER_COLORLESS])\n            ? COLORID_TCG_BINDER_DARK_NAME : COLORID_TCG_BINDER_NAME)\n        : COLORID_POCKET_NAME;") != NULL
            && strstr(itemMenu, "if (pocketName2 != NULL)\n    {\n        fontId2 = IsBinderPocketName(pocketName2) ? FONT_NARROW : FONT_NORMAL;") != NULL
-           && strstr(itemMenu, "RGB(15, 25, 10), // Grass") != NULL
+           && strstr(itemMenu, "RGB(15, 25, 10), // Grass (energy icon)") != NULL
+           && strstr(itemMenu, "RGB(30, 10,  6), // Fire (energy icon)") != NULL
+           && strstr(itemMenu, "RGB( 5, 19, 31), // Water (energy icon)") != NULL
+           && strstr(itemMenu, "RGB(29, 26,  6), // Lightning (energy icon)") != NULL
+           && strstr(itemMenu, "RGB(25,  7, 13), // Fighting (energy icon)") != NULL
+           && strstr(itemMenu, "RGB(19, 11, 28), // Psychic (energy icon)") != NULL
+           && strstr(itemMenu, "RGB(31, 31, 31), // Colorless (energy icon: white)") != NULL
            && strstr(itemMenu, "RGB(13, 20, 18), // Trainer") != NULL
            && strstr(itemMenu, "CreateBagPocketTypeIcon") == NULL
            && strstr(itemMenu, "GetBagPocketTypeIcon") == NULL
@@ -6563,6 +6584,18 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
         Check(strstr(storage, "gTcgBattleState.pcCustomBox = StorageGetCurrentBox();\n            SaveBoxesToCustomDecks();") != NULL
            && strstr(storage, "GoToBagMenu(ITEMMENULOCATION_PCBOX,\n            Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS,\n            CB2_ReturnToPokeStorage);") != NULL,
               "ADD CARDS syncs the target custom box and opens the binder pocket in TCG");
+        Check(strstr(storage, "#define TAG_TCG_DISCARD_TINT_PAL 55270") != NULL
+           && strstr(storage, "static const u16 sTcgDiscardTintPal[16] =") != NULL
+           && strstr(storage, "static bool32 ShouldBoxmonSpriteBeDiscarded(u32 boxId, u32 boxPosition)") != NULL
+           && strstr(storage, "if (!Tcg_IsModeEnabled() || !gMain.inBattle)\n        return FALSE;") != NULL
+           && strstr(storage, "return (copyIdx <= remainingInDeck + discardCount);") != NULL
+           && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(boxId, boxPosition))\n                        CreateTcgDiscardTintSprite(sStorage->boxMonsSprites[count]);") != NULL
+           && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(StorageGetCurrentBox(), boxPosition))\n                CreateTcgDiscardTintSprite(sStorage->boxMonsSprites[boxPosition]);") != NULL
+           && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(sStorage->incomingBoxId, boxPosition))\n                    CreateTcgDiscardTintSprite(sStorage->boxMonsSprites[boxPosition]);") != NULL
+           && strstr(storage, "if (spriteId < MAX_SPRITES)\n        DestroyTcgDiscardTintForParent(spriteId);") != NULL
+           && strstr(storage, "sprite->oam.tileNum = parent->oam.tileNum;") != NULL
+           && strstr(storage, ".objMode = ST_OAM_OBJ_BLEND,") != NULL,
+              "in-battle deck view applies a semi-transparent red silhouette tint only to card copies counted in the discard pile, on top of their normal used-card transparency");
     }
 
     if (tcgSrc != NULL && tcgHeader != NULL)

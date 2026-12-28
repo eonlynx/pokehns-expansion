@@ -6234,6 +6234,137 @@ static void CreateMovingMonIcon(void)
         sStorage->movingMonSprite->callback = SpriteCB_HeldMon;
 }
 
+#define TAG_TCG_DISCARD_TINT_PAL 55270
+
+static const u16 sTcgDiscardTintPal[16] =
+{
+    0,
+    RGB(31, 0, 0), RGB(31, 0, 0), RGB(31, 0, 0), RGB(31, 0, 0),
+    RGB(31, 0, 0), RGB(31, 0, 0), RGB(31, 0, 0), RGB(31, 0, 0),
+    RGB(31, 0, 0), RGB(31, 0, 0), RGB(31, 0, 0), RGB(31, 0, 0),
+    RGB(31, 0, 0), RGB(31, 0, 0), RGB(31, 0, 0),
+};
+
+static void SpriteCB_TcgDiscardTint(struct Sprite *sprite)
+{
+    u8 parentId = (u8)sprite->data[0];
+    struct Sprite *parent;
+
+    if (parentId >= MAX_SPRITES || !gSprites[parentId].inUse)
+    {
+        DestroySprite(sprite);
+        return;
+    }
+    parent = &gSprites[parentId];
+    sprite->x = parent->x;
+    sprite->y = parent->y;
+    sprite->x2 = parent->x2;
+    sprite->y2 = parent->y2;
+    sprite->oam.tileNum = parent->oam.tileNum;
+    sprite->oam.priority = parent->oam.priority;
+    sprite->subpriority = parent->subpriority;
+    sprite->hFlip = parent->hFlip;
+    sprite->vFlip = parent->vFlip;
+    sprite->invisible = parent->invisible;
+}
+
+static const struct OamData sTcgDiscardTintOam =
+{
+    .y = 0,
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_BLEND,
+    .mosaic = FALSE,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(32x32),
+    .x = 0,
+    .matrixNum = 0,
+    .size = SPRITE_SIZE(32x32),
+    .tileNum = 0,
+    .priority = 0,
+    .paletteNum = 0,
+    .affineParam = 0,
+};
+
+static const struct SpriteTemplate sTcgDiscardTintTemplate =
+{
+    .tileTag = GFXTAG_MON_ICON,
+    .paletteTag = TAG_TCG_DISCARD_TINT_PAL,
+    .oam = &sTcgDiscardTintOam,
+    .callback = SpriteCB_TcgDiscardTint,
+};
+
+static void DestroyTcgDiscardTintForParent(u8 parentId)
+{
+    u32 i;
+
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse
+         && gSprites[i].callback == SpriteCB_TcgDiscardTint
+         && (u8)gSprites[i].data[0] == parentId)
+            DestroySprite(&gSprites[i]);
+    }
+}
+
+static void CreateTcgDiscardTintSprite(struct Sprite *parent)
+{
+    u8 parentId, spriteId;
+
+    if (!Tcg_IsModeEnabled() || parent == NULL)
+        return;
+    parentId = (u8)(parent - gSprites);
+    if (parentId >= MAX_SPRITES)
+        return;
+    for (spriteId = 0; spriteId < MAX_SPRITES; spriteId++)
+    {
+        if (gSprites[spriteId].inUse
+         && gSprites[spriteId].callback == SpriteCB_TcgDiscardTint
+         && (u8)gSprites[spriteId].data[0] == parentId)
+            return;
+    }
+    if (LoadSpritePaletteWithTag(sTcgDiscardTintPal, TAG_TCG_DISCARD_TINT_PAL) == 0xFF)
+        return;
+    spriteId = CreateSpriteUnchecked(&sTcgDiscardTintTemplate, parent->x, parent->y, parent->subpriority);
+    if (spriteId >= MAX_SPRITES)
+        return;
+    gSprites[spriteId].data[0] = parentId;
+    gSprites[spriteId].oam.tileNum = parent->oam.tileNum;
+    SpriteCB_TcgDiscardTint(&gSprites[spriteId]);
+}
+
+static bool32 ShouldBoxmonSpriteBeDiscarded(u32 boxId, u32 boxPosition)
+{
+    u16 cardId;
+    u32 copyIdx = 0, remainingInDeck = 0, discardCount = 0;
+    u32 pos, i;
+
+    if (!Tcg_IsModeEnabled() || !gMain.inBattle)
+        return FALSE;
+    cardId = (u16)(GetBoxMonDataAt(boxId, boxPosition, MON_DATA_EXP) & 0xFFFF);
+    if (cardId == 0 || GetTcgCardInfo(cardId) == NULL)
+        return FALSE;
+
+    for (pos = 0; pos <= boxPosition; pos++)
+    {
+        u16 cId = (u16)(GetBoxMonDataAt(boxId, pos, MON_DATA_EXP) & 0xFFFF);
+        if (cId == cardId)
+            copyIdx++;
+    }
+    for (i = 0; i < gTcgBattleState.playerDeckRemainingCount; i++)
+    {
+        if (gTcgBattleState.playerDeckRemaining[i] == cardId)
+            remainingInDeck++;
+    }
+    if (copyIdx <= remainingInDeck)
+        return FALSE;
+    for (i = 0; i < gTcgBattleState.playerDiscardCount; i++)
+    {
+        if (gTcgBattleState.playerDiscardPile[i] == cardId)
+            discardCount++;
+    }
+    return (copyIdx <= remainingInDeck + discardCount);
+}
+
 static bool32 ShouldBoxmonSpriteBeTransparent(u32 boxId, u32 boxPosition)
 {
     if (Tcg_IsModeEnabled())
@@ -6338,6 +6469,8 @@ static void InitBoxMonSprites(u8 boxId)
 
                     ApplyTcgTrainerCardBoxIcon(sStorage->boxMonsSprites[count],
                         GetBoxMonDataAt(boxId, boxPosition, MON_DATA_EXP));
+                    if (ShouldBoxmonSpriteBeDiscarded(boxId, boxPosition))
+                        CreateTcgDiscardTintSprite(sStorage->boxMonsSprites[count]);
                 }
             }
             else
@@ -6374,6 +6507,8 @@ static void CreateBoxMonIconAtPos(u8 boxPosition)
 
             ApplyTcgTrainerCardBoxIcon(sStorage->boxMonsSprites[boxPosition],
                 GetCurrentBoxMonData(boxPosition, MON_DATA_EXP));
+            if (ShouldBoxmonSpriteBeDiscarded(StorageGetCurrentBox(), boxPosition))
+                CreateTcgDiscardTintSprite(sStorage->boxMonsSprites[boxPosition]);
         }
     }
 }
@@ -6493,6 +6628,8 @@ static u8 CreateBoxMonIconsInColumn(u8 column, u16 distance, s16 speed)
                 {
                     sStorage->boxMonsSprites[boxPosition]->sScrollInDestX = xDest + TCG_ITEM_ICON_OFFSET_X;
                 }
+                if (ShouldBoxmonSpriteBeDiscarded(sStorage->incomingBoxId, boxPosition))
+                    CreateTcgDiscardTintSprite(sStorage->boxMonsSprites[boxPosition]);
                 iconsCreated++;
             }
         }
@@ -7169,6 +7306,10 @@ static struct Sprite *CreateMonIconSprite(u16 species, u32 personality, s16 x, s
 
 static void DestroyBoxMonIcon(struct Sprite *sprite)
 {
+    u8 spriteId = (u8)(sprite - gSprites);
+
+    if (spriteId < MAX_SPRITES)
+        DestroyTcgDiscardTintForParent(spriteId);
     RemoveSpeciesFromIconList(sprite->data[0]);
     DestroySprite(sprite);
 }

@@ -24,6 +24,7 @@
 #include "pokemon_icon.h"
 #include "tcg.h"
 #include "tcg_bench_ui.h"
+#include "tcg_energy_icons.h"
 #include "trig.h"
 #include "data.h"
 #include "pokemon_summary_screen.h"
@@ -1068,6 +1069,208 @@ static void TcgHealthboxCardCache_Reset(void)
     sTcgHealthboxCardCacheInitialized = TRUE;
 }
 
+// Active-Pokemon attached Energy display: an opaque 32x16 OAM sprite laid over
+// the right healthbox text slot. With zero Energy it stays hidden so the card
+// code remains visible; once any Energy is attached it covers the card code
+// with the healthbox white and prints the cost-style icons (small icons when
+// the full 10px icons do not fit 24px).
+#define TAG_TCG_HEALTHBOX_ENERGY_PAL        0xD7E0
+#define TAG_TCG_HEALTHBOX_ENERGY_TILE(side) (0xD7E1 + (side))
+
+static const u8 sTcgHealthboxEnergyBlankGfx[8 * TILE_SIZE_4BPP] = {0};
+
+static const struct OamData sTcgHealthboxEnergyOam =
+{
+    .y = 0,
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .mosaic = FALSE,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(32x16),
+    .matrixNum = 0,
+    .size = SPRITE_SIZE(32x16),
+    .tileNum = 0,
+    .priority = 1,
+    .paletteNum = 0,
+    .affineParam = 0,
+};
+
+static struct SpriteTemplate sTcgHealthboxEnergyTemplates[NUM_BATTLE_SIDES];
+static EWRAM_DATA u8 sTcgHealthboxEnergySpriteIds[NUM_BATTLE_SIDES];
+static EWRAM_DATA bool8 sTcgHealthboxEnergySheetLoaded[NUM_BATTLE_SIDES];
+static EWRAM_DATA bool8 sTcgHealthboxEnergyIdsInitialized;
+
+static void TcgHealthboxEnergy_Draw(struct Sprite *sprite, u8 side)
+{
+    static const u8 textColors[3] = {3, 13, 15}; // white bg, gray digits, light shadow
+    struct WindowTemplate winTemplate =
+    {
+        .bg = 0,
+        .tilemapLeft = 0,
+        .tilemapTop = 0,
+        .width = 4,
+        .height = 2,
+        .paletteNum = 0,
+        .baseBlock = 0,
+    };
+    struct TcgAttackCost cost;
+    struct TcgEnergyCostLayout layout;
+    u16 winId;
+    u8 i;
+    s16 x;
+
+    for (i = 0; i < NUM_ENERGY_TYPES; i++)
+        cost.energyCount[i] = gTcgBattleState.slotEnergyByType[side][0][i];
+    if (!TcgEnergyCost_BuildLayout(&cost, FONT_NARROW, 24, &layout))
+        return;
+    winId = AddWindow(&winTemplate);
+    if (winId == WINDOW_NONE)
+        return;
+    FillWindowPixelBuffer(winId, PIXEL_FILL(0));
+    // The sprite is positioned two pixels above the healthbox text slot, so
+    // the opaque white band covers the 24x11 card-code rectangle exactly.
+    FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 2, 24, 11);
+    x = (layout.width < 24) ? (24 - layout.width) / 2 : 0;
+    TcgEnergyCost_DrawToWindow(winId, &layout, x, 0, textColors);
+    // Keep the 32x16 sprite transparent above and below the 24x11 text slot;
+    // the glyph cell's white background can extend past the slot's 11 rows.
+    FillWindowPixelRect(winId, PIXEL_FILL(0), 0, 0, 32, 2);
+    FillWindowPixelRect(winId, PIXEL_FILL(0), 0, 13, 32, 3);
+    CpuCopy32((u8 *)GetWindowAttribute(winId, WINDOW_TILE_DATA),
+              (void *)(OBJ_VRAM0 + sprite->oam.tileNum * TILE_SIZE_4BPP),
+              8 * TILE_SIZE_4BPP);
+    RemoveWindow(winId);
+}
+
+static void SpriteCB_TcgHealthboxEnergy(struct Sprite *sprite)
+{
+    u8 side = (u8)sprite->data[1];
+    u8 rightId = (u8)sprite->data[0];
+    struct Sprite *right;
+    u16 lo = 0, hi = 0;
+    u8 last, total = 0, i, regionX;
+
+    if (side >= NUM_BATTLE_SIDES || rightId >= MAX_SPRITES || !gSprites[rightId].inUse)
+    {
+        sprite->invisible = TRUE;
+        return;
+    }
+    right = &gSprites[rightId];
+    regionX = (side == B_SIDE_PLAYER) ? 8 : 0;
+    sprite->x = right->x + right->x2 + right->centerToCornerVecX + regionX - sprite->centerToCornerVecX;
+    sprite->y = right->y + right->y2 + right->centerToCornerVecY + 3 - sprite->centerToCornerVecY;
+    sprite->oam.priority = right->oam.priority;
+    sprite->subpriority = (right->subpriority < 255) ? right->subpriority + 1 : 255;
+
+    for (i = 0; i < 8; i++)
+    {
+        u8 c = gTcgBattleState.slotEnergyByType[side][0][i];
+        if (c > 9)
+            c = 9;
+        total += c;
+        if (i < 4)
+            lo |= (u16)c << (i * 4);
+        else
+            hi |= (u16)c << ((i - 4) * 4);
+    }
+    last = gTcgBattleState.slotEnergyByType[side][0][8];
+    if (last > 9)
+        last = 9;
+    total += last;
+
+    if ((u16)sprite->data[2] != lo || (u16)sprite->data[3] != hi || (u16)sprite->data[4] != last)
+    {
+        sprite->data[2] = (s16)lo;
+        sprite->data[3] = (s16)hi;
+        sprite->data[4] = (s16)last;
+        if (total != 0)
+            TcgHealthboxEnergy_Draw(sprite, side);
+    }
+    if (total == 0)
+    {
+        sprite->invisible = TRUE;
+        return;
+    }
+    sprite->invisible = right->invisible;
+}
+
+static void TcgHealthboxEnergy_Reset(void)
+{
+    u32 side;
+
+    for (side = 0; side < NUM_BATTLE_SIDES; side++)
+    {
+        u8 spriteId = sTcgHealthboxEnergySpriteIds[side];
+
+        if (sTcgHealthboxEnergyIdsInitialized && spriteId < MAX_SPRITES && gSprites[spriteId].inUse)
+            DestroySprite(&gSprites[spriteId]);
+        sTcgHealthboxEnergySpriteIds[side] = MAX_SPRITES;
+        sTcgHealthboxEnergySheetLoaded[side] = FALSE;
+        FreeSpriteTilesByTag(TAG_TCG_HEALTHBOX_ENERGY_TILE(side));
+    }
+    FreeSpritePaletteByTag(TAG_TCG_HEALTHBOX_ENERGY_PAL);
+    sTcgHealthboxEnergyIdsInitialized = TRUE;
+}
+
+static void TcgHealthboxEnergy_Ensure(u8 healthboxSpriteId)
+{
+    enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
+    enum BattlerId activePlayer = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+    enum BattlerId activeOpponent = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
+    u8 side, rightId, spriteId;
+    u16 tag;
+    struct SpriteTemplate *tpl;
+
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+    if (battler == activePlayer)
+        side = B_SIDE_PLAYER;
+    else if (battler == activeOpponent)
+        side = B_SIDE_OPPONENT;
+    else
+        return;
+    if (sTcgHealthboxEnergyIdsInitialized
+     && sTcgHealthboxEnergySpriteIds[side] < MAX_SPRITES
+     && gSprites[sTcgHealthboxEnergySpriteIds[side]].inUse)
+        return;
+    rightId = gSprites[healthboxSpriteId].oam.affineParam;
+    if (rightId >= MAX_SPRITES || !gSprites[rightId].inUse)
+        return;
+    if (LoadSpritePaletteWithTag(TcgEnergyIcons_GetPalette(), TAG_TCG_HEALTHBOX_ENERGY_PAL) == 0xFF)
+        return;
+    tag = TAG_TCG_HEALTHBOX_ENERGY_TILE(side);
+    if (!sTcgHealthboxEnergySheetLoaded[side])
+    {
+        struct SpriteSheet sheet;
+
+        sheet.data = sTcgHealthboxEnergyBlankGfx;
+        sheet.size = sizeof(sTcgHealthboxEnergyBlankGfx);
+        sheet.tag = tag;
+        LoadSpriteSheet(&sheet);
+        sTcgHealthboxEnergySheetLoaded[side] = TRUE;
+    }
+    tpl = &sTcgHealthboxEnergyTemplates[side];
+    tpl->tileTag = tag;
+    tpl->paletteTag = TAG_TCG_HEALTHBOX_ENERGY_PAL;
+    tpl->oam = &sTcgHealthboxEnergyOam;
+    tpl->anims = NULL;
+    tpl->images = NULL;
+    tpl->affineAnims = NULL;
+    tpl->callback = SpriteCB_TcgHealthboxEnergy;
+    spriteId = CreateSprite(tpl, 0, 0, 2);
+    if (spriteId >= MAX_SPRITES)
+        return;
+    gSprites[spriteId].data[0] = rightId;
+    gSprites[spriteId].data[1] = side;
+    gSprites[spriteId].data[2] = 0;
+    gSprites[spriteId].data[3] = 0;
+    gSprites[spriteId].data[4] = 0;
+    gSprites[spriteId].invisible = TRUE;
+    sTcgHealthboxEnergySpriteIds[side] = spriteId;
+    sTcgHealthboxEnergyIdsInitialized = TRUE;
+    SpriteCB_TcgHealthboxEnergy(&gSprites[spriteId]);
+}
+
 // Same flicker class as the healthbox nickname: the bench HP label sprite is
 // cleared and redrawn on every UpdateTcgBenchHealthboxes() call. During
 // animations that function runs repeatedly, so mid-frame VRAM clears can tear
@@ -1107,6 +1310,7 @@ void TcgBattle_ResetSpriteRuntimeState(void)
     TcgHealthboxNickCache_Reset();
     TcgHealthboxCardCache_Reset();
     TcgBenchHpTextCache_Reset();
+    TcgHealthboxEnergy_Reset();
     TcgHpAnim_Reset();
     for (u8 b = 0; b < MAX_BATTLERS_COUNT; b++)
     {
@@ -1150,6 +1354,7 @@ void TcgBattle_ResetAllRuntimeState(void)
     TcgHealthboxNickCache_Reset();
     TcgHealthboxCardCache_Reset();
     TcgBenchHpTextCache_Reset();
+    TcgHealthboxEnergy_Reset();
     TcgHpAnim_Reset();
     sTcgBenchIconDirtyMask = 0;
     for (u8 b = 0; b < MAX_BATTLERS_COUNT; b++)
@@ -2158,6 +2363,9 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
     enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
     u32 spriteId = gSprites[healthboxSpriteId].oam.affineParam;
     bool8 tcgCardText = FALSE;
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgHealthboxEnergy_Ensure(healthboxSpriteId);
 
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
     {
