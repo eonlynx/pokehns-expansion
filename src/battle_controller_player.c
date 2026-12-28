@@ -5387,8 +5387,8 @@ static void TcgMoveSelectionDisplayMoveNames(enum BattlerId battler)
 static void TcgMoveSelectionDisplayPpString(enum BattlerId battler)
 {
     // VS. palette battle window colors on the dedicated energy icon bank:
-    // index 14 is white (window fill), 13 dark gray foreground, 15 light gray shadow.
-    static const u8 sCostTextColors[3] = {14, 13, 15};
+    // index 3 is white (window fill), 13 dark gray foreground, 15 light gray shadow.
+    static const u8 sCostTextColors[3] = {3, 13, 15};
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
     bool8 bench = (sTcgBenchMoveSlot < PARTY_SIZE);
     u8 slot = gMoveSelectionCursor[battler];
@@ -5402,6 +5402,7 @@ static void TcgMoveSelectionDisplayPpString(enum BattlerId battler)
     struct TcgAttackCost retreatCost = {0};
     struct TcgEnergyCostLayout layout;
     const u8 *fallback = sText_Dash;
+    bool8 showAbility = FALSE;
     u32 windowWidth;
 
     (void)puppetMaster;
@@ -5425,9 +5426,9 @@ static void TcgMoveSelectionDisplayPpString(enum BattlerId battler)
             fallback = sText_Free;
         }
     }
-    else if (move == MOVE_HELPING_HAND)
+    else if (move == MOVE_HELPING_HAND && info != NULL && info->pokemonPowerId != 0)
     {
-        fallback = sText_Dash;
+        showAbility = TRUE;
     }
     else if (info != NULL && move == info->move1)
     {
@@ -5448,9 +5449,11 @@ static void TcgMoveSelectionDisplayPpString(enum BattlerId battler)
     // can repurpose BG palette 8 for the battler-on-BG layer, so always refresh
     // the energy icon palette before redrawing the cost window.
     TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
-    FillWindowPixelBuffer(B_WIN_PP, BattleGetWindowFillValue(B_WIN_PP));
+    FillWindowPixelBuffer(B_WIN_PP, PIXEL_FILL(3));
     windowWidth = WindowWidthPx(B_WIN_PP);
-    if (cost != NULL && TcgEnergyCost_BuildLayout(cost, FONT_NARROW, windowWidth, &layout))
+    if (showAbility)
+        TcgAbilityIcon_DrawToWindow(B_WIN_PP, 0, 3);
+    else if (cost != NULL && TcgEnergyCost_BuildLayout(cost, FONT_NARROW, windowWidth, &layout))
         TcgEnergyCost_DrawToWindow(B_WIN_PP, &layout, 0, 1, sCostTextColors);
     else
         AddTextPrinterParameterized4(B_WIN_PP, FONT_NARROW, 0, 1, 0, 0,

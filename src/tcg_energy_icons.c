@@ -27,8 +27,14 @@
 #define TCG_ENERGY_ICON_SMALL_HEIGHT        8
 #define TCG_ENERGY_ICON_SPACING             1
 
+// Wider special pseudo-energy badge used for Ability/Pokemon Power moves.
+// Source PNG is 32x16 (4x2 tiles); only the top 32x11 rows hold the badge.
+#define TCG_ABILITY_ICON_SRC_WIDTH          32
+#define TCG_ABILITY_ICON_SRC_HEIGHT         16
+
 static const u8 sTcgEnergyIconsGfx[] = INCBIN_U8("graphics/types/energy_icons.4bpp");
 static const u16 sTcgEnergyIconsPal[] = INCBIN_U16("graphics/types/energy_icons.gbapal");
+static const u8 sTcgAbilityIconGfx[] = INCBIN_U8("graphics/types/ability.4bpp");
 
 void TcgEnergyIcons_LoadPalette(u8 paletteNum)
 {
@@ -188,4 +194,11 @@ void TcgEnergyCost_DrawToWindow(u8 windowId, const struct TcgEnergyCostLayout *l
         if (i + 1 < layout->count)
             cursorX += TCG_ENERGY_ICON_SPACING;
     }
+}
+
+void TcgAbilityIcon_DrawToWindow(u8 windowId, s16 x, s16 y)
+{
+    BlitBitmapRectToWindow(windowId, sTcgAbilityIconGfx, 0, 0,
+        TCG_ABILITY_ICON_SRC_WIDTH, TCG_ABILITY_ICON_SRC_HEIGHT,
+        x, y, TCG_ABILITY_ICON_WIDTH, TCG_ABILITY_ICON_HEIGHT);
 }

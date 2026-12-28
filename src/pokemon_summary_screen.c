@@ -243,6 +243,7 @@ static const u8 *GetTcgCardRarity(const struct TcgCardInfo *info);
 static void PrintTcgSkillsStats(const struct TcgCardInfo *info);
 static void PrintTcgSkillsExp(const struct TcgCardInfo *info);
 static void PrintTcgMoveCost(u8 windowId, const struct TcgAttackCost *cost, u8 y);
+static void PrintTcgAbilityIcon(u8 windowId, u8 y);
 static void PrintTcgMoveDamage(u8 windowId, u32 damage, u8 y);
 static void CopyMonToSummaryStruct(struct Pokemon *);
 static bool8 ExtractMonDataToSummaryStruct(struct Pokemon *);
@@ -831,6 +832,9 @@ static const u8 sTextColors[][3] =
     {0, 5, 6},
     {0, 7, 8}
 };
+// Palette bank 9 also holds the energy/ability icons, where index 2 is the
+// Ability badge fill. Keep TCG cost/damage text on index 15 for its shadow.
+static const u8 sTcgSummaryCostTextColors[3] = {0, 1, 15};
 
 static const u8 sButtons_Gfx[][4 * TILE_SIZE_4BPP] = {
     INCBIN_U8("graphics/summary_screen/a_button.4bpp"),
@@ -4316,8 +4320,23 @@ static void PrintTcgMoveCost(u8 windowId, const struct TcgAttackCost *cost, u8 y
     if (cost != NULL && TcgEnergyCost_BuildLayout(cost, FONT_SMALL, 32, &layout))
     {
         x = areaLeft + ((layout.width < areaWidth) ? (areaWidth - layout.width) / 2 : 0);
-        TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTextColors[0]);
+        TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTcgSummaryCostTextColors);
     }
+    CopyWindowToVram(windowId, COPYWIN_GFX);
+}
+
+static void PrintTcgAbilityIcon(u8 windowId, u8 y)
+{
+    const int areaLeft = 4;
+    const int areaWidth = 34;
+    u32 x;
+
+    if (windowId >= WINDOWS_MAX)
+        return;
+
+    FillWindowPixelRect(windowId, PIXEL_FILL(0), 0, y - 1, WindowWidthPx(windowId), 16);
+    x = areaLeft + ((TCG_ABILITY_ICON_WIDTH < areaWidth) ? (areaWidth - TCG_ABILITY_ICON_WIDTH) / 2 : 0);
+    TcgAbilityIcon_DrawToWindow(windowId, x, y + 2);
     CopyWindowToVram(windowId, COPYWIN_GFX);
 }
 
@@ -4344,7 +4363,8 @@ static void PrintTcgMoveDamage(u8 windowId, u32 damage, u8 y)
         text = gStringVar1;
     }
     x = GetStringCenterAlignXOffset(FONT_NORMAL, text, windowWidth);
-    PrintTextOnWindow(windowId, text, x, y, 0, 0);
+    AddTextPrinterParameterized4(windowId, FONT_NORMAL, x, y, 0, 0,
+                                 sTcgSummaryCostTextColors, 0, text);
 }
 
 static void PrintCenteredTcgMoveStatValue(u8 windowId, const u8 *text, u8 y)
@@ -4353,7 +4373,8 @@ static void PrintCenteredTcgMoveStatValue(u8 windowId, const u8 *text, u8 y)
     const int whiteWidth = 30;
     int x = whiteLeft + GetStringCenterAlignXOffset(FONT_NORMAL, text, whiteWidth);
 
-    PrintTextOnWindow(windowId, text, x, y, 0, 0);
+    AddTextPrinterParameterized4(windowId, FONT_NORMAL, x, y, 0, 0,
+                                 sTcgSummaryCostTextColors, 0, text);
 }
 
 static void PrintCenteredTcgMoveCostValue(u8 windowId, const struct TcgAttackCost *cost, u8 y)
@@ -4371,7 +4392,7 @@ static void PrintCenteredTcgMoveCostValue(u8 windowId, const struct TcgAttackCos
     }
 
     x = whiteLeft + (layout.width < whiteWidth ? (whiteWidth - layout.width) / 2 : 0);
-    TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTextColors[0]);
+    TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTcgSummaryCostTextColors);
     CopyWindowToVram(windowId, COPYWIN_GFX);
 }
 
@@ -5133,7 +5154,7 @@ static void PrintMoveNameAndPP(u8 moveIndex)
             const u8 *pName = (cardInfo->powerName != NULL && cardInfo->powerName[0] != EOS) ? cardInfo->powerName : sText_AbilityHeader;
 
             PrintTextOnWindowToFit(moveNameWindowId, pName, 0, y, 0, 1);
-            PrintTcgMoveCost(costWindowId, NULL, y);
+            PrintTcgAbilityIcon(costWindowId, y);
             PrintTcgMoveDamage(damageWindowId, 0, y);
             return;
         }

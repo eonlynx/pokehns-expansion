@@ -12,6 +12,9 @@
 
 #define TCG_ENERGY_COST_MAX_TOKENS (NUM_ENERGY_TYPES * 2)
 
+#define TCG_ABILITY_ICON_WIDTH  32
+#define TCG_ABILITY_ICON_HEIGHT 11
+
 struct TcgEnergyCostToken
 {
     u8 isCount;     // 0 = energy icon, 1 = xN count digit
@@ -36,5 +39,6 @@ bool8 TcgEnergyCost_BuildLayoutWithSize(const struct TcgAttackCost *cost, u8 fon
                                         bool8 forceSmall, struct TcgEnergyCostLayout *layout);
 void TcgEnergyCost_DrawToWindow(u8 windowId, const struct TcgEnergyCostLayout *layout,
                                 s16 x, s16 y, const u8 *textColors);
+void TcgAbilityIcon_DrawToWindow(u8 windowId, s16 x, s16 y);
 
 #endif // GUARD_TCG_ENERGY_ICONS_H

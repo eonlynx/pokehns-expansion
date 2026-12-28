@@ -3333,20 +3333,24 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_SUMMARY);") != NULL
            && strstr(summary, "if (cardInfo == NULL && B_SHOW_CATEGORY_ICON == TRUE)\n                ShowCategoryIcon") != NULL
            && strstr(summary, "static void PrintTcgMoveCost(u8 windowId, const struct TcgAttackCost *cost, u8 y)") != NULL
+           && strstr(summary, "static void PrintTcgAbilityIcon(u8 windowId, u8 y)") != NULL
+           && strstr(summary, "TcgAbilityIcon_DrawToWindow(windowId, x, y + 2);") != NULL
+           && strstr(summary, "PrintTcgAbilityIcon(costWindowId, y);") != NULL
+           && strstr(summary, "static const u8 sTcgSummaryCostTextColors[3] = {0, 1, 15};") != NULL
            && strstr(summary, "const int areaLeft = 4;") != NULL
            && strstr(summary, "const int areaWidth = 34;") != NULL
            && strstr(summary, "FillWindowPixelRect(windowId, PIXEL_FILL(0), 0, y - 1, WindowWidthPx(windowId), 16);") != NULL
            && strstr(summary, "TcgEnergyCost_BuildLayout(cost, FONT_SMALL, 32, &layout)") != NULL
-           && strstr(summary, "TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTextColors[0]);") != NULL
+           && strstr(summary, "TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTcgSummaryCostTextColors);") != NULL
            && strstr(summary, "CopyWindowToVram(windowId, COPYWIN_GFX);") != NULL
            && strstr(summary, "static void PrintTcgMoveDamage(u8 windowId, u32 damage, u8 y)") != NULL
            && strstr(summary, "text = gText_TwoDashes;") != NULL
            && strstr(summary, "ConvertIntToDecimalStringN(gStringVar1, damage, STR_CONV_MODE_LEFT_ALIGN, 3);") != NULL
            && strstr(summary, "x = GetStringCenterAlignXOffset(FONT_NORMAL, text, windowWidth);") != NULL
-           && strstr(summary, "PrintTextOnWindow(windowId, text, x, y, 0, 0);") != NULL
+           && strstr(summary, "AddTextPrinterParameterized4(windowId, FONT_NORMAL, x, y, 0, 0,\n                                 sTcgSummaryCostTextColors, 0, text);") != NULL
            && strstr(summary, "static void PrintCenteredTcgMoveCostValue(u8 windowId, const struct TcgAttackCost *cost, u8 y)") != NULL
            && strstr(summary, "!TcgEnergyCost_BuildLayout(cost, FONT_SMALL, whiteWidth, &layout)") != NULL
-           && strstr(summary, "TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTextColors[0]);") != NULL
+           && strstr(summary, "TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTcgSummaryCostTextColors);") != NULL
            && strstr(summary, "PrintCenteredTcgMoveCostValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, cost, 1);") != NULL
            && strstr(summary, "static void ApplySummaryCostWindowPalette(const struct TcgCardInfo *tcgInfo)") != NULL
            && strstr(summary, "SetWindowAttribute(PSS_LABEL_WINDOW_MOVES_POWER_ACC, WINDOW_PALETTE_NUM,\n            TCG_ENERGY_ICON_PALETTE_SUMMARY);") != NULL
@@ -5982,19 +5986,26 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(playerController, "MoveSelectionDisplayMoveType(battler);\n        return;") != NULL,
               "TCG move info shows only the description and formats right panel as COST/ and DAMAGE/ plus effectiveness icon, with -- when there is no damage");
 
-        Check(strstr(playerController, "FillWindowPixelBuffer(B_WIN_PP, BattleGetWindowFillValue(B_WIN_PP));") != NULL
-           && strstr(playerController, "static const u8 sCostTextColors[3] = {14, 13, 15};") != NULL
+        Check(strstr(playerController, "FillWindowPixelBuffer(B_WIN_PP, PIXEL_FILL(3));") != NULL
+           && strstr(playerController, "static const u8 sCostTextColors[3] = {3, 13, 15};") != NULL
+           && strstr(playerController, "showAbility = TRUE;") != NULL
+           && strstr(playerController, "TcgAbilityIcon_DrawToWindow(B_WIN_PP, 0, 3);") != NULL
            && strstr(playerController, "TcgEnergyCost_BuildLayout(cost, FONT_NARROW, windowWidth, &layout)") != NULL
            && strstr(playerController, "TcgEnergyCost_DrawToWindow(B_WIN_PP, &layout, 0, 1, sCostTextColors);") != NULL
            && strstr(playerController, "retreatCost.energyCount[ENERGY_COLORLESS] = rc;") != NULL
            && strstr(playerController, "FormatTcgAttackCost") == NULL
-           && strstr(playerController, "TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);\n    FillWindowPixelBuffer(B_WIN_PP, BattleGetWindowFillValue(B_WIN_PP));") != NULL
+           && strstr(playerController, "TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);\n    FillWindowPixelBuffer(B_WIN_PP, PIXEL_FILL(3));") != NULL
            && strstr(tcgMessage, "TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);") != NULL
            && strstr(playerController, "gCategoryIconSpriteId = CreateSprite(&gSpriteTemplate_CategoryIcons, 38, 64, 1);") != NULL
            && strstr(energyIconsHeader, "#define TCG_ENERGY_ICON_PALETTE_SUMMARY 9") != NULL
            && strstr(energyIconsHeader, "#define TCG_ENERGY_ICON_PALETTE_BATTLE  8") != NULL
+           && strstr(energyIconsHeader, "#define TCG_ABILITY_ICON_WIDTH  32") != NULL
+           && strstr(energyIconsHeader, "#define TCG_ABILITY_ICON_HEIGHT 11") != NULL
+           && strstr(energyIconsHeader, "void TcgAbilityIcon_DrawToWindow(u8 windowId, s16 x, s16 y);") != NULL
            && strstr(energyIcons, "static const u8 sTcgEnergyIconsGfx[] = INCBIN_U8(\"graphics/types/energy_icons.4bpp\");") != NULL
            && strstr(energyIcons, "static const u16 sTcgEnergyIconsPal[] = INCBIN_U16(\"graphics/types/energy_icons.gbapal\");") != NULL
+           && strstr(energyIcons, "static const u8 sTcgAbilityIconGfx[] = INCBIN_U8(\"graphics/types/ability.4bpp\");") != NULL
+           && strstr(energyIcons, "void TcgAbilityIcon_DrawToWindow(u8 windowId, s16 x, s16 y)\n{\n    BlitBitmapRectToWindow(windowId, sTcgAbilityIconGfx, 0, 0,\n        TCG_ABILITY_ICON_SRC_WIDTH, TCG_ABILITY_ICON_SRC_HEIGHT,\n        x, y, TCG_ABILITY_ICON_WIDTH, TCG_ABILITY_ICON_HEIGHT);\n}") != NULL
            && strstr(energyIcons, "compact = (total > 2);") != NULL
            && strstr(energyIcons, "if (compact && n > 1)\n        {\n            if (n > 9)\n                n = 9;\n            layout->tokens[layout->count].isCount = TRUE;") != NULL
            && strstr(energyIcons, "for (i = 0; i < n; i++)") != NULL
@@ -6002,8 +6013,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(energyIcons, "TCG_ENERGY_ICON_NORMAL_SECTION_SIZE + token->energyType * TCG_ENERGY_ICON_SMALL_FRAME_STRIDE") != NULL
            && strstr(energyIcons, "BlitBitmapRectToWindow(windowId, frame, 0, 0,") != NULL
            && strstr(energyIcons, "AddTextPrinterParameterized4(windowId, layout->fontId, cursorX, y, 0, 0,\n                                         textColors, TEXT_SKIP_DRAW, digit);") != NULL
-           && strstr(energyIconPal, "JASC-PAL\n0100\n16\n") != NULL
-           && strstr(energyIconPal, "49 57 49\n120 200 80\n240 82 48\n41 156 255\n239 214 49\n156 92 230\n206 57 107\n62 76 122\n126 145 163\n") != NULL,
+           && strstr(energyIconPal, "JASC-PAL\n0100\n16\n0 0 0\n0 0 0\n48 186 168\n255 255 255\n49 57 49\n120 200 80\n240 82 48\n41 156 255\n239 214 49\n156 92 230\n206 57 107\n62 76 122\n126 145 163\n74 74 74\n131 123 115\n213 213 205\n") != NULL,
               "energy cost layout expands up to two icons and compresses 3+ costs into digits plus icons, with normal icons by default and small icons when width is tight, used by battle move selection without touching vanilla move info");
 
         Check(strstr(playerController, "static u32 CheckTcgWeaknessEffectiveness(") != NULL
