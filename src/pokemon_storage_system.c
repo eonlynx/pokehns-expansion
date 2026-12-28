@@ -1427,19 +1427,11 @@ static const union AffineAnimCmd sAffineAnim_ReleaseMon_CameBack[] =
     AFFINEANIMCMD_END
 };
 
-// Same shrink-to-nothing animation as ReleaseMon at 2x speed (same total
-// scale delta over half the frames). Used when withdrawing from a custom deck.
-static const union AffineAnimCmd sAffineAnim_ReleaseMon_Withdraw[] =
-{
-    AFFINEANIMCMD_FRAME(-4, -4, 0, 60),
-    AFFINEANIMCMD_END
-};
-
 static const union AffineAnimCmd *const sAffineAnims_ReleaseMon[] =
 {
     [RELEASE_ANIM_RELEASE]   = sAffineAnim_ReleaseMon_Release,
     [RELEASE_ANIM_CAME_BACK] = sAffineAnim_ReleaseMon_CameBack,
-    [RELEASE_ANIM_WITHDRAW]  = sAffineAnim_ReleaseMon_Withdraw
+    [RELEASE_ANIM_WITHDRAW]  = sAffineAnim_ReleaseMon_Release
 };
 
 #include "data/wallpapers.h"

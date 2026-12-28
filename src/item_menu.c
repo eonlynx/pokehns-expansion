@@ -284,7 +284,6 @@ static const u8 sText_AddCardHowManyVar1[] = _("Add how many\n{STR_VAR_1}?");
 static const u8 sText_AlreadyAddedThisCard[] = _("You already added\nthis card!");
 static const u8 sText_MaxTwoCopiesOrDeckFull[] = _("Max 2 copies or\n20 cards!");
 static const u8 sText_DeckHas20Cards[] = _("This DECK has\n20 cards!");
-static const u8 sText_TcgBadgeQuantity[] = _("× {STR_VAR_1}");
 static const u8 sText_NoRoomForItems[] = _("There's no room to\nstore items.");
 static const u8 sText_CantStoreImportantItems[] = _("Important items\ncan't be stored in\nthe PC!");
 static const u8 sText_BagModeHeader[] = _("{L_BUTTON} BINDER {R_BUTTON} BAG");
@@ -516,11 +515,18 @@ static const struct ScrollArrowsTemplate sBagScrollArrowsTemplate = {
 
 static const u8 sRegisteredSelect_Gfx[] = INCBIN_U8("graphics/bag/select_button.4bpp");
 static const u8 sRegisteredSelectHold_Gfx[] = INCBIN_U8("graphics/bag/select_button_hold.4bpp");
-static const u8 sTcgCardBadgeAll_Gfx[] = INCBIN_U8("graphics/bag/select_badge.4bpp");
-static const u8 sTcgCardBadgeSome_Gfx[] = INCBIN_U8("graphics/bag/select_badge_hold.4bpp");
+// TCG Add Cards quantity badges are pre-rendered for 1 or 2 selected copies
+// (the deck copy limit) so the multiplication sign and its shadow stay pixel
+// aligned. All-selected badges are red; partial-selection badges use the
+// vanilla hold (gray) background.
+static const u8 sTcgCardBadgeAll1_Gfx[] = INCBIN_U8("graphics/bag/select_badge_1.4bpp");
+static const u8 sTcgCardBadgeAll2_Gfx[] = INCBIN_U8("graphics/bag/select_badge_2.4bpp");
+static const u8 sTcgCardBadgeSome1_Gfx[] = INCBIN_U8("graphics/bag/select_badge_hold_1.4bpp");
+static const u8 sTcgCardBadgeSome2_Gfx[] = INCBIN_U8("graphics/bag/select_badge_hold_2.4bpp");
 
-// BG palette 1 slots used only by the TCG Add Cards quantity badge. They are
-// populated in TCG mode so the badge shadow can be a darker shade of its fill.
+// BG palette 1 slots used only by the TCG Add Cards quantity badge image
+// shadows. They are populated in TCG mode so each badge shadow is a darker
+// shade of its fill color.
 enum {
     TCG_BADGE_SHADOW_RED = 7,
     TCG_BADGE_SHADOW_GREEN = 8,
@@ -540,8 +546,6 @@ enum {
     COLORID_UNUSED,
     COLORID_TMHM_INFO,
     COLORID_BAG_MODE,
-    COLORID_TCG_BADGE_ALL,
-    COLORID_TCG_BADGE_SOME,
     COLORID_NONE = 0xFF
 };
 static const u8 sFontColorTable[][3] = {
@@ -551,11 +555,7 @@ static const u8 sFontColorTable[][3] = {
     [COLORID_GRAY_CURSOR] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_GRAY, TEXT_COLOR_GREEN},
     [COLORID_UNUSED]      = {TEXT_COLOR_DARK_GRAY,   TEXT_COLOR_WHITE,      TEXT_COLOR_LIGHT_GRAY},
     [COLORID_TMHM_INFO]   = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5,  TEXT_DYNAMIC_COLOR_1},
-    [COLORID_BAG_MODE]    = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_DARK_GRAY},
-    // The quantity badge shadow is a darker shade of the badge fill instead
-    // of the light gray used by the unselected rows on the cream list.
-    [COLORID_TCG_BADGE_ALL]  = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TCG_BADGE_SHADOW_RED},
-    [COLORID_TCG_BADGE_SOME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TCG_BADGE_SHADOW_GRAY}
+    [COLORID_BAG_MODE]    = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_DARK_GRAY}
 };
 
 static const struct WindowTemplate sDefaultBagWindows[] =
@@ -1270,19 +1270,14 @@ static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
 
             if (showTcgBadge)
             {
-                // Same red/hold badge background as vanilla registered key
-                // items, without the SEL glyphs, showing selected copies.
                 bool8 allSelected = (selectedCount >= itemSlot.quantity);
-                const u8 *badgeGfx = allSelected
-                    ? sTcgCardBadgeAll_Gfx : sTcgCardBadgeSome_Gfx;
-                u8 badgeColor = allSelected
-                    ? COLORID_TCG_BADGE_ALL : COLORID_TCG_BADGE_SOME;
+                const u8 *badgeGfx;
 
+                if (allSelected)
+                    badgeGfx = (selectedCount >= 2) ? sTcgCardBadgeAll2_Gfx : sTcgCardBadgeAll1_Gfx;
+                else
+                    badgeGfx = (selectedCount >= 2) ? sTcgCardBadgeSome2_Gfx : sTcgCardBadgeSome1_Gfx;
                 BlitBitmapToWindow(windowId, badgeGfx, 96, y - 1, 24, 16);
-                ConvertIntToDecimalStringN(gStringVar1, selectedCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
-                StringExpandPlaceholders(gStringVar4, sText_TcgBadgeQuantity);
-                offset = 96 + GetStringCenterAlignXOffset(FONT_TCG_BADGE, gStringVar4, 24);
-                BagMenu_Print(windowId, FONT_TCG_BADGE, gStringVar4, offset, y - 1, 0, 0, TEXT_SKIP_DRAW, badgeColor);
             }
             else
             {

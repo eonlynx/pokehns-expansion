@@ -3827,13 +3827,14 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "[WIN_MESSAGE] = {\n        .bg = 0,\n        .tilemapLeft = 11,\n        .tilemapTop = 15,\n        .width = 18,\n        .height = 4,") != NULL
            && strstr(storage, "u8 height = (lines >= 2) ? 4 : 2;\n    u8 top = (lines >= 2) ? 15 : 17;") != NULL,
               "message box stays one line for short text and expands to two lines for wrapped/locked messages");
-        Check(strstr(storage, "// Same shrink-to-nothing animation as ReleaseMon at 2x speed (same total\n// scale delta over half the frames). Used when withdrawing from a custom deck.\nstatic const union AffineAnimCmd sAffineAnim_ReleaseMon_Withdraw[] =\n{\n    AFFINEANIMCMD_FRAME(-4, -4, 0, 60),\n    AFFINEANIMCMD_END\n};") != NULL
-           && strstr(storage, "[RELEASE_ANIM_WITHDRAW]  = sAffineAnim_ReleaseMon_Withdraw") != NULL
+        Check(strstr(storage, "[RELEASE_ANIM_WITHDRAW]  = sAffineAnim_ReleaseMon_Release") != NULL
+           && strstr(storage, "sAffineAnim_ReleaseMon_Withdraw") == NULL
+           && strstr(storage, "AFFINEANIMCMD_FRAME(-4, -4, 0, 60)") == NULL
            && strstr(storage, "if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n                SetPokeStorageTask(Task_TcgWithdrawCard);\n            else\n                SetPokeStorageTask(Task_WithdrawMon);") != NULL
            && strstr(storage, "static void Task_TcgWithdrawCard(u8 taskId)\n{\n    switch (sStorage->state)\n    {\n    case 0:\n        InitTcgWithdrawCard();") != NULL
            && strstr(storage, "    case 2:\n        ReleaseMon();\n        RefreshDisplayMonData();\n        SetPokeStorageTask(Task_PokeStorageMain);\n        break;\n    }\n}") != NULL
            && strstr(storage, "SetReleaseMon(mode, sCursorPosition, RELEASE_ANIM_WITHDRAW);") != NULL,
-              "custom-deck Withdraw runs the release animation at 2x speed without release prompts/messages");
+              "custom-deck Withdraw runs the same release animation speed as Release without release prompts/messages");
         Check(strstr(storage, "static bool8 TcgPcIsSingleDeckView(void)\n{\n    return Tcg_IsModeEnabled()\n        && gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY;\n}") != NULL
            && strstr(storage, "if (TcgPcIsSingleDeckView())\n    {\n        sStorage->arrowSprites[0] = NULL;\n        sStorage->arrowSprites[1] = NULL;\n        return;\n    }") != NULL
            && strstr(storage, "if (sStorage->arrowSprites[0] == NULL || sStorage->arrowSprites[1] == NULL)\n        return;") != NULL,
@@ -6402,10 +6403,9 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
     char *tcgSrc = ReadSourceFile("src/tcg.c");
     char *tcgHeader = ReadSourceFile("include/tcg.h");
     char *namingScreen = ReadSourceFile("src/naming_screen.c");
-    char *textSrc = ReadSourceFile("src/text.c");
 
     Check(itemMenu != NULL && storage != NULL && tcgSrc != NULL && tcgHeader != NULL
-       && namingScreen != NULL && textSrc != NULL,
+       && namingScreen != NULL,
           "deck PC SELECT quantity sources are readable by the host harness");
 
     if (itemMenu != NULL)
@@ -6423,24 +6423,18 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
            && strstr(itemMenu, "if (IsTcgPcCardFullySelected(gSpecialVar_ItemId))\n                gBagMenu->contextMenuItemsBuffer[0] = ACTION_DESELECT_CARD;") != NULL
            && strstr(itemMenu, "if (IsTcgPcCardFullySelected(gSpecialVar_ItemId))\n    {\n        Tcg_SetCardCountInCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, 0);") != NULL,
               "PC binder swaps SELECT to DESELECT once every owned copy is selected and clears it from the deck");
-        Check(strstr(itemMenu, "static const u8 sTcgCardBadgeAll_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge.4bpp\");") != NULL
-           && strstr(itemMenu, "static const u8 sTcgCardBadgeSome_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge_hold.4bpp\");") != NULL
-           && strstr(itemMenu, "bool8 allSelected = (selectedCount >= itemSlot.quantity);\n                const u8 *badgeGfx = allSelected\n                    ? sTcgCardBadgeAll_Gfx : sTcgCardBadgeSome_Gfx;") != NULL
+        Check(strstr(itemMenu, "static const u8 sTcgCardBadgeAll1_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge_1.4bpp\");") != NULL
+           && strstr(itemMenu, "static const u8 sTcgCardBadgeAll2_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge_2.4bpp\");") != NULL
+           && strstr(itemMenu, "static const u8 sTcgCardBadgeSome1_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge_hold_1.4bpp\");") != NULL
+           && strstr(itemMenu, "static const u8 sTcgCardBadgeSome2_Gfx[] = INCBIN_U8(\"graphics/bag/select_badge_hold_2.4bpp\");") != NULL
+           && strstr(itemMenu, "bool8 allSelected = (selectedCount >= itemSlot.quantity);\n                const u8 *badgeGfx;\n\n                if (allSelected)\n                    badgeGfx = (selectedCount >= 2) ? sTcgCardBadgeAll2_Gfx : sTcgCardBadgeAll1_Gfx;\n                else\n                    badgeGfx = (selectedCount >= 2) ? sTcgCardBadgeSome2_Gfx : sTcgCardBadgeSome1_Gfx;\n                BlitBitmapToWindow(windowId, badgeGfx, 96, y - 1, 24, 16);") != NULL
            && strstr(itemMenu, "TCG_BADGE_SHADOW_RED = 7,\n    TCG_BADGE_SHADOW_GREEN = 8,\n    TCG_BADGE_SHADOW_GRAY = 9,") != NULL
            && strstr(itemMenu, "static const u16 sTcgBadgeShadowPalette[] =\n{\n    RGB(20, 0, 0),\n    RGB(0, 20, 0),\n    RGB(12, 12, 12),\n};") != NULL
            && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n            LoadPalette(sTcgBadgeShadowPalette, BG_PLTT_ID(1) + TCG_BADGE_SHADOW_RED,\n                sizeof(sTcgBadgeShadowPalette));") != NULL
-           && strstr(itemMenu, "sText_TcgBadgeQuantity[] = _(\"× {STR_VAR_1}\");") != NULL
-           && strstr(itemMenu, "[COLORID_TCG_BADGE_ALL]  = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TCG_BADGE_SHADOW_RED},") != NULL
-           && strstr(itemMenu, "[COLORID_TCG_BADGE_SOME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TCG_BADGE_SHADOW_GRAY}") != NULL
-           && strstr(itemMenu, "offset = 96 + GetStringCenterAlignXOffset(FONT_TCG_BADGE, gStringVar4, 24);\n                BagMenu_Print(windowId, FONT_TCG_BADGE, gStringVar4, offset, y - 1, 0, 0, TEXT_SKIP_DRAW, badgeColor);") != NULL
-           && strstr(textSrc, "[FONT_TCG_BADGE] = {\n        .fontFunction = FontFunc_TcgBadge,\n        .maxLetterWidth = 6,\n        .maxLetterHeight = 12,") != NULL
-           && strstr(textSrc, "static void DecompressGlyph_TcgBadge(u16 glyphId, bool32 isJapanese)") != NULL
-           && strstr(textSrc, "0x11, // #...#\n        0x0A, // .#.#.\n        0x04, // ..#..\n        0x0A, // .#.#.\n        0x11, // #...#") != NULL
-           && strstr(textSrc, "pixels[6 + y][x] = 1;") != NULL
-           && strstr(textSrc, "pixels[6 + y + 1][x + 1] = 2;") != NULL
-           && strstr(textSrc, "if (glyphId == CHAR_MULT_SIGN)\n        return 6;") != NULL
+           && strstr(itemMenu, "sText_TcgBadgeQuantity") == NULL
+           && strstr(itemMenu, "FONT_TCG_BADGE") == NULL
            && strstr(itemMenu, "selectedCount = Tcg_CountCardInCustomDeckBox(gTcgBattleState.pcCustomBox, itemSlot.itemId);") != NULL,
-              "binder PC rows center a bottom-aligned × N badge using a dedicated compact font with clean 5x5 multiplication glyph, and badge-fill-matched red/green/gray shadows loaded in TCG mode only");
+              "binder PC rows blit pre-rendered x1/x2 badges for all-selected red and partial hold states with badge-fill-matched TCG-only shadows");
         Check(strstr(itemMenu, "selected = Tcg_CountCardInCustomDeckBox(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId);") != NULL
            && strstr(itemMenu, "maxAdd = Tcg_GetCustomDeckAddCapacity(gTcgBattleState.pcCustomBox, gSpecialVar_ItemId, &failure);\n    maxTotal = selected + maxAdd;") != NULL
            && strstr(itemMenu, "if (maxTotal == 0)") != NULL
