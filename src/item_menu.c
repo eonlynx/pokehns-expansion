@@ -145,6 +145,7 @@ enum {
     WIN_TMHM_INFO,
     WIN_MESSAGE, // Identical to ITEMWIN_MESSAGE. Unused?
     WIN_BAG_MODE,
+    WIN_TCG_POCKET_DOTS,
 };
 
 // Item list ID for toSwapPos to indicate an item is not currently being swapped
@@ -606,9 +607,18 @@ static const struct WindowTemplate sDefaultBagWindows[] =
         .tilemapLeft = 0,
         .tilemapTop = 2,
         .width = 14,
-        .height = 2,
+        .height = 3,
         .paletteNum = 2,
         .baseBlock = 0x280,
+    },
+    [WIN_TCG_POCKET_DOTS] = {
+        .bg = 1,
+        .tilemapLeft = 0,
+        .tilemapTop = 5,
+        .width = 5,
+        .height = 4,
+        .paletteNum = 1,
+        .baseBlock = 0x2B0,
     },
     DUMMY_WIN_TEMPLATE,
 };
@@ -1814,61 +1824,65 @@ static void DrawItemListBgRow(u8 y)
     ScheduleBgCopyTilemapToVram(2);
 }
 
+static void DrawTcgPocketDots(u8 selectedSlot)
+{
+    u8 row, col;
+
+    FillWindowPixelBuffer(WIN_TCG_POCKET_DOTS, PIXEL_FILL(0));
+    for (row = 0; row < 4; row++)
+    {
+        u8 centerY = 2 + row * 8;
+        u8 selectedY = centerY - 2;
+        u8 unselectedY = centerY - 1;
+
+        if (row < 2)
+        {
+            u8 baseSlot = row * 4;
+
+            for (col = 0; col < 4; col++)
+            {
+                u8 centerX = 8 + col * 8;
+
+                if (selectedSlot < TCG_COMBINED_BINDER_COUNT && selectedSlot == baseSlot + col)
+                    FillWindowPixelRect(WIN_TCG_POCKET_DOTS, 0x0E, centerX - 2, selectedY, 4, 4);
+                else
+                    FillWindowPixelRect(WIN_TCG_POCKET_DOTS, 0x0A, centerX - 1, unselectedY, 2, 2);
+            }
+        }
+        else
+        {
+            u8 baseBag = (row - 2) * 3;
+
+            for (col = 0; col < 3; col++)
+            {
+                u8 centerX = 12 + col * 8;
+
+                if (selectedSlot >= TCG_COMBINED_BINDER_COUNT
+                 && selectedSlot - TCG_COMBINED_BINDER_COUNT == baseBag + col)
+                    FillWindowPixelRect(WIN_TCG_POCKET_DOTS, 0x0E, centerX - 2, selectedY, 4, 4);
+                else
+                    FillWindowPixelRect(WIN_TCG_POCKET_DOTS, 0x0A, centerX - 1, unselectedY, 2, 2);
+            }
+        }
+    }
+    CopyWindowToVram(WIN_TCG_POCKET_DOTS, COPYWIN_GFX);
+}
+
 static void DrawPocketIndicators(u8 pocketId)
 {
-    u8 i, row, col;
+    u8 i;
     u16 tile;
 
     if (Tcg_IsModeEnabled())
     {
-        u8 selectedSlot = CombinedBagSlotForPocket(pocketId);
-        u8 selectedIndex;
-        u8 selectedBag;
-
         // The single-line BINDER/BAG button hint takes over the old row-3
         // indicator strip. Dots move above the item preview cell as four
-        // rows: 4 binder + 4 binder, then 3 bag + 3 bag. The 4-dot rows use
-        // half-tile edge tiles so the 3-dot rows sit centered in their gaps
-        // and the whole block is centered on the preview cell.
+        // rows: 4 binder + 4 binder, then 3 bag + 3 bag. Half-pixel offsets
+        // place the 3-dot rows in the gaps between the 4-dot columns and
+        // center the whole block on the preview cell.
         FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);
-        for (row = 0; row < 4; row++)
-        {
-            if (row < 2)
-            {
-                u8 baseSlot = row * 4;
-
-                selectedIndex = (selectedSlot < TCG_COMBINED_BINDER_COUNT
-                              && selectedSlot >= baseSlot && selectedSlot < baseSlot + 4)
-                    ? selectedSlot - baseSlot : 0xFF;
-                tile = (selectedIndex == 0) ? 0x102D : 0x102C;
-                FillBgTilemapBufferRect_Palette0(2, tile, 0, 4 + row, 1, 1);
-                for (col = 1; col < 4; col++)
-                {
-                    if (selectedIndex == col - 1)
-                        tile = 0x1031; // left half selected, right half unselected
-                    else if (selectedIndex == col)
-                        tile = 0x1032; // left half unselected, right half selected
-                    else
-                        tile = 0x1030;
-                    FillBgTilemapBufferRect_Palette0(2, tile, col, 4 + row, 1, 1);
-                }
-                tile = (selectedIndex == 3) ? 0x102F : 0x102E;
-                FillBgTilemapBufferRect_Palette0(2, tile, 4, 4 + row, 1, 1);
-            }
-            else
-            {
-                u8 bagRow = row - 2;
-                u8 baseBag = bagRow * 3;
-
-                selectedBag = (selectedSlot >= TCG_COMBINED_BINDER_COUNT)
-                    ? selectedSlot - TCG_COMBINED_BINDER_COUNT : 0xFF;
-                for (col = 0; col < 3; col++)
-                {
-                    tile = (selectedBag == baseBag + col) ? 0x1034 : 0x1033;
-                    FillBgTilemapBufferRect_Palette0(2, tile, 1 + col, 4 + row, 1, 1);
-                }
-            }
-        }
+        ScheduleBgCopyTilemapToVram(2);
+        DrawTcgPocketDots(CombinedBagSlotForPocket(pocketId));
     }
     else
     {
@@ -1878,8 +1892,8 @@ static void DrawPocketIndicators(u8 pocketId)
             tile = (POCKET_ITEMS + i == pocketId) ? 0x102B : 0x1017;
             FillBgTilemapBufferRect_Palette0(2, tile, 5 + i, 3, 1, 1);
         }
+        ScheduleBgCopyTilemapToVram(2);
     }
-    ScheduleBgCopyTilemapToVram(2);
 }
 
 static bool8 CanSwapItems(void)
@@ -3347,7 +3361,7 @@ static void PrintBagModeHeader(void)
         return;
     FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));
     offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);
-    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 4, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);
+    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 6, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);
     CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);
 }
 
@@ -3371,6 +3385,8 @@ static void LoadBagMenuTextWindows(void)
     {
         FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));
         PutWindowTilemap(WIN_BAG_MODE);
+        FillWindowPixelBuffer(WIN_TCG_POCKET_DOTS, PIXEL_FILL(0));
+        PutWindowTilemap(WIN_TCG_POCKET_DOTS);
     }
     ScheduleBgCopyTilemapToVram(0);
     ScheduleBgCopyTilemapToVram(1);

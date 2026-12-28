@@ -2828,25 +2828,26 @@ static void TestTcgBagBinderModesInHost(void)
     {
         Check(strstr(itemMenu, "static const u8 sText_BagModeHeader[] = _(\"{L_BUTTON} BINDER {R_BUTTON} BAG\");") != NULL
            && strstr(itemMenu, "static const u16 sBagModeHeaderPalette[] = INCBIN_U16(\"graphics/interface/option_menu_text_custom.gbapal\");") != NULL
-           && strstr(itemMenu, "[WIN_BAG_MODE] = {\n        .bg = 1,\n        .tilemapLeft = 0,\n        .tilemapTop = 2,\n        .width = 14,\n        .height = 2,\n        .paletteNum = 2,\n        .baseBlock = 0x280,\n    },") != NULL
+           && strstr(itemMenu, "[WIN_BAG_MODE] = {\n        .bg = 1,\n        .tilemapLeft = 0,\n        .tilemapTop = 2,\n        .width = 14,\n        .height = 3,\n        .paletteNum = 2,\n        .baseBlock = 0x280,\n    },\n    [WIN_TCG_POCKET_DOTS] = {\n        .bg = 1,\n        .tilemapLeft = 0,\n        .tilemapTop = 5,\n        .width = 5,\n        .height = 4,\n        .paletteNum = 1,\n        .baseBlock = 0x2B0,\n    },") != NULL
            && strstr(itemMenu, "[WIN_POCKET_NAME] = {\n        .bg = 0,\n        .tilemapLeft = 4,\n        .tilemapTop = 1,\n        .width = 8,\n        .height = 2,") != NULL
-           && strstr(itemMenu, "if (!Tcg_IsModeEnabled())\n        return;\n    FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n    offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);\n    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 4, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);\n    CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);") != NULL
-           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n    {\n        FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n        PutWindowTilemap(WIN_BAG_MODE);\n    }") != NULL
+           && strstr(itemMenu, "if (!Tcg_IsModeEnabled())\n        return;\n    FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n    offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);\n    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 6, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);\n    CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);") != NULL
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n    {\n        FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n        PutWindowTilemap(WIN_BAG_MODE);\n        FillWindowPixelBuffer(WIN_TCG_POCKET_DOTS, PIXEL_FILL(0));\n        PutWindowTilemap(WIN_TCG_POCKET_DOTS);\n    }") != NULL
            && strstr(itemMenu, "LoadPalette(sBagModeHeaderPalette, BG_PLTT_ID(2), PLTT_SIZE_4BPP);") != NULL,
-              "TCG bag mode header is one centered L BINDER R BAG line on the old top indicator row while non-TCG hides it");
+              "TCG bag mode header is one centered L BINDER R BAG line lowered to y-offset 6 on a BG1 overlay while non-TCG hides it along with the TCG dot window");
         Check(strstr(itemMenu, ".firstY = 16,") != NULL
            && strstr(itemMenu, ".secondY = 16,") != NULL
            && strstr(itemMenu, "ShiftBagBannerRowsForModeHeader") == NULL
            && strstr(itemMenu, "DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            gBagMenu->graphicsLoadState++;") != NULL,
               "bag banner and pocket title stay in their original top position above the pocket indicators");
-        Check(strstr(itemMenu, "if (Tcg_IsModeEnabled())\n    {\n        u8 selectedSlot = CombinedBagSlotForPocket(pocketId);") != NULL
-           && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);\n        for (row = 0; row < 4; row++)") != NULL
-           && strstr(itemMenu, "tile = (selectedIndex == 0) ? 0x102D : 0x102C;\n                FillBgTilemapBufferRect_Palette0(2, tile, 0, 4 + row, 1, 1);") != NULL
-           && strstr(itemMenu, "if (selectedIndex == col - 1)\n                        tile = 0x1031; // left half selected, right half unselected\n                    else if (selectedIndex == col)\n                        tile = 0x1032; // left half unselected, right half selected\n                    else\n                        tile = 0x1030;") != NULL
-           && strstr(itemMenu, "tile = (selectedIndex == 3) ? 0x102F : 0x102E;\n                FillBgTilemapBufferRect_Palette0(2, tile, 4, 4 + row, 1, 1);") != NULL
-           && strstr(itemMenu, "tile = (selectedBag == baseBag + col) ? 0x1034 : 0x1033;\n                    FillBgTilemapBufferRect_Palette0(2, tile, 1 + col, 4 + row, 1, 1);") != NULL
+        Check(strstr(itemMenu, "static void DrawTcgPocketDots(u8 selectedSlot)\n{\n    u8 row, col;\n\n    FillWindowPixelBuffer(WIN_TCG_POCKET_DOTS, PIXEL_FILL(0));\n    for (row = 0; row < 4; row++)\n    {\n        u8 centerY = 2 + row * 8;") != NULL
+           && strstr(itemMenu, "if (row < 2)\n        {\n            u8 baseSlot = row * 4;\n\n            for (col = 0; col < 4; col++)\n            {\n                u8 centerX = 8 + col * 8;") != NULL
+           && strstr(itemMenu, "FillWindowPixelRect(WIN_TCG_POCKET_DOTS, 0x0E, centerX - 2, selectedY, 4, 4);") != NULL
+           && strstr(itemMenu, "FillWindowPixelRect(WIN_TCG_POCKET_DOTS, 0x0A, centerX - 1, unselectedY, 2, 2);") != NULL
+           && strstr(itemMenu, "else\n        {\n            u8 baseBag = (row - 2) * 3;\n\n            for (col = 0; col < 3; col++)\n            {\n                u8 centerX = 12 + col * 8;") != NULL
+           && strstr(itemMenu, "CopyWindowToVram(WIN_TCG_POCKET_DOTS, COPYWIN_GFX);") != NULL
+           && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);\n        ScheduleBgCopyTilemapToVram(2);\n        DrawTcgPocketDots(CombinedBagSlotForPocket(pocketId));") != NULL
            && strstr(itemMenu, "for (i = 0; i < TCG_COMBINED_BAG_COUNT; i++)\n        {\n            tile = (POCKET_ITEMS + i == pocketId) ? 0x102B : 0x1017;\n            FillBgTilemapBufferRect_Palette0(2, tile, 5 + i, 3, 1, 1);\n        }") != NULL,
-              "TCG pocket indicators use half-tile edge tiles so 4-dot rows are centered on the item preview cell and 3-dot rows sit in their gaps; non-TCG keeps vanilla six dots at cols 5..10 row 3");
+              "TCG pocket indicators are transparent BG1-window pixel indicators drawn with half-tile x offsets so 4-dot rows are centered on the item preview cell, 3-dot rows sit in their gaps, and the block sits lower near the card preview; non-TCG keeps vanilla six dots at cols 5..10 row 3");
         Check(strstr(itemMenu, "LoadCompressedSpriteSheet(&gSpriteSheet_MoveTypes);") != NULL
            && strstr(itemMenu, "LoadPalette(gMoveTypes_Pal, OBJ_PLTT_ID(13), 3 * PLTT_SIZE_4BPP);") != NULL
            && strstr(itemMenu, "CreateBagPocketTypeIcon(gBagPosition.pocket);") != NULL
