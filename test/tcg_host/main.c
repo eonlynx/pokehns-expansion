@@ -6586,17 +6586,19 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
            && strstr(storage, "GoToBagMenu(ITEMMENULOCATION_PCBOX,\n            Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS,\n            CB2_ReturnToPokeStorage);") != NULL,
               "ADD CARDS syncs the target custom box and opens the binder pocket in TCG");
         Check(strstr(storage, "#define TAG_TCG_DISCARD_TINT_PAL 55270") != NULL
-           && strstr(storage, "static const u16 sTcgDiscardTintPal[16] =") != NULL
+           && strstr(storage, "#define TAG_TCG_DISCARD_ITEM_TINT_PAL 55271") != NULL
+           && strstr(storage, "static const u8 sTcgDiscardMonLuminance[16] =") != NULL
+           && strstr(storage, "static u16 TcgDiscardTintTone(u8 luminance)") != NULL
+           && strstr(storage, "BuildTcgDiscardTintPal(tintPal, isItemIcon);") != NULL
+           && strstr(storage, "sprite->oam.paletteNum = palNum;") != NULL
            && strstr(storage, "static bool32 ShouldBoxmonSpriteBeDiscarded(u32 boxId, u32 boxPosition)") != NULL
            && strstr(storage, "if (!Tcg_IsModeEnabled() || !gMain.inBattle)\n        return FALSE;") != NULL
            && strstr(storage, "return (copyIdx <= remainingInDeck + discardCount);") != NULL
-           && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(boxId, boxPosition))\n                        CreateTcgDiscardTintSprite(sStorage->boxMonsSprites[count]);") != NULL
-           && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(StorageGetCurrentBox(), boxPosition))\n                CreateTcgDiscardTintSprite(sStorage->boxMonsSprites[boxPosition]);") != NULL
-           && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(sStorage->incomingBoxId, boxPosition))\n                    CreateTcgDiscardTintSprite(sStorage->boxMonsSprites[boxPosition]);") != NULL
-           && strstr(storage, "if (spriteId < MAX_SPRITES)\n        DestroyTcgDiscardTintForParent(spriteId);") != NULL
-           && strstr(storage, "sprite->oam.tileNum = parent->oam.tileNum;") != NULL
-           && strstr(storage, ".objMode = ST_OAM_OBJ_BLEND,") != NULL,
-              "in-battle deck view applies a semi-transparent red silhouette tint only to card copies counted in the discard pile, on top of their normal used-card transparency");
+           && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(boxId, boxPosition))\n                        ApplyTcgDiscardTint(sStorage->boxMonsSprites[count], isItemIcon);") != NULL
+           && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(StorageGetCurrentBox(), boxPosition))\n                ApplyTcgDiscardTint(sStorage->boxMonsSprites[boxPosition], isItemIcon);") != NULL
+           && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(sStorage->incomingBoxId, boxPosition))\n                    ApplyTcgDiscardTint(sStorage->boxMonsSprites[boxPosition], isItemIcon);") != NULL
+           && strstr(storage, "RGB(31, 0, 0), RGB(31, 0, 0)") == NULL,
+              "in-battle deck view applies a multi-tone red tint palette only to card copies counted in the discard pile, preserving their used-card transparency and internal detail");
     }
 
     if (tcgSrc != NULL && tcgHeader != NULL)

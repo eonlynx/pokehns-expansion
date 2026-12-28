@@ -17,6 +17,7 @@ void TcgCardIcon_Reset(void);
 void TcgCardIcon_FreeSharedItemPalette(void);
 u8 TcgCardIcon_GetSharedItemPalette(void);
 void TcgCardIcon_RemapItemIconToSharedPalette(enum Item itemId, u8 *tiles);
+const u16 *TcgCardIcon_GetSharedItemPaletteColors(void);
 u8 TcgCardIcon_CreateSprite(u16 cardId, s16 x, s16 y, u8 priority);
 void TcgCardIcon_DestroySprite(u8 spriteId);
 

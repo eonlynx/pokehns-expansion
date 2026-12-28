@@ -294,6 +294,12 @@ u8 TcgCardIcon_GetSharedItemPalette(void)
     }
 }
 
+const u16 *TcgCardIcon_GetSharedItemPaletteColors(void)
+{
+    TcgCardIcon_BuildSharedPalette();
+    return sSharedItemPalette;
+}
+
 void TcgCardIcon_RemapItemIconToSharedPalette(enum Item itemId, u8 *tiles)
 {
     const u16 *pal;
