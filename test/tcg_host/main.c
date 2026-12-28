@@ -5537,6 +5537,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
     char *battleInterface = ReadSourceFile("src/battle_interface.c");
     char *gfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
     char *mallocHeader = ReadSourceFile("include/malloc.h");
+    char *itemMenu = ReadSourceFile("src/item_menu.c");
     char *textSrc = ReadSourceFile("src/text.c");
     char *moveEffects = ReadSourceFile("src/data/battle_move_effects.h");
     char *tcgSrc = ReadSourceFile("src/tcg.c");
@@ -5547,7 +5548,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
     Check(reshow != NULL && mainSrc != NULL && battleMessage != NULL
        && battleMessageHeader != NULL && tcgMessage != NULL
        && battleInterface != NULL && gfxSfx != NULL && mallocHeader != NULL
-       && textSrc != NULL && moveEffects != NULL
+       && itemMenu != NULL && textSrc != NULL && moveEffects != NULL
        && tcgSrc != NULL && fallbackTable != NULL && cardConstants != NULL
        && playerController != NULL,
           "TCG battle integration sources are readable by the host harness");
@@ -5667,8 +5668,15 @@ static void TestTcgBattleIntegrationParityInHost(void)
               "AllocateMonSpritesGfx fails closed on heap exhaustion instead of NULL-dereferencing");
         Check(strstr(gfxSfx, "gMonSpritesGfxPtr->firstDecompressed = AllocZeroed(MON_PIC_SIZE * 4 * MAX_BATTLERS_COUNT);") != NULL
            && strstr(gfxSfx, "gMonSpritesGfxPtr->spritesGfx[i] = gMonSpritesGfxPtr->firstDecompressed + (i * MON_PIC_SIZE * 4);") != NULL
-           && strstr(mallocHeader, "#define HEAP_SIZE 0x1C500") != NULL,
-              "battle heap keeps the 0x1C500 budget and four mon gfx frames per battler so windows, TCG messages and five-frame trainer backs never overwrite the heap");
+           && strstr(mallocHeader, "#define HEAP_SIZE 0x1D500") != NULL,
+              "battle heap keeps the expanded 0x1D500 budget and four mon gfx frames per battler so windows, TCG messages and five-frame trainer backs never overwrite the heap");
+        Check(strstr(itemMenu, "#define BAG_LIST_NAME_WIDTH (max(ITEM_NAME_LENGTH, MOVE_NAME_LENGTH) + 15)") != NULL
+           && strstr(itemMenu, "static EWRAM_DATA u8 *sListBuffer2 = 0;") != NULL
+           && strstr(itemMenu, "static void AllocateBagItemListBuffers(void)\n{\n    sListBuffer1 = Alloc(sizeof(*sListBuffer1));\n}") != NULL
+           && strstr(itemMenu, "for (i = 0; i < nameCount; i++)\n    {\n        GetItemNameFromPocket(name, GetBagItemId(pocketId, i));\n        totalBytes += StringLength(name) + 1;\n    }\n\n    Free(sListBuffer2);\n    sListBuffer2 = Alloc(totalBytes);") != NULL
+           && strstr(itemMenu, "subBuffer[i].name = sListBuffer2 + used;\n        subBuffer[i].id = i;\n        used += StringLength(sListBuffer2 + used) + 1;") != NULL
+           && strstr(itemMenu, "if (sListBuffer2 == NULL)\n    {\n        gBagMenu->numItemStacks[pocketId] = 0;") != NULL,
+              "bag item names use a tightly packed heap arena sized to the current pocket so battle bags no longer require the full 8.3 KiB list buffer");
     }
 
     {
@@ -5808,6 +5816,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
     free(battleInterface);
     free(gfxSfx);
     free(mallocHeader);
+    free(itemMenu);
     free(textSrc);
     free(moveEffects);
     free(tcgSrc);

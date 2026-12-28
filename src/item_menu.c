@@ -151,12 +151,10 @@ enum {
 // Item list ID for toSwapPos to indicate an item is not currently being swapped
 #define NOT_SWAPPING 0xFF
 
+#define BAG_LIST_NAME_WIDTH (max(ITEM_NAME_LENGTH, MOVE_NAME_LENGTH) + 15)
+
 struct ListBuffer1 {
     struct ListMenuItem subBuffers[MAX_POCKET_ITEMS];
-};
-
-struct ListBuffer2 {
-    u8 name[MAX_POCKET_ITEMS][max(ITEM_NAME_LENGTH, MOVE_NAME_LENGTH) + 15];
 };
 
 struct TempWallyBag {
@@ -720,7 +718,7 @@ static const struct WindowTemplate sContextMenuWindowTemplates[] =
 EWRAM_DATA struct BagMenu *gBagMenu = 0;
 EWRAM_DATA struct BagPosition gBagPosition = {0};
 static EWRAM_DATA struct ListBuffer1 *sListBuffer1 = 0;
-static EWRAM_DATA struct ListBuffer2 *sListBuffer2 = 0;
+static EWRAM_DATA u8 *sListBuffer2 = 0;
 EWRAM_DATA u16 gSpecialVar_ItemId = 0;
 static EWRAM_DATA struct TempWallyBag *sTempWallyBag = 0;
 
@@ -1052,12 +1050,15 @@ static u8 CreateBagInputHandlerTask(u8 location)
 static void AllocateBagItemListBuffers(void)
 {
     sListBuffer1 = Alloc(sizeof(*sListBuffer1));
-    sListBuffer2 = Alloc(sizeof(*sListBuffer2));
 }
 
 static void LoadBagItemListBuffers(u8 pocketId)
 {
     u16 i;
+    u16 nameCount;
+    u16 totalBytes = 0;
+    u16 used = 0;
+    u8 name[BAG_LIST_NAME_WIDTH];
     struct ListMenuItem *subBuffer;
 
     if (gBagMenu->numItemStacks[pocketId] == 0)
@@ -1065,27 +1066,49 @@ static void LoadBagItemListBuffers(u8 pocketId)
 
     if (!gBagMenu->hideCloseBagText)
     {
-        for (i = 0; i < gBagMenu->numItemStacks[pocketId] - 1; i++)
-        {
-            GetItemNameFromPocket(sListBuffer2->name[i], GetBagItemId(pocketId, i));
-            subBuffer = sListBuffer1->subBuffers;
-            subBuffer[i].name = sListBuffer2->name[i];
-            subBuffer[i].id = i;
-        }
-        StringCopy(sListBuffer2->name[i], gText_CloseBag);
-        subBuffer = sListBuffer1->subBuffers;
-        subBuffer[i].name = sListBuffer2->name[i];
-        subBuffer[i].id = LIST_CANCEL;
+        nameCount = gBagMenu->numItemStacks[pocketId] - 1;
+        totalBytes = StringLength(gText_CloseBag) + 1;
     }
     else
     {
-        for (i = 0; i < gBagMenu->numItemStacks[pocketId]; i++)
-        {
-            GetItemNameFromPocket(sListBuffer2->name[i], GetBagItemId(pocketId, i));
-            subBuffer = sListBuffer1->subBuffers;
-            subBuffer[i].name = sListBuffer2->name[i];
-            subBuffer[i].id = i;
-        }
+        nameCount = gBagMenu->numItemStacks[pocketId];
+    }
+
+    // Size the name arena to the current pocket instead of reserving the
+    // largest possible pocket on the shared heap. Battle bags are often opened
+    // while battle allocations leave only a fragmented slice of the heap free.
+    for (i = 0; i < nameCount; i++)
+    {
+        GetItemNameFromPocket(name, GetBagItemId(pocketId, i));
+        totalBytes += StringLength(name) + 1;
+    }
+
+    Free(sListBuffer2);
+    sListBuffer2 = Alloc(totalBytes);
+    if (sListBuffer2 == NULL)
+    {
+        gBagMenu->numItemStacks[pocketId] = 0;
+        gBagMenu->numShownItems[pocketId] = 0;
+        gMultiuseListMenuTemplate = sItemListMenu;
+        gMultiuseListMenuTemplate.totalItems = 0;
+        gMultiuseListMenuTemplate.items = sListBuffer1->subBuffers;
+        gMultiuseListMenuTemplate.maxShowed = 0;
+        return;
+    }
+
+    subBuffer = sListBuffer1->subBuffers;
+    for (i = 0; i < nameCount; i++)
+    {
+        GetItemNameFromPocket(sListBuffer2 + used, GetBagItemId(pocketId, i));
+        subBuffer[i].name = sListBuffer2 + used;
+        subBuffer[i].id = i;
+        used += StringLength(sListBuffer2 + used) + 1;
+    }
+    if (!gBagMenu->hideCloseBagText)
+    {
+        StringCopy(sListBuffer2 + used, gText_CloseBag);
+        subBuffer[i].name = sListBuffer2 + used;
+        subBuffer[i].id = LIST_CANCEL;
     }
     gMultiuseListMenuTemplate = sItemListMenu;
     gMultiuseListMenuTemplate.totalItems = gBagMenu->numItemStacks[pocketId];
@@ -1368,6 +1391,8 @@ static void FreeBagMenu(void)
 {
     Free(sListBuffer2);
     Free(sListBuffer1);
+    sListBuffer2 = NULL;
+    sListBuffer1 = NULL;
     FreeAllWindowBuffers();
     Free(gBagMenu);
 }
