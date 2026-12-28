@@ -29,7 +29,7 @@
 #define TCG_MSG_QUEUE_SIZE      24
 #define TCG_MSG_LENGTH          192
 #define TCG_MSG_MAX_WAIT        180
-#define TCG_MSG_MIN_AUTO_HOLD_FRAMES 120
+#define TCG_MSG_MIN_AUTO_HOLD_FRAMES 60
 #define TCG_MSG_WATCHDOG_FRAMES 300
 #define TCG_MSG_HANG_FRAMES 120
 #define TCG_EFFECT_MSG_SIZE     24
@@ -338,9 +338,29 @@ void TcgMessage_Print(u8 windowId, const u8 *text)
     TcgMessage_PrintInternal(windowId, text, FALSE, !autoAdvance);
 }
 
-void TcgMessage_ArmAutoPrintHold(void)
+void TcgMessage_ArmAutoPrintHold(const u8 *text)
 {
-    if (TcgMessage_ForceAutoAdvance() && !sTcgBattleEnding)
+    bool8 autoAdvance = TcgMessage_ForceAutoAdvance();
+
+    // Promptless engine strings (for example the automatic intro "drew 5
+    // cards!" line) advance without waiting for A even on the player's turn.
+    if (!autoAdvance && text != NULL)
+    {
+        u32 i;
+        bool8 hasPrompt = FALSE;
+
+        for (i = 0; i < 255 && text[i] != EOS; i++)
+        {
+            if (text[i] == CHAR_PROMPT_CLEAR || text[i] == CHAR_PROMPT_SCROLL)
+            {
+                hasPrompt = TRUE;
+                break;
+            }
+        }
+        autoAdvance = !hasPrompt;
+    }
+
+    if (autoAdvance && !sTcgBattleEnding)
     {
         sTcgAutoPrintHoldPending = TRUE;
         sTcgAutoPrintHoldEndFrame = 0;

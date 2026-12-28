@@ -2115,7 +2115,7 @@ static void TestTcgOpponentControllersInHost(void)
         Check(strstr(controllers, "SetBattlerSpriteAffineMode(ST_OAM_AFFINE_NORMAL);\n            BattleAnim_AbortAll();") != NULL,
               "move timeout restores the battler affine binding before aborting the animation");
         Check(strstr(controllers, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // The TCG faint resolver uses this bit") != NULL
-           && strstr(controllers, "TcgMessage_PrintManual(B_WIN_MSG, gDisplayedStringBattle);\n        }\n        else\n        {\n            TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);\n            TcgMessage_ArmAutoPrintHold();\n        }\n    }\n    else\n        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);") != NULL,
+           && strstr(controllers, "TcgMessage_PrintManual(B_WIN_MSG, gDisplayedStringBattle);\n        }\n        else\n        {\n            TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);\n            TcgMessage_ArmAutoPrintHold(gDisplayedStringBattle);\n        }\n    }\n    else\n        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);") != NULL,
               "battle print string keeps vanilla text output outside TCG");
         Check(strstr(controllers, "void BtlController_HideAllPartyStatusSummaries(void)") != NULL
            && strstr(controllers, "void BtlController_HidePartyStatusSummarySprite(enum BattlerId battler)") != NULL,
@@ -5708,7 +5708,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(tcgMessage, "printedText[len++] = CHAR_PROMPT_CLEAR;") != NULL
            && strstr(tcgMessage, "static void TcgUi_End(void)\n{\n    if (!sTcgUiSuspended)\n        return;\n\n    // Keep the last message in B_WIN_MSG until the next print overwrites it.") != NULL
            && strstr(tcgMessage, "static bool32 TcgMessage_IsFallbackPrinting(void)") != NULL
-           && strstr(tcgMessage, "#define TCG_MSG_MIN_AUTO_HOLD_FRAMES 120") != NULL
+           && strstr(tcgMessage, "#define TCG_MSG_MIN_AUTO_HOLD_FRAMES 60") != NULL
            && strstr(tcgMessage, "bool32 TcgMessage_AutoPrintStillHolding(void)") != NULL
            && strstr(tcgMessage, "if (TcgMessage_IsPrinting(sTcgCurrentMessage.windowId))") != NULL,
               "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts only for manual messages while rival turns and automatic categories advance on their own; finished messages persist until the next print");

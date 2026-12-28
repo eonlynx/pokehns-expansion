@@ -2792,7 +2792,7 @@ void BtlController_HandlePrintString(enum BattlerId battler)
         else
         {
             TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);
-            TcgMessage_ArmAutoPrintHold();
+            TcgMessage_ArmAutoPrintHold(gDisplayedStringBattle);
         }
     }
     else
