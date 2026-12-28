@@ -1121,7 +1121,7 @@ static void TcgHealthboxEnergy_Draw(struct Sprite *sprite, u8 side)
 
     for (i = 0; i < NUM_ENERGY_TYPES; i++)
         cost.energyCount[i] = gTcgBattleState.slotEnergyByType[side][0][i];
-    if (!TcgEnergyCost_BuildLayout(&cost, FONT_NARROW, 24, &layout))
+    if (!TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL_NARROWER, 24, TRUE, &layout))
         return;
     winId = AddWindow(&winTemplate);
     if (winId == WINDOW_NONE)
@@ -1130,7 +1130,7 @@ static void TcgHealthboxEnergy_Draw(struct Sprite *sprite, u8 side)
     // The sprite is positioned two pixels above the healthbox text slot, so
     // the opaque white band covers the 24x11 card-code rectangle exactly.
     FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 2, 24, 11);
-    x = (layout.width < 24) ? (24 - layout.width) / 2 : 0;
+    x = (layout.width < 24) ? (24 - layout.width) : 0;
     TcgEnergyCost_DrawToWindow(winId, &layout, x, 0, textColors);
     // Keep the 32x16 sprite transparent above and below the 24x11 text slot;
     // the glyph cell's white background can extend past the slot's 11 rows.

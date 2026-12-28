@@ -2524,8 +2524,9 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
               "UpdateLvlInHealthbox draws the plain two-letter TCG card code with caching and keeps Gen4/Gen3 paths");
         Check(strstr(battleInterface, "static void TcgHealthboxEnergy_Draw(struct Sprite *sprite, u8 side)") != NULL
            && strstr(battleInterface, "static const u8 textColors[3] = {3, 13, 15}; // white bg, gray digits, light shadow") != NULL
-           && strstr(battleInterface, "if (!TcgEnergyCost_BuildLayout(&cost, FONT_NARROW, 24, &layout))") != NULL
+           && strstr(battleInterface, "if (!TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL_NARROWER, 24, TRUE, &layout))") != NULL
            && strstr(battleInterface, "FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 2, 24, 11);") != NULL
+           && strstr(battleInterface, "x = (layout.width < 24) ? (24 - layout.width) : 0;") != NULL
            && strstr(battleInterface, "TcgEnergyCost_DrawToWindow(winId, &layout, x, 0, textColors);") != NULL
            && strstr(battleInterface, "sprite->invisible = right->invisible;") != NULL
            && strstr(battleInterface, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgHealthboxEnergy_Ensure(healthboxSpriteId);") != NULL
