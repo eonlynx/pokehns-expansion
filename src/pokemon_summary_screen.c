@@ -3352,6 +3352,25 @@ static void CopyNColumnsToTilemap(const struct SlidingWindow *slidingWindow, u16
         }
     }
 
+    if (slidingWindow == &sPowerAccSlidingWindow
+     && isOpeningToTheLeft
+     && visibleColumns == 0
+     && Tcg_IsModeEnabled())
+    {
+        // The move-details backdrop comes from this sliding window overlay,
+        // not the baked page tilemap, so widen its white value area one tile
+        // to the left here as well (rows 2..5 are the COST/DAMAGE box).
+        u32 row;
+
+        for (row = 2; row <= 5; row++)
+        {
+            u32 base = row * slidingWindow->width;
+
+            alloced[base + 6] = alloced[base + 7];
+            alloced[base + 7] = alloced[base + 8];
+        }
+    }
+
     for (i = 0; i < slidingWindow->height; i++)
         CpuCopy16(&alloced[slidingWindow->width * i], &tilemapDest[(slidingWindow->top + i) * 32 + slidingWindow->left], slidingWindow->width * 2);
 

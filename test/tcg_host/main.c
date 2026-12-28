@@ -3337,6 +3337,9 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, gStringVar1, 17);") != NULL,
               "move rows and the bottom-left COST value render energy icons, while DAMAGE stays text and non-TCG keeps its category icon and palette");
         Check(strstr(summary, "static void TcgPatchSummaryTilemaps(void)") != NULL
+           && strstr(summary, "if (slidingWindow == &sPowerAccSlidingWindow\n     && isOpeningToTheLeft\n     && visibleColumns == 0\n     && Tcg_IsModeEnabled())") != NULL
+           && strstr(summary, "alloced[base + 6] = alloced[base + 7];") != NULL
+           && strstr(summary, "alloced[base + 7] = alloced[base + 8];") != NULL
            && strstr(summary, "0x00F0, 0x00F1, 0x00F2, 0x00F3, 0x00F4, 0x00F5, 0x00F6") != NULL
            && strstr(summary, "info[8 * 32 + 12 + c] = sCardInfoHeaderTiles[c];") != NULL
            && strstr(summary, "info[8 * 32 + c] = 0x0088;") != NULL
