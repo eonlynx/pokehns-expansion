@@ -2828,9 +2828,9 @@ static void TestTcgBagBinderModesInHost(void)
     {
         Check(strstr(itemMenu, "static const u8 sText_BagModeHeader[] = _(\"{L_BUTTON} BINDER {R_BUTTON} BAG\");") != NULL
            && strstr(itemMenu, "static const u16 sBagModeHeaderPalette[] = INCBIN_U16(\"graphics/interface/option_menu_text_custom.gbapal\");") != NULL
-           && strstr(itemMenu, "[WIN_BAG_MODE] = {\n        .bg = 0,\n        .tilemapLeft = 0,\n        .tilemapTop = 3,\n        .width = 14,\n        .height = 2,\n        .paletteNum = 2,\n        .baseBlock = 0x280,\n    },") != NULL
+           && strstr(itemMenu, "[WIN_BAG_MODE] = {\n        .bg = 1,\n        .tilemapLeft = 0,\n        .tilemapTop = 2,\n        .width = 14,\n        .height = 2,\n        .paletteNum = 2,\n        .baseBlock = 0x280,\n    },") != NULL
            && strstr(itemMenu, "[WIN_POCKET_NAME] = {\n        .bg = 0,\n        .tilemapLeft = 4,\n        .tilemapTop = 1,\n        .width = 8,\n        .height = 2,") != NULL
-           && strstr(itemMenu, "if (!Tcg_IsModeEnabled())\n        return;\n    FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n    offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);\n    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 0, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);\n    CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);") != NULL
+           && strstr(itemMenu, "if (!Tcg_IsModeEnabled())\n        return;\n    FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n    offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);\n    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 4, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);\n    CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);") != NULL
            && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n    {\n        FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n        PutWindowTilemap(WIN_BAG_MODE);\n    }") != NULL
            && strstr(itemMenu, "LoadPalette(sBagModeHeaderPalette, BG_PLTT_ID(2), PLTT_SIZE_4BPP);") != NULL,
               "TCG bag mode header is one centered L BINDER R BAG line on the old top indicator row while non-TCG hides it");
@@ -2840,11 +2840,13 @@ static void TestTcgBagBinderModesInHost(void)
            && strstr(itemMenu, "DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            gBagMenu->graphicsLoadState++;") != NULL,
               "bag banner and pocket title stay in their original top position above the pocket indicators");
         Check(strstr(itemMenu, "if (Tcg_IsModeEnabled())\n    {\n        u8 selectedSlot = CombinedBagSlotForPocket(pocketId);") != NULL
-           && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);\n        FillBgTilemapBufferRect_Palette0(2, 0x0002, 0, 4, 5, 4);") != NULL
-           && strstr(itemMenu, "if (i < TCG_COMBINED_BINDER_COUNT)\n            {\n                row = 4 + i / 4;\n                col = i % 4;\n            }\n            else\n            {\n                u8 bagSlot = i - TCG_COMBINED_BINDER_COUNT;\n                row = 6 + bagSlot / 3;\n                col = 1 + bagSlot % 3;\n            }") != NULL
-           && strstr(itemMenu, "tile = (i == selectedSlot) ? 0x102B : 0x1017;\n            FillBgTilemapBufferRect_Palette0(2, tile, col, row, 1, 1);") != NULL
+           && strstr(itemMenu, "FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);\n        for (row = 0; row < 4; row++)") != NULL
+           && strstr(itemMenu, "tile = (selectedIndex == 0) ? 0x102D : 0x102C;\n                FillBgTilemapBufferRect_Palette0(2, tile, 0, 4 + row, 1, 1);") != NULL
+           && strstr(itemMenu, "if (selectedIndex == col - 1)\n                        tile = 0x1031; // left half selected, right half unselected\n                    else if (selectedIndex == col)\n                        tile = 0x1032; // left half unselected, right half selected\n                    else\n                        tile = 0x1030;") != NULL
+           && strstr(itemMenu, "tile = (selectedIndex == 3) ? 0x102F : 0x102E;\n                FillBgTilemapBufferRect_Palette0(2, tile, 4, 4 + row, 1, 1);") != NULL
+           && strstr(itemMenu, "tile = (selectedBag == baseBag + col) ? 0x1034 : 0x1033;\n                    FillBgTilemapBufferRect_Palette0(2, tile, 1 + col, 4 + row, 1, 1);") != NULL
            && strstr(itemMenu, "for (i = 0; i < TCG_COMBINED_BAG_COUNT; i++)\n        {\n            tile = (POCKET_ITEMS + i == pocketId) ? 0x102B : 0x1017;\n            FillBgTilemapBufferRect_Palette0(2, tile, 5 + i, 3, 1, 1);\n        }") != NULL,
-              "TCG pocket indicators are 4+4 binder and 3+3 bag dots above the item icon; non-TCG keeps vanilla six dots at cols 5..10 row 3");
+              "TCG pocket indicators use half-tile edge tiles so 4-dot rows are centered on the item preview cell and 3-dot rows sit in their gaps; non-TCG keeps vanilla six dots at cols 5..10 row 3");
         Check(strstr(itemMenu, "LoadCompressedSpriteSheet(&gSpriteSheet_MoveTypes);") != NULL
            && strstr(itemMenu, "LoadPalette(gMoveTypes_Pal, OBJ_PLTT_ID(13), 3 * PLTT_SIZE_4BPP);") != NULL
            && strstr(itemMenu, "CreateBagPocketTypeIcon(gBagPosition.pocket);") != NULL

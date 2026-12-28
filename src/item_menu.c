@@ -602,9 +602,9 @@ static const struct WindowTemplate sDefaultBagWindows[] =
         .baseBlock = 0x1B1,
     },
     [WIN_BAG_MODE] = {
-        .bg = 0,
+        .bg = 1,
         .tilemapLeft = 0,
-        .tilemapTop = 3,
+        .tilemapTop = 2,
         .width = 14,
         .height = 2,
         .paletteNum = 2,
@@ -1822,27 +1822,52 @@ static void DrawPocketIndicators(u8 pocketId)
     if (Tcg_IsModeEnabled())
     {
         u8 selectedSlot = CombinedBagSlotForPocket(pocketId);
+        u8 selectedIndex;
+        u8 selectedBag;
 
         // The single-line BINDER/BAG button hint takes over the old row-3
         // indicator strip. Dots move above the item preview cell as four
-        // rows: 4 binder + 4 binder, then 3 bag + 3 bag.
+        // rows: 4 binder + 4 binder, then 3 bag + 3 bag. The 4-dot rows use
+        // half-tile edge tiles so the 3-dot rows sit centered in their gaps
+        // and the whole block is centered on the preview cell.
         FillBgTilemapBufferRect_Palette0(2, 0x0002, 3, 3, 8, 1);
-        FillBgTilemapBufferRect_Palette0(2, 0x0002, 0, 4, 5, 4);
-        for (i = 0; i < TCG_COMBINED_POCKET_COUNT; i++)
+        for (row = 0; row < 4; row++)
         {
-            if (i < TCG_COMBINED_BINDER_COUNT)
+            if (row < 2)
             {
-                row = 4 + i / 4;
-                col = i % 4;
+                u8 baseSlot = row * 4;
+
+                selectedIndex = (selectedSlot < TCG_COMBINED_BINDER_COUNT
+                              && selectedSlot >= baseSlot && selectedSlot < baseSlot + 4)
+                    ? selectedSlot - baseSlot : 0xFF;
+                tile = (selectedIndex == 0) ? 0x102D : 0x102C;
+                FillBgTilemapBufferRect_Palette0(2, tile, 0, 4 + row, 1, 1);
+                for (col = 1; col < 4; col++)
+                {
+                    if (selectedIndex == col - 1)
+                        tile = 0x1031; // left half selected, right half unselected
+                    else if (selectedIndex == col)
+                        tile = 0x1032; // left half unselected, right half selected
+                    else
+                        tile = 0x1030;
+                    FillBgTilemapBufferRect_Palette0(2, tile, col, 4 + row, 1, 1);
+                }
+                tile = (selectedIndex == 3) ? 0x102F : 0x102E;
+                FillBgTilemapBufferRect_Palette0(2, tile, 4, 4 + row, 1, 1);
             }
             else
             {
-                u8 bagSlot = i - TCG_COMBINED_BINDER_COUNT;
-                row = 6 + bagSlot / 3;
-                col = 1 + bagSlot % 3;
+                u8 bagRow = row - 2;
+                u8 baseBag = bagRow * 3;
+
+                selectedBag = (selectedSlot >= TCG_COMBINED_BINDER_COUNT)
+                    ? selectedSlot - TCG_COMBINED_BINDER_COUNT : 0xFF;
+                for (col = 0; col < 3; col++)
+                {
+                    tile = (selectedBag == baseBag + col) ? 0x1034 : 0x1033;
+                    FillBgTilemapBufferRect_Palette0(2, tile, 1 + col, 4 + row, 1, 1);
+                }
             }
-            tile = (i == selectedSlot) ? 0x102B : 0x1017;
-            FillBgTilemapBufferRect_Palette0(2, tile, col, row, 1, 1);
         }
     }
     else
@@ -3322,7 +3347,7 @@ static void PrintBagModeHeader(void)
         return;
     FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));
     offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);
-    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 0, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);
+    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 4, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);
     CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);
 }
 
