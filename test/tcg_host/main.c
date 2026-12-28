@@ -6059,6 +6059,10 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(playerController, "prefix = gray ? TCG_TEXT_ABILITY_DISABLED_PREFIX : TCG_TEXT_ABILITY_PREFIX;") != NULL
            && strstr(tcgMessage, "static const u16 sTcgBattleTextPalette[] = INCBIN_U16(\"graphics/battle_interface/text_tcg.gbapal\");") != NULL
            && strstr(tcgMessage, "LoadPalette(sTcgBattleTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);") != NULL
+           && strstr(tcgMessage, "static const u16 sTcgKeypadIconPalette[] =") != NULL
+           && strstr(tcgMessage, "LoadPalette(sTcgKeypadIconPalette, BG_PLTT_ID(0) + 2, sizeof(sTcgKeypadIconPalette));") != NULL
+           && strstr(tcgText, "{FONT_SMALL}{B_BUTTON}CANCEL\");") != NULL
+           && strstr(tcgText, "{FONT_SMALL}{B_BUTTON}BACK\");") != NULL
            && strstr(tcgBattleTextPal, "JASC-PAL\n0100\n16\n0 0 0\n255 0 0\n131 0 0\n255 164 98\n131 82 49\n172 230 172\n123 205 115\n160 160 160\n0 140 189\n74 173 206\n0 0 0\n131 131 131\n74 74 74\n74 74 74\n255 255 255\n213 213 205\n") != NULL,
               "TCG Ability names use a distinct cyan: usable Powers use the base tone, non-activatable Powers a lighter tint, and summary uses pale cyan against white names");
 

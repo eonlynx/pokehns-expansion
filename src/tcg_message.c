@@ -20,6 +20,7 @@
 #include "window.h"
 #include "constants/battle.h"
 #include "constants/characters.h"
+#include "constants/rgb.h"
 
 // H4.2: a single chained effect (multi-coin summary + Weakness/PlusPower +
 // status rider + Bench damage + KO line) can produce more than eight lines.
@@ -240,11 +241,21 @@ static void TcgMessage_TouchProgress(void)
 
 static const u16 sTcgBattleTextPalette[] = INCBIN_U16("graphics/battle_interface/text_tcg.gbapal");
 
+// Keypad icons use palette-bank 0 slots 1..3. Match the naming screen's
+// white B/A button with dark outline and light accents instead of the vanilla
+// red/blue battle-textbox slots.
+static const u16 sTcgKeypadIconPalette[] =
+{
+    RGB(12, 12, 12),
+    RGB(26, 26, 25),
+};
+
 void TcgUi_LoadBattleTextPalette(void)
 {
     // Same colors as gBattleWindowTextPalette except palette 5 indices 8/9,
     // which hold the usable / non-activatable Ability name cyan pair.
     LoadPalette(sTcgBattleTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
+    LoadPalette(sTcgKeypadIconPalette, BG_PLTT_ID(0) + 2, sizeof(sTcgKeypadIconPalette));
 }
 
 void TcgUi_RestoreBattlePalettes(void)
