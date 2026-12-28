@@ -1697,14 +1697,18 @@ static void ReturnToItemList(u8 taskId)
 
 static u8 GetSwitchBagPocketDirection(void)
 {
+    u8 LRKeys = 0;
+
     if (gBagMenu->pocketSwitchDisabled)
         return SWITCH_POCKET_NONE;
-    if (JOY_NEW(DPAD_LEFT))
+    if (!Tcg_IsModeEnabled())
+        LRKeys = GetLRKeysPressed();
+    if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)
     {
         PlaySECursorMove(SE_SELECT);
         return SWITCH_POCKET_LEFT;
     }
-    if (JOY_NEW(DPAD_RIGHT))
+    if (JOY_NEW(DPAD_RIGHT) || LRKeys == MENU_R_PRESSED)
     {
         PlaySECursorMove(SE_SELECT);
         return SWITCH_POCKET_RIGHT;
