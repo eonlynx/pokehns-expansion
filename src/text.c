@@ -645,6 +645,26 @@ bool32 IsTextPrinterActiveOnWindow(u32 windowId)
     return FALSE;
 }
 
+bool32 IsTextPrinterWaitingForInputOnWindow(u32 windowId)
+{
+    struct TextPrinter *currentPrinter = sFirstTextPrinter;
+
+    while (currentPrinter != NULL)
+    {
+        if (currentPrinter->printerTemplate.type == WINDOW_TEXT_PRINTER
+         && currentPrinter->printerTemplate.windowId == windowId
+         && currentPrinter->active)
+        {
+            return currentPrinter->state == RENDER_STATE_WAIT
+                || currentPrinter->state == RENDER_STATE_CLEAR
+                || currentPrinter->state == RENDER_STATE_SCROLL_START;
+        }
+        currentPrinter = currentPrinter->nextPrinter;
+    }
+
+    return FALSE;
+}
+
 bool32 IsTextPrinterActiveOnSprite(u32 spriteId)
 {
     struct TextPrinter *currentPrinter = sFirstTextPrinter;

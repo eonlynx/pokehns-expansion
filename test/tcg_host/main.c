@@ -498,8 +498,10 @@ void TcgMessage_BuildPlayerPlace(u16 cardId, u8 slot, u8 *line) { (void)cardId; 
 void TcgMessage_Reset(void) {}
 bool32 TcgMessage_Cancel(u8 owner) { (void)owner; return FALSE; }
 void TcgMessage_Show(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
+void TcgMessage_ShowWait(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
 bool32 TcgMessage_Queue(u8 windowId, const u8 *text, u16 autoDelay) { (void)windowId; (void)text; (void)autoDelay; return TRUE; }
 bool32 TcgMessage_IsBusy(void) { return FALSE; }
+bool32 TcgMessage_IsWaitingForInput(void) { return FALSE; }
 bool32 TcgMessage_IsPrinting(u8 windowId) { (void)windowId; return FALSE; }
 void TcgMessage_PrepareWindow(u8 windowId) { (void)windowId; }
 void TcgMessage_Print(u8 windowId, const u8 *text) { (void)windowId; (void)text; }
@@ -5683,8 +5685,12 @@ static void TestTcgBattleIntegrationParityInHost(void)
 
         Check(strstr(tcgMessage, "u8 *printedText = BattleGetTextCopyBuffer(windowId);") != NULL
            && strstr(tcgMessage, "BattlePutTextOnWindow(printedText, windowId | B_WIN_COPYTOVRAM);") != NULL
-           && strstr(tcgMessage, "sTcgPrintedText") == NULL,
-              "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text");
+           && strstr(tcgMessage, "sTcgPrintedText") == NULL
+           && strstr(tcgMessage, "void TcgMessage_ShowWait(u8 windowId, const u8 *text)") != NULL
+           && strstr(tcgMessage, "bool32 TcgMessage_IsWaitingForInput(void)") != NULL
+           && strstr(tcgMessage, "TcgMessage_PrintInternal(sTcgCurrentMessage.windowId, sTcgCurrentMessage.text, TRUE);") != NULL
+           && strstr(tcgMessage, "printedText[len++] = CHAR_PROMPT_CLEAR;") != NULL,
+              "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts on queued messages and card-play announcements");
 
         Check(strstr(battleMessage, "if (windowId == B_WIN_ACTION_MENU\n     && ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))\n        printerTemplate.fontId = FONT_NARROW;") != NULL,
               "TCG action menu uses FONT_NARROW without changing vanilla window fonts");

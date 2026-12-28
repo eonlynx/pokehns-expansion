@@ -1144,7 +1144,9 @@ static void Task_TcgTrainerActivate(u8 taskId)
             gBattle_BG0_Y = 0;
             // Keep the play text visible through the animation instead of
             // letting TcgUi clear the window before the coin/result message.
-            TcgMessage_Show(B_WIN_MSG, line);
+            // The prompt makes the player confirm the card play before the
+            // animation/effect starts.
+            TcgMessage_ShowWait(B_WIN_MSG, line);
             data[0]++;
         }
         break;

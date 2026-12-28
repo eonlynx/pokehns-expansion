@@ -1029,13 +1029,18 @@ static void Task_OpponentTrainerCard(u8 taskId)
             TcgMessage_BuildOpponentPlay(cardId, line);
             gBattle_BG0_X = 0;
             gBattle_BG0_Y = 0;
-            TcgMessage_Show(B_WIN_MSG, line);
+            TcgMessage_ShowWait(B_WIN_MSG, line);
             data[0]++;
         }
         break;
     case 1:
         if (TcgMessage_IsBusy())
         {
+            if (TcgMessage_IsWaitingForInput())
+            {
+                data[6] = 0;
+                return;
+            }
             if (data[6] == TCG_OPPONENT_HANG_FRAMES)
             {
                 TCG_LOG(
@@ -1142,6 +1147,11 @@ static void Task_OpponentTrainerCard(u8 taskId)
     case 3:
         if (TcgMessage_IsBusy())
         {
+            if (TcgMessage_IsWaitingForInput())
+            {
+                data[6] = 0;
+                return;
+            }
             if (data[6] == TCG_OPPONENT_HANG_FRAMES)
             {
                 TCG_LOG(
@@ -1565,6 +1575,11 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
     if (TcgMessage_IsBusy()
      && !(action == OPP_FIELD_ATTACH_ENERGY && data[0] != 0))
     {
+        if (TcgMessage_IsWaitingForInput())
+        {
+            data[6] = 0;
+            return;
+        }
         if (++data[6] > 300)
         {
             TcgMessage_Reset();
@@ -1694,7 +1709,7 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
                     {
                         gBattle_BG0_X = 0;
                         gBattle_BG0_Y = 0;
-                        TcgMessage_Show(B_WIN_MSG, line);
+                        TcgMessage_ShowWait(B_WIN_MSG, line);
                     }
                     else
                     {
@@ -1776,15 +1791,10 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
     case 1:
         if (action == OPP_FIELD_ATTACH_ENERGY)
         {
-            // H3.71: wait for the printer and its minimum hold before clearing
-            // B_WIN_MSG. The old fixed 60-frame timer could cut a longer line
-            // such as "Rival Terry attached\nan Energy card!" mid-print and
-            // leave the textbox empty for several seconds.
+            // The announcement waits for A before the flow can continue; no
+            // extra post-print hold is needed once the prompt has cleared.
             if (TcgMessage_IsBusy())
                 return;
-            if (++data[8] < 60)
-                return;
-            data[8] = 0;
             TcgMessage_Reset();
             TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
             data[0] = 2;
@@ -1962,6 +1972,11 @@ static void Task_TcgOpponentTurn(u8 taskId)
     case 0:
         if (TcgMessage_IsBusy())
         {
+            if (TcgMessage_IsWaitingForInput())
+            {
+                data[7] = 0;
+                return;
+            }
             if (++data[7] > 300)
             {
                 TcgMessage_Reset();
@@ -2018,6 +2033,11 @@ static void Task_TcgOpponentTurn(u8 taskId)
         data[1] = 0;
         break;
     case 2:
+        if (TcgMessage_IsWaitingForInput())
+        {
+            data[6] = 0;
+            return;
+        }
         if (sTcgOpponentActionFinished
          && !TcgMessage_IsBusy()
          && !TcgTableAnimationActive(0)
@@ -2065,6 +2085,11 @@ static void Task_TcgOpponentTurn(u8 taskId)
     case 1:
         if (TcgMessage_IsBusy())
         {
+            if (TcgMessage_IsWaitingForInput())
+            {
+                data[7] = 0;
+                return;
+            }
             if (++data[7] > 300)
             {
                 TcgMessage_Reset();

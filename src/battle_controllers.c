@@ -2316,7 +2316,9 @@ void Controller_WaitForString(enum BattlerId battler)
     }
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
     {
-        if (++sTcgStringWaitFrames[battler] > TCG_STRING_WAIT_TIMEOUT_FRAMES)
+        if (IsTextPrinterWaitingForInputOnWindow(B_WIN_MSG))
+            sTcgStringWaitFrames[battler] = 0;
+        else if (++sTcgStringWaitFrames[battler] > TCG_STRING_WAIT_TIMEOUT_FRAMES)
         {
             DeactivateTextPrinterOnWindow(B_WIN_MSG);
             sTcgStringWaitFrames[battler] = 0;
