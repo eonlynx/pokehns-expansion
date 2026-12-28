@@ -60,6 +60,7 @@
 #include "tcg_visual.h"
 #include "tcg_trainer_rules.h"
 #include "tcg_attack_rules.h"
+#include "tcg_energy_icons.h"
 #include "tcg_flow.h"
 #include "pokemon_storage_system.h"
 #include "battle_bg.h"
@@ -150,18 +151,6 @@ static bool8 TcgPlayer_TryUsePower(enum BattlerId battler, u8 slot);
 static EWRAM_DATA u16 sTcgPowerPickerCards[TCG_POWER_PICKER_MAX];
 static const u8 sText_Free[] = _("FREE");
 static const u8 sText_Dash[] = _("-");
-static const u8 sText_Colorless[] = _("C");
-static const u8 sEnergyLabels[NUM_ENERGY_TYPES][3] = {
-    [ENERGY_GRASS]     = _("G"),
-    [ENERGY_FIRE]      = _("F"),
-    [ENERGY_WATER]     = _("W"),
-    [ENERGY_LIGHTNING] = _("L"),
-    [ENERGY_PSYCHIC]   = _("P"),
-    [ENERGY_FIGHTING]  = _("Ft"),
-    [ENERGY_DARKNESS]  = _("D"),
-    [ENERGY_METAL]     = _("M"),
-    [ENERGY_COLORLESS] = _("C"),
-};
 
 /* ---- TCG player dispatch wrappers ---- */
 static void VanillaHandleInputChooseAction(enum BattlerId battler);
@@ -4339,30 +4328,6 @@ static void TcgBenchMoveMenu_Open(enum BattlerId battler, u8 slot)
     gBattlerControllerFuncs[battler] = TcgBenchMoveMenu_HandleInput;
 }
 
-static void FormatTcgAttackCost(const struct TcgAttackCost *cost, u8 *dst)
-{
-    u8 *ptr = dst;
-    bool8 hasAny = FALSE;
-
-    for (u32 t = 0; t < NUM_ENERGY_TYPES; t++)
-    {
-        if (cost->energyCount[t] > 0)
-        {
-            if (hasAny)
-                *(ptr)++ = CHAR_PLUS;
-            ConvertIntToDecimalStringN(ptr, cost->energyCount[t], STR_CONV_MODE_LEFT_ALIGN, 1);
-            ptr += StringLength(ptr);
-            ptr = StringCopy(ptr, sEnergyLabels[t]);
-            hasAny = TRUE;
-        }
-    }
-
-    if (!hasAny)
-        StringCopy(dst, sText_Free);
-    else
-        *ptr = EOS;
-}
-
 static u8 TcgActionCursorX(u8 cursorPosition)
 {
     // The TCG main menu uses the old 7-tile column layout again; the original
@@ -5420,6 +5385,9 @@ static void TcgMoveSelectionDisplayMoveNames(enum BattlerId battler)
 
 static void TcgMoveSelectionDisplayPpString(enum BattlerId battler)
 {
+    // VS. palette battle window colors on the dedicated energy icon bank:
+    // index 14 is white (window fill), 13 dark gray foreground, 15 light gray shadow.
+    static const u8 sCostTextColors[3] = {14, 13, 15};
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
     bool8 bench = (sTcgBenchMoveSlot < PARTY_SIZE);
     u8 slot = gMoveSelectionCursor[battler];
@@ -5429,49 +5397,61 @@ static void TcgMoveSelectionDisplayPpString(enum BattlerId battler)
         ? GetTcgCardInfo(GetMonCardId(&gParties[B_TRAINER_PLAYER][sTcgBenchMoveSlot]))
         : TcgPlayer_GetMoveInfo(&costEnergySlot, &puppetMaster);
     enum Move move = bench ? TcgBenchMoveAt(info, slot) : moveInfo->moves[slot];
+    const struct TcgAttackCost *cost = NULL;
+    struct TcgAttackCost retreatCost = {0};
+    struct TcgEnergyCostLayout layout;
+    const u8 *fallback = sText_Dash;
+    u32 windowWidth;
 
     (void)puppetMaster;
     (void)costEnergySlot;
 
-    StringCopy(gDisplayedStringBattle, TCG_TEXT_COST_PREFIX);
-    u8 *ptr = gDisplayedStringBattle + 5;
-
     if (move == MOVE_NONE)
     {
-        StringCopy(ptr, sText_Dash);
+        fallback = sText_Dash;
     }
     else if (move == MOVE_RETREAT)
     {
-        u8 retreatCost = GetTcgPlayerRetreatCost();
-        if (retreatCost > 0)
+        u8 rc = GetTcgPlayerRetreatCost();
+
+        if (rc > 0)
         {
-            ConvertIntToDecimalStringN(ptr, retreatCost, STR_CONV_MODE_LEFT_ALIGN, 1);
-            ptr += StringLength(ptr);
-            StringCopy(ptr, sText_Colorless);
+            retreatCost.energyCount[ENERGY_COLORLESS] = rc;
+            cost = &retreatCost;
         }
         else
         {
-            StringCopy(ptr, sText_Free);
+            fallback = sText_Free;
         }
     }
     else if (move == MOVE_HELPING_HAND)
     {
-        StringCopy(ptr, sText_Dash);
+        fallback = sText_Dash;
     }
     else if (info != NULL && move == info->move1)
     {
-        FormatTcgAttackCost(&info->move1Cost, ptr);
+        cost = &info->move1Cost;
+        fallback = sText_Free;
     }
     else if (info != NULL && move == info->move2)
     {
-        FormatTcgAttackCost(&info->move2Cost, ptr);
+        cost = &info->move2Cost;
+        fallback = sText_Free;
     }
     else
     {
-        StringCopy(ptr, sText_Free);
+        fallback = sText_Free;
     }
 
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_PP);
+    FillWindowPixelBuffer(B_WIN_PP, BattleGetWindowFillValue(B_WIN_PP));
+    windowWidth = WindowWidthPx(B_WIN_PP);
+    if (cost != NULL && TcgEnergyCost_BuildLayout(cost, FONT_NARROW, windowWidth, &layout))
+        TcgEnergyCost_DrawToWindow(B_WIN_PP, &layout, 0, 1, sCostTextColors);
+    else
+        AddTextPrinterParameterized4(B_WIN_PP, FONT_NARROW, 0, 1, 0, 0,
+                                     sCostTextColors, TEXT_SKIP_DRAW, fallback);
+    PutWindowTilemap(B_WIN_PP);
+    CopyWindowToVram(B_WIN_PP, COPYWIN_FULL);
 }
 
 static void TcgMoveSelectionDisplayPpNumber(enum BattlerId battler)

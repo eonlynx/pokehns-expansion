@@ -32,6 +32,7 @@
 #include "constants/battle_partner.h"
 #include "rtc.h"
 #include "data/battle_environment.h"
+#include "tcg_energy_icons.h"
 
 // .rodata
 
@@ -1040,6 +1041,7 @@ void BattleInitBgsAndWindows(void)
                 break;
         }
         tcgTemplates[B_WIN_PP].width = 8;
+        tcgTemplates[B_WIN_PP].paletteNum = TCG_ENERGY_ICON_PALETTE_BATTLE;
         tcgTemplates[B_WIN_DUMMY].baseBlock = 0x02a0;
         tcgTemplates[B_WIN_PP_REMAINING].baseBlock = 0x02a0;
         tcgTemplates[B_WIN_PP_REMAINING].width = 0;
@@ -1073,6 +1075,8 @@ void LoadBattleMenuWindowGfx(void)
     LoadUserWindowBorderGfx(2, 0x12, BG_PLTT_ID(1));
     LoadUserWindowBorderGfx(2, 0x22, BG_PLTT_ID(1));
     LoadPalette(gBattleWindowTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
 
     if ((gBattleTypeFlags & (BATTLE_TYPE_ARENA | BATTLE_TYPE_POKEDUDE))
     || (IS_FRLG && (gBattleTypeFlags & BATTLE_TYPE_FIRST_BATTLE)))

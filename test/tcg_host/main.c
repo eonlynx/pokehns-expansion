@@ -2586,6 +2586,8 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
            && strstr(battleBg, "sTcgBattleWindowTemplates") == NULL
            && strstr(battleBg, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL
            && strstr(battleBg, "tcgTemplates[B_WIN_PP].width = 8;") != NULL
+           && strstr(battleBg, "tcgTemplates[B_WIN_PP].paletteNum = TCG_ENERGY_ICON_PALETTE_BATTLE;") != NULL
+           && strstr(battleBg, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);") != NULL
            && strstr(battleBg, "tcgTemplates[B_WIN_DUMMY].baseBlock = 0x02a0;") != NULL
            && strstr(battleBg, "tcgTemplates[B_WIN_PP_REMAINING].baseBlock = 0x02a0;") != NULL
            && strstr(battleBg, "tcgTemplates[B_WIN_PP_REMAINING].width = 0;") != NULL
@@ -3307,22 +3309,26 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "StringCopy(ptr, COMPOUND_STRING(\"COST/\"));") != NULL
            && strstr(summary, "static void PrintMoveNameAndPP(u8 moveIndex)") != NULL
            && strstr(summary, "if (moveIndex == 0 && cardInfo->pokemonPowerId != 0)") != NULL
-           && strstr(summary, "FormatSummaryAttackCost(&cardInfo->move1Cost, costStr);") != NULL
-           && strstr(summary, "FormatSummaryAttackCost(&cardInfo->move2Cost, costStr);") != NULL
-           && strstr(summary, "PrintTcgMoveCost(ppValueWindowId, costStr, moveIndex * 16 + 1);") != NULL
+           && strstr(summary, "const struct TcgAttackCost *cost = NULL;") != NULL
+           && strstr(summary, "retreatCost.energyCount[ENERGY_COLORLESS] = cardInfo->retreatCost;") != NULL
+           && strstr(summary, "cost = &cardInfo->move1Cost;") != NULL
+           && strstr(summary, "cost = &cardInfo->move2Cost;") != NULL
+           && strstr(summary, "PrintTcgMoveCost(ppValueWindowId, cost, moveIndex * 16 + 1);") != NULL
+           && strstr(summary, "PrintTcgMoveCost(ppValueWindowId, NULL, 1);") != NULL
            && strstr(summary, "ppValueWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_COST_TCG);") != NULL
+           && strstr(summary, ".paletteNum = TCG_ENERGY_ICON_PALETTE_SUMMARY,") != NULL
+           && strstr(summary, "TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_SUMMARY);") != NULL
            && strstr(summary, "if (cardInfo == NULL && B_SHOW_CATEGORY_ICON == TRUE)\n                ShowCategoryIcon") != NULL
-           && strstr(summary, "*(ptr)++ = CHAR_PLUS;") != NULL
-           && strstr(summary, "static void PrintTcgMoveCost(u8 windowId, const u8 *costStr, u8 y)") != NULL
-           && strstr(summary, "StringCopy(rowCost + 3, costStr + 4);") != NULL
-           && strstr(summary, "x = (textWidth < windowWidth) ? (windowWidth - textWidth) / 2 : 0;") != NULL
-           && strstr(summary, "PrintTextOnWindowWithFont(windowId, text, x, y, 0, 0, FONT_SMALL);") != NULL
-           && strstr(summary, "static void PrintCenteredTcgMoveStatValue(u8 windowId, const u8 *text, u8 y)") != NULL
-           && strstr(summary, "const int whiteLeft = 42;") != NULL
-           && strstr(summary, "const int whiteWidth = 30;") != NULL
+           && strstr(summary, "static void PrintTcgMoveCost(u8 windowId, const struct TcgAttackCost *cost, u8 y)") != NULL
+           && strstr(summary, "FillWindowPixelRect(windowId, PIXEL_FILL(0), 0, y - 1, windowWidth, 16);") != NULL
+           && strstr(summary, "!TcgEnergyCost_BuildLayout(cost, FONT_SMALL, windowWidth, &layout)") != NULL
+           && strstr(summary, "TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTextColors[0]);") != NULL
+           && strstr(summary, "AddTextPrinterParameterized4(windowId, FONT_SMALL, x, y, 0, 0,\n                                     sTextColors[0], TEXT_SKIP_DRAW, sText_Dash);") != NULL
+           && strstr(summary, "CopyWindowToVram(windowId, COPYWIN_GFX);") != NULL
            && strstr(summary, "PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, costBuf, 1);") != NULL
+           && strstr(summary, "if (cardInfo == NULL && B_SHOW_CATEGORY_ICON == TRUE)\n                ShowCategoryIcon(GetBattleMoveCategory(move));") != NULL
            && strstr(summary, "PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, gStringVar1, 17);") != NULL,
-              "move rows abbreviate CST/ and center costs, while bottom cost/damage values center in the widened white area");
+              "move rows render energy icons (with xN digits only when 3+ symbols are needed) while the bottom-left COST/DAMAGE detail keeps text and non-TCG keeps its category icon");
         Check(strstr(summary, "static void TcgPatchSummaryTilemaps(void)") != NULL
            && strstr(summary, "0x00F0, 0x00F1, 0x00F2, 0x00F3, 0x00F4, 0x00F5, 0x00F6") != NULL
            && strstr(summary, "info[8 * 32 + 12 + c] = sCardInfoHeaderTiles[c];") != NULL
@@ -5868,6 +5874,9 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     char *battleGfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
     char *tcgTrainerCards = ReadSourceFile("src/tcg_trainer_cards.c");
     char *spriteSrc = ReadSourceFile("src/sprite.c");
+    char *energyIcons = ReadSourceFile("src/tcg_energy_icons.c");
+    char *energyIconsHeader = ReadSourceFile("include/tcg_energy_icons.h");
+    char *energyIconPal = ReadSourceFile("graphics/types/energy_icons.pal");
 
     Check(tcgSrc != NULL && tcgText != NULL && tcgMessage != NULL
        && tcgAttackRules != NULL && tcgVisual != NULL
@@ -5875,7 +5884,8 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
        && battleMain != NULL && playerController != NULL
        && opponentController != NULL && reshow != NULL
        && battleAnimSrc != NULL && battleAnimUtil != NULL
-       && battleGfxSfx != NULL && tcgTrainerCards != NULL && spriteSrc != NULL,
+       && battleGfxSfx != NULL && tcgTrainerCards != NULL && spriteSrc != NULL
+       && energyIcons != NULL && energyIconsHeader != NULL && energyIconPal != NULL,
           "battle text/presentation fix sources are readable");
 
     if (tcgSrc != NULL && tcgVisual != NULL && battleUtil != NULL
@@ -5939,6 +5949,29 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(playerController, "u8 *ptr = StringCopy(gDisplayedStringBattle, TCG_TEXT_DAMAGE_PREFIX);\n        StringCopy(ptr, sText_Dash);") != NULL
            && strstr(playerController, "MoveSelectionDisplayMoveType(battler);\n        return;") != NULL,
               "TCG move info shows only the description and formats right panel as COST/ and DAMAGE/ plus effectiveness icon");
+
+        Check(strstr(playerController, "FillWindowPixelBuffer(B_WIN_PP, BattleGetWindowFillValue(B_WIN_PP));") != NULL
+           && strstr(playerController, "static const u8 sCostTextColors[3] = {14, 13, 15};") != NULL
+           && strstr(playerController, "TcgEnergyCost_BuildLayout(cost, FONT_NARROW, windowWidth, &layout)") != NULL
+           && strstr(playerController, "TcgEnergyCost_DrawToWindow(B_WIN_PP, &layout, 0, 1, sCostTextColors);") != NULL
+           && strstr(playerController, "retreatCost.energyCount[ENERGY_COLORLESS] = rc;") != NULL
+           && strstr(playerController, "FormatTcgAttackCost") == NULL
+           && strstr(tcgMessage, "TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);") != NULL
+           && strstr(playerController, "gCategoryIconSpriteId = CreateSprite(&gSpriteTemplate_CategoryIcons, 38, 64, 1);") != NULL
+           && strstr(energyIconsHeader, "#define TCG_ENERGY_ICON_PALETTE_SUMMARY 9") != NULL
+           && strstr(energyIconsHeader, "#define TCG_ENERGY_ICON_PALETTE_BATTLE  8") != NULL
+           && strstr(energyIcons, "static const u8 sTcgEnergyIconsGfx[] = INCBIN_U8(\"graphics/types/energy_icons.4bpp\");") != NULL
+           && strstr(energyIcons, "static const u16 sTcgEnergyIconsPal[] = INCBIN_U16(\"graphics/types/energy_icons.gbapal\");") != NULL
+           && strstr(energyIcons, "compact = (total > 2);") != NULL
+           && strstr(energyIcons, "if (compact && n > 1)\n        {\n            if (n > 9)\n                n = 9;\n            layout->tokens[layout->count].isCount = TRUE;") != NULL
+           && strstr(energyIcons, "for (i = 0; i < n; i++)") != NULL
+           && strstr(energyIcons, "if (maxWidth != 0 && layout->width > maxWidth)\n        BuildTcgEnergyCostLayoutInternal(cost, fontId, TRUE, layout);") != NULL
+           && strstr(energyIcons, "TCG_ENERGY_ICON_NORMAL_SECTION_SIZE + token->energyType * TCG_ENERGY_ICON_SMALL_FRAME_STRIDE") != NULL
+           && strstr(energyIcons, "BlitBitmapRectToWindow(windowId, frame, 0, 0,") != NULL
+           && strstr(energyIcons, "AddTextPrinterParameterized4(windowId, layout->fontId, cursorX, y, 0, 0,\n                                         textColors, TEXT_SKIP_DRAW, digit);") != NULL
+           && strstr(energyIconPal, "JASC-PAL\n0100\n16\n") != NULL
+           && strstr(energyIconPal, "49 57 49\n120 200 80\n240 82 48\n41 156 255\n239 214 49\n156 92 230\n206 57 107\n62 76 122\n126 145 163\n") != NULL,
+              "energy cost layout expands up to two icons and compresses 3+ costs into digits plus icons, with normal icons by default and small icons when width is tight, used by battle move selection without touching vanilla move info");
 
         Check(strstr(playerController, "static u32 CheckTcgWeaknessEffectiveness(") != NULL
            && strstr(playerController, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        return CheckTcgWeaknessEffectiveness(battlerAtk, battlerDef);") != NULL
@@ -6238,6 +6271,9 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     free(battleGfxSfx);
     free(tcgTrainerCards);
     free(spriteSrc);
+    free(energyIcons);
+    free(energyIconsHeader);
+    free(energyIconPal);
 }
 
 static void TestTcgCardNameDerivationInHost(void)

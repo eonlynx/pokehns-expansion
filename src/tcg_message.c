@@ -1,5 +1,6 @@
 #include "global.h"
 #include "tcg_message.h"
+#include "tcg_energy_icons.h"
 #include "malloc.h"
 #include "tcg_cursor.h"
 #include "battle.h"
@@ -253,6 +254,8 @@ void TcgUi_RestoreBattlePalettes(void)
     }
     LoadPalette(gBattleWindowTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
     TcgCursor_LoadPalette();
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
 }
 
 void TcgUi_ClearWindowWithBattleFill(u8 windowId)

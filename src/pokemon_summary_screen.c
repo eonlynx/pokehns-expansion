@@ -36,6 +36,7 @@
 #include "pokemon_summary_screen.h"
 #include "tcg.h"
 #include "tcg_message.h"
+#include "tcg_energy_icons.h"
 #include "tcg_card_icons.h"
 #include "pokedex_plus_hgss.h"
 #include "pokerus.h"
@@ -240,7 +241,7 @@ static const u8 *GetTcgExpansionDisplayName(const struct TcgCardInfo *info);
 static const u8 *GetTcgCardRarity(const struct TcgCardInfo *info);
 static void PrintTcgSkillsStats(const struct TcgCardInfo *info);
 static void PrintTcgSkillsExp(const struct TcgCardInfo *info);
-static void PrintTcgMoveCost(u8 windowId, const u8 *costStr, u8 y);
+static void PrintTcgMoveCost(u8 windowId, const struct TcgAttackCost *cost, u8 y);
 static void CopyMonToSummaryStruct(struct Pokemon *);
 static bool8 ExtractMonDataToSummaryStruct(struct Pokemon *);
 static void SetDefaultTilemaps(void);
@@ -799,7 +800,7 @@ static const struct WindowTemplate sPageMovesTemplate[] = // This is used for bo
         .tilemapTop = 4,
         .width = 6,
         .height = 10,
-        .paletteNum = 6,
+        .paletteNum = TCG_ENERGY_ICON_PALETTE_SUMMARY,
         .baseBlock = 697,
     },
 };
@@ -1697,6 +1698,7 @@ static bool8 DecompressGraphics(void)
     case 6:
         LoadPalette(gSummaryScreen_Pal, BG_PLTT_ID(0), 8 * PLTT_SIZE_4BPP);
         LoadPalette(&gPPTextPalette, BG_PLTT_ID(8) + 1, PLTT_SIZEOF(16 - 1));
+        TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_SUMMARY);
         sMonSummaryScreen->switchCounter++;
         break;
     case 7:
@@ -4266,29 +4268,34 @@ static void PrintTcgCardMemo(u8 windowId, const struct TcgCardInfo *info)
     PrintTextOnWindow(windowId, gStringVar2, 0, 1, 0, 0);
 }
 
-static void PrintTcgMoveCost(u8 windowId, const u8 *costStr, u8 y)
+static void PrintTcgMoveCost(u8 windowId, const struct TcgAttackCost *cost, u8 y)
 {
-    u8 rowCost[24];
-    const u8 *text = costStr;
-    u32 textWidth, windowWidth, x;
+    struct TcgEnergyCostLayout layout;
+    u32 windowWidth;
+    u32 x;
 
     if (windowId >= WINDOWS_MAX)
         return;
-    // Move rows abbreviate COST/ to CST/ so the widest costs fit, and center
-    // the cost in the right-hand column.
-    if (costStr[0] == CHAR_C && costStr[1] == CHAR_O && costStr[2] == CHAR_S
-     && costStr[3] == CHAR_T && costStr[4] == CHAR_SLASH)
-    {
-        rowCost[0] = costStr[0];
-        rowCost[1] = costStr[2];
-        rowCost[2] = costStr[3];
-        StringCopy(rowCost + 3, costStr + 4);
-        text = rowCost;
-    }
-    textWidth = GetStringWidth(FONT_SMALL, text, 0);
+
     windowWidth = WindowWidthPx(windowId);
-    x = (textWidth < windowWidth) ? (windowWidth - textWidth) / 2 : 0;
-    PrintTextOnWindowWithFont(windowId, text, x, y, 0, 0, FONT_SMALL);
+    // Clear only this 16px move row; each row owns its own band in the window.
+    FillWindowPixelRect(windowId, PIXEL_FILL(0), 0, y - 1, windowWidth, 16);
+
+    if (cost == NULL
+     || !TcgEnergyCost_BuildLayout(cost, FONT_SMALL, windowWidth, &layout))
+    {
+        u32 dashWidth = GetStringWidth(FONT_SMALL, sText_Dash, 0);
+
+        x = (dashWidth < windowWidth) ? (windowWidth - dashWidth) / 2 : 0;
+        AddTextPrinterParameterized4(windowId, FONT_SMALL, x, y, 0, 0,
+                                     sTextColors[0], TEXT_SKIP_DRAW, sText_Dash);
+    }
+    else
+    {
+        x = (layout.width < windowWidth) ? (windowWidth - layout.width) / 2 : 0;
+        TcgEnergyCost_DrawToWindow(windowId, &layout, x, y, sTextColors[0]);
+    }
+    CopyWindowToVram(windowId, COPYWIN_GFX);
 }
 
 static void PrintCenteredTcgMoveStatValue(u8 windowId, const u8 *text, u8 y)
@@ -5079,14 +5086,16 @@ static void PrintMoveNameAndPP(u8 moveIndex)
         if (moveIndex == 0 && cardInfo->pokemonPowerId != 0)
         {
             const u8 *pName = (cardInfo->powerName != NULL && cardInfo->powerName[0] != EOS) ? cardInfo->powerName : sText_AbilityHeader;
+
             PrintTextOnWindowToFit(moveNameWindowId, pName, 0, 1, 0, 1);
-            PrintTcgMoveCost(ppValueWindowId, COMPOUND_STRING("COST/-"), 1);
+            PrintTcgMoveCost(ppValueWindowId, NULL, 1);
             return;
         }
         else if (move != 0)
         {
             const u8 *mName = GetMoveName(move);
-            u8 costStr[24];
+            const struct TcgAttackCost *cost = NULL;
+            struct TcgAttackCost retreatCost = {0};
             u8 atkSlot = (cardInfo->pokemonPowerId != 0) ? (moveIndex - 1) : moveIndex;
 
             if (move == MOVE_RETREAT)
@@ -5094,37 +5103,25 @@ static void PrintMoveNameAndPP(u8 moveIndex)
                 mName = sText_CardRetreat;
                 if (cardInfo->retreatCost > 0)
                 {
-                    StringCopy(costStr, COMPOUND_STRING("COST/"));
-                    u8 *ptr = costStr + 5;
-                    ConvertIntToDecimalStringN(ptr, cardInfo->retreatCost, STR_CONV_MODE_LEFT_ALIGN, 1);
-                    ptr += StringLength(ptr);
-                    *(ptr)++ = CHAR_C;
-                    *ptr = EOS;
-                }
-                else
-                {
-                    StringCopy(costStr, COMPOUND_STRING("COST/-"));
+                    retreatCost.energyCount[ENERGY_COLORLESS] = cardInfo->retreatCost;
+                    cost = &retreatCost;
                 }
             }
             else if (atkSlot == 0 && cardInfo->move1 != 0)
             {
                 if (cardInfo->move1Name != NULL && cardInfo->move1Name[0] != EOS)
                     mName = cardInfo->move1Name;
-                FormatSummaryAttackCost(&cardInfo->move1Cost, costStr);
+                cost = &cardInfo->move1Cost;
             }
             else if (atkSlot == 1 && cardInfo->move2 != 0)
             {
                 if (cardInfo->move2Name != NULL && cardInfo->move2Name[0] != EOS)
                     mName = cardInfo->move2Name;
-                FormatSummaryAttackCost(&cardInfo->move2Cost, costStr);
-            }
-            else
-            {
-                StringCopy(costStr, COMPOUND_STRING("COST/-"));
+                cost = &cardInfo->move2Cost;
             }
 
             PrintTextOnWindowToFit(moveNameWindowId, mName, 0, moveIndex * 16 + 1, 0, 1);
-            PrintTcgMoveCost(ppValueWindowId, costStr, moveIndex * 16 + 1);
+            PrintTcgMoveCost(ppValueWindowId, cost, moveIndex * 16 + 1);
             return;
         }
         else
