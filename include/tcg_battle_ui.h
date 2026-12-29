@@ -61,28 +61,34 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot);
 void TcgBattleUi_CloseCard(void);
 bool32 TcgBattleUi_IsCardOpen(void);
 void TcgBattleUi_SetCardActions(u8 count, bool8 allowRetreat);
+void TcgBattleUi_SetCardActionEnabled(u8 action, bool8 enabled);
+bool32 TcgBattleUi_IsCardActionEnabled(u8 action);
 void TcgBattleUi_MoveCardFocus(u8 direction);
 u8 TcgBattleUi_GetCardFocusKind(void);
 u8 TcgBattleUi_GetCardAction(void);
+u8 TcgBattleUi_GetCardActionCount(void);
 u8 TcgBattleUi_GetCardMove(void);
+u8 TcgBattleUi_GetCardMoveCount(void);
 void TcgBattleUi_SetCardMoveMode(bool8 moveMode);
 bool32 TcgBattleUi_IsCardMoveMode(void);
 u8 TcgBattleUi_GetCardViewSide(void);
 u8 TcgBattleUi_GetCardViewSlot(void);
+void TcgBattleUi_LoadCardPalette(void);
+void TcgBattleUi_ShowSelectionCursor(u8 side, u8 slot);
+void TcgBattleUi_HideSelectionCursor(void);
 
 // Card viewer window ids (TCG-only reuse of unused battle windows).
+#define TCG_WIN_CARD_PANEL    B_WIN_LEVEL_UP_BOX
 #define TCG_WIN_CARD_NAME     B_WIN_VS_PLAYER
 #define TCG_WIN_CARD_HP       B_WIN_VS_OPPONENT
+#define TCG_WIN_CARD_ROW_1    B_WIN_MOVE_NAME_1
+#define TCG_WIN_CARD_ROW_2    B_WIN_MOVE_NAME_2
+#define TCG_WIN_CARD_ROW_3    B_WIN_MOVE_NAME_3
+#define TCG_WIN_CARD_COST_1   B_WIN_PP
+#define TCG_WIN_CARD_COST_2   B_WIN_DUMMY
+#define TCG_WIN_CARD_COST_3   B_WIN_PP_REMAINING
 #define TCG_WIN_CARD_ACTION_1 B_WIN_VS_MULTI_PLAYER_1
 #define TCG_WIN_CARD_ACTION_2 B_WIN_VS_MULTI_PLAYER_2
 #define TCG_WIN_CARD_ACTION_3 B_WIN_VS_MULTI_PLAYER_3
-#define TCG_WIN_CARD_DETAIL_1 B_WIN_VS_MULTI_PLAYER_4
-#define TCG_WIN_CARD_DETAIL_2 B_WIN_VS_OUTCOME_DRAW
-#define TCG_WIN_CARD_DETAIL_3 B_WIN_VS_OUTCOME_LEFT
-#define TCG_WIN_CARD_DETAIL_4 B_WIN_VS_OUTCOME_RIGHT
-#define TCG_WIN_CARD_COST_1   B_WIN_PP
-#define TCG_WIN_CARD_COST_2   B_WIN_PP_REMAINING
-#define TCG_WIN_CARD_COST_3   B_WIN_MOVE_TYPE
-#define TCG_WIN_CARD_COST_4   B_WIN_SWITCH_PROMPT
 
 #endif // GUARD_TCG_BATTLE_UI_H

@@ -34,6 +34,7 @@
 #include "data/battle_environment.h"
 #include "tcg_energy_icons.h"
 #include "tcg_message.h"
+#include "tcg_battle_ui.h"
 
 // .rodata
 
@@ -1053,6 +1054,117 @@ void BattleInitBgsAndWindows(void)
         // (row 54, from B_WIN_MOVE_NAME_* at tilemapTop 55).
         tcgTemplates[B_WIN_MOVE_DESCRIPTION].tilemapTop = 49;
         tcgTemplates[B_WIN_MOVE_DESCRIPTION].height = 4;
+
+        // TCG battle card viewer: reuse unused battle windows, each with its
+        // own non-overlapping base block so card text never corrupts the live
+        // message/yes-no windows.
+        tcgTemplates[B_WIN_MSG].tilemapLeft = 2;
+        tcgTemplates[B_WIN_MSG].tilemapTop = 15;
+        tcgTemplates[B_WIN_MSG].width = 26;
+        tcgTemplates[B_WIN_MSG].height = 4;
+        tcgTemplates[B_WIN_MSG].paletteNum = 0;
+        tcgTemplates[B_WIN_MSG].baseBlock = 0x0090;
+
+        tcgTemplates[B_WIN_ACTION_PROMPT].baseBlock = 0x0300;
+        tcgTemplates[B_WIN_ACTION_MENU].baseBlock = 0x0340;
+        tcgTemplates[B_WIN_YESNO].baseBlock = 0x0380;
+
+        tcgTemplates[B_WIN_LEVEL_UP_BOX].bg = 0;
+        tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapLeft = 5;
+        tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapTop = 1;
+        tcgTemplates[B_WIN_LEVEL_UP_BOX].width = 15;
+        tcgTemplates[B_WIN_LEVEL_UP_BOX].height = 14;
+        tcgTemplates[B_WIN_LEVEL_UP_BOX].paletteNum = 10;
+        tcgTemplates[B_WIN_LEVEL_UP_BOX].baseBlock = 0x0100;
+
+        tcgTemplates[B_WIN_VS_PLAYER].bg = 0;
+        tcgTemplates[B_WIN_VS_PLAYER].tilemapLeft = 6;
+        tcgTemplates[B_WIN_VS_PLAYER].tilemapTop = 2;
+        tcgTemplates[B_WIN_VS_PLAYER].width = 8;
+        tcgTemplates[B_WIN_VS_PLAYER].height = 2;
+        tcgTemplates[B_WIN_VS_PLAYER].paletteNum = 10;
+        tcgTemplates[B_WIN_VS_PLAYER].baseBlock = 0x01e0;
+
+        tcgTemplates[B_WIN_VS_OPPONENT].bg = 0;
+        tcgTemplates[B_WIN_VS_OPPONENT].tilemapLeft = 14;
+        tcgTemplates[B_WIN_VS_OPPONENT].tilemapTop = 2;
+        tcgTemplates[B_WIN_VS_OPPONENT].width = 5;
+        tcgTemplates[B_WIN_VS_OPPONENT].height = 2;
+        tcgTemplates[B_WIN_VS_OPPONENT].paletteNum = 10;
+        tcgTemplates[B_WIN_VS_OPPONENT].baseBlock = 0x01f0;
+
+        tcgTemplates[B_WIN_MOVE_NAME_1].bg = 0;
+        tcgTemplates[B_WIN_MOVE_NAME_1].tilemapLeft = 11;
+        tcgTemplates[B_WIN_MOVE_NAME_1].tilemapTop = 8;
+        tcgTemplates[B_WIN_MOVE_NAME_1].width = 9;
+        tcgTemplates[B_WIN_MOVE_NAME_1].height = 2;
+        tcgTemplates[B_WIN_MOVE_NAME_1].paletteNum = 10;
+        tcgTemplates[B_WIN_MOVE_NAME_1].baseBlock = 0x0200;
+
+        tcgTemplates[B_WIN_MOVE_NAME_2].bg = 0;
+        tcgTemplates[B_WIN_MOVE_NAME_2].tilemapLeft = 11;
+        tcgTemplates[B_WIN_MOVE_NAME_2].tilemapTop = 10;
+        tcgTemplates[B_WIN_MOVE_NAME_2].width = 9;
+        tcgTemplates[B_WIN_MOVE_NAME_2].height = 2;
+        tcgTemplates[B_WIN_MOVE_NAME_2].paletteNum = 10;
+        tcgTemplates[B_WIN_MOVE_NAME_2].baseBlock = 0x0220;
+
+        tcgTemplates[B_WIN_MOVE_NAME_3].bg = 0;
+        tcgTemplates[B_WIN_MOVE_NAME_3].tilemapLeft = 11;
+        tcgTemplates[B_WIN_MOVE_NAME_3].tilemapTop = 12;
+        tcgTemplates[B_WIN_MOVE_NAME_3].width = 9;
+        tcgTemplates[B_WIN_MOVE_NAME_3].height = 2;
+        tcgTemplates[B_WIN_MOVE_NAME_3].paletteNum = 10;
+        tcgTemplates[B_WIN_MOVE_NAME_3].baseBlock = 0x0240;
+
+        tcgTemplates[B_WIN_PP].bg = 0;
+        tcgTemplates[B_WIN_PP].tilemapLeft = 6;
+        tcgTemplates[B_WIN_PP].tilemapTop = 8;
+        tcgTemplates[B_WIN_PP].width = 5;
+        tcgTemplates[B_WIN_PP].height = 2;
+        tcgTemplates[B_WIN_PP].paletteNum = TCG_ENERGY_ICON_PALETTE_BATTLE;
+        tcgTemplates[B_WIN_PP].baseBlock = 0x0260;
+
+        tcgTemplates[B_WIN_DUMMY].bg = 0;
+        tcgTemplates[B_WIN_DUMMY].tilemapLeft = 6;
+        tcgTemplates[B_WIN_DUMMY].tilemapTop = 10;
+        tcgTemplates[B_WIN_DUMMY].width = 5;
+        tcgTemplates[B_WIN_DUMMY].height = 2;
+        tcgTemplates[B_WIN_DUMMY].paletteNum = TCG_ENERGY_ICON_PALETTE_BATTLE;
+        tcgTemplates[B_WIN_DUMMY].baseBlock = 0x0270;
+
+        tcgTemplates[B_WIN_PP_REMAINING].bg = 0;
+        tcgTemplates[B_WIN_PP_REMAINING].tilemapLeft = 6;
+        tcgTemplates[B_WIN_PP_REMAINING].tilemapTop = 12;
+        tcgTemplates[B_WIN_PP_REMAINING].width = 5;
+        tcgTemplates[B_WIN_PP_REMAINING].height = 2;
+        tcgTemplates[B_WIN_PP_REMAINING].paletteNum = TCG_ENERGY_ICON_PALETTE_BATTLE;
+        tcgTemplates[B_WIN_PP_REMAINING].baseBlock = 0x0280;
+
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_1].bg = 0;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_1].tilemapLeft = 21;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_1].tilemapTop = 5;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_1].width = 8;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_1].height = 2;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_1].paletteNum = 10;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_1].baseBlock = 0x02a0;
+
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_2].bg = 0;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_2].tilemapLeft = 21;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_2].tilemapTop = 7;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_2].width = 8;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_2].height = 2;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_2].paletteNum = 10;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_2].baseBlock = 0x02b0;
+
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_3].bg = 0;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_3].tilemapLeft = 21;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_3].tilemapTop = 9;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_3].width = 8;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_3].height = 2;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_3].paletteNum = 10;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_3].baseBlock = 0x02c0;
+
         windowTemplates = tcgTemplates;
     }
 
@@ -1077,7 +1189,10 @@ void LoadBattleMenuWindowGfx(void)
     LoadUserWindowBorderGfx(2, 0x22, BG_PLTT_ID(1));
     LoadPalette(gBattleWindowTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
         TcgUi_LoadBattleTextPalette();
+        TcgBattleUi_LoadCardPalette();
+    }
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
         TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
 
