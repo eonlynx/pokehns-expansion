@@ -1478,10 +1478,6 @@ static void Task_CloseBagMenu(u8 taskId)
             gSpecialVar_ItemId = ITEM_NONE;
         DestroyListMenuTask(tListTaskId, &gBagPosition.scrollPosition[gBagPosition.pocket], &gBagPosition.cursorPosition[gBagPosition.pocket]);
 
-        TCG_LOG("[TCG-BAG] close location=%d pocket=%d newScreenCB=%08X exitCB=%08X flags=%08X",
-                gBagPosition.location, gBagPosition.pocket,
-                (u32)gBagMenu->newScreenCallback, (u32)gBagPosition.exitCallback,
-                gBattleTypeFlags);
         // If ready for a new screen (e.g. party menu for giving an item) go to that screen
         // Otherwise exit the bag and use callback set up when the bag was first opened
         if (gBagMenu->newScreenCallback != NULL)

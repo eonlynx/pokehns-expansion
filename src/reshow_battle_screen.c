@@ -65,10 +65,6 @@ void ReshowBattleScreenDummy(void)
 
 void ReshowBattleScreenAfterMenu(void)
 {
-    TCG_LOG("[TCG-RESHOW] begin flags=%08X phase=%d spriteIds b0=%d b1=%d box0=%d box1=%d",
-            gBattleTypeFlags, gTcgBattleState.phase,
-            gBattlerSpriteIds[B_BATTLER_0], gBattlerSpriteIds[B_BATTLER_1],
-            gHealthboxSpriteIds[B_BATTLER_0], gHealthboxSpriteIds[B_BATTLER_1]);
     ReshowBattleScreen_ResetBattlerSpriteMarks();
 
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
@@ -121,11 +117,7 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
         CpuFastFill(0, (void *)(VRAM), VRAM_SIZE);
         break;
     case 2:
-        TCG_LOG("[TCG-RESHOW] state2-load-textbox beforeTile1=%08X beforeTile2=%08X",
-                ((const u32 *)BG_CHAR_ADDR(0))[8], ((const u32 *)BG_CHAR_ADDR(0))[16]);
         LoadBattleTextboxAndBackground();
-        TCG_LOG("[TCG-RESHOW] state2-after tile1=%08X tile2=%08X",
-                ((const u32 *)BG_CHAR_ADDR(0))[8], ((const u32 *)BG_CHAR_ADDR(0))[16]);
         break;
     case 3:
         ResetSpriteData();

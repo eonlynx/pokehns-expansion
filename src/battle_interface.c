@@ -1308,11 +1308,6 @@ void TcgBattle_ResetSpriteRuntimeState(void)
     if (!((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))
         return;
 
-    TCG_LOG("[TCG-RESHOW] reset-sprite-state flags=%08X battlers=%d oldBattler0=%d oldBattler1=%d oldBox0=%d oldBox1=%d",
-            gBattleTypeFlags, gBattlersCount,
-            gBattlerSpriteIds[B_BATTLER_0], gBattlerSpriteIds[B_BATTLER_1],
-            gHealthboxSpriteIds[B_BATTLER_0], gHealthboxSpriteIds[B_BATTLER_1]);
-
     TcgHealthboxNickCache_Reset();
     TcgHealthboxCardCache_Reset();
     TcgBenchHpTextCache_Reset();
