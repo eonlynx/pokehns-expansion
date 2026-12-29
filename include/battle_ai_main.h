@@ -135,6 +135,7 @@ void Ai_UpdateFaintData(enum BattlerId battler);
 void SetAiLogicDataForTurn(struct AiLogicData *aiData);
 void ResetDynamicAiFunctions(void);
 void AI_TrySwitchOrUseItem(enum BattlerId battler);
+bool32 AI_RoamingCanFlee(enum BattlerId battlerAtk, enum BattlerId battlerDef);
 void CalcBattlerAiMovesData(struct AiLogicData *aiData, enum BattlerId battlerAtk, enum BattlerId battlerDef, u32 weather, u32 fieldStatus);
 void AIDebugTimerStart(void);
 void AIDebugTimerEnd(void);

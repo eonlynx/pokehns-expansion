@@ -843,13 +843,14 @@ void BattleLoadAllHealthBoxesGfxAtOnce(void)
     u8 i;
     struct SpritePalette palettes[2];
     struct CompressedSpriteSheet sheet;
+    bool32 tcgBattle = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0
+        || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI));
 
     GetHealthBoxHealthBarPalettes(palettes);
     LoadSpritePalette(&palettes[0]);
     LoadSpritePalette(&palettes[1]);
     if (!IsDoubleBattle()
-     && !(gBattleTypeFlags & BATTLE_TYPE_TCG)
-     && !Tcg_IsModeEnabled())
+     && !tcgBattle)
     {
         sheet = GetSinglesPlayerHealthbox();
         LoadCompressedSpriteSheet(&sheet);
@@ -858,7 +859,7 @@ void BattleLoadAllHealthBoxesGfxAtOnce(void)
         numberOfBattlers = 2;
     }
     else if (!IsDoubleBattle()
-          && ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))
+          && tcgBattle)
     {
         // TCG normalizes to two battlers but uses the doubles sheet layout.
         // Only load health bars for the two battlers that actually exist;
@@ -891,6 +892,8 @@ void BattleLoadAllHealthBoxesGfxAtOnce(void)
 bool8 BattleLoadAllHealthBoxesGfx(u8 state)
 {
     bool8 retVal = FALSE;
+    bool32 tcgBattle = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0
+        || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI));
     struct CompressedSpriteSheet sheet;
     struct CompressedSpriteSheet doublesSheets[2];
     struct SpritePalette palettes[2];
@@ -909,8 +912,7 @@ bool8 BattleLoadAllHealthBoxesGfx(u8 state)
             CategoryIcons_LoadSpritesGfx();
         }
         else if (!IsDoubleBattle()
-              && !(gBattleTypeFlags & BATTLE_TYPE_TCG)
-              && !Tcg_IsModeEnabled())
+              && !tcgBattle)
         {
             if (state == 2)
             {
@@ -939,7 +941,7 @@ bool8 BattleLoadAllHealthBoxesGfx(u8 state)
             }
         }
         else if (!IsDoubleBattle()
-              && ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))
+              && tcgBattle)
         {
             // TCG uses the doubles sheet layout for its two battlers, but
             // unlike a doubles battle it has no battlers 2/3. Load the four

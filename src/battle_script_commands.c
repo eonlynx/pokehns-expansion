@@ -11377,12 +11377,13 @@ static void Cmd_givecaughtmon(void)
     case GIVECAUGHTMON_GIVE_AND_SHOW_MSG:
     {
         struct Pokemon *caughtMon = GetBattlerMon(GetCatchingBattler());
-        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        if (Tcg_IsModeEnabled())
         {
             // TCG Pocket stores captured cards in the collection, never in
-            // gPlayerParty or the RPG PC boxes. Keep the capture self-contained
-            // here so GiveCapturedMonToPlayer() cannot leave a temporary card
-            // mon in the party/PC for the next battle or summary screen.
+            // gPlayerParty or the RPG PC boxes. This also applies to Safari
+            // battles, which keep vanilla Safari rules while TCG mode is on.
+            // Keep the capture self-contained here so GiveCapturedMonToPlayer()
+            // cannot leave a temporary mon in the party/PC.
             u16 cardId = GetMonCardId(caughtMon);
             if (cardId == 0)
             {

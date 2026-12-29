@@ -560,7 +560,9 @@ void CB2_InitBattle(void)
         return;
     }
 
-    if (Tcg_IsModeEnabled() && !Tcg_CurrentDeckIsValid())
+    if (Tcg_IsModeEnabled()
+     && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)
+     && !Tcg_CurrentDeckIsValid())
     {
         // Nuzlocke card losses and challenge deck rules can invalidate the
         // current recipe between battles. Fail closed before allocating battle
@@ -2856,7 +2858,8 @@ u32 GetBattleWindowTemplatePixelWidth(u32 windowsType, u32 tableId)
 {
     // BattleInitBgsAndWindows patches these two windows for TCG: B_WIN_PP is
     // widened to 8 tiles for card info and B_WIN_PP_REMAINING is removed.
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)))
     {
         if (tableId == B_WIN_PP)
             return 8 * TILE_WIDTH;
@@ -6347,6 +6350,7 @@ static void HandleEndTurn_FinishBattle(void)
             // duels count every unique card in the active deck once, and wins
             // additionally count toward the card's victory tally.
             if (gBattleOutcome != B_OUTCOME_RAN
+             && gBattleOutcome != B_OUTCOME_MON_FLED
              && gBattleOutcome != B_OUTCOME_PLAYER_TELEPORTED)
                 TcgSave_RecordBattleStats(gBattleOutcome == B_OUTCOME_WON);
             TcgChallenge_ApplyNuzlockeLosses();

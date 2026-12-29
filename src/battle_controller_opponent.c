@@ -1877,6 +1877,27 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
 
 static bool32 TcgOpponent_CanAttack(void);
 
+static bool32 TcgOpponent_TryWildRoamerFlee(enum BattlerId battler)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG)
+     || (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+     || !(gBattleTypeFlags & BATTLE_TYPE_ROAMER))
+        return FALSE;
+
+    // Roamers use the same vanilla flee conditions as OpponentHandleChooseMove
+    // (Run Away, Smoke Ball, Shed Shell, Ghost free-escape, trapping moves and
+    // abilities). Safari is excluded because Safari battles stay vanilla.
+    if (!AI_RoamingCanFlee(battler, GetBattlerAtPosition(B_POSITION_PLAYER_LEFT)))
+        return FALSE;
+
+    sTcgOpponentActionSubmitted = TRUE;
+    TcgTurn_SetBusy(FALSE);
+    TCG_LOG("[TCG-OPP] submit wild roamer flee b=%d", battler);
+    BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_RUN, 0);
+    BtlController_Complete(battler);
+    return TRUE;
+}
+
 static void TcgOpponent_SubmitAction(enum BattlerId battler)
 {
     TcgOpponent_LogState(17);
@@ -1896,7 +1917,17 @@ static void TcgOpponent_SubmitAction(enum BattlerId battler)
         return;
     sTcgOpponentActionSubmitted = FALSE;
 
-    if (gBattleOutcome != 0 || sTcgOpponentForcePass || !TcgOpponent_CanAttack())
+    if (gBattleOutcome != 0 || sTcgOpponentForcePass)
+    {
+        sTcgOpponentForcePass = FALSE;
+        OpponentSkipTcgTurn(battler);
+        return;
+    }
+
+    if (TcgOpponent_TryWildRoamerFlee(battler))
+        return;
+
+    if (!TcgOpponent_CanAttack())
     {
         sTcgOpponentForcePass = FALSE;
         OpponentSkipTcgTurn(battler);
@@ -2162,6 +2193,15 @@ static void Task_TcgOpponentTurn(u8 taskId)
             }
         }
         data[7] = 0;
+
+        // A wild roamer flees as its action instead of starting its TCG
+        // evolution/attachment/attack steps. The normal submission path still
+        // checks this too so a lost step can never swallow the flee.
+        if (data[2] == STEP_DRAW && TcgOpponent_TryWildRoamerFlee(battler))
+        {
+            TcgOpponent_FinishTurnTask(taskId);
+            return;
+        }
 
         if (gBattleOutcome != 0 || sTcgOpponentForcePass || data[2] >= STEP_COUNT)
         {

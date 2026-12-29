@@ -1,5 +1,6 @@
 #include "global.h"
 #include "tcg.h"
+#include "battle.h"
 #include "berry.h"
 #include "decompress.h"
 #include "graphics.h"
@@ -527,7 +528,11 @@ void RemoveBagSprite(u8 id)
 void AddBagVisualSprite(u8 bagPocketId)
 {
     u8 *spriteId = &gBagMenu->spriteIds[ITEMMENUSPRITE_BAG];
-    *spriteId = CreateSprite(&sBagSpriteTemplate, Tcg_IsModeEnabled() ? 72 : 68, Tcg_IsModeEnabled() ? 68 : 66, 0);
+    bool8 tcgBagUi = Tcg_IsModeEnabled()
+        && !(gBagPosition.location == ITEMMENULOCATION_BATTLE
+          && (gBattleTypeFlags & BATTLE_TYPE_SAFARI));
+
+    *spriteId = CreateSprite(&sBagSpriteTemplate, tcgBagUi ? 72 : 68, tcgBagUi ? 68 : 66, 0);
     SetBagVisualPocketId(bagPocketId, FALSE);
 }
 

@@ -1907,6 +1907,14 @@ void TcgBattle_NormalizeFormat(void)
         return;
     }
 
+    // Safari battles keep the vanilla Safari controllers, menu, AI and catch
+    // rules even when TCG mode is active. They are never card duels.
+    if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
+    {
+        gBattleTypeFlags &= ~BATTLE_TYPE_TCG;
+        return;
+    }
+
     if (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_RECORDED))
         return;
 

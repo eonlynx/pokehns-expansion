@@ -7051,8 +7051,7 @@ static void AI_Watch(void)
     gAiThinkingStruct->aiAction |= (AI_ACTION_DONE | AI_ACTION_WATCH | AI_ACTION_DO_NOT_ATTACK);
 }
 
-// Roaming pokemon logic
-static s32 AI_Roaming(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move, s32 score)
+bool32 AI_RoamingCanFlee(enum BattlerId battlerAtk, enum BattlerId battlerDef)
 {
     bool32 roamerCanFlee = FALSE;
 
@@ -7064,9 +7063,16 @@ static s32 AI_Roaming(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum
         roamerCanFlee = TRUE;
 
     if (!roamerCanFlee && IsBattlerTrapped(battlerDef, battlerAtk))
-        return score;
+        return FALSE;
 
-    AI_Flee();
+    return TRUE;
+}
+
+// Roaming pokemon logic
+static s32 AI_Roaming(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move, s32 score)
+{
+    if (AI_RoamingCanFlee(battlerAtk, battlerDef))
+        AI_Flee();
     return score;
 }
 

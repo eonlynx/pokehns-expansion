@@ -3972,7 +3972,8 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
     // The reference TCG action menu uses FONT_NARROW so PLAY/DECK/HAND/END TURN
     // fit the seven-tile columns. Keep FONT_NORMAL in vanilla/HnS mode.
     if (windowId == B_WIN_ACTION_MENU
-     && ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))
+     && ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+      || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))))
         printerTemplate.fontId = FONT_NARROW;
     printerTemplate.x = textInfo[windowId].x;
     printerTemplate.y = textInfo[windowId].y;
