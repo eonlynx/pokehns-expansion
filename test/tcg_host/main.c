@@ -2842,7 +2842,7 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
            && strstr(itemSrc, "case ENERGY_PSYCHIC:\n        return POCKET_BINDER_PSYCHIC;") != NULL
            && strstr(itemSrc, "case ENERGY_COLORLESS:\n    default:\n        // Metal/Darkness and unknown energies fall back to Colorless.\n        return POCKET_BINDER_COLORLESS;") != NULL,
               "binder pockets split Pokemon by TCG energy type with Colorless fallback");
-        Check(strstr(itemSrc, "if (pocketId == POCKET_BINDER_TRAINER)\n        return info->cardType == CARD_TYPE_TRAINER_ITEM\n            || info->cardType == CARD_TYPE_TRAINER_SUPPORTER;") != NULL
+        Check(strstr(itemSrc, "if (pocketId == POCKET_BINDER_TRAINER)\n        return TcgCard_IsTrainerLike(info);") != NULL
            && strstr(itemSrc, "return POCKET_BINDER_TRAINER;") != NULL
            && strstr(itemSrc, "static struct ItemSlot BagPocket_GetTcgSlotData(enum Pocket pocketId, u32 pocketPos)") != NULL
            && strstr(itemSrc, "static void BagPocket_SetTcgSlotData(enum Pocket pocketId, u32 pocketPos, struct ItemSlot newSlot)") != NULL
@@ -3098,10 +3098,11 @@ static void TestTcgBagBinderModesInHost(void)
     {
         Check(strstr(itemConst, "    POCKET_BINDER_GRASS,\n    POCKET_BINDER_FIRE,\n    POCKET_BINDER_WATER,\n    POCKET_BINDER_LIGHTNING,\n    POCKET_BINDER_FIGHTING,\n    POCKET_BINDER_PSYCHIC,\n    POCKET_BINDER_COLORLESS,\n    POCKET_BINDER_TRAINER,") != NULL,
               "binder pockets follow the exact GRASS/FIRE/WATER/LIGHTNING/FIGHTING/PSYCHIC/COLORLESS/TRAINER order");
-        Check(strstr(itemSrc, "if (pocketId == POCKET_BINDER_TRAINER)\n        return info->cardType == CARD_TYPE_TRAINER_ITEM\n            || info->cardType == CARD_TYPE_TRAINER_SUPPORTER;") != NULL
+        Check(strstr(itemSrc, "if (pocketId == POCKET_BINDER_TRAINER)\n        return TcgCard_IsTrainerLike(info);\n    if (TcgCard_IsItemPokemon(info))\n        return FALSE;") != NULL
            && strstr(itemSrc, "if (pocketId >= POCKET_BINDER_GRASS && pocketId <= POCKET_BINDER_COLORLESS)\n        return (info->cardType == CARD_TYPE_POKEMON_BASIC\n             || info->cardType == CARD_TYPE_POKEMON_STAGE1\n             || info->cardType == CARD_TYPE_POKEMON_STAGE2)\n            && TcgEnergyTypeToBinderPocket(TcgChallenges_GetCardEnergyType(info)) == pocketId;") != NULL
+           && strstr(itemSrc, "if (TcgCard_IsTrainerLike(info))\n        return POCKET_BINDER_TRAINER;") != NULL
            && strstr(itemSrc, "// Metal/Darkness and unknown energies fall back to Colorless.") != NULL,
-              "binder matching merges trainer item/supporter cards and routes Pokemon to their energy pocket");
+              "binder matching merges trainer item/supporter and item-Pokemon cards into the Trainer pocket and routes other Pokemon to their energy pocket");
         Check(strstr(strings, "[POCKET_ITEMS] =        COMPOUND_STRING(\"ITEMS\"),") != NULL
            && strstr(strings, "[POCKET_MEDICINE] =     COMPOUND_STRING(\"MEDICINE\"),") != NULL
            && strstr(strings, "[POCKET_POKE_BALLS] =   COMPOUND_STRING(\"POKé BALLS\"),") != NULL

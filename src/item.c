@@ -119,8 +119,9 @@ static bool8 TcgCardMatchesBagPocket(u16 cardId, enum Pocket pocketId)
     if (info == NULL)
         return FALSE;
     if (pocketId == POCKET_BINDER_TRAINER)
-        return info->cardType == CARD_TYPE_TRAINER_ITEM
-            || info->cardType == CARD_TYPE_TRAINER_SUPPORTER;
+        return TcgCard_IsTrainerLike(info);
+    if (TcgCard_IsItemPokemon(info))
+        return FALSE;
     if (pocketId >= POCKET_BINDER_GRASS && pocketId <= POCKET_BINDER_COLORLESS)
         return (info->cardType == CARD_TYPE_POKEMON_BASIC
              || info->cardType == CARD_TYPE_POKEMON_STAGE1
@@ -135,8 +136,7 @@ enum Pocket GetTcgCardBagPocket(u16 cardId)
 
     if (info == NULL)
         return POCKETS_COUNT;
-    if (info->cardType == CARD_TYPE_TRAINER_ITEM
-     || info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+    if (TcgCard_IsTrainerLike(info))
         return POCKET_BINDER_TRAINER;
     if (info->cardType == CARD_TYPE_POKEMON_BASIC
      || info->cardType == CARD_TYPE_POKEMON_STAGE1
