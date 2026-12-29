@@ -935,7 +935,7 @@ u16 TcgWild_ConvertEnemyToCard(struct Pokemon *mon)
     if (cardId == 0)
         return 0;
 
-    CreateTempMonFromCardId(mon, cardId);
+    CreateTempMonFromCardIdWild(mon, cardId);
     if (wildHeldItem != ITEM_NONE)
         SetMonData(mon, MON_DATA_HELD_ITEM, &wildHeldItem);
     return cardId;
@@ -2338,7 +2338,7 @@ void InitTcgBattleState(void)
         {
             u16 activeCardId = gTcgBattleState.opponentHand[activeIdx];
 
-            CreateTempMonFromCardId(&gParties[B_TRAINER_OPPONENT_A][0], activeCardId);
+            CreateTempMonFromCardIdNoShiny(&gParties[B_TRAINER_OPPONENT_A][0], activeCardId);
             TcgSetFieldCardStack(B_SIDE_OPPONENT, 0, activeCardId);
             for (u32 i = activeIdx; i + 1 < gTcgBattleState.opponentHandCount; i++)
                 gTcgBattleState.opponentHand[i] = gTcgBattleState.opponentHand[i + 1];
@@ -3333,7 +3333,7 @@ static void TcgDiscardFaintedSlot(u8 side, u8 slot, struct Pokemon *party)
     u16 cardId = GetMonCardId(&party[slot]);
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
     u8 points = (cardId == CARD_CLEFAIRY_DOLL || cardId == CARD_MYSTERIOUS_FOSSIL)
-        ? 0 : ((info != NULL && info->isRareShiny) ? 2 : 1);
+        ? 0 : 1;
     u8 nickname[POKEMON_NAME_LENGTH + 1];
     u8 line[64];
     u8 name[TCG_SLOT_NAME_BUFFER_LEN];
@@ -4631,13 +4631,16 @@ void TcgRefreshPuppetMasterMoves(void)
     gBattleMons[battler].moves[3] = MOVE_NONE;
 }
 
-static void TcgApplyCardPreservingDamage(struct Pokemon *mon, u16 cardId)
+static void TcgApplyCardPreservingDamage(struct Pokemon *mon, u16 cardId, u8 side)
 {
     u16 hp = GetMonData(mon, MON_DATA_HP);
     u16 maxHp = GetMonData(mon, MON_DATA_MAX_HP);
     u16 damage = (maxHp > hp) ? (maxHp - hp) : 0;
 
-    CreateTempMonFromCardId(mon, cardId);
+    if (side == B_SIDE_PLAYER)
+        CreateTempMonFromCardId(mon, cardId);
+    else
+        CreateTempMonFromCardIdNoShiny(mon, cardId);
 
     u16 newMaxHp = GetMonData(mon, MON_DATA_MAX_HP);
     u16 newHp = (newMaxHp > damage) ? (newMaxHp - damage) : 0;
@@ -5642,7 +5645,10 @@ static bool8 ExecutePokemonPowerInternal(u16 cardId, u8 slot, u8 battler)
 
             RecordDiscardedCard(side, GetMonCardId(&ownParty[slot]));
             DiscardEnergyFromSlot(side, slot, 99);
-            CreateTempMonFromCardId(&ownParty[slot], cid);
+            if (side == B_SIDE_PLAYER)
+                CreateTempMonFromCardId(&ownParty[slot], cid);
+            else
+                CreateTempMonFromCardIdNoShiny(&ownParty[slot], cid);
             TcgSetFieldCardStack(side, slot, cid);
             MarkMonPlaced(side, slot);
             TcgField_SyncSlotFromMon(side, slot);
@@ -5723,7 +5729,10 @@ static bool8 ExecutePokemonPowerInternal(u16 cardId, u8 slot, u8 battler)
                     deck[i] = deck[i + 1];
                 (*deckCount)--;
                 DiscardEnergyFromSlot(side, benchSlot, 99);
-                CreateTempMonFromCardId(&ownParty[benchSlot], cid);
+                if (side == B_SIDE_PLAYER)
+                    CreateTempMonFromCardId(&ownParty[benchSlot], cid);
+                else
+                    CreateTempMonFromCardIdNoShiny(&ownParty[benchSlot], cid);
                 TcgSetFieldCardStack(side, benchSlot, cid);
                 MarkMonPlaced(side, benchSlot);
                 TcgField_SyncSlotFromMon(side, benchSlot);
@@ -5767,7 +5776,10 @@ static bool8 ExecutePokemonPowerInternal(u16 cardId, u8 slot, u8 battler)
                     deck[i] = deck[i + 1];
                 (*deckCount)--;
                 DiscardEnergyFromSlot(side, benchSlot, 99);
-                CreateTempMonFromCardId(&ownParty[benchSlot], cid);
+                if (side == B_SIDE_PLAYER)
+                    CreateTempMonFromCardId(&ownParty[benchSlot], cid);
+                else
+                    CreateTempMonFromCardIdNoShiny(&ownParty[benchSlot], cid);
                 TcgSetFieldCardStack(side, benchSlot, cid);
                 MarkMonPlaced(side, benchSlot);
                 TcgField_SyncSlotFromMon(side, benchSlot);
@@ -5857,7 +5869,7 @@ static bool8 ExecutePokemonPowerInternal(u16 cardId, u8 slot, u8 battler)
                     u16 curCard = GetMonCardId(&ownParty[s]);
                     u16 preCard = TcgPeekFieldUnderCard(side, s);
                     TcgPopFieldCard(side, s);
-                    TcgApplyCardPreservingDamage(&ownParty[s], preCard);
+                    TcgApplyCardPreservingDamage(&ownParty[s], preCard, side);
                     if (side == B_SIDE_PLAYER)
                         TcgHand_AddCard(curCard);
                     else
@@ -6281,7 +6293,10 @@ static bool8 ExecutePokemonPowerInternal(u16 cardId, u8 slot, u8 battler)
                 deck[i] = deck[i + 1];
             (*deckCount)--;
             DiscardEnergyFromSlot(side, benchSlot, 99);
-            CreateTempMonFromCardId(&ownParty[benchSlot], cid);
+            if (side == B_SIDE_PLAYER)
+                CreateTempMonFromCardId(&ownParty[benchSlot], cid);
+            else
+                CreateTempMonFromCardIdNoShiny(&ownParty[benchSlot], cid);
             TcgSetFieldCardStack(side, benchSlot, cid);
             MarkMonPlaced(side, benchSlot);
             TcgField_SyncSlotFromMon(side, benchSlot);

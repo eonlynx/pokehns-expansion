@@ -945,7 +945,10 @@ static bool8 RulePlaceBasicOnBench(u8 side, u8 benchSlot, u16 cardId)
     if (benchSlot < 1 || benchSlot >= MAX_FIELD_POKEMON)
         return FALSE;
     DiscardEnergyFromSlot(side, benchSlot, 99);
-    CreateTempMonFromCardId(&party[benchSlot], cardId);
+    if (side == B_SIDE_PLAYER)
+        CreateTempMonFromCardId(&party[benchSlot], cardId);
+    else
+        CreateTempMonFromCardIdNoShiny(&party[benchSlot], cardId);
     TcgSetFieldCardStack(side, benchSlot, cardId);
     MarkMonPlaced(side, benchSlot);
     TcgField_SyncSlotFromMon(side, benchSlot);
@@ -2473,7 +2476,10 @@ void TcgAttackRules_ApplyPost(const struct TcgAttackRule *rule, u8 battlerAtk,
                 u16 newHp;
 
                 TcgPopFieldCard(defSide, 0);
-                CreateTempMonFromCardId(&party[0], preCard);
+                if (defSide == B_SIDE_PLAYER)
+                    CreateTempMonFromCardId(&party[0], preCard);
+                else
+                    CreateTempMonFromCardIdNoShiny(&party[0], preCard);
                 newMaxHp = GetMonData(&party[0], MON_DATA_MAX_HP);
                 newHp = (newMaxHp > damage) ? (u16)(newMaxHp - damage) : 0;
                 TcgCard_SetHp(&party[0], newHp);

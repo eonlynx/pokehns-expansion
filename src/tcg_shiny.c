@@ -394,6 +394,13 @@ bool8 TcgShiny_IsCardShiny(u16 cardId)
     return TcgShiny_BitGet(sShinyCardBits, cardId);
 }
 
+bool8 TcgShiny_IsCardShinyRevealed(u16 cardId)
+{
+    if (!TcgShiny_IsCardShiny(cardId))
+        return FALSE;
+    return (TcgSave_GetCardCount(cardId) > 0) ? TRUE : FALSE;
+}
+
 bool8 TcgShiny_SpeciesHasSeenShiny(u16 species)
 {
     u16 cardId;

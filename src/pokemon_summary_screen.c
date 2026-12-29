@@ -2333,7 +2333,7 @@ void ExtractMonSkillStatsData(struct Pokemon *mon, struct PokeSummary *sum)
         sum->def = TcgChallenges_GetAttackDamage(cardInfo, 1);
         sum->spatk = cardInfo->retreatCost;
         sum->spdef = (TcgChallenges_GetCardWeaknessType(cardInfo) < NUM_ENERGY_TYPES) ? 20 : 0;
-        sum->speed = cardInfo->isRareShiny ? 2 : 1;
+        sum->speed = 1;
     }
     else
     {

@@ -118,7 +118,6 @@ struct TcgCardInfo {
     struct TcgAttackCost move1Cost;
     struct TcgAttackCost move2Cost;
     u8 encounterWeight;      // Wild encounter rarity weight (lower = rarer)
-    bool8 isRareShiny;       // TRUE: renders shiny sprite & awards 2 prize points
     const u8 *description;
 };
 
@@ -322,6 +321,10 @@ const struct TcgCardInfo *GetTcgTrainerCardForItem(u16 itemId);
 bool8 Tcg_IsWildBattle(void);
 void Tcg_ShowWildVictory(void);
 void CreateTempMonFromCardId(struct Pokemon *mon, u16 cardId);
+// Wild encounters reveal the deterministic shiny state even before capture.
+void CreateTempMonFromCardIdWild(struct Pokemon *mon, u16 cardId);
+// Rival Trainer cards must never display the player's shiny state.
+void CreateTempMonFromCardIdNoShiny(struct Pokemon *mon, u16 cardId);
 u16 TcgWild_ConvertEnemyToCard(struct Pokemon *mon);
 void TcgWild_PrepareEnemyForBattle(void);
 u16 GetMonCardId(const struct Pokemon *mon);

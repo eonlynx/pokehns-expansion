@@ -43,6 +43,9 @@ u8 TcgShiny_GetRatioMode(void);
 
 // Per-card membership and species -> card encounter weighting.
 bool8 TcgShiny_IsCardShiny(u16 cardId);
+// True only once the player owns at least one copy of a hidden-shiny card;
+// used for every player-facing display so unowned cards cannot spoil the set.
+bool8 TcgShiny_IsCardShinyRevealed(u16 cardId);
 bool8 TcgShiny_SpeciesHasSeenShiny(u16 species);
 u16 TcgShiny_GetCardWeight(u16 cardId);
 

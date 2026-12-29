@@ -7,7 +7,7 @@ Checks that are easy to regress after a regeneration:
     attacks/HP/type are copied from its Kanto donor;
   - every distinct TCG attack has exactly one move ID and one move effect;
   - moves_info.h effects/types match the card data;
-  - card descriptions fit the Bag window and no rarity-based shiny flag exists;
+  - card descriptions fit the Bag window;
   - 624 unique trainer decks with a bijective trainer map;
   - the first three quarters of the trainer order use monotype decks and no
     trainer deck has more than two types.
@@ -104,7 +104,6 @@ def parse_cards():
             "move2Effect": field("move2Effect"),
             "move1Cost": cost_field("move1Cost"),
             "move2Cost": cost_field("move2Cost"),
-            "shiny": field("isRareShiny"),
             "weight": field("encounterWeight"),
         }
     return cards
@@ -170,8 +169,6 @@ def check_cards(cards, item_pockets):
                 error(f"Card {cid} description line too long: {line!r}")
         if "Base Set" in card["description"]:
             error(f"Card {cid} still uses Base Set text")
-        if card["shiny"] == "TRUE":
-            error(f"Card {cid} is rarity-based shiny")
         if not card["setCode"] or card["setNumber"] is None:
             error(f"Card {cid} has no set-local number")
         else:

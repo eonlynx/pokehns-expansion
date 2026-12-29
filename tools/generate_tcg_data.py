@@ -958,7 +958,6 @@ def main():
                 'move1Cost': {},
                 'move2Cost': {},
                 'encounterWeight': 0,
-                'isRareShiny': 'FALSE',
                 'description': desc_str,
             })
             continue
@@ -1036,9 +1035,6 @@ def main():
             m1_desc = 'Deals 10 HP damage to the\\nDefending Pokémon.'
             m1_cost = {'ENERGY_COLORLESS': 1}
 
-        # TCG Pocket does not make a card shiny/2-prize merely because it is rare.
-        # A future explicit EX/Shiny flag can override this; rarity alone must not.
-        is_rare = 'FALSE'
         weight = 20 if ctype == 'CARD_TYPE_POKEMON_STAGE1' else (10 if ctype == 'CARD_TYPE_POKEMON_STAGE2' else 50)
 
         # Bag description: set name + rarity. The stage line now belongs to the
@@ -1085,7 +1081,6 @@ def main():
             'move1Cost': m1_cost,
             'move2Cost': m2_cost,
             'encounterWeight': weight,
-            'isRareShiny': is_rare,
             'description': bag_desc,
         })
 
@@ -1234,7 +1229,6 @@ def main():
             f.write(f'        .move1Cost = {{ .energyCount = {{ {c1_str} }} }},\n')
             f.write(f'        .move2Cost = {{ .energyCount = {{ {c2_str} }} }},\n')
             f.write(f'        .encounterWeight = {c["encounterWeight"]},\n')
-            f.write(f'        .isRareShiny = {c["isRareShiny"]},\n')
             if c['deriveDescription']:
                 f.write('        .description = NULL,\n')
             else:

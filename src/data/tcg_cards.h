@@ -1264,7 +1264,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_1,
     },
     [2] = {
@@ -1297,7 +1296,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_2,
     },
     [3] = {
@@ -1330,7 +1328,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_3,
     },
     [4] = {
@@ -1363,7 +1360,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_4,
     },
     [5] = {
@@ -1396,7 +1392,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_5,
     },
     [6] = {
@@ -1429,7 +1424,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_6,
     },
     [7] = {
@@ -1462,7 +1456,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_7,
     },
     [8] = {
@@ -1495,7 +1488,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_8,
     },
     [9] = {
@@ -1528,7 +1520,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_9,
     },
     [10] = {
@@ -1561,7 +1552,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_10,
     },
     [11] = {
@@ -1594,7 +1584,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_11,
     },
     [12] = {
@@ -1627,7 +1616,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_12,
     },
     [13] = {
@@ -1660,7 +1648,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_13,
     },
     [14] = {
@@ -1693,7 +1680,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_14,
     },
     [15] = {
@@ -1726,7 +1712,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_15,
     },
     [16] = {
@@ -1759,7 +1744,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_16,
     },
     [17] = {
@@ -1792,7 +1776,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_17,
     },
     [18] = {
@@ -1825,7 +1808,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_18,
     },
     [19] = {
@@ -1858,7 +1840,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_19,
     },
     [20] = {
@@ -1891,7 +1872,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_20,
     },
     [21] = {
@@ -1924,7 +1904,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_21,
     },
     [22] = {
@@ -1957,7 +1936,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_22,
     },
     [23] = {
@@ -1990,7 +1968,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_23,
     },
     [24] = {
@@ -2023,7 +2000,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_24,
     },
     [25] = {
@@ -2056,7 +2032,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_25,
     },
     [26] = {
@@ -2089,7 +2064,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_26,
     },
     [27] = {
@@ -2122,7 +2096,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_27,
     },
     [28] = {
@@ -2155,7 +2128,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_28,
     },
     [29] = {
@@ -2188,7 +2160,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_29,
     },
     [30] = {
@@ -2221,7 +2192,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_30,
     },
     [31] = {
@@ -2254,7 +2224,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_31,
     },
     [32] = {
@@ -2287,7 +2256,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_32,
     },
     [33] = {
@@ -2320,7 +2288,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_33,
     },
     [34] = {
@@ -2353,7 +2320,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_34,
     },
     [35] = {
@@ -2386,7 +2352,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_35,
     },
     [36] = {
@@ -2419,7 +2384,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_36,
     },
     [37] = {
@@ -2452,7 +2416,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_37,
     },
     [38] = {
@@ -2485,7 +2448,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_38,
     },
     [39] = {
@@ -2518,7 +2480,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_39,
     },
     [40] = {
@@ -2551,7 +2512,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_40,
     },
     [41] = {
@@ -2584,7 +2544,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_41,
     },
     [42] = {
@@ -2617,7 +2576,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_42,
     },
     [43] = {
@@ -2650,7 +2608,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_43,
     },
     [44] = {
@@ -2683,7 +2640,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_44,
     },
     [45] = {
@@ -2716,7 +2672,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_45,
     },
     [46] = {
@@ -2749,7 +2704,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_46,
     },
     [47] = {
@@ -2782,7 +2736,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_47,
     },
     [48] = {
@@ -2815,7 +2768,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_48,
     },
     [49] = {
@@ -2848,7 +2800,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_49,
     },
     [50] = {
@@ -2881,7 +2832,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_50,
     },
     [51] = {
@@ -2914,7 +2864,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_51,
     },
     [52] = {
@@ -2947,7 +2896,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_52,
     },
     [53] = {
@@ -2980,7 +2928,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_53,
     },
     [54] = {
@@ -3013,7 +2960,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_54,
     },
     [55] = {
@@ -3046,7 +2992,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_55,
     },
     [56] = {
@@ -3079,7 +3024,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_56,
     },
     [57] = {
@@ -3112,7 +3056,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_57,
     },
     [58] = {
@@ -3145,7 +3088,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_58,
     },
     [59] = {
@@ -3178,7 +3120,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_59,
     },
     [60] = {
@@ -3211,7 +3152,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_60,
     },
     [61] = {
@@ -3244,7 +3184,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_61,
     },
     [62] = {
@@ -3277,7 +3216,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_62,
     },
     [63] = {
@@ -3310,7 +3248,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_63,
     },
     [64] = {
@@ -3343,7 +3280,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_64,
     },
     [65] = {
@@ -3376,7 +3312,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_65,
     },
     [66] = {
@@ -3409,7 +3344,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_66,
     },
     [67] = {
@@ -3442,7 +3376,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_67,
     },
     [68] = {
@@ -3475,7 +3408,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_68,
     },
     [69] = {
@@ -3508,7 +3440,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_69,
     },
     [70] = {
@@ -3541,7 +3472,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_70,
     },
     [71] = {
@@ -3574,7 +3504,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_71,
     },
     [72] = {
@@ -3607,7 +3536,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_72,
     },
     [73] = {
@@ -3640,7 +3568,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_73,
     },
     [74] = {
@@ -3673,7 +3600,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_74,
     },
     [75] = {
@@ -3706,7 +3632,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_75,
     },
     [76] = {
@@ -3739,7 +3664,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_76,
     },
     [77] = {
@@ -3772,7 +3696,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_77,
     },
     [78] = {
@@ -3805,7 +3728,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_78,
     },
     [79] = {
@@ -3838,7 +3760,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_79,
     },
     [80] = {
@@ -3871,7 +3792,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_80,
     },
     [81] = {
@@ -3904,7 +3824,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_81,
     },
     [82] = {
@@ -3937,7 +3856,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_82,
     },
     [83] = {
@@ -3970,7 +3888,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_83,
     },
     [84] = {
@@ -4003,7 +3920,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_84,
     },
     [85] = {
@@ -4036,7 +3952,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_85,
     },
     [86] = {
@@ -4069,7 +3984,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_86,
     },
     [87] = {
@@ -4102,7 +4016,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_87,
     },
     [88] = {
@@ -4135,7 +4048,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_88,
     },
     [89] = {
@@ -4168,7 +4080,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_89,
     },
     [90] = {
@@ -4201,7 +4112,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_90,
     },
     [91] = {
@@ -4234,7 +4144,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_91,
     },
     [92] = {
@@ -4267,7 +4176,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_92,
     },
     [93] = {
@@ -4300,7 +4208,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_93,
     },
     [94] = {
@@ -4333,7 +4240,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_94,
     },
     [95] = {
@@ -4366,7 +4272,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_95,
     },
     [96] = {
@@ -4399,7 +4304,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_96,
     },
     [97] = {
@@ -4432,7 +4336,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_97,
     },
     [98] = {
@@ -4465,7 +4368,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_98,
     },
     [99] = {
@@ -4498,7 +4400,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_99,
     },
     [100] = {
@@ -4531,7 +4432,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_100,
     },
     [101] = {
@@ -4564,7 +4464,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_101,
     },
     [102] = {
@@ -4597,7 +4496,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_102,
     },
     [103] = {
@@ -4630,7 +4528,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_103,
     },
     [104] = {
@@ -4663,7 +4560,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_104,
     },
     [105] = {
@@ -4696,7 +4592,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_105,
     },
     [106] = {
@@ -4729,7 +4624,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_106,
     },
     [107] = {
@@ -4762,7 +4656,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_107,
     },
     [108] = {
@@ -4795,7 +4688,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_108,
     },
     [109] = {
@@ -4828,7 +4720,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_109,
     },
     [110] = {
@@ -4861,7 +4752,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_110,
     },
     [111] = {
@@ -4894,7 +4784,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 3, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_111,
     },
     [112] = {
@@ -4927,7 +4816,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_112,
     },
     [113] = {
@@ -4960,7 +4848,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_113,
     },
     [114] = {
@@ -4993,7 +4880,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_114,
     },
     [115] = {
@@ -5026,7 +4912,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_115,
     },
     [116] = {
@@ -5059,7 +4944,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_116,
     },
     [117] = {
@@ -5092,7 +4976,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_117,
     },
     [118] = {
@@ -5125,7 +5008,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_118,
     },
     [119] = {
@@ -5158,7 +5040,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_119,
     },
     [120] = {
@@ -5191,7 +5072,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_120,
     },
     [121] = {
@@ -5224,7 +5104,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_121,
     },
     [122] = {
@@ -5257,7 +5136,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_122,
     },
     [123] = {
@@ -5290,7 +5168,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_123,
     },
     [124] = {
@@ -5323,7 +5200,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_124,
     },
     [125] = {
@@ -5356,7 +5232,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_125,
     },
     [126] = {
@@ -5389,7 +5264,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_126,
     },
     [127] = {
@@ -5422,7 +5296,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_127,
     },
     [128] = {
@@ -5455,7 +5328,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_128,
     },
     [129] = {
@@ -5488,7 +5360,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_129,
     },
     [130] = {
@@ -5521,7 +5392,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_130,
     },
     [131] = {
@@ -5554,7 +5424,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_131,
     },
     [132] = {
@@ -5587,7 +5456,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_132,
     },
     [133] = {
@@ -5620,7 +5488,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_133,
     },
     [134] = {
@@ -5653,7 +5520,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_134,
     },
     [135] = {
@@ -5686,7 +5552,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_135,
     },
     [136] = {
@@ -5719,7 +5584,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_136,
     },
     [137] = {
@@ -5752,7 +5616,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_137,
     },
     [138] = {
@@ -5785,7 +5648,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_138,
     },
     [139] = {
@@ -5818,7 +5680,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_139,
     },
     [140] = {
@@ -5851,7 +5712,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_140,
     },
     [141] = {
@@ -5884,7 +5744,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_141,
     },
     [142] = {
@@ -5917,7 +5776,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_142,
     },
     [143] = {
@@ -5950,7 +5808,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_143,
     },
     [144] = {
@@ -5983,7 +5840,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_144,
     },
     [145] = {
@@ -6016,7 +5872,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_145,
     },
     [146] = {
@@ -6049,7 +5904,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 4 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_146,
     },
     [147] = {
@@ -6082,7 +5936,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_147,
     },
     [148] = {
@@ -6115,7 +5968,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_148,
     },
     [149] = {
@@ -6148,7 +6000,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_149,
     },
     [150] = {
@@ -6181,7 +6032,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_150,
     },
     [151] = {
@@ -6214,7 +6064,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_151,
     },
     [152] = {
@@ -6247,7 +6096,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_152,
     },
     [153] = {
@@ -6280,7 +6128,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_153,
     },
     [154] = {
@@ -6313,7 +6160,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_154,
     },
     [155] = {
@@ -6346,7 +6192,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_155,
     },
     [156] = {
@@ -6379,7 +6224,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_156,
     },
     [157] = {
@@ -6412,7 +6256,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_157,
     },
     [158] = {
@@ -6445,7 +6288,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_158,
     },
     [159] = {
@@ -6478,7 +6320,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_159,
     },
     [160] = {
@@ -6511,7 +6352,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 4 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_160,
     },
     [161] = {
@@ -6544,7 +6384,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_161,
     },
     [162] = {
@@ -6577,7 +6416,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_162,
     },
     [163] = {
@@ -6610,7 +6448,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_163,
     },
     [164] = {
@@ -6643,7 +6480,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_164,
     },
     [165] = {
@@ -6676,7 +6512,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_165,
     },
     [166] = {
@@ -6709,7 +6544,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_166,
     },
     [167] = {
@@ -6742,7 +6576,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_167,
     },
     [168] = {
@@ -6775,7 +6608,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_168,
     },
     [169] = {
@@ -6808,7 +6640,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_169,
     },
     [170] = {
@@ -6841,7 +6672,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_170,
     },
     [171] = {
@@ -6874,7 +6704,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_171,
     },
     [172] = {
@@ -6907,7 +6736,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_172,
     },
     [173] = {
@@ -6940,7 +6768,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 4 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_173,
     },
     [174] = {
@@ -6973,7 +6800,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_174,
     },
     [175] = {
@@ -7006,7 +6832,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_175,
     },
     [176] = {
@@ -7039,7 +6864,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_176,
     },
     [177] = {
@@ -7072,7 +6896,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_177,
     },
     [178] = {
@@ -7105,7 +6928,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_178,
     },
     [179] = {
@@ -7138,7 +6960,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_179,
     },
     [180] = {
@@ -7171,7 +6992,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_180,
     },
     [181] = {
@@ -7204,7 +7024,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_181,
     },
     [182] = {
@@ -7237,7 +7056,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_182,
     },
     [183] = {
@@ -7270,7 +7088,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_183,
     },
     [184] = {
@@ -7303,7 +7120,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_184,
     },
     [185] = {
@@ -7336,7 +7152,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_185,
     },
     [186] = {
@@ -7369,7 +7184,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_186,
     },
     [187] = {
@@ -7402,7 +7216,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_187,
     },
     [188] = {
@@ -7435,7 +7248,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_188,
     },
     [189] = {
@@ -7468,7 +7280,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_189,
     },
     [190] = {
@@ -7501,7 +7312,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_190,
     },
     [191] = {
@@ -7534,7 +7344,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_191,
     },
     [192] = {
@@ -7567,7 +7376,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_192,
     },
     [193] = {
@@ -7600,7 +7408,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_193,
     },
     [194] = {
@@ -7633,7 +7440,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_194,
     },
     [195] = {
@@ -7666,7 +7472,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_195,
     },
     [196] = {
@@ -7699,7 +7504,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_196,
     },
     [197] = {
@@ -7732,7 +7536,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 4 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_197,
     },
     [198] = {
@@ -7765,7 +7568,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_198,
     },
     [199] = {
@@ -7798,7 +7600,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_199,
     },
     [200] = {
@@ -7831,7 +7632,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_200,
     },
     [201] = {
@@ -7864,7 +7664,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_201,
     },
     [202] = {
@@ -7897,7 +7696,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_202,
     },
     [203] = {
@@ -7930,7 +7728,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_203,
     },
     [204] = {
@@ -7963,7 +7760,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_204,
     },
     [205] = {
@@ -7996,7 +7792,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_205,
     },
     [206] = {
@@ -8029,7 +7824,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_206,
     },
     [207] = {
@@ -8062,7 +7856,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_207,
     },
     [208] = {
@@ -8095,7 +7888,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_208,
     },
     [209] = {
@@ -8128,7 +7920,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_209,
     },
     [210] = {
@@ -8161,7 +7952,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_210,
     },
     [211] = {
@@ -8194,7 +7984,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_211,
     },
     [212] = {
@@ -8227,7 +8016,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_212,
     },
     [213] = {
@@ -8260,7 +8048,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 4 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_213,
     },
     [214] = {
@@ -8293,7 +8080,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_214,
     },
     [215] = {
@@ -8326,7 +8112,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_215,
     },
     [216] = {
@@ -8359,7 +8144,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_216,
     },
     [217] = {
@@ -8392,7 +8176,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_217,
     },
     [218] = {
@@ -8425,7 +8208,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_218,
     },
     [219] = {
@@ -8458,7 +8240,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_219,
     },
     [220] = {
@@ -8491,7 +8272,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_220,
     },
     [221] = {
@@ -8524,7 +8304,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_221,
     },
     [222] = {
@@ -8557,7 +8336,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_222,
     },
     [223] = {
@@ -8590,7 +8368,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_223,
     },
     [224] = {
@@ -8623,7 +8400,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_224,
     },
     [225] = {
@@ -8656,7 +8432,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_225,
     },
     [226] = {
@@ -8689,7 +8464,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_226,
     },
     [227] = {
@@ -8722,7 +8496,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_227,
     },
     [228] = {
@@ -8755,7 +8528,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_228,
     },
     [229] = {
@@ -8788,7 +8560,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_229,
     },
     [230] = {
@@ -8821,7 +8592,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_230,
     },
     [231] = {
@@ -8854,7 +8624,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_231,
     },
     [232] = {
@@ -8887,7 +8656,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_232,
     },
     [233] = {
@@ -8920,7 +8688,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_233,
     },
     [234] = {
@@ -8953,7 +8720,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_234,
     },
     [235] = {
@@ -8986,7 +8752,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_235,
     },
     [236] = {
@@ -9019,7 +8784,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_236,
     },
     [237] = {
@@ -9052,7 +8816,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_237,
     },
     [238] = {
@@ -9085,7 +8848,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_238,
     },
     [239] = {
@@ -9118,7 +8880,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_239,
     },
     [240] = {
@@ -9151,7 +8912,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_240,
     },
     [241] = {
@@ -9184,7 +8944,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_241,
     },
     [242] = {
@@ -9217,7 +8976,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_242,
     },
     [243] = {
@@ -9250,7 +9008,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_243,
     },
     [244] = {
@@ -9283,7 +9040,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_244,
     },
     [245] = {
@@ -9316,7 +9072,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_245,
     },
     [246] = {
@@ -9349,7 +9104,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_246,
     },
     [247] = {
@@ -9382,7 +9136,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_247,
     },
     [248] = {
@@ -9415,7 +9168,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_248,
     },
     [249] = {
@@ -9448,7 +9200,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_249,
     },
     [250] = {
@@ -9481,7 +9232,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_250,
     },
     [251] = {
@@ -9514,7 +9264,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_251,
     },
     [252] = {
@@ -9547,7 +9296,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_252,
     },
     [253] = {
@@ -9580,7 +9328,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_253,
     },
     [254] = {
@@ -9613,7 +9360,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_254,
     },
     [255] = {
@@ -9646,7 +9392,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_255,
     },
     [256] = {
@@ -9679,7 +9424,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_256,
     },
     [257] = {
@@ -9712,7 +9456,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_257,
     },
     [258] = {
@@ -9745,7 +9488,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_258,
     },
     [259] = {
@@ -9778,7 +9520,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_259,
     },
     [260] = {
@@ -9811,7 +9552,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_260,
     },
     [261] = {
@@ -9844,7 +9584,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_261,
     },
     [262] = {
@@ -9877,7 +9616,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_262,
     },
     [263] = {
@@ -9910,7 +9648,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_263,
     },
     [264] = {
@@ -9943,7 +9680,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_264,
     },
     [265] = {
@@ -9976,7 +9712,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_265,
     },
     [266] = {
@@ -10009,7 +9744,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_266,
     },
     [267] = {
@@ -10042,7 +9776,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_267,
     },
     [268] = {
@@ -10075,7 +9808,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_268,
     },
     [269] = {
@@ -10108,7 +9840,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_269,
     },
     [270] = {
@@ -10141,7 +9872,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_270,
     },
     [271] = {
@@ -10174,7 +9904,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_271,
     },
     [272] = {
@@ -10207,7 +9936,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_272,
     },
     [273] = {
@@ -10240,7 +9968,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_273,
     },
     [274] = {
@@ -10273,7 +10000,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_274,
     },
     [275] = {
@@ -10306,7 +10032,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_275,
     },
     [276] = {
@@ -10339,7 +10064,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_276,
     },
     [277] = {
@@ -10372,7 +10096,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_277,
     },
     [278] = {
@@ -10405,7 +10128,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_278,
     },
     [279] = {
@@ -10438,7 +10160,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_279,
     },
     [280] = {
@@ -10471,7 +10192,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_280,
     },
     [281] = {
@@ -10504,7 +10224,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_281,
     },
     [282] = {
@@ -10537,7 +10256,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_282,
     },
     [283] = {
@@ -10570,7 +10288,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_283,
     },
     [284] = {
@@ -10603,7 +10320,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_284,
     },
     [285] = {
@@ -10636,7 +10352,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_285,
     },
     [286] = {
@@ -10669,7 +10384,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_286,
     },
     [287] = {
@@ -10702,7 +10416,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_287,
     },
     [288] = {
@@ -10735,7 +10448,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_288,
     },
     [289] = {
@@ -10768,7 +10480,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_289,
     },
     [290] = {
@@ -10801,7 +10512,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_290,
     },
     [291] = {
@@ -10834,7 +10544,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_291,
     },
     [292] = {
@@ -10867,7 +10576,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_292,
     },
     [293] = {
@@ -10900,7 +10608,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_293,
     },
     [294] = {
@@ -10933,7 +10640,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_294,
     },
     [295] = {
@@ -10966,7 +10672,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_295,
     },
     [296] = {
@@ -10999,7 +10704,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_296,
     },
     [297] = {
@@ -11032,7 +10736,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_297,
     },
     [298] = {
@@ -11065,7 +10768,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_298,
     },
     [299] = {
@@ -11098,7 +10800,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_299,
     },
     [300] = {
@@ -11131,7 +10832,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_300,
     },
     [301] = {
@@ -11164,7 +10864,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_301,
     },
     [302] = {
@@ -11197,7 +10896,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_302,
     },
     [303] = {
@@ -11230,7 +10928,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_303,
     },
     [304] = {
@@ -11263,7 +10960,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_304,
     },
     [305] = {
@@ -11296,7 +10992,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_305,
     },
     [306] = {
@@ -11329,7 +11024,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_306,
     },
     [307] = {
@@ -11362,7 +11056,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_307,
     },
     [308] = {
@@ -11395,7 +11088,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_308,
     },
     [309] = {
@@ -11428,7 +11120,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_309,
     },
     [310] = {
@@ -11461,7 +11152,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_310,
     },
     [311] = {
@@ -11494,7 +11184,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_311,
     },
     [312] = {
@@ -11527,7 +11216,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_312,
     },
     [313] = {
@@ -11560,7 +11248,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_313,
     },
     [314] = {
@@ -11593,7 +11280,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_314,
     },
     [315] = {
@@ -11626,7 +11312,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_315,
     },
     [316] = {
@@ -11659,7 +11344,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_316,
     },
     [317] = {
@@ -11692,7 +11376,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_317,
     },
     [318] = {
@@ -11725,7 +11408,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_318,
     },
     [319] = {
@@ -11758,7 +11440,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_319,
     },
     [320] = {
@@ -11791,7 +11472,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_320,
     },
     [321] = {
@@ -11824,7 +11504,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_321,
     },
     [322] = {
@@ -11857,7 +11536,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_322,
     },
     [323] = {
@@ -11890,7 +11568,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_323,
     },
     [324] = {
@@ -11923,7 +11600,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_324,
     },
     [325] = {
@@ -11956,7 +11632,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_325,
     },
     [326] = {
@@ -11989,7 +11664,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_326,
     },
     [327] = {
@@ -12022,7 +11696,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_327,
     },
     [328] = {
@@ -12055,7 +11728,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_328,
     },
     [329] = {
@@ -12088,7 +11760,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_329,
     },
     [330] = {
@@ -12121,7 +11792,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_330,
     },
     [331] = {
@@ -12154,7 +11824,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_331,
     },
     [332] = {
@@ -12187,7 +11856,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_332,
     },
     [333] = {
@@ -12220,7 +11888,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_333,
     },
     [334] = {
@@ -12253,7 +11920,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_334,
     },
     [335] = {
@@ -12286,7 +11952,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_335,
     },
     [336] = {
@@ -12319,7 +11984,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_336,
     },
     [337] = {
@@ -12352,7 +12016,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_337,
     },
     [338] = {
@@ -12385,7 +12048,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_338,
     },
     [339] = {
@@ -12418,7 +12080,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_339,
     },
     [340] = {
@@ -12451,7 +12112,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_340,
     },
     [341] = {
@@ -12484,7 +12144,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_341,
     },
     [342] = {
@@ -12517,7 +12176,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_342,
     },
     [343] = {
@@ -12550,7 +12208,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_343,
     },
     [344] = {
@@ -12583,7 +12240,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_344,
     },
     [345] = {
@@ -12616,7 +12272,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_345,
     },
     [346] = {
@@ -12649,7 +12304,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_346,
     },
     [347] = {
@@ -12682,7 +12336,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_347,
     },
     [348] = {
@@ -12715,7 +12368,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_348,
     },
     [349] = {
@@ -12748,7 +12400,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_349,
     },
     [350] = {
@@ -12781,7 +12432,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_350,
     },
     [351] = {
@@ -12814,7 +12464,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_351,
     },
     [352] = {
@@ -12847,7 +12496,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_352,
     },
     [353] = {
@@ -12880,7 +12528,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_353,
     },
     [354] = {
@@ -12913,7 +12560,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_354,
     },
     [355] = {
@@ -12946,7 +12592,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_355,
     },
     [356] = {
@@ -12979,7 +12624,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_356,
     },
     [357] = {
@@ -13012,7 +12656,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_357,
     },
     [358] = {
@@ -13045,7 +12688,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_358,
     },
     [359] = {
@@ -13078,7 +12720,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_359,
     },
     [360] = {
@@ -13111,7 +12752,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_360,
     },
     [361] = {
@@ -13144,7 +12784,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_361,
     },
     [362] = {
@@ -13177,7 +12816,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_362,
     },
     [363] = {
@@ -13210,7 +12848,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_363,
     },
     [364] = {
@@ -13243,7 +12880,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_364,
     },
     [365] = {
@@ -13276,7 +12912,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_365,
     },
     [366] = {
@@ -13309,7 +12944,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_366,
     },
     [367] = {
@@ -13342,7 +12976,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_367,
     },
     [368] = {
@@ -13375,7 +13008,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_368,
     },
     [369] = {
@@ -13408,7 +13040,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_369,
     },
     [370] = {
@@ -13441,7 +13072,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_370,
     },
     [371] = {
@@ -13474,7 +13104,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_371,
     },
     [372] = {
@@ -13507,7 +13136,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_372,
     },
     [373] = {
@@ -13540,7 +13168,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_373,
     },
     [374] = {
@@ -13573,7 +13200,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_374,
     },
     [375] = {
@@ -13606,7 +13232,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 20,
-        .isRareShiny = FALSE,
         .description = sCardDesc_375,
     },
     [376] = {
@@ -13639,7 +13264,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_376,
     },
     [377] = {
@@ -13672,7 +13296,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_377,
     },
     [378] = {
@@ -13705,7 +13328,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_378,
     },
     [379] = {
@@ -13738,7 +13360,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 10,
-        .isRareShiny = FALSE,
         .description = sCardDesc_379,
     },
     [380] = {
@@ -13771,7 +13392,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_380,
     },
     [381] = {
@@ -13804,7 +13424,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 50,
-        .isRareShiny = FALSE,
         .description = sCardDesc_381,
     },
     [382] = {
@@ -13837,7 +13456,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [383] = {
@@ -13870,7 +13488,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [384] = {
@@ -13903,7 +13520,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_384,
     },
     [385] = {
@@ -13936,7 +13552,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_385,
     },
     [386] = {
@@ -13969,7 +13584,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [387] = {
@@ -14002,7 +13616,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [388] = {
@@ -14035,7 +13648,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [389] = {
@@ -14068,7 +13680,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [390] = {
@@ -14101,7 +13712,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [391] = {
@@ -14134,7 +13744,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [392] = {
@@ -14167,7 +13776,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [393] = {
@@ -14200,7 +13808,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [394] = {
@@ -14233,7 +13840,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_394,
     },
     [395] = {
@@ -14266,7 +13872,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_395,
     },
     [396] = {
@@ -14299,7 +13904,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [397] = {
@@ -14332,7 +13936,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [398] = {
@@ -14365,7 +13968,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_398,
     },
     [399] = {
@@ -14398,7 +14000,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [400] = {
@@ -14431,7 +14032,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [401] = {
@@ -14464,7 +14064,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [402] = {
@@ -14497,7 +14096,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [403] = {
@@ -14530,7 +14128,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [404] = {
@@ -14563,7 +14160,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [405] = {
@@ -14596,7 +14192,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [406] = {
@@ -14629,7 +14224,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [407] = {
@@ -14662,7 +14256,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [408] = {
@@ -14695,7 +14288,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [409] = {
@@ -14728,7 +14320,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [410] = {
@@ -14761,7 +14352,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_410,
     },
     [411] = {
@@ -14794,7 +14384,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [412] = {
@@ -14827,7 +14416,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_412,
     },
     [413] = {
@@ -14860,7 +14448,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_413,
     },
     [414] = {
@@ -14893,7 +14480,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_414,
     },
     [415] = {
@@ -14926,7 +14512,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [416] = {
@@ -14959,7 +14544,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [417] = {
@@ -14992,7 +14576,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [418] = {
@@ -15025,7 +14608,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [419] = {
@@ -15058,7 +14640,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_419,
     },
     [420] = {
@@ -15091,7 +14672,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [421] = {
@@ -15124,7 +14704,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [422] = {
@@ -15157,7 +14736,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [423] = {
@@ -15190,7 +14768,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [424] = {
@@ -15223,7 +14800,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [425] = {
@@ -15256,7 +14832,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [426] = {
@@ -15289,7 +14864,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [427] = {
@@ -15322,7 +14896,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [428] = {
@@ -15355,7 +14928,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [429] = {
@@ -15388,7 +14960,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
     [430] = {
@@ -15421,7 +14992,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_430,
     },
     [431] = {
@@ -15454,7 +15024,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = {  } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = NULL,
     },
 // TCG species surrogate cards
@@ -15489,7 +15058,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_432,
     },
     // Aggron (surrogate for SPECIES_GOLEM, donor card 245)
@@ -15523,7 +15091,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_433,
     },
     // Aipom (surrogate for SPECIES_MEOWTH, donor card 338)
@@ -15557,7 +15124,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_434,
     },
     // Altaria (surrogate for SPECIES_DRAGONAIR, donor card 374)
@@ -15591,7 +15157,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_435,
     },
     // Ambipom (surrogate for SPECIES_PERSIAN, donor card 343)
@@ -15625,7 +15190,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_436,
     },
     // Ampharos (surrogate for SPECIES_RAICHU, donor card 186)
@@ -15659,7 +15223,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_437,
     },
     // Annihilape (surrogate for SPECIES_MACHAMP, donor card 237)
@@ -15693,7 +15256,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_438,
     },
     // Anorith (surrogate for SPECIES_GEODUDE, donor card 240)
@@ -15727,7 +15289,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_439,
     },
     // Hisuian Arcanine (surrogate for SPECIES_ARCANINE, donor card 94)
@@ -15761,7 +15322,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_440,
     },
     // Ariados (surrogate for SPECIES_VENOMOTH, donor card 53)
@@ -15795,7 +15355,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_441,
     },
     // Aron (surrogate for SPECIES_GEODUDE, donor card 240)
@@ -15829,7 +15388,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_442,
     },
     // Azumarill (surrogate for SPECIES_MARILL, donor card 175)
@@ -15863,7 +15421,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_443,
     },
     // Azurill (surrogate for SPECIES_MARILL, donor card 175)
@@ -15897,7 +15454,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_444,
     },
     // Bagon (surrogate for SPECIES_DRATINI, donor card 372)
@@ -15931,7 +15487,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_445,
     },
     // Baltoy (surrogate for SPECIES_DIGLETT, donor card 219)
@@ -15965,7 +15520,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_446,
     },
     // Barboach (surrogate for SPECIES_GOLDEEN, donor card 151)
@@ -15999,7 +15553,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_447,
     },
     // Bayleef (surrogate for SPECIES_IVYSAUR, donor card 4)
@@ -16033,7 +15586,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_448,
     },
     // Beautifly (surrogate for SPECIES_BUTTERFREE, donor card 14)
@@ -16067,7 +15619,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_449,
     },
     // Beldum (surrogate for SPECIES_ABRA, donor card 266)
@@ -16101,7 +15652,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_450,
     },
     // Bellossom (surrogate for SPECIES_VILEPLUME, donor card 45)
@@ -16135,7 +15685,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_451,
     },
     // Blaziken (surrogate for SPECIES_CHARIZARD, donor card 83)
@@ -16169,7 +15718,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_452,
     },
     // Blissey (surrogate for SPECIES_CHANSEY, donor card 354)
@@ -16203,7 +15751,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_453,
     },
     // Breloom (surrogate for SPECIES_WEEPINBELL, donor card 57)
@@ -16237,7 +15784,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_454,
     },
     // Cacnea (surrogate for SPECIES_BULBASAUR, donor card 1)
@@ -16271,7 +15817,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_455,
     },
     // Camerupt (surrogate for SPECIES_RHYDON, donor card 259)
@@ -16305,7 +15850,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_456,
     },
     // Carvanha (surrogate for SPECIES_MAGIKARP, donor card 157)
@@ -16339,7 +15883,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_457,
     },
     // Castform (surrogate for SPECIES_DITTO, donor card 361)
@@ -16373,7 +15916,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_458,
     },
     // Castform (surrogate for SPECIES_DEWGONG, donor card 138)
@@ -16407,7 +15949,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_459,
     },
     // Chikorita (surrogate for SPECIES_BULBASAUR, donor card 1)
@@ -16441,7 +15982,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_460,
     },
     // Chimecho (surrogate for SPECIES_ABRA, donor card 266)
@@ -16475,7 +16015,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_461,
     },
     // Chinchou (surrogate for SPECIES_MAGNEMITE, donor card 191)
@@ -16509,7 +16048,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_462,
     },
     // Clamperl (surrogate for SPECIES_STARYU, donor card 153)
@@ -16543,7 +16081,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_463,
     },
     // Claydol (surrogate for SPECIES_DUGTRIO, donor card 222)
@@ -16577,7 +16114,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_464,
     },
     // Clodsire (surrogate for SPECIES_NIDORINO, donor card 32)
@@ -16611,7 +16147,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_465,
     },
     // Corphish (surrogate for SPECIES_GOLDEEN, donor card 151)
@@ -16645,7 +16180,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_466,
     },
     // Corsola (surrogate for SPECIES_KABUTO, donor card 261)
@@ -16679,7 +16213,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_467,
     },
     // Crawdaunt (surrogate for SPECIES_DEWGONG, donor card 138)
@@ -16713,7 +16246,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_468,
     },
     // Crobat (surrogate for SPECIES_GOLBAT, donor card 38)
@@ -16747,7 +16279,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_469,
     },
     // Croconaw (surrogate for SPECIES_WARTORTLE, donor card 117)
@@ -16781,7 +16312,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_470,
     },
     // Cyndaquil (surrogate for SPECIES_CHARMANDER, donor card 78)
@@ -16815,7 +16345,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_471,
     },
     // Delcatty (surrogate for SPECIES_PERSIAN, donor card 343)
@@ -16849,7 +16378,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_472,
     },
     // Delibird (surrogate for SPECIES_ARTICUNO, donor card 172)
@@ -16883,7 +16411,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_473,
     },
     // Alolan Diglett (surrogate for SPECIES_DIGLETT, donor card 219)
@@ -16917,7 +16444,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_474,
     },
     // Donphan (surrogate for SPECIES_RHYDON, donor card 259)
@@ -16951,7 +16477,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_475,
     },
     // Dudunsparce (surrogate for SPECIES_RATICATE, donor card 321)
@@ -16985,7 +16510,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_476,
     },
     // Dudunsparce (surrogate for SPECIES_RATICATE, donor card 321)
@@ -17019,7 +16543,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_477,
     },
     // Alolan Dugtrio (surrogate for SPECIES_DUGTRIO, donor card 222)
@@ -17053,7 +16576,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_478,
     },
     // Dunsparce (surrogate for SPECIES_RATTATA, donor card 318)
@@ -17087,7 +16609,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_479,
     },
     // Dusclops (surrogate for SPECIES_HAUNTER, donor card 284)
@@ -17121,7 +16642,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_480,
     },
     // Dusknoir (surrogate for SPECIES_GENGAR, donor card 289)
@@ -17155,7 +16675,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_481,
     },
     // Duskull (surrogate for SPECIES_GASTLY, donor card 281)
@@ -17189,7 +16708,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_482,
     },
     // Dustox (surrogate for SPECIES_BEEDRILL, donor card 19)
@@ -17223,7 +16741,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_483,
     },
     // Electivire (surrogate for SPECIES_ELECTABUZZ, donor card 205)
@@ -17257,7 +16774,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_484,
     },
     // Electrike (surrogate for SPECIES_VOLTORB, donor card 199)
@@ -17291,7 +16807,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_485,
     },
     // Hisuian Electrode (surrogate for SPECIES_ELECTRODE, donor card 202)
@@ -17325,7 +16840,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_486,
     },
     // Elekid (surrogate for SPECIES_ELECTABUZZ, donor card 205)
@@ -17359,7 +16873,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_487,
     },
     // Espeon (surrogate for SPECIES_KADABRA, donor card 269)
@@ -17393,7 +16906,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_488,
     },
     // Alolan Exeggutor (surrogate for SPECIES_EXEGGUTOR, donor card 65)
@@ -17427,7 +16939,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_489,
     },
     // Feebas (surrogate for SPECIES_GOLDEEN, donor card 151)
@@ -17461,7 +16972,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_490,
     },
     // Feraligatr (surrogate for SPECIES_BLASTOISE, donor card 120)
@@ -17495,7 +17005,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_491,
     },
     // Flaaffy (surrogate for SPECIES_RAICHU, donor card 186)
@@ -17529,7 +17038,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_492,
     },
     // Flygon (surrogate for SPECIES_DRAGONITE, donor card 376)
@@ -17563,7 +17071,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_493,
     },
     // Forretress (surrogate for SPECIES_PARASECT, donor card 49)
@@ -17597,7 +17104,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_494,
     },
     // Froslass (surrogate for SPECIES_CLOYSTER, donor card 142)
@@ -17631,7 +17137,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_495,
     },
     // Furret (surrogate for SPECIES_RATICATE, donor card 321)
@@ -17665,7 +17170,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_496,
     },
     // Gallade (surrogate for SPECIES_ALAKAZAM, donor card 272)
@@ -17699,7 +17203,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_497,
     },
     // Gardevoir (surrogate for SPECIES_ALAKAZAM, donor card 272)
@@ -17733,7 +17236,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_498,
     },
     // Alolan Geodude (surrogate for SPECIES_GEODUDE, donor card 240)
@@ -17767,7 +17269,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_499,
     },
     // Girafarig (surrogate for SPECIES_DROWZEE, donor card 292)
@@ -17801,7 +17302,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_500,
     },
     // Glaceon (surrogate for SPECIES_DEWGONG, donor card 138)
@@ -17835,7 +17335,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_501,
     },
     // Glalie (surrogate for SPECIES_DEWGONG, donor card 138)
@@ -17869,7 +17368,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_502,
     },
     // Gligar (surrogate for SPECIES_SANDSHREW, donor card 215)
@@ -17903,7 +17401,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_503,
     },
     // Gliscor (surrogate for SPECIES_SANDSLASH, donor card 217)
@@ -17937,7 +17434,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_504,
     },
     // Alolan Golem (surrogate for SPECIES_GOLEM, donor card 245)
@@ -17971,7 +17467,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_505,
     },
     // Gorebyss (surrogate for SPECIES_STARMIE, donor card 155)
@@ -18005,7 +17500,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_506,
     },
     // Granbull (surrogate for SPECIES_WIGGLYTUFF, donor card 336)
@@ -18039,7 +17533,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_507,
     },
     // Alolan Graveler (surrogate for SPECIES_GRAVELER, donor card 242)
@@ -18073,7 +17566,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_508,
     },
     // Alolan Grimer (surrogate for SPECIES_GRIMER, donor card 60)
@@ -18107,7 +17599,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_509,
     },
     // Hisuian Growlithe (surrogate for SPECIES_GROWLITHE, donor card 91)
@@ -18141,7 +17632,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_510,
     },
     // Grumpig (surrogate for SPECIES_SLOWBRO, donor card 278)
@@ -18175,7 +17665,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_511,
     },
     // Gulpin (surrogate for SPECIES_GRIMER, donor card 60)
@@ -18209,7 +17698,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_512,
     },
     // Happiny (surrogate for SPECIES_CHANSEY, donor card 354)
@@ -18243,7 +17731,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_513,
     },
     // Hariyama (surrogate for SPECIES_MACHOKE, donor card 233)
@@ -18277,7 +17764,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_514,
     },
     // Heracross (surrogate for SPECIES_PINSIR, donor card 76)
@@ -18311,7 +17797,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_515,
     },
     // Hitmontop (surrogate for SPECIES_HITMONCHAN, donor card 256)
@@ -18345,7 +17830,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_516,
     },
     // Honchkrow (surrogate for SPECIES_GOLBAT, donor card 38)
@@ -18379,7 +17863,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_517,
     },
     // Hoothoot (surrogate for SPECIES_PIDGEY, donor card 312)
@@ -18413,7 +17896,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_518,
     },
     // Hoppip (surrogate for SPECIES_ODDISH, donor card 41)
@@ -18447,7 +17929,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_519,
     },
     // Houndoom (surrogate for SPECIES_ARCANINE, donor card 94)
@@ -18481,7 +17962,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_520,
     },
     // Houndour (surrogate for SPECIES_GROWLITHE, donor card 91)
@@ -18515,7 +17995,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_521,
     },
     // Huntail (surrogate for SPECIES_SEAKING, donor card 152)
@@ -18549,7 +18028,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_522,
     },
     // Igglybuff (surrogate for SPECIES_CLEFAIRY, donor card 329)
@@ -18583,7 +18061,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_523,
     },
     // Illumise (surrogate for SPECIES_CATERPIE, donor card 11)
@@ -18617,7 +18094,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_524,
     },
     // Jumpluff (surrogate for SPECIES_VICTREEBEL, donor card 59)
@@ -18651,7 +18127,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_525,
     },
     // Kecleon (surrogate for SPECIES_DITTO, donor card 361)
@@ -18685,7 +18160,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_526,
     },
     // Kingdra (surrogate for SPECIES_SEADRA, donor card 149)
@@ -18719,7 +18193,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_527,
     },
     // Kleavor (surrogate for SPECIES_SCYTHER, donor card 74)
@@ -18753,7 +18226,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_528,
     },
     // Lanturn (surrogate for SPECIES_MAGNETON, donor card 195)
@@ -18787,7 +18259,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_529,
     },
     // Larvitar (surrogate for SPECIES_GEODUDE, donor card 240)
@@ -18821,7 +18292,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_530,
     },
     // Leafeon (surrogate for SPECIES_IVYSAUR, donor card 4)
@@ -18855,7 +18325,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_531,
     },
     // Ledian (surrogate for SPECIES_BUTTERFREE, donor card 14)
@@ -18889,7 +18358,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_532,
     },
     // Ledyba (surrogate for SPECIES_CATERPIE, donor card 11)
@@ -18923,7 +18391,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_533,
     },
     // Lickilicky (surrogate for SPECIES_LICKITUNG, donor card 352)
@@ -18957,7 +18424,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_534,
     },
     // Lileep (surrogate for SPECIES_BELLSPROUT, donor card 55)
@@ -18991,7 +18457,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_535,
     },
     // Lombre (surrogate for SPECIES_GLOOM, donor card 43)
@@ -19025,7 +18490,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_536,
     },
     // Lotad (surrogate for SPECIES_ODDISH, donor card 41)
@@ -19059,7 +18523,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_537,
     },
     // Loudred (surrogate for SPECIES_RATICATE, donor card 321)
@@ -19093,7 +18556,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_538,
     },
     // Ludicolo (surrogate for SPECIES_VILEPLUME, donor card 45)
@@ -19127,7 +18589,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_539,
     },
     // Lunatone (surrogate for SPECIES_GEODUDE, donor card 240)
@@ -19161,7 +18622,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_540,
     },
     // Luvdisc (surrogate for SPECIES_GOLDEEN, donor card 151)
@@ -19195,7 +18655,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_541,
     },
     // Magby (surrogate for SPECIES_MAGMAR, donor card 103)
@@ -19229,7 +18688,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_542,
     },
     // Magcargo (surrogate for SPECIES_GRAVELER, donor card 242)
@@ -19263,7 +18721,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_543,
     },
     // Magmortar (surrogate for SPECIES_MAGMAR, donor card 103)
@@ -19297,7 +18754,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_544,
     },
     // Magnezone (surrogate for SPECIES_MAGNETON, donor card 195)
@@ -19331,7 +18787,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_545,
     },
     // Makuhita (surrogate for SPECIES_MACHOP, donor card 230)
@@ -19365,7 +18820,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_546,
     },
     // Mamoswine (surrogate for SPECIES_DEWGONG, donor card 138)
@@ -19399,7 +18853,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_547,
     },
     // Manectric (surrogate for SPECIES_ELECTRODE, donor card 202)
@@ -19433,7 +18886,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_548,
     },
     // Mantine (surrogate for SPECIES_GYARADOS, donor card 160)
@@ -19467,7 +18919,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_549,
     },
     // Mantyke (surrogate for SPECIES_MAGIKARP, donor card 157)
@@ -19501,7 +18952,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_550,
     },
     // Mareep (surrogate for SPECIES_PIKACHU, donor card 176)
@@ -19535,7 +18985,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_551,
     },
     // Alolan Marowak (surrogate for SPECIES_MAROWAK, donor card 251)
@@ -19569,7 +19018,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_552,
     },
     // Masquerain (surrogate for SPECIES_BUTTERFREE, donor card 14)
@@ -19603,7 +19051,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_553,
     },
     // Mawile (surrogate for SPECIES_MAGNETON, donor card 195)
@@ -19637,7 +19084,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_554,
     },
     // Medicham (surrogate for SPECIES_PRIMEAPE, donor card 228)
@@ -19671,7 +19117,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_555,
     },
     // Meditite (surrogate for SPECIES_MANKEY, donor card 225)
@@ -19705,7 +19150,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_556,
     },
     // Meganium (surrogate for SPECIES_VENUSAUR, donor card 7)
@@ -19739,7 +19183,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_557,
     },
     // Alolan Meowth (surrogate for SPECIES_MEOWTH, donor card 338)
@@ -19773,7 +19216,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_558,
     },
     // Metagross (surrogate for SPECIES_ALAKAZAM, donor card 272)
@@ -19807,7 +19249,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_559,
     },
     // Mightyena (surrogate for SPECIES_PERSIAN, donor card 343)
@@ -19841,7 +19282,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_560,
     },
     // Milotic (surrogate for SPECIES_SEAKING, donor card 152)
@@ -19875,7 +19315,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_561,
     },
     // Miltank (surrogate for SPECIES_TAUROS, donor card 359)
@@ -19909,7 +19348,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_562,
     },
     // Minun (surrogate for SPECIES_PIKACHU, donor card 176)
@@ -19943,7 +19381,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_563,
     },
     // Misdreavus (surrogate for SPECIES_HAUNTER, donor card 284)
@@ -19977,7 +19414,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_564,
     },
     // Mismagius (surrogate for SPECIES_HAUNTER, donor card 284)
@@ -20011,7 +19447,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_565,
     },
     // Galarian Mr Mime (surrogate for SPECIES_MR_MIME, donor card 297)
@@ -20045,7 +19480,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_566,
     },
     // Mr. Rime (surrogate for SPECIES_JYNX, donor card 299)
@@ -20079,7 +19513,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_567,
     },
     // Mudkip (surrogate for SPECIES_SQUIRTLE, donor card 113)
@@ -20113,7 +19546,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_568,
     },
     // Alolan Muk (surrogate for SPECIES_MUK, donor card 62)
@@ -20147,7 +19579,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_569,
     },
     // Munchlax (surrogate for SPECIES_SNORLAX, donor card 369)
@@ -20181,7 +19612,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_570,
     },
     // Murkrow (surrogate for SPECIES_ZUBAT, donor card 35)
@@ -20215,7 +19645,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_571,
     },
     // Natu (surrogate for SPECIES_ABRA, donor card 266)
@@ -20249,7 +19678,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_572,
     },
     // Nincada (surrogate for SPECIES_PARAS, donor card 47)
@@ -20283,7 +19711,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_573,
     },
     // Alolan Ninetales (surrogate for SPECIES_NINETALES, donor card 88)
@@ -20317,7 +19744,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_574,
     },
     // Noctowl (surrogate for SPECIES_PIDGEOT, donor card 316)
@@ -20351,7 +19777,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_575,
     },
     // Noivern (surrogate for SPECIES_DRAGONAIR, donor card 374)
@@ -20385,7 +19810,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_576,
     },
     // Nosepass (surrogate for SPECIES_GEODUDE, donor card 240)
@@ -20419,7 +19843,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_577,
     },
     // Numel (surrogate for SPECIES_RHYHORN, donor card 258)
@@ -20453,7 +19876,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_578,
     },
     // Obstagoon (surrogate for SPECIES_RATICATE, donor card 321)
@@ -20487,7 +19909,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_579,
     },
     // Octillery (surrogate for SPECIES_TENTACRUEL, donor card 135)
@@ -20521,7 +19942,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_580,
     },
     // Overqwil (surrogate for SPECIES_ARBOK, donor card 22)
@@ -20555,7 +19975,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_581,
     },
     // Pelipper (surrogate for SPECIES_GYARADOS, donor card 160)
@@ -20589,7 +20008,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_582,
     },
     // Perrserker (surrogate for SPECIES_MAGNETON, donor card 195)
@@ -20623,7 +20041,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_583,
     },
     // Alolan Persian (surrogate for SPECIES_PERSIAN, donor card 343)
@@ -20657,7 +20074,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_584,
     },
     // Phanpy (surrogate for SPECIES_RHYHORN, donor card 258)
@@ -20691,7 +20107,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_585,
     },
     // Pichu (surrogate for SPECIES_PIKACHU, donor card 176)
@@ -20725,7 +20140,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_586,
     },
     // Pikachu (surrogate for SPECIES_PIKACHU, donor card 176)
@@ -20759,7 +20173,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_587,
     },
     // Piloswine (surrogate for SPECIES_DEWGONG, donor card 138)
@@ -20793,7 +20206,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_588,
     },
     // Pineco (surrogate for SPECIES_METAPOD, donor card 12)
@@ -20827,7 +20239,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_589,
     },
     // Plusle (surrogate for SPECIES_PIKACHU, donor card 176)
@@ -20861,7 +20272,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_590,
     },
     // Politoed (surrogate for SPECIES_POLIWRATH, donor card 132)
@@ -20895,7 +20305,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_591,
     },
     // Poochyena (surrogate for SPECIES_MEOWTH, donor card 338)
@@ -20929,7 +20338,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_592,
     },
     // Porygon2 (surrogate for SPECIES_PORYGON, donor card 365)
@@ -20963,7 +20371,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_593,
     },
     // Porygon (surrogate for SPECIES_PORYGON, donor card 365)
@@ -20997,7 +20404,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_594,
     },
     // Probopass (surrogate for SPECIES_GRAVELER, donor card 242)
@@ -21031,7 +20437,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_595,
     },
     // Pupitar (surrogate for SPECIES_GRAVELER, donor card 242)
@@ -21065,7 +20470,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_596,
     },
     // Quagsire (surrogate for SPECIES_POLIWHIRL, donor card 130)
@@ -21099,7 +20503,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_597,
     },
     // Quilava (surrogate for SPECIES_CHARMELEON, donor card 81)
@@ -21133,7 +20536,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_598,
     },
     // Qwilfish (surrogate for SPECIES_TENTACOOL, donor card 134)
@@ -21167,7 +20569,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_599,
     },
     // Hisuian Qwilfish (surrogate for SPECIES_EKANS, donor card 20)
@@ -21201,7 +20602,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_600,
     },
     // Alolan Raichu (surrogate for SPECIES_RAICHU, donor card 186)
@@ -21235,7 +20635,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_601,
     },
     // Ralts (surrogate for SPECIES_ABRA, donor card 266)
@@ -21269,7 +20668,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_602,
     },
     // Galarian Rapidash (surrogate for SPECIES_RAPIDASH, donor card 100)
@@ -21303,7 +20701,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_603,
     },
     // Alolan Raticate (surrogate for SPECIES_RATICATE, donor card 321)
@@ -21337,7 +20734,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_604,
     },
     // Alolan Rattata (surrogate for SPECIES_RATTATA, donor card 318)
@@ -21371,7 +20767,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_605,
     },
     // Relicanth (surrogate for SPECIES_OMANYTE, donor card 167)
@@ -21405,7 +20800,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_606,
     },
     // Remoraid (surrogate for SPECIES_GOLDEEN, donor card 151)
@@ -21439,7 +20833,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_607,
     },
     // Rhyperior (surrogate for SPECIES_GOLEM, donor card 245)
@@ -21473,7 +20866,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_608,
     },
     // Roselia (surrogate for SPECIES_GLOOM, donor card 43)
@@ -21507,7 +20899,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_609,
     },
     // Roserade (surrogate for SPECIES_VILEPLUME, donor card 45)
@@ -21541,7 +20932,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_610,
     },
     // Sableye (surrogate for SPECIES_GASTLY, donor card 281)
@@ -21575,7 +20965,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_611,
     },
     // Salamence (surrogate for SPECIES_DRAGONITE, donor card 376)
@@ -21609,7 +20998,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_612,
     },
     // Alolan Sandshrew (surrogate for SPECIES_SANDSHREW, donor card 215)
@@ -21643,7 +21031,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_613,
     },
     // Alolan Sandslash (surrogate for SPECIES_SANDSLASH, donor card 217)
@@ -21677,7 +21064,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_614,
     },
     // Scizor (surrogate for SPECIES_SCYTHER, donor card 74)
@@ -21711,7 +21097,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_615,
     },
     // Seedot (surrogate for SPECIES_BULBASAUR, donor card 1)
@@ -21745,7 +21130,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_616,
     },
     // Sentret (surrogate for SPECIES_RATTATA, donor card 318)
@@ -21779,7 +21163,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_617,
     },
     // Seviper (surrogate for SPECIES_EKANS, donor card 20)
@@ -21813,7 +21196,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_618,
     },
     // Sharpedo (surrogate for SPECIES_GYARADOS, donor card 160)
@@ -21847,7 +21229,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_619,
     },
     // Shedinja (surrogate for SPECIES_PARASECT, donor card 49)
@@ -21881,7 +21262,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_620,
     },
     // Shelgon (surrogate for SPECIES_DRAGONAIR, donor card 374)
@@ -21915,7 +21295,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_621,
     },
     // Shroomish (surrogate for SPECIES_BELLSPROUT, donor card 55)
@@ -21949,7 +21328,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_622,
     },
     // Shuckle (surrogate for SPECIES_GEODUDE, donor card 240)
@@ -21983,7 +21361,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_623,
     },
     // Shuppet (surrogate for SPECIES_GASTLY, donor card 281)
@@ -22017,7 +21394,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_624,
     },
     // Sirfetch'D (surrogate for SPECIES_PRIMEAPE, donor card 228)
@@ -22051,7 +21427,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_625,
     },
     // Skarmory (surrogate for SPECIES_AERODACTYL, donor card 264)
@@ -22085,7 +21460,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_626,
     },
     // Skiploom (surrogate for SPECIES_GLOOM, donor card 43)
@@ -22119,7 +21493,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_627,
     },
     // Skitty (surrogate for SPECIES_MEOWTH, donor card 338)
@@ -22153,7 +21526,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_628,
     },
     // Slaking (surrogate for SPECIES_SNORLAX, donor card 369)
@@ -22187,7 +21559,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_629,
     },
     // Slakoth (surrogate for SPECIES_MEOWTH, donor card 338)
@@ -22221,7 +21592,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_630,
     },
     // Galarian Slowbro (surrogate for SPECIES_SLOWBRO, donor card 278)
@@ -22255,7 +21625,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_631,
     },
     // Slowking (surrogate for SPECIES_SLOWBRO, donor card 278)
@@ -22289,7 +21658,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_632,
     },
     // Galarian Slowking (surrogate for SPECIES_SLOWBRO, donor card 278)
@@ -22323,7 +21691,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_633,
     },
     // Slugma (surrogate for SPECIES_GEODUDE, donor card 240)
@@ -22357,7 +21724,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_634,
     },
     // Smeargle (surrogate for SPECIES_MEOWTH, donor card 338)
@@ -22391,7 +21757,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_635,
     },
     // Smoochum (surrogate for SPECIES_JYNX, donor card 299)
@@ -22425,7 +21790,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_636,
     },
     // Sneasel (surrogate for SPECIES_SEEL, donor card 136)
@@ -22459,7 +21823,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_637,
     },
     // Hisuian Sneasel (surrogate for SPECIES_MANKEY, donor card 225)
@@ -22493,7 +21856,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_638,
     },
     // Sneasler (surrogate for SPECIES_PRIMEAPE, donor card 228)
@@ -22527,7 +21889,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_639,
     },
     // Snorunt (surrogate for SPECIES_SEEL, donor card 136)
@@ -22561,7 +21922,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_640,
     },
     // Snubbull (surrogate for SPECIES_CLEFAIRY, donor card 329)
@@ -22595,7 +21955,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_641,
     },
     // Solrock (surrogate for SPECIES_ONIX, donor card 247)
@@ -22629,7 +21988,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_642,
     },
     // Spheal (surrogate for SPECIES_LAPRAS, donor card 162)
@@ -22663,7 +22021,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_643,
     },
     // Spinarak (surrogate for SPECIES_VENONAT, donor card 51)
@@ -22697,7 +22054,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_644,
     },
     // Spinda (surrogate for SPECIES_MEOWTH, donor card 338)
@@ -22731,7 +22087,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_645,
     },
     // Spoink (surrogate for SPECIES_SLOWPOKE, donor card 275)
@@ -22765,7 +22120,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_646,
     },
     // Stantler (surrogate for SPECIES_TAUROS, donor card 359)
@@ -22799,7 +22153,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_647,
     },
     // Steelix (surrogate for SPECIES_ONIX, donor card 247)
@@ -22833,7 +22186,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_648,
     },
     // Sudowoodo (surrogate for SPECIES_GEODUDE, donor card 240)
@@ -22867,7 +22219,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_649,
     },
     // Sunflora (surrogate for SPECIES_WEEPINBELL, donor card 57)
@@ -22901,7 +22252,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_650,
     },
     // Sunkern (surrogate for SPECIES_BELLSPROUT, donor card 55)
@@ -22935,7 +22285,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_651,
     },
     // Surskit (surrogate for SPECIES_CATERPIE, donor card 11)
@@ -22969,7 +22318,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_652,
     },
     // Swablu (surrogate for SPECIES_DRATINI, donor card 372)
@@ -23003,7 +22351,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_653,
     },
     // Swalot (surrogate for SPECIES_MUK, donor card 62)
@@ -23037,7 +22384,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_654,
     },
     // Swampert (surrogate for SPECIES_BLASTOISE, donor card 120)
@@ -23071,7 +22417,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_655,
     },
     // Swellow (surrogate for SPECIES_FEAROW, donor card 326)
@@ -23105,7 +22450,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_656,
     },
     // Swinub (surrogate for SPECIES_SEEL, donor card 136)
@@ -23139,7 +22483,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_657,
     },
     // Sylveon (surrogate for SPECIES_CLEFABLE, donor card 331)
@@ -23173,7 +22516,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_658,
     },
     // Taillow (surrogate for SPECIES_SPEAROW, donor card 323)
@@ -23207,7 +22549,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_659,
     },
     // Tangrowth (surrogate for SPECIES_TANGELA, donor card 72)
@@ -23241,7 +22582,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_660,
     },
     // Paldean Tauros (surrogate for SPECIES_TAUROS, donor card 359)
@@ -23275,7 +22615,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_661,
     },
     // Paldean Tauros (surrogate for SPECIES_TAUROS, donor card 359)
@@ -23309,7 +22648,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_662,
     },
     // Teddiursa (surrogate for SPECIES_EEVEE, donor card 362)
@@ -23343,7 +22681,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_663,
     },
     // Togekiss (surrogate for SPECIES_PIDGEOT, donor card 316)
@@ -23377,7 +22714,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_664,
     },
     // Togetic (surrogate for SPECIES_CLEFABLE, donor card 331)
@@ -23411,7 +22747,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_665,
     },
     // Torchic (surrogate for SPECIES_CHARMANDER, donor card 78)
@@ -23445,7 +22780,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_666,
     },
     // Torkoal (surrogate for SPECIES_PONYTA, donor card 97)
@@ -23479,7 +22813,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIRE] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_667,
     },
     // Totodile (surrogate for SPECIES_SQUIRTLE, donor card 113)
@@ -23513,7 +22846,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_668,
     },
     // Trapinch (surrogate for SPECIES_DRATINI, donor card 372)
@@ -23547,7 +22879,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_669,
     },
     // Treecko (surrogate for SPECIES_BULBASAUR, donor card 1)
@@ -23581,7 +22912,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_670,
     },
     // Tropius (surrogate for SPECIES_TANGELA, donor card 72)
@@ -23615,7 +22945,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_671,
     },
     // Typhlosion (surrogate for SPECIES_CHARIZARD, donor card 83)
@@ -23649,7 +22978,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_672,
     },
     // Hisuian Typhlosion (surrogate for SPECIES_CHARIZARD, donor card 83)
@@ -23683,7 +23011,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_673,
     },
     // Tyranitar (surrogate for SPECIES_RHYDON, donor card 259)
@@ -23717,7 +23044,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_674,
     },
     // Tyrogue (surrogate for SPECIES_HITMONCHAN, donor card 256)
@@ -23751,7 +23077,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_675,
     },
     // Umbreon (surrogate for SPECIES_PERSIAN, donor card 343)
@@ -23785,7 +23110,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_676,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -23819,7 +23143,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_677,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -23853,7 +23176,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_678,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -23887,7 +23209,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_679,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -23921,7 +23242,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_680,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -23955,7 +23275,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_681,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -23989,7 +23308,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_682,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24023,7 +23341,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_683,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24057,7 +23374,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_684,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24091,7 +23407,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_685,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24125,7 +23440,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_686,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24159,7 +23473,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_687,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24193,7 +23506,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_688,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24227,7 +23539,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_689,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24261,7 +23572,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_690,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24295,7 +23605,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_691,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24329,7 +23638,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_692,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24363,7 +23671,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_693,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24397,7 +23704,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_694,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24431,7 +23737,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_695,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24465,7 +23770,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_696,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24499,7 +23803,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_697,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24533,7 +23836,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_698,
     },
     // Unown (surrogate for SPECIES_ABRA, donor card 266)
@@ -24567,7 +23869,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_699,
     },
     // Ursaluna (surrogate for SPECIES_GOLEM, donor card 245)
@@ -24601,7 +23902,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIGHTING] = 3, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_FIGHTING] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_700,
     },
     // Ursaluna (surrogate for SPECIES_SNORLAX, donor card 369)
@@ -24635,7 +23935,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_701,
     },
     // Ursaring (surrogate for SPECIES_SNORLAX, donor card 369)
@@ -24669,7 +23968,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_702,
     },
     // Vibrava (surrogate for SPECIES_DRAGONAIR, donor card 374)
@@ -24703,7 +24001,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 4 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_703,
     },
     // Volbeat (surrogate for SPECIES_WEEDLE, donor card 15)
@@ -24737,7 +24034,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_704,
     },
     // Hisuian Voltorb (surrogate for SPECIES_VOLTORB, donor card 199)
@@ -24771,7 +24067,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_LIGHTNING] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_LIGHTNING] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_705,
     },
     // Alolan Vulpix (surrogate for SPECIES_VULPIX, donor card 86)
@@ -24805,7 +24100,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_FIRE] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_706,
     },
     // Wailmer (surrogate for SPECIES_LAPRAS, donor card 162)
@@ -24839,7 +24133,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_707,
     },
     // Wailord (surrogate for SPECIES_LAPRAS, donor card 162)
@@ -24873,7 +24166,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 2 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_708,
     },
     // Weavile (surrogate for SPECIES_DEWGONG, donor card 138)
@@ -24907,7 +24199,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_709,
     },
     // Galarian Weezing (surrogate for SPECIES_WEEZING, donor card 69)
@@ -24941,7 +24232,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 3 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_710,
     },
     // Whiscash (surrogate for SPECIES_SEAKING, donor card 152)
@@ -24975,7 +24265,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 1, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_711,
     },
     // Whismur (surrogate for SPECIES_RATTATA, donor card 318)
@@ -25009,7 +24298,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_712,
     },
     // Wingull (surrogate for SPECIES_MAGIKARP, donor card 157)
@@ -25043,7 +24331,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = { [ENERGY_WATER] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_713,
     },
     // Wobbuffet (surrogate for SPECIES_HYPNO, donor card 294)
@@ -25077,7 +24364,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_714,
     },
     // Wooper (surrogate for SPECIES_POLIWAG, donor card 128)
@@ -25111,7 +24397,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_WATER] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_715,
     },
     // Wurmple (surrogate for SPECIES_CATERPIE, donor card 11)
@@ -25145,7 +24430,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_716,
     },
     // Wynaut (surrogate for SPECIES_DROWZEE, donor card 292)
@@ -25179,7 +24463,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 1, [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_717,
     },
     // Wyrdeer (surrogate for SPECIES_HYPNO, donor card 294)
@@ -25213,7 +24496,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_718,
     },
     // Xatu (surrogate for SPECIES_KADABRA, donor card 269)
@@ -25247,7 +24529,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_PSYCHIC] = 2, [ENERGY_COLORLESS] = 1 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_719,
     },
     // Yanma (surrogate for SPECIES_SCYTHER, donor card 74)
@@ -25281,7 +24562,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_720,
     },
     // Yanmega (surrogate for SPECIES_SCYTHER, donor card 74)
@@ -25315,7 +24595,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_GRASS] = 2 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_721,
     },
     // Zangoose (surrogate for SPECIES_TAUROS, donor card 359)
@@ -25349,7 +24628,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 2 } },
         .move2Cost = { .energyCount = { [ENERGY_COLORLESS] = 3 } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_722,
     },
     // Zigzagoon (surrogate for SPECIES_RATTATA, donor card 318)
@@ -25383,7 +24661,6 @@ const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {
         .move1Cost = { .energyCount = { [ENERGY_COLORLESS] = 1 } },
         .move2Cost = { .energyCount = {  } },
         .encounterWeight = 0,
-        .isRareShiny = FALSE,
         .description = sCardDesc_723,
     },
 };

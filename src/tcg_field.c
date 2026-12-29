@@ -150,7 +150,10 @@ bool8 TcgField_PlayBasic(u8 side, u16 cardId, u8 slot)
     if (!TcgField_CanPlayBasic(side, slot))
         return FALSE;
 
-    CreateTempMonFromCardId(mon, cardId);
+    if (side == B_SIDE_PLAYER)
+        CreateTempMonFromCardId(mon, cardId);
+    else
+        CreateTempMonFromCardIdNoShiny(mon, cardId);
     TcgSetFieldCardStack(side, slot, cardId);
     TcgField_SeedEnergyForSlot(side, slot);
 
@@ -295,7 +298,10 @@ bool8 TcgField_Evolve(u8 side, u8 slot, u16 cardId)
     GetMonData(mon, MON_DATA_NICKNAME, oldName);
     StringGet_Nickname(oldName);
 
-    CreateTempMonFromCardId(mon, cardId);
+    if (side == B_SIDE_PLAYER)
+        CreateTempMonFromCardId(mon, cardId);
+    else
+        CreateTempMonFromCardIdNoShiny(mon, cardId);
     TcgPushFieldCard(side, slot, cardId);
     newMaxHp = GetMonData(mon, MON_DATA_MAX_HP);
     newHp = (newMaxHp > damage) ? (newMaxHp - damage) : 0;

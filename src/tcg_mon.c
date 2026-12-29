@@ -77,8 +77,16 @@ bool8 TcgMon_IsCardMon(const struct Pokemon *mon)
 // CreateMon. Card HP, card ID, status, moves and PP are applied afterwards.
 // Setting max HP before current HP makes SetMonData write hpLost = 0 into the
 // embedded BoxPokemon.
-void CreateTempMonFromCardId(struct Pokemon *mon, u16 cardId)
-{    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+enum TcgShinyDisplayMode
+{
+    TCG_SHINY_DISPLAY_NONE,
+    TCG_SHINY_DISPLAY_REVEALED,
+    TCG_SHINY_DISPLAY_WILD,
+};
+
+static void CreateTempMonFromCardIdInternal(struct Pokemon *mon, u16 cardId, u8 shinyDisplay)
+{
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
     u16 species;
     u16 hp;
     u32 zeroStatus = 0;
@@ -109,7 +117,12 @@ void CreateTempMonFromCardId(struct Pokemon *mon, u16 cardId)
     mon->box.isEgg = FALSE;
 
     {
-        bool32 isShiny = (info->isRareShiny || TcgShiny_IsCardShiny(cardId)) ? TRUE : FALSE;
+        bool32 isShiny = FALSE;
+
+        if (shinyDisplay == TCG_SHINY_DISPLAY_WILD)
+            isShiny = TcgShiny_IsCardShiny(cardId) ? TRUE : FALSE;
+        else if (shinyDisplay == TCG_SHINY_DISPLAY_REVEALED)
+            isShiny = TcgShiny_IsCardShinyRevealed(cardId) ? TRUE : FALSE;
         SetMonData(mon, MON_DATA_IS_SHINY, &isShiny);
     }
 
@@ -161,6 +174,21 @@ void CreateTempMonFromCardId(struct Pokemon *mon, u16 cardId)
         SetMonData(mon, MON_DATA_PP3, &maxPp);
         SetMonData(mon, MON_DATA_PP4, &maxPp);
     }
+}
+
+void CreateTempMonFromCardId(struct Pokemon *mon, u16 cardId)
+{
+    CreateTempMonFromCardIdInternal(mon, cardId, TCG_SHINY_DISPLAY_REVEALED);
+}
+
+void CreateTempMonFromCardIdWild(struct Pokemon *mon, u16 cardId)
+{
+    CreateTempMonFromCardIdInternal(mon, cardId, TCG_SHINY_DISPLAY_WILD);
+}
+
+void CreateTempMonFromCardIdNoShiny(struct Pokemon *mon, u16 cardId)
+{
+    CreateTempMonFromCardIdInternal(mon, cardId, TCG_SHINY_DISPLAY_NONE);
 }
 
 bool8 TcgMon_ProjectBoxMon(const struct BoxPokemon *boxMon, struct Pokemon *mon)

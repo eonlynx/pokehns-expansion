@@ -277,6 +277,8 @@ void CreateTempMonFromCardId(struct Pokemon *mon, u16 cardId)
         mon->maxHp = 50;
     }
 }
+void CreateTempMonFromCardIdWild(struct Pokemon *mon, u16 cardId) { CreateTempMonFromCardId(mon, cardId); }
+void CreateTempMonFromCardIdNoShiny(struct Pokemon *mon, u16 cardId) { CreateTempMonFromCardId(mon, cardId); }
 u16 GetMonCardId(const struct Pokemon *mon) { return mon != NULL ? mon->cardId : 0; }
 void SetMonCardId(struct Pokemon *mon, u16 cardId) { if (mon != NULL) mon->cardId = cardId; }
 void TcgCard_SetHp(struct Pokemon *mon, u16 hp) { if (mon != NULL) mon->hp = hp; }
@@ -6989,7 +6991,7 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "        if (!TcgMon_IsCardMon(&gParties[B_TRAINER_OPPONENT_A][0]))\n"
             "            cardId = TcgWild_ConvertEnemyToCard(&gParties[B_TRAINER_OPPONENT_A][0]);") != NULL
            && strstr(tcgSrc,
-            "    CreateTempMonFromCardId(mon, cardId);\n"
+            "    CreateTempMonFromCardIdWild(mon, cardId);\n"
             "    if (wildHeldItem != ITEM_NONE)\n"
             "        SetMonData(mon, MON_DATA_HELD_ITEM, &wildHeldItem);\n"
             "    return cardId;") != NULL
@@ -7656,6 +7658,8 @@ static void TestTcgDeterministicShinySystemInHost(void)
     }
     Check(TcgShiny_IsCardShiny(shinyId) && shinyId != 0,
           "a shiny card ID stays shiny across repeated evaluations in the same save");
+    Check(!TcgShiny_IsCardShinyRevealed(shinyId),
+          "an unowned hidden shiny card is not revealed in player-facing displays");
     for (id = 1; id <= gTcgCardCount; id++)
     {
         if (TcgShiny_IsCardShiny(id))
@@ -7672,6 +7676,8 @@ static void TestTcgDeterministicShinySystemInHost(void)
     Check(TcgShiny_GetCardWeight(shinyId) == 50 * TCG_SHINY_WEIGHT_UNSEEN,
           "an unseen shiny card uses half of a normal card's encounter weight");
     TcgSave_AddCard(shinyId, 1);
+    Check(TcgShiny_IsCardShinyRevealed(shinyId),
+          "owning a copy reveals the card as shiny in player-facing displays");
     Check(TcgShiny_GetCardWeight(shinyId) == 50 * TCG_SHINY_WEIGHT_SEEN,
           "registering a shiny card halves that species' shiny weight again without zeroing it");
 
@@ -7711,6 +7717,10 @@ static void TestTcgDeterministicShinySystemInHost(void)
     {
         char *tcg = ReadSourceFile("src/tcg.c");
         char *tcgMon = ReadSourceFile("src/tcg_mon.c");
+        char *tcgField = ReadSourceFile("src/tcg_field.c");
+        char *tcgTrainer = ReadSourceFile("src/tcg_trainer_cards.c");
+        char *tcgAttack = ReadSourceFile("src/tcg_attack_rules.c");
+        char *tcgHeader = ReadSourceFile("include/tcg.h");
         char *menu = ReadSourceFile("src/challenge_menu.c");
         char *newGame = ReadSourceFile("src/new_game.c");
         char *saveSrc = ReadSourceFile("src/tcg_save.c");
@@ -7720,9 +7730,27 @@ static void TestTcgDeterministicShinySystemInHost(void)
            && strstr(tcg, "roll = Random() % totalWeight;") != NULL,
               "species -> card selection uses the deterministic shiny-aware relative weights");
         Check(tcgMon != NULL
-           && strstr(tcgMon, "bool32 isShiny = (info->isRareShiny || TcgShiny_IsCardShiny(cardId)) ? TRUE : FALSE;") != NULL
+           && strstr(tcgMon, "isShiny = TcgShiny_IsCardShinyRevealed(cardId) ? TRUE : FALSE;") != NULL
+           && strstr(tcgMon, "isShiny = TcgShiny_IsCardShiny(cardId) ? TRUE : FALSE;") != NULL
+           && strstr(tcgMon, "void CreateTempMonFromCardIdWild(struct Pokemon *mon, u16 cardId)") != NULL
+           && strstr(tcgMon, "void CreateTempMonFromCardIdNoShiny(struct Pokemon *mon, u16 cardId)") != NULL
            && strstr(tcgMon, "SetMonData(mon, MON_DATA_IS_SHINY, &isShiny);") != NULL,
-              "every card instance derives its shiny state from the deterministic card membership");
+              "player displays use revealed shiny state, wild battles use hidden state, and rival cards can suppress it");
+        Check(tcg != NULL
+           && strstr(tcg, "CreateTempMonFromCardIdWild(mon, cardId);") != NULL
+           && strstr(tcg, "CreateTempMonFromCardIdNoShiny(&gParties[B_TRAINER_OPPONENT_A][0], activeCardId);") != NULL
+           && tcgField != NULL
+           && strstr(tcgField, "if (side == B_SIDE_PLAYER)\n        CreateTempMonFromCardId(mon, cardId);\n    else\n        CreateTempMonFromCardIdNoShiny(mon, cardId);") != NULL
+           && tcgTrainer != NULL
+           && strstr(tcgTrainer, "CreateTempMonFromCardIdNoShiny(&oppParty[slot], cid);") != NULL
+           && strstr(tcgTrainer, "CreateTempMonFromCardIdNoShiny(&sEnemyParty[slot], cid);") != NULL
+           && tcgAttack != NULL
+           && strstr(tcgAttack, "CreateTempMonFromCardIdNoShiny(&party[benchSlot], cardId);") != NULL,
+              "wild cards keep their shiny reveal while every rival-side card creation suppresses shininess");
+        Check(tcgHeader != NULL && strstr(tcgHeader, "isRareShiny") == NULL
+           && tcg != NULL && strstr(tcg, "isRareShiny") == NULL
+           && tcgMon != NULL && strstr(tcgMon, "isRareShiny") == NULL,
+              "the legacy static isRareShiny card field has been removed");
         Check(menu != NULL
            && strstr(menu, "static const u8 *const sDescTcg_ShinyChance[] = {") != NULL
            && strstr(menu, "TcgShiny_SyncFromChallengeSettings();") != NULL
@@ -7743,6 +7771,10 @@ static void TestTcgDeterministicShinySystemInHost(void)
 
         free(tcg);
         free(tcgMon);
+        free(tcgField);
+        free(tcgTrainer);
+        free(tcgAttack);
+        free(tcgHeader);
         free(menu);
         free(newGame);
         free(saveSrc);

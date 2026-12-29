@@ -346,13 +346,16 @@ static u8 CollectFieldSlotCards(u8 side, u8 slot, u16 *out, u8 max)
     return count;
 }
 
-static void ApplyCardToSlotPreservingDamage(struct Pokemon *mon, u16 cardId, bool8 cureStatus)
+static void ApplyCardToSlotPreservingDamage(struct Pokemon *mon, u16 cardId, bool8 cureStatus, u8 side)
 {
     u16 hp = GetMonData(mon, MON_DATA_HP);
     u16 maxHp = GetMonData(mon, MON_DATA_MAX_HP);
     u16 damage = (maxHp > hp) ? (maxHp - hp) : 0;
 
-    CreateTempMonFromCardId(mon, cardId);
+    if (side == B_SIDE_PLAYER)
+        CreateTempMonFromCardId(mon, cardId);
+    else
+        CreateTempMonFromCardIdNoShiny(mon, cardId);
 
     u16 newMaxHp = GetMonData(mon, MON_DATA_MAX_HP);
     u16 newHp = (newMaxHp > damage) ? (newMaxHp - damage) : 0;
@@ -1306,7 +1309,7 @@ bool8 ExecuteOpponentTrainerCardEffect(u16 cardId)
                     // A revived Basic enters play this turn: its old slot
                     // state must not leak into the new card.
                     DiscardEnergyFromSlot(B_SIDE_OPPONENT, slot, 99);
-                    CreateTempMonFromCardId(&oppParty[slot], cid);
+                    CreateTempMonFromCardIdNoShiny(&oppParty[slot], cid);
                     TcgSetFieldCardStack(B_SIDE_OPPONENT, slot, cid);
                     MarkMonPlaced(B_SIDE_OPPONENT, slot);
                     TcgField_SyncSlotFromMon(B_SIDE_OPPONENT, slot);
@@ -1434,7 +1437,7 @@ bool8 ExecuteOpponentTrainerCardEffect(u16 cardId)
             u16 preCard = TcgPeekFieldUnderCard(B_SIDE_OPPONENT, slot);
             if (curInfo == NULL || preCard == 0)
                 { success = FALSE; goto opponent_trainer_done; }
-            ApplyCardToSlotPreservingDamage(&oppParty[slot], preCard, TRUE);
+            ApplyCardToSlotPreservingDamage(&oppParty[slot], preCard, TRUE, B_SIDE_OPPONENT);
             gTcgBattleState.powerUsedThisTurn[B_SIDE_OPPONENT * PARTY_SIZE + slot] = FALSE;
             TcgPopFieldCard(B_SIDE_OPPONENT, slot);
             TcgField_SyncSlotFromMon(B_SIDE_OPPONENT, slot);
@@ -1470,7 +1473,7 @@ bool8 ExecuteOpponentTrainerCardEffect(u16 cardId)
                     for (u32 k = h; k + 1 < gTcgBattleState.opponentHandCount; k++)
                         gTcgBattleState.opponentHand[k] = gTcgBattleState.opponentHand[k + 1];
                     gTcgBattleState.opponentHand[--gTcgBattleState.opponentHandCount] = 0;
-                    ApplyCardToSlotPreservingDamage(&oppParty[slot], handCard, TRUE);
+                    ApplyCardToSlotPreservingDamage(&oppParty[slot], handCard, TRUE, B_SIDE_OPPONENT);
                     gTcgBattleState.powerUsedThisTurn[B_SIDE_OPPONENT * PARTY_SIZE + slot] = FALSE;
                     TcgPushFieldCard(B_SIDE_OPPONENT, slot, handCard);
                     TcgField_SyncSlotFromMon(B_SIDE_OPPONENT, slot);
@@ -1912,7 +1915,7 @@ bool8 ExecuteTrainerCardEffect(u16 cardId, u8 battler, u8 targetSlot)
                      || GetMonData(&sEnemyParty[slot], MON_DATA_HP) == 0)
                     {
                         DiscardEnergyFromSlot(B_SIDE_OPPONENT, slot, 99);
-                        CreateTempMonFromCardId(&sEnemyParty[slot], cid);
+                        CreateTempMonFromCardIdNoShiny(&sEnemyParty[slot], cid);
                         TcgSetFieldCardStack(B_SIDE_OPPONENT, slot, cid);
                         MarkMonPlaced(B_SIDE_OPPONENT, slot);
                         TcgField_SyncSlotFromMon(B_SIDE_OPPONENT, slot);
@@ -2046,7 +2049,7 @@ bool8 ExecuteTrainerCardEffect(u16 cardId, u8 battler, u8 targetSlot)
                     u16 preCard = TcgPeekFieldUnderCard(B_SIDE_PLAYER, i);
                     if (preCard != 0)
                     {
-                        ApplyCardToSlotPreservingDamage(&sPlayerParty[i], preCard, TRUE);
+                        ApplyCardToSlotPreservingDamage(&sPlayerParty[i], preCard, TRUE, B_SIDE_PLAYER);
                         gTcgBattleState.powerUsedThisTurn[B_SIDE_PLAYER * PARTY_SIZE + i] = FALSE;
                         TcgPopFieldCard(B_SIDE_PLAYER, i);
                         TcgField_SyncSlotFromMon(B_SIDE_PLAYER, i);
@@ -2091,7 +2094,7 @@ bool8 ExecuteTrainerCardEffect(u16 cardId, u8 battler, u8 targetSlot)
                             continue;
 
                         TcgHand_RemoveAt(h);
-                        ApplyCardToSlotPreservingDamage(&sPlayerParty[i], handCard, TRUE);
+                        ApplyCardToSlotPreservingDamage(&sPlayerParty[i], handCard, TRUE, B_SIDE_PLAYER);
                         gTcgBattleState.powerUsedThisTurn[B_SIDE_PLAYER * PARTY_SIZE + i] = FALSE;
                         TcgPushFieldCard(B_SIDE_PLAYER, i, handCard);
                         TcgField_SyncSlotFromMon(B_SIDE_PLAYER, i);
