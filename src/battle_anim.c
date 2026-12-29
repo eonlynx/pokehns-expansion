@@ -1,6 +1,7 @@
 #include "global.h"
 #include "battle.h"
 #include "battle_anim.h"
+#include "battle_bg.h"
 #include "battle_main.h"
 #include "battle_anim_scripts.h"
 #include "battle_controllers.h"
@@ -1875,6 +1876,9 @@ void LoadMoveBg(u16 bgId)
         DecompressDataWithHeaderVram(gBattleAnimBackgroundTable[bgId].image, (void *)BG_CHAR_ADDR(2));
         LoadPalette(gBattleAnimBackgroundTable[bgId].palette, BG_PLTT_ID(2), PLTT_SIZE_4BPP);
     }
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgBattleBg_SetAnimBackdrop(TRUE);
 }
 
 static void LoadDefaultBg(void)

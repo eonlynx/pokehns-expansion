@@ -901,38 +901,45 @@ static u32 GetBattleTerrainTimeOfDay(void)
     }
 }
 
-static void LoadBattleEnvironmentGfx(u16 environment)
+static void GetBattleEnvironmentGfx(u16 environment, const void **tileset, const void **tilemap, const void **palette)
 {
-    const void *tileset, *tilemap, *palette;
-
     if (environment >= NELEMS(gBattleEnvironmentInfo))
         environment = BATTLE_ENVIRONMENT_PLAIN;
 
-    tileset = gBattleEnvironmentInfo[environment].background.tileset;
-    tilemap = gBattleEnvironmentInfo[environment].background.tilemap;
-    palette = gBattleEnvironmentInfo[environment].palette;
+    *tileset = gBattleEnvironmentInfo[environment].background.tileset;
+    *tilemap = gBattleEnvironmentInfo[environment].background.tilemap;
+    *palette = gBattleEnvironmentInfo[environment].palette;
 
     if (UseModernBattleEnvironment())
     {
         const struct ModernBattleGfx *modern = &sModernBattleGfx[environment];
         if (modern->background.tileset)
-            tileset = modern->background.tileset;
+            *tileset = modern->background.tileset;
         if (modern->background.tilemap)
-            tilemap = modern->background.tilemap;
+            *tilemap = modern->background.tilemap;
         if (modern->palette)
         {
             u32 terrainTime = GetBattleTerrainTimeOfDay();
-            palette = modern->palette;
+            *palette = modern->palette;
             if (terrainTime == BATTLE_TERRAIN_TIME_NIGHT && modern->paletteNight)
-                palette = modern->paletteNight;
+                *palette = modern->paletteNight;
             else if (terrainTime == BATTLE_TERRAIN_TIME_TWILIGHT && modern->paletteTwilight)
-                palette = modern->paletteTwilight;
+                *palette = modern->paletteTwilight;
         }
     }
+}
+
+static void LoadBattleEnvironmentGfx(u16 environment)
+{
+    const void *tileset, *tilemap, *palette;
+
+    GetBattleEnvironmentGfx(environment, &tileset, &tilemap, &palette);
 
     DecompressDataWithHeaderVram(tileset, (void *)(BG_CHAR_ADDR(2)));
     DecompressDataWithHeaderVram(tilemap, (void *)(BG_SCREEN_ADDR(26)));
     LoadPalette(palette, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgBattleBg_ApplyLayout();
 }
 
 static void LoadBattleEnvironmentEntryGfx(u16 environment)
@@ -1005,6 +1012,136 @@ static u8 GetBattleEnvironmentOverride(void)
         return gBattleEnvironment;
 
     return GetBattleEnvironmentByMapScene(battleScene);
+}
+
+// TCG battle background layout. The battle scene is shifted down by 18 px to
+// match the active sprites/healthboxes; the top 18 px and the 30 px bottom
+// bench band are filled by extending the edge rows of the environment art.
+// Band rows use darkened copies of the environment palettes (loaded in the
+// free banks 6..8) so the full-width strips darken without extra layers.
+#define TCG_BG_DARK_PAL_BANK 6
+#define TCG_BG_PAL_BACKUP_BASE 2
+#define TCG_BG_TOP_BAND_ROWS_LAST 2
+#define TCG_BG_BOTTOM_BAND_FIRST_ROW 14
+#define TCG_BG_BOTTOM_BAND_LAST_ROW 17
+
+static EWRAM_DATA bool8 sTcgAnimBackdropActive;
+
+void TcgBattleBg_SetAnimBackdrop(bool8 active)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+    sTcgAnimBackdropActive = active;
+}
+
+bool8 TcgBattleBg_IsAnimBackdropActive(void)
+{
+    return sTcgAnimBackdropActive;
+}
+
+static u16 TcgBattleBg_DarkenColor(u16 color)
+{
+    u16 r = color & 0x1F;
+    u16 g = (color >> 5) & 0x1F;
+    u16 b = (color >> 10) & 0x1F;
+
+    r = (r * 9) >> 4;
+    g = (g * 9) >> 4;
+    b = (b * 9) >> 4;
+    return r | (g << 5) | (b << 10);
+}
+
+static void TcgBattleBg_DarkenCell(u16 *cell)
+{
+    u16 value = *cell;
+    u16 bank = (value >> 12) & 0xF;
+
+    if ((value & 0x3FF) == 0)
+        return;
+    if (bank >= TCG_BG_PAL_BACKUP_BASE && bank < TCG_BG_PAL_BACKUP_BASE + 3)
+    {
+        bank += (TCG_BG_DARK_PAL_BANK - TCG_BG_PAL_BACKUP_BASE);
+        *cell = (value & 0x0FFF) | (bank << 12);
+    }
+}
+
+static bool8 TcgBattleBg_RowHasArt(const u16 *base, u8 row)
+{
+    u8 col;
+
+    for (col = 0; col < 32; col++)
+    {
+        if ((base[row * 32 + col] & 0x3FF) != 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+void TcgBattleBg_ApplyLayout(void)
+{
+    const void *tileset, *tilemap, *palette;
+    u16 darkPal[48];
+    u16 *map;
+    u8 block, row, col, i;
+
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+    sTcgAnimBackdropActive = FALSE;
+
+    GetBattleEnvironmentGfx(GetBattleEnvironmentOverride(), &tileset, &tilemap, &palette);
+    for (i = 0; i < ARRAY_COUNT(darkPal); i++)
+        darkPal[i] = TcgBattleBg_DarkenColor(((const u16 *)palette)[i]);
+    LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 3 * PLTT_SIZE_4BPP);
+
+    map = (u16 *)BG_SCREEN_ADDR(26);
+    for (block = 0; block < 2; block++)
+    {
+        u16 *base = map + block * 1024;
+        s16 firstRow = -1;
+        s16 lastRow = -1;
+
+        for (row = 0; row < DISPLAY_HEIGHT / 8; row++)
+        {
+            if (TcgBattleBg_RowHasArt(base, row))
+            {
+                if (firstRow < 0)
+                    firstRow = row;
+                lastRow = row;
+            }
+        }
+        if (firstRow < 0)
+            firstRow = 0;
+        if (lastRow < 0)
+            lastRow = 0;
+
+        // +18 px top extension: the VBlank scroll pulls BG3VOFS back by 18 px,
+        // so the last map rows hold a copy of the first art row.
+        for (row = 29; row < 32; row++)
+            for (col = 0; col < 32; col++)
+                base[row * 32 + col] = base[firstRow * 32 + col];
+
+        // +30 px bottom extension for environments whose art ended before the
+        // bottom bench band (legacy backgrounds stop where the old textbox was).
+        for (row = TCG_BG_BOTTOM_BAND_FIRST_ROW; row <= TCG_BG_BOTTOM_BAND_LAST_ROW; row++)
+        {
+            if (!TcgBattleBg_RowHasArt(base, row) && lastRow < row)
+                for (col = 0; col < 32; col++)
+                    base[row * 32 + col] = base[lastRow * 32 + col];
+        }
+
+        // Darkened full-width strips: top rows pulled into view (29..31) plus
+        // rows 0..1 that cover the rest of the 30 px top band, and the bottom
+        // band rows 14..17 (screen y=130..159).
+        for (row = 29; row < 32; row++)
+            for (col = 0; col < 32; col++)
+                TcgBattleBg_DarkenCell(&base[row * 32 + col]);
+        for (row = 0; row <= TCG_BG_TOP_BAND_ROWS_LAST; row++)
+            for (col = 0; col < 32; col++)
+                TcgBattleBg_DarkenCell(&base[row * 32 + col]);
+        for (row = TCG_BG_BOTTOM_BAND_FIRST_ROW; row <= TCG_BG_BOTTOM_BAND_LAST_ROW; row++)
+            for (col = 0; col < 32; col++)
+                TcgBattleBg_DarkenCell(&base[row * 32 + col]);
+    }
 }
 
 void BattleInitBgsAndWindows(void)
@@ -1584,6 +1721,12 @@ bool8 LoadChosenBattleElement(u8 caseId)
 
 void DrawTerrainTypeBattleBackground(void)
 {
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        DrawMainBattleBackground();
+        return;
+    }
+
     switch (gFieldStatuses & STATUS_FIELD_TERRAIN_ANY)
     {
     case STATUS_FIELD_GRASSY_TERRAIN:

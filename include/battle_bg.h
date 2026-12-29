@@ -22,5 +22,8 @@ void InitLinkBattleVsScreen(u8 taskId);
 void DrawBattleEntryBackground(void);
 bool8 LoadChosenBattleElement(u8 caseId);
 void DrawTerrainTypeBattleBackground(void);
+void TcgBattleBg_ApplyLayout(void);
+void TcgBattleBg_SetAnimBackdrop(bool8 active);
+bool8 TcgBattleBg_IsAnimBackdropActive(void);
 
 #endif // GUARD_BATTLE_BG_H

@@ -3,6 +3,7 @@
 #include "tcg.h"
 #include "tcg_message.h"
 #include "tcg_battle_ui.h"
+#include "battle_bg.h"
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_gfx_sfx_util.h"
@@ -545,6 +546,15 @@ void TcgAnim_RestoreBattleVisuals(void)
 
     gBattle_BG0_X = 0;
     gBattle_BG0_Y = 0;
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        // Return window ownership to the TCG arena clip (VBlank re-applies it
+        // whenever all battle window ranges are zero).
+        gBattle_WIN0H = 0;
+        gBattle_WIN0V = 0;
+        gBattle_WIN1H = 0;
+        gBattle_WIN1V = 0;
+    }
 
     // Clear blend effects only. Window registers belong to the battle UI and
     // must not be disabled here. The caller owns the textbox reload and must
@@ -601,6 +611,7 @@ void TcgAnim_RestoreBattleLayer(void)
         return;
     TcgAnim_RestoreBattleVisuals();
     LoadBattleTextboxAndBackground();
+    TcgBattleBg_ApplyLayout();
     FillAroundBattleWindows();
     TcgUi_RestoreBattlePalettes();
     // LoadBattleTextboxAndBackground replaced BG0's tile data/map, including
@@ -622,6 +633,7 @@ void TcgAnim_RestoreBattleLayerForAnimation(u16 animationId)
     // TCG owns its live window tilemap and rebuilding it over the active
     // message/trainer interface corrupts the textbox and bottom background row.
     DrawMainBattleBackground();
+    TcgBattleBg_ApplyLayout();
     TcgUi_RestoreBattlePalettes();
     TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);
 }

@@ -1,6 +1,8 @@
 #include "global.h"
 #include "battle.h"
 #include "battle_anim.h"
+#include "battle_bg.h"
+#include "tcg_battle_ui.h"
 #include "challenge_menu.h"
 #include "battle_ai_main.h"
 #include "battle_ai_util.h"
@@ -2295,11 +2297,30 @@ void VBlankCB_Battle(void)
     SetGpuReg(REG_OFFSET_BG2HOFS, gBattle_BG2_X);
     SetGpuReg(REG_OFFSET_BG2VOFS, gBattle_BG2_Y);
     SetGpuReg(REG_OFFSET_BG3HOFS, gBattle_BG3_X);
-    SetGpuReg(REG_OFFSET_BG3VOFS, gBattle_BG3_Y);
+    // TCG shifts the background down with the arena scene while the expanded
+    // environment map is active. Temporary move backgrounds keep the raw offset.
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleBg_IsAnimBackdropActive())
+        SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y));
+    else
+        SetGpuReg(REG_OFFSET_BG3VOFS, gBattle_BG3_Y);
     SetGpuReg(REG_OFFSET_WIN0H, gBattle_WIN0H);
     SetGpuReg(REG_OFFSET_WIN0V, gBattle_WIN0V);
     SetGpuReg(REG_OFFSET_WIN1H, gBattle_WIN1H);
     SetGpuReg(REG_OFFSET_WIN1V, gBattle_WIN1V);
+    // TCG effect layers BG1/BG2 are only allowed inside the arena band
+    // (y=30..129); the bench bands keep BG0/BG3 and all sprites. Animations
+    // that configure their own windows keep control while their win vars are
+    // set; once they return to zero the arena clip is restored automatically.
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && gBattle_WIN0H == 0 && gBattle_WIN0V == 0
+     && gBattle_WIN1H == 0 && gBattle_WIN1V == 0)
+    {
+        SetGpuReg(REG_OFFSET_WIN0H, DISPLAY_WIDTH);
+        SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(TCG_BATTLE_SCENE_TOP, TCG_BATTLE_SCENE_BOTTOM));
+        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_ALL);
+        SetGpuReg(REG_OFFSET_WINOUT,
+            WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);
+    }
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();

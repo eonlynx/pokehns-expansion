@@ -6754,7 +6754,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(battleInterface, "Bench\n                // labels always show a single HP value") != NULL,
               "TCG Bench healthboxes always show a single HP value instead of hp/maxHp");
         Check(strstr(tcgVisual, "void TcgAnim_RestoreBattleLayerForAnimation(u16 animationId)") != NULL
-           && strstr(tcgVisual, "DrawMainBattleBackground();\n    TcgUi_RestoreBattlePalettes();\n    TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);") != NULL
+           && strstr(tcgVisual, "DrawMainBattleBackground();\n    TcgBattleBg_ApplyLayout();\n    TcgUi_RestoreBattlePalettes();\n    TcgUi_ClearWindowWithBattleFill(B_WIN_MSG);") != NULL
            && strstr(tcgVisual, "if (TcgUi_IsSuspended() || TcgMessage_IsBusyRaw())\n        return;\n    LoadBattleTextboxAndBackground();") == NULL,
               "TCG background-animation restore reloads only the BG3 environment and never rebuilds BG0's live textbox map");
         Check(strstr(opponentController, "if (TcgMessage_IsBusy())\n                return;\n            TcgMessage_Reset();\n            data[0] = 2;") != NULL
