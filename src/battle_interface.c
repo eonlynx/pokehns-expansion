@@ -1943,7 +1943,7 @@ u8 CreateBattlerHealthboxSprites(enum BattlerId battler)
     u8 healthbarSpriteId;
     struct Sprite *healthBarSpritePtr;
 
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
     {
         TcgHealthboxNickCache_Reset();
         TcgHealthboxCardCache_Reset();

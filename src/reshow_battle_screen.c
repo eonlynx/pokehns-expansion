@@ -121,7 +121,7 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
         break;
     case 3:
         ResetSpriteData();
-        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
             TcgBattle_ResetSpriteRuntimeState();
         break;
     case 4:
@@ -266,7 +266,7 @@ static void CB2_ReshowBlankBattleScreenAfterMenu(void)
         break;
     case 3:
         ResetSpriteData();
-        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
             TcgBattle_ResetSpriteRuntimeState();
         break;
     case 4:

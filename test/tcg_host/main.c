@@ -6275,9 +6275,24 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     {
         Check(reshow != NULL
            && CountSubstring(reshow, "TcgBattle_ResetSpriteRuntimeState();") == 2
+           && CountSubstring(reshow,
+            "        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n"
+            "            TcgBattle_ResetSpriteRuntimeState();") == 2
            && strstr(battleInterface, "void TcgBattle_ResetSpriteRuntimeState(void)") != NULL
+           && strstr(battleInterface,
+            "    TcgHealthboxNickCache_Reset();\n"
+            "    TcgHealthboxCardCache_Reset();\n"
+            "    TcgBenchHpTextCache_Reset();\n"
+            "    TcgHealthboxEnergy_Reset();\n"
+            "    TcgHpAnim_Reset();") != NULL
+           && strstr(battleInterface,
+            "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n"
+            "    {\n"
+            "        TcgHealthboxNickCache_Reset();\n"
+            "        TcgHealthboxCardCache_Reset();\n"
+            "    }") != NULL
            && strstr(battleInterface, "gHealthboxSpriteIds[b] = MAX_SPRITES;\n        gBattlerSpriteIds[b] = MAX_SPRITES;") != NULL,
-              "menu reshow invalidates stale TCG bench/healthbox sprite ids after ResetSpriteData");
+              "menu reshow invalidates stale TCG bench/healthbox sprite ids and nickname/card caches after ResetSpriteData, Safari included");
 
         Check(strstr(battleInterface, "void TcgBench_InvalidateVisualCaches(void)") != NULL
            && strstr(battleInterface, "sTcgBenchIconDirtyMask & TCG_BENCH_ICON_DIRTY_BIT(side, slot)") != NULL
