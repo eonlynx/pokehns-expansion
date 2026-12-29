@@ -3071,7 +3071,8 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
            && strstr(itemMenuIcons, "if (Tcg_IsModeEnabled() && itemId != ITEM_LIST_END\n         && IsBinderBagPocket(gBagPosition.pocket)\n         && gBagPosition.pocket != POCKET_BINDER_TRAINER)") != NULL
            && strstr(itemMenuIcons, "GetMonIconTiles(cardInfo->species, FALSE)") != NULL
            && strstr(itemMenuIcons, "SetSpriteTemplateForSprite(iconSpriteId, &spriteTemplate);") != NULL
-           && strstr(itemMenuIcons, "gSprites[iconSpriteId].x2 = isMonIcon ? 20 : 24;") != NULL,
+           && strstr(itemMenuIcons, "gSprites[iconSpriteId].x2 = isMonIcon ? 20 : 24;") != NULL
+           && strstr(itemMenuIcons, "gSprites[iconSpriteId].y2 = isMonIcon ? 81 : 88;") != NULL,
               "binder previews draw real Pokemon card icons and shared item icons for trainer cards");
         Check(strstr(itemIcon, "memset(dest, 0, 0x200);") != NULL
            && strstr(itemIcon, "sItemIconTemplates") == NULL

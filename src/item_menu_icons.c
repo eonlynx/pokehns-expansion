@@ -711,7 +711,7 @@ void AddBagItemIconSprite(enum Item itemId, u8 id)
             // the top-left of the 32x32 sprite. Center the full 32x32 Pokémon
             // icon on that same 24x24 area.
             gSprites[iconSpriteId].x2 = isMonIcon ? 20 : 24;
-            gSprites[iconSpriteId].y2 = isMonIcon ? 82 : 88;
+            gSprites[iconSpriteId].y2 = isMonIcon ? 81 : 88;
         }
     }
 }
