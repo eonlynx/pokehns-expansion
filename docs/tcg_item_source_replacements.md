@@ -31,8 +31,8 @@ Documento generado a partir de `tools/tcg_item_sources_manifest.json` (mapa manu
 | 16 | `ITEM_FULL_RESTORE` (FULL RESTORE) | 23 | MASTER RECEIVER [MasterBall] (1), NIGHTLY GARBAGE RUN [NightlyGarbageRun] (11), POKéMON CENTER [PokemonCenter] (11) |
 | 17 | `ITEM_MAX_ETHER` (MAX ETHER) | 21 | NIGHTLY GARBAGE RUN [NightlyGarbageRun] (12), COMPUTER SEARCH [ComputerSearch] (9) |
 | 18 | `ITEM_PARALYZE_HEAL` (PARALYZE HEAL) | 21 | GUST OF WIND [GustOfWind] (4), COMPUTER SEARCH [ComputerSearch] (12), IMPOSTER PROF OAK [ImposterProfessorOak] (3), REVIVE [Revive] (2) |
-| 19 | `ITEM_ANTIDOTE` (ANTIDOTE) | 19 | IMPOSTER PROF OAK [ImposterProfessorOak] (10), MOON STONE [MoonStone] (9) |
-| 20 | `ITEM_ELIXIR` (ELIXIR) | 19 | MOON STONE [MoonStone] (5), GAMBLER [Gambler] (13), LASS [Lass] (1) |
+| 19 | `ITEM_ANTIDOTE` (ANTIDOTE) | 19 | IMPOSTER PROF OAK [ImposterProfessorOak] (10), MOONLIGHT [MoonStone] (9) |
+| 20 | `ITEM_ELIXIR` (ELIXIR) | 19 | MOONLIGHT [MoonStone] (5), GAMBLER [Gambler] (13), LASS [Lass] (1) |
 | 21 | `ITEM_AWAKENING` (AWAKENING) | 14 | LASS [Lass] (11), MYSTERIOUS FOSSIL [MysteriousFossil] (3) |
 | 22 | `ITEM_X_DEFENSE` (X DEFENSE) | 13 | DEFENDER [Defender] (13) |
 | 23 | `ITEM_X_ATTACK` (X ATTACK) | 12 | DEFENDER [Defender] (1), PLUSPOWER [PlusPower] (7), IMPOSTER PROF OAK [ImposterProfessorOak] (4) |
@@ -99,7 +99,7 @@ Las 50 cartas Trainer/Supporter del catálogo (IDs 382-431) están ordenadas por
 | 18 | 21 | SuperPotion | 382 | SUPER POTION | 8 | 13 |
 | 19 | 19 | ImposterProfessorOak | 402 | IMPOSTER PROF OAK | 8 | 12 |
 | 20 | 19 | ItemFinder | 393 | ITEM FINDER | 7 | 13 |
-| 21 | 14 | MoonStone | 396 | MOON STONE | 6 | 13 |
+| 21 | 14 | MoonStone | 396 | MOONLIGHT | 6 | 13 |
 | 22 | 13 | Gambler | 388 | GAMBLER | 6 | 6 |
 | 23 | 12 | Lass | 424 | LASS | 5 | 6 |
 | 24 | 11 | PokemonCenter | 415 | POKéMON CENTER | 4 | 7 |
@@ -150,7 +150,7 @@ Cada una de las 50 cartas Trainer/Supporter tiene un único item canónico disti
 | ItemFinder | 393 | ITEM FINDER | 19 | `ITEM_PARALYZE_HEAL` |
 | Challenge | 394 | CHALLENGE! | 5 | `ITEM_CHOICE_BAND` |
 | SuperEnergyRemoval | 395 | SUPER ENERGY REM. | 4 | `ITEM_FOCUS_BAND` |
-| MoonStone | 396 | MOON STONE | 14 | `ITEM_ENERGY_POWDER` |
+| MoonStone | 396 | MOONLIGHT | 14 | `ITEM_ENERGY_POWDER` |
 | Defender | 397 | DEFENDER | 27 | `ITEM_X_DEFENSE` |
 | GustOfWind | 398 | GUST OF WIND | 28 | `ITEM_ETHER` |
 | MysteriousFossil | 399 | MYSTERIOUS FOSSIL | 11 | `ITEM_ELIXIR` |

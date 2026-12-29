@@ -831,6 +831,8 @@ def verify_tcg_item_sources_manifest():
     # None of the excluded items may donate its icon to a TCG card. Existing
     # non-card key items (e.g. RARECANDY BOX) keep their original icons.
     cards_text = (ROOT / "src/data/tcg_cards.h").read_text(encoding="utf-8", errors="replace")
+    if 'static const u8 sCardName_396[] = _("MOONLIGHT");' not in cards_text:
+        raise SystemExit("ERROR: TCG MoonStone card must be named MOONLIGHT to avoid colliding with the remaining Moon Stone item")
     for cid in range(382, 432):
         card_match = re.search(r"\[%d\] = \{(.*?)\n    \}," % cid, cards_text, re.S)
         if card_match is None:
