@@ -13,6 +13,8 @@
 #include "pokemon.h"
 #include "constants/battle.h"
 #include "constants/rgb.h"
+#include "gpu_regs.h"
+#include "gba/io_reg.h"
 #include "constants/songs.h"
 #include "tcg_message.h"
 #include "tcg_card_icons.h"
@@ -806,6 +808,25 @@ void TcgBattleUi_LoadCardPalette(void)
         LoadPalette(sTcgCardBgPalette, BG_PLTT_ID(10), PLTT_SIZE_4BPP);
 }
 
+void TcgBattleUi_UpdateBlend(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+    if (TcgMessage_BattleIsEnding() || sTcgUi.cardOpen)
+    {
+        SetGpuReg(REG_OFFSET_BLDCNT, 0);
+        SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+        return;
+    }
+    // BG0 carries the translucent battle message overlay; blend it over the
+    // battle scene (BG1/BG2 animation layers and BG3 environment). The
+    // foreground overwrites this temporarily whenever an animation needs its
+    // own blend and TcgAnim_RestoreBattleVisuals() restores it afterwards.
+    SetGpuReg(REG_OFFSET_BLDCNT,
+        BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT2_BG0);
+    SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(6, 10));
+}
+
 static struct Pokemon *TcgUi_CardMon(u8 side, u8 slot)
 {
     enum BattleTrainer trainer;
@@ -1094,6 +1115,7 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot)
     sTcgUi.cardMove = 0;
     sTcgUi.cardMoveMode = FALSE;
     TcgUi_DrawCard();
+    TcgBattleUi_UpdateBlend();
     TcgUi_UpdateCardFinger(TRUE);
 }
 
@@ -1108,6 +1130,7 @@ void TcgBattleUi_CloseCard(void)
         TcgCardIcon_DestroySprite(sTcgUi.artSprite);
     sTcgUi.artSprite = MAX_SPRITES;
     TcgUi_ClearCardWindows();
+    TcgBattleUi_UpdateBlend();
     if (sTcgUi.boardActive)
         TcgUi_UpdateFocusFinger(FALSE);
     else if (sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse)

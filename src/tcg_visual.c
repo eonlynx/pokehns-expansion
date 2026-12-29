@@ -2,6 +2,7 @@
 #include "tcg_visual.h"
 #include "tcg.h"
 #include "tcg_message.h"
+#include "tcg_battle_ui.h"
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_gfx_sfx_util.h"
@@ -564,6 +565,7 @@ void TcgAnim_RestoreBattleVisuals(void)
     UpdateTcgBenchHealthboxes();
     TcgBattle_EnsureHealthboxPriority();
     TcgUi_RestoreBattlePalettes();
+    TcgBattleUi_UpdateBlend();
 }
 
 // H3.94: absolute visibility guarantee at the exact end of a vanilla move
@@ -585,6 +587,7 @@ void TcgAnim_EnsureActiveVisible(void)
     UpdateTcgBenchHealthboxes();
     TcgBattle_EnsureHealthboxPriority();
     TcgUi_RestoreBattlePalettes();
+    TcgBattleUi_UpdateBlend();
 }
 
 // H3.79: the single owner for restoring the interactive battle layer after an

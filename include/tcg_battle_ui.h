@@ -74,6 +74,7 @@ bool32 TcgBattleUi_IsCardMoveMode(void);
 u8 TcgBattleUi_GetCardViewSide(void);
 u8 TcgBattleUi_GetCardViewSlot(void);
 void TcgBattleUi_LoadCardPalette(void);
+void TcgBattleUi_UpdateBlend(void);
 void TcgBattleUi_ShowSelectionCursor(u8 side, u8 slot);
 void TcgBattleUi_HideSelectionCursor(void);
 

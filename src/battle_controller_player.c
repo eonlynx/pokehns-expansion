@@ -2133,8 +2133,9 @@ static void TcgPlayer_RebuildActionSubMenuAfterMessage(enum BattlerId battler)
     // reload deadlocked the message owner after Attach Energy and Drew Cards.
     TcgAnim_RestoreBattleLayerForAnimation(TcgEnergy_GetAnimation(
         gTcgBattleState.lastAttachedEnergyType[B_SIDE_PLAYER]));
-    // Re-open the submenu so ENERGY reflects the just-consumed attachment.
-    InitPokemonActionSubMenu(battler);
+    // Attach consumed the action; return to the board instead of leaving the
+    // player inside the card viewer.
+    TcgFlow_ReturnToMainMenu(battler);
 }
 
 static void TcgPlayer_ShowFullScreenMessage(enum BattlerId battler, const u8 *text)

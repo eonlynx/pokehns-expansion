@@ -1058,9 +1058,12 @@ void BattleInitBgsAndWindows(void)
         // TCG battle card viewer: reuse unused battle windows, each with its
         // own non-overlapping base block so card text never corrupts the live
         // message/yes-no windows.
-        tcgTemplates[B_WIN_MSG].tilemapLeft = 2;
-        tcgTemplates[B_WIN_MSG].tilemapTop = 15;
-        tcgTemplates[B_WIN_MSG].width = 26;
+        // Overlay message box under the rival healthbox, on the left side.
+        // Height 4 tiles (32 px) matches the legacy FONT_NORMAL two-line
+        // textbox; width 20 tiles keeps the legacy line layout readable.
+        tcgTemplates[B_WIN_MSG].tilemapLeft = 1;
+        tcgTemplates[B_WIN_MSG].tilemapTop = 9;
+        tcgTemplates[B_WIN_MSG].width = 20;
         tcgTemplates[B_WIN_MSG].height = 4;
         tcgTemplates[B_WIN_MSG].paletteNum = 0;
         tcgTemplates[B_WIN_MSG].baseBlock = 0x0090;
