@@ -217,8 +217,10 @@ static const struct TcgCardInfo *GetSummaryCardInfo(struct Pokemon *mon)
 
 static bool32 SummaryCardIsTrainer(const struct TcgCardInfo *info)
 {
-    return info != NULL
-        && (info->cardType == CARD_TYPE_TRAINER_ITEM || info->cardType == CARD_TYPE_TRAINER_SUPPORTER);
+    // Mysterious Fossil and Clefairy Doll are played as 10 HP Basic Pokemon
+    // placeholders, but their card presentation is a Trainer Item: item icon,
+    // card text and only the Info/Skills tabs (no fabricated moves/Retreat).
+    return TcgCard_IsTrainerLike(info);
 }
 
 EWRAM_DATA u8 gLastViewedMonIndex = 0;
@@ -2023,8 +2025,13 @@ static bool8 CanShowPokedexForCurrentMon(void)
 {
     if (sMonSummaryScreen->mode == SUMMARY_MODE_LOCK_MOVES)
         return FALSE;
-    if (Tcg_IsModeEnabled() && SummaryCardIsTrainer(GetSummaryCardInfo(&sMonSummaryScreen->currentMon)))
-        return FALSE;
+    if (Tcg_IsModeEnabled())
+    {
+        const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
+
+        if (SummaryCardIsTrainer(cardInfo) || TcgCard_IsItemPokemon(cardInfo))
+            return FALSE;
+    }
     return !sMonSummaryScreen->summary.isEgg && FlagGet(FLAG_SYS_POKEDEX_GET) == TRUE;
 }
 
@@ -3827,7 +3834,7 @@ static void PrintNotEggInfo(void)
 
     if (cardInfo != NULL)
     {
-        const u8 *kindLabel = SummaryCardIsTrainer(cardInfo) ? sText_TcgTrainerLabel : sText_TcgPokemonType;
+        const u8 *kindLabel = TcgCard_IsTrainerLike(cardInfo) ? sText_TcgTrainerLabel : sText_TcgPokemonType;
 
         FillWindowPixelBuffer(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER, PIXEL_FILL(0));
         PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER, kindLabel, 0, 1, 0, 1);
@@ -3894,10 +3901,11 @@ static void PrintNotEggInfo(void)
     }
     PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_NICKNAME, gStringVar1, 0, 1, 0, 1, WindowWidthPx(PSS_LABEL_WINDOW_PORTRAIT_NICKNAME) - 9);
     PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_SPECIES, gText_Slash, 0, 1, 0, 1);
-    if (SummaryCardIsTrainer(cardInfo))
+    if (SummaryCardIsTrainer(cardInfo) || TcgCard_IsItemPokemon(cardInfo))
     {
         PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_SPECIES,
-            (cardInfo->cardType == CARD_TYPE_TRAINER_ITEM) ? COMPOUND_STRING("ITEM") : COMPOUND_STRING("SUPPORTER"),
+            (cardInfo->cardType == CARD_TYPE_TRAINER_ITEM || TcgCard_IsItemPokemon(cardInfo))
+                ? COMPOUND_STRING("ITEM") : COMPOUND_STRING("SUPPORTER"),
             6, 1, 0, 1, WindowWidthPx(PSS_LABEL_WINDOW_PORTRAIT_SPECIES) - 9);
     }
     else if (cardInfo != NULL)
@@ -4320,7 +4328,7 @@ static void PrintTcgSkillsStats(const struct TcgCardInfo *info)
 
     FillWindowPixelBuffer(valueWin, PIXEL_FILL(0));
     width = WindowWidthPx(valueWin) - 8;
-    if (SummaryCardIsTrainer(info))
+    if (TcgCard_IsTrainerLike(info))
     {
         StringCopy(gStringVar1, COMPOUND_STRING("--"));
     }
@@ -4496,7 +4504,7 @@ static void PrintInfoPageText(void)
 
         FillWindowPixelBuffer(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL, PIXEL_FILL(0));
         FillWindowPixelBuffer(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, PIXEL_FILL(0));
-        if (SummaryCardIsTrainer(info))
+        if (TcgCard_IsTrainerLike(info))
         {
             PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL, COMPOUND_STRING("TYPE/"), 0, 1, 0, 0);
 
@@ -4518,9 +4526,9 @@ static void PrintInfoPageText(void)
         PutWindowTilemap(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL);
         PutWindowTilemap(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE);
 
-        if (SummaryCardIsTrainer(info))
+        if (TcgCard_IsTrainerLike(info))
         {
-            if (info->cardType == CARD_TYPE_TRAINER_ITEM)
+            if (info->cardType == CARD_TYPE_TRAINER_ITEM || TcgCard_IsItemPokemon(info))
                 PrintTextOnWindow(abilWin, sText_TcgItemEffect, 0, 1, 0, 0);
             else
                 PrintTextOnWindow(abilWin, sText_TcgSupporterEffect, 0, 1, 0, 0);
@@ -5214,6 +5222,9 @@ static void PrintMoveNameAndPP(u8 moveIndex)
     const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
     u8 ppValueWindowId;
 
+    if (TcgCard_IsItemPokemon(cardInfo))
+        move = MOVE_NONE;
+
     if (cardInfo != NULL && sMonSummaryScreen->currPageIndex == PSS_PAGE_BATTLE_MOVES)
     {
         u8 costWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_COST_TCG);
@@ -5435,6 +5446,8 @@ static void PrintMoveDetails(enum Move move)
 
     if (windowId >= WINDOWS_MAX)
         return;
+    if (TcgCard_IsItemPokemon(GetSummaryCardInfo(&sMonSummaryScreen->currentMon)))
+        move = MOVE_NONE;
     FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
     if (move != MOVE_NONE)
     {
@@ -5738,7 +5751,7 @@ static void SetMonTypeIcons(void)
     }
     else if (cardInfo != NULL)
     {
-        if (SummaryCardIsTrainer(cardInfo))
+        if (TcgCard_IsTrainerLike(cardInfo))
         {
             u32 panelLeft = sPageInfoTemplate[PSS_DATA_WINDOW_INFO_ABILITY].tilemapLeft * 8;
             u32 typeX = panelLeft + GetStringWidth(FONT_NORMAL, COMPOUND_STRING("TYPE/"), 0);
@@ -5917,7 +5930,7 @@ static u8 LoadMonGfxAndSprite(struct Pokemon *mon, s16 *state)
 static void PlayMonCry(void)
 {
     struct PokeSummary *summary = &sMonSummaryScreen->summary;
-    if (SummaryCardIsTrainer(GetSummaryCardInfo(&sMonSummaryScreen->currentMon)))
+    if (TcgCard_IsTrainerLike(GetSummaryCardInfo(&sMonSummaryScreen->currentMon)))
         return;
 
     if (!summary->isEgg)
@@ -5939,7 +5952,7 @@ static u8 CreateMonSprite(struct Pokemon *unused)
     FreeSpriteTilesByTag(TAG_SUMMARY_TRAINER_ICON);
     FreeSpritePaletteByTag(TAG_SUMMARY_TRAINER_ICON);
 
-    if (SummaryCardIsTrainer(cardInfo))
+    if (TcgCard_IsTrainerLike(cardInfo))
     {
         u16 itemId = (cardInfo->iconItemId != ITEM_NONE) ? cardInfo->iconItemId : ITEM_POKE_BALL;
         u8 iconSpriteId = AddItemIconSprite(TAG_SUMMARY_TRAINER_ICON, TAG_SUMMARY_TRAINER_ICON, itemId);

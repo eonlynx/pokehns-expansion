@@ -319,6 +319,12 @@ extern const u16 gThematicDeckCount;
 
 const struct TcgCardInfo *GetTcgCardInfo(u16 cardId);
 const struct TcgCardInfo *GetTcgTrainerCardForItem(u16 itemId);
+// Mysterious Fossil and Clefairy Doll: TCG Trainer Item cards that are played
+// as 10 HP Basic Pokemon placeholders (species NONE) for battle rules.
+bool8 TcgCard_IsItemPokemon(const struct TcgCardInfo *info);
+// Trainer cards plus the item-Pokemon placeholders above, for UI presentation
+// (item icon, ITEM label, card description, no fabricated Pokemon moves).
+bool8 TcgCard_IsTrainerLike(const struct TcgCardInfo *info);
 bool8 Tcg_IsWildBattle(void);
 void Tcg_ShowWildVictory(void);
 void CreateTempMonFromCardId(struct Pokemon *mon, u16 cardId);

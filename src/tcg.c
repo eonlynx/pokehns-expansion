@@ -122,6 +122,21 @@ const struct TcgCardInfo *GetTcgTrainerCardForItem(u16 itemId)
     return NULL;
 }
 
+bool8 TcgCard_IsItemPokemon(const struct TcgCardInfo *info)
+{
+    return info != NULL
+        && info->cardType == CARD_TYPE_POKEMON_BASIC
+        && info->species == SPECIES_NONE;
+}
+
+bool8 TcgCard_IsTrainerLike(const struct TcgCardInfo *info)
+{
+    return info != NULL
+        && (info->cardType == CARD_TYPE_TRAINER_ITEM
+         || info->cardType == CARD_TYPE_TRAINER_SUPPORTER
+         || TcgCard_IsItemPokemon(info));
+}
+
 const u8 *TcgCard_GetMoveName(const struct TcgCardInfo *info, u8 slot)
 {
     u16 move = TcgChallenges_GetAttackMove(info, slot);

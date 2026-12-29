@@ -1357,9 +1357,7 @@ static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, s
             {
                 const struct TcgCardInfo *info = GetTcgCardInfo(TCG_SHOP_ENTRY_ID(entry));
 
-                if (info != NULL
-                 && (info->cardType == CARD_TYPE_TRAINER_ITEM
-                  || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+                if (info != NULL && TcgCard_IsTrainerLike(info))
                 {
                     const u8 *cardDescription = TcgCard_GetDescriptionText(info, cardDescBuf, sizeof(cardDescBuf),
                         FONT_NORMAL, WindowWidthPx(WIN_ITEM_DESCRIPTION) - 3);

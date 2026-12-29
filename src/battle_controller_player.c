@@ -4138,7 +4138,7 @@ static enum Move TcgBenchMoveAt(const struct TcgCardInfo *info, u8 slot)
 {
     u16 move1, move2;
 
-    if (info == NULL)
+    if (info == NULL || TcgCard_IsItemPokemon(info))
         return MOVE_NONE;
     move1 = TcgChallenges_GetAttackMove(info, 0);
     move2 = TcgChallenges_GetAttackMove(info, 1);

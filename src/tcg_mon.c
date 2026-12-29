@@ -156,7 +156,7 @@ static void CreateTempMonFromCardIdInternal(struct Pokemon *mon, u16 cardId, u8 
             }
             else
             {
-                m1 = attack1 != MOVE_NONE ? attack1 : MOVE_TACKLE;
+                m1 = attack1 != MOVE_NONE ? attack1 : (TcgCard_IsItemPokemon(info) ? MOVE_NONE : MOVE_TACKLE);
                 m2 = attack2;
             }
         }

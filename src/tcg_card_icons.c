@@ -174,7 +174,7 @@ static void TcgCardIcon_BuildSharedPalette(void)
 
         if (info == NULL || info->iconItemId == ITEM_NONE)
             continue;
-        if (info->cardType != CARD_TYPE_TRAINER_ITEM && info->cardType != CARD_TYPE_TRAINER_SUPPORTER)
+        if (!TcgCard_IsTrainerLike(info))
             continue;
 
         pal = GetItemIconPalette(info->iconItemId);
@@ -372,7 +372,7 @@ u8 TcgCardIcon_CreateSprite(u16 cardId, s16 x, s16 y, u8 priority)
     if (info == NULL)
         return MAX_SPRITES;
 
-    if (info->cardType == CARD_TYPE_TRAINER_ITEM || info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+    if (TcgCard_IsTrainerLike(info))
     {
         ALIGNED(4) u8 decompBuffer[0x120];
         ALIGNED(4) u8 iconBuffer[0x200];

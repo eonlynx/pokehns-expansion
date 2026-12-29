@@ -1060,8 +1060,7 @@ static void LoadTcgHandIconPalettes(void)
             continue;
 
         info = GetTcgCardInfo(GetMonCardId(mon));
-        if (info != NULL
-         && (info->cardType == CARD_TYPE_TRAINER_ITEM || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+        if (TcgCard_IsTrainerLike(info))
             continue;
 
         LoadMonIconPalette(species);
@@ -1314,7 +1313,7 @@ static void DisplayPartyPokemonData(u8 slot)
         return;
     }
 
-    if (info != NULL && (info->cardType == CARD_TYPE_TRAINER_ITEM || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+    if (TcgCard_IsTrainerLike(info))
     {
         u8 str[16];
         u8 rightEdge;
@@ -3063,8 +3062,7 @@ static void DisplayTcgHandCardData(u8 slot)
     if (info == NULL)
         return;
 
-    isPokemon = !(info->cardType == CARD_TYPE_TRAINER_ITEM
-               || info->cardType == CARD_TYPE_TRAINER_SUPPORTER);
+    isPokemon = !TcgCard_IsTrainerLike(info);
     rightEdge = menuBox->infoRects->dimensions[16]
               + menuBox->infoRects->dimensions[18] + 2;
     nameX = menuBox->infoRects->dimensions[0];
@@ -5232,8 +5230,7 @@ static void CreatePartyMonIconSprite(struct Pokemon *mon, struct PartyMenuBox *m
     {
         cardId = GetMonCardId(mon);
         info = GetTcgCardInfo(cardId);
-        if (info != NULL
-         && (info->cardType == CARD_TYPE_TRAINER_ITEM || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+        if (TcgCard_IsTrainerLike(info))
         {
             u8 spriteId = TcgCardIcon_CreateSprite(cardId,
                                                    menuBox->spriteCoords[0],
@@ -5544,7 +5541,7 @@ static void CreatePartyMonStatusSprite(struct Pokemon *mon, struct PartyMenuBox 
     {
         u16 cardId = GetMonCardId(mon);
         const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-        if (info != NULL && (info->cardType == CARD_TYPE_TRAINER_ITEM || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+        if (TcgCard_IsTrainerLike(info))
             return;
     }
 

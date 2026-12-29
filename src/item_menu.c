@@ -1347,8 +1347,7 @@ static void PrintItemDescription(int itemIndex)
             const struct TcgCardInfo *cardInfo = GetTcgCardInfo(itemId);
             if (cardInfo != NULL)
             {
-                if (cardInfo->cardType == CARD_TYPE_TRAINER_ITEM
-                 || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+                if (TcgCard_IsTrainerLike(cardInfo))
                 {
                     const u8 *description = TcgCard_GetDescriptionText(cardInfo, descBuf, sizeof(descBuf),
                         FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 3);

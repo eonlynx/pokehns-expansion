@@ -5376,8 +5376,7 @@ static const u8 *GetTcgTypeIconGfx(const struct TcgCardInfo *info)
 {
     if (info == NULL)
         return NULL;
-    if (info->cardType == CARD_TYPE_TRAINER_ITEM
-     || info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+    if (TcgCard_IsTrainerLike(info))
         return sTcgTypeIcon_Trainer;
     switch (TcgChallenges_GetCardEnergyType(info))
     {
@@ -5398,8 +5397,7 @@ static u8 GetTcgTypeIconPaletteIndex(const struct TcgCardInfo *info)
 {
     if (info == NULL)
         return TCG_TYPE_BADGE_PALETTE_OFFSET;
-    if (info->cardType == CARD_TYPE_TRAINER_ITEM
-     || info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+    if (TcgCard_IsTrainerLike(info))
         return TCG_TYPE_BADGE_PALETTE_OFFSET + 2;
     switch (TcgChallenges_GetCardEnergyType(info))
     {
@@ -5593,8 +5591,7 @@ static void LoadDisplayMonGfx(u16 species, u32 pid, bool32 isEgg)
         if (Tcg_IsModeEnabled() && sStorage->displayMonCardId != 0)
             cardInfo = GetTcgCardInfo(sStorage->displayMonCardId);
 
-        if (cardInfo != NULL
-         && (cardInfo->cardType == CARD_TYPE_TRAINER_ITEM || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+        if (TcgCard_IsTrainerLike(cardInfo))
         {
             enum Item itemId = (cardInfo->iconItemId != ITEM_NONE) ? cardInfo->iconItemId : ITEM_POKE_BALL;
             u8 decompBuffer[0x120];
@@ -5640,8 +5637,7 @@ static u32 GetDisplayMonSpeciesFont(void)
 
         // Keep the Trainer stage line in the regular short font (matching the
         // summary screen) instead of narrowing /ITEM or /SUPPORTER.
-        if (cardInfo != NULL
-         && (cardInfo->cardType == CARD_TYPE_TRAINER_ITEM || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+        if (TcgCard_IsTrainerLike(cardInfo))
             return FONT_SHORT;
     }
     return GetFontIdToFit(sStorage->displayMonSpeciesName, FONT_SHORT, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 12);
@@ -6179,8 +6175,7 @@ static bool8 ApplyTcgTrainerCardBoxIcon(struct Sprite *sprite, u16 cardId)
         return FALSE;
 
     info = GetTcgCardInfo(cardId);
-    if (info == NULL
-     || (info->cardType != CARD_TYPE_TRAINER_ITEM && info->cardType != CARD_TYPE_TRAINER_SUPPORTER))
+    if (info == NULL || !TcgCard_IsTrainerLike(info))
         return FALSE;
 
     itemId = (info->iconItemId != ITEM_NONE) ? info->iconItemId : ITEM_POKE_BALL;
@@ -9209,7 +9204,7 @@ static void SetDisplayMonData(void *pokemon, u8 mode)
             else
                 StringCopyPadded(sStorage->displayMonNameText, sStorage->displayMonName, CHAR_SPACE, 5);
 
-            if (cardInfo->cardType == CARD_TYPE_TRAINER_ITEM || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+            if (TcgCard_IsTrainerLike(cardInfo))
             {
                 if (cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER)
                     StringCopy(sStorage->displayMonSpeciesName, COMPOUND_STRING("/SUPPORTER"));

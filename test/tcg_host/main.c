@@ -3172,8 +3172,8 @@ static void TestTcgBagBinderModesInHost(void)
         Check(strstr(itemMenuIcons, "CreateSprite(&sBagSpriteTemplate, Tcg_IsModeEnabled() ? 72 : 68, Tcg_IsModeEnabled() ? 68 : 66, 0);") != NULL,
               "TCG bag sprite shifts one tile left to x=72 and 2px down to y=68 while non-TCG restores vanilla x=68/y=66");
         Check(strstr(itemMenu, "TcgCard_BuildMemoText(cardInfo, gStringVar4, TCG_CARD_MEMO_WIDTH);") != NULL
-           && strstr(itemMenu, "cardInfo->cardType == CARD_TYPE_TRAINER_ITEM\n                 || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER") != NULL,
-              "bag descriptions show the summary ability/moves memo for Pokemon cards and effect text for Trainer cards");
+           && strstr(itemMenu, "if (TcgCard_IsTrainerLike(cardInfo))") != NULL,
+              "bag descriptions show the summary ability/moves memo for Pokemon cards and effect text for Trainer cards (including item-Pokemon like Mysterious Fossil/Clefairy Doll)");
         Check(strstr(itemMenu, "if (pocketId >= POCKET_BINDER_GRASS && pocketId <= POCKET_BINDER_TRAINER)\n        return pocketId - POCKET_BINDER_GRASS;") != NULL
            && strstr(itemMenu, "return TCG_COMBINED_BINDER_COUNT + (pocketId - POCKET_ITEMS);") != NULL
            && strstr(itemMenu, "return (CombinedBagSlotForPocket(targetPocket) > CombinedBagSlotForPocket(currentPocket))\n        ? MENU_CURSOR_DELTA_RIGHT : MENU_CURSOR_DELTA_LEFT;") != NULL
@@ -3569,14 +3569,14 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "if (GetSummaryCardInfo(&sMonSummaryScreen->currentMon) != NULL)\n    {\n        PrintInfoPageText();\n        DestroyTask(taskId);\n        return;\n    }") != NULL,
               "TCG Info page puts two-line white CARD INFO text in both rows and moves the card kind above the sprite");
         Check(strstr(summary, "const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(mon);\n    u16 dexNum = SpeciesToPokedexNum(summary->species);") != NULL
-           && strstr(summary, "if (cardInfo != NULL)\n    {\n        const u8 *kindLabel = SummaryCardIsTrainer(cardInfo) ? sText_TcgTrainerLabel : sText_TcgPokemonType;") != NULL
+           && strstr(summary, "if (cardInfo != NULL)\n    {\n        const u8 *kindLabel = TcgCard_IsTrainerLike(cardInfo) ? sText_TcgTrainerLabel : sText_TcgPokemonType;") != NULL
            && strstr(summary, "PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER, kindLabel, 0, 1, 0, 1);") != NULL
            && strstr(summary, "[PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER] = {\n        .bg = 0,\n        .tilemapLeft = 1,\n        .tilemapTop = 2,\n        .width = 8,\n        .height = 2,\n        .paletteNum = 7,\n        .baseBlock = 387,") != NULL
            && strstr(summary, "[PSS_LABEL_WINDOW_PORTRAIT_NICKNAME] = {\n        .bg = 0,\n        .tilemapLeft = 1,\n        .tilemapTop = 12,\n        .width = 9,\n        .height = 2,\n        .paletteNum = 6,\n        .baseBlock = 403,") != NULL
            && strstr(summary, "[PSS_LABEL_WINDOW_PORTRAIT_SPECIES] = {\n        .bg = 0,\n        .tilemapLeft = 1,\n        .tilemapTop = 14,\n        .width = 9,\n        .height = 4,\n        .paletteNum = 6,\n        .baseBlock = 421,") != NULL
            && strstr(summary, "PutWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER);") != NULL
            && strstr(summary, "if (cardInfo != NULL)\n    {\n        gStringVar1[0] = CHAR_EXTRA_SYMBOL;\n        gStringVar1[1] = CHAR_NO;\n        TcgFormatCardNumber(GetMonCardId(mon), gStringVar1 + 2);") != NULL
-           && strstr(summary, "if (SummaryCardIsTrainer(cardInfo))\n    {\n        PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_SPECIES,") != NULL
+           && strstr(summary, "if (SummaryCardIsTrainer(cardInfo) || TcgCard_IsItemPokemon(cardInfo))\n    {\n        PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_SPECIES,") != NULL
            && strstr(summary, "if (Tcg_IsModeEnabled() && GetSummaryCardInfo(mon) != NULL)\n        return; // TCG cards have no gender symbols") != NULL,
               "card portraits hide the dex number, show card number/stage labels and never print gender symbols");
         Check(strstr(summary, "static const u8 sText_TcgCardInfoTab[] = _(\"CARD INFO\");") != NULL
@@ -3727,7 +3727,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "sprite->oam.paletteNum = TCG_TYPE_BADGE_OBJ_SLOT_0 + 2;") != NULL
            && strstr(summary, "SetTrainerTypeSpritePosAndPal(typeX, 32, SPRITE_ARR_ID_TYPE);") != NULL,
                "Trainer cards draw a dedicated TCG-plane trainer badge frame instead of TYPE/TRAINER text");
-        Check(strstr(summary, "if (Tcg_IsModeEnabled() && SummaryCardIsTrainer(GetSummaryCardInfo(&sMonSummaryScreen->currentMon)))\n        return FALSE;") != NULL,
+        Check(strstr(summary, "if (Tcg_IsModeEnabled())\n    {\n        const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);\n\n        if (SummaryCardIsTrainer(cardInfo) || TcgCard_IsItemPokemon(cardInfo))\n            return FALSE;\n    }") != NULL,
               "Trainer cards hide the A Pokédex prompt and cannot open the Pokédex screen");
         Check(strstr(summary, "if (GetSummaryCardInfo(mon) != NULL)\n    {\n        sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_BALL] = SPRITE_NONE;\n        return;\n    }") != NULL
            && strstr(summary, "if (sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_BALL] != SPRITE_NONE)") != NULL
@@ -3738,7 +3738,7 @@ static void TestTcgPhase4BSummaryInHost(void)
               "TCG summaries hide the Poké Ball, friendship heart and Trainer card markings icons and align No B52 with the deck panel");
         Check(strstr(summary, "u8 *dest = NULL;\n\n            if (gMonSpritesGfxPtr != NULL)\n                dest = gMonSpritesGfxPtr->spritesGfx[B_POSITION_OPPONENT_LEFT];\n            else\n                dest = MonSpritesGfxManager_GetSpritePtr(MON_SPR_GFX_MANAGER_A, B_POSITION_OPPONENT_LEFT);") != NULL
            && strstr(summary, "if (dest != NULL)\n                HandleLoadSpecialPokePicIsEgg(TRUE, dest, summary->species, summary->pid, summary->isEgg);") != NULL
-           && strstr(summary, "if (SummaryCardIsTrainer(GetSummaryCardInfo(&sMonSummaryScreen->currentMon)))\n        return;") != NULL
+           && strstr(summary, "if (TcgCard_IsTrainerLike(GetSummaryCardInfo(&sMonSummaryScreen->currentMon)))\n        return;") != NULL
            && strstr(summary, "#define TAG_SUMMARY_TRAINER_ICON 0xD75A") != NULL
            && strstr(summary, "u8 iconSpriteId = AddItemIconSprite(TAG_SUMMARY_TRAINER_ICON, TAG_SUMMARY_TRAINER_ICON, itemId);") != NULL
            && strstr(summary, "if (GetSummaryCardInfo(&sMonSummaryScreen->currentMon) != NULL)\n        return FALSE;") != NULL,
