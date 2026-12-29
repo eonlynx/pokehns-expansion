@@ -2558,11 +2558,15 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
             "    tcgCardHealthbox = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
             "        || (Tcg_IsModeEnabled()\n"
             "         && (gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n"
-            "         && TcgMon_IsCardMon(mon));\n"
+            "         && !IsOnPlayerSide(gSprites[healthboxSpriteId].hMain_Battler));\n"
             "    if (tcgCardHealthbox)\n"
             "    {\n"
-            "        struct TcgHealthboxNickCache") != NULL,
-              "UpdateNickInHealthbox caches nicknames and omits gender symbols for TCG cards, including Safari enemy cards");
+            "        struct TcgHealthboxNickCache") != NULL
+           && strstr(battleInterface,
+            "        // A raw wild mon's RPG EXP is not a card ID. Treat it as missing so\n"
+            "        // the initial healthbox never paints the invalid \"----\" card code.\n"
+            "        if (cardId == 0 || GetTcgCardInfo(cardId) == NULL)") != NULL,
+              "UpdateNickInHealthbox caches nicknames and omits gender symbols for TCG cards, including Safari enemy cards, and the healthbox rejects RPG EXP as a card ID");
         Check(strstr(battleInterface, "static void SetTcgPartyStatusBalls(struct HpAndStatus *partyInfo, bool8 isOpponent)") != NULL
            && strstr(battleInterface, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        SetTcgPartyStatusBalls(partyInfo, isOpponent);") != NULL
            && strstr(battleInterface, "gTcgBattleState.playerPrizeTarget") != NULL
@@ -6907,12 +6911,14 @@ static void TestTcgSafariAndWildFleeInHost(void)
     char *battleScripts2 = ReadSourceFile("data/battle_scripts_2.s");
     char *tcgMessage = ReadSourceFile("src/tcg_message.c");
     char *itemSrc = ReadSourceFile("src/item.c");
+    char *battleControllers = ReadSourceFile("src/battle_controllers.c");
 
     Check(tcgSrc != NULL && mainSrc != NULL && gfxSfx != NULL
        && battleMessage != NULL && commandsSrc != NULL && itemMenu != NULL
        && opponentSrc != NULL && aiMain != NULL && aiHeader != NULL
        && itemIcons != NULL && battleInterface != NULL
-       && battleScripts2 != NULL && tcgMessage != NULL && itemSrc != NULL,
+       && battleScripts2 != NULL && tcgMessage != NULL && itemSrc != NULL
+       && battleControllers != NULL,
           "TCG Safari and wild flee sources are readable by the host harness");
 
     if (tcgSrc != NULL)
@@ -6932,13 +6938,30 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "    u16 wildHeldItem;\n"
             "    u16 cardId;\n") != NULL
            && strstr(tcgSrc,
-            "        u16 cardId = TcgWild_ConvertEnemyToCard(&gParties[B_TRAINER_OPPONENT_A][0]);") != NULL
+            "        u16 cardId = GetMonCardId(&gParties[B_TRAINER_OPPONENT_A][0]);\n"
+            "        if (!TcgMon_IsCardMon(&gParties[B_TRAINER_OPPONENT_A][0]))\n"
+            "            cardId = TcgWild_ConvertEnemyToCard(&gParties[B_TRAINER_OPPONENT_A][0]);") != NULL
            && strstr(tcgSrc,
             "    CreateTempMonFromCardId(mon, cardId);\n"
             "    if (wildHeldItem != ITEM_NONE)\n"
             "        SetMonData(mon, MON_DATA_HELD_ITEM, &wildHeldItem);\n"
-            "    return cardId;") != NULL,
-              "Safari battles stay vanilla while the wild enemy uses the shared TCG card conversion helper");
+            "    return cardId;") != NULL
+           && strstr(tcgSrc,
+            "void TcgWild_PrepareEnemyForBattle(void)\n"
+            "{\n"
+            "    if (!Tcg_IsModeEnabled())\n"
+            "        return;\n"
+            "    if ((gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n"
+            "     || ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
+            "      && !(gBattleTypeFlags & BATTLE_TYPE_TRAINER)))\n"
+            "        TcgWild_ConvertEnemyToCard(&gEnemyParty[0]);\n"
+            "}") != NULL
+           && strstr(battleControllers,
+            "    TcgBattle_NormalizeFormat();\n"
+            "    // Build the wild TCG card before BattleInitAllSprites creates and paints\n"
+            "    // the healthboxes. The initial healthbox must already see the card ID.\n"
+            "    TcgWild_PrepareEnemyForBattle();") != NULL,
+              "Safari battles stay vanilla while the wild enemy uses the shared TCG card conversion helper before the initial healthbox is created");
     }
 
     if (mainSrc != NULL)
@@ -6964,11 +6987,14 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "    gBattleStruct->safariEscapeFactor = 3;\n"
             "    if (Tcg_IsModeEnabled() && (gBattleTypeFlags & BATTLE_TYPE_SAFARI))\n"
             "    {\n"
-            "        // Safari keeps the vanilla controller/menu/AI, but the wild mon is\n"
-            "        // still converted to the same TCG card a regular wild encounter gets,\n"
-            "        // so the battle labels and capture use that exact card.\n"
-            "        u16 safariCardId = TcgWild_ConvertEnemyToCard(&gEnemyParty[0]);") != NULL,
-              "Safari converts the wild enemy to its TCG card before the battle starts");
+            "        // Safari keeps the vanilla controller/menu/AI, but the wild mon was\n"
+            "        // already converted to the same TCG card a regular wild encounter\n"
+            "        // gets (TcgWild_PrepareEnemyForBattle) so the initial Safari healthbox\n"
+            "        // shows the card code and hides gender. Keep a defensive fallback.\n"
+            "        u16 safariCardId = GetMonCardId(&gEnemyParty[0]);\n"
+            "        if (!TcgMon_IsCardMon(&gEnemyParty[0]))\n"
+            "            safariCardId = TcgWild_ConvertEnemyToCard(&gEnemyParty[0]);") != NULL,
+              "Safari TCG keeps the already-converted wild enemy and only converts as a defensive fallback");
     }
 
     if (gfxSfx != NULL)
@@ -7202,6 +7228,7 @@ static void TestTcgSafariAndWildFleeInHost(void)
     free(battleScripts2);
     free(tcgMessage);
     free(itemSrc);
+    free(battleControllers);
 }
 
 static void TestTcgItemIconMappingInHost(void)

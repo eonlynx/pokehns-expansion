@@ -173,6 +173,9 @@ void InitBattleControllers(void)
 
     // Enforce the TCG singles format before controllers and party IDs are set.
     TcgBattle_NormalizeFormat();
+    // Build the wild TCG card before BattleInitAllSprites creates and paints
+    // the healthboxes. The initial healthbox must already see the card ID.
+    TcgWild_PrepareEnemyForBattle();
 
     if (!(gBattleTypeFlags & BATTLE_TYPE_RECORDED))
         RecordedBattle_Init(B_RECORD_MODE_RECORDING);

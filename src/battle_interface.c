@@ -2393,10 +2393,13 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
         struct Pokemon *mon = GetBattlerMon(battler);
         u16 cardId = GetMonCardId(mon);
 
-        if (cardId == 0)
+        // A raw wild mon's RPG EXP is not a card ID. Treat it as missing so
+        // the initial healthbox never paints the invalid "----" card code.
+        if (cardId == 0 || GetTcgCardInfo(cardId) == NULL)
         {
             u16 species = GetMonData(mon, MON_DATA_SPECIES);
 
+            cardId = 0;
             if (species != SPECIES_NONE)
             {
                 for (u16 c = 1; c <= gTcgCardCount; c++)
@@ -3403,7 +3406,7 @@ void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon)
     tcgCardHealthbox = (gBattleTypeFlags & BATTLE_TYPE_TCG)
         || (Tcg_IsModeEnabled()
          && (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
-         && TcgMon_IsCardMon(mon));
+         && !IsOnPlayerSide(gSprites[healthboxSpriteId].hMain_Battler));
     if (tcgCardHealthbox)
     {
         struct TcgHealthboxNickCache *cache = NULL;

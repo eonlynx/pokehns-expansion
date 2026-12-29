@@ -937,6 +937,20 @@ u16 TcgWild_ConvertEnemyToCard(struct Pokemon *mon)
     return cardId;
 }
 
+// Convert the wild enemy before BattleInitAllSprites paints the healthbox.
+// Doing it in BattleStartClearSetData/InitTcgBattleState was too late: the
+// initial healthbox read the RPG EXP as a card ID (showing "----" for wild
+// battles) and treated the unconverted Safari mon as a gendered vanilla mon.
+void TcgWild_PrepareEnemyForBattle(void)
+{
+    if (!Tcg_IsModeEnabled())
+        return;
+    if ((gBattleTypeFlags & BATTLE_TYPE_SAFARI)
+     || ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+      && !(gBattleTypeFlags & BATTLE_TYPE_TRAINER)))
+        TcgWild_ConvertEnemyToCard(&gEnemyParty[0]);
+}
+
 u16 GetRandomCardIdFromSpecies(u16 species)
 {
     if (species == SPECIES_NONE)
@@ -2360,7 +2374,11 @@ void InitTcgBattleState(void)
     {
         u16 wildSpecies = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES);
         u16 wildHeldItem = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_HELD_ITEM);
-        u16 cardId = TcgWild_ConvertEnemyToCard(&gParties[B_TRAINER_OPPONENT_A][0]);
+        // TcgWild_PrepareEnemyForBattle() already converted the wild enemy
+        // before the initial healthbox was painted; keep a defensive fallback.
+        u16 cardId = GetMonCardId(&gParties[B_TRAINER_OPPONENT_A][0]);
+        if (!TcgMon_IsCardMon(&gParties[B_TRAINER_OPPONENT_A][0]))
+            cardId = TcgWild_ConvertEnemyToCard(&gParties[B_TRAINER_OPPONENT_A][0]);
         if (cardId != 0)
             TcgSetFieldCardStack(B_SIDE_OPPONENT, 0, cardId);
         TCG_LOG("[TCG-BOOT] wildInit species=%d card=%d heldItem=%d flags=%08X",

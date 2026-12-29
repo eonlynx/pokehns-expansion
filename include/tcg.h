@@ -323,6 +323,7 @@ bool8 Tcg_IsWildBattle(void);
 void Tcg_ShowWildVictory(void);
 void CreateTempMonFromCardId(struct Pokemon *mon, u16 cardId);
 u16 TcgWild_ConvertEnemyToCard(struct Pokemon *mon);
+void TcgWild_PrepareEnemyForBattle(void);
 u16 GetMonCardId(const struct Pokemon *mon);
 void SetMonCardId(struct Pokemon *mon, u16 cardId);
 // Single HP mutation contract for TCG card state. All direct MON_DATA_HP

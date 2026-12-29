@@ -3370,10 +3370,13 @@ static void BattleStartClearSetData(void)
     gBattleStruct->safariEscapeFactor = 3;
     if (Tcg_IsModeEnabled() && (gBattleTypeFlags & BATTLE_TYPE_SAFARI))
     {
-        // Safari keeps the vanilla controller/menu/AI, but the wild mon is
-        // still converted to the same TCG card a regular wild encounter gets,
-        // so the battle labels and capture use that exact card.
-        u16 safariCardId = TcgWild_ConvertEnemyToCard(&gEnemyParty[0]);
+        // Safari keeps the vanilla controller/menu/AI, but the wild mon was
+        // already converted to the same TCG card a regular wild encounter
+        // gets (TcgWild_PrepareEnemyForBattle) so the initial Safari healthbox
+        // shows the card code and hides gender. Keep a defensive fallback.
+        u16 safariCardId = GetMonCardId(&gEnemyParty[0]);
+        if (!TcgMon_IsCardMon(&gEnemyParty[0]))
+            safariCardId = TcgWild_ConvertEnemyToCard(&gEnemyParty[0]);
         TCG_LOG("[TCG-BOOT] safariInit card=%d flags=%08X", safariCardId, gBattleTypeFlags);
         (void)safariCardId;
     }
