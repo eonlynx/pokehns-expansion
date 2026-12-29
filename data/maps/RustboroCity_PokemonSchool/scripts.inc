@@ -82,7 +82,7 @@ RustboroCity_PokemonSchool_EventScript_Teacher::
 	call_if_eq VAR_FACING, DIR_WEST, RustboroCity_PokemonSchool_EventScript_TeacherCheckOnStudentsWest
 	msgbox RustboroCity_PokemonSchool_Text_StudentsWhoDontStudyGetQuickClaw, MSGBOX_DEFAULT
 #if IS_HNS
-	tcg_giveitem ITEM_QUICK_CLAW, ITEM_MENTAL_HERB
+	tcg_giveitem ITEM_QUICK_CLAW, ITEM_DIRE_HIT
 #else
 	giveitem ITEM_QUICK_CLAW
 #endif

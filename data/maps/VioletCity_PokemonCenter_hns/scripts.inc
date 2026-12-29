@@ -57,7 +57,11 @@ VioletCity_PokemonCenter_EventScript_Aide_GiveEgg::
 	call_if_eq VAR_RESULT, MON_GIVEN_TO_PC, VioletCity_PokemonCenter_EventScript_Aide_EggSentToPC
 	setflag FLAG_RECEIVED_TOGEPI_EGG
 	msgbox VioletCity_PokeCenter_Text_ElmsAideGiveItem, MSGBOX_DEFAULT
+#if IS_HNS
+	tcg_giveitem ITEM_EXP_SHARE_SMALL, ITEM_MAX_ELIXIR
+#else
 	giveitem ITEM_EXP_SHARE_SMALL
+#endif
 	setflag FLAG_HIDE_VIOLET_CITY_AIDE
 	setvar VAR_VIOLET_CITY_KIMONO_GIRL, 1
 	clearflag FLAG_HIDE_VIOLET_CITY_KIMONO_GIRL

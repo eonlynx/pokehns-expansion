@@ -759,11 +759,24 @@ def verify_tcg_item_sources_manifest():
     records = manifest["locations"]
     target = manifest["card_target_counts"]
     card_items = manifest["card_canonical_items"]
-    expected = [54, 45, 42, 31, 30, 29, 28, 27, 27, 26, 26, 25, 25, 24, 24, 24, 23, 21, 21, 20, 19, 19, 14, 13, 12, 11, 11, 10, 9, 9, 9, 9, 9, 9, 8, 8, 8, 7, 7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5]
-    if sorted(target.values(), reverse=True) != expected or sum(target.values()) != 844:
+    expected = [54, 45, 31, 30, 29, 28, 27, 27, 26, 26, 25, 25, 24, 24, 24, 23, 21, 21, 19, 19, 14, 13, 12, 11, 11, 10, 9, 9, 9, 9, 9, 8, 8, 8, 7, 7, 7, 7, 7, 7, 6, 6, 6, 5, 5, 4, 4, 4, 4, 4]
+    if sorted(target.values(), reverse=True) != expected or sum(target.values()) != 778:
         raise SystemExit("ERROR: TCG source target counts no longer match the filtered non-TCG ranking")
-    if len(records) != 844 or len(target) != 50 or len(card_items) != 50:
-        raise SystemExit(f"ERROR: expected 844 mapped locations / 50 cards, got {len(records)} / {len(target)}")
+    if len(records) != 778 or len(target) != 50 or len(card_items) != 50:
+        raise SystemExit(f"ERROR: expected 778 mapped locations / 50 cards, got {len(records)} / {len(target)}")
+    deck_order = [
+        "Bill", "ProfessorOak", "Switch", "Potion", "PokemonTrader", "GustOfWind", "FullHeal",
+        "Defender", "PlusPower", "BillsTeleporter", "ScoopUp", "TheBosssWay", "Pokeball",
+        "PokemonBreeder", "MasterBall", "NightlyGarbageRun", "ComputerSearch", "SuperPotion",
+        "ImposterProfessorOak", "ItemFinder", "MoonStone", "Gambler", "Lass", "PokemonCenter",
+        "MysteriousFossil", "MrFuji", "ImakuniCard", "PokemonFlute", "ComputerError", "Revive",
+        "FossilExcavation", "Sleep", "ImposterOaksRevenge", "Digger", "GoopGasAttack",
+        "PokemonRecall", "TheRocketsTrap", "ClefairyDoll", "SuperScoopUp", "MaxRevive", "Pokedex",
+        "Recycle", "EnergyRemoval", "DevolutionSpray", "Challenge", "SuperEnergyRemoval",
+        "BillsComputer", "Maintenance", "RocketsSneakAttack", "HereComesTeamRocket",
+    ]
+    if manifest["target_ranking_cards"] != deck_order:
+        raise SystemExit("ERROR: TCG card ranking is not in deck-appearance order (Pokeball/Poke Receiver rank 13, MasterBall/Master Receiver rank 15)")
     actual = {card: 0 for card in target}
     for r in records:
         if r["canonical_item"] != card_items[r["card_label"]]:
@@ -794,11 +807,51 @@ def verify_tcg_item_sources_manifest():
                 and ".battleUsage =" not in block and ".holdEffect =" not in block):
             raise SystemExit(f"ERROR: no-effect item used as TCG source: {item}")
 
-    if len(manifest["flag_overrides"]) != 208 or len(manifest["bp_shop_overrides"]) != 36:
+    excluded_items = {
+        "ITEM_RARE_CANDY", "ITEM_FLUFFY_TAIL", "ITEM_EXP_CANDY_L",
+        "ITEM_FIRE_STONE", "ITEM_WATER_STONE", "ITEM_THUNDER_STONE", "ITEM_LEAF_STONE",
+        "ITEM_MOON_STONE", "ITEM_SUN_STONE", "ITEM_SHINY_STONE", "ITEM_DUSK_STONE",
+        "ITEM_DAWN_STONE", "ITEM_ICE_STONE",
+    }
+    if excluded_items & set(manifest["filtered_source_ranking"]) or excluded_items & {r["original_item"] for r in records}:
+        raise SystemExit("ERROR: excluded Rare Candy/Fluffy Tail/Exp Candy L/evolution stone still mapped as a TCG source")
+    item_starts = list(re.finditer(r"^\s*\[(ITEM_[A-Z0-9_]+)\]\s*=\s*\{", items_text, re.M))
+    item_blocks = {}
+    for i, m in enumerate(item_starts):
+        end = item_starts[i + 1].start() if i + 1 < len(item_starts) else len(items_text)
+        item_blocks[m.group(1)] = items_text[m.start():end]
+    for it, block in item_blocks.items():
+        if ".sortType = ITEM_TYPE_EVOLUTION_STONE," in block and it not in excluded_items:
+            raise SystemExit(f"ERROR: evolution stone {it} must remain non-replaceable")
+    if "ITEM_KINGS_ROCK" not in manifest["filtered_source_ranking"] or "ITEM_KINGS_ROCK" not in card_items.values():
+        raise SystemExit("ERROR: King's Rock should stay replaceable")
+    if sum(1 for r in records if r["original_item"] == "ITEM_KINGS_ROCK") != 11:
+        raise SystemExit("ERROR: King's Rock locations missing from the mapping")
+
+    # None of the excluded items may donate its icon to a TCG card. Existing
+    # non-card key items (e.g. RARECANDY BOX) keep their original icons.
+    cards_text = (ROOT / "src/data/tcg_cards.h").read_text(encoding="utf-8", errors="replace")
+    for cid in range(382, 432):
+        card_match = re.search(r"\[%d\] = \{(.*?)\n    \}," % cid, cards_text, re.S)
+        if card_match is None:
+            raise SystemExit(f"ERROR: card {cid} missing from tcg_cards.h")
+        for field in ("equivItemId", "iconItemId"):
+            fm = re.search(r"\.%s = (ITEM_[A-Z0-9_]+)," % field, card_match.group(1))
+            if fm is None:
+                raise SystemExit(f"ERROR: card {cid} missing {field}")
+            if fm.group(1) in excluded_items:
+                raise SystemExit(f"ERROR: card {cid} {field} still uses excluded item {fm.group(1)}")
+    generator = (ROOT / "tools/generate_tcg_data.py").read_text(encoding="utf-8", errors="replace")
+    gen_block = re.search(r"ITEM_TO_TRAINER_CARD = \{(.*?)\n\}", generator, re.S)
+    gen_pairs = dict(re.findall(r"'(ITEM_[A-Z0-9_]+)': '([A-Za-z0-9]+)'", gen_block.group(1) if gen_block else ""))
+    if gen_pairs != {item: card for card, item in card_items.items()}:
+        raise SystemExit("ERROR: generate_tcg_data.py ITEM_TO_TRAINER_CARD is out of sync with the manifest")
+
+    if len(manifest["flag_overrides"]) != 184 or len(manifest["bp_shop_overrides"]) != 40:
         raise SystemExit("ERROR: hidden/visible flag or BP shop override table size changed unexpectedly")
     stores = manifest["mart_stores"]
     group_records = [r for r in records if r.get("mart_kind") == "group"]
-    if (len(stores) != 33 or sum(len(s["calls"]) for s in stores) != 38
+    if (len(stores) != 34 or sum(len(s["calls"]) for s in stores) != 39
             or sum(len(s["cards"]) for s in stores) != len(group_records)):
         raise SystemExit("ERROR: mart store source mapping no longer matches its mapped locations/call sites")
     group_card_by_item = {
@@ -833,10 +886,10 @@ def verify_tcg_item_sources_manifest():
             raise SystemExit(f"ERROR: shop source {store['source_id']} mapped cards do not follow its non-TCG order")
     if shop_card_count != len(group_records) or shop_item_count == 0:
         raise SystemExit("ERROR: mixed mart inventory lost replaced cards or unreplaced real items")
-    if len(manifest.get("location_duplicate_repairs", [])) != 4:
+    if len(manifest.get("location_duplicate_repairs", [])) != 3:
         raise SystemExit("ERROR: same-location duplicate card repairs were lost")
     generated = (ROOT / "src/tcg_item_sources.c").read_text(encoding="utf-8", errors="replace")
-    if (generated.count("{ FLAG_") != 208 or generated.count("MAP_GROUP(") != 36
+    if (generated.count("{ FLAG_") != 184 or generated.count("MAP_GROUP(") != 40
             or "TcgSource_BuildShopCardList(" not in generated or "gTcgShopSourceId" not in generated
             or "TCG_SHOP_CARD_FLAG |" not in generated or "ITEM_POKE_BALL" not in generated):
         raise SystemExit("ERROR: generated TCG source C tables are out of sync with the manifest")
@@ -845,10 +898,11 @@ def verify_tcg_item_sources_manifest():
     sample_map = (ROOT / "data/maps/Akala_Forest_hns/scripts.inc").read_text(encoding="utf-8", errors="replace")
     if ("TcgHns_Script_ResolveTcgItemVar" not in macros
             or "if (Tcg_IsModeEnabled())\n        VarSet(varId, tcgItem);" not in story
-            or "tcg_finditem ITEM_FULL_RESTORE, ITEM_PP_UP, 1" not in sample_map
+            or "tcg_finditem ITEM_PP_UP, ITEM_REVIVAL_HERB, 1" not in sample_map
+            or "\tfinditem ITEM_PP_UP, 1" not in sample_map
             or "\tfinditem ITEM_FULL_RESTORE, 1" not in sample_map):
         raise SystemExit("ERROR: script item overrides must choose their TCG item at runtime and keep the original item for non-TCG")
-    print("[TCG ITEM SOURCES PASS] 844 per-location mappings, 50 cards, ranking counts preserved, runtime non-TCG isolated")
+    print("[TCG ITEM SOURCES PASS] 778 per-location mappings, 50 cards, ranking counts preserved, runtime non-TCG isolated, excluded items/icon donation audited")
 
 
 def main():

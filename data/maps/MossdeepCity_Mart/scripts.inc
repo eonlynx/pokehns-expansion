@@ -7,7 +7,7 @@ MossdeepCity_Mart_EventScript_Clerk::
 	message gText_HowMayIServeYou
 	waitmessage
 #if IS_HNS
-	tcg_pokemart MossdeepCity_Mart_Pokemart, 18
+	tcg_pokemart MossdeepCity_Mart_Pokemart, 19
 #else
 	pokemart MossdeepCity_Mart_Pokemart
 #endif

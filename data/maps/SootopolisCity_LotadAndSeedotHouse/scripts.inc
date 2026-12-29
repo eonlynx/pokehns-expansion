@@ -35,7 +35,7 @@ SootopolisCity_LotadAndSeedotHouse_EventScript_SmallSeedot::
 SootopolisCity_LotadAndSeedotHouse_EventScript_BigSeedot::
 	msgbox SootopolisCity_LotadAndSeedotHouse_Text_GoshMightBeBiggerThanLotad, MSGBOX_DEFAULT
 #if IS_HNS
-	tcg_giveitem ITEM_ELIXIR, ITEM_AWAKENING
+	tcg_giveitem ITEM_ELIXIR, ITEM_LEMONADE
 #else
 	giveitem ITEM_ELIXIR
 #endif
@@ -83,7 +83,7 @@ SootopolisCity_LotadAndSeedotHouse_EventScript_SmallLotad::
 SootopolisCity_LotadAndSeedotHouse_EventScript_BigLotad::
 	msgbox SootopolisCity_LotadAndSeedotHouse_Text_WowMightBeBiggerThanSeedot, MSGBOX_DEFAULT
 #if IS_HNS
-	tcg_giveitem ITEM_ELIXIR, ITEM_AWAKENING
+	tcg_giveitem ITEM_ELIXIR, ITEM_LEMONADE
 #else
 	giveitem ITEM_ELIXIR
 #endif

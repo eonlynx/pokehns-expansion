@@ -103,7 +103,7 @@ Route44_EventScript_Item_UltraBall::
 
 Route44_EventScript_Item_Elixir::
 #if IS_HNS
-	tcg_finditem ITEM_ELIXIR, ITEM_AWAKENING
+	tcg_finditem ITEM_ELIXIR, ITEM_LEMONADE
 #else
 	finditem ITEM_ELIXIR
 #endif

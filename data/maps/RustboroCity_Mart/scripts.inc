@@ -12,7 +12,7 @@ RustboroCity_Mart_EventScript_Clerk::
 
 RustboroCity_Mart_EventScript_PokemartBasic::
 #if IS_HNS
-	tcg_pokemart RustboroCity_Mart_Pokemart_Basic, 24
+	tcg_pokemart RustboroCity_Mart_Pokemart_Basic, 25
 #else
 	pokemart RustboroCity_Mart_Pokemart_Basic
 #endif
@@ -36,7 +36,7 @@ RustboroCity_Mart_Pokemart_Basic:
 
 RustboroCity_Mart_EventScript_PokemartExpanded::
 #if IS_HNS
-	tcg_pokemart RustboroCity_Mart_Pokemart_Expanded, 24
+	tcg_pokemart RustboroCity_Mart_Pokemart_Expanded, 25
 #else
 	pokemart RustboroCity_Mart_Pokemart_Expanded
 #endif

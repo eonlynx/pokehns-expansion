@@ -149,7 +149,7 @@ SafariZoneGate_EventScript_VitaminGuru::
 	message SafariZoneGate_Text_VitaminGuruSellWhatYouNeed
 	waitmessage
 #if IS_HNS
-	tcg_pokemart SafariZoneGate_Pokemart_VitaminGuru, 25
+	tcg_pokemart SafariZoneGate_Pokemart_VitaminGuru, 26
 #else
 	pokemart SafariZoneGate_Pokemart_VitaminGuru
 #endif

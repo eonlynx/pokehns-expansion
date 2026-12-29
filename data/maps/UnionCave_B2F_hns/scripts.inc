@@ -50,11 +50,7 @@ UnionCave_B2F_EventScript_Item_HyperPotion::
 	end
 
 UnionCave_B2F_EventScript_Item_MaxRevive::
-#if IS_HNS
-	tcg_finditem ITEM_MAX_REVIVE, ITEM_HP_UP
-#else
 	finditem ITEM_MAX_REVIVE
-#endif
 	end
 
 UnionCave_B2F_Text_CooltrainermNickSeen:

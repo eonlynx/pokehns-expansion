@@ -518,11 +518,7 @@ GoldenrodCity_UndergroundSwitches_EventScript_Item_Revive::
 	end
 
 GoldenrodCity_UndergroundSwitches_EventScript_Item_MaxPotion::
-#if IS_HNS
-	tcg_finditem ITEM_MAX_POTION, ITEM_X_ATTACK
-#else
 	finditem ITEM_MAX_POTION
-#endif
 	end
 
 GoldenrodCity_UndergroundSwitches_EventScript_Item_SmokeBall::

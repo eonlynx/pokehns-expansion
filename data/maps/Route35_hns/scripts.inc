@@ -106,7 +106,7 @@ Route35_EventScript_Item_Nugget::
 
 Route35_EventScript_Item_ParalyzeHeal::
 #if IS_HNS
-	tcg_finditem ITEM_PARALYZE_HEAL, ITEM_FLUFFY_TAIL
+	tcg_finditem ITEM_PARALYZE_HEAL, ITEM_ZINC
 #else
 	finditem ITEM_PARALYZE_HEAL
 #endif

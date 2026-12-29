@@ -50,11 +50,7 @@ AkalaIsle_hns_EventScript_FacePlayerUpAfterTotemWarp::
 
 
 Alola_Akala_Island_FindItem1::
-#if IS_HNS
-	tcg_finditem ITEM_PROTEIN, ITEM_CARBOS, 1
-#else
 	finditem ITEM_PROTEIN, 1
-#endif
 	end
 
 
@@ -65,7 +61,7 @@ Alola_Akala_Island_FindItem2::
 
 Alola_Akala_Island_Finditem3::
 #if IS_HNS
-	tcg_finditem ITEM_ZINC, ITEM_PP_UP, 1
+	tcg_finditem ITEM_ZINC, ITEM_EXP_SHARE_SMALL, 1
 #else
 	finditem ITEM_ZINC, 1
 #endif

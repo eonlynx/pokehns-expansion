@@ -13,7 +13,7 @@ IcePath_B2F_EventScript_Item_FullHeal::
 
 IcePath_B2F_EventScript_Item_MaxPotion::
 #if IS_HNS
-	tcg_finditem ITEM_MAX_POTION, ITEM_X_ATTACK
+	tcg_finditem ITEM_MAX_POTION, ITEM_PROTEIN
 #else
 	finditem ITEM_MAX_POTION
 #endif

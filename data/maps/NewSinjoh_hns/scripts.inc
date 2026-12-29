@@ -136,7 +136,7 @@ NewSinjoh_Script_TravelMart::
 	message NewSinjoh_Text_TravelShopGreeting
 	waitmessage
 #if IS_HNS
-	tcg_pokemart NewSinjoh_Pokemart_TravelShop, 21
+	tcg_pokemart NewSinjoh_Pokemart_TravelShop, 22
 #else
 	pokemart NewSinjoh_Pokemart_TravelShop
 #endif

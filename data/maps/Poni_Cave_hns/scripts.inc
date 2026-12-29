@@ -35,20 +35,12 @@ Alola_Poni_BattleGolem_3:
 
 
 Alola_Poni_Cave_FindItem1::
-#if IS_HNS
-	tcg_finditem ITEM_LEAF_STONE, ITEM_FOCUS_BAND, 1
-#else
 	finditem ITEM_LEAF_STONE, 1
-#endif
 	end
 
 
 Alola_Poni_Cave_FindItem2::
-#if IS_HNS
-	tcg_finditem ITEM_THUNDER_STONE, ITEM_CHOICE_BAND, 1
-#else
 	finditem ITEM_THUNDER_STONE, 1
-#endif
 	end
 
 

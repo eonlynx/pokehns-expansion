@@ -134,7 +134,11 @@ GoldenrodCity_DepartmentStoreBasement_EventScript_Item_UltraBall::
 	end
 
 GoldenrodCity_DepartmentStoreBasement_EventScript_Item_ExpShare::
+#if IS_HNS
+	tcg_finditem ITEM_EXP_SHARE_SMALL, ITEM_MAX_ELIXIR
+#else
 	finditem ITEM_EXP_SHARE_SMALL
+#endif
 	end
 
 GoldenrodCity_DepartmentStoreBasement_Movement_Machoke1:

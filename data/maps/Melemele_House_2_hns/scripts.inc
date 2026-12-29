@@ -7,7 +7,11 @@ Alola_Pokemart_EventScript_Clerk::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_HNS
+	tcg_pokemart Alola_Pokemart_Pokemart, 18
+#else
 	pokemart Alola_Pokemart_Pokemart
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

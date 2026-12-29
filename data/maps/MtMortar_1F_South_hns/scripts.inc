@@ -14,5 +14,9 @@ MtMortar_1F_South_EventScript_Item_Aerial_Ace::
     end
 
 MtMortar_1F_South_EventScript_Item_Elixir::
+#if IS_HNS
+    tcg_finditem ITEM_ELIXIR, ITEM_LEMONADE
+#else
     finditem ITEM_ELIXIR
+#endif
     end

@@ -8,7 +8,7 @@ PetalburgCity_Mart_EventScript_Clerk::
 	waitmessage
 	goto_if_set FLAG_PETALBURG_MART_EXPANDED_ITEMS, PetalburgCity_Mart_EventScript_ExpandedItems
 #if IS_HNS
-	tcg_pokemart PetalburgCity_Mart_Pokemart_Basic, 23
+	tcg_pokemart PetalburgCity_Mart_Pokemart_Basic, 24
 #else
 	pokemart PetalburgCity_Mart_Pokemart_Basic
 #endif
@@ -33,7 +33,7 @@ PetalburgCity_Mart_Pokemart_Basic:
 
 PetalburgCity_Mart_EventScript_ExpandedItems::
 #if IS_HNS
-	tcg_pokemart PetalburgCity_Mart_Pokemart_Expanded, 23
+	tcg_pokemart PetalburgCity_Mart_Pokemart_Expanded, 24
 #else
 	pokemart PetalburgCity_Mart_Pokemart_Expanded
 #endif

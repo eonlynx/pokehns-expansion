@@ -72,7 +72,7 @@ UnionCave_1F_EventScript_Item_Xattack::
 
 UnionCave_1F_EventScript_Item_Awakening::
 #if IS_HNS
-	tcg_finditem ITEM_AWAKENING, ITEM_SODA_POP
+	tcg_finditem ITEM_AWAKENING, ITEM_ELIXIR
 #else
 	finditem ITEM_AWAKENING
 #endif

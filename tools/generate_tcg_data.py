@@ -116,7 +116,7 @@ TRAINER_CARD_META = {
         'Ask foe to accept.\nIf declined, draw\n2 cards.'
     ),
     'MoonStone': (
-        'Moon Stone', 'ITEM_MOON_STONE', 'CARD_TYPE_TRAINER_ITEM',
+        'Moon Stone', 'ITEM_TWISTED_SPOON', 'CARD_TYPE_TRAINER_ITEM',
         'Search your deck\nfor 1 Colorless\nEvolution card.'
     ),
     'Defender': (
@@ -196,7 +196,7 @@ TRAINER_CARD_META = {
         'Heal all HP from\nyour Pokémon and\ndiscard Energy.'
     ),
     'PokemonBreeder': (
-        'Pokémon Breeder', 'ITEM_RARE_CANDY', 'CARD_TYPE_TRAINER_SUPPORTER',
+        'Pokémon Breeder', 'ITEM_SOOTHE_BELL', 'CARD_TYPE_TRAINER_SUPPORTER',
         'Evolve a Basic\nPokémon directly\nto Stage 2.'
     ),
     'PokemonFlute': (
@@ -275,25 +275,28 @@ TRAINER_CARD_META = {
 # The non-TCG ranking counts every obtainable appearance of each usable /
 # non-field item (shops, NPC gifts, visible item balls, hidden items, game
 # corner / lottery / facility / minigame prizes, start-of-game PC gifts, and
-# repeatable overworld sources). The TCG ranking counts in how many of the 121
-# vanilla 60-card decks from poketcg2-en each Trainer card appears (ties broken
-# by total copies, then card ID). The fifty most available non-TCG items are
-# paired in order with the fifty most-used TCG Trainer cards. Ties at the rank
-# 50 cutoff are broken by pinning semantic pairs first, then canonical item
-# constant order. Semantic pairs (same effect/name: Potion, Super Potion, Full
-# Heal, Full Restore -> Pokemon Center, Revive, Max Revive, X Attack -> Plus
-# Power, X Defense -> Defender, Moon Stone, Rare Candy -> Pokemon Breeder) are
-# reserved before aligning the remaining ranks.
+# repeatable overworld sources). The TCG ranking is the order of appearances
+# in the 121 vanilla 60-card decks from poketcg2-en: number of decks using the
+# card, ties broken by total copies, then card ID. All 50 Trainer/Supporter
+# cards in the catalog (IDs 382-431) are included in that order; the row label
+# 'Pokeball' is card 426 POKé RECEIVER (rank 13) and 'MasterBall' is card 423
+# MASTER RECEIVER (rank 15); 'BillsComputer' is BILL'S PC (rank 47). The 50
+# filtered non-TCG items are paired in rank order with the 50 deck-ordered
+# cards. Semantic preferences (Potion, Super Potion, Full Heal, Revive, Max
+# Revive, X Attack -> Plus Power, X Defense -> Defender, Full Restore ->
+# Pokemon Center, Never-Melt Ice -> Sleep, King's Rock -> Fossil Excavation,
+# Revival Herb related to Potion) are only cost preferences in the optimizer.
 #
-# Poké Balls, Repels/Lures, Escape Rope, Honey, Flutes, Mail, Mulch, Apricorns,
-# Berries, Key Items and TMs/HMs are never sources: they remain real items.
-# Non-source items keep their vanilla item-table entries and stay real items in
-# TCG mode too; the cards keep their existing icons via TRAINER_CARD_META.
+# Berries, Poke Balls, TMs/HMs, Key Items, field-only items, no-effect
+# valuables, Rare Candy, Fluffy Tail, Exp. Candy L and all evolutionary stones
+# (Fire, Water, Thunder, Leaf, Ice, Sun, Moon, Shiny, Dusk, Dawn) are never
+# sources: they remain real items. King's Rock, Oval Stone and non-stone
+# evolution items stay eligible. Cards use icons that never come from those
+# excluded items.
 # ---------------------------------------------------------------------------
 ITEM_TO_TRAINER_CARD = {
     'ITEM_REVIVE': 'Revive',
     'ITEM_MAX_POTION': 'Bill',
-    'ITEM_RARE_CANDY': 'PokemonBreeder',
     'ITEM_FULL_HEAL': 'FullHeal',
     'ITEM_PROTEIN': 'ProfessorOak',
     'ITEM_MAX_REVIVE': 'MaxRevive',
@@ -310,7 +313,6 @@ ITEM_TO_TRAINER_CARD = {
     'ITEM_FULL_RESTORE': 'PokemonCenter',
     'ITEM_MAX_ETHER': 'ImposterProfessorOak',
     'ITEM_PARALYZE_HEAL': 'ItemFinder',
-    'ITEM_FLUFFY_TAIL': 'Gambler',
     'ITEM_ANTIDOTE': 'Lass',
     'ITEM_ELIXIR': 'MysteriousFossil',
     'ITEM_AWAKENING': 'MrFuji',
@@ -323,24 +325,26 @@ ITEM_TO_TRAINER_CARD = {
     'ITEM_GUARD_SPEC': 'GoopGasAttack',
     'ITEM_LEFTOVERS': 'PokemonRecall',
     'ITEM_MENTAL_HERB': 'TheRocketsTrap',
-    'ITEM_WATER_STONE': 'ClefairyDoll',
     'ITEM_WHITE_HERB': 'SuperScoopUp',
     'ITEM_BURN_HEAL': 'Pokedex',
     'ITEM_PP_MAX': 'Recycle',
     'ITEM_QUICK_CLAW': 'EnergyRemoval',
-    'ITEM_MOON_STONE': 'MoonStone',
     'ITEM_BRIGHT_POWDER': 'DevolutionSpray',
     'ITEM_CHOICE_BAND': 'Challenge',
     'ITEM_FOCUS_BAND': 'SuperEnergyRemoval',
     'ITEM_HEAL_POWDER': 'BillsComputer',
     'ITEM_MAX_ELIXIR': 'Maintenance',
-    'ITEM_FIRE_STONE': 'TheBosssWay',
-    'ITEM_LEAF_STONE': 'MasterBall',
     'ITEM_SCOPE_LENS': 'ImakuniCard',
     'ITEM_SODA_POP': 'PokemonFlute',
-    'ITEM_THUNDER_STONE': 'Sleep',
     'ITEM_X_ACCURACY': 'RocketsSneakAttack',
     'ITEM_X_SP_ATK': 'HereComesTeamRocket',
+    'ITEM_NEVER_MELT_ICE': 'Sleep',
+    'ITEM_ENERGY_POWDER': 'MoonStone',
+    'ITEM_ENERGY_ROOT': 'TheBosssWay',
+    'ITEM_LEMONADE': 'Gambler',
+    'ITEM_MACHO_BRACE': 'ClefairyDoll',
+    'ITEM_EXP_SHARE_SMALL': 'MasterBall',
+    'ITEM_REVIVAL_HERB': 'PokemonBreeder',
 }
 
 TRAINER_CARD_SOURCE_ITEM = {}

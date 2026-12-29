@@ -240,7 +240,7 @@ BattleFrontier_ExchangeServiceCorner_EventScript_Protein::
 
 BattleFrontier_ExchangeServiceCorner_EventScript_Calcium::
 #if IS_HNS
-	tcg_setitemandprice ITEM_CALCIUM, ITEM_FIRE_STONE, 1
+	tcg_setitemandprice ITEM_CALCIUM, ITEM_ENERGY_ROOT, 1
 #else
 	setitemandprice ITEM_CALCIUM, 1
 #endif
@@ -256,7 +256,7 @@ BattleFrontier_ExchangeServiceCorner_EventScript_Iron::
 
 BattleFrontier_ExchangeServiceCorner_EventScript_Zinc::
 #if IS_HNS
-	tcg_setitemandprice ITEM_ZINC, ITEM_PP_UP, 1
+	tcg_setitemandprice ITEM_ZINC, ITEM_EXP_SHARE_SMALL, 1
 #else
 	setitemandprice ITEM_ZINC, 1
 #endif
@@ -272,7 +272,7 @@ BattleFrontier_ExchangeServiceCorner_EventScript_Carbos::
 
 BattleFrontier_ExchangeServiceCorner_EventScript_HPUp::
 #if IS_HNS
-	tcg_setitemandprice ITEM_HP_UP, ITEM_ETHER, 1
+	tcg_setitemandprice ITEM_HP_UP, ITEM_HYPER_POTION, 1
 #else
 	setitemandprice ITEM_HP_UP, 1
 #endif
@@ -325,7 +325,7 @@ BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseHoldItem::
 
 BattleFrontier_ExchangeServiceCorner_EventScript_Leftovers::
 #if IS_HNS
-	tcg_setitemandprice ITEM_LEFTOVERS, ITEM_THUNDER_STONE, 48
+	tcg_setitemandprice ITEM_LEFTOVERS, ITEM_SCOPE_LENS, 48
 #else
 	setitemandprice ITEM_LEFTOVERS, 48
 #endif
@@ -333,7 +333,7 @@ BattleFrontier_ExchangeServiceCorner_EventScript_Leftovers::
 
 BattleFrontier_ExchangeServiceCorner_EventScript_WhiteHerb::
 #if IS_HNS
-	tcg_setitemandprice ITEM_WHITE_HERB, ITEM_DIRE_HIT, 48
+	tcg_setitemandprice ITEM_WHITE_HERB, ITEM_SODA_POP, 48
 #else
 	setitemandprice ITEM_WHITE_HERB, 48
 #endif
@@ -341,7 +341,7 @@ BattleFrontier_ExchangeServiceCorner_EventScript_WhiteHerb::
 
 BattleFrontier_ExchangeServiceCorner_EventScript_QuickClaw::
 #if IS_HNS
-	tcg_setitemandprice ITEM_QUICK_CLAW, ITEM_MENTAL_HERB, 48
+	tcg_setitemandprice ITEM_QUICK_CLAW, ITEM_DIRE_HIT, 48
 #else
 	setitemandprice ITEM_QUICK_CLAW, 48
 #endif
@@ -349,7 +349,7 @@ BattleFrontier_ExchangeServiceCorner_EventScript_QuickClaw::
 
 BattleFrontier_ExchangeServiceCorner_EventScript_MentalHerb::
 #if IS_HNS
-	tcg_setitemandprice ITEM_MENTAL_HERB, ITEM_X_SPEED, 48
+	tcg_setitemandprice ITEM_MENTAL_HERB, ITEM_X_DEFENSE, 48
 #else
 	setitemandprice ITEM_MENTAL_HERB, 48
 #endif
@@ -357,7 +357,7 @@ BattleFrontier_ExchangeServiceCorner_EventScript_MentalHerb::
 
 BattleFrontier_ExchangeServiceCorner_EventScript_Brightpowder::
 #if IS_HNS
-	tcg_setitemandprice ITEM_BRIGHT_POWDER, ITEM_WATER_STONE, 64
+	tcg_setitemandprice ITEM_BRIGHT_POWDER, ITEM_GUARD_SPEC, 64
 #else
 	setitemandprice ITEM_BRIGHT_POWDER, 64
 #endif
@@ -365,7 +365,7 @@ BattleFrontier_ExchangeServiceCorner_EventScript_Brightpowder::
 
 BattleFrontier_ExchangeServiceCorner_EventScript_ChoiceBand::
 #if IS_HNS
-	tcg_setitemandprice ITEM_CHOICE_BAND, ITEM_WHITE_HERB, 64
+	tcg_setitemandprice ITEM_CHOICE_BAND, ITEM_LEFTOVERS, 64
 #else
 	setitemandprice ITEM_CHOICE_BAND, 64
 #endif
@@ -381,7 +381,7 @@ BattleFrontier_ExchangeServiceCorner_EventScript_KingsRock::
 
 BattleFrontier_ExchangeServiceCorner_EventScript_FocusBand::
 #if IS_HNS
-	tcg_setitemandprice ITEM_FOCUS_BAND, ITEM_BURN_HEAL, 64
+	tcg_setitemandprice ITEM_FOCUS_BAND, ITEM_MENTAL_HERB, 64
 #else
 	setitemandprice ITEM_FOCUS_BAND, 64
 #endif
@@ -389,7 +389,7 @@ BattleFrontier_ExchangeServiceCorner_EventScript_FocusBand::
 
 BattleFrontier_ExchangeServiceCorner_EventScript_ScopeLens::
 #if IS_HNS
-	tcg_setitemandprice ITEM_SCOPE_LENS, ITEM_HEAL_POWDER, 64
+	tcg_setitemandprice ITEM_SCOPE_LENS, ITEM_PP_MAX, 64
 #else
 	setitemandprice ITEM_SCOPE_LENS, 64
 #endif

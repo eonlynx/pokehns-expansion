@@ -68,7 +68,7 @@ GoldenrodCity_RadioTower_4F4_EventScript_Mary3::
 	msgbox GoldenrodCity_RadioTower_4F4_Text_DJMaryCleared, MSGBOX_DEFAULT
 	closemessage
 #if IS_HNS
-	tcg_giveitem ITEM_BRIGHT_POWDER, ITEM_WATER_STONE
+	tcg_giveitem ITEM_BRIGHT_POWDER, ITEM_GUARD_SPEC
 #else
 	giveitem ITEM_BRIGHT_POWDER
 #endif

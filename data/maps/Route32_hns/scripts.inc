@@ -308,7 +308,7 @@ Route32_EventScript_GreatBallII::
 	end
 Route32_EventScript_SuperPotion::
 #if IS_HNS
-	tcg_finditem ITEM_SUPER_POTION, ITEM_FIRE_STONE
+	tcg_finditem ITEM_SUPER_POTION, ITEM_ENERGY_ROOT
 #else
 	finditem ITEM_SUPER_POTION
 #endif

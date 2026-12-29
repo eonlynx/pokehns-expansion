@@ -253,7 +253,7 @@ TrainerHill_Entrance_hns_EventScript_Clerk::
 	message gText_HowMayIServeYou
 	waitmessage
 #if IS_HNS
-	tcg_pokemart TrainerHill_Entrance_hns_Pokemart_Basic, 31
+	tcg_pokemart TrainerHill_Entrance_hns_Pokemart_Basic, 32
 #else
 	pokemart TrainerHill_Entrance_hns_Pokemart_Basic
 #endif
@@ -267,7 +267,7 @@ TrainerHill_Entrance_hns_EventScript_Clerk2::
 	message gText_HowMayIServeYou
 	waitmessage
 #if IS_HNS
-	tcg_pokemart 0, 30
+	tcg_pokemart 0, 31
 #else
 	pokemart 0
 #endif

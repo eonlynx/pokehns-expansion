@@ -9,7 +9,7 @@ Route4_OnTransition:
 
 Route4_EventScript_HpUp::
 #if IS_HNS
-	tcg_finditem ITEM_HP_UP, ITEM_ETHER
+	tcg_finditem ITEM_HP_UP, ITEM_HYPER_POTION
 #else
 	finditem ITEM_HP_UP
 #endif

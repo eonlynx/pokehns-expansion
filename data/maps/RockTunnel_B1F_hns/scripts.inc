@@ -12,5 +12,9 @@ RockTunnel_B1F_EventScript_ItemFling::
 	end
 
 RockTunnel_B1F_EventScript_Elixir::
+#if IS_HNS
+	tcg_finditem ITEM_ELIXIR, ITEM_ENERGY_POWDER
+#else
 	finditem ITEM_ELIXIR
+#endif
 	end

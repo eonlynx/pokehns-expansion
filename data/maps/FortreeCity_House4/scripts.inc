@@ -32,7 +32,7 @@ FortreeCity_House4_EventScript_WingullReturned::
 	waitmovement 0
 	msgbox FortreeCity_House4_Text_WelcomeWingullTakeMentalHerb, MSGBOX_DEFAULT
 #if IS_HNS
-	tcg_giveitem ITEM_MENTAL_HERB, ITEM_X_SPEED
+	tcg_giveitem ITEM_MENTAL_HERB, ITEM_SCOPE_LENS
 #else
 	giveitem ITEM_MENTAL_HERB
 #endif

@@ -434,7 +434,11 @@ RuinsOfAlph_EventScript_Item_Charcoal::
 	end
 
 RuinsOfAlph_EventScript_Item_MaxRevive1::
+#if IS_HNS
+	tcg_finditem ITEM_MAX_REVIVE, ITEM_CARBOS
+#else
 	finditem ITEM_MAX_REVIVE
+#endif
 	end
 
 RuinsOfAlph_EventScript_Item_SacredAsh::
@@ -444,14 +448,18 @@ RuinsOfAlph_EventScript_Item_SacredAsh::
 @ Aero
 RuinsOfAlph_EventScript_Item_HealPowder1::
 #if IS_HNS
-	tcg_finditem ITEM_HEAL_POWDER, ITEM_QUICK_CLAW
+	tcg_finditem ITEM_HEAL_POWDER, ITEM_MACHO_BRACE
 #else
 	finditem ITEM_HEAL_POWDER
 #endif
 	end
 
 RuinsOfAlph_EventScript_Item_EnergyRoot::
+#if IS_HNS
+	tcg_finditem ITEM_ENERGY_ROOT, ITEM_HEAL_POWDER
+#else
 	finditem ITEM_ENERGY_ROOT
+#endif
 	end
 
 RuinsOfAlph_EventScript_Item_SitrusBerry2::
@@ -465,14 +473,18 @@ RuinsOfAlph_EventScript_Item_MoonStone::
 @ Kabuto
 RuinsOfAlph_EventScript_Item_HealPowder2::
 #if IS_HNS
-	tcg_finditem ITEM_HEAL_POWDER, ITEM_PP_MAX
+	tcg_finditem ITEM_HEAL_POWDER, ITEM_MACHO_BRACE
 #else
 	finditem ITEM_HEAL_POWDER
 #endif
 	end
 
 RuinsOfAlph_EventScript_Item_EnergyPowder::
+#if IS_HNS
+	tcg_finditem ITEM_ENERGY_POWDER, ITEM_HEAL_POWDER
+#else
 	finditem ITEM_ENERGY_POWDER
+#endif
 	end
 
 RuinsOfAlph_EventScript_Item_OranBerry::
@@ -497,9 +509,5 @@ RuinsOfAlph_EventScript_Item_LumBerry2::
 	end
 
 RuinsOfAlph_EventScript_Item_WaterStone::
-#if IS_HNS
-	tcg_finditem ITEM_WATER_STONE, ITEM_MOON_STONE
-#else
 	finditem ITEM_WATER_STONE
-#endif
 	end

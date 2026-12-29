@@ -115,7 +115,7 @@ GoldenrodDeptStore_EventScript_FreshWater::
 
 GoldenrodDeptStore_EventScript_SodaPop::
 #if IS_HNS
-	tcg_setitemvar VAR_TEMP_0, ITEM_SODA_POP, ITEM_MAX_ELIXIR
+	tcg_setitemvar VAR_TEMP_0, ITEM_SODA_POP, ITEM_QUICK_CLAW
 #else
 	setvar VAR_TEMP_0, ITEM_SODA_POP
 #endif
@@ -123,7 +123,11 @@ GoldenrodDeptStore_EventScript_SodaPop::
 	end
 
 GoldenrodDeptStore_EventScript_Lemonade::
+#if IS_HNS
+	tcg_setitemvar VAR_TEMP_0, ITEM_LEMONADE, ITEM_X_ACCURACY
+#else
 	setvar VAR_TEMP_0, ITEM_LEMONADE
+#endif
 	goto GoldenrodDeptStore_EventScript_TryBuyDrink
 	end
 

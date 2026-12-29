@@ -5,7 +5,11 @@ VictoryRoadKanto_1F_EventScript_Item_RareCandy::
 	finditem ITEM_RARE_CANDY
 	end
 VictoryRoadKanto_1F_EventScript_Item_MaxEther::
+#if IS_HNS
+	tcg_finditem ITEM_MAX_ETHER, ITEM_ZINC
+#else
 	finditem ITEM_MAX_ETHER
+#endif
 	end
 VictoryRoadKanto_EventScript_Item_Dark_Pulse::
     finditem ITEM_TM_DARK_PULSE

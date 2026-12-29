@@ -7,7 +7,7 @@ SlateportCity_Mart_EventScript_Clerk::
 	message gText_HowMayIServeYou
 	waitmessage
 #if IS_HNS
-	tcg_pokemart SlateportCity_Mart_Pokemart, 27
+	tcg_pokemart SlateportCity_Mart_Pokemart, 28
 #else
 	pokemart SlateportCity_Mart_Pokemart
 #endif

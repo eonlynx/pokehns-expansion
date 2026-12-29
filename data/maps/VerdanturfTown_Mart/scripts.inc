@@ -7,7 +7,7 @@ VerdanturfTown_Mart_EventScript_Clerk::
 	message gText_HowMayIServeYou
 	waitmessage
 #if IS_HNS
-	tcg_pokemart VerdanturfTown_Mart_Pokemart, 32
+	tcg_pokemart VerdanturfTown_Mart_Pokemart, 33
 #else
 	pokemart VerdanturfTown_Mart_Pokemart
 #endif

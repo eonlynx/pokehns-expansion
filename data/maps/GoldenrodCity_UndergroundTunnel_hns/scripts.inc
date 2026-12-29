@@ -313,7 +313,7 @@ GoldenrodCity_UndergroundTunnel_EventScript_Item_SuperPotion::
 
 GoldenrodCity_UndergroundTunnel_EventScript_Item_ParalyzeHeal::
 #if IS_HNS
-	tcg_finditem ITEM_PARALYZE_HEAL, ITEM_MOON_STONE
+	tcg_finditem ITEM_PARALYZE_HEAL, ITEM_MAX_ETHER
 #else
 	finditem ITEM_PARALYZE_HEAL
 #endif
@@ -321,7 +321,7 @@ GoldenrodCity_UndergroundTunnel_EventScript_Item_ParalyzeHeal::
 
 GoldenrodCity_UndergroundTunnel_EventScript_Item_Antidote::
 #if IS_HNS
-	tcg_finditem ITEM_ANTIDOTE, ITEM_ELIXIR
+	tcg_finditem ITEM_ANTIDOTE, ITEM_ENERGY_POWDER
 #else
 	finditem ITEM_ANTIDOTE
 #endif

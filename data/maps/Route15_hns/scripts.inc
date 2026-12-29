@@ -89,7 +89,7 @@ Route15_EventScript_Sign::
 
 Route15_EventScript_PPup::
 #if IS_HNS
-	tcg_finditem ITEM_PP_UP, ITEM_LEAF_STONE
+	tcg_finditem ITEM_PP_UP, ITEM_REVIVAL_HERB
 #else
 	finditem ITEM_PP_UP
 #endif

@@ -3,7 +3,7 @@ SlowpokeWell_B2F_hns_MapScripts::
 
 SlowpokeWell_EventScript_Item_Kings_Rock::
 #if IS_HNS
-	tcg_finditem ITEM_KINGS_ROCK, ITEM_ICE_HEAL
+	tcg_finditem ITEM_KINGS_ROCK, ITEM_AWAKENING
 #else
 	finditem ITEM_KINGS_ROCK
 #endif

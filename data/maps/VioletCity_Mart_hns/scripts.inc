@@ -7,7 +7,7 @@ VioletCity_Mart_EventScript_Clerk::
 	message gText_HowMayIServeYou
 	waitmessage
 #if IS_HNS
-	tcg_pokemart 0, 33
+	tcg_pokemart 0, 34
 #else
 	pokemart 0
 #endif

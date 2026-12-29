@@ -119,7 +119,7 @@ SlateportCity_EventScript_EnergyGuru::
 	message SlateportCity_Text_EnergyGuruSellWhatYouNeed
 	waitmessage
 #if IS_HNS
-	tcg_pokemart SlateportCity_Pokemart_EnergyGuru, 26
+	tcg_pokemart SlateportCity_Pokemart_EnergyGuru, 27
 #else
 	pokemart SlateportCity_Pokemart_EnergyGuru
 #endif
@@ -755,22 +755,30 @@ SlateportCity_EventScript_ChooseBerryPowderItem::
 	end
 
 SlateportCity_EventScript_EnergyPowder::
-	bufferitemname STR_VAR_1, ITEM_ENERGY_POWDER
+#if IS_HNS
+	tcg_setitemvar VAR_0x8008, ITEM_ENERGY_POWDER, ITEM_FOCUS_BAND
+#else
 	setvar VAR_0x8008, ITEM_ENERGY_POWDER
+#endif
+	bufferitemname STR_VAR_1, VAR_0x8008
 	setvar VAR_0x8009, 50
 	goto SlateportCity_EventScript_TryBuyBerryPowderItem
 	end
 
 SlateportCity_EventScript_EnergyRoot::
-	bufferitemname STR_VAR_1, ITEM_ENERGY_ROOT
+#if IS_HNS
+	tcg_setitemvar VAR_0x8008, ITEM_ENERGY_ROOT, ITEM_HEAL_POWDER
+#else
 	setvar VAR_0x8008, ITEM_ENERGY_ROOT
+#endif
+	bufferitemname STR_VAR_1, VAR_0x8008
 	setvar VAR_0x8009, 80
 	goto SlateportCity_EventScript_TryBuyBerryPowderItem
 	end
 
 SlateportCity_EventScript_HealPowder::
 #if IS_HNS
-	tcg_setitemvar VAR_0x8008, ITEM_HEAL_POWDER, ITEM_PP_MAX
+	tcg_setitemvar VAR_0x8008, ITEM_HEAL_POWDER, ITEM_MACHO_BRACE
 #else
 	setvar VAR_0x8008, ITEM_HEAL_POWDER
 #endif
@@ -780,8 +788,12 @@ SlateportCity_EventScript_HealPowder::
 	end
 
 SlateportCity_EventScript_RevivalHerb::
-	bufferitemname STR_VAR_1, ITEM_REVIVAL_HERB
+#if IS_HNS
+	tcg_setitemvar VAR_0x8008, ITEM_REVIVAL_HERB, ITEM_POTION
+#else
 	setvar VAR_0x8008, ITEM_REVIVAL_HERB
+#endif
+	bufferitemname STR_VAR_1, VAR_0x8008
 	setvar VAR_0x8009, 300
 	goto SlateportCity_EventScript_TryBuyBerryPowderItem
 	end
@@ -810,7 +822,7 @@ SlateportCity_EventScript_Iron::
 
 SlateportCity_EventScript_Carbos::
 #if IS_HNS
-	tcg_setitemvar VAR_0x8008, ITEM_CARBOS, ITEM_ETHER
+	tcg_setitemvar VAR_0x8008, ITEM_CARBOS, ITEM_HP_UP
 #else
 	setvar VAR_0x8008, ITEM_CARBOS
 #endif
@@ -821,7 +833,7 @@ SlateportCity_EventScript_Carbos::
 
 SlateportCity_EventScript_Calcium::
 #if IS_HNS
-	tcg_setitemvar VAR_0x8008, ITEM_CALCIUM, ITEM_FIRE_STONE
+	tcg_setitemvar VAR_0x8008, ITEM_CALCIUM, ITEM_ENERGY_ROOT
 #else
 	setvar VAR_0x8008, ITEM_CALCIUM
 #endif
@@ -832,7 +844,7 @@ SlateportCity_EventScript_Calcium::
 
 SlateportCity_EventScript_Zinc::
 #if IS_HNS
-	tcg_setitemvar VAR_0x8008, ITEM_ZINC, ITEM_PP_UP
+	tcg_setitemvar VAR_0x8008, ITEM_ZINC, ITEM_EXP_SHARE_SMALL
 #else
 	setvar VAR_0x8008, ITEM_ZINC
 #endif
@@ -843,7 +855,7 @@ SlateportCity_EventScript_Zinc::
 
 SlateportCity_EventScript_HPUp::
 #if IS_HNS
-	tcg_setitemvar VAR_0x8008, ITEM_HP_UP, ITEM_X_ATTACK
+	tcg_setitemvar VAR_0x8008, ITEM_HP_UP, ITEM_HYPER_POTION
 #else
 	setvar VAR_0x8008, ITEM_HP_UP
 #endif
@@ -854,7 +866,7 @@ SlateportCity_EventScript_HPUp::
 
 SlateportCity_EventScript_PPUp::
 #if IS_HNS
-	tcg_setitemvar VAR_0x8008, ITEM_PP_UP, ITEM_LEAF_STONE
+	tcg_setitemvar VAR_0x8008, ITEM_PP_UP, ITEM_REVIVAL_HERB
 #else
 	setvar VAR_0x8008, ITEM_PP_UP
 #endif

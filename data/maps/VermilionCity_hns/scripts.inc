@@ -238,7 +238,7 @@ VermilionCity_EventScript_BadgeGuyMost::
 VermilionCity_EventScript_BadgeGuyAll::
 	msgbox VermilionCity_Text_BadgeGuy_AllBadges, MSGBOX_DEFAULT
 #if IS_HNS
-	tcg_giveitem ITEM_HP_UP, ITEM_HYPER_POTION
+	tcg_giveitem ITEM_HP_UP, ITEM_ETHER
 #else
 	giveitem ITEM_HP_UP
 #endif

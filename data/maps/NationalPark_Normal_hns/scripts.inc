@@ -46,7 +46,7 @@ NationalPark_Normal_EventScript_TeacherQuickclaw::
 	goto_if_set FLAG_GOT_QUICK_CLAW, NationalPark_Normal_EventScript_TeacherQuickclaw2
 	msgbox NationalPark_Normal_Text_Teacher1, MSGBOX_DEFAULT
 #if IS_HNS
-	tcg_giveitem ITEM_QUICK_CLAW, ITEM_MENTAL_HERB
+	tcg_giveitem ITEM_QUICK_CLAW, ITEM_DIRE_HIT
 #else
 	giveitem ITEM_QUICK_CLAW
 #endif

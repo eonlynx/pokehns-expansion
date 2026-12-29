@@ -3,7 +3,7 @@ CeruleanCave_B1F_hns_MapScripts::
 
 CeruleanCave2_EventScript_Zinc::
 #if IS_HNS
-    tcg_finditem ITEM_ZINC, ITEM_PP_UP
+    tcg_finditem ITEM_ZINC, ITEM_EXP_SHARE_SMALL
 #else
     finditem ITEM_ZINC
 #endif

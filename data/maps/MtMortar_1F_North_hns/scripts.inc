@@ -16,7 +16,11 @@ MtMortar_1F_North_EventScript_Item_EscapeRope::
     end
 
 MtMortar_1F_North_EventScript_Item_MaxPotion::
+#if IS_HNS
+    tcg_finditem ITEM_MAX_POTION, ITEM_PROTEIN
+#else
     finditem ITEM_MAX_POTION
+#endif
     end
 
 MtMortar_1F_North_EventScript_Item_Protector::
@@ -37,7 +41,7 @@ MtMortar_1F_North_EventScript_Item_FullIncense::
 
 MtMortar_1F_North_EventScript_Item_KingsRock::
 #if IS_HNS
-    tcg_finditem ITEM_KINGS_ROCK, ITEM_THUNDER_STONE
+    tcg_finditem ITEM_KINGS_ROCK, ITEM_AWAKENING
 #else
     finditem ITEM_KINGS_ROCK
 #endif

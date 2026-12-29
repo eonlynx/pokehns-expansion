@@ -15,7 +15,11 @@ TinTower_4F_EventScript_Item_EscapeRope::
     end
 
 TinTower_4F_EventScript_Item_MaxPotion::
+#if IS_HNS
+    tcg_finditem ITEM_MAX_POTION, ITEM_PROTEIN
+#else
     finditem ITEM_MAX_POTION
+#endif
     end
 
 TinTower_5F_EventScript_Item_RareCandy::
@@ -36,23 +40,19 @@ TinTower_5F_EventScript_Item_Carbos::
 
 TinTower_7F_EventScript_Item_MaxRevive::
 #if IS_HNS
-    tcg_finditem ITEM_MAX_REVIVE, ITEM_HP_UP
+    tcg_finditem ITEM_MAX_REVIVE, ITEM_CARBOS
 #else
     finditem ITEM_MAX_REVIVE
 #endif
     end
 
 TinTower_8F_EventScript_Item_FullRestore::
-#if IS_HNS
-    tcg_finditem ITEM_FULL_RESTORE, ITEM_ZINC
-#else
     finditem ITEM_FULL_RESTORE
-#endif
     end
 
 TinTower_8F_EventScript_Item_MaxElixir::
 #if IS_HNS
-    tcg_finditem ITEM_MAX_ELIXIR, ITEM_QUICK_CLAW
+    tcg_finditem ITEM_MAX_ELIXIR, ITEM_WHITE_HERB
 #else
     finditem ITEM_MAX_ELIXIR
 #endif

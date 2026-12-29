@@ -11,7 +11,7 @@ MtMoon_Shop_EventScript_Clerk::
 	message gText_HowMayIServeYou
 	waitmessage
 #if IS_HNS
-	tcg_pokemart MtMoon_Shop_Pokemart, 19
+	tcg_pokemart MtMoon_Shop_Pokemart, 20
 #else
 	pokemart MtMoon_Shop_Pokemart
 #endif

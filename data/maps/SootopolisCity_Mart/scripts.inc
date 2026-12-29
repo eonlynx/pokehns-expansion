@@ -7,7 +7,7 @@ SootopolisCity_Mart_EventScript_Clerk::
 	message gText_HowMayIServeYou
 	waitmessage
 #if IS_HNS
-	tcg_pokemart SootopolisCity_Mart_Pokemart, 28
+	tcg_pokemart SootopolisCity_Mart_Pokemart, 29
 #else
 	pokemart SootopolisCity_Mart_Pokemart
 #endif

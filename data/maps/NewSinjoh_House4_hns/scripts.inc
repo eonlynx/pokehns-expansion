@@ -7,7 +7,7 @@ NewSinjoh_Cafe_Script_Sister::
 	message NewSinjoh_Cafe_Text_ResturantGreeting
 	waitmessage
 #if IS_HNS
-	tcg_pokemart NewSinjoh_Cafe_Pokemart_Resturant, 20
+	tcg_pokemart NewSinjoh_Cafe_Pokemart_Resturant, 21
 #else
 	pokemart NewSinjoh_Cafe_Pokemart_Resturant
 #endif

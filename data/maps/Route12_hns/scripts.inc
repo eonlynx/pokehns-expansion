@@ -56,7 +56,7 @@ Route12_EventScript_NewFisher::
 
 Route12_EventScript_Elixir::
 #if IS_HNS
-	tcg_finditem ITEM_ELIXIR, ITEM_AWAKENING
+	tcg_finditem ITEM_ELIXIR, ITEM_LEMONADE
 #else
 	finditem ITEM_ELIXIR
 #endif
@@ -64,7 +64,7 @@ Route12_EventScript_Elixir::
 
 Route12_EventScript_Calcium::
 #if IS_HNS
-	tcg_finditem ITEM_CALCIUM, ITEM_FIRE_STONE
+	tcg_finditem ITEM_CALCIUM, ITEM_ENERGY_ROOT
 #else
 	finditem ITEM_CALCIUM
 #endif

@@ -8,7 +8,7 @@ OldaleTown_Mart_EventScript_Clerk::
 	waitmessage
 	goto_if_set FLAG_ADVENTURE_STARTED, OldaleTown_Mart_ExpandedItems
 #if IS_HNS
-	tcg_pokemart OldaleTown_Mart_Pokemart_Basic, 22
+	tcg_pokemart OldaleTown_Mart_Pokemart_Basic, 23
 #else
 	pokemart OldaleTown_Mart_Pokemart_Basic
 #endif
@@ -26,7 +26,7 @@ OldaleTown_Mart_Pokemart_Basic:
 
 OldaleTown_Mart_ExpandedItems::
 #if IS_HNS
-	tcg_pokemart OldaleTown_Mart_Pokemart_Expanded, 22
+	tcg_pokemart OldaleTown_Mart_Pokemart_Expanded, 23
 #else
 	pokemart OldaleTown_Mart_Pokemart_Expanded
 #endif

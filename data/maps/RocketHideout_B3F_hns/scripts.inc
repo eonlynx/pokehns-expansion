@@ -249,7 +249,11 @@ RocketHideout_B3F_EventScript_Mitch::
 	end
 
 RocketHideout_B3F_EventScript_Item_IceHeal::
+#if IS_HNS
+	tcg_finditem ITEM_ICE_HEAL, ITEM_ELIXIR
+#else
 	finditem ITEM_ICE_HEAL
+#endif
 	end
 
 RocketHideout_B3F_EventScript_Item_Protein::

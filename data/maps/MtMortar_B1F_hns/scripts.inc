@@ -21,18 +21,26 @@ MtMortar_B1F_EventScript_Item_Carbos::
 
 MtMortar_B1F_EventScript_Item_PPUp::
 #if IS_HNS
-    tcg_finditem ITEM_PP_UP, ITEM_LEAF_STONE
+    tcg_finditem ITEM_PP_UP, ITEM_REVIVAL_HERB
 #else
     finditem ITEM_PP_UP
 #endif
     end
 
 MtMortar_B1F_EventScript_Item_MaxEther::
+#if IS_HNS
+    tcg_finditem ITEM_MAX_ETHER, ITEM_ZINC
+#else
     finditem ITEM_MAX_ETHER
+#endif
     end
 
 MtMortar_B1F_EventScript_Item_MaxRevive::
+#if IS_HNS
+    tcg_finditem ITEM_MAX_REVIVE, ITEM_HP_UP
+#else
     finditem ITEM_MAX_REVIVE
+#endif
     end
 
 MountMortar4_EventScript_Kiyo::

@@ -199,15 +199,11 @@ DragonsDen_Cavern_EventScript_Item_Dragon_Fang::
 	finditem ITEM_DRAGON_FANG
 	end
 DragonsDen_Cavern_EventScript_Item_Max_Potion::
-#if IS_HNS
-	tcg_finditem ITEM_MAX_POTION, ITEM_X_ATTACK
-#else
 	finditem ITEM_MAX_POTION
-#endif
 	end
 DragonsDen_Cavern_EventScript_Item_PP_Max::
 #if IS_HNS
-	tcg_finditem ITEM_PP_MAX, ITEM_LEFTOVERS
+	tcg_finditem ITEM_PP_MAX, ITEM_X_SPEED
 #else
 	finditem ITEM_PP_MAX
 #endif

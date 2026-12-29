@@ -45,7 +45,7 @@ GoldenrodCity_UndergroundStorage_EventScript_Item_UltraBall::
 
 GoldenrodCity_UndergroundStorage_EventScript_Item_MaxEther::
 #if IS_HNS
-    tcg_finditem ITEM_MAX_ETHER, ITEM_ZINC
+    tcg_finditem ITEM_MAX_ETHER, ITEM_PP_UP
 #else
     finditem ITEM_MAX_ETHER
 #endif

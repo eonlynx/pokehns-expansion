@@ -112,7 +112,11 @@ Route31_EventScript_ItemPokeBall::
 	end
 
 Route31_EventScript_ItemAntidote::
+#if IS_HNS
+	tcg_finditem ITEM_ANTIDOTE, ITEM_MAX_ETHER
+#else
 	finditem ITEM_ANTIDOTE
+#endif
 	end
 
 Route31_Text_CooltrainerM:

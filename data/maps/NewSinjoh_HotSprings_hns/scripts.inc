@@ -2,11 +2,7 @@ NewSinjoh_HotSprings_hns_MapScripts::
 	.byte 0
 
 NewSinjoh_HotSprings_EventScript_Item_MaxRevive::
-#if IS_HNS
-    tcg_finditem ITEM_MAX_REVIVE, ITEM_HP_UP
-#else
     finditem ITEM_MAX_REVIVE
-#endif
     end
 
 NewSinjoh_HotSprings_EventScript_Item_LavaCookie::

@@ -246,7 +246,7 @@ TrainerHill_Entrance_EventScript_Clerk::
 	waitmessage
 	goto_if_set FLAG_SYS_GAME_CLEAR, TrainerHill_Entrance_EventScript_ExpandedPokemart
 #if IS_HNS
-	tcg_pokemart TrainerHill_Entrance_Pokemart_Basic, 29
+	tcg_pokemart TrainerHill_Entrance_Pokemart_Basic, 30
 #else
 	pokemart TrainerHill_Entrance_Pokemart_Basic
 #endif
@@ -271,7 +271,7 @@ TrainerHill_Entrance_Pokemart_Basic:
 
 TrainerHill_Entrance_EventScript_ExpandedPokemart::
 #if IS_HNS
-	tcg_pokemart TrainerHill_Entrance_Pokemart_Expanded, 29
+	tcg_pokemart TrainerHill_Entrance_Pokemart_Expanded, 30
 #else
 	pokemart TrainerHill_Entrance_Pokemart_Expanded
 #endif

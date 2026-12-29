@@ -50,7 +50,11 @@ UlaUla_Forest_hns_EventScript_FacePlayerUpAfterTotemWarp::
 
 
 Alola_Ulaula_Forest_FindItem1::
+#if IS_HNS
+	tcg_finditem ITEM_MAX_REVIVE, ITEM_HP_UP, 1
+#else
 	finditem ITEM_MAX_REVIVE, 1
+#endif
 	end
 
 

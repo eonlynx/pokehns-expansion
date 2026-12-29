@@ -15,7 +15,7 @@ DarkCave1_EventScript_Item_Potion::
 
 DarkCave1_EventScript_Item_Elixir::
 #if IS_HNS
-	tcg_finditem ITEM_ELIXIR, ITEM_SCOPE_LENS
+	tcg_finditem ITEM_ELIXIR, ITEM_ENERGY_POWDER
 #else
 	finditem ITEM_ELIXIR
 #endif

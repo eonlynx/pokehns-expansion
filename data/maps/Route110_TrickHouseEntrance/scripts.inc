@@ -385,7 +385,7 @@ Route110_TrickHouseEntrance_EventScript_GivePuzzle6Reward::
 
 Route110_TrickHouseEntrance_EventScript_GivePuzzle7Reward::
 #if IS_HNS
-	tcg_giveitem ITEM_PP_MAX, ITEM_LEFTOVERS
+	tcg_giveitem ITEM_PP_MAX, ITEM_X_SPEED
 #else
 	giveitem ITEM_PP_MAX
 #endif
