@@ -7053,9 +7053,15 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
     char *mainSrc = ReadSourceFile("src/battle_main.c");
     char *commandsSrc = ReadSourceFile("src/battle_script_commands.c");
     char *scriptSrc = ReadSourceFile("data/scripts/tcg_hns.inc");
+    char *itemSrc = ReadSourceFile("src/item.c");
+    char *playerSrc = ReadSourceFile("src/battle_controller_player.c");
+    char *itemDataSrc = ReadSourceFile("src/data/items.h");
+    char *tcgCardDataSrc = ReadSourceFile("src/data/tcg_cards.h");
 
     Check(tcgSrc != NULL && menuSrc != NULL && storySrc != NULL
-       && mainSrc != NULL && commandsSrc != NULL && scriptSrc != NULL,
+       && mainSrc != NULL && commandsSrc != NULL && scriptSrc != NULL
+       && itemSrc != NULL && playerSrc != NULL
+       && itemDataSrc != NULL && tcgCardDataSrc != NULL,
           "TCG challenge integration sources are readable by the host harness");
 
     if (tcgSrc != NULL)
@@ -7100,13 +7106,15 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
     {
         Check(strstr(menuSrc, "static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)\n{\n    if (!Tcg_IsModeEnabled())\n        return FALSE;") != NULL
            && strstr(menuSrc, "case ITEM_MODE_GEN_ONE_RECHARGE:\n            return TRUE;") != NULL
-           && strstr(menuSrc, "case ITEM_DIFFICULTY_LESS_ESCAPES:\n            return TRUE;") != NULL
-           && strstr(menuSrc, "return itemIndex == ITEM_CHALLENGES_BST_EQUALIZER;") != NULL,
-              "TCG mode hides exactly the unsupported challenge rows while non-TCG shows all rows");
+           && strstr(menuSrc, "case ITEM_DIFFICULTY_LESS_ESCAPES:\n            return TRUE;") == NULL
+           && strstr(menuSrc, "return itemIndex == ITEM_CHALLENGES_BST_EQUALIZER;") != NULL
+           && strstr(menuSrc, ".tcgDescriptions = sDescTcg_LessEscapes,") != NULL,
+              "TCG mode hides exactly the unsupported challenge rows, keeps LESS ESCAPES visible and shows its TCG wording");
         Check(strstr(menuSrc, ".tcgName      = COMPOUND_STRING(\"PRIZE LIMIT\"),") != NULL
-           && strstr(menuSrc, ".tcgName      = COMPOUND_STRING(\"POWERS\"),") != NULL
+           && strstr(menuSrc, ".tcgName      = COMPOUND_STRING(\"POWERS\"),") == NULL
+           && strstr(menuSrc, "COMPOUND_STRING(\"ABILITIES\"),") != NULL
            && strstr(menuSrc, "sDescTcg_MirrorThief[]") != NULL,
-              "TCG mode provides mode-specific names and descriptions for reinterpreted challenges");
+              "TCG mode provides mode-specific names and descriptions while keeping the ABILITIES label");
         Check(strstr(menuSrc, "void ChallengeMenu_SanitizeForTcg(void)") != NULL
            && strstr(menuSrc, "if (Tcg_IsModeEnabled())\n        ChallengeMenu_SanitizeForTcg();") != NULL,
               "hidden RPG-only options are sanitized both at TCG activation and after a TCG menu save");
@@ -7127,12 +7135,52 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
               "the TCG nurse script routes blocked POKeMON CENTER visits to a dedicated refusal");
     }
 
+    if (itemSrc != NULL && itemDataSrc != NULL)
+    {
+        Check(strstr(itemSrc, "IsTcgFieldOnlyItem") == NULL
+           && strstr(itemDataSrc, ".name = ITEM_NAME(\"ESCAPE ROPE\"),") != NULL
+           && strstr(itemDataSrc, "Use to escape\\n") != NULL
+           && strstr(itemDataSrc, ".name = ITEM_NAME(\"REPEL\"),") != NULL
+           && strstr(itemDataSrc, ".name = ITEM_NAME(\"SUPER REPEL\"),") != NULL
+           && strstr(itemDataSrc, ".name = ITEM_NAME(\"SWITCH\"),") == NULL,
+              "Escape Rope and Repels keep their vanilla item definitions in the TCG item table");
+    }
+
+    if (tcgSrc != NULL && tcgCardDataSrc != NULL)
+    {
+        Check(strstr(tcgSrc, "case ITEM_ESCAPE_ROPE:\n        return CARD_SWITCH;") == NULL
+           && strstr(tcgCardDataSrc, ".equivItemId = ITEM_ESCAPE_ROPE,") == NULL
+           && strstr(tcgCardDataSrc, ".equivItemId = ITEM_REPEL,") == NULL
+           && strstr(tcgCardDataSrc, ".equivItemId = ITEM_SUPER_REPEL,") == NULL
+           && strstr(tcgCardDataSrc, "        .name = sCardName_410,\n        .species = SPECIES_NONE,\n        .preEvoSpecies = SPECIES_NONE,\n        .equivItemId = ITEM_EJECT_BUTTON,") != NULL,
+              "no card mapping or fallback converts Escape Rope/Repels; Switch is paired with Eject Button instead");
+    }
+
+    if (playerSrc != NULL)
+    {
+        Check(strstr(playerSrc,
+            "    else if (JOY_NEW(B_BUTTON) && Tcg_IsWildBattle())\n"
+            "    {\n"
+            "        // TCG wild battles have no RUN action slot in the four-icon menu.\n"
+            "        // B is the escape shortcut and uses the vanilla TryRunFromBattle roll,\n"
+            "        // including the LESS ESCAPES probability reduction.\n"
+            "        TryHideLastUsedBall();\n"
+            "        BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_RUN, 0);\n"
+            "        BtlController_Complete(battler);\n"
+            "    }") != NULL,
+              "TCG wild battles expose B as the run shortcut through the vanilla escape roll");
+    }
+
     free(tcgSrc);
     free(menuSrc);
     free(storySrc);
     free(mainSrc);
     free(commandsSrc);
     free(scriptSrc);
+    free(itemSrc);
+    free(playerSrc);
+    free(itemDataSrc);
+    free(tcgCardDataSrc);
 }
 
 int main(void)

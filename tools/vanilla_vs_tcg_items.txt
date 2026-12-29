@@ -4,7 +4,7 @@
 ITEM_CONSTANT                       | ASSIGNED_POCKET           | STATUS / ROLE            
 ------------------------------------------------------------------------------------------
 ITEM_DIRE_HIT                       | POCKET_BATTLE_ITEMS       | PRESERVED_BATTLE_ITEMS   
-ITEM_ESCAPE_ROPE                    | POCKET_BATTLE_ITEMS       | TCG_ITEM_CARD            
+ITEM_ESCAPE_ROPE                    | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_EXP_SHARE                      | POCKET_BATTLE_ITEMS       | TCG_SUPPORTER_CARD       
 ITEM_FLUFFY_TAIL                    | POCKET_BATTLE_ITEMS       | PRESERVED_BATTLE_ITEMS   
 ITEM_GUARD_SPEC                     | POCKET_BATTLE_ITEMS       | PRESERVED_BATTLE_ITEMS   
@@ -245,7 +245,7 @@ ITEM_FIRIUM_Z                       | POCKET_ITEMS              | PRESERVED_ITEM
 ITEM_FIST_PLATE                     | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_FLAME_ORB                      | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_FLAME_PLATE                    | POCKET_ITEMS              | PRESERVED_ITEMS          
-ITEM_FLOAT_STONE                    | POCKET_ITEMS              | PRESERVED_ITEMS          
+ITEM_FLOAT_STONE                    | POCKET_ITEMS              | TCG_ITEM_CARD            
 ITEM_FLOETTITE                      | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_FLOWER_SWEET                   | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_FLYING_GEM                     | POCKET_ITEMS              | PRESERVED_ITEMS          
@@ -463,7 +463,7 @@ ITEM_RED_ORB                        | POCKET_ITEMS              | PRESERVED_ITEM
 ITEM_RED_SCARF                      | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_RED_SHARD                      | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_RELAXED_MINT                   | POCKET_ITEMS              | PRESERVED_ITEMS          
-ITEM_REPEL                          | POCKET_ITEMS              | TCG_ITEM_CARD            
+ITEM_REPEL                          | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_RESIST_FEATHER                 | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_RESIST_MOCHI                   | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_RETRO_MAIL                     | POCKET_ITEMS              | PRESERVED_ITEMS          
@@ -534,7 +534,7 @@ ITEM_STONE_PLATE                    | POCKET_ITEMS              | PRESERVED_ITEM
 ITEM_STRAWBERRY_SWEET               | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_SUN_STONE                      | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_SUPER_LURE                     | POCKET_ITEMS              | PRESERVED_ITEMS          
-ITEM_SUPER_REPEL                    | POCKET_ITEMS              | TCG_ITEM_CARD            
+ITEM_SUPER_REPEL                    | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_SURPRISE_MULCH                 | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_SWAMPERTITE                    | POCKET_ITEMS              | PRESERVED_ITEMS          
 ITEM_SWAP_SNACK                     | POCKET_ITEMS              | PRESERVED_ITEMS          
@@ -693,8 +693,8 @@ ITEM_CARBOS                         | POCKET_MEDICINE           | PRESERVED_MEDI
 ITEM_CASTELIACONE                   | POCKET_MEDICINE           | PRESERVED_MEDICINE       
 ITEM_DYNAMAX_CANDY                  | POCKET_MEDICINE           | PRESERVED_MEDICINE       
 ITEM_ELIXIR                         | POCKET_MEDICINE           | PRESERVED_MEDICINE       
-ITEM_ENERGY_POWDER                  | POCKET_MEDICINE           | PRESERVED_MEDICINE       
-ITEM_ENERGY_ROOT                    | POCKET_MEDICINE           | PRESERVED_MEDICINE       
+ITEM_ENERGY_POWDER                  | POCKET_MEDICINE           | TCG_ITEM_CARD            
+ITEM_ENERGY_ROOT                    | POCKET_MEDICINE           | TCG_ITEM_CARD            
 ITEM_ETHER                          | POCKET_MEDICINE           | TCG_ITEM_CARD            
 ITEM_EXP_CANDY_L                    | POCKET_MEDICINE           | PRESERVED_MEDICINE       
 ITEM_EXP_CANDY_M                    | POCKET_MEDICINE           | PRESERVED_MEDICINE       

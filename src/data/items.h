@@ -2310,40 +2310,40 @@ const struct ItemInfo gItemsInfo[] =
 // Encounter Modifiers
 
     [ITEM_REPEL] =
-    {
-        .name = ITEM_NAME("ENERGY REMOVAL"),
-        .price = (I_PRICE >= GEN_7) ? 400 : 350,
-        .holdEffectParam = 100,
-        .description = COMPOUND_STRING(
-            "Discard 1 Energy\n"
-            "attached to 1 foe\n"
-            "Pokémon."),
-        .pocket = POCKET_ITEMS,
-        .sortType = ITEM_TYPE_FIELD_USE,
-        .type = ITEM_USE_BAG_MENU,
-        .fieldUseFunc = ItemUseOutOfBattle_Repel,
-        .flingPower = 30,
-        .iconPic = gItemIcon_Repel,
-        .iconPalette = gItemIconPalette_Repel,
-    },
+        {
+            .name = ITEM_NAME("REPEL"),
+            .price = (I_PRICE >= GEN_7) ? 400 : 350,
+            .holdEffectParam = 100,
+            .description = COMPOUND_STRING(
+                "Repels weak wild\n"
+                "Pokémon for 100\n"
+                "steps."),
+            .pocket = POCKET_ITEMS,
+            .sortType = ITEM_TYPE_FIELD_USE,
+            .type = ITEM_USE_BAG_MENU,
+            .fieldUseFunc = ItemUseOutOfBattle_Repel,
+            .flingPower = 30,
+            .iconPic = gItemIcon_Repel,
+            .iconPalette = gItemIconPalette_Repel,
+        },
 
     [ITEM_SUPER_REPEL] =
-    {
-        .name = ITEM_NAME("SUPER ENERGY REM."),
-        .price = (I_PRICE >= GEN_7) ? 700 : 500,
-        .holdEffectParam = 200,
-        .description = COMPOUND_STRING(
-            "Discard 1 of your\n"
-            "Energy and 2 from\n"
-            "1 foe Pokémon."),
-        .pocket = POCKET_ITEMS,
-        .sortType = ITEM_TYPE_FIELD_USE,
-        .type = ITEM_USE_BAG_MENU,
-        .fieldUseFunc = ItemUseOutOfBattle_Repel,
-        .flingPower = 30,
-        .iconPic = gItemIcon_AbilityCapsule,
-        .iconPalette = gItemIconPalette_AbilityCapsule,
-    },
+        {
+            .name = ITEM_NAME("SUPER REPEL"),
+            .price = (I_PRICE >= GEN_7) ? 700 : 500,
+            .holdEffectParam = 200,
+            .description = COMPOUND_STRING(
+                "Repels weak wild\n"
+                "Pokémon for 200\n"
+                "steps."),
+            .pocket = POCKET_ITEMS,
+            .sortType = ITEM_TYPE_FIELD_USE,
+            .type = ITEM_USE_BAG_MENU,
+            .fieldUseFunc = ItemUseOutOfBattle_Repel,
+            .flingPower = 30,
+            .iconPic = gItemIcon_Repel,
+            .iconPalette = gItemIconPalette_SuperRepel,
+        },
 
     [ITEM_MAX_REPEL] =
     {
@@ -2421,28 +2421,28 @@ const struct ItemInfo gItemsInfo[] =
     },
 
     [ITEM_ESCAPE_ROPE] =
-    {
-        .name = ITEM_NAME("SWITCH"),
-        .description = COMPOUND_STRING(
-            "Switch Active Pokémon\n"
-            "with 1 Benched\n"
-            "Pokémon for free."),
-    #if I_KEY_ESCAPE_ROPE >= GEN_8
-        .price = 0,
-        .importance = 1,
-        .pocket = POCKET_BATTLE_ITEMS,
-    #else
-        //.price = (I_PRICE >= GEN_7) ? 1000 : 550,
-        .price = 100,
-        .pocket = POCKET_BATTLE_ITEMS,
-        .sortType = ITEM_TYPE_FIELD_USE,
-    #endif
-        .type = ITEM_USE_FIELD,
-        .fieldUseFunc = ItemUseOutOfBattle_EscapeRope,
-        .flingPower = 30,
-        .iconPic = gItemIcon_EscapeRope,
-        .iconPalette = gItemIconPalette_EscapeRope,
-    },
+        {
+            .name = ITEM_NAME("ESCAPE ROPE"),
+            .description = COMPOUND_STRING(
+                "Use to escape\n"
+                "instantly from a\n"
+                "cave or a dungeon."),
+        #if I_KEY_ESCAPE_ROPE >= GEN_8
+            .price = 0,
+            .importance = 1,
+            .pocket = POCKET_KEY_ITEMS,
+        #else
+            //.price = (I_PRICE >= GEN_7) ? 1000 : 550,
+            .price = 100,
+            .pocket = POCKET_ITEMS,
+            .sortType = ITEM_TYPE_FIELD_USE,
+        #endif
+            .type = ITEM_USE_FIELD,
+            .fieldUseFunc = ItemUseOutOfBattle_EscapeRope,
+            .flingPower = 30,
+            .iconPic = gItemIcon_EscapeRope,
+            .iconPalette = gItemIconPalette_EscapeRope,
+        },
 
 // X Items
 

@@ -418,8 +418,6 @@ u16 GetCardIdFromItemId(u16 itemId)
     {
     case ITEM_POKE_DOLL:
         return CARD_CLEFAIRY_DOLL;
-    case ITEM_ESCAPE_ROPE:
-        return CARD_SWITCH;
     case ITEM_ITEMFINDER:
         return CARD_ITEM_FINDER;
     case ITEM_X_ATTACK:

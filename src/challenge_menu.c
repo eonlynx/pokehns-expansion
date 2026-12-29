@@ -461,8 +461,8 @@ static const u8 *const sDescTcg_RandomMoves[] = {
     COMPOUND_STRING("Randomize card attacks by card ID;\ncosts adapt to the card's type."),
 };
 static const u8 *const sDescTcg_RandomAbilities[] = {
-    COMPOUND_STRING("Card Powers stay as printed."),
-    COMPOUND_STRING("Randomize card Powers by card ID."),
+    COMPOUND_STRING("Card Abilities stay as printed."),
+    COMPOUND_STRING("Randomize card Abilities by card ID."),
 };
 static const u8 *const sDescTcg_RandomEvolutions[] = {
     COMPOUND_STRING("Card evolution links stay as printed."),
@@ -492,6 +492,10 @@ static const u8 *const sDescTcg_ItemPlayer[] = {
 static const u8 *const sDescTcg_ItemTrainer[] = {
     COMPOUND_STRING("Trainers can play Item cards."),
     COMPOUND_STRING("Trainers cannot play Item cards.\nSupporter cards still work."),
+};
+static const u8 *const sDescTcg_LessEscapes[] = {
+    COMPOUND_STRING("Wild TCG battles: press B to try\nto flee (vanilla odds)."),
+    COMPOUND_STRING("Fleeing wild TCG battles is\nmuch harder."),
 };
 static const u8 sText_DescTcg_OneType[] = _("Only cards whose species match the\nchosen type can be captured and used.");
 static const u8 *const sDescTcg_OneType[] = {
@@ -954,7 +958,6 @@ static const struct ChallengeMenuItem sTabItems_Randomizer[] = {
         .descriptions = sDesc_RandomAbilities,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
-        .tcgName      = COMPOUND_STRING("POWERS"),
         .tcgDescriptions = sDescTcg_RandomAbilities,
     },
     [ITEM_RANDOM_EVOLUTIONS] = {
@@ -1202,6 +1205,7 @@ static const struct ChallengeMenuItem sTabItems_Difficulty[] = {
         .descriptions = sDesc_LessEscapes,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
+        .tcgDescriptions = sDescTcg_LessEscapes,
     },
     [ITEM_DIFFICULTY_ESCAPE_ROPE_DIG] = {
         .name         = COMPOUND_STRING("ESC. ROPE / DIG"),
@@ -1419,7 +1423,6 @@ static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)
         case ITEM_DIFFICULTY_SCALING_IVS:
         case ITEM_DIFFICULTY_NO_EVS:
         case ITEM_DIFFICULTY_SCALING_EVS:
-        case ITEM_DIFFICULTY_LESS_ESCAPES:
             return TRUE;
         default:
             return FALSE;

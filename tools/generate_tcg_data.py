@@ -122,7 +122,7 @@ TRAINER_CARD_META = {
         'Reduces next foe\nattack damage to\nActive by 20 HP.'
     ),
     'GustOfWind': (
-        'Gust of Wind', 'ITEM_EJECT_BUTTON', 'CARD_TYPE_TRAINER_ITEM',
+        'Gust of Wind', 'ITEM_FLOAT_STONE', 'CARD_TYPE_TRAINER_ITEM',
         'Switch 1 of foe\'s\nBenched Pokémon\nto Active Spot.'
     ),
     'MysteriousFossil': (
@@ -170,7 +170,7 @@ TRAINER_CARD_META = {
         'Active Pokémon\'s\nattack deals +10\ndamage this turn.'
     ),
     'Switch': (
-        'Switch', 'ITEM_ESCAPE_ROPE', 'CARD_TYPE_TRAINER_ITEM',
+        'Switch', 'ITEM_EJECT_BUTTON', 'CARD_TYPE_TRAINER_ITEM',
         'Switch Active Pokémon\nwith 1 Benched\nPokémon for free.'
     ),
     'ScoopUp': (
@@ -258,11 +258,11 @@ TRAINER_CARD_META = {
         'Flip a coin.\nIf heads, shuffle\n3 foe hand cards.'
     ),
     'EnergyRemoval': (
-        'Energy Removal', 'ITEM_REPEL', 'CARD_TYPE_TRAINER_ITEM',
+        'Energy Removal', 'ITEM_ENERGY_ROOT', 'CARD_TYPE_TRAINER_ITEM',
         'Discard 1 Energy\nattached to 1 foe\nPokémon.'
     ),
     'SuperEnergyRemoval': (
-        'Super Energy Rem.', 'ITEM_SUPER_REPEL', 'CARD_TYPE_TRAINER_ITEM',
+        'Super Energy Rem.', 'ITEM_ENERGY_POWDER', 'CARD_TYPE_TRAINER_ITEM',
         'Discard 1 of your\nEnergy and 2 from\n1 foe Pokémon.'
     ),
 }

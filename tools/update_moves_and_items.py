@@ -261,7 +261,7 @@ def update_items_content(items_content, use_tcg_pockets):
         'ITEM_SUPER_POTION': ('gItemIcon_LargePotion', 'gItemIconPalette_SuperPotion'),
         'ITEM_FULL_RESTORE': ('gItemIcon_PowderJar', 'gItemIconPalette_PowderJar'),
         'ITEM_X_DEFENSE': ('gItemIcon_Protector', 'gItemIconPalette_Protector'),
-        'ITEM_SUPER_REPEL': ('gItemIcon_AbilityCapsule', 'gItemIconPalette_AbilityCapsule'),
+        'ITEM_ENERGY_POWDER': ('gItemIcon_AbilityCapsule', 'gItemIconPalette_AbilityCapsule'),
     }
 
     blocks = re.findall(r'(\[(ITEM_[A-Za-z0-9_]+)\]\s*=\s*\{([\s\S]*?)\n    \},)', items_content)

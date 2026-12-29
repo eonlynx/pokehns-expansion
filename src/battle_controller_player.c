@@ -4697,6 +4697,15 @@ static void TcgHandleInputChooseAction(enum BattlerId battler)
             ActionSelectionCreateCursorAt(gActionSelectionCursor[battler], 0);
         }
     }
+    else if (JOY_NEW(B_BUTTON) && Tcg_IsWildBattle())
+    {
+        // TCG wild battles have no RUN action slot in the four-icon menu.
+        // B is the escape shortcut and uses the vanilla TryRunFromBattle roll,
+        // including the LESS ESCAPES probability reduction.
+        TryHideLastUsedBall();
+        BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_RUN, 0);
+        BtlController_Complete(battler);
+    }
     else if (JOY_NEW(B_BUTTON) || gPlayerDpadHoldFrames > 59)
     {
         if (IsDoubleBattle()
