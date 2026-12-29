@@ -3411,8 +3411,8 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "u8 *ptr = StringCopy(hpText, sText_TcgHpPrefix);") != NULL
            && strstr(party, "ConvertIntToDecimalStringN(ptr, GetMonData(mon, MON_DATA_MAX_HP),") != NULL
            && strstr(party, "static const u8 sText_TcgBasicKind[] = _(\"BASIC {PKMN}\");") != NULL
-           && strstr(party, "static const u8 sText_TcgStage1Kind[] = _(\"STAGE 1 {PKMN}\");") != NULL
-           && strstr(party, "static const u8 sText_TcgStage2Kind[] = _(\"STAGE 2 {PKMN}\");") != NULL
+           && strstr(party, "static const u8 sText_TcgStage1Kind[] = _(\"STG 1 {PKMN}\");") != NULL
+           && strstr(party, "static const u8 sText_TcgStage2Kind[] = _(\"STG 2 {PKMN}\");") != NULL
            && strstr(party, "if (info->cardType == CARD_TYPE_POKEMON_STAGE2)\n        return sText_TcgStage2Kind;") != NULL
            && strstr(party, "if (info->cardType == CARD_TYPE_POKEMON_STAGE1)\n        return sText_TcgStage1Kind;") != NULL
            && strstr(party, "DisplayTcgCardKind(menuBox->windowId, GetTcgCardKindText(info, isPokemon),") != NULL
