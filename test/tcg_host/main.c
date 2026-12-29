@@ -9381,11 +9381,11 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "BLDALPHA_BLEND(8, 8)") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].tilemapLeft = 1;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].tilemapTop = 8;") != NULL
-       && strstr(battleBg, "tcgTemplates[B_WIN_MSG].width = 20;") != NULL
+       && strstr(battleBg, "tcgTemplates[B_WIN_MSG].width = 23;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].height = 4;") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0HOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_X);") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0VOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_Y);") != NULL,
-          "TCG message overlay is a translucent 20x4 tile box at the left under the rival healthbox with no BG0 vertical paging");
+          "TCG message overlay is a translucent 23x4 tile box at the left under the rival healthbox with no BG0 vertical paging");
 
     Check(strstr(battleBg, "#define TCG_BG_DARK_PAL_BANK 11") != NULL
        && strstr(battleBg, "TcgBattleBg_DarkenColor") != NULL

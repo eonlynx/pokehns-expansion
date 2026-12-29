@@ -1219,10 +1219,11 @@ void BattleInitBgsAndWindows(void)
         // message/yes-no windows.
         // Overlay message box under the rival healthbox, on the left side.
         // Height 4 tiles (32 px) matches the legacy FONT_NORMAL two-line
-        // textbox; width 20 tiles keeps the legacy line layout readable.
+        // textbox; width 23 tiles fits full single-line battle messages such
+        // as the wild encounter intro without clipping on the right.
         tcgTemplates[B_WIN_MSG].tilemapLeft = 1;
         tcgTemplates[B_WIN_MSG].tilemapTop = 8;
-        tcgTemplates[B_WIN_MSG].width = 20;
+        tcgTemplates[B_WIN_MSG].width = 23;
         tcgTemplates[B_WIN_MSG].height = 4;
         tcgTemplates[B_WIN_MSG].paletteNum = 0;
         tcgTemplates[B_WIN_MSG].baseBlock = 0x0090;
