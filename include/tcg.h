@@ -351,6 +351,7 @@ void TcgCard_BuildMemoText(const struct TcgCardInfo *info, u8 *dst, u32 maxWidth
 u16 GetCardQuantityInBag(u16 cardId);
 u16 CountCardIdInDeck(const struct TcgDeck *deck, u16 cardId);
 bool8 ValidateDeck(const struct TcgDeck *deck);
+bool8 Tcg_CurrentDeckIsValid(void);
 bool8 ValidateCustomDeck(const struct TcgCustomDeck *deck);
 bool8 ValidateDefaultDeck(const struct TcgDefaultDeck *deck);
 void TcgSave_ClearCardCounts(void);

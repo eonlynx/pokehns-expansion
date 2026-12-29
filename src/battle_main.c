@@ -560,6 +560,16 @@ void CB2_InitBattle(void)
         return;
     }
 
+    if (Tcg_IsModeEnabled() && !Tcg_CurrentDeckIsValid())
+    {
+        // Nuzlocke card losses and challenge deck rules can invalidate the
+        // current recipe between battles. Fail closed before allocating battle
+        // state instead of fielding a malformed deck.
+        TCG_LOG("[TCG-BOOT] refusing invalid current deck flags=%08X", gBattleTypeFlags);
+        SetMainCallback2(CB2_ReturnToField);
+        return;
+    }
+
     if (Tcg_IsModeEnabled())
     {
         if (!(gBattleTypeFlags & BATTLE_TYPE_RECORDED))
@@ -717,7 +727,8 @@ static void CB2_InitBattleInternal(void)
             SetWildMonHeldItem();
             CalculateEnemyPartyCount();
 
-            if (gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror
+            if (!Tcg_IsModeEnabled()
+             && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror
              && (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE)))
             {
                 if (!gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror_Thief)
@@ -6203,7 +6214,8 @@ static void HandleEndTurn_FinishBattle(void)
                 CalculateMonStats(&gPlayerParty[i]);
         }
 
-        if (gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror
+        if (!Tcg_IsModeEnabled()
+         && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror
          && !gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror_Thief
          && (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE)))
         {

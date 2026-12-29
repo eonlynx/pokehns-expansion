@@ -716,6 +716,23 @@ bool8 ValidateDefaultDeck(const struct TcgDefaultDeck *deck)
     return ValidateDeck(&temp);
 }
 
+bool8 Tcg_CurrentDeckIsValid(void)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return FALSE;
+    if (save->isCurrentDeckDefault)
+    {
+        if (save->currentDeckIndex >= MAX_DEFAULT_DECKS)
+            return FALSE;
+        return ValidateDefaultDeck(&gDefaultDecks[save->currentDeckIndex]);
+    }
+    if (save->currentDeckIndex >= MAX_CUSTOM_DECKS)
+        return FALSE;
+    return ValidateCustomDeck(&save->customDecks[save->currentDeckIndex]);
+}
+
 void InitTcgSaveData(void)
 {
     struct TcgSaveData *save = TcgSave_Get();

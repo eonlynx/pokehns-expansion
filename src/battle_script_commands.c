@@ -11375,6 +11375,45 @@ static void Cmd_givecaughtmon(void)
     case GIVECAUGHTMON_GIVE_AND_SHOW_MSG:
     {
         struct Pokemon *caughtMon = GetBattlerMon(GetCatchingBattler());
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        {
+            // TCG Pocket stores captured cards in the collection, never in
+            // gPlayerParty or the RPG PC boxes. Keep the capture self-contained
+            // here so GiveCapturedMonToPlayer() cannot leave a temporary card
+            // mon in the party/PC for the next battle or summary screen.
+            u16 cardId = GetMonCardId(caughtMon);
+            if (cardId == 0)
+            {
+                for (u16 c = 1; c <= gTcgCardCount; c++)
+                {
+                    if (gTcgCards[c].species == GetMonData(caughtMon, MON_DATA_SPECIES))
+                    {
+                        cardId = c;
+                        break;
+                    }
+                }
+            }
+            if (cardId != 0)
+                AddCardToBag(cardId, 1);
+
+            enum Item heldItem = GetMonData(caughtMon, MON_DATA_HELD_ITEM);
+            if (heldItem != ITEM_NONE)
+            {
+                u16 zeroItem = ITEM_NONE;
+                SetMonData(caughtMon, MON_DATA_HELD_ITEM, &zeroItem);
+                AddBagItem(heldItem, 1);
+                CopyItemName(heldItem, gStringVar1);
+                PrepareStringBattle(STRINGID_TCG_FOUND_HELD_ITEM, GetCatchingBattler());
+            }
+
+            gBattleResults.caughtMonSpecies = GetMonData(caughtMon, MON_DATA_SPECIES);
+            GetMonData(caughtMon, MON_DATA_NICKNAME, gBattleResults.caughtMonNick);
+            gBattleResults.caughtMonBall = GetMonData(caughtMon, MON_DATA_POKEBALL);
+            gSelectedMonPartyId = PARTY_SIZE;
+            gBattleCommunication[MULTIUSE_STATE] = 0;
+            gBattlescriptCurrInstr = cmd->passInstr;
+            break;
+        }
         if (B_RESTORE_HELD_BATTLE_ITEMS >= GEN_9)
         {
             u16 lostItem = gBattleStruct->itemLost[B_SIDE_OPPONENT][gBattlerPartyIndexes[GetCatchingBattler()]].originalItem;
@@ -11418,34 +11457,6 @@ static void Cmd_givecaughtmon(void)
         gBattleResults.caughtMonSpecies = GetMonData(caughtMon, MON_DATA_SPECIES);
         GetMonData(caughtMon, MON_DATA_NICKNAME, gBattleResults.caughtMonNick);
         gBattleResults.caughtMonBall = GetMonData(caughtMon, MON_DATA_POKEBALL);
-
-        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
-        {
-            u16 cardId = GetMonCardId(caughtMon);
-            if (cardId == 0)
-            {
-                for (u16 c = 1; c <= gTcgCardCount; c++)
-                {
-                    if (gTcgCards[c].species == gBattleResults.caughtMonSpecies)
-                    {
-                        cardId = c;
-                        break;
-                    }
-                }
-            }
-            if (cardId != 0)
-                AddCardToBag(cardId, 1);
-
-            enum Item heldItem = GetMonData(caughtMon, MON_DATA_HELD_ITEM);
-            if (heldItem != ITEM_NONE)
-            {
-                u16 zeroItem = ITEM_NONE;
-                SetMonData(caughtMon, MON_DATA_HELD_ITEM, &zeroItem);
-                AddBagItem(heldItem, 1);
-                CopyItemName(heldItem, gStringVar1);
-                PrepareStringBattle(STRINGID_TCG_FOUND_HELD_ITEM, GetCatchingBattler());
-            }
-        }
 
         gSelectedMonPartyId = PARTY_SIZE;
         gBattleCommunication[MULTIUSE_STATE] = 0;
