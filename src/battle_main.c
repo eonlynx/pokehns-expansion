@@ -6211,6 +6211,17 @@ static void HandleEndTurn_FinishBattle(void)
         if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgMessage_IsBusy())
             return;
 
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        {
+            bool8 completed = (gBattleOutcome != B_OUTCOME_RAN
+                            && gBattleOutcome != B_OUTCOME_MON_FLED
+                            && gBattleOutcome != B_OUTCOME_PLAYER_TELEPORTED);
+
+            if (TcgWinMilestone_BeginBattleEnd(completed,
+                    gBattleOutcome == B_OUTCOME_WON))
+                return;
+        }
+
         // Both of these loops are keyed by the party index each mon had at the START of the
         // battle (gBattleStruct->itemLost and gBattleStruct->partyState). They must run before
         // anything that reorders gPlayerParty, or they apply to the wrong mons. The Mirror
@@ -6358,13 +6369,8 @@ static void HandleEndTurn_FinishBattle(void)
 
         if (gBattleTypeFlags & BATTLE_TYPE_TCG)
         {
-            // Escaping from a wild encounter is not a used battle. Completed
-            // duels count every unique card in the active deck once, and wins
-            // additionally count toward the card's victory tally.
-            if (gBattleOutcome != B_OUTCOME_RAN
-             && gBattleOutcome != B_OUTCOME_MON_FLED
-             && gBattleOutcome != B_OUTCOME_PLAYER_TELEPORTED)
-                TcgSave_RecordBattleStats(gBattleOutcome == B_OUTCOME_WON);
+            // Win/loss battle stats and the optional milestone message are
+            // resolved at the top of FinishBattle before cleanup/fade.
             TcgChallenge_ApplyNuzlockeLosses();
             TcgChallenge_ApplyMirrorThief();
             TcgMessage_ResetForBattleEnd();

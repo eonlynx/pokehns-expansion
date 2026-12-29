@@ -174,6 +174,11 @@ extern const u8 TCG_TEXT_SINKHOLE[];
 extern const u8 TCG_TEXT_PLAYER_BENCH_OUT[];
 extern const u8 TCG_TEXT_BATTLE_DRAW[];
 
+// --- Post-battle win milestones ---------------------------------------------
+extern const u8 TCG_TEXT_WIN_MILESTONE_REACHED[];
+extern const u8 TCG_TEXT_WIN_MILESTONE_SUFFIX[];
+extern const u8 TCG_TEXT_WIN_MILESTONE_SEVERAL[];
+
 // --- Intro strings (expanded by PrepareStringBattle) -------------------------
 extern const u8 TCG_TEXT_TURN_PLAYER_SUFFIX[];
 extern const u8 TCG_TEXT_NO_ENERGY_AVAILABLE[];

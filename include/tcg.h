@@ -375,6 +375,8 @@ void TcgSave_AddBattleStat(u16 cardId, bool8 won);
 u16 TcgSave_GetCardUsedCount(u16 cardId);
 u16 TcgSave_GetCardWonCount(u16 cardId);
 void TcgSave_RecordBattleStats(bool8 won);
+void TcgWinMilestone_ResetBattle(void);
+bool8 TcgWinMilestone_BeginBattleEnd(bool8 completed, bool8 won);
 void TcgChallenge_ApplyNuzlockeLosses(void);
 void TcgChallenge_ApplyMirrorThief(void);
 u16 GetTcgFollowerSpecies(void);

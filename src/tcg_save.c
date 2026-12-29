@@ -144,28 +144,65 @@ bool32 TcgSave_AddCard(u16 cardId, u16 count)
     return TRUE;
 }
 
-static void TcgSave_ReadBattleStat(const struct TcgSaveData *save, u16 index,
-                                   u16 *cardId, u8 *used, u8 *won)
-{
-    const u8 *entry = &save->battleStats[index * 3];
-    u32 value = entry[0] | (entry[1] << 8) | (entry[2] << 16);
+#define TCG_SAVE_BATTLE_ID_MASK      0x3FFu
+#define TCG_SAVE_BATTLE_USED_MASK    0x7Fu
+#define TCG_SAVE_BATTLE_WINS_MASK    0x3FFFu
+#define TCG_SAVE_BATTLE_USED_SHIFT   10
+#define TCG_SAVE_BATTLE_WINS_SHIFT   17
+#define TCG_SAVE_BATTLE_RAW_MASK     0x7FFFFFFFu
 
-    *cardId = value & 0x3FF;
-    *used = (value >> 10) & 0x7F;
-    *won = (value >> 17) & 0x7F;
+static u32 TcgSave_ReadBattleStatRaw(const struct TcgSaveData *save, u16 index)
+{
+    u32 bitPos = (u32)index * TCG_SAVE_BATTLE_STAT_BITS;
+    u32 bytePos = bitPos >> 3;
+    u8 shift = bitPos & 7;
+    u32 value = 0;
+    u32 i;
+
+    for (i = 0; i < 4 && bytePos + i < TCG_SAVE_BATTLE_STATS_BYTES; i++)
+        value |= (u32)save->battleStats[bytePos + i] << (i * 8);
+    value >>= shift;
+    if (shift > 1)
+        value |= (u32)save->battleStats[bytePos + 4] << (32 - shift);
+    return value & TCG_SAVE_BATTLE_RAW_MASK;
+}
+
+static void TcgSave_WriteBattleStatRaw(struct TcgSaveData *save, u16 index, u32 value)
+{
+    u32 bitPos = (u32)index * TCG_SAVE_BATTLE_STAT_BITS;
+    u32 bit;
+
+    for (bit = 0; bit < TCG_SAVE_BATTLE_STAT_BITS; bit++)
+    {
+        u32 pos = bitPos + bit;
+        u8 *byte = &save->battleStats[pos >> 3];
+        u8 mask = (u8)(1u << (pos & 7));
+
+        if (value & (1u << bit))
+            *byte |= mask;
+        else
+            *byte &= ~mask;
+    }
+}
+
+static void TcgSave_ReadBattleStat(const struct TcgSaveData *save, u16 index,
+                                   u16 *cardId, u8 *used, u16 *won)
+{
+    u32 value = TcgSave_ReadBattleStatRaw(save, index);
+
+    *cardId = value & TCG_SAVE_BATTLE_ID_MASK;
+    *used = (value >> TCG_SAVE_BATTLE_USED_SHIFT) & TCG_SAVE_BATTLE_USED_MASK;
+    *won = (value >> TCG_SAVE_BATTLE_WINS_SHIFT) & TCG_SAVE_BATTLE_WINS_MASK;
 }
 
 static void TcgSave_WriteBattleStat(struct TcgSaveData *save, u16 index,
-                                    u16 cardId, u8 used, u8 won)
+                                    u16 cardId, u8 used, u16 won)
 {
-    u8 *entry = &save->battleStats[index * 3];
-    u32 value = (cardId & 0x3FF)
-              | (((u32)used & 0x7F) << 10)
-              | (((u32)won & 0x7F) << 17);
+    u32 value = ((u32)cardId & TCG_SAVE_BATTLE_ID_MASK)
+              | (((u32)used & TCG_SAVE_BATTLE_USED_MASK) << TCG_SAVE_BATTLE_USED_SHIFT)
+              | (((u32)won & TCG_SAVE_BATTLE_WINS_MASK) << TCG_SAVE_BATTLE_WINS_SHIFT);
 
-    entry[0] = value & 0xFF;
-    entry[1] = (value >> 8) & 0xFF;
-    entry[2] = (value >> 16) & 0xFF;
+    TcgSave_WriteBattleStatRaw(save, index, value);
 }
 
 void TcgSave_AddBattleStat(u16 cardId, bool8 won)
@@ -183,7 +220,8 @@ void TcgSave_AddBattleStat(u16 cardId, bool8 won)
     for (i = 0; i < TCG_SAVE_BATTLE_STATS_CAP; i++)
     {
         u16 entryId;
-        u8 used, wins;
+        u8 used;
+        u16 wins;
 
         TcgSave_ReadBattleStat(save, i, &entryId, &used, &wins);
         if (entryId == 0)
@@ -196,7 +234,7 @@ void TcgSave_AddBattleStat(u16 cardId, bool8 won)
             slot = i;
             if (used < TCG_SAVE_MAX_BATTLE_COUNT)
                 used++;
-            if (won && wins < TCG_SAVE_MAX_BATTLE_COUNT)
+            if (won && wins < TCG_SAVE_MAX_BATTLE_WINS)
                 wins++;
             TcgSave_WriteBattleStat(save, i, cardId, used, wins);
             return;
@@ -223,7 +261,8 @@ u16 TcgSave_GetCardUsedCount(u16 cardId)
     for (i = 0; i < TCG_SAVE_BATTLE_STATS_CAP; i++)
     {
         u16 entryId;
-        u8 used, wins;
+        u8 used;
+        u16 wins;
 
         TcgSave_ReadBattleStat(save, i, &entryId, &used, &wins);
         if (entryId == 0)
@@ -244,7 +283,8 @@ u16 TcgSave_GetCardWonCount(u16 cardId)
     for (i = 0; i < TCG_SAVE_BATTLE_STATS_CAP; i++)
     {
         u16 entryId;
-        u8 used, wins;
+        u8 used;
+        u16 wins;
 
         TcgSave_ReadBattleStat(save, i, &entryId, &used, &wins);
         if (entryId == 0)

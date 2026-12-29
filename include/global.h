@@ -360,10 +360,14 @@ struct ChallengeSettings
 // (280). Collection growth past this point is rejected cleanly by the bag.
 #define TCG_SAVE_MAX_OWNED_DISTINCT 546
 // Sparse per-card battle history (only cards seen in a recorded battle).
-// 10-bit card ID + 7-bit battles used + 7-bit battles won = 3 bytes/entry.
-#define TCG_SAVE_BATTLE_STATS_CAP 210
-#define TCG_SAVE_BATTLE_STATS_BYTES (TCG_SAVE_BATTLE_STATS_CAP * 3)
+// Entry layout: 10-bit card ID + 7-bit battles used + 14-bit wins = 31 bits.
+// 172 packed entries fit inside SaveBlock3 and cover the public win milestones
+// up to 2000 while keeping 4-digit win totals (capped at 9999).
+#define TCG_SAVE_BATTLE_STATS_CAP 172
+#define TCG_SAVE_BATTLE_STAT_BITS 31
+#define TCG_SAVE_BATTLE_STATS_BYTES ((TCG_SAVE_BATTLE_STATS_CAP * TCG_SAVE_BATTLE_STAT_BITS + 7) / 8)
 #define TCG_SAVE_MAX_BATTLE_COUNT 127
+#define TCG_SAVE_MAX_BATTLE_WINS 9999
 // Custom decks store their 20 ten-bit card IDs in 25 bytes instead of 40.
 #define TCG_SAVE_DECK_CARD_BITS 10
 #define TCG_SAVE_DECK_CARD_BYTES ((TCG_DECK_SIZE * TCG_SAVE_DECK_CARD_BITS + 7) / 8)

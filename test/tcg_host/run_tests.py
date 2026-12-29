@@ -37,6 +37,7 @@ HOST_SOURCES = [
     "src/tcg_shiny.c",
     "src/tcg_world.c",
     "src/tcg_challenges.c",
+    "src/tcg_wins.c",
     "src/tcg_text.c",
 ]
 

@@ -6,6 +6,7 @@
 #include "battle.h"
 #include "tcg.h"
 #include "tcg_challenges.h"
+#include "tcg_wins.h"
 #include "tcg_bench_ui.h"
 #include "tcg_hand.h"
 #include "tcg_field.h"
@@ -548,7 +549,21 @@ u32 Random32(void) { return 0; }
 u32 RandomUniform(u32 tag, u32 lo, u32 hi) { (void)tag; return lo; }
 u8 *StringCopy(u8 *dst, const u8 *src) { while (*src) *dst++ = *src++; *dst = 0; return dst; }
 u8 *StringAppend(u8 *dst, const u8 *src) { return StringCopy(dst + strlen((const char *)dst), src); }
+u8 *StringCopyN(u8 *dest, const u8 *src, u8 n) { memmove(dest, src, n); return dest + n; }
 u32 StringLength(const u8 *str) { return (u32)strlen((const char *)str); }
+u8 *ConvertIntToDecimalStringN(u8 *dest, s32 value, enum StringConvertMode mode, u8 n)
+{
+    char tmp[16];
+    size_t len;
+    (void)mode;
+    snprintf(tmp, sizeof(tmp), "%d", (int)value);
+    len = strlen(tmp);
+    if (n != 0 && len > n)
+        len = n;
+    memcpy(dest, tmp, len);
+    dest[len] = 0;
+    return dest + len;
+}
 void StringGet_Nickname(u8 *str) { (void)str; }
 
 const u8 *GetSpeciesName(u16 species)
@@ -1762,8 +1777,10 @@ static void TestTcgSaveModeAndCollection(void)
        && sizeof(sSaveBlock3.tcg.cardCounts) == TCG_SAVE_CARD_COUNT_BYTES
        && TCG_SAVE_CARD_COUNT_BYTES == (NUM_TCG_CARDS + 2) / 2
        && sizeof(sSaveBlock3.tcg.battleStats) == TCG_SAVE_BATTLE_STATS_BYTES
-       && TCG_SAVE_BATTLE_STATS_BYTES == TCG_SAVE_BATTLE_STATS_CAP * 3,
-          "packed collection counters and sparse battle stats cover the catalog inside SaveBlock3");
+       && TCG_SAVE_BATTLE_STATS_BYTES == ((TCG_SAVE_BATTLE_STATS_CAP * TCG_SAVE_BATTLE_STAT_BITS + 7) / 8)
+       && TCG_SAVE_BATTLE_STATS_CAP * TCG_SAVE_BATTLE_STAT_BITS <= TCG_SAVE_BATTLE_STATS_BYTES * 8
+       && TCG_SAVE_MAX_BATTLE_WINS == 9999,
+          "packed collection counters and 31-bit battle stats fit SaveBlock3 while storing 4-digit win totals");
     Check(!Tcg_IsModeEnabled(), "fresh TCG save data keeps the mode disabled for vanilla battles");
     TcgMode_SetEnabled(TRUE);
     Check(Tcg_IsModeEnabled(), "TCG mode can be enabled explicitly");
@@ -1835,8 +1852,13 @@ static void TestTcgSaveModeAndCollection(void)
         for (i = 0; i < 140; i++)
             TcgSave_AddBattleStat(CARD_SENTRET, TRUE);
         Check(TcgSave_GetCardUsedCount(CARD_SENTRET) == TCG_SAVE_MAX_BATTLE_COUNT
-           && TcgSave_GetCardWonCount(CARD_SENTRET) == TCG_SAVE_MAX_BATTLE_COUNT,
-              "sparse battle stat counters saturate at the 7-bit maximum");
+           && TcgSave_GetCardWonCount(CARD_SENTRET) == 140,
+              "sparse battle stats keep counting wins past the legacy 7-bit cap while used stays capped");
+        for (i = 0; i < 10000; i++)
+            TcgSave_AddBattleStat(CARD_SENTRET, TRUE);
+        Check(TcgSave_GetCardUsedCount(CARD_SENTRET) == TCG_SAVE_MAX_BATTLE_COUNT
+           && TcgSave_GetCardWonCount(CARD_SENTRET) == TCG_SAVE_MAX_BATTLE_WINS,
+              "sparse battle stat wins saturate cleanly at 9999 and remain readable in the summary");
     }
     Check(TcgSave_GetCardCount(CARD_BULBASAUR_LV12) == 0 && TcgSave_GetCardCount(CARD_ZIGZAGOON) == 0,
           "clearing the collection resets the full card counter array");
@@ -6275,9 +6297,21 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     if (tcgSrc != NULL && battleMain != NULL)
     {
         Check(strstr(tcgSrc, "void TcgSave_RecordBattleStats(bool8 won)") != NULL
-           && strstr(tcgSrc, "TcgRecordDeckCardBattle(gDefaultDecks[deckIndex].cards[i], won, seen, &seenCount);") != NULL
-           && strstr(battleMain, "if (gBattleOutcome != B_OUTCOME_RAN\n             && gBattleOutcome != B_OUTCOME_MON_FLED\n             && gBattleOutcome != B_OUTCOME_PLAYER_TELEPORTED)\n                TcgSave_RecordBattleStats(gBattleOutcome == B_OUTCOME_WON);") != NULL,
-              "completed TCG battles record unique deck card usage/wins while escaping or wild mon fleeing is ignored");
+           && strstr(tcgSrc, "TcgCollectDeckCard(gDefaultDecks[deckIndex].cards[i], seen, &seenCount);") != NULL
+           && strstr(tcgSrc, "progress[i].previousWins = won ? TcgSave_GetCardWonCount(seen[i]) : 0;") != NULL
+           && strstr(tcgSrc, "TcgSave_AddBattleStat(seen[i], won);") != NULL
+           && strstr(tcgSrc, "TcgWins_Evaluate(progress, seenCount, &result)") != NULL
+           && strstr(tcgSrc, "PlayFanfare(MUS_LEVEL_UP);") != NULL
+           && strstr(tcgSrc, "SE_EXP") == NULL
+           && strstr(battleMain, "SE_EXP") == NULL
+           && strstr(battleMain,
+              "            bool8 completed = (gBattleOutcome != B_OUTCOME_RAN\n"
+              "                            && gBattleOutcome != B_OUTCOME_MON_FLED\n"
+              "                            && gBattleOutcome != B_OUTCOME_PLAYER_TELEPORTED);\n\n"
+              "            if (TcgWinMilestone_BeginBattleEnd(completed,\n"
+              "                    gBattleOutcome == B_OUTCOME_WON))\n"
+              "                return;") != NULL,
+              "completed TCG battles record unique deck card usage/wins, show one highest milestone with the level-up fanfare and never play the exp-bar sound");
 
         Check(strstr(tcgSrc, "enginePrinted = (gTcgBattleState.faintMessageMask & sideBit) != 0;") != NULL
            && strstr(tcgSrc, "else if (!enginePrinted)\n    {\n        TcgMessage_GetSlotName(side, slot, name);\n        ptr = StringCopy(line, name);\n        ptr = StringCopy(ptr, TCG_TEXT_FAINTED);") != NULL
@@ -7043,10 +7077,12 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "        if (tableId == B_WIN_PP)") != NULL,
               "Safari keeps vanilla battle window widths in TCG mode");
         Check(strstr(mainSrc,
-            "            if (gBattleOutcome != B_OUTCOME_RAN\n"
-            "             && gBattleOutcome != B_OUTCOME_MON_FLED\n"
-            "             && gBattleOutcome != B_OUTCOME_PLAYER_TELEPORTED)\n"
-            "                TcgSave_RecordBattleStats(gBattleOutcome == B_OUTCOME_WON);") != NULL,
+            "            bool8 completed = (gBattleOutcome != B_OUTCOME_RAN\n"
+            "                            && gBattleOutcome != B_OUTCOME_MON_FLED\n"
+            "                            && gBattleOutcome != B_OUTCOME_PLAYER_TELEPORTED);\n\n"
+            "            if (TcgWinMilestone_BeginBattleEnd(completed,\n"
+            "                    gBattleOutcome == B_OUTCOME_WON))\n"
+            "                return;") != NULL,
               "a wild mon fleeing does not record a used TCG battle or a loss");
         Check(strstr(mainSrc,
             "    gBattleStruct->safariEscapeFactor = 3;\n"
@@ -7859,6 +7895,142 @@ static void TestTcgDeterministicShinySystemInHost(void)
     }
 }
 
+static void TestTcgWinMilestonesInHost(void)
+{
+    static const u16 expectedMilestones[TCG_WIN_MILESTONE_COUNT] = {
+        1, 3, 5, 7, 10, 12, 15, 20, 25, 30, 40, 50, 75,
+        100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000
+    };
+    static const u16 nonMilestones[] = {
+        0, 2, 4, 6, 8, 9, 11, 13, 14, 16, 19, 21, 24, 29, 31, 39,
+        49, 51, 74, 76, 99, 101, 149, 151, 199, 201, 249, 251,
+        299, 301, 399, 401, 499, 501, 749, 751, 999, 1001,
+        1499, 1501, 1999, 2001, 5000, 9999, 65535
+    };
+    struct SaveBlock3 saved = sSaveBlock3;
+    struct TcgWinMilestoneCard cards[3];
+    struct TcgWinMilestoneResult result;
+    u32 i;
+
+    Check(TCG_WIN_MILESTONE_COUNT == ARRAY_COUNT(expectedMilestones),
+          "win milestone table has the exact 24 requested tiers");
+    for (i = 0; i < ARRAY_COUNT(expectedMilestones); i++)
+        Check(TcgWins_IsWinMilestone(expectedMilestones[i]),
+              "every requested win milestone is recognized");
+    for (i = 0; i < ARRAY_COUNT(nonMilestones); i++)
+        Check(!TcgWins_IsWinMilestone(nonMilestones[i]),
+              "non-milestone win totals never trigger a notification");
+
+    Check(TcgWins_GetCrossedMilestone(0, 1) == 1
+       && TcgWins_GetCrossedMilestone(1, 2) == 0
+       && TcgWins_GetCrossedMilestone(2, 3) == 3
+       && TcgWins_GetCrossedMilestone(9, 10) == 10
+       && TcgWins_GetCrossedMilestone(10, 10) == 0
+       && TcgWins_GetCrossedMilestone(1999, 2000) == 2000
+       && TcgWins_GetCrossedMilestone(2000, 2001) == 0
+       && TcgWins_GetCrossedMilestone(0, 2000) == 2000
+       && TcgWins_GetCrossedMilestone(0, 9999) == 2000,
+          "crossed milestone lookup returns the highest threshold crossed and ignores totals past the last tier");
+
+    memset(cards, 0, sizeof(cards));
+    cards[0].cardId = 10; cards[0].previousWins = 9; cards[0].newWins = 10;
+    cards[1].cardId = 20; cards[1].previousWins = 9; cards[1].newWins = 10;
+    cards[2].cardId = 30; cards[2].previousWins = 9; cards[2].newWins = 10;
+    Check(TcgWins_Evaluate(cards, 3, &result)
+       && result.kind == TCG_WIN_MILESTONE_DECK
+       && result.milestone == 10
+       && result.cardId == 0,
+          "Rule A: when every unique card in the deck crosses the same milestone, the deck name is announced");
+
+    cards[0].cardId = 11; cards[0].previousWins = 999; cards[0].newWins = 1000;
+    cards[1].cardId = 22; cards[1].previousWins = 9; cards[1].newWins = 10;
+    cards[2].cardId = 33; cards[2].previousWins = 0; cards[2].newWins = 1;
+    Check(TcgWins_Evaluate(cards, 3, &result)
+       && result.kind == TCG_WIN_MILESTONE_CARD
+       && result.milestone == 1000
+       && result.cardId == 11,
+          "Rule B and priority: only the highest milestone is shown, naming the single card that reached it");
+
+    cards[0].cardId = 44; cards[0].previousWins = 4; cards[0].newWins = 5;
+    cards[1].cardId = 55; cards[1].previousWins = 4; cards[1].newWins = 5;
+    cards[2].cardId = 66; cards[2].previousWins = 5; cards[2].newWins = 6;
+    Check(TcgWins_Evaluate(cards, 3, &result)
+       && result.kind == TCG_WIN_MILESTONE_SEVERAL
+       && result.milestone == 5
+       && result.cardId == 0,
+          "Rule C: when some but not all deck cards hit the highest milestone, the several-cards message is selected");
+
+    cards[0].cardId = 77; cards[0].previousWins = 1; cards[0].newWins = 2;
+    cards[1].cardId = 88; cards[1].previousWins = 10; cards[1].newWins = 11;
+    cards[2].cardId = 99; cards[2].previousWins = 1999; cards[2].newWins = 1999;
+    Check(!TcgWins_Evaluate(cards, 3, &result)
+       && result.kind == TCG_WIN_MILESTONE_NONE,
+          "battles with no crossed threshold produce no milestone notification");
+
+    cards[0].cardId = 5; cards[0].previousWins = 1999; cards[0].newWins = 2000;
+    cards[1].cardId = 6; cards[1].previousWins = 1999; cards[1].newWins = 2000;
+    Check(TcgWins_Evaluate(cards, 2, &result)
+       && result.kind == TCG_WIN_MILESTONE_DECK
+       && result.milestone == 2000,
+          "the final 2000-win milestone is evaluated with the full u16 threshold");
+
+    {
+        u8 buf[TCG_WIN_MILESTONE_MSG_LEN];
+        u8 longName[40];
+        const u8 *built;
+
+        memset(&result, 0, sizeof(result));
+        result.kind = TCG_WIN_MILESTONE_DECK;
+        result.milestone = 50;
+        built = TcgWins_BuildMessage(&result, (const u8 *)"Jungle Deck", NULL, buf, sizeof(buf));
+        Check(built == buf && strcmp((const char *)buf, "Jungle Deck\nreached 50 wins!") == 0,
+              "deck milestone message formats as DECK_NAME / reached X wins!");
+
+        result.kind = TCG_WIN_MILESTONE_CARD;
+        result.milestone = 2000;
+        built = TcgWins_BuildMessage(&result, NULL, (const u8 *)"DARK CHARIZARD", buf, sizeof(buf));
+        Check(built == buf && strcmp((const char *)buf, "DARK CHARIZARD\nreached 2000 wins!") == 0,
+              "card milestone message formats as CARD_NAME / reached X wins! and fits the dialogue box");
+
+        result.kind = TCG_WIN_MILESTONE_SEVERAL;
+        result.milestone = 250;
+        built = TcgWins_BuildMessage(&result, NULL, NULL, buf, sizeof(buf));
+        Check(built == buf && strcmp((const char *)buf, "Several cards reached\n250 wins!") == 0,
+              "several-cards milestone message formats with the threshold on its own line");
+
+        memset(longName, 'A', sizeof(longName));
+        longName[sizeof(longName) - 1] = 0;
+        result.kind = TCG_WIN_MILESTONE_CARD;
+        result.milestone = 100;
+        TcgWins_BuildMessage(&result, NULL, longName, buf, sizeof(buf));
+        Check(strlen((const char *)buf) < sizeof(buf)
+           && memcmp(buf, longName, TCG_WIN_MILESTONE_NAME_MAX) == 0
+           && buf[TCG_WIN_MILESTONE_NAME_MAX] == '\n',
+              "overlong card/deck names are truncated before the newline so the first line never overflows");
+
+        result.kind = TCG_WIN_MILESTONE_NONE;
+        TcgWins_BuildMessage(&result, (const u8 *)"Deck", NULL, buf, sizeof(buf));
+        Check(buf[0] == EOS, "no milestone result builds an empty message");
+    }
+
+    memset(&sSaveBlock3, 0, sizeof(sSaveBlock3));
+    Tcg_EnsureSaveData();
+    TcgMode_SetEnabled(TRUE);
+    for (i = 0; i < TCG_SAVE_BATTLE_STATS_CAP; i++)
+        TcgSave_AddBattleStat((u16)(i + 1), TRUE);
+    Check(TcgSave_GetCardUsedCount(1) == 1
+       && TcgSave_GetCardWonCount(1) == 1
+       && TcgSave_GetCardUsedCount(TCG_SAVE_BATTLE_STATS_CAP) == 1
+       && TcgSave_GetCardWonCount(TCG_SAVE_BATTLE_STATS_CAP) == 1,
+          "all packed battle-stat slots round-trip, including the final entry crossing a byte boundary");
+    for (i = 0; i < 130; i++)
+        TcgSave_AddBattleStat(TCG_SAVE_BATTLE_STATS_CAP, TRUE);
+    Check(TcgSave_GetCardWonCount(TCG_SAVE_BATTLE_STATS_CAP) == 131
+       && TcgSave_GetCardWonCount(1) == 1,
+          "accumulating wins past 127 in the final packed entry leaves the first entry intact");
+    sSaveBlock3 = saved;
+}
+
 static void TestTcgChallengeIntegrationIsolationInHost(void)
 {
     char *tcgSrc = ReadSourceFile("src/tcg.c");
@@ -7903,6 +8075,21 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
                "     || info->pokemonPowerId == 0)\n"
                "        return NULL;") != NULL,
               "ABILITIES randomization only swaps Abilities on cards that already have one");
+        Check(strstr(tcgSrc, "void TcgWinMilestone_ResetBattle(void)") != NULL
+           && strstr(tcgSrc, "TcgWinMilestone_ResetBattle();\n    TcgMessage_BeginBattle();") != NULL
+           && strstr(tcgSrc,
+              "    if (sTcgWinMilestoneEndState == 0)\n"
+              "    {\n"
+              "        sTcgWinMilestoneEndState = 2;\n"
+              "        if (completed)\n"
+              "            TcgSave_RecordBattleStats(won);") != NULL
+           && strstr(tcgSrc,
+              "            TcgUi_ShowMessage(B_WIN_MSG, sTcgWinMilestoneMessage);\n"
+              "            PlayFanfare(MUS_LEVEL_UP);\n"
+              "            sTcgWinMilestoneMessage[0] = EOS;\n"
+              "            sTcgWinMilestoneEndState = 1;\n"
+              "            return TRUE;") != NULL,
+              "post-battle win milestone notification shows one queued message, waits for it, and plays the level-up fanfare only when triggered");
         Check(strstr(tcgSrc,
             "    if (Tcg_IsModeEnabled()\n"
             "     && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)\n"
@@ -8108,6 +8295,7 @@ int main(void)
     RUN_TEST(TestTcgItemIconMappingInHost);
     RUN_TEST(TestTcgChallengeRulesInHost);
     RUN_TEST(TestTcgDeterministicShinySystemInHost);
+    RUN_TEST(TestTcgWinMilestonesInHost);
     RUN_TEST(TestTcgChallengeIntegrationIsolationInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;

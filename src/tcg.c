@@ -2,6 +2,7 @@
 #include "tcg.h"
 #include "tcg_shiny.h"
 #include "tcg_world.h"
+#include "tcg_wins.h"
 #include "tcg_mon.h"
 #include "tcg_hand.h"
 #include "tcg_field.h"
@@ -45,6 +46,8 @@
 #include "constants/flags.h"
 #include "constants/opponents.h"
 #include "constants/characters.h"
+#include "constants/songs.h"
+#include "sound.h"
 
 #include "data/tcg_cards.h"
 #include "data/tcg_decks.h"
@@ -67,6 +70,8 @@ u32 TcgChallenges_GetRandomizerSeed(void)
 
 static EWRAM_DATA u8 sTcgDefeatedWildName[POKEMON_NAME_LENGTH + 1];
 static EWRAM_DATA bool8 sTcgWildVictoryShown;
+static EWRAM_DATA u8 sTcgWinMilestoneMessage[TCG_WIN_MILESTONE_MSG_LEN];
+static EWRAM_DATA u8 sTcgWinMilestoneEndState;
 
 static bool8 TcgBuildRandomPoolDeck(u32 salt, struct TcgDeck *dest, bool8 applyRandomizerFilters);
 static u16 GetFallbackWildCardId(u16 species);
@@ -461,7 +466,7 @@ u16 GetCardQuantityInBag(u16 cardId)
     return TcgSave_GetCardCount(cardId);
 }
 
-static void TcgRecordDeckCardBattle(u16 cardId, bool8 won, u16 *seen, u8 *seenCount)
+static void TcgCollectDeckCard(u16 cardId, u16 *seen, u8 *seenCount)
 {
     if (cardId == 0)
         return;
@@ -470,7 +475,6 @@ static void TcgRecordDeckCardBattle(u16 cardId, bool8 won, u16 *seen, u8 *seenCo
             return;
     if (*seenCount < DECK_SIZE)
         seen[(*seenCount)++] = cardId;
-    TcgSave_AddBattleStat(cardId, won);
 }
 
 void TcgChallenge_ApplyNuzlockeLosses(void)
@@ -585,9 +589,14 @@ void TcgSave_RecordBattleStats(bool8 won)
 {
     struct TcgSaveData *save = TcgSave_Get();
     u16 seen[DECK_SIZE];
+    struct TcgWinMilestoneCard progress[DECK_SIZE];
+    struct TcgWinMilestoneResult result;
+    const u8 *deckName = NULL;
     u8 seenCount = 0;
     u8 deckIndex;
+    u8 i;
 
+    sTcgWinMilestoneMessage[0] = EOS;
     if (save == NULL || save->magic != TCG_SAVE_MAGIC)
         return;
     deckIndex = save->currentDeckIndex;
@@ -595,17 +604,77 @@ void TcgSave_RecordBattleStats(bool8 won)
     {
         if (deckIndex >= MAX_DEFAULT_DECKS)
             return;
-        for (u8 i = 0; i < DECK_SIZE; i++)
-            TcgRecordDeckCardBattle(gDefaultDecks[deckIndex].cards[i], won, seen, &seenCount);
+        deckName = gDefaultDecks[deckIndex].name;
+        for (i = 0; i < DECK_SIZE; i++)
+            TcgCollectDeckCard(gDefaultDecks[deckIndex].cards[i], seen, &seenCount);
     }
     else
     {
         if (deckIndex >= MAX_CUSTOM_DECKS)
             return;
-        for (u8 i = 0; i < DECK_SIZE; i++)
-            TcgRecordDeckCardBattle(
-                TcgCustomDeck_GetCard(&save->customDecks[deckIndex], i), won, seen, &seenCount);
+        deckName = save->customDecks[deckIndex].name;
+        for (i = 0; i < DECK_SIZE; i++)
+            TcgCollectDeckCard(
+                TcgCustomDeck_GetCard(&save->customDecks[deckIndex], i), seen, &seenCount);
     }
+
+    for (i = 0; i < seenCount; i++)
+    {
+        progress[i].cardId = seen[i];
+        progress[i].previousWins = won ? TcgSave_GetCardWonCount(seen[i]) : 0;
+        TcgSave_AddBattleStat(seen[i], won);
+        progress[i].newWins = won ? TcgSave_GetCardWonCount(seen[i]) : 0;
+    }
+    if (!won || seenCount == 0)
+        return;
+    if (!TcgWins_Evaluate(progress, seenCount, &result))
+        return;
+
+    {
+        const u8 *cardName = NULL;
+
+        if (result.kind == TCG_WIN_MILESTONE_CARD)
+        {
+            const struct TcgCardInfo *info = GetTcgCardInfo(result.cardId);
+            if (info != NULL)
+                cardName = TcgCard_GetName(info);
+        }
+        TcgWins_BuildMessage(&result, deckName, cardName,
+            sTcgWinMilestoneMessage, sizeof(sTcgWinMilestoneMessage));
+    }
+}
+
+void TcgWinMilestone_ResetBattle(void)
+{
+    sTcgWinMilestoneMessage[0] = EOS;
+    sTcgWinMilestoneEndState = 0;
+}
+
+// Called once when the TCG battle is finishing. Returns TRUE while the
+// single post-battle milestone message must still finish displaying.
+bool8 TcgWinMilestone_BeginBattleEnd(bool8 completed, bool8 won)
+{
+    if (sTcgWinMilestoneEndState == 0)
+    {
+        sTcgWinMilestoneEndState = 2;
+        if (completed)
+            TcgSave_RecordBattleStats(won);
+        if (sTcgWinMilestoneMessage[0] != EOS)
+        {
+            TcgUi_ShowMessage(B_WIN_MSG, sTcgWinMilestoneMessage);
+            PlayFanfare(MUS_LEVEL_UP);
+            sTcgWinMilestoneMessage[0] = EOS;
+            sTcgWinMilestoneEndState = 1;
+            return TRUE;
+        }
+    }
+    else if (sTcgWinMilestoneEndState == 1)
+    {
+        if (!IsFanfareTaskInactive())
+            return TRUE;
+        sTcgWinMilestoneEndState = 2;
+    }
+    return FALSE;
 }
 
 static bool8 IsValidTcgDexSpecies(u16 species)
@@ -2025,6 +2094,7 @@ void InitTcgBattleState(void)
     gTcgBattleState.opponentTrainerId = TRAINER_BATTLE_PARAM.opponentA;
     sTcgDefeatedWildName[0] = EOS;
     sTcgWildVictoryShown = FALSE;
+    TcgWinMilestone_ResetBattle();
     TcgMessage_BeginBattle();
     TcgTurn_Reset();
     TcgStatus_Reset();
