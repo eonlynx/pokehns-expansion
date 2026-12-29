@@ -7087,12 +7087,34 @@ static void TestTcgItemIconMappingInHost(void)
         Check(strstr(items, ".name = ITEM_NAME(\"REPEL\"),") != NULL
            && strstr(items, ".iconPic = gItemIcon_Repel,\n        .iconPalette = gItemIconPalette_SuperRepel,") != NULL,
               "Restored field items keep vanilla indentation and metadata for exact generator parsing");
+        Check(strstr(items,
+            "        .effect = gItemEffect_Ether,\n"
+            "        .flingPower = 30,\n"
+            "        .iconPic = gItemIcon_Ether,\n"
+            "        .iconPalette = gItemIconPalette_Ether,") != NULL
+           && strstr(items,
+            "        .effect = gItemEffect_MaxEther,\n"
+            "        .flingPower = 30,\n"
+            "        .iconPic = gItemIcon_Ether,\n"
+            "        .iconPalette = gItemIconPalette_MaxEther,") != NULL
+           && strstr(items,
+            "        .effect = gItemEffect_Elixir,\n"
+            "        .flingPower = 30,\n"
+            "        .iconPic = gItemIcon_Ether,\n"
+            "        .iconPalette = gItemIconPalette_Elixir,") != NULL
+           && strstr(items,
+            "        .effect = gItemEffect_MaxElixir,\n"
+            "        .flingPower = 30,\n"
+            "        .iconPic = gItemIcon_Ether,\n"
+            "        .iconPalette = gItemIconPalette_MaxElixir,") != NULL,
+              "Ether, Max Ether, Elixir and Max Elixir keep sharing gItemIcon_Ether with distinct palettes");
     }
 
     if (updater != NULL)
     {
         Check(strstr(updater, "unique_icon_overrides") == NULL
-           && strstr(updater, "Sharing an iconPic\n    # with a different palette is valid and required") != NULL,
+           && strstr(updater, "Sharing an iconPic\n    # with a different palette is valid and required") != NULL
+           && strstr(updater, "Ether/Max Ether/Elixir/Max Elixir all use\n    # gItemIcon_Ether") != NULL,
               "the item/TGC synchronizer preserves vanilla iconPic/iconPalette instead of forcing unique icon pictures");
     }
 

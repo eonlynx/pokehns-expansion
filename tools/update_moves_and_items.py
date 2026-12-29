@@ -258,9 +258,10 @@ def update_items_content(items_content, use_tcg_pockets):
 
     # Trainer items keep their vanilla iconPic/iconPalette. Sharing an iconPic
     # with a different palette is valid and required (for example Potion and
-    # Super Potion both use gItemIcon_Potion, and X Attack and X Defense both
-    # use gItemIcon_BattleStatItem); never override icons merely to make them
-    # unique per Trainer card.
+    # Super Potion both use gItemIcon_Potion, X Attack and X Defense both use
+    # gItemIcon_BattleStatItem, and Ether/Max Ether/Elixir/Max Elixir all use
+    # gItemIcon_Ether); never override icons merely to make them unique per
+    # Trainer card.
     blocks = re.findall(r'(\[(ITEM_[A-Za-z0-9_]+)\]\s*=\s*\{([\s\S]*?)\n    \},)', items_content)
     report = []
     changed = 0
