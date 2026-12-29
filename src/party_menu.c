@@ -1049,6 +1049,7 @@ static void RestoreTcgFieldPartyForHandAction(void)
 static void LoadTcgHandIconPalettes(void)
 {
     u8 i;
+    bool8 hasTrainerCard = FALSE;
 
     for (i = 0; i < TCG_HAND_MAX; i++)
     {
@@ -1061,10 +1062,18 @@ static void LoadTcgHandIconPalettes(void)
 
         info = GetTcgCardInfo(GetMonCardId(mon));
         if (TcgCard_IsTrainerLike(info))
+        {
+            hasTrainerCard = TRUE;
             continue;
+        }
 
         LoadMonIconPalette(species);
     }
+
+    // Reserve one shared fallback palette for an over-full hand, then let each
+    // Trainer/Supporter card load its own original palette while slots remain.
+    if (hasTrainerCard)
+        TcgCardIcon_GetSharedItemPalette();
 }
 
 static bool8 IsTcgTrainerIconSprite(u8 spriteId)
@@ -1199,7 +1208,10 @@ static void PartyPaletteBufferCopy(u8 palNum)
 static void FreePartyPointers(void)
 {
     if (Tcg_IsModeEnabled())
+    {
         TcgCardIcon_FreeSharedItemPalette();
+        TcgCardIcon_FreeHandItemPalettes();
+    }
     FreeMonIconPalettes();
 
     if (sPartyMenuInternal)
@@ -5230,10 +5242,10 @@ static void CreatePartyMonIconSprite(struct Pokemon *mon, struct PartyMenuBox *m
         info = GetTcgCardInfo(cardId);
         if (TcgCard_IsTrainerLike(info))
         {
-            u8 spriteId = TcgCardIcon_CreateSprite(cardId,
-                                                   menuBox->spriteCoords[0],
-                                                   menuBox->spriteCoords[1] + TCG_ITEM_ICON_OFFSET_Y + TCG_HAND_ITEM_ICON_EXTRA_Y,
-                                                   1);
+            u8 spriteId = TcgCardIcon_CreateHandSprite(cardId,
+                                                       menuBox->spriteCoords[0],
+                                                       menuBox->spriteCoords[1] + TCG_ITEM_ICON_OFFSET_Y + TCG_HAND_ITEM_ICON_EXTRA_Y,
+                                                       1);
             menuBox->monSpriteId = spriteId;
             if (spriteId < MAX_SPRITES)
                 sTcgTrainerIconSpriteIds[menuBox->windowId] = spriteId;

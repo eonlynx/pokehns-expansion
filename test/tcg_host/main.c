@@ -2789,6 +2789,8 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
         Check(strstr(cardIcons, "u8 TcgCardIcon_GetItemAtlasIndex(u16 cardId)") != NULL
            && strstr(cardIcons, "u8 TcgCardIcon_GetItemAtlasPalette(u8 atlas)") != NULL
            && strstr(cardIcons, "void TcgCardIcon_BuildDeckItemAtlases(const u16 *cardIds, u8 count)") != NULL
+           && strstr(cardIcons, "u8 TcgCardIcon_CreateHandSprite(u16 cardId, s16 x, s16 y, u8 priority)") != NULL
+           && strstr(cardIcons, "void TcgCardIcon_FreeHandItemPalettes(void)") != NULL
            && strstr(cardIcons, "EWRAM_DATA static u16 sActiveItemAtlasPalettes[TCG_ITEM_ATLAS_COUNT][16];") != NULL
            && strstr(cardIcons, "TcgItemCopyExactPalette") != NULL
            && strstr(cardIcons, "void TcgCardIcon_RemapItemIconToAtlasPalette(enum Item itemId, u8 *tiles, u8 atlas)") != NULL
@@ -3350,7 +3352,9 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "static void RestoreTcgFieldFromPartyMenu(void)") != NULL
            && strstr(party, "static void RestoreTcgFieldPartyForHandAction(void)") != NULL
            && strstr(party, "static void LoadTcgHandIconPalettes(void)") != NULL
-           && strstr(party, "TcgCardIcon_FreeSharedItemPalette();") != NULL,
+           && strstr(party, "if (hasTrainerCard)\n        TcgCardIcon_GetSharedItemPalette();") != NULL
+           && strstr(party, "TcgCardIcon_FreeSharedItemPalette();") != NULL
+           && strstr(party, "TcgCardIcon_FreeHandItemPalettes();") != NULL,
               "HAND projects card mons, backs up/restores the field and manages icon palettes");
         Check(strstr(party, "TcgCardIcon_Reset();") != NULL
            && strstr(party, "if (sViewingTcgHand)\n            LoadTcgHandIconPalettes();\n        else\n            LoadMonIconPalettes();") != NULL
@@ -3484,7 +3488,7 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "if (sPartyMenuInternal->exitCallback != CB2_ShowPokemonSummaryScreen)\n                RestoreTcgFieldFromPartyMenu();") != NULL,
               "closing HAND restores the field unless transferring into the summary screen");
         Check(strstr(party, "if (sViewingTcgHand)\n    {\n        cardId = GetMonCardId(mon);") != NULL
-           && strstr(party, "u8 spriteId = TcgCardIcon_CreateSprite(cardId,") != NULL
+           && strstr(party, "u8 spriteId = TcgCardIcon_CreateHandSprite(cardId,") != NULL
            && strstr(party, "menuBox->spriteCoords[1] + TCG_ITEM_ICON_OFFSET_Y + TCG_HAND_ITEM_ICON_EXTRA_Y,") != NULL
            && strstr(party, "if (spriteId < MAX_SPRITES)\n                sTcgTrainerIconSpriteIds[menuBox->windowId] = spriteId;") != NULL
            && strstr(party, "if (IsTcgTrainerIconSprite(spriteId))") != NULL
@@ -3501,7 +3505,7 @@ static void TestTcgPhase4BPartyHandInHost(void)
         Check(strstr(party, "if (!Tcg_IsModeEnabled())\n    {\n        RestoreTcgFieldFromPartyMenu();\n        ResetTcgTrainerIconTracking();\n    }") != NULL
            && strstr(party, "if (!Tcg_IsModeEnabled())\n    {\n        RestoreTcgFieldFromPartyMenu();\n        return;\n    }") != NULL
            && strstr(party, "if (Tcg_IsModeEnabled())\n            TcgCardIcon_Reset();") != NULL
-           && strstr(party, "if (Tcg_IsModeEnabled())\n        TcgCardIcon_FreeSharedItemPalette();") != NULL,
+           && strstr(party, "if (Tcg_IsModeEnabled())\n    {\n        TcgCardIcon_FreeSharedItemPalette();\n        TcgCardIcon_FreeHandItemPalettes();\n    }") != NULL,
               "vanilla party menu clears any stale HAND state and skips TCG card-icon palette work when TCG is off");
     }
 

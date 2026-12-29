@@ -18,6 +18,7 @@
 // OBJ palette slots or make icons change color when a palette slot is evicted.
 #define TAG_TCG_ITEM_PAL 55200
 #define TAG_TCG_ITEM_ATLAS_PAL_BASE 55201
+#define TAG_TCG_HAND_ITEM_PAL_BASE 55340
 #define TCG_ITEM_PALETTE_COLORS 16
 #define TCG_ITEM_PALETTE_OPAQUE_COLORS (TCG_ITEM_PALETTE_COLORS - 1)
 // The card catalog has 50 item/supporter cards with an icon palette; each
@@ -989,6 +990,72 @@ u8 TcgCardIcon_CreateSprite(u16 cardId, s16 x, s16 y, u8 priority)
         gSprites[spriteId].oam.priority = priority;
         return spriteId;
     }
+}
+
+u8 TcgCardIcon_CreateHandSprite(u16 cardId, s16 x, s16 y, u8 priority)
+{
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    ALIGNED(4) u8 decompBuffer[0x120];
+    ALIGNED(4) u8 iconBuffer[0x200];
+    enum Item itemId;
+    const u16 *itemPal;
+    u8 spriteId, palNum = 0xFF;
+    u16 tag = TAG_NONE;
+
+    if (info == NULL)
+        return MAX_SPRITES;
+    if (!TcgCard_IsTrainerLike(info))
+        return TcgCardIcon_CreateSprite(cardId, x, y, priority);
+
+    itemId = (info->iconItemId != ITEM_NONE) ? info->iconItemId : ITEM_POKE_BALL;
+    itemPal = GetItemIconPalette(itemId);
+    if (cardId >= TCG_ITEM_ATLAS_CARD_BASE
+     && cardId < TCG_ITEM_ATLAS_CARD_BASE + TCG_ITEM_ATLAS_CARD_COUNT)
+        tag = TAG_TCG_HAND_ITEM_PAL_BASE + (cardId - TCG_ITEM_ATLAS_CARD_BASE);
+
+    if (tag != TAG_NONE && itemPal != NULL)
+    {
+        palNum = IndexOfSpritePaletteTag(tag);
+        if (palNum == 0xFF)
+        {
+            struct SpritePalette palette = { itemPal, tag };
+
+            if (LoadSpritePalette(&palette) != 0xFF)
+                palNum = IndexOfSpritePaletteTag(tag);
+        }
+    }
+
+    spriteId = CreateSpriteUnchecked(&sTcgItemIconSpriteTemplate, x, y, priority);
+    if (spriteId >= MAX_SPRITES)
+        return MAX_SPRITES;
+
+    DecompressDataWithHeaderWram(GetItemIconPic(itemId), decompBuffer);
+    memset(iconBuffer, 0, sizeof(iconBuffer));
+    CopyItemIconPicTo4x4Buffer(decompBuffer, iconBuffer);
+
+    if (palNum == 0xFF)
+    {
+        palNum = TcgCardIcon_GetSharedItemPalette();
+        if (palNum == 0xFF)
+        {
+            DestroySprite(&gSprites[spriteId]);
+            return MAX_SPRITES;
+        }
+        TcgCardIcon_RemapItemIconToSharedPalette(itemId, iconBuffer);
+    }
+
+    CpuCopy32(iconBuffer, (void *)OBJ_VRAM0 + gSprites[spriteId].oam.tileNum * TILE_SIZE_4BPP, 0x200);
+    gSprites[spriteId].oam.paletteNum = palNum;
+    gSprites[spriteId].oam.priority = priority;
+    return spriteId;
+}
+
+void TcgCardIcon_FreeHandItemPalettes(void)
+{
+    u16 tag;
+
+    for (tag = 0; tag < TCG_ITEM_ATLAS_CARD_COUNT; tag++)
+        FreeSpritePaletteByTag(TAG_TCG_HAND_ITEM_PAL_BASE + tag);
 }
 
 void TcgCardIcon_DestroySprite(u8 spriteId)
