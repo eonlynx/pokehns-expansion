@@ -377,6 +377,7 @@ static u8 sTcgAdjustedCostCursor;
 // is preserved. Colorless costs are always preserved.
 static void TcgChallengeAdjustAttackCost(const struct TcgAttackCost *raw,
                                          u8 targetType, u8 affinityType,
+                                         bool8 requireAffinity,
                                          struct TcgAttackCost *out)
 {
     u8 replaceType = 0xFF;
@@ -400,7 +401,13 @@ static void TcgChallengeAdjustAttackCost(const struct TcgAttackCost *raw,
     if (distinct == 0)
         return;
     if (replaceType == 0xFF)
+    {
+        // An own-card attack whose cost was not the card's printed type is an
+        // off-type move: TYPE randomization must leave it untouched.
+        if (requireAffinity)
+            return;
         replaceType = firstType;
+    }
     if (replaceType == targetType)
         return;
 
@@ -417,6 +424,7 @@ void TcgChallenges_GetAttackCostValue(const struct TcgCardInfo *info, u8 slot,
     u8 targetType;
     u8 affinityType;
     bool8 randomMoves;
+    bool8 swapped;
     bool8 adjust;
     u8 sourceSlot = slot;
     const struct TcgCardInfo *source;
@@ -433,8 +441,6 @@ void TcgChallenges_GetAttackCostValue(const struct TcgCardInfo *info, u8 slot,
     target = &targetCopy;
     targetType = TcgChallenges_GetCardEnergyType(target);
     randomMoves = Tcg_IsModeEnabled() && TcgChallengeSettings()->tx_Random_Moves;
-    adjust = Tcg_IsModeEnabled()
-          && (randomMoves || targetType != target->energyType);
     source = TcgChallengeAttackInfo(target, slot, &sourceSlot);
     raw = (source != NULL)
         ? ((sourceSlot == 0) ? &source->move1Cost : &source->move2Cost)
@@ -444,17 +450,21 @@ void TcgChallenges_GetAttackCostValue(const struct TcgCardInfo *info, u8 slot,
         *out = zero;
         return;
     }
+    swapped = randomMoves && source != NULL && source->cardId != target->cardId;
+    adjust = Tcg_IsModeEnabled()
+          && (swapped || targetType != target->energyType);
     if (!adjust)
     {
         *out = *raw;
         return;
     }
 
-    // With a swapped attack, the attack's original card type is its affinity.
-    // Without a move swap, the card's own printed type is the affinity.
-    affinityType = (randomMoves && source != NULL)
-        ? source->energyType : target->energyType;
-    TcgChallengeAdjustAttackCost(raw, targetType, affinityType, out);
+    // A swapped attack is retyped toward the target card's effective type.
+    // An own-card attack is retyped only when its cost actually used the
+    // card's printed type; off-type moves keep their original energy.
+    affinityType = swapped ? source->energyType : target->energyType;
+    TcgChallengeAdjustAttackCost(raw, targetType, affinityType,
+                                 !swapped, out);
 }
 
 const struct TcgAttackCost *TcgChallenges_GetAttackCost(const struct TcgCardInfo *info, u8 slot)
@@ -465,6 +475,7 @@ const struct TcgAttackCost *TcgChallenges_GetAttackCost(const struct TcgCardInfo
     u8 targetType;
     u8 affinityType;
     bool8 randomMoves;
+    bool8 swapped;
     bool8 needsAdjust;
     u8 sourceSlot = slot;
     const struct TcgCardInfo *source;
@@ -476,20 +487,21 @@ const struct TcgAttackCost *TcgChallenges_GetAttackCost(const struct TcgCardInfo
     target = &targetCopy;
     targetType = TcgChallenges_GetCardEnergyType(target);
     randomMoves = Tcg_IsModeEnabled() && TcgChallengeSettings()->tx_Random_Moves;
-    needsAdjust = Tcg_IsModeEnabled()
-        && (randomMoves || targetType != target->energyType);
     source = TcgChallengeAttackInfo(target, slot, &sourceSlot);
     if (source == NULL)
         return NULL;
     raw = (sourceSlot == 0) ? &source->move1Cost : &source->move2Cost;
+    swapped = randomMoves && source->cardId != target->cardId;
+    needsAdjust = Tcg_IsModeEnabled()
+        && (swapped || targetType != target->energyType);
     if (!needsAdjust)
         return raw;
 
-    affinityType = (randomMoves && source != NULL)
-        ? source->energyType : target->energyType;
+    affinityType = swapped ? source->energyType : target->energyType;
     buffer = &sTcgAdjustedAttackCosts[sTcgAdjustedCostCursor];
     sTcgAdjustedCostCursor = (sTcgAdjustedCostCursor + 1) % TCG_ADJUSTED_COST_SLOTS;
-    TcgChallengeAdjustAttackCost(raw, targetType, affinityType, buffer);
+    TcgChallengeAdjustAttackCost(raw, targetType, affinityType,
+                                 !swapped, buffer);
     return buffer;
 }
 

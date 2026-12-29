@@ -7009,9 +7009,9 @@ static void TestTcgChallengeRulesInHost(void)
                     nonColorless += cost.energyCount[t];
             Check(targetType < NUM_ENERGY_TYPES
                && nonColorless == 1
-               && cost.energyCount[targetType] == 1
+               && cost.energyCount[ENERGY_FIRE] == 1
                && cost.energyCount[ENERGY_COLORLESS] == 1,
-                  "randomized card type retypes non-Colorless attack costs while preserving Colorless");
+                  "off-type attack costs stay unchanged when TYPE randomization changes the card type");
         }
 
         // Multi-type cost: the card's original type is the one replaced;
