@@ -115,6 +115,8 @@ struct TcgSaveData
     u8 cardCounts[TCG_SAVE_CARD_COUNT_BYTES];
     u8 battleStats[TCG_SAVE_BATTLE_STATS_BYTES];
     u16 quickSwapDecks[TCG_QUICK_SWAP_SLOTS];
+    u32 shinySeed;
+    u8 shinyRatioMode;
 };
 
 struct ChallengeSettings

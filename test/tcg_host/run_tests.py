@@ -34,6 +34,7 @@ HOST_SOURCES = [
     "src/tcg_flow.c",
     "src/tcg_attack_rules.c",
     "src/tcg_save.c",
+    "src/tcg_shiny.c",
     "src/tcg_world.c",
     "src/tcg_challenges.c",
     "src/tcg_text.c",

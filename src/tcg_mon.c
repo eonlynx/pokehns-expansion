@@ -2,6 +2,7 @@
 #include "tcg.h"
 #include "tcg_challenges.h"
 #include "tcg_mon.h"
+#include "tcg_shiny.h"
 #include "pokemon.h"
 #include "string_util.h"
 #include "constants/characters.h"
@@ -107,9 +108,8 @@ void CreateTempMonFromCardId(struct Pokemon *mon, u16 cardId)
     mon->box.isBadEgg = FALSE;
     mon->box.isEgg = FALSE;
 
-    if (info->isRareShiny)
     {
-        bool32 isShiny = TRUE;
+        bool32 isShiny = (info->isRareShiny || TcgShiny_IsCardShiny(cardId)) ? TRUE : FALSE;
         SetMonData(mon, MON_DATA_IS_SHINY, &isShiny);
     }
 

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "tcg.h"
+#include "tcg_shiny.h"
 #include "tcg_world.h"
 #include "tcg_mon.h"
 #include "tcg_hand.h"
@@ -891,6 +892,9 @@ void InitTcgSaveData(void)
     for (u32 i = 0; i < TCG_QUICK_SWAP_SLOTS; i++)
         save->quickSwapDecks[i] = 0;
     TcgSave_ClearCardCounts();
+    TcgShiny_InitForNewGame(gSaveBlock3Ptr != NULL
+        ? gSaveBlock3Ptr->challengeSettings.tx_Features_ShinyChance
+        : TCG_SHINY_DEFAULT_RATIO);
 }
 
 u16 GetCardIdFromSpecies(u16 species)
@@ -953,27 +957,35 @@ void TcgWild_PrepareEnemyForBattle(void)
 
 u16 GetRandomCardIdFromSpecies(u16 species)
 {
+    u32 totalWeight = 0;
+    u32 roll;
+    u16 i;
+
     if (species == SPECIES_NONE)
         return 0;
 
-    u32 totalWeight = 0;
-    for (u16 i = 1; i <= gTcgCardCount; i++)
+    for (i = 1; i <= gTcgCardCount; i++)
     {
-        if (gTcgCards[i].species == species && gTcgCards[i].encounterWeight > 0)
-            totalWeight += gTcgCards[i].encounterWeight;
+        if (gTcgCards[i].species == species)
+            totalWeight += TcgShiny_GetCardWeight(i);
     }
 
     if (totalWeight == 0)
         return GetCardIdFromSpecies(species);
 
-    u32 roll = Random() % totalWeight;
-    for (u16 i = 1; i <= gTcgCardCount; i++)
+    roll = Random() % totalWeight;
+    for (i = 1; i <= gTcgCardCount; i++)
     {
-        if (gTcgCards[i].species != species || gTcgCards[i].encounterWeight == 0)
+        u16 weight;
+
+        if (gTcgCards[i].species != species)
             continue;
-        if (roll < gTcgCards[i].encounterWeight)
+        weight = TcgShiny_GetCardWeight(i);
+        if (weight == 0)
+            continue;
+        if (roll < weight)
             return i;
-        roll -= gTcgCards[i].encounterWeight;
+        roll -= weight;
     }
 
     return GetCardIdFromSpecies(species);

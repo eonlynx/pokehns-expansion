@@ -429,6 +429,10 @@ struct TcgSaveData
     u8 cardCounts[TCG_SAVE_CARD_COUNT_BYTES];
     u8 battleStats[TCG_SAVE_BATTLE_STATS_BYTES];
     u16 quickSwapDecks[TCG_QUICK_SWAP_SLOTS];
+    // Per-run deterministic shiny identity. Only these two values are saved;
+    // the shiny card set is derived from seed+mode and the live card catalog.
+    u32 shinySeed;
+    u8 shinyRatioMode;         // high nibble validity marker, low nibble mode
 };
 
 struct SaveBlock3

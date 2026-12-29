@@ -1,6 +1,7 @@
 #include "global.h"
 #include "bg.h"
 #include "event_data.h"
+#include "tcg_shiny.h"
 #include "gpu_regs.h"
 #include "international_string_util.h"
 #include "list_menu.h"
@@ -432,6 +433,13 @@ static const u8 *const sDesc_Next[] = {
 // TCG-mode wording. These replace only the displayed labels/descriptions when
 // Tcg_IsModeEnabled() is true; the original no-TCG strings stay untouched.
 // -----------------------------------------------------------------------------
+static const u8 *const sDescTcg_ShinyChance[] = {
+    COMPOUND_STRING("Classic: about 1.4% of the card\npool is SHINY this save. Default."),
+    COMPOUND_STRING("About 2.6% of the card pool\nis SHINY this save."),
+    COMPOUND_STRING("About 4.8% of the card pool\nis SHINY this save."),
+    COMPOUND_STRING("About 10% of the card pool\nis SHINY this save."),
+    COMPOUND_STRING("About 18.5% of the card pool\nis SHINY this save."),
+};
 static const u8 *const sDescTcg_SurvivePoison[] = {
     COMPOUND_STRING("Poison can reduce your Active\nto 0 HP as usual."),
     COMPOUND_STRING("Poison never drops your Active\nbelow 1 HP."),
@@ -777,6 +785,7 @@ static const struct ChallengeMenuItem sTabItems_Features[] = {
         .descriptions = sDesc_ShinyChance,
         .numChoices   = 5,
         .choiceNames  = sChoices_ShinyChance,
+        .tcgDescriptions = sDescTcg_ShinyChance,
     },
     [ITEM_FEATURES_SHINY_COLOR] = {
         .name         = COMPOUND_STRING("ALT SHINY"),
@@ -1402,8 +1411,6 @@ static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)
         default:
             return FALSE;
         }
-    case TAB_FEATURES:
-        return itemIndex == ITEM_FEATURES_SHINY_CHANCE;
     case TAB_NUZLOCKE:
         switch (itemIndex)
         {
@@ -2576,8 +2583,9 @@ void ChallengeMenu_SanitizeForTcg(void)
     cs->optionStyle = 0;
     cs->genOneRecharge = 0;
 
-    // FEATURES
-    cs->tx_Features_ShinyChance = 0;
+    // FEATURES: SHINY CHANCE is a TCG-supported challenge setting; keep it
+    // and sync it into the save's deterministic shiny ratio.
+    TcgShiny_SyncFromChallengeSettings();
 
     // NUZLOCKE
     cs->tx_Nuzlocke_ShinyClause = 0;

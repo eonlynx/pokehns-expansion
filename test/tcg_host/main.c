@@ -16,6 +16,7 @@
 #include "tcg_attack_rules.h"
 #include "tcg_turn.h"
 #include "tcg_world.h"
+#include "tcg_shiny.h"
 #include "pokemon.h"
 #include "item.h"
 #include "random.h"
@@ -244,9 +245,21 @@ const struct TcgCardInfo *GetTcgCardInfo(u16 cardId)
         info->species = SPECIES_KOFFING;
         info->energyType = ENERGY_GRASS;
         break;
+    case CARD_SENTRET:
+        // Surrogate/fallback card: Pokemon type, but not part of the
+        // obtainable encounter pool.
+        info->cardType = CARD_TYPE_POKEMON_BASIC;
+        info->species = SPECIES_SENTRET;
+        info->energyType = ENERGY_COLORLESS;
+        break;
     default:
         break;
     }
+    if (cardId != CARD_SENTRET
+     && (info->cardType == CARD_TYPE_POKEMON_BASIC
+      || info->cardType == CARD_TYPE_POKEMON_STAGE1
+      || info->cardType == CARD_TYPE_POKEMON_STAGE2))
+        info->encounterWeight = 50;
     return info;
 }
 
@@ -7546,6 +7559,197 @@ static void TestTcgChallengeRulesInHost(void)
     sSaveBlock3 = saved;
 }
 
+static void TestTcgDeterministicShinySystemInHost(void)
+{
+    u16 poolCards;
+    u16 poolSpecies;
+    u16 quota;
+    u32 seedA = 0x12345678u;
+    u32 seedB = 0x87654321u;
+    u32 sigA;
+    u32 sigB;
+    u16 shinyId = 0;
+    u16 normalId = 0;
+    u16 id;
+
+    Check(TcgShiny_GetQuota(TCG_SHINY_RATIO_8192, 381) >= 4
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_8192, 381) <= 6
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_4096, 381) >= 8
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_4096, 381) <= 12
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_2048, 381) >= 15
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_2048, 381) <= 22
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_1024, 381) >= 30
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_1024, 381) <= 45
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_512, 381) >= 60
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_512, 381) <= 80,
+          "TCG shiny quotas match the reference 381-card pool bands");
+    Check(TcgShiny_GetQuota(TCG_SHINY_RATIO_8192, 900) >= 11
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_8192, 900) <= 14
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_4096, 900) >= 20
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_4096, 900) <= 28
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_2048, 900) >= 36
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_2048, 900) <= 52
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_1024, 900) >= 72
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_1024, 900) <= 108
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_512, 900) >= 144
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_512, 900) <= 190,
+          "TCG shiny quotas scale from total_cards for future 900-card pools");
+    Check(TcgShiny_GetQuota(TCG_SHINY_RATIO_8192, 10) == 4
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_8192, 2) == 2
+       && TcgShiny_GetQuota(TCG_SHINY_RATIO_8192, 0) == 0,
+          "TCG shiny quota enforces the four-card floor and clamps tiny pools");
+    Check(TcgShiny_HashCard(seedA, 1) == TcgShiny_HashCard(seedA, 1)
+       && TcgShiny_HashCard(seedA, 1) != TcgShiny_HashCard(seedB, 1)
+       && TcgShiny_HashCard(seedA, 1) != TcgShiny_HashCard(seedA, 2),
+          "TCG shiny card hash is deterministic and depends on seed and card ID");
+
+    memset(&sSaveBlock3, 0, sizeof(sSaveBlock3));
+    Tcg_EnsureSaveData();
+    TcgMode_SetEnabled(TRUE);
+    Check(TcgShiny_GetSeed() != 0 && TcgShiny_GetRatioMode() == TCG_SHINY_DEFAULT_RATIO,
+          "a TCG save initializes a non-zero shiny seed and 1/8192 default mode");
+
+    poolCards = TcgShiny_GetPoolCardCount();
+    poolSpecies = TcgShiny_GetPoolSpeciesCount();
+    Check(poolCards == 15 && poolSpecies == 13,
+          "TCG shiny pool counts derive from the live catalog, excluding Trainers and encounterWeight-0 fallbacks");
+    Check(!TcgShiny_IsCardShiny(CARD_BILLS_TELEPORTER)
+       && !TcgShiny_IsCardShiny(CARD_SENTRET),
+          "Trainer cards and fallback/surrogate cards can never be shiny");
+
+    TcgSave_Get()->shinySeed = seedA;
+    TcgShiny_SetRatioMode(TCG_SHINY_RATIO_8192);
+    quota = TcgShiny_GetQuota(TCG_SHINY_RATIO_8192, poolCards);
+    {
+        u16 shinyCount = 0;
+        u16 seenSpecies[32];
+        u16 seenCount = 0;
+        bool8 speciesCapOk = TRUE;
+
+        sigA = 0;
+        for (id = 1; id <= gTcgCardCount; id++)
+        {
+            if (!TcgShiny_IsCardShiny(id))
+                continue;
+            shinyCount++;
+            sigA = sigA * 31u + id;
+            if (shinyId == 0)
+                shinyId = id;
+            {
+                u16 species = GetTcgCardInfo(id)->species;
+                u16 s;
+                bool8 duplicate = FALSE;
+
+                for (s = 0; s < seenCount; s++)
+                    if (seenSpecies[s] == species)
+                        duplicate = TRUE;
+                if (duplicate)
+                    speciesCapOk = FALSE;
+                else if (seenCount < ARRAY_COUNT(seenSpecies))
+                    seenSpecies[seenCount++] = species;
+            }
+        }
+        Check(shinyCount == quota,
+              "deterministic selection marks exactly the quota number of pool cards");
+        Check(speciesCapOk,
+              "deterministic selection respects the per-species shiny ceiling");
+    }
+    Check(TcgShiny_IsCardShiny(shinyId) && shinyId != 0,
+          "a shiny card ID stays shiny across repeated evaluations in the same save");
+    for (id = 1; id <= gTcgCardCount; id++)
+    {
+        if (TcgShiny_IsCardShiny(id))
+            continue;
+        if (TcgShiny_GetCardWeight(id) > 0)
+        {
+            normalId = id;
+            break;
+        }
+    }
+    Check(normalId != 0 && TcgShiny_GetCardWeight(normalId) == 50 * TCG_SHINY_WEIGHT_NORMAL,
+          "normal cards keep their full encounterWeight (scaled x4 internally)");
+    TcgSave_ClearCardCounts();
+    Check(TcgShiny_GetCardWeight(shinyId) == 50 * TCG_SHINY_WEIGHT_UNSEEN,
+          "an unseen shiny card uses half of a normal card's encounter weight");
+    TcgSave_AddCard(shinyId, 1);
+    Check(TcgShiny_GetCardWeight(shinyId) == 50 * TCG_SHINY_WEIGHT_SEEN,
+          "registering a shiny card halves that species' shiny weight again without zeroing it");
+
+    TcgSave_Get()->shinySeed = seedB;
+    TcgShiny_SetRatioMode(TCG_SHINY_RATIO_8192);
+    sigB = 0;
+    for (id = 1; id <= gTcgCardCount; id++)
+        if (TcgShiny_IsCardShiny(id))
+            sigB = sigB * 31u + id;
+    Check(sigA != sigB,
+          "a different save seed produces a different deterministic shiny set");
+    TcgSave_Get()->shinySeed = seedA;
+    TcgShiny_SetRatioMode(TCG_SHINY_RATIO_8192);
+    {
+        u32 sigAgain = 0;
+
+        for (id = 1; id <= gTcgCardCount; id++)
+            if (TcgShiny_IsCardShiny(id))
+                sigAgain = sigAgain * 31u + id;
+        Check(sigAgain == sigA,
+              "restoring seed and mode reproduces the exact same shiny set");
+    }
+
+    TcgSave_Get()->shinySeed = 0;
+    TcgSave_Get()->shinyRatioMode = 0;
+    sSaveBlock3.challengeSettings.tx_Features_ShinyChance = TCG_SHINY_RATIO_512;
+    TcgShiny_EnsureInitialized();
+    Check(TcgShiny_GetSeed() != 0
+       && TcgShiny_GetRatioMode() == TCG_SHINY_RATIO_512
+       && (TcgSave_Get()->shinyRatioMode & 0xF0) == 0xA0,
+          "legacy saves with no shiny fields initialize lazily from the challenge setting");
+    sSaveBlock3.challengeSettings.tx_Features_ShinyChance = TCG_SHINY_RATIO_2048;
+    TcgShiny_SyncFromChallengeSettings();
+    Check(TcgShiny_GetRatioMode() == TCG_SHINY_RATIO_2048,
+          "saving Challenge settings updates the persisted TCG shiny ratio mode");
+
+    {
+        char *tcg = ReadSourceFile("src/tcg.c");
+        char *tcgMon = ReadSourceFile("src/tcg_mon.c");
+        char *menu = ReadSourceFile("src/challenge_menu.c");
+        char *newGame = ReadSourceFile("src/new_game.c");
+        char *saveSrc = ReadSourceFile("src/tcg_save.c");
+        char *globalH = ReadSourceFile("include/global.h");
+
+        Check(tcg != NULL && strstr(tcg, "totalWeight += TcgShiny_GetCardWeight(i);") != NULL
+           && strstr(tcg, "roll = Random() % totalWeight;") != NULL,
+              "species -> card selection uses the deterministic shiny-aware relative weights");
+        Check(tcgMon != NULL
+           && strstr(tcgMon, "bool32 isShiny = (info->isRareShiny || TcgShiny_IsCardShiny(cardId)) ? TRUE : FALSE;") != NULL
+           && strstr(tcgMon, "SetMonData(mon, MON_DATA_IS_SHINY, &isShiny);") != NULL,
+              "every card instance derives its shiny state from the deterministic card membership");
+        Check(menu != NULL
+           && strstr(menu, "static const u8 *const sDescTcg_ShinyChance[] = {") != NULL
+           && strstr(menu, "TcgShiny_SyncFromChallengeSettings();") != NULL
+           && strstr(menu, "cs->tx_Features_ShinyChance = 0;") == NULL
+           && strstr(menu, "return itemIndex == ITEM_FEATURES_SHINY_CHANCE;") == NULL,
+              "SHINY CHANCE is visible in TCG Challenges, has TCG wording, and is preserved on save");
+        Check(newGame != NULL
+           && strstr(newGame, "gSaveblock3.challengeSettings.tx_Features_ShinyChance     = 0;") != NULL,
+              "the default Challenge setting remains the classic 1/8192 label");
+        char *initSrc = ReadSourceFile("src/tcg.c");
+
+        Check(initSrc != NULL && strstr(initSrc, "TcgShiny_InitForNewGame(") != NULL
+           && globalH != NULL
+           && strstr(globalH, "u32 shinySeed;") != NULL
+           && strstr(globalH, "u8 shinyRatioMode;") != NULL,
+              "new games persist only the shiny seed and ratio mode inside TcgSaveData");
+        free(initSrc);
+
+        free(tcg);
+        free(tcgMon);
+        free(menu);
+        free(newGame);
+        free(saveSrc);
+        free(globalH);
+    }
+}
+
 static void TestTcgChallengeIntegrationIsolationInHost(void)
 {
     char *tcgSrc = ReadSourceFile("src/tcg.c");
@@ -7612,8 +7816,10 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
            && strstr(menuSrc, "case ITEM_MODE_GEN_ONE_RECHARGE:\n            return TRUE;") != NULL
            && strstr(menuSrc, "case ITEM_DIFFICULTY_LESS_ESCAPES:\n            return TRUE;") == NULL
            && strstr(menuSrc, "return itemIndex == ITEM_CHALLENGES_BST_EQUALIZER;") != NULL
+           && strstr(menuSrc, "return itemIndex == ITEM_FEATURES_SHINY_CHANCE;") == NULL
+           && strstr(menuSrc, ".tcgDescriptions = sDescTcg_ShinyChance,") != NULL
            && strstr(menuSrc, ".tcgDescriptions = sDescTcg_LessEscapes,") != NULL,
-              "TCG mode hides exactly the unsupported challenge rows, keeps LESS ESCAPES visible and shows its TCG wording");
+              "TCG mode hides exactly the unsupported challenge rows, keeps SHINY CHANCE and LESS ESCAPES visible with TCG wording");
         Check(strstr(menuSrc, ".tcgName      = COMPOUND_STRING(\"PRIZE LIMIT\"),") != NULL
            && strstr(menuSrc, ".tcgName      = COMPOUND_STRING(\"POWERS\"),") == NULL
            && strstr(menuSrc, "COMPOUND_STRING(\"ABILITIES\"),") != NULL
@@ -7734,6 +7940,7 @@ int main(void)
     RUN_TEST(TestTcgSafariAndWildFleeInHost);
     RUN_TEST(TestTcgItemIconMappingInHost);
     RUN_TEST(TestTcgChallengeRulesInHost);
+    RUN_TEST(TestTcgDeterministicShinySystemInHost);
     RUN_TEST(TestTcgChallengeIntegrationIsolationInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
