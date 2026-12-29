@@ -9305,6 +9305,109 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
     free(fieldPoisonSrc);
 }
 
+static void TestTcgBattleUiV2InHost(void)
+{
+    char *uiHeader = ReadSourceFile("include/tcg_battle_ui.h");
+    char *ui = ReadSourceFile("src/tcg_battle_ui.c");
+    char *battleInterface = ReadSourceFile("src/battle_interface.c");
+    char *battleAnimMons = ReadSourceFile("src/battle_anim_mons.c");
+    char *player = ReadSourceFile("src/battle_controller_player.c");
+    char *battleBg = ReadSourceFile("src/battle_bg.c");
+    char *battleMain = ReadSourceFile("src/battle_main.c");
+    char *battleAnim = ReadSourceFile("src/battle_anim.c");
+    char *tcgVisual = ReadSourceFile("src/tcg_visual.c");
+    char *summary = ReadSourceFile("src/pokemon_summary_screen.c");
+    char *tcgMessage = ReadSourceFile("src/tcg_message.c");
+
+    Check(uiHeader != NULL && ui != NULL && battleInterface != NULL
+       && battleAnimMons != NULL && player != NULL && battleBg != NULL
+       && battleMain != NULL && battleAnim != NULL && tcgVisual != NULL
+       && summary != NULL && tcgMessage != NULL,
+          "TCG battle UI v2 sources are readable by the host harness");
+
+    if (uiHeader == NULL || ui == NULL || battleInterface == NULL
+     || battleAnimMons == NULL || player == NULL || battleBg == NULL
+     || battleMain == NULL || battleAnim == NULL || tcgVisual == NULL
+     || summary == NULL || tcgMessage == NULL)
+        return;
+
+    Check(strstr(uiHeader, "#define TCG_BATTLE_UI_SHIFT_Y       18") != NULL
+       && strstr(uiHeader, "#define TCG_BENCH_BAND_H            30") != NULL
+       && strstr(uiHeader, "#define TCG_BATTLE_SCENE_TOP        TCG_BENCH_BAND_H") != NULL
+       && strstr(uiHeader, "#define TCG_BATTLE_SCENE_BOTTOM     (DISPLAY_HEIGHT - TCG_BENCH_BAND_H)") != NULL,
+          "TCG battle UI defines the 18 px shift and 30 px bench bands");
+
+    Check(strstr(battleInterface, "if (TcgBattleUi_IsShiftedBattle())\n        *y += TCG_BATTLE_UI_SHIFT_Y;") != NULL
+       && strstr(battleAnimMons, "retVal += TCG_BATTLE_UI_SHIFT_Y;") != NULL
+       && strstr(battleAnimMons, "y += TCG_BATTLE_UI_SHIFT_Y;") != NULL
+       && strstr(battleInterface, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n        return BATTLE_COORDS_SINGLES;") != NULL,
+          "TCG active healthboxes, battlers and coordinates use singles shifted by 18 px");
+
+    Check(strstr(battleInterface, "if (IsDoubleBattle() || (gBattleTypeFlags & BATTLE_TYPE_SAFARI))\n        return;") != NULL
+       && strstr(battleInterface, "if (TcgBattleUi_IsShiftedBattle())\n    {\n        for (u8 side = 0; side < NUM_BATTLE_SIDES; side++)") != NULL
+       && strstr(ui, "(side == B_SIDE_OPPONENT && Tcg_IsWildBattle() && slot > 2)") != NULL
+       && strstr(ui, "if (Tcg_IsWildBattle())\n    {\n        static const s16 sWild[2] = {70, 140};") != NULL
+       && strstr(battleInterface, "for (u8 i = 0; i < 2; i++)\n        UpdateTcgWildShortcutIcons") == NULL,
+          "TCG bench keeps three trainer slots and only two centred wild shortcut slots while vanilla doubles stay untouched");
+
+    Check(strstr(ui, "enum Move move = TcgChallenges_GetAttackMove(info, i);\n        if (move == MOVE_NONE || move == MOVE_RETREAT)\n            continue;") != NULL
+       && strstr(player, "if (move == MOVE_RETREAT)\n            {\n                PlaySE(SE_FAILURE);\n                return;\n            }") == NULL
+       && strstr(summary, "if (move == MOVE_RETREAT)\n            {\n                mName = sText_CardRetreat;") != NULL
+       && strstr(summary, "if (move == MOVE_RETREAT)\n                {\n                    desc = sText_CardRetreatDescription;") != NULL,
+          "MOVE_RETREAT is filtered from TCG battle card rows but still rendered in the Pokemon Summary");
+
+    Check(strstr(player, "TcgBattleUi_SetCardActions(3, TRUE);") != NULL
+       && strstr(player, "TcgBattleUi_SetCardActions(2, FALSE);") != NULL
+       && strstr(player, "bool8 playEnabled = info != NULL\n                && TcgChallenges_GetCardPowerId(info) != 0\n                && TcgPlayer_PowerUsableAtSlot(slot);") != NULL
+       && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, playEnabled);") != NULL
+       && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);") != NULL
+       && strstr(ui, "sTcgUi.cardActionCount = allowRetreat ? TCG_CARD_ACTION_COUNT : TCG_CARD_ACTION_ATTACH;") != NULL
+       && strstr(ui, "if (action == TCG_CARD_ACTION_PLAY) { *out = sText_ActionPlay; return 1; }") != NULL
+       && strstr(ui, "if (action == TCG_CARD_ACTION_ATTACH) { *out = sText_ActionAttach; return 1; }") != NULL
+       && strstr(ui, "if (action == TCG_CARD_ACTION_RETREAT) { *out = sText_ActionRetreat; return 1; }") != NULL,
+          "TCG card actions map Active to Play/Attach/Retreat and Bench to Play/Attach with Play disabled without an activatable Power");
+
+    Check(strstr(ui, "sTcgUi.cardActionCount = 0;") != NULL
+       && strstr(player, "TcgBattleUi_SetCardActions(0, FALSE);") != NULL
+       && strstr(player, "if (side == B_SIDE_OPPONENT || TcgBattleUi_GetCardActionCount() == 0)\n    {\n        PlaySE(SE_SELECT);\n        TcgBattleUi_CloseCard();\n        TcgFlow_ReturnToMainMenu(battler);\n        return;\n    }") != NULL,
+          "rival cards are inspect-only and close back to the board");
+
+    Check(strstr(ui, "void TcgBattleUi_UpdateBlend(void)") != NULL
+       && strstr(ui, "BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT2_BG0") != NULL
+       && strstr(ui, "BLDALPHA_BLEND(6, 10)") != NULL
+       && strstr(battleBg, "tcgTemplates[B_WIN_MSG].tilemapLeft = 1;") != NULL
+       && strstr(battleBg, "tcgTemplates[B_WIN_MSG].tilemapTop = 9;") != NULL
+       && strstr(battleBg, "tcgTemplates[B_WIN_MSG].width = 20;") != NULL
+       && strstr(battleBg, "tcgTemplates[B_WIN_MSG].height = 4;") != NULL
+       && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0HOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_X);") != NULL
+       && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0VOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_Y);") != NULL,
+          "TCG message overlay is a translucent 20x4 tile box at the left under the rival healthbox with no BG0 vertical paging");
+
+    Check(strstr(battleBg, "#define TCG_BG_DARK_PAL_BANK 6") != NULL
+       && strstr(battleBg, "TcgBattleBg_DarkenColor") != NULL
+       && strstr(battleBg, "LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 3 * PLTT_SIZE_4BPP);") != NULL
+       && strstr(battleBg, "for (row = 29; row < 32; row++)") != NULL
+       && strstr(battleBg, "TCG_BG_BOTTOM_BAND_FIRST_ROW 14") != NULL
+       && strstr(battleBg, "TCG_BG_BOTTOM_BAND_LAST_ROW 17") != NULL
+       && strstr(battleBg, "void TcgBattleBg_ApplyLayout(void)\n{\n    const void *tileset, *tilemap, *palette;") != NULL
+       && strstr(battleBg, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))\n        return;\n    sTcgAnimBackdropActive = FALSE;") != NULL,
+          "TCG background expands 18 px above and 30 px below with darkened band palettes for legacy, modern and HNS environments");
+
+    Check(strstr(battleMain, "SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y));") != NULL
+       && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleBg_SetAnimBackdrop(TRUE);") != NULL
+       && strstr(tcgVisual, "DrawMainBattleBackground();\n    TcgBattleBg_ApplyLayout();") != NULL
+       && strstr(tcgVisual, "LoadBattleTextboxAndBackground();\n    TcgBattleBg_ApplyLayout();") != NULL
+       && strstr(battleMain, "WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR") != NULL
+       && strstr(battleMain, "gBattle_WIN0H == 0 && gBattle_WIN0V == 0\n     && gBattle_WIN1H == 0 && gBattle_WIN1V == 0") != NULL
+       && strstr(tcgVisual, "gBattle_WIN0H = 0;\n        gBattle_WIN0V = 0;\n        gBattle_WIN1H = 0;\n        gBattle_WIN1V = 0;") != NULL,
+          "TCG shifts BG3 in VBlank, clips BG1/BG2 effect layers to y=30..129 and restores the expanded background after animations");
+
+    Check(strstr(tcgMessage, "#include \"tcg_battle_ui.h\"") != NULL
+       && strstr(tcgMessage, "TcgBattleUi_LoadCardPalette();\n        TcgBattleUi_UpdateBlend();") != NULL
+       && strstr(tcgVisual, "TcgUi_RestoreBattlePalettes();\n    TcgBattleUi_UpdateBlend();") != NULL,
+          "TCG palette and blend restore paths reapply the card palette and translucent overlay after messages and animations");
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -9358,6 +9461,7 @@ int main(void)
     RUN_TEST(TestTcgEvolutionTurnRulesInHost);
     RUN_TEST(TestTcgEvolutionRewardsInHost);
     RUN_TEST(TestTcgChallengeIntegrationIsolationInHost);
+    RUN_TEST(TestTcgBattleUiV2InHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }
