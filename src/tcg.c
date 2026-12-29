@@ -2265,22 +2265,39 @@ void InitTcgBattleState(void)
     }
 
     // Ensure at least one Basic Pokémon is within opening 5 cards (tempDeck[0..4])
-    s32 basicIdx = -1;
-    for (u32 i = 0; i < DECK_SIZE; i++)
+    // Ensure at least one Basic Pokemon is within opening 5 cards without
+    // pinning it to the first hand slot: keep the natural shuffle if one is
+    // already there, otherwise swap one in from the deck into a random slot.
+    s32 basicInHand = -1;
+    s32 basicInDeck = -1;
+    for (u32 i = 0; i < 5; i++)
     {
         const struct TcgCardInfo *info = GetTcgCardInfo(tempDeck[i]);
         if (info && info->cardType == CARD_TYPE_POKEMON_BASIC && info->species != SPECIES_NONE && info->cardId != CARD_MYSTERIOUS_FOSSIL && info->cardId != CARD_CLEFAIRY_DOLL)
         {
-            basicIdx = i;
+            basicInHand = i;
             break;
         }
     }
-
-    if (basicIdx > 0)
+    if (basicInHand < 0)
     {
-        u16 tmp = tempDeck[0];
-        tempDeck[0] = tempDeck[basicIdx];
-        tempDeck[basicIdx] = tmp;
+        for (u32 i = 5; i < DECK_SIZE; i++)
+        {
+            const struct TcgCardInfo *info = GetTcgCardInfo(tempDeck[i]);
+            if (info && info->cardType == CARD_TYPE_POKEMON_BASIC && info->species != SPECIES_NONE && info->cardId != CARD_MYSTERIOUS_FOSSIL && info->cardId != CARD_CLEFAIRY_DOLL)
+            {
+                basicInDeck = i;
+                break;
+            }
+        }
+    }
+    if (basicInHand < 0 && basicInDeck >= 0)
+    {
+        u32 handSlot = Random() % 5;
+        u16 tmp = tempDeck[handSlot];
+
+        tempDeck[handSlot] = tempDeck[basicInDeck];
+        tempDeck[basicInDeck] = tmp;
     }
 
     // 5-card opening hand goes into TcgHand. Build both zones from the current
@@ -2437,9 +2454,10 @@ void InitTcgBattleState(void)
             }
 
             // No Basic in hand: this exchange also satisfies the opening
-            // Basic guarantee. Replace a non-Basic hand card instead.
+            // Basic guarantee. Use a random hand slot instead of always
+            // putting the Basic first.
             if (swapHandIdx < 0)
-                swapHandIdx = 0;
+                swapHandIdx = (s8)(Random() % 5);
 
             u16 displacedCard = gTcgBattleState.opponentHand[swapHandIdx];
             gTcgBattleState.opponentHand[swapHandIdx] = oppDeck.cards[preferredDeckIdx];
@@ -2455,11 +2473,12 @@ void InitTcgBattleState(void)
 
         if (activeIdx < 0 && defaultDeckIdx >= 0)
         {
-            u16 displacedCard = gTcgBattleState.opponentHand[0];
+            s8 handSlot = (s8)(Random() % 5);
+            u16 displacedCard = gTcgBattleState.opponentHand[handSlot];
 
-            gTcgBattleState.opponentHand[0] = oppDeck.cards[defaultDeckIdx];
+            gTcgBattleState.opponentHand[handSlot] = oppDeck.cards[defaultDeckIdx];
             oppDeck.cards[defaultDeckIdx] = displacedCard;
-            activeIdx = 0;
+            activeIdx = handSlot;
         }
 
         if (activeIdx < 0)

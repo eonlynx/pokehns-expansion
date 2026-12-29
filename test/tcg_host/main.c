@@ -8104,6 +8104,13 @@ static void TestTcgDeterministicShinySystemInHost(void)
         Check(tcg != NULL && strstr(tcg, "totalWeight += TcgShiny_GetCardWeight(i);") != NULL
            && strstr(tcg, "roll = Random() % totalWeight;") != NULL,
               "species -> card selection uses the deterministic shiny-aware relative weights");
+        Check(tcg != NULL
+           && strstr(tcg, "s32 basicInHand = -1;\n    s32 basicInDeck = -1;") != NULL
+           && strstr(tcg, "u32 handSlot = Random() % 5;") != NULL
+           && strstr(tcg, "swapHandIdx = (s8)(Random() % 5);") != NULL
+           && strstr(tcg, "s8 handSlot = (s8)(Random() % 5);") != NULL
+           && strstr(tcg, "if (basicIdx > 0)") == NULL,
+              "opening hands keep a natural Basic in hand and use a random slot when repairing, instead of forcing Basic to slot 0");
         Check(tcgMon != NULL
            && strstr(tcgMon, "isShiny = TcgShiny_IsCardShinyRevealed(cardId) ? TRUE : FALSE;") != NULL
            && strstr(tcgMon, "isShiny = TcgShiny_IsCardShiny(cardId) ? TRUE : FALSE;") != NULL
