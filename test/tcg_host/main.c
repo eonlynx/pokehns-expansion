@@ -6409,6 +6409,11 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(tcgSrc, "COMPOUND_STRING(\"'s HP\\nwas restored!\")") != NULL
            && strstr(tcgSrc, "COMPOUND_STRING(\"'s attack\\nwas boosted by \")") != NULL,
               "TCG healing narration uses the HnS restored-HP wording");
+        Check(strstr(tcgText, "const u8 TCG_TEXT_INTRO_FIRST_WILD[] = _(\"Coin flip: Tails! The wild\\n{B_OPPONENT_MON1_NAME} takes the 1st turn!\\p\");") != NULL
+           && strstr(tcgText, "Coin flip: Tails!\\pThe wild") == NULL
+           && strstr(tcgText, "const u8 TCG_TEXT_INTRO_FIRST_OPPONENT[] = _(\"Coin flip: Tails!\\n{B_TRAINER1_NAME_WITH_CLASS} takes the 1st turn!\\p\");") != NULL
+           && strstr(tcgText, "const u8 TCG_TEXT_INTRO_FIRST_PLAYER[] = _(\"Coin flip: Heads!\\n{B_PLAYER_NAME} takes the 1st turn!\\p\");") != NULL,
+              "first-turn Tails message is shown together with who takes the first turn, matching the Heads counterpart with a single A press");
         Check(strstr(tcgText, "const u8 TCG_TEXT_NO_EFFECT[] = _(\"But it had no effect!\");") != NULL
            && strstr(tcgSrc, "TcgEffect_ShowText(COMPOUND_STRING(\"But it had no effect!\"), deferred);") != NULL
            && strstr(tcgSrc, "ptr = StringCopy(line, COMPOUND_STRING(\"It won't have any effect\\non \"));") != NULL,
@@ -6539,7 +6544,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(tcgText, "This Ability is\\npassive.") != NULL
            && strstr(tcgText, "use its Ability!") != NULL
            && strstr(tcgText, "No valid target for\\nthis Ability!") != NULL
-           && strstr(tcgText, "The wild {B_OPPONENT_MON1_NAME}") != NULL
+           && strstr(tcgText, "Coin flip: Tails! The wild\\n{B_OPPONENT_MON1_NAME} takes the 1st turn!") != NULL
            && strstr(tcgAttackRules, "The opposing Pokémon") != NULL,
               "TCG battle text uses HnS Pokémon casing, Ability naming and wild/opposing wording");
     }
