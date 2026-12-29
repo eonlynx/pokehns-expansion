@@ -678,9 +678,9 @@ void AddBagItemIconSprite(enum Item itemId, u8 id)
                     }
                 }
             }
-            else if (cardInfo != NULL && cardInfo->equivItemId != ITEM_NONE)
+            else if (cardInfo != NULL && cardInfo->iconItemId != ITEM_NONE)
             {
-                iconItem = cardInfo->equivItemId;
+                iconItem = cardInfo->iconItemId;
                 iconSpriteId = AddItemIconSprite(id + TAG_ITEM_ICON, id + TAG_ITEM_ICON, iconItem);
             }
             else
@@ -693,8 +693,8 @@ void AddBagItemIconSprite(enum Item itemId, u8 id)
               && IsBinderBagPocket(gBagPosition.pocket))
         {
             const struct TcgCardInfo *cardInfo = GetTcgCardInfo(itemId);
-            if (cardInfo != NULL && cardInfo->equivItemId != ITEM_NONE)
-                iconItem = cardInfo->equivItemId;
+            if (cardInfo != NULL && cardInfo->iconItemId != ITEM_NONE)
+                iconItem = cardInfo->iconItemId;
             else if (cardInfo != NULL)
                 iconItem = ITEM_POKE_BALL;
             iconSpriteId = AddItemIconSprite(id + TAG_ITEM_ICON, id + TAG_ITEM_ICON, iconItem);

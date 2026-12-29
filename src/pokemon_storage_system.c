@@ -5596,7 +5596,7 @@ static void LoadDisplayMonGfx(u16 species, u32 pid, bool32 isEgg)
         if (cardInfo != NULL
          && (cardInfo->cardType == CARD_TYPE_TRAINER_ITEM || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER))
         {
-            enum Item itemId = (cardInfo->equivItemId != ITEM_NONE) ? cardInfo->equivItemId : ITEM_POKE_BALL;
+            enum Item itemId = (cardInfo->iconItemId != ITEM_NONE) ? cardInfo->iconItemId : ITEM_POKE_BALL;
             u8 decompBuffer[0x120];
             u32 ty, tx;
 
@@ -6183,7 +6183,7 @@ static bool8 ApplyTcgTrainerCardBoxIcon(struct Sprite *sprite, u16 cardId)
      || (info->cardType != CARD_TYPE_TRAINER_ITEM && info->cardType != CARD_TYPE_TRAINER_SUPPORTER))
         return FALSE;
 
-    itemId = (info->equivItemId != ITEM_NONE) ? info->equivItemId : ITEM_POKE_BALL;
+    itemId = (info->iconItemId != ITEM_NONE) ? info->iconItemId : ITEM_POKE_BALL;
     DecompressDataWithHeaderWram(GetItemIconPic(itemId), decompBuffer);
     memset(buffer4x4, 0, sizeof(buffer4x4));
     CopyItemIconPicTo4x4Buffer(decompBuffer, buffer4x4);

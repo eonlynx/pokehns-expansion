@@ -5893,11 +5893,21 @@ static void TestVanillaModeDataIsolationInHost(void)
            && strstr(vanillaItems, "Draw 2 cards") == NULL,
               "non-TCG item data restores Exp. Share and all overwritten vanilla items");
 
-        Check(tcgItems != NULL
-           && strstr(tcgItems, "[ITEM_EXP_SHARE] =") != NULL
-           && strstr(tcgItems, ".name = ITEM_NAME(\"BILL\")") != NULL
-           && strstr(tcgItems, "Draw 2 cards from\\n") != NULL,
-              "the TCG item table keeps Bill for TCG mode");
+        {
+            char *trainerCards = ReadSourceFile("src/data/tcg_cards.h");
+            Check(tcgItems != NULL
+               && strstr(tcgItems, "[ITEM_EXP_SHARE] =") != NULL
+               && strstr(tcgItems, ".name = ITEM_NAME(\"EXP. SHARE\")") != NULL
+               && strstr(tcgItems, ".name = ITEM_NAME(\"BILL\")") == NULL
+               && strstr(tcgItems, "Draw 2 cards from\\n") == NULL,
+                  "the restored TCG item table keeps vanilla Exp. Share instead of overwriting it with card text");
+            Check(trainerCards != NULL
+               && strstr(trainerCards, "sCardName_420[] = _(\"BILL\");") != NULL
+               && strstr(trainerCards, "sCardDesc_420[] = _(\"Draw 2 cards from\\nyour deck into\\nyour hand.\");") != NULL
+               && strstr(trainerCards, ".equivItemId = ITEM_MAX_POTION,\n        .iconItemId = ITEM_EXP_SHARE,") != NULL,
+                  "Bill card keeps its EXP. SHARE icon and description while converting from Max Potion");
+            free(trainerCards);
+        }
 
         Check(itemIcon != NULL && strstr(itemIcon, "gItemsInfo[") == NULL && strstr(itemIcon, "GetItemInfo(") != NULL
            && itemMenu != NULL && strstr(itemMenu, "gItemsInfo[") == NULL && strstr(itemMenu, "GetItemInfo(") != NULL
@@ -7597,16 +7607,22 @@ static void TestTcgItemIconMappingInHost(void)
     if (updater != NULL)
     {
         Check(strstr(updater, "unique_icon_overrides") == NULL
-           && strstr(updater, "Sharing an iconPic\n    # with a different palette is valid and required") != NULL
-           && strstr(updater, "Ether/Max Ether/Elixir/Max Elixir all use\n    # gItemIcon_Ether") != NULL,
-              "the item/TGC synchronizer preserves vanilla iconPic/iconPalette instead of forcing unique icon pictures");
+           && strstr(updater, "TcgCardInfo; overworld items stay vanilla") != NULL
+           && strstr(updater, "TCG_CARD_SOURCE:") != NULL
+           && strstr(updater, "def update_items_content(items_content, use_tcg_pockets):") != NULL,
+              "the item/TGC synchronizer leaves vanilla item rows untouched and reports the 1:1 card-source assignment");
+        if (cardIcons != NULL)
+            Check(strstr(cardIcons, "info->iconItemId") != NULL
+               && strstr(cardIcons, "info->equivItemId") == NULL,
+                  "Trainer card icons use the preserved iconItemId instead of the conversion source item");
     }
 
     if (audit != NULL)
     {
         Check(strstr(audit, "Distinct Trainer cards may share an iconPic when their iconPalette\n        # differs") != NULL
-           && strstr(audit, "Expected one unique equivalent item per Trainer") != NULL,
-              "the TCG audit requires unique equivalent item matches, not unique icon pictures");
+           && strstr(audit, "Expected 50 unique item-sourced cards, found ") != NULL
+           && strstr(audit, "forbidden real item as conversion source") != NULL,
+              "the TCG audit requires unique 1:1 source items and rejects real field items as conversion sources");
     }
 
     if (cardIcons != NULL && itemIcons != NULL)
@@ -9108,11 +9124,12 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
     if (tcgSrc != NULL && tcgCardDataSrc != NULL)
     {
         Check(strstr(tcgSrc, "case ITEM_ESCAPE_ROPE:\n        return CARD_SWITCH;") == NULL
+           && strstr(tcgSrc, "switch (itemId)\n    {\n    case ITEM_POKE_DOLL:") == NULL
            && strstr(tcgCardDataSrc, ".equivItemId = ITEM_ESCAPE_ROPE,") == NULL
            && strstr(tcgCardDataSrc, ".equivItemId = ITEM_REPEL,") == NULL
            && strstr(tcgCardDataSrc, ".equivItemId = ITEM_SUPER_REPEL,") == NULL
-           && strstr(tcgCardDataSrc, "        .name = sCardName_410,\n        .species = SPECIES_NONE,\n        .preEvoSpecies = SPECIES_NONE,\n        .equivItemId = ITEM_EJECT_BUTTON,") != NULL,
-              "no card mapping or fallback converts Escape Rope/Repels; Switch is paired with Eject Button instead");
+           && strstr(tcgCardDataSrc, "        .name = sCardName_410,\n        .species = SPECIES_NONE,\n        .preEvoSpecies = SPECIES_NONE,\n        .equivItemId = ITEM_CARBOS,\n        .iconItemId = ITEM_EJECT_BUTTON,") != NULL,
+              "the rank mapping is strictly 1:1 and converts neither Escape Rope nor Repels; Switch keeps its Eject Button icon but converts from Carbos");
     }
 
     if (playerSrc != NULL)

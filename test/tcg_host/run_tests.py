@@ -433,10 +433,8 @@ def verify_tcg_card_name_dedup():
                         f"ERROR: card {cid} keeps duplicate species name {display!r}; use .name = NULL"
                     )
             item = items.get(item_const)
-            if item and item.get("name") and can_use_item_name(item_const, display, items):
-                raise SystemExit(
-                    f"ERROR: card {cid} keeps duplicate item name {display!r}; use .name = NULL"
-                )
+            # Explicit Trainer-card presentation is allowed to match its source
+            # item name now that overworld items keep vanilla metadata.
 
     all_symbols = set(raw_names) | set(aliases)
     unused_symbols = sorted(all_symbols - used_symbols)
@@ -458,8 +456,14 @@ def verify_tcg_card_name_dedup():
             raise SystemExit(f"ERROR: card {cid} does not derive expected Nidoran glyph {glyph}")
     if not {297, 298, 567, 625}.issubset(species_derived_ids):
         raise SystemExit("ERROR: Mr. Mime/Mr. Rime/Sirfetch'd cards must derive canonical uppercase species names")
-    if not {382, 383, 387, 399, 407}.issubset(item_derived_ids):
-        raise SystemExit("ERROR: mapped Trainer/special cards must derive item names")
+    if item_derived_ids:
+        raise SystemExit(
+            "ERROR: Trainer/special cards must keep explicit names after item-table restoration: "
+            f"{sorted(item_derived_ids)[:8]}"
+        )
+    missing_trainer_names = [cid for cid in range(382, 432) if cid not in explicit_names]
+    if missing_trainer_names:
+        raise SystemExit(f"ERROR: Trainer cards missing explicit names: {missing_trainer_names[:8]}")
     if explicit_names.get(384) != "ENERGY REMOVAL" or explicit_names.get(385) != "PROFESSOR OAK":
         raise SystemExit("ERROR: mismatched Trainer card/item rows must keep explicit card names")
     if explicit_names.get(395) != "SUPER ENERGY REM." or explicit_names.get(398) != "GUST OF WIND":
@@ -681,42 +685,53 @@ def verify_tcg_item_text_dedup():
 
         if name_symbol == "NULL":
             if species == "SPECIES_NONE":
-                if item is None or not item.get("name") or item["name"].startswith("?"):
-                    raise SystemExit(f"ERROR: card {cid} has no derived item name")
-                item_name_null += 1
+                raise SystemExit(f"ERROR: Trainer card {cid} has no explicit preserved name")
         else:
             chain, _, display = resolve(name_symbol)
             used_symbols.update(chain)
             explicit_name += 1
-            if item is not None and can_use_item_name(item_const, display, items):
-                raise SystemExit(f"ERROR: card {cid} still duplicates item name {display!r}")
 
         if desc_symbol == "NULL":
-            if item is None or item.get("description") is None or item["description"].startswith("?"):
-                raise SystemExit(f"ERROR: card {cid} has no item description fallback")
-            item_desc_null += 1
+            if species == "SPECIES_NONE":
+                raise SystemExit(f"ERROR: Trainer card {cid} has no explicit preserved description")
         else:
             chain, raw_body, display = resolve(desc_symbol)
             used_symbols.update(chain)
             explicit_desc += 1
-            if item is not None and can_use_item_description(item_const, raw_body, items):
-                raise SystemExit(f"ERROR: card {cid} still duplicates item description {display!r}")
 
     all_symbols = set(raw) | set(aliases)
     unused_symbols = sorted(all_symbols - used_symbols)
     if unused_symbols:
         raise SystemExit(f"ERROR: unreferenced sCardName/sCardDesc symbols remain: {unused_symbols[:8]}")
 
-    for cid in (382, 383, 387, 399, 407):
+    if item_name_null or item_desc_null:
+        raise SystemExit("ERROR: Trainer/special cards must not fall back to the restored vanilla item text")
+    for cid, expected_name, expected_desc in (
+        (382, "SUPER POTION", "Discard 1 Energy\nto heal 40 HP\nfrom your Pok\u00e9mon."),
+        (383, "IMAKUNI?", "Confuses your own\nActive Pok\u00e9mon.\nPlay with care!"),
+        (387, "POTION", "Heal 20 HP damage\nfrom 1 of your\nPok\u00e9mon."),
+        (399, "MYSTERIOUS FOSSIL", "Play as a 10 HP\nBasic Pok\u00e9mon.\nEvolves to Fossil."),
+        (407, "CLEFAIRY DOLL", "Play as a 10 HP\nBasic Pok\u00e9mon.\nGives 0 Prizes."),
+        (410, "SWITCH", "Switch Active Pok\u00e9mon\nwith 1 Benched\nPok\u00e9mon for free."),
+        (420, "BILL", "Draw 2 cards from\nyour deck into\nyour hand."),
+        (426, "POK\u00e9 RECEIVER", "Flip a coin.\nIf heads, draw 1\nBasic from deck."),
+    ):
         body = cards[cid]
-        if ".name = NULL," not in body or ".description = NULL," not in body:
-            raise SystemExit(f"ERROR: card {cid} should reuse mapped item name and description")
+        name_symbol = re.search(r"\.name = ([^,]+),", body).group(1).strip()
+        desc_symbol = re.search(r"\.description = ([^,]+),", body).group(1).strip()
+        if name_symbol == "NULL" or desc_symbol == "NULL":
+            raise SystemExit(f"ERROR: card {cid} must keep explicit name and description")
+        _, _, name_display = resolve(name_symbol)
+        _, _, desc_display = resolve(desc_symbol)
+        if name_display != expected_name or desc_display != expected_desc:
+            raise SystemExit(
+                f"ERROR: card {cid} preserved text changed: name={name_display!r} desc={desc_display!r}"
+            )
     for cid, expected in (
         (384, "ENERGY REMOVAL"),
         (385, "PROFESSOR OAK"),
         (395, "SUPER ENERGY REM."),
         (398, "GUST OF WIND"),
-        (410, "SWITCH"),
         (412, "POK\u00e9MON TRADER"),
     ):
         body = cards[cid]

@@ -251,67 +251,28 @@ def manifest_report_updates(manifest):
 
 
 def update_items_content(items_content, use_tcg_pockets):
-    trainer_item_map = {}
-    for _lbl, (disp_name, item_const, ctype, desc_str) in generate_tcg_data.TRAINER_CARD_META.items():
-        pocket = 'POCKET_BINDER_TRAINER'
-        trainer_item_map[item_const] = (disp_name[:19], pocket, ctype, desc_str)
+    """Validate vanilla item rows without rewriting them.
 
-    # Trainer items keep their vanilla iconPic/iconPalette. Sharing an iconPic
-    # with a different palette is valid and required (for example Potion and
-    # Super Potion both use gItemIcon_Potion, X Attack and X Defense both use
-    # gItemIcon_BattleStatItem, and Ether/Max Ether/Elixir/Max Elixir all use
-    # gItemIcon_Ether); never override icons merely to make them unique per
-    # Trainer card.
+    TCG Trainer cards now keep their presentation (name, description and
+    icon item) on TcgCardInfo; overworld items stay vanilla so source items
+    keep their real pockets and any non-source item remains a real item in
+    TCG mode. Only report the card-source assignment for auditing.
+    """
+    source_to_card = getattr(generate_tcg_data, 'ITEM_TO_TRAINER_CARD', {})
     blocks = re.findall(r'(\[(ITEM_[A-Za-z0-9_]+)\]\s*=\s*\{([\s\S]*?)\n    \},)', items_content)
     report = []
-    changed = 0
-    missing = set(trainer_item_map)
-
+    missing = set(source_to_card)
     for full_block, item_const, body in blocks:
-        if item_const in trainer_item_map:
+        pocket_m = re.search(r'\.pocket\s*=\s*([A-Za-z0-9_]+),', body)
+        pocket = pocket_m.group(1) if pocket_m else 'POCKET_ITEMS'
+        if item_const in source_to_card:
             missing.discard(item_const)
-            disp_name, tcg_pocket, ctype, desc_str = trainer_item_map[item_const]
-            status = 'TCG_SUPPORTER_CARD' if ctype == 'CARD_TYPE_TRAINER_SUPPORTER' else 'TCG_ITEM_CARD'
-            esc_name = disp_name.replace('"', '\\"')
-            new_body = re.sub(r'\.name\s*=\s*ITEM_NAME\("[^"]*"\),',
-                              f'.name = ITEM_NAME("{esc_name}"),', body)
-            lines = [l.strip() for l in desc_str.strip().split('\n') if l.strip()]
-            desc_c = '\n            '.join(
-                f'"{l}\\n"' if i < len(lines) - 1 else f'"{l}"' for i, l in enumerate(lines))
-            repl_desc = f'.description = COMPOUND_STRING(\n            {desc_c}),'
-            new_body = re.sub(
-                r'\.description\s*=\s*(?:COMPOUND_STRING\([\s\S]*?\)|s[A-Za-z0-9_]+),(?:\s*#(?:else|elif)[\s\S]*?#endif)?',
-                lambda m: repl_desc,
-                new_body
-            )
-            if use_tcg_pockets:
-                new_pocket = tcg_pocket
-                new_body = re.sub(r'\.pocket\s*=\s*[A-Za-z0-9_]+,',
-                                  f'.pocket = {new_pocket},', new_body)
-            else:
-                # Until the TCG bag pockets are ported (Phase 4), keep existing
-                # pockets unless they are illegal for Trainer-card icons.
-                pocket_m = re.search(r'\.pocket\s*=\s*([A-Za-z0-9_]+),', new_body)
-                current_pocket = pocket_m.group(1) if pocket_m else 'POCKET_ITEMS'
-                if current_pocket in FORBIDDEN_POCKETS:
-                    new_pocket = 'POCKET_BATTLE_ITEMS'
-                    new_body = re.sub(r'\.pocket\s*=\s*[A-Za-z0-9_]+,',
-                                      f'.pocket = {new_pocket},', new_body)
-                else:
-                    new_pocket = current_pocket
-            new_block = f'[{item_const}] =\n    {{{new_body}\n    }},'
-            if new_block != full_block:
-                changed += 1
-            items_content = items_content.replace(full_block, new_block, 1)
-            report.append((item_const, new_pocket, status))
+            report.append((item_const, pocket, f'TCG_CARD_SOURCE:{source_to_card[item_const]}'))
         else:
-            pocket_m = re.search(r'\.pocket\s*=\s*([A-Za-z0-9_]+),', body)
-            pocket = pocket_m.group(1) if pocket_m else 'POCKET_ITEMS'
             report.append((item_const, pocket, f'PRESERVED_{pocket.replace("POCKET_", "")}'))
-
     if missing:
-        raise SystemExit('Trainer item constants missing from items.h: ' + ', '.join(sorted(missing)))
-    return items_content, report, changed
+        raise SystemExit('Trainer source item constants missing from items.h: ' + ', '.join(sorted(missing)))
+    return items_content, report, 0
 
 
 def build_reports(move_updates, vanilla_vs_tcg_report, moves_modified):
@@ -327,13 +288,16 @@ def build_reports(move_updates, vanilla_vs_tcg_report, moves_modified):
             'logic_impl': m_data['special_impl'],
         })
     for item_const, pocket, status in vanilla_vs_tcg_report:
-        if pocket.startswith('POCKET_BINDER_'):
+        if status.startswith('TCG_CARD_SOURCE:'):
+            card_label = status.split(':', 1)[1]
+            meta = generate_tcg_data.TRAINER_CARD_META.get(card_label)
+            ctype = meta[2] if meta else 'CARD_TYPE_TRAINER_ITEM'
             status_rows.append({
                 'id': item_const,
-                'type': 'SUPPORTER' if status == 'TCG_SUPPORTER_CARD' else 'ITEM',
+                'type': 'SUPPORTER' if ctype == 'CARD_TYPE_TRAINER_SUPPORTER' else 'ITEM',
                 'processed': 'YES',
-                'name_changed': f'YES [{item_const}]',
-                'desc_changed': 'YES',
+                'name_changed': f'NO [{card_label}]',
+                'desc_changed': 'NO',
                 'logic_needed': 'YES',
                 'logic_impl': 'YES',
             })

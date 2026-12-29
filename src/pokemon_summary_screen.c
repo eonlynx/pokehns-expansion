@@ -5941,7 +5941,7 @@ static u8 CreateMonSprite(struct Pokemon *unused)
 
     if (SummaryCardIsTrainer(cardInfo))
     {
-        u16 itemId = (cardInfo->equivItemId != ITEM_NONE) ? cardInfo->equivItemId : ITEM_POKE_BALL;
+        u16 itemId = (cardInfo->iconItemId != ITEM_NONE) ? cardInfo->iconItemId : ITEM_POKE_BALL;
         u8 iconSpriteId = AddItemIconSprite(TAG_SUMMARY_TRAINER_ICON, TAG_SUMMARY_TRAINER_ICON, itemId);
         if (iconSpriteId != MAX_SPRITES)
         {

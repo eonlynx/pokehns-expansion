@@ -60,9 +60,11 @@ class OutputFile:
 
 # ---------------------------------------------------------------------------
 # 1. Exact Trainer Card Metadata (Cards 382..429)
-#    Every Trainer card gets its exact Item ID, Card Type (Item vs Supporter),
-#    Display Name (renaming Poké Ball -> Poké Receiver, Master Ball -> Master Receiver),
-#    and real 3-line English TCG Pocket description (<= 3 lines, <= 34 chars/line).
+#    Every Trainer card keeps its display name, card type (Item vs Supporter),
+#    real 3-line English TCG Pocket description (<= 3 lines, <= 34 chars/line)
+#    and the vanilla item whose icon is its preserved Trainer-card icon.
+#    The overworld item that converts into each card is assigned separately in
+#    ITEM_TO_TRAINER_CARD below.
 # ---------------------------------------------------------------------------
 TRAINER_CARD_META = {
     'SuperPotion': (
@@ -74,7 +76,7 @@ TRAINER_CARD_META = {
         'Confuses your own\nActive Pokémon.\nPlay with care!'
     ),
     'ProfessorOak': (
-        'Professor Oak', 'ITEM_CLEANSE_TAG', 'CARD_TYPE_TRAINER_SUPPORTER',
+        'Professor Oak', 'ITEM_LINKING_CORD', 'CARD_TYPE_TRAINER_SUPPORTER',
         'Discard your hand\nand draw up to 5\ncards from deck.'
     ),
     'FossilExcavation': (
@@ -178,7 +180,7 @@ TRAINER_CARD_META = {
         'Return 1 of your\nBenched Pokémon\nto your hand.'
     ),
     'PokemonTrader': (
-        'Pokémon Trader', 'ITEM_LINKING_CORD', 'CARD_TYPE_TRAINER_SUPPORTER',
+        'Pokémon Trader', 'ITEM_CLEANSE_TAG', 'CARD_TYPE_TRAINER_SUPPORTER',
         'Swap 1 Pokémon in\nyour hand for 1\nin your deck.'
     ),
     'PokemonRecall': (
@@ -266,6 +268,90 @@ TRAINER_CARD_META = {
         'Discard 1 of your\nEnergy and 2 from\n1 foe Pokémon.'
     ),
 }
+
+# ---------------------------------------------------------------------------
+# Overworld item -> Trainer card assignment.
+#
+# The non-TCG ranking counts every obtainable appearance of each usable /
+# non-field item (shops, NPC gifts, visible item balls, hidden items, game
+# corner / lottery / facility / minigame prizes, start-of-game PC gifts, and
+# repeatable overworld sources). The TCG ranking counts in how many of the 121
+# vanilla 60-card decks from poketcg2-en each Trainer card appears (ties broken
+# by total copies, then card ID). The fifty most available non-TCG items are
+# paired in order with the fifty most-used TCG Trainer cards. Ties at the rank
+# 50 cutoff are broken by pinning semantic pairs first, then canonical item
+# constant order. Semantic pairs (same effect/name: Potion, Super Potion, Full
+# Heal, Full Restore -> Pokemon Center, Revive, Max Revive, X Attack -> Plus
+# Power, X Defense -> Defender, Moon Stone, Rare Candy -> Pokemon Breeder) are
+# reserved before aligning the remaining ranks.
+#
+# Poké Balls, Repels/Lures, Escape Rope, Honey, Flutes, Mail, Mulch, Apricorns,
+# Berries, Key Items and TMs/HMs are never sources: they remain real items.
+# Non-source items keep their vanilla item-table entries and stay real items in
+# TCG mode too; the cards keep their existing icons via TRAINER_CARD_META.
+# ---------------------------------------------------------------------------
+ITEM_TO_TRAINER_CARD = {
+    'ITEM_REVIVE': 'Revive',
+    'ITEM_MAX_POTION': 'Bill',
+    'ITEM_RARE_CANDY': 'PokemonBreeder',
+    'ITEM_FULL_HEAL': 'FullHeal',
+    'ITEM_PROTEIN': 'ProfessorOak',
+    'ITEM_MAX_REVIVE': 'MaxRevive',
+    'ITEM_POTION': 'Potion',
+    'ITEM_CARBOS': 'Switch',
+    'ITEM_HP_UP': 'PokemonTrader',
+    'ITEM_ETHER': 'GustOfWind',
+    'ITEM_HYPER_POTION': 'BillsTeleporter',
+    'ITEM_SUPER_POTION': 'SuperPotion',
+    'ITEM_CALCIUM': 'ScoopUp',
+    'ITEM_HEART_SCALE': 'TheBosssWay',
+    'ITEM_IRON': 'Pokeball',
+    'ITEM_NUGGET': 'MasterBall',
+    'ITEM_PP_UP': 'NightlyGarbageRun',
+    'ITEM_ZINC': 'ComputerSearch',
+    'ITEM_FULL_RESTORE': 'PokemonCenter',
+    'ITEM_MAX_ETHER': 'ImposterProfessorOak',
+    'ITEM_PARALYZE_HEAL': 'ItemFinder',
+    'ITEM_FLUFFY_TAIL': 'Gambler',
+    'ITEM_ANTIDOTE': 'Lass',
+    'ITEM_ELIXIR': 'MysteriousFossil',
+    'ITEM_AWAKENING': 'MrFuji',
+    'ITEM_X_DEFENSE': 'Defender',
+    'ITEM_STARDUST': 'ImakuniCard',
+    'ITEM_X_ATTACK': 'PlusPower',
+    'ITEM_BIG_NUGGET': 'PokemonFlute',
+    'ITEM_ICE_HEAL': 'ComputerError',
+    'ITEM_KINGS_ROCK': 'FossilExcavation',
+    'ITEM_BIG_PEARL': 'Sleep',
+    'ITEM_X_SPEED': 'ImposterOaksRevenge',
+    'ITEM_DIRE_HIT': 'Digger',
+    'ITEM_GUARD_SPEC': 'GoopGasAttack',
+    'ITEM_LEFTOVERS': 'PokemonRecall',
+    'ITEM_MENTAL_HERB': 'TheRocketsTrap',
+    'ITEM_WATER_STONE': 'ClefairyDoll',
+    'ITEM_WHITE_HERB': 'SuperScoopUp',
+    'ITEM_BURN_HEAL': 'Pokedex',
+    'ITEM_PP_MAX': 'Recycle',
+    'ITEM_QUICK_CLAW': 'EnergyRemoval',
+    'ITEM_MOON_STONE': 'MoonStone',
+    'ITEM_BRIGHT_POWDER': 'DevolutionSpray',
+    'ITEM_CHOICE_BAND': 'Challenge',
+    'ITEM_FOCUS_BAND': 'SuperEnergyRemoval',
+    'ITEM_HEAL_POWDER': 'BillsComputer',
+    'ITEM_MAX_ELIXIR': 'Maintenance',
+    'ITEM_PEARL': 'RocketsSneakAttack',
+    'ITEM_STAR_PIECE': 'HereComesTeamRocket',
+}
+
+TRAINER_CARD_SOURCE_ITEM = {}
+for _source_item, _card_label in ITEM_TO_TRAINER_CARD.items():
+    if _card_label in TRAINER_CARD_SOURCE_ITEM:
+        raise ValueError(f'Duplicate Trainer card assignment: {_card_label}')
+    TRAINER_CARD_SOURCE_ITEM[_card_label] = _source_item
+if set(TRAINER_CARD_SOURCE_ITEM) != set(TRAINER_CARD_META):
+    _missing = sorted(set(TRAINER_CARD_META) - set(TRAINER_CARD_SOURCE_ITEM))
+    _extra = sorted(set(TRAINER_CARD_SOURCE_ITEM) - set(TRAINER_CARD_META))
+    raise ValueError(f'Trainer assignment mismatch: missing={_missing} extra={_extra}')
 
 # ---------------------------------------------------------------------------
 # 2. Concise 2-line Pokémon Power descriptions (<= 2 lines, <= 32 chars/line)
@@ -921,9 +1007,11 @@ def main():
         if rc['type'] == 'TYPE_TRAINER':
             meta = TRAINER_CARD_META.get(label)
             if meta:
-                disp_name, equiv_item, ctype, desc_str = meta
+                disp_name, icon_item, ctype, desc_str = meta
+                equiv_item = TRAINER_CARD_SOURCE_ITEM[label]
             else:
                 disp_name = raw_name[:22]
+                icon_item = 'ITEM_NONE'
                 equiv_item = 'ITEM_NONE'
                 ctype = 'CARD_TYPE_TRAINER_ITEM'
                 desc_str = 'Play this Trainer card\\nduring your turn.'
@@ -936,6 +1024,7 @@ def main():
                 'species': 'SPECIES_NONE',
                 'preEvoSpecies': 'SPECIES_NONE',
                 'equivItemId': equiv_item,
+                'iconItemId': icon_item,
                 'cardType': ctype,
                 'rarity': rarity_enum,
                 'energyType': 'ENERGY_COLORLESS',
@@ -1059,6 +1148,7 @@ def main():
             'species': species,
             'preEvoSpecies': pre_evo_species,
             'equivItemId': 'ITEM_NONE',
+            'iconItemId': 'ITEM_NONE',
             'cardType': ctype,
             'rarity': rarity_enum,
             'energyType': energy,
@@ -1198,6 +1288,7 @@ def main():
             f.write(f'        .species = {c["species"]},\n')
             f.write(f'        .preEvoSpecies = {c["preEvoSpecies"]},\n')
             f.write(f'        .equivItemId = {c["equivItemId"]},\n')
+            f.write(f'        .iconItemId = {c["iconItemId"]},\n')
             f.write(f'        .cardType = {c["cardType"]},\n')
             f.write(f'        .rarity = {c["rarity"]},\n')
             f.write(f'        .energyType = {c["energyType"]},\n')

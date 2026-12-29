@@ -159,6 +159,7 @@ def apply_surrogates(cards_text, const_text):
         body = re.sub(r"\.species\s*=\s*SPECIES_[A-Z0-9_]+,", f".species = {species},", body)
         body = re.sub(r"\.preEvoSpecies\s*=\s*SPECIES_[A-Z0-9_]+,", f".preEvoSpecies = {info['pre']},", body)
         body = re.sub(r"\.equivItemId\s*=\s*ITEM_[A-Z0-9_]+,", ".equivItemId = ITEM_NONE,", body)
+        body = re.sub(r"\.iconItemId\s*=\s*ITEM_[A-Z0-9_]+,", ".iconItemId = ITEM_NONE,", body)
         body = re.sub(r"\.cardType\s*=\s*CARD_TYPE_[A-Z0-9_]+,", f".cardType = {STAGE_TO_CARD_TYPE[info['stage']]},", body)
         body = re.sub(r"\.encounterWeight\s*=\s*\d+,", ".encounterWeight = 0,", body)
         body = re.sub(r"\.description\s*=\s*(?:NULL|sCardDesc_\d+),", f".description = sCardDesc_{cid},", body)

@@ -418,52 +418,15 @@ u16 GetCardIdFromItemId(u16 itemId)
     if (itemId == ITEM_NONE)
         return 0;
 
-    // The card table is the source of truth for 1:1 item equivalence. The
-    // switch below only covers legacy items that have no explicit mapping.
+    // The card table is the single source of truth for the ranked 1:1
+    // overworld item -> Trainer card assignment.
     for (u16 i = 1; i <= gTcgCardCount; i++)
     {
         if (gTcgCards[i].equivItemId == itemId)
             return i;
     }
 
-    switch (itemId)
-    {
-    case ITEM_POKE_DOLL:
-        return CARD_CLEFAIRY_DOLL;
-    case ITEM_ITEMFINDER:
-        return CARD_ITEM_FINDER;
-    case ITEM_X_ATTACK:
-        return CARD_PLUSPOWER;
-    case ITEM_X_DEFEND:
-    case ITEM_GUARD_SPEC:
-        return CARD_DEFENDER;
-    case ITEM_HELIX_FOSSIL:
-    case ITEM_DOME_FOSSIL:
-    case ITEM_OLD_AMBER:
-        return CARD_MYSTERIOUS_FOSSIL;
-    case ITEM_MAX_POTION:
-    case ITEM_FULL_RESTORE:
-        return CARD_POKEMON_CENTER;
-    case ITEM_HYPER_POTION:
-    case ITEM_ENERGY_ROOT:
-        return CARD_SUPER_POTION;
-    case ITEM_ENERGYPOWDER:
-        return CARD_POTION;
-    case ITEM_HEAL_POWDER:
-        return CARD_FULL_HEAL;
-    case ITEM_REVIVAL_HERB:
-        return CARD_REVIVE;
-    case ITEM_MAX_REVIVE:
-        return CARD_MAX_REVIVE;
-    case ITEM_ETHER:
-    case ITEM_MAX_ETHER:
-        return CARD_RECYCLE;
-    case ITEM_ELIXIR:
-    case ITEM_MAX_ELIXIR:
-        return CARD_NIGHTLY_GARBAGE_RUN;
-    default:
-        return 0;
-    }
+    return 0;
 }
 
 u16 GetCardQuantityInBag(u16 cardId)

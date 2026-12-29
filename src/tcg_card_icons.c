@@ -172,12 +172,12 @@ static void TcgCardIcon_BuildSharedPalette(void)
         const u16 *pal;
         u8 c;
 
-        if (info == NULL || info->equivItemId == ITEM_NONE)
+        if (info == NULL || info->iconItemId == ITEM_NONE)
             continue;
         if (info->cardType != CARD_TYPE_TRAINER_ITEM && info->cardType != CARD_TYPE_TRAINER_SUPPORTER)
             continue;
 
-        pal = GetItemIconPalette(info->equivItemId);
+        pal = GetItemIconPalette(info->iconItemId);
         if (pal == NULL)
             continue;
 
@@ -376,7 +376,7 @@ u8 TcgCardIcon_CreateSprite(u16 cardId, s16 x, s16 y, u8 priority)
     {
         ALIGNED(4) u8 decompBuffer[0x120];
         ALIGNED(4) u8 iconBuffer[0x200];
-        enum Item itemId = (info->equivItemId != ITEM_NONE) ? info->equivItemId : ITEM_POKE_BALL;
+        enum Item itemId = (info->iconItemId != ITEM_NONE) ? info->iconItemId : ITEM_POKE_BALL;
         u8 palNum;
 
         spriteId = CreateSpriteUnchecked(&sTcgItemIconSpriteTemplate, x, y, priority);

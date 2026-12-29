@@ -84,6 +84,7 @@ def parse_cards():
             "name": string_field("name"),
             "description": string_field("description"),
             "equivItem": field("equivItemId"),
+            "iconItem": field("iconItemId"),
             "species": field("species"),
             "pre": field("preEvoSpecies"),
             "type": field("cardType"),
@@ -177,29 +178,37 @@ def check_cards(cards, item_pockets):
         if sorted(numbers) != list(range(1, len(numbers) + 1)):
             error(f"Set {set_code} numbers are not contiguous/unique: {sorted(numbers)[:20]}")
 
-    trainer_items = {}
+    source_items = {}
+    source_count = 0
     trainer_count = 0
     for cid, card in cards.items():
-        if not card["type"].startswith("CARD_TYPE_TRAINER_"):
-            continue
-        trainer_count += 1
+        if card["type"].startswith("CARD_TYPE_TRAINER_"):
+            trainer_count += 1
         item = card["equivItem"]
+        icon_item = card["iconItem"]
         if item in (None, "ITEM_NONE"):
-            error(f"Trainer {cid} has no equivalent item (equivItemId)")
+            if card["type"].startswith("CARD_TYPE_TRAINER_"):
+                error(f"Trainer {cid} has no source item (equivItemId)")
+            if icon_item not in (None, "ITEM_NONE"):
+                error(f"Non-source card {cid} stores an icon item {icon_item}")
             continue
-        if item in trainer_items:
-            error(f"Trainer {cid} reuses equivalent item {item} from Trainer {trainer_items[item]}")
+        source_count += 1
+        if item in source_items:
+            error(f"Card {cid} reuses source item {item} from card {source_items[item]}")
         pocket = item_pockets.get(item)
         if pocket in ("POCKET_POKE_BALLS", "POCKET_KEY_ITEMS", "POCKET_TM_HM"):
-            error(f"Trainer {cid} uses forbidden FireRed pocket icon {item} ({pocket})")
+            error(f"Card {cid} uses forbidden real item as conversion source {item} ({pocket})")
+        if icon_item in (None, "ITEM_NONE"):
+            error(f"Card {cid} has no preserved icon item (iconItemId)")
         # Distinct Trainer cards may share an iconPic when their iconPalette
-        # differs (e.g. Potion/Super Potion, X Attack/X Defense); only the
-        # vanilla item match (equivItemId) must stay 1:1.
-        trainer_items[item] = cid
+        # differs (e.g. Potion/Super Potion, X Attack/X Defense); the source
+        # item assignment (equivItemId) stays 1:1 while iconItemId only
+        # preserves the existing card art.
+        source_items[item] = cid
     if trainer_count != 48:
         error(f"Expected 48 Trainer cards, found {trainer_count}")
-    if len(trainer_items) != trainer_count:
-        error(f"Expected one unique equivalent item per Trainer, found {len(trainer_items)} for {trainer_count}")
+    if source_count != 50 or len(source_items) != source_count:
+        error(f"Expected 50 unique item-sourced cards, found {len(source_items)} for {source_count}")
 
 
 def check_moves(cards, moves):

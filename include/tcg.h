@@ -95,7 +95,8 @@ struct TcgCardInfo {
     const u8 *name;
     u16 species;             // Associated Gen 3 species (SPECIES_NONE for trainers)
     u16 preEvoSpecies;       // Required pre-evolution species on field (Stage 1/2)
-    u16 equivItemId;         // Equivalent overworld / bag item ID (e.g. ITEM_POTION)
+    u16 equivItemId;         // Overworld / bag item converted into this card (e.g. ITEM_POTION)
+    u16 iconItemId;          // Vanilla item whose icon is kept as this card's icon
     u8 cardType;             // enum TcgCardType
     u8 rarity;               // enum TcgRarity
     u8 energyType;           // Elemental energy type of the card

@@ -670,9 +670,9 @@ const struct ItemInfo gItemsInfo[] =
         .price = (I_PRICE >= GEN_7) ? 200 : 300,
         .holdEffectParam = 20,
         .description = COMPOUND_STRING(
-            "Heal 20 HP damage\n"
-            "from 1 of your\n"
-            "Pokémon."),
+            "Restores the HP of\n"
+            "a Pokémon by\n"
+            "20 points."),
         .pocket = POCKET_MEDICINE,
         .sortType = ITEM_TYPE_HEALTH_RECOVERY,
         .type = ITEM_USE_PARTY_MENU,
@@ -690,9 +690,13 @@ const struct ItemInfo gItemsInfo[] =
         .price = 700,
         .holdEffectParam = 60,
         .description = COMPOUND_STRING(
-            "Discard 1 Energy\n"
-            "to heal 40 HP\n"
-            "from your Pokémon."),
+            "Restores the HP of\n"
+            "a Pokémon by\n"
+        #if I_HEALTH_RECOVERY >= GEN_7
+            "60 points."),
+        #else
+            "50 points."),
+        #endif
         .pocket = POCKET_MEDICINE,
         .sortType = ITEM_TYPE_HEALTH_RECOVERY,
         .type = ITEM_USE_PARTY_MENU,
@@ -749,13 +753,13 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_FULL_RESTORE] =
     {
-        .name = ITEM_NAME("POKéMON CENTER"),
+        .name = ITEM_NAME("FULL RESTORE"),
         .price = 3000,
         .holdEffectParam = 255,
         .description = COMPOUND_STRING(
-            "Heal all HP from\n"
-            "your Pokémon and\n"
-            "discard Energy."),
+            "Fully restores the\n"
+            "HP and status of a\n"
+            "Pokémon."),
         .pocket = POCKET_MEDICINE,
         .sortType = ITEM_TYPE_HEALTH_RECOVERY,
         .type = ITEM_USE_PARTY_MENU,
@@ -772,9 +776,9 @@ const struct ItemInfo gItemsInfo[] =
         .name = ITEM_NAME("REVIVE"),
         .price = (I_PRICE >= GEN_7) ? 2000 : 1500,
         .description = COMPOUND_STRING(
-            "Put 1 Basic from\n"
-            "discard onto your\n"
-            "Bench at 50% HP."),
+            "Revives a fainted\n"
+            "Pokémon with half\n"
+            "its HP."),
         .pocket = POCKET_MEDICINE,
         .sortType = ITEM_TYPE_HEALTH_RECOVERY,
         .type = ITEM_USE_PARTY_MENU,
@@ -790,10 +794,7 @@ const struct ItemInfo gItemsInfo[] =
     {
         .name = ITEM_NAME("MAX REVIVE"),
         .price = 4000,
-        .description = COMPOUND_STRING(
-            "Put 1 Basic from\n"
-            "discard onto your\n"
-            "Bench at full HP."),
+        .description = sMaxReviveDesc,
         .pocket = POCKET_MEDICINE,
         .sortType = ITEM_TYPE_HEALTH_RECOVERY,
         .type = ITEM_USE_PARTY_MENU,
@@ -1067,7 +1068,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_AWAKENING] =
     {
-        .name = ITEM_NAME("SLEEP!"),
+        .name = ITEM_NAME("AWAKENING"),
     #if (I_PRICE >= GEN_8 || I_PRICE == GEN_1)
         .price = 200,
     #elif I_PRICE == GEN_7
@@ -1076,9 +1077,8 @@ const struct ItemInfo gItemsInfo[] =
         .price = 250,
     #endif
         .description = COMPOUND_STRING(
-            "Flip a coin.\n"
-            "If heads, foe is\n"
-            "now Asleep."),
+            "Awakens a sleeping\n"
+            "Pokémon."),
         .pocket = POCKET_MEDICINE,
         .sortType = ITEM_TYPE_STATUS_RECOVERY,
         .type = ITEM_USE_PARTY_MENU,
@@ -1094,10 +1094,7 @@ const struct ItemInfo gItemsInfo[] =
     {
         .name = ITEM_NAME("FULL HEAL"),
         .price = (I_PRICE >= GEN_7) ? 400 : 600,
-        .description = COMPOUND_STRING(
-            "Cure all Special\n"
-            "Conditions from\n"
-            "Active Pokémon."),
+        .description = sFullHealDesc,
         .pocket = POCKET_MEDICINE,
         .sortType = ITEM_TYPE_STATUS_RECOVERY,
         .type = ITEM_USE_PARTY_MENU,
@@ -1111,13 +1108,13 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_ETHER] =
     {
-        .name = ITEM_NAME("RECYCLE"),
+        .name = ITEM_NAME("ETHER"),
         .price = (I_PRICE >= GEN_2) ? 1200 : 1,
         .holdEffectParam = 10,
         .description = COMPOUND_STRING(
-            "Flip a coin. If\n"
-            "heads, put 1 card\n"
-            "on top of deck."),
+            "Restores the PP\n"
+            "of a selected move\n"
+            "by 10."),
         .pocket = POCKET_MEDICINE,
         .sortType = ITEM_TYPE_PP_RECOVERY,
         .type = ITEM_USE_PARTY_MENU_MOVES,
@@ -1211,13 +1208,13 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_SACRED_ASH] =
     {
-        .name = ITEM_NAME("MR. FUJI"),
+        .name = ITEM_NAME("SACRED ASH"),
         .pluralName = ITEM_PLURAL_NAME("Sacred Ashes"),
         .price = (I_PRICE >= GEN_7) ? 50000 : 200,
         .description = COMPOUND_STRING(
-            "Shuffle 1 of your\n"
-            "Benched Pokémon\n"
-            "into your deck."),
+            "Fully revives and\n"
+            "restores all\n"
+            "fainted Pokémon."),
         .pocket = POCKET_MEDICINE,
         .sortType = ITEM_TYPE_HEALTH_RECOVERY,
         .type = ITEM_USE_PARTY_MENU,
@@ -2071,13 +2068,13 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_RARE_CANDY] =
     {
-        .name = ITEM_NAME("POKéMON BREEDER"),
+        .name = ITEM_NAME("RARE CANDY"),
         .pluralName = ITEM_PLURAL_NAME("Rare Candies"),
         .price = (I_PRICE >= GEN_7) ? 10000 : 4800,
         .description = COMPOUND_STRING(
-            "Evolve a Basic\n"
-            "Pokémon directly\n"
-            "to Stage 2."),
+            "Raises the level\n"
+            "of a Pokémon by\n"
+            "one."),
         .pocket = POCKET_MEDICINE,
         .sortType = ITEM_TYPE_LEVEL_UP_ITEM,
         .type = ITEM_USE_PARTY_MENU,
@@ -2210,12 +2207,12 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_BLUE_FLUTE] =
     {
-        .name = ITEM_NAME("POKéMON FLUTE"),
+        .name = ITEM_NAME("BLUE FLUTE"),
         .price = (I_PRICE >= GEN_7) ? 20 : 100,
         .description = COMPOUND_STRING(
-            "Put 1 Basic from\n"
-            "foe discard onto\n"
-            "foe's Bench."),
+            "A glass flute that\n"
+            "awakens sleeping\n"
+            "Pokémon."),
         .notConsumed = TRUE,
         .pocket = POCKET_MEDICINE,
         .sortType = ITEM_TYPE_FLUTE,
@@ -2427,16 +2424,16 @@ const struct ItemInfo gItemsInfo[] =
             "Use to escape\n"
             "instantly from a\n"
             "cave or a dungeon."),
-        #if I_KEY_ESCAPE_ROPE >= GEN_8
+    #if I_KEY_ESCAPE_ROPE >= GEN_8
         .price = 0,
         .importance = 1,
         .pocket = POCKET_KEY_ITEMS,
-        #else
+    #else
         //.price = (I_PRICE >= GEN_7) ? 1000 : 550,
         .price = 100,
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_FIELD_USE,
-        #endif
+    #endif
         .type = ITEM_USE_FIELD,
         .fieldUseFunc = ItemUseOutOfBattle_EscapeRope,
         .flingPower = 30,
@@ -2448,13 +2445,19 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_X_ATTACK] =
     {
-        .name = ITEM_NAME("PLUSPOWER"),
+        .name = ITEM_NAME("X ATTACK"),
         .price = (I_PRICE >= GEN_7) ? 1000 : 500,
         .holdEffectParam = X_ITEM_STAGES,
         .description = COMPOUND_STRING(
-            "Active Pokémon's\n"
-            "attack deals +10\n"
-            "damage this turn."),
+        #if B_X_ITEMS_BUFF >= GEN_7
+            "Sharply raises stat\n"
+            "Attack during\n"
+            "one battle."),
+        #else
+            "Raises the stat\n"
+            "Attack during one\n"
+            "battle."),
+        #endif
         .pocket = POCKET_BATTLE_ITEMS,
         .sortType = ITEM_TYPE_X_ITEM,
         .type = B_X_ITEMS_CROSSUSE ? ITEM_USE_BATTLER : ITEM_USE_BAG_MENU,
@@ -2468,13 +2471,19 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_X_DEFENSE] =
     {
-        .name = ITEM_NAME("DEFENDER"),
+        .name = ITEM_NAME("X DEFENSE"),
         .price = (I_PRICE >= GEN_7) ? 2000 : 550,
         .holdEffectParam = X_ITEM_STAGES,
         .description = COMPOUND_STRING(
-            "Reduces next foe\n"
-            "attack damage to\n"
-            "Active by 20 HP."),
+        #if B_X_ITEMS_BUFF >= GEN_7
+            "Sharply raises stat\n"
+            "Defense during\n"
+            "one battle."),
+        #else
+            "Raises the stat\n"
+            "Defense during one\n"
+            "battle."),
+        #endif
         .pocket = POCKET_BATTLE_ITEMS,
         .sortType = ITEM_TYPE_X_ITEM,
         .type = B_X_ITEMS_CROSSUSE ? ITEM_USE_BATTLER : ITEM_USE_BAG_MENU,
@@ -2632,7 +2641,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_POKE_DOLL] =
     {
-        .name = ITEM_NAME("CLEFAIRY DOLL"),
+        .name = ITEM_NAME("POKé DOLL"),
     #if I_PRICE >= GEN_8
         .price = 300,
     #elif I_PRICE == GEN_7
@@ -2640,10 +2649,7 @@ const struct ItemInfo gItemsInfo[] =
     #else
         .price = 1000,
     #endif
-        .description = COMPOUND_STRING(
-            "Play as a 10 HP\n"
-            "Basic Pokémon.\n"
-            "Gives 0 Prizes."),
+        .description = sPokeDollDesc,
         .pocket = POCKET_BATTLE_ITEMS,
         .sortType = ITEM_TYPE_BATTLE_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -3183,12 +3189,12 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_RELIC_VASE] =
     {
-        .name = ITEM_NAME("NIGHTLY GARBAGE RUN"),
+        .name = ITEM_NAME("RELIC VASE"),
         .price = 0,
         .description = COMPOUND_STRING(
-            "Shuffle up to 3\n"
-            "discarded Pokémon\n"
-            "into your deck."),
+            "A vase made long\n"
+            "ago. It sells at\n"
+            "a high price."),
         .pocket = POCKET_TREASURES,
         .sortType = ITEM_TYPE_RELIC,
         .type = ITEM_USE_BAG_MENU,
@@ -3339,11 +3345,8 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_ROOT_FOSSIL] =
     {
-        .name = ITEM_NAME("MYSTERIOUS FOSSIL"),
-        .description = COMPOUND_STRING(
-            "Play as a 10 HP\n"
-            "Basic Pokémon.\n"
-            "Evolves to Fossil."),
+        .name = ITEM_NAME("ROOT FOSSIL"),
+        .description = sRootFossilDesc,
     #if I_KEY_FOSSILS >= GEN_4
         .price = (I_PRICE >= GEN_7) ? 7000: 1000,
         .pocket = POCKET_ITEMS,
@@ -3362,11 +3365,8 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_CLAW_FOSSIL] =
     {
-        .name = ITEM_NAME("FOSSIL EXCAVATION"),
-        .description = COMPOUND_STRING(
-            "Recover 1 Fossil\n"
-            "card from deck or\n"
-            "discard to hand."),
+        .name = ITEM_NAME("CLAW FOSSIL"),
+        .description = sRootFossilDesc,
     #if I_KEY_FOSSILS >= GEN_4
         .price = (I_PRICE >= GEN_7) ? 7000: 1000,
         .pocket = POCKET_ITEMS,
@@ -4241,10 +4241,7 @@ const struct ItemInfo gItemsInfo[] =
     #else
         .price = 10000,
     #endif
-        .description = COMPOUND_STRING(
-            "Search your deck\n"
-            "for 1 Colorless\n"
-            "Evolution card."),
+        .description = sEvolutionStoneDesc,
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_EVOLUTION_STONE,
         .type = ITEM_USE_PARTY_MENU,
@@ -4429,12 +4426,11 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_UPGRADE] =
     {
-        .name = ITEM_NAME("COMPUTER SEARCH"),
+        .name = ITEM_NAME("UPGRADE"),
         .price = 20000,
         .description = COMPOUND_STRING(
-            "Discard 2 cards\n"
-            "from hand to find\n"
-            "any 1 deck card."),
+            "A peculiar box made\n"
+            "by Silph Co."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_EVOLUTION_ITEM,
         .type = EVO_HELD_ITEM_TYPE,
@@ -4501,12 +4497,12 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_DUBIOUS_DISC] =
     {
-        .name = ITEM_NAME("BILL'S PC"),
+        .name = ITEM_NAME("DUBIOUS DISC"),
         .price = 20000,
         .description = COMPOUND_STRING(
-            "Search your deck\n"
-            "for 1 Evolution\n"
-            "Pokémon card."),
+            "A clear device\n"
+            "overflowing with\n"
+            "dubious data."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_EVOLUTION_ITEM,
         .type = EVO_HELD_ITEM_TYPE,
@@ -4734,13 +4730,13 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_EVERSTONE] =
     {
-        .name = ITEM_NAME("DEVOLUTION SPRAY"),
+        .name = ITEM_NAME("EVERSTONE"),
         .price = (I_PRICE >= GEN_7) ? 3000 : 200,
         .holdEffect = HOLD_EFFECT_PREVENT_EVOLVE,
         .description = COMPOUND_STRING(
-            "Devolve 1 evolved\n"
-            "Pokémon and cure\n"
-            "its conditions."),
+            "A wondrous hold\n"
+            "item that prevents\n"
+            "evolution."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_EVOLUTION_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -5530,15 +5526,15 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_DARK_MEMORY] =
     {
-        .name = ITEM_NAME("THE BOSS'S WAY"),
+        .name = ITEM_NAME("DARK MEMORY"),
         .pluralName = ITEM_PLURAL_NAME("Dark Memories"),
         .price = 1000,
         .holdEffect = HOLD_EFFECT_MEMORY,
         .holdEffectParam = 0,
         .description = COMPOUND_STRING(
-            "Search deck for\n"
-            "1 Dark Evolution\n"
-            "card to hand."),
+            "A disc with Dark\n"
+            "type data. It swaps\n"
+            "Silvally's type."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_MEMORY,
         .type = ITEM_USE_BAG_MENU,
@@ -8285,13 +8281,13 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_LIGHT_BALL] =
     {
-        .name = ITEM_NAME("POKé RECEIVER"),
+        .name = ITEM_NAME("LIGHT BALL"),
         .price = (I_PRICE >= GEN_7) ? 1000 : 100,
         .holdEffect = HOLD_EFFECT_LIGHT_BALL,
         .description = COMPOUND_STRING(
-            "Flip a coin.\n"
-            "If heads, draw 1\n"
-            "Basic from deck."),
+            "A hold item that\n"
+            "raises the Atk and\n"
+            "Sp. Atk of Pikachu."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -8394,13 +8390,13 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_DEEP_SEA_SCALE] =
     {
-        .name = ITEM_NAME("MASTER RECEIVER"),
+        .name = ITEM_NAME("DEEP SEA SCALE"),
         .price = (I_PRICE >= GEN_7) ? 2000 : 200,
         .holdEffect = HOLD_EFFECT_DEEP_SEA_SCALE,
         .description = COMPOUND_STRING(
-            "Look at top 7\n"
-            "deck cards; take\n"
-            "1 Pokémon found."),
+            "A hold item that\n"
+            "raises the Sp. Def\n"
+            "of Clamperl."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = EVO_HELD_ITEM_TYPE,
@@ -8413,14 +8409,14 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_DEEP_SEA_TOOTH] =
     {
-        .name = ITEM_NAME("POKéDEX"),
+        .name = ITEM_NAME("DEEP SEA TOOTH"),
         .pluralName = ITEM_PLURAL_NAME("Deep Sea Teeth"),
         .price = (I_PRICE >= GEN_7) ? 2000 : 200,
         .holdEffect = HOLD_EFFECT_DEEP_SEA_TOOTH,
         .description = COMPOUND_STRING(
-            "Look at top 5\n"
-            "cards of deck and\n"
-            "rearrange them."),
+            "A hold item that\n"
+            "raises the Sp. Atk\n"
+            "of Clamperl."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = EVO_HELD_ITEM_TYPE,
@@ -8561,14 +8557,11 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_ODD_INCENSE] =
     {
-        .name = ITEM_NAME("IMPOSTER PROF OAK"),
+        .name = ITEM_NAME("ODD INCENSE"),
         .price = (I_PRICE >= GEN_7) ? 2000 : 9600,
         .holdEffect = HOLD_EFFECT_TYPE_POWER,
         .holdEffectParam = 20,
-        .description = COMPOUND_STRING(
-            "Foe shuffles hand\n"
-            "into deck and\n"
-            "draws 5."),
+        .description = sOddIncenseDesc,
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_INCENSE,
         .type = ITEM_USE_BAG_MENU,
@@ -9044,14 +9037,14 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_BLACK_BELT] =
     {
-        .name = ITEM_NAME("CHALLENGE!"),
+        .name = ITEM_NAME("BLACK BELT"),
         .price = TYPE_BOOSTING_PRICE,
         .holdEffect = HOLD_EFFECT_TYPE_POWER,
         .holdEffectParam = TYPE_BOOST_PARAM,
         .description = COMPOUND_STRING(
-            "Ask foe to accept.\n"
-            "If declined, draw\n"
-            "2 cards."),
+            "A hold item that\n"
+            "boosts Fighting-\n"
+            "type moves."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_TYPE_BOOST_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -9084,15 +9077,15 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_SOFT_SAND] =
     {
-        .name = ITEM_NAME("DIGGER"),
+        .name = ITEM_NAME("SOFT SAND"),
         .pluralName = ITEM_PLURAL_NAME("Soft Sand"),
         .price = TYPE_BOOSTING_PRICE,
         .holdEffect = HOLD_EFFECT_TYPE_POWER,
         .holdEffectParam = TYPE_BOOST_PARAM,
         .description = COMPOUND_STRING(
-            "Flip coins in turn\n"
-            "until tails; that\n"
-            "Active takes 10."),
+            "A hold item that\n"
+            "raises the power of\n"
+            "Ground-type moves."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_TYPE_BOOST_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -9219,15 +9212,15 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_BLACK_GLASSES] =
     {
-        .name = ITEM_NAME("ROCKET SNEAK ATK"),
+        .name = ITEM_NAME("BLACK GLASSES"),
         .pluralName = ITEM_PLURAL_NAME("Black Glasses"),
         .price = TYPE_BOOSTING_PRICE,
         .holdEffect = HOLD_EFFECT_TYPE_POWER,
         .holdEffectParam = TYPE_BOOST_PARAM,
         .description = COMPOUND_STRING(
-            "Shuffle 1 Trainer\n"
-            "card from foe's\n"
-            "hand into deck."),
+            "A hold item that\n"
+            "raises the power of\n"
+            "Dark-type moves."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_TYPE_BOOST_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -9240,7 +9233,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_METAL_COAT] =
     {
-        .name = ITEM_NAME("POKéMON RETRANSFER"),
+        .name = ITEM_NAME("METAL COAT"),
         //#if I_PRICE >= GEN_9
         //    .price = 3000,
         //#elif I_PRICE >= GEN_7
@@ -9252,9 +9245,9 @@ const struct ItemInfo gItemsInfo[] =
         .holdEffect = HOLD_EFFECT_TYPE_POWER,
         .holdEffectParam = TYPE_BOOST_PARAM,
         .description = COMPOUND_STRING(
-            "Put 1 Evolution\n"
-            "card from discard\n"
-            "on top of deck."),
+            "A hold item that\n"
+            "raises the power of\n"
+            "Steel-type moves."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_TYPE_BOOST_HELD_ITEM,
         .type = EVO_HELD_ITEM_TYPE,
@@ -9370,7 +9363,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_TOXIC_ORB] =
     {
-        .name = ITEM_NAME("GOOP GAS ATTACK"),
+        .name = ITEM_NAME("TOXIC ORB"),
     #if I_PRICE >= GEN_9
         .price = 15000,
     #elif I_PRICE >= GEN_7
@@ -9380,9 +9373,9 @@ const struct ItemInfo gItemsInfo[] =
     #endif
         .holdEffect = HOLD_EFFECT_TOXIC_ORB,
         .description = COMPOUND_STRING(
-            "Blocks all\n"
-            "Pokémon Powers\n"
-            "for 1 full turn."),
+            "A bizarre orb that\n"
+            "badly poisons the\n"
+            "holder in battle."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -9737,23 +9730,23 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_EXP_SHARE] =
     {
-        .name = ITEM_NAME("BILL"),
+        .name = ITEM_NAME("EXP. SHARE"),
         .holdEffect = HOLD_EFFECT_EXP_SHARE,
     #if I_EXP_SHARE_ITEM >= GEN_6
         .price = 0,
         .importance = 1,
         .description = COMPOUND_STRING(
-            "Draw 2 cards from\n"
-            "your deck into\n"
-            "your hand."),
-        .pocket = POCKET_BATTLE_ITEMS,
+            "This device gives\n"
+            "exp. to other\n"
+            "party members."),
+        .pocket = POCKET_KEY_ITEMS,
     #else
         .price = (I_PRICE == GEN_1) ? 1 : 3000,
         .description = COMPOUND_STRING(
-            "Draw 2 cards from\n"
-            "your deck into\n"
-            "your hand."),
-        .pocket = POCKET_BATTLE_ITEMS,
+            "A hold item that\n"
+            "gets Exp. points\n"
+            "from battles."),
+        .pocket = POCKET_ITEMS,
     #endif
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_FIELD,
@@ -9867,7 +9860,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_AMULET_COIN] =
     {
-        .name = ITEM_NAME("BILL'S TELEPORTER"),
+        .name = ITEM_NAME("AMULET COIN"),
     #if I_PRICE >= GEN_9
         .price = 30000,
     #elif I_PRICE >= GEN_7
@@ -9876,10 +9869,7 @@ const struct ItemInfo gItemsInfo[] =
         .price = 100,
     #endif
         .holdEffect = HOLD_EFFECT_DOUBLE_PRIZE,
-        .description = COMPOUND_STRING(
-            "Flip a coin.\n"
-            "If heads, draw 4\n"
-            "cards from deck."),
+        .description = sLuckIncenseDesc,
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -9891,13 +9881,10 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_CLEANSE_TAG] =
     {
-        .name = ITEM_NAME("PROFESSOR OAK"),
+        .name = ITEM_NAME("CLEANSE TAG"),
         .price = (I_PRICE >= GEN_7) ? 5000 : 200,
         .holdEffect = HOLD_EFFECT_REPEL,
-        .description = COMPOUND_STRING(
-            "Discard your hand\n"
-            "and draw up to 5\n"
-            "cards from deck."),
+        .description = sPureIncenseDesc,
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -9909,7 +9896,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_SMOKE_BALL] =
     {
-        .name = ITEM_NAME("IMPOSTER REVENGE"),
+        .name = ITEM_NAME("SMOKE BALL"),
     #if I_PRICE >= GEN_9
         .price = 15000,
     #elif I_PRICE >= GEN_7
@@ -9919,9 +9906,9 @@ const struct ItemInfo gItemsInfo[] =
     #endif
         .holdEffect = HOLD_EFFECT_CAN_ALWAYS_RUN,
         .description = COMPOUND_STRING(
-            "Discard 1 card.\n"
-            "Foe shuffles hand\n"
-            "and draws 4."),
+            "A hold item that\n"
+            "assures fleeing\n"
+            "from wild Pokémon."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -9933,7 +9920,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_FOCUS_BAND] =
     {
-        .name = ITEM_NAME("IMAKUNI?"),
+        .name = ITEM_NAME("FOCUS BAND"),
     #if I_PRICE >= GEN_9
         .price = 10000,
     #elif I_PRICE >= GEN_7
@@ -9944,9 +9931,9 @@ const struct ItemInfo gItemsInfo[] =
         .holdEffect = HOLD_EFFECT_FOCUS_BAND,
         .holdEffectParam = 10,
         .description = COMPOUND_STRING(
-            "Confuses your own\n"
-            "Active Pokémon.\n"
-            "Play with care!"),
+            "A hold item that\n"
+            "occasionally\n"
+            "prevents fainting."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -9958,13 +9945,13 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_LUCKY_EGG] =
     {
-        .name = ITEM_NAME("GAMBLER"),
+        .name = ITEM_NAME("LUCKY EGG"),
         .price = (I_PRICE >= GEN_7) ? 10000 : 200,
         .holdEffect = HOLD_EFFECT_LUCKY_EGG,
         .description = COMPOUND_STRING(
-            "Shuffle hand in.\n"
-            "Heads: draw 8.\n"
-            "Tails: draw 1."),
+            "A hold item that\n"
+            "boosts Exp. points\n"
+            "earned in battle."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -9976,7 +9963,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_SCOPE_LENS] =
     {
-        .name = ITEM_NAME("ITEM FINDER"),
+        .name = ITEM_NAME("SCOPE LENS"),
         .pluralName = ITEM_PLURAL_NAME("Scope Lenses"),
     #if I_PRICE >= GEN_9
         .price = 15000,
@@ -9987,9 +9974,9 @@ const struct ItemInfo gItemsInfo[] =
     #endif
         .holdEffect = HOLD_EFFECT_SCOPE_LENS,
         .description = COMPOUND_STRING(
-            "Discard 2 cards\n"
-            "to recover 1 Item\n"
-            "from discard."),
+            "A hold item that\n"
+            "improves the\n"
+            "critical-hit rate."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -10001,7 +9988,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_LEFTOVERS] =
     {
-        .name = ITEM_NAME("MAINTENANCE"),
+        .name = ITEM_NAME("LEFTOVERS"),
         .pluralName = ITEM_PLURAL_NAME("Leftovers"),
     #if I_PRICE >= GEN_9
         .price = 20000,
@@ -10013,9 +10000,9 @@ const struct ItemInfo gItemsInfo[] =
         .holdEffect = HOLD_EFFECT_LEFTOVERS,
         .holdEffectParam = 10,
         .description = COMPOUND_STRING(
-            "Shuffle 2 cards\n"
-            "from hand to deck\n"
-            "and draw 1 card."),
+            "A hold item that\n"
+            "gradually restores\n"
+            "HP in battle."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -10302,7 +10289,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_IRON_BALL] =
     {
-        .name = ITEM_NAME("THE ROCKET'S TRAP"),
+        .name = ITEM_NAME("IRON BALL"),
     #if I_PRICE >= GEN_9
         .price = 20000,
     #elif I_PRICE >= GEN_7
@@ -10312,9 +10299,9 @@ const struct ItemInfo gItemsInfo[] =
     #endif
         .holdEffect = HOLD_EFFECT_IRON_BALL,
         .description = COMPOUND_STRING(
-            "Flip a coin.\n"
-            "If heads, shuffle\n"
-            "3 foe hand cards."),
+            "Cuts Speed and\n"
+            "becomes vulnerable\n"
+            "to Ground moves."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -10347,7 +10334,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_DESTINY_KNOT] =
     {
-        .name = ITEM_NAME("LASS"),
+        .name = ITEM_NAME("DESTINY KNOT"),
     #if I_PRICE >= GEN_9
         .price = 20000,
     #elif I_PRICE >= GEN_7
@@ -10357,9 +10344,9 @@ const struct ItemInfo gItemsInfo[] =
     #endif
         .holdEffect = HOLD_EFFECT_DESTINY_KNOT,
         .description = COMPOUND_STRING(
-            "Both players\n"
-            "shuffle Trainer\n"
-            "cards into deck."),
+            "If the holder falls\n"
+            "in love, the foe\n"
+            "does too."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -10492,7 +10479,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_RAZOR_CLAW] =
     {
-        .name = ITEM_NAME("TEAM ROCKET!"),
+        .name = ITEM_NAME("RAZOR CLAW"),
     #if I_PRICE >= GEN_9
         .price = 15000,
     #elif I_PRICE >= GEN_7
@@ -10502,9 +10489,9 @@ const struct ItemInfo gItemsInfo[] =
     #endif
         .holdEffect = HOLD_EFFECT_SCOPE_LENS,
         .description = COMPOUND_STRING(
-            "Draw 2 cards from\n"
-            "your deck into\n"
-            "your hand."),
+            "A hooked claw that\n"
+            "ups the holder's\n"
+            "critical-hit ratio."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = EVO_HELD_ITEM_TYPE,
@@ -10614,7 +10601,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_AIR_BALLOON] =
     {
-        .name = ITEM_NAME("SUPER SCOOP UP"),
+        .name = ITEM_NAME("AIR BALLOON"),
     #if I_PRICE >= GEN_9
         .price = 15000,
     #elif I_PRICE >= GEN_7
@@ -10625,9 +10612,9 @@ const struct ItemInfo gItemsInfo[] =
         .holdEffect = HOLD_EFFECT_AIR_BALLOON,
         .holdEffectParam = 0,
         .description = COMPOUND_STRING(
-            "Flip a coin.\n"
-            "If heads, return\n"
-            "1 Pokémon to hand."),
+            "Makes the holder\n"
+            "float but bursts\n"
+            "if hit by Attack."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -10639,7 +10626,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_RED_CARD] =
     {
-        .name = ITEM_NAME("COMPUTER ERROR"),
+        .name = ITEM_NAME("RED CARD"),
     #if I_PRICE >= GEN_9
         .price = 3000,
     #elif I_PRICE >= GEN_7
@@ -10650,9 +10637,9 @@ const struct ItemInfo gItemsInfo[] =
         .holdEffect = HOLD_EFFECT_RED_CARD,
         .holdEffectParam = 0,
         .description = COMPOUND_STRING(
-            "Both players draw\n"
-            "5 cards; turn\n"
-            "ends after."),
+            "Switches out the\n"
+            "foe if they hit the\n"
+            "holder."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -10713,7 +10700,7 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_EJECT_BUTTON] =
     {
-        .name = ITEM_NAME("GUST OF WIND"),
+        .name = ITEM_NAME("EJECT BUTTON"),
     #if I_PRICE >= GEN_9
         .price = 30000,
     #elif I_PRICE >= GEN_7
@@ -10724,9 +10711,9 @@ const struct ItemInfo gItemsInfo[] =
         .holdEffect = HOLD_EFFECT_EJECT_BUTTON,
         .holdEffectParam = 0,
         .description = COMPOUND_STRING(
-            "Switch 1 of foe's\n"
-            "Benched Pokémon\n"
-            "to Active Spot."),
+            "Switches out the\n"
+            "user if they're hit\n"
+            "by the foe."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -10881,13 +10868,13 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_EJECT_PACK] =
     {
-        .name = ITEM_NAME("SCOOP UP"),
+        .name = ITEM_NAME("EJECT PACK"),
         .price = (I_PRICE >= GEN_9) ? 30000 : 4000,
         .holdEffect = HOLD_EFFECT_EJECT_PACK,
         .description = COMPOUND_STRING(
-            "Return 1 of your\n"
-            "Benched Pokémon\n"
-            "to your hand."),
+            "Forces the user to\n"
+            "switch if its stats\n"
+            "are lowered."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
         .type = ITEM_USE_BAG_MENU,
@@ -15499,12 +15486,12 @@ const struct ItemInfo gItemsInfo[] =
 
     [ITEM_LINKING_CORD] =
     {
-        .name = ITEM_NAME("POKéMON TRADER"),
+        .name = ITEM_NAME("LINKING CORD"),
         .price = 8000,
         .description = COMPOUND_STRING(
-            "Swap 1 Pokémon in\n"
-            "your hand for 1\n"
-            "in your deck."),
+            "A mysterious string\n"
+            "that makes some\n"
+            "Pokémon evolve."),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_EVOLUTION_ITEM,
         .type = ITEM_USE_PARTY_MENU,
