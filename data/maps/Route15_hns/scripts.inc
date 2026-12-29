@@ -88,7 +88,11 @@ Route15_EventScript_Sign::
 	end
 
 Route15_EventScript_PPup::
+#if IS_HNS
+	tcg_finditem ITEM_PP_UP, ITEM_LEAF_STONE
+#else
 	finditem ITEM_PP_UP
+#endif
 	end
 
 Route15_Text_TeacherColetteSeen:

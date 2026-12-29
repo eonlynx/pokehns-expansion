@@ -12,5 +12,9 @@ RockTunnel_1F_EventScript_ItemIron::
 	end
 
 RockTunnel_1F_EventScript_PPup::
+#if IS_HNS
+	tcg_finditem ITEM_PP_UP, ITEM_LEAF_STONE
+#else
 	finditem ITEM_PP_UP
+#endif
 	end

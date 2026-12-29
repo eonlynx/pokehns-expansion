@@ -89,7 +89,11 @@ LilycoveCity_DepartmentStoreRooftop_EventScript_FreshWater::
 	end
 
 LilycoveCity_DepartmentStoreRooftop_EventScript_SodaPop::
+#if IS_HNS
+	tcg_setitemvar VAR_TEMP_0, ITEM_SODA_POP, ITEM_MAX_ELIXIR
+#else
 	setvar VAR_TEMP_0, ITEM_SODA_POP
+#endif
 	goto LilycoveCity_DepartmentStoreRooftop_EventScript_TryBuyDrink
 	end
 

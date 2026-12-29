@@ -55,11 +55,19 @@ Route12_EventScript_NewFisher::
 	end
 
 Route12_EventScript_Elixir::
+#if IS_HNS
+	tcg_finditem ITEM_ELIXIR, ITEM_AWAKENING
+#else
 	finditem ITEM_ELIXIR
+#endif
 	end
 
 Route12_EventScript_Calcium::
+#if IS_HNS
+	tcg_finditem ITEM_CALCIUM, ITEM_FIRE_STONE
+#else
 	finditem ITEM_CALCIUM
+#endif
 	end
 
 Route12_EventScript_Magikarp::

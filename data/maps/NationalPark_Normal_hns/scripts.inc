@@ -45,7 +45,11 @@ NationalPark_Normal_EventScript_TeacherQuickclaw::
 	faceplayer
 	goto_if_set FLAG_GOT_QUICK_CLAW, NationalPark_Normal_EventScript_TeacherQuickclaw2
 	msgbox NationalPark_Normal_Text_Teacher1, MSGBOX_DEFAULT
+#if IS_HNS
+	tcg_giveitem ITEM_QUICK_CLAW, ITEM_MENTAL_HERB
+#else
 	giveitem ITEM_QUICK_CLAW
+#endif
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_BagIsFull
 	setflag FLAG_GOT_QUICK_CLAW
 NationalPark_Normal_EventScript_TeacherQuickclaw2::

@@ -135,7 +135,11 @@ NewSinjoh_Script_TravelMart::
 	faceplayer
 	message NewSinjoh_Text_TravelShopGreeting
 	waitmessage
+#if IS_HNS
+	tcg_pokemart NewSinjoh_Pokemart_TravelShop, 21
+#else
 	pokemart NewSinjoh_Pokemart_TravelShop
+#endif
 	msgbox NewSinjoh_Text_TravelShopEnd, MSGBOX_DEFAULT
 	release
 	end

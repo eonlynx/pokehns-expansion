@@ -69,12 +69,20 @@ Alola_Melemele_BattleDugtrio_3:
 
 
 Alola_Akala_Cave_FindItem1::
+#if IS_HNS
+	tcg_finditem ITEM_CARBOS, ITEM_ETHER, 1
+#else
 	finditem ITEM_CARBOS, 1
+#endif
 	end
 
 
 Alola_Akala_Cave_FindItem2::
+#if IS_HNS
+	tcg_finditem ITEM_HP_UP, ITEM_HYPER_POTION, 1
+#else
 	finditem ITEM_HP_UP, 1
+#endif
 	end
 
 

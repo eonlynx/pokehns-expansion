@@ -1,5 +1,6 @@
 #include "global.h"
 #include "tcg.h"
+#include "tcg_item_sources.h"
 #include "tcg_world.h"
 #include "challenge_menu.h"
 #include "event_data.h"
@@ -74,6 +75,20 @@ void TcgHns_Script_IsModeActive(struct ScriptContext *ctx)
 {
     (void)ctx;
     gSpecialVar_Result = Tcg_IsModeEnabled() ? TRUE : FALSE;
+}
+
+void TcgHns_Script_ResolveTcgItemVar(struct ScriptContext *ctx)
+{
+    u16 varId = ScriptReadHalfword(ctx);
+    u16 tcgItem = ScriptReadHalfword(ctx);
+
+    if (Tcg_IsModeEnabled())
+        VarSet(varId, tcgItem);
+}
+
+void TcgHns_Script_SetTcgShopSource(struct ScriptContext *ctx)
+{
+    gTcgShopSourceId = ScriptReadHalfword(ctx);
 }
 
 // Unique TCG-mode selector path (via TcgHns_EventScript_OfferStarterDeck):

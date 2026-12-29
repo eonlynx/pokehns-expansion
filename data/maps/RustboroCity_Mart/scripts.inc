@@ -11,7 +11,11 @@ RustboroCity_Mart_EventScript_Clerk::
 	end
 
 RustboroCity_Mart_EventScript_PokemartBasic::
+#if IS_HNS
+	tcg_pokemart RustboroCity_Mart_Pokemart_Basic, 24
+#else
 	pokemart RustboroCity_Mart_Pokemart_Basic
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
@@ -31,7 +35,11 @@ RustboroCity_Mart_Pokemart_Basic:
 	pokemartlistend
 
 RustboroCity_Mart_EventScript_PokemartExpanded::
+#if IS_HNS
+	tcg_pokemart RustboroCity_Mart_Pokemart_Expanded, 24
+#else
 	pokemart RustboroCity_Mart_Pokemart_Expanded
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

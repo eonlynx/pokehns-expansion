@@ -6,7 +6,11 @@ LavaridgeTown_HerbShop_EventScript_Clerk::
 	faceplayer
 	message LavaridgeTown_HerbShop_Text_WelcomeToHerbShop
 	waitmessage
+#if IS_HNS
+	tcg_pokemart LavaridgeTown_HerbShop_Pokemart, 10
+#else
 	pokemart LavaridgeTown_HerbShop_Pokemart
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

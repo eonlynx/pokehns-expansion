@@ -164,7 +164,11 @@ Alola_Melemele_MelemeleMart_Sign::
 
 
 Alola_Melemele_FindItem1::
+#if IS_HNS
+	tcg_finditem ITEM_RARE_CANDY, ITEM_PROTEIN, 1
+#else
 	finditem ITEM_RARE_CANDY, 1
+#endif
 	end
 
 

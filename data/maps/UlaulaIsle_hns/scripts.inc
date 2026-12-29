@@ -7,7 +7,11 @@ Alola_Ulaula_FindItem1::
 
 
 Alola_Ulaula_FindItem2::
+#if IS_HNS
+	tcg_finditem ITEM_PROTEIN, ITEM_CARBOS, 1
+#else
 	finditem ITEM_PROTEIN, 1
+#endif
 	end
 
 

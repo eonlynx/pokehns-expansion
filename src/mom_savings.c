@@ -2,6 +2,8 @@
 #include "mom_savings.h"
 #include "main.h"
 #include "item.h"
+#include "tcg.h"
+#include "tcg_item_sources.h"
 #include "random.h"
 #include "constants/items.h"
 #include "constants/decorations.h"
@@ -172,11 +174,13 @@ bool8 Mom_CheckForGiftPurchase(u32 newBalance, u32 oldBalance, bool8 isAutomatic
         }
         else
         {
+            s32 giftIndex = -1;
             for (u32 i = 0; i < MOM_ITEMS_SEQUENTIAL_COUNT; i++)
             {
                 if (sMomGifts_Sequential[i].itemId == purchasedItem)
                 {
                     isDecoration = sMomGifts_Sequential[i].isDecoration;
+                    giftIndex = i;
                     break;
                 }
             }
@@ -184,6 +188,14 @@ bool8 Mom_CheckForGiftPurchase(u32 newBalance, u32 oldBalance, bool8 isAutomatic
 #if RANDOMIZER_AVAILABLE
             if (!isDecoration && RandomizerFeatureEnabled(RANDOMIZE_FIELD_ITEMS))
                 purchasedItem = RandomizeFoundItem(purchasedItem, 0, 0, 0);
+#endif
+#if IS_HNS
+            if (Tcg_IsModeEnabled() && !isDecoration && giftIndex >= 0)
+            {
+                u16 mappedItem = TcgSource_GetMomGiftItem(giftIndex);
+                if (mappedItem != ITEM_NONE)
+                    purchasedItem = mappedItem;
+            }
 #endif
         }
 

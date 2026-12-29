@@ -122,7 +122,11 @@ GoldenrodCity_DepartmentStoreBasement_EventScript_Item_AmuletCoin::
 	end
 
 GoldenrodCity_DepartmentStoreBasement_EventScript_Item_Ether::
+#if IS_HNS
+	tcg_finditem ITEM_ETHER, ITEM_PARALYZE_HEAL
+#else
 	finditem ITEM_ETHER
+#endif
 	end
 
 GoldenrodCity_DepartmentStoreBasement_EventScript_Item_UltraBall::

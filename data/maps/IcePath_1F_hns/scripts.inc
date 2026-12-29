@@ -8,10 +8,18 @@ IcePath_1F_OnTransition:
 	end
 
 IcePath_1F_EventScript_Item_PpUp::
+#if IS_HNS
+	tcg_finditem ITEM_PP_UP, ITEM_LEAF_STONE
+#else
 	finditem ITEM_PP_UP
+#endif
 	end
 IcePath_1F_EventScript_Item_Protein::
+#if IS_HNS
+	tcg_finditem ITEM_PROTEIN, ITEM_CARBOS
+#else
 	finditem ITEM_PROTEIN
+#endif
 	end
 IcePath_1F_EventScript_Item_HM_Waterfall::
 	finditem ITEM_HM_WATERFALL

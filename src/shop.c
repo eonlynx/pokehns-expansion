@@ -46,6 +46,7 @@
 #include "constants/flags.h"
 #include "event_data.h"
 #include "tcg.h"
+#include "tcg_item_sources.h"
 #include "tcg_world.h"
 #include "tcg_card_icons.h"
 #include "pokemon_icon.h"
@@ -202,7 +203,8 @@ static void Task_HandleShopMenuSell(u8 taskId);
 static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, struct ListMenu *list);
 static void BuyMenuPrintPriceInList(u8 windowId, u32 itemId, u8 y);
 #if IS_HNS
-static void SetTcgCardShopInventory(void);
+static void SetTcgCardShopInventory(const u16 *items);
+static EWRAM_DATA u16 sTcgShopCardList[64] = {0};
 #endif
 
 static u16 GetBerryFromBall(u16 ballItem)
@@ -998,15 +1000,55 @@ static u8 GetNumberOfBadges(void)
 #endif
 
 #if IS_HNS
-static void SetTcgCardShopInventory(void)
+static void SetTcgCardShopInventory(const u16 *items)
 {
-    const u16 *items;
+    const u16 *fallback;
     u8 tier = TcgWorld_GetShopTier(TcgSave_Get() != NULL ? TcgSave_Get()->progressFlags : 0);
+    u16 sourceId = gTcgShopSourceId;
+    u32 count = 0;
+    u32 i;
 
-    items = TcgWorld_GetShopInventory(tier);
-    sMartInfo.itemList = items;
+    gTcgShopSourceId = 0;
+    if (sourceId != 0)
+    {
+        count = TcgSource_BuildShopCardList(sourceId, sTcgShopCardList, ARRAY_COUNT(sTcgShopCardList) - 1);
+        if (count > 0)
+        {
+            sTcgShopCardList[count] = ITEM_NONE;
+            sMartInfo.itemList = sTcgShopCardList;
+            sMartInfo.itemCount = count;
+            return;
+        }
+    }
+
+    if (items != NULL)
+    {
+        for (i = 0; items[i] != ITEM_NONE && count < ARRAY_COUNT(sTcgShopCardList) - 1; i++)
+        {
+            u16 cardId = GetCardIdFromItemId(items[i]);
+            u32 j;
+
+            if (cardId == 0)
+                continue;
+            for (j = 0; j < count; j++)
+                if (sTcgShopCardList[j] == cardId)
+                    break;
+            if (j == count)
+                sTcgShopCardList[count++] = cardId;
+        }
+        if (count > 0)
+        {
+            sTcgShopCardList[count] = ITEM_NONE;
+            sMartInfo.itemList = sTcgShopCardList;
+            sMartInfo.itemCount = count;
+            return;
+        }
+    }
+
+    fallback = TcgWorld_GetShopInventory(tier);
+    sMartInfo.itemList = fallback;
     sMartInfo.itemCount = 0;
-    while (items[sMartInfo.itemCount] != 0)
+    while (fallback[sMartInfo.itemCount] != 0)
         sMartInfo.itemCount++;
 }
 #endif
@@ -1018,7 +1060,7 @@ static void SetShopItemsForSale(const u16 *items)
 #if IS_HNS
     if (Tcg_IsModeEnabled())
     {
-        SetTcgCardShopInventory();
+        SetTcgCardShopInventory(sMartInfo.martType == MART_TYPE_TCG ? items : NULL);
         return;
     }
 #endif
@@ -2405,11 +2447,14 @@ void CreatePokemartMenu(const u16 *itemsForSale)
     if (Tcg_IsModeEnabled())
     {
         CreateShopMenu(MART_TYPE_TCG);
-        SetTcgCardShopInventory();
+        SetTcgCardShopInventory(itemsForSale);
         ClearItemPurchases();
         SetShopMenuCallback(ScriptContext_Enable);
         return;
     }
+#endif
+#if IS_HNS
+    gTcgShopSourceId = 0;
 #endif
     CreateShopMenu(MART_TYPE_NORMAL);
     SetShopItemsForSale(itemsForSale);
@@ -2436,10 +2481,38 @@ static EWRAM_DATA u16 sBPItemList[32] = {0};
 static void SetBPShopItems(const struct BPShopEntry *entries)
 {
     u16 i = 0;
+#if IS_HNS
+    u8 tcgShopKind = 0xFF;
+
+    if (entries == sBPVitaminShopEntries)
+        tcgShopKind = 0;
+    else if (entries == sBPHoldItemShopEntries)
+        tcgShopKind = 1;
+    else if (entries == sBPHoldItemShopEntries2)
+        tcgShopKind = 2;
+    else if (entries == sBPPowerShopEntries)
+        tcgShopKind = 3;
+    else if (entries == sBPPokeBallShopEntries)
+        tcgShopKind = 4;
+    else if (entries == sBPDecor1ShopEntries)
+        tcgShopKind = 5;
+    else if (entries == sBPDecor2ShopEntries)
+        tcgShopKind = 6;
+#endif
     sBPShopEntries = entries;
     while (entries[i].item != ITEM_NONE && i < ARRAY_COUNT(sBPItemList) - 1)
     {
-        sBPItemList[i] = entries[i].item;
+        u16 item = entries[i].item;
+#if IS_HNS
+        if (Tcg_IsModeEnabled() && tcgShopKind != 0xFF)
+        {
+            u16 mappedItem = TcgSource_GetBPShopItem(gSaveBlock1Ptr->location.mapGroup,
+                gSaveBlock1Ptr->location.mapNum, tcgShopKind, i);
+            if (mappedItem != ITEM_NONE)
+                item = mappedItem;
+        }
+#endif
+        sBPItemList[i] = item;
         i++;
     }
     sBPItemList[i] = ITEM_NONE;
@@ -2452,6 +2525,10 @@ static void CreateBPShopCommon(u8 martType, const struct BPShopEntry *entries)
     s16 *data;
 
     LockPlayerFieldControls();
+#if IS_HNS
+    if (Tcg_IsModeEnabled())
+        martType = MART_TYPE_TCG;
+#endif
     sMartInfo.martType = martType;
     SetBPShopItems(entries);
     SetShopMenuCallback(ScriptContext_Enable);

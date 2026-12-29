@@ -7,6 +7,8 @@
 #include "string_util.h"
 #include "text.h"
 #include "pokemon_storage_system.h"
+#include "tcg.h"
+#include "tcg_item_sources.h"
 
 static EWRAM_DATA u16 sWinNumberDigit = 0;
 static EWRAM_DATA u16 sOtIdDigit = 0;
@@ -101,7 +103,16 @@ void PickLotteryCornerTicket(void)
 
     if (gSpecialVar_0x8004 != 0)
     {
-        gSpecialVar_0x8005 = sLotteryPrizes[gSpecialVar_0x8004 - 1];
+        u8 prizeIndex = gSpecialVar_0x8004 - 1;
+        gSpecialVar_0x8005 = sLotteryPrizes[prizeIndex];
+#if IS_HNS
+        if (Tcg_IsModeEnabled())
+        {
+            u16 mappedItem = TcgSource_GetLotteryPrizeItem(prizeIndex);
+            if (mappedItem != ITEM_NONE)
+                gSpecialVar_0x8005 = mappedItem;
+        }
+#endif
 
         if (box == TOTAL_BOXES_COUNT)
         {

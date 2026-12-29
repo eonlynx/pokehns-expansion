@@ -5767,11 +5767,13 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
           "TCG progress remains isolated in SaveBlock3->tcg.progressFlags");
     Check(strstr(shopSrc, "#if IS_HNS\n#include \"constants/flags.h\"") != NULL
        && strstr(shopSrc, "if (Tcg_IsModeEnabled())\n    {\n        CreateShopMenu(MART_TYPE_TCG);") != NULL
-       && strstr(shopSrc, "SetTcgCardShopInventory();") != NULL
+       && strstr(shopSrc, "SetTcgCardShopInventory(itemsForSale);") != NULL
+       && strstr(shopSrc, "static void SetTcgCardShopInventory(const u16 *items)") != NULL
+       && strstr(shopSrc, "TcgSource_GetBPShopItem(") != NULL
        && strstr(shopSrc, "TcgWorld_GetShopTier") != NULL
        && strstr(shopSrc, "const u8 *cardDescription = TcgCard_GetDescriptionText(info, cardDescBuf, sizeof(cardDescBuf),\n                    FONT_NORMAL, WindowWidthPx(WIN_ITEM_DESCRIPTION) - 3);") != NULL
        && strstr(shopSrc, "AddCardToBag(tItemId, tItemCount)") != NULL,
-          "HnS marts switch to the audited Gen 1 TCG card shop only when TCG mode is enabled");
+          "HnS marts switch to the 1:1 TCG card shop and bake each store's mapped canonical items only when TCG mode is enabled");
     Check(strstr(storySrc, "TcgHns_Script_OnGymVictory") != NULL
        && strstr(storySrc, "TcgHns_Script_OnRivalEncounter") != NULL
        && strstr(storySrc, "TcgHns_Script_ClaimStarterPack") != NULL

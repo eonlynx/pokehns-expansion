@@ -237,7 +237,11 @@ VermilionCity_EventScript_BadgeGuyMost::
 	end
 VermilionCity_EventScript_BadgeGuyAll::
 	msgbox VermilionCity_Text_BadgeGuy_AllBadges, MSGBOX_DEFAULT
+#if IS_HNS
+	tcg_giveitem ITEM_HP_UP, ITEM_HYPER_POTION
+#else
 	giveitem ITEM_HP_UP
+#endif
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_GOT_VERMILION_HP_UP
 	closemessage

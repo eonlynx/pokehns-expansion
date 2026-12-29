@@ -23,7 +23,11 @@ CeruleanCave3_EventScript_MewtwoRan::
 	end
 
 CeruleanCave3_EventScript_MaxRevive::
+#if IS_HNS
+    tcg_finditem ITEM_MAX_REVIVE, ITEM_CARBOS
+#else
     finditem ITEM_MAX_REVIVE
+#endif
     end
 
 CeruleanCave3_EventScript_UltraBall::

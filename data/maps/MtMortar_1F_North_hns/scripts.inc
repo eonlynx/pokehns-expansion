@@ -28,11 +28,19 @@ MtMortar_1F_North_EventScript_Item_UltraBall::
     end
 
 MtMortar_1F_North_EventScript_Item_FullIncense::
+#if IS_HNS
+    tcg_finditem ITEM_REVIVE, ITEM_MAX_POTION
+#else
     finditem ITEM_REVIVE
+#endif
     end
 
 MtMortar_1F_North_EventScript_Item_KingsRock::
+#if IS_HNS
+    tcg_finditem ITEM_KINGS_ROCK, ITEM_THUNDER_STONE
+#else
     finditem ITEM_KINGS_ROCK
+#endif
     end
 
 MtMortar_1F_North_EventScript_Miller::

@@ -12,6 +12,8 @@
 #include "international_string_util.h"
 #include "item.h"
 #include "main.h"
+#include "tcg.h"
+#include "tcg_item_sources.h"
 #include "menu.h"
 #include "money.h"
 #include "overworld.h"
@@ -1330,6 +1332,14 @@ static u16 GetPrizeItemId(void)
         id = 5; // ITEM_GREAT_BALL
 #endif
 
+#if IS_HNS
+    if (Tcg_IsModeEnabled())
+    {
+        u16 mappedItem = TcgSource_GetTrainerHillPrizeItem((u8)prizeListSetId, i, (u8)id);
+        if (mappedItem != ITEM_NONE)
+            return mappedItem;
+    }
+#endif
     return prizeList[id];
 }
 #endif //FREE_TRAINER_HILL

@@ -12,11 +12,19 @@ MtMortar_B1F_EventScript_Item_HyperPotion::
     end
 
 MtMortar_B1F_EventScript_Item_Carbos::
+#if IS_HNS
+    tcg_finditem ITEM_CARBOS, ITEM_HP_UP
+#else
     finditem ITEM_CARBOS
+#endif
     end
 
 MtMortar_B1F_EventScript_Item_PPUp::
+#if IS_HNS
+    tcg_finditem ITEM_PP_UP, ITEM_LEAF_STONE
+#else
     finditem ITEM_PP_UP
+#endif
     end
 
 MtMortar_B1F_EventScript_Item_MaxEther::

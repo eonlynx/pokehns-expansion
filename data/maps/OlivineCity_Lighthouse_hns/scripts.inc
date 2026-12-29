@@ -2,11 +2,19 @@ OlivineCity_Lighthouse_hns_MapScripts::
 	.byte 0
 
 OlivineLighthouse_EventScript_Item_Ether::
+#if IS_HNS
+    tcg_finditem ITEM_ETHER, ITEM_HYPER_POTION
+#else
     finditem ITEM_ETHER
+#endif
     end
 
 OlivineLighthouse_EventScript_Item_RareCandy::
+#if IS_HNS
+    tcg_finditem ITEM_RARE_CANDY, ITEM_PROTEIN
+#else
     finditem ITEM_RARE_CANDY
+#endif
     end
 
 OlivineLighthouse_EventScript_Item_TMSwagger::
@@ -18,7 +26,11 @@ OlivineLighthouse_EventScript_Item_HyperPotion::
     end
 
 OlivineLighthouse_EventScript_Item_Protein::
+#if IS_HNS
+    tcg_finditem ITEM_PROTEIN, ITEM_CARBOS
+#else
     finditem ITEM_PROTEIN
+#endif
     end
 
 OlivineLighthouse_EventScript_1FSailor::

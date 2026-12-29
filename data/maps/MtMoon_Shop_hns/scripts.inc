@@ -10,7 +10,11 @@ MtMoon_Shop_EventScript_Clerk::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_HNS
+	tcg_pokemart MtMoon_Shop_Pokemart, 19
+#else
 	pokemart MtMoon_Shop_Pokemart
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

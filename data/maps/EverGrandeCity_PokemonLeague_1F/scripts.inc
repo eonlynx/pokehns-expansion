@@ -27,7 +27,11 @@ EverGrandeCity_PokemonLeague_1F_EventScript_Clerk::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_HNS
+	tcg_pokemart EverGrandeCity_PokemonLeague_1F_Pokemart, 4
+#else
 	pokemart EverGrandeCity_PokemonLeague_1F_Pokemart
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

@@ -12,9 +12,17 @@ IcePath_B2F_EventScript_Item_FullHeal::
 	end
 
 IcePath_B2F_EventScript_Item_MaxPotion::
+#if IS_HNS
+	tcg_finditem ITEM_MAX_POTION, ITEM_X_ATTACK
+#else
 	finditem ITEM_MAX_POTION
+#endif
 	end
 
 IcePath_B2F_EventScript_Item_Carbos::
+#if IS_HNS
+	tcg_finditem ITEM_CARBOS, ITEM_HP_UP
+#else
 	finditem ITEM_CARBOS
+#endif
 	end

@@ -8,6 +8,8 @@
 #include "battle_tower.h"
 #include "random.h"
 #include "item.h"
+#include "tcg.h"
+#include "tcg_item_sources.h"
 #include "battle_factory_screen.h"
 #include "frontier_util.h"
 #include "string_util.h"
@@ -148,14 +150,24 @@ static void SaveVerdanturfTentChallenge(void)
 
 static void SetRandomVerdanturfTentPrize(void)
 {
-    gSaveBlock2Ptr->frontier.verdanturfTentPrize = sVerdanturfTentRewards[Random() % ARRAY_COUNT(sVerdanturfTentRewards)];
+    u8 index = Random() % ARRAY_COUNT(sVerdanturfTentRewards);
+    u16 item = sVerdanturfTentRewards[index];
+#if IS_HNS
+    if (Tcg_IsModeEnabled())
+    {
+        u16 mappedItem = TcgSource_GetTentPrizeItem(0, index);
+        if (mappedItem != ITEM_NONE)
+            item = mappedItem;
+    }
+#endif
+    gSaveBlock2Ptr->frontier.verdanturfTentPrize = item;
 }
 
 static void GiveVerdanturfTentPrize(void)
 {
     if (AddBagItem(gSaveBlock2Ptr->frontier.verdanturfTentPrize, 1) == TRUE)
     {
-        CopyItemName(gSaveBlock2Ptr->frontier.verdanturfTentPrize, gStringVar1);
+        Tcg_CopyItemDisplayName(gSaveBlock2Ptr->frontier.verdanturfTentPrize, gStringVar1, 1);
         gSaveBlock2Ptr->frontier.verdanturfTentPrize = ITEM_NONE;
         gSpecialVar_Result = TRUE;
     }
@@ -199,14 +211,24 @@ static void SaveFallarborTentChallenge(void)
 
 static void SetRandomFallarborTentPrize(void)
 {
-    gSaveBlock2Ptr->frontier.fallarborTentPrize = sFallarborTentRewards[Random() % ARRAY_COUNT(sFallarborTentRewards)];
+    u8 index = Random() % ARRAY_COUNT(sFallarborTentRewards);
+    u16 item = sFallarborTentRewards[index];
+#if IS_HNS
+    if (Tcg_IsModeEnabled())
+    {
+        u16 mappedItem = TcgSource_GetTentPrizeItem(1, index);
+        if (mappedItem != ITEM_NONE)
+            item = mappedItem;
+    }
+#endif
+    gSaveBlock2Ptr->frontier.fallarborTentPrize = item;
 }
 
 static void GiveFallarborTentPrize(void)
 {
     if (AddBagItem(gSaveBlock2Ptr->frontier.fallarborTentPrize, 1) == TRUE)
     {
-        CopyItemName(gSaveBlock2Ptr->frontier.fallarborTentPrize, gStringVar1);
+        Tcg_CopyItemDisplayName(gSaveBlock2Ptr->frontier.fallarborTentPrize, gStringVar1, 1);
         gSaveBlock2Ptr->frontier.fallarborTentPrize = ITEM_NONE;
         gSpecialVar_Result = TRUE;
     }
@@ -255,14 +277,24 @@ static void SaveSlateportTentChallenge(void)
 
 static void SetRandomSlateportTentPrize(void)
 {
-    gSaveBlock2Ptr->frontier.slateportTentPrize = sSlateportTentRewards[Random() % ARRAY_COUNT(sSlateportTentRewards)];
+    u8 index = Random() % ARRAY_COUNT(sSlateportTentRewards);
+    u16 item = sSlateportTentRewards[index];
+#if IS_HNS
+    if (Tcg_IsModeEnabled())
+    {
+        u16 mappedItem = TcgSource_GetTentPrizeItem(2, index);
+        if (mappedItem != ITEM_NONE)
+            item = mappedItem;
+    }
+#endif
+    gSaveBlock2Ptr->frontier.slateportTentPrize = item;
 }
 
 static void GiveSlateportTentPrize(void)
 {
     if (AddBagItem(gSaveBlock2Ptr->frontier.slateportTentPrize, 1) == TRUE)
     {
-        CopyItemName(gSaveBlock2Ptr->frontier.slateportTentPrize, gStringVar1);
+        Tcg_CopyItemDisplayName(gSaveBlock2Ptr->frontier.slateportTentPrize, gStringVar1, 1);
         gSaveBlock2Ptr->frontier.slateportTentPrize = ITEM_NONE;
         gSpecialVar_Result = TRUE;
     }

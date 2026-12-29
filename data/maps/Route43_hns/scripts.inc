@@ -77,7 +77,11 @@ Route43_EventScript_Sign2::
 	end
 
 Route43_EventScript_Item_Max_Ether::
+#if IS_HNS
+	tcg_finditem ITEM_MAX_ETHER, ITEM_ZINC
+#else
 	finditem ITEM_MAX_ETHER
+#endif
 	end
 
 Route43_Text_PokemaniacBenSeen:

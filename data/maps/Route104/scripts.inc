@@ -275,7 +275,11 @@ Route104_EventScript_WhiteHerbFlorist::
 	faceplayer
 	goto_if_set FLAG_RECEIVED_WHITE_HERB, Route104_EventScript_ReceivedWhiteHerb
 	msgbox Route104_Text_DontNeedThisTakeIt, MSGBOX_DEFAULT
+#if IS_HNS
+	tcg_giveitem ITEM_WHITE_HERB, ITEM_DIRE_HIT
+#else
 	giveitem ITEM_WHITE_HERB
+#endif
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_RECEIVED_WHITE_HERB
 	release

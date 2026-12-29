@@ -16,7 +16,11 @@ Route2_EventScript_CaveSign::
 	end
 
 Route2_EventScript_Carbos::
+#if IS_HNS
+    tcg_finditem ITEM_CARBOS, ITEM_HP_UP
+#else
     finditem ITEM_CARBOS
+#endif
     end
 
 Route2_EventScript_Nugget::

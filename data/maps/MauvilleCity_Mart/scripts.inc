@@ -6,7 +6,11 @@ MauvilleCity_Mart_EventScript_Clerk::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_HNS
+	tcg_pokemart MauvilleCity_Mart_Pokemart, 17
+#else
 	pokemart MauvilleCity_Mart_Pokemart
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

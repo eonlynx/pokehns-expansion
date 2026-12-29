@@ -8,6 +8,8 @@
 #include "field_weather.h"
 #include "international_string_util.h"
 #include "item.h"
+#include "tcg.h"
+#include "tcg_item_sources.h"
 #include "item_icon.h"
 #include "item_menu.h"
 #include "constants/items.h"
@@ -360,9 +362,20 @@ void NewGameInitPCItems(void)
 
     while (TRUE)
     {
+        u16 itemId;
+
         if (sNewGamePCItems[i][0] == ITEM_NONE || sNewGamePCItems[i][1] == 0)
             break;
-        if (AddPCItem(sNewGamePCItems[i][0], sNewGamePCItems[i][1]) != TRUE)
+        itemId = sNewGamePCItems[i][0];
+#if IS_HNS
+        if (Tcg_IsModeEnabled())
+        {
+            u16 mappedItem = TcgSource_GetStartPCItem(i);
+            if (mappedItem != ITEM_NONE)
+                itemId = mappedItem;
+        }
+#endif
+        if (AddPCItem(itemId, sNewGamePCItems[i][1]) != TRUE)
             break;
         i++;
     }

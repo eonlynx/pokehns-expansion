@@ -115,7 +115,11 @@ Route34_EventScript_Item_SoftSand::
 	end
 
 Route34_EventScript_Item_RareCandy::
+#if IS_HNS
+	tcg_finditem ITEM_RARE_CANDY, ITEM_PROTEIN
+#else
 	finditem ITEM_RARE_CANDY
+#endif
 	end
 	
 Route34_EventScript_Item_Embargo::

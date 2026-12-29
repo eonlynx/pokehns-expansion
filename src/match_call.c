@@ -12,6 +12,8 @@
 #include "field_player_avatar.h"
 #include "main.h"
 #include "match_call.h"
+#include "tcg.h"
+#include "tcg_item_sources.h"
 #include "menu.h"
 #include "new_game.h"
 #include "overworld.h"
@@ -1205,7 +1207,16 @@ bool32 HnsUpdateRouteStepCounter(void)
                     if (sHnsMatchCallTrainers[j].itemFlag != 0 && (Random() % 5) == 0)
                     {
                         u8 itemIdx = Random() % sHnsMatchCallTrainers[j].numGiftItems;
-                        VarSet(sHnsMatchCallTrainers[j].itemVar, sHnsMatchCallTrainers[j].giftItems[itemIdx]);
+                        u16 giftItem = sHnsMatchCallTrainers[j].giftItems[itemIdx];
+#if IS_HNS
+                        if (Tcg_IsModeEnabled())
+                        {
+                            u16 mappedItem = TcgSource_GetMatchCallGiftItem(j, itemIdx);
+                            if (mappedItem != ITEM_NONE)
+                                giftItem = mappedItem;
+                        }
+#endif
+                        VarSet(sHnsMatchCallTrainers[j].itemVar, giftItem);
                         FlagSet(sHnsMatchCallTrainers[j].itemFlag);
                     }
                     else

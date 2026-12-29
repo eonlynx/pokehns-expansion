@@ -245,7 +245,11 @@ TrainerHill_Entrance_EventScript_Clerk::
 	message gText_HowMayIServeYou
 	waitmessage
 	goto_if_set FLAG_SYS_GAME_CLEAR, TrainerHill_Entrance_EventScript_ExpandedPokemart
+#if IS_HNS
+	tcg_pokemart TrainerHill_Entrance_Pokemart_Basic, 29
+#else
 	pokemart TrainerHill_Entrance_Pokemart_Basic
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
@@ -266,7 +270,11 @@ TrainerHill_Entrance_Pokemart_Basic:
 	pokemartlistend
 
 TrainerHill_Entrance_EventScript_ExpandedPokemart::
+#if IS_HNS
+	tcg_pokemart TrainerHill_Entrance_Pokemart_Expanded, 29
+#else
 	pokemart TrainerHill_Entrance_Pokemart_Expanded
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

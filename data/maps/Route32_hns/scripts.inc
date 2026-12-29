@@ -307,7 +307,11 @@ Route32_EventScript_GreatBallII::
 	finditem ITEM_GREAT_BALL
 	end
 Route32_EventScript_SuperPotion::
+#if IS_HNS
+	tcg_finditem ITEM_SUPER_POTION, ITEM_FIRE_STONE
+#else
 	finditem ITEM_SUPER_POTION
+#endif
 	end
 
 Route32_EventScript_Sign1::

@@ -38,7 +38,11 @@ Gate_GoldenrodCity_Route35_EventScript_RandyHaveKenya::
 Gate_GoldenrodCity_Route35_EventScript_RandyDeliveredKenya::
 	msgbox Route35GoldenrodGate_Text_ThanksForDelivery, MSGBOX_DEFAULT
 	closemessage
+#if IS_HNS
+	tcg_giveitem ITEM_HP_UP, ITEM_HYPER_POTION
+#else
 	giveitem ITEM_HP_UP
+#endif
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_BagIsFull
 	msgbox Route35GoldenrodGate_Text_RandyMyPalSnoozing, MSGBOX_DEFAULT
 	closemessage

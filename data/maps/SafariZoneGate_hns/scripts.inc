@@ -148,7 +148,11 @@ SafariZoneGate_EventScript_VitaminGuru::
 	faceplayer
 	message SafariZoneGate_Text_VitaminGuruSellWhatYouNeed
 	waitmessage
+#if IS_HNS
+	tcg_pokemart SafariZoneGate_Pokemart_VitaminGuru, 25
+#else
 	pokemart SafariZoneGate_Pokemart_VitaminGuru
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

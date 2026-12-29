@@ -102,7 +102,11 @@ Route44_EventScript_Item_UltraBall::
 	end
 
 Route44_EventScript_Item_Elixir::
+#if IS_HNS
+	tcg_finditem ITEM_ELIXIR, ITEM_AWAKENING
+#else
 	finditem ITEM_ELIXIR
+#endif
 	end
 
 Route44_Text_FisherWilton1Seen:

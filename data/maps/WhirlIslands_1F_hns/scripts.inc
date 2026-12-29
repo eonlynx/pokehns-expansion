@@ -10,10 +10,18 @@ WhirlIslands_1F_EventScript_Item_Rare_Candy::
 	end
 
 WhirlIslands_1F_EventScript_Item_Full_Restore::
+#if IS_HNS
+	tcg_finditem ITEM_FULL_RESTORE, ITEM_ZINC
+#else
 	finditem ITEM_FULL_RESTORE
+#endif
 	end
 
 WhirlIslands_1F_EventScript_Item_Guard_Spec::
+#if IS_HNS
+	tcg_finditem ITEM_GUARD_SPEC, ITEM_X_DEFENSE
+#else
 	finditem ITEM_GUARD_SPEC
+#endif
 	end
 

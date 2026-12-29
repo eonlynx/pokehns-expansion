@@ -31,7 +31,11 @@ FortreeCity_House4_EventScript_WingullReturned::
 	applymovement VAR_LAST_TALKED, Common_Movement_FacePlayer
 	waitmovement 0
 	msgbox FortreeCity_House4_Text_WelcomeWingullTakeMentalHerb, MSGBOX_DEFAULT
+#if IS_HNS
+	tcg_giveitem ITEM_MENTAL_HERB, ITEM_X_SPEED
+#else
 	giveitem ITEM_MENTAL_HERB
+#endif
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_RECEIVED_MENTAL_HERB
 	releaseall

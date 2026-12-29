@@ -42,7 +42,11 @@ GoldenrodDeptStore3_EventScript_Clerk::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_HNS
+	tcg_pokemart GoldenrodDeptStore3_Pokemart, 8
+#else
 	pokemart GoldenrodDeptStore3_Pokemart
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

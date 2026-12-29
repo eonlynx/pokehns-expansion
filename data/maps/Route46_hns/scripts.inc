@@ -45,7 +45,11 @@ Route46_EventScript_Sign::
 	end
 
 Route46_EventScript_Item_Revive::
+#if IS_HNS
+	tcg_finditem ITEM_REVIVE, ITEM_MAX_POTION
+#else
 	finditem ITEM_REVIVE
+#endif
 	end
 
 Route46_Text_HikerBaileySeen:

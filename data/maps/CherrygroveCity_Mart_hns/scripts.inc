@@ -7,7 +7,11 @@ Cherrygrove_Pokemart_EventScript_Clerk::
 	message gText_HowMayIServeYou
 	waitmessage
 	goto_if_ge VAR_NEWBARK_TOWN_STATE, 5, Cherrygrove_Pokemart_EventScript_Clerk2
+#if IS_HNS
+	tcg_pokemart Cherrygrove_Pokemart_Pokemart, 3
+#else
 	pokemart Cherrygrove_Pokemart_Pokemart
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
@@ -36,7 +40,11 @@ Cherrygrove_Pokemart_EventScript_Bugcatcher2::
 	end
 
 Cherrygrove_Pokemart_EventScript_Clerk2::
+#if IS_HNS
+	tcg_pokemart 0, 3
+#else
 	pokemart 0
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

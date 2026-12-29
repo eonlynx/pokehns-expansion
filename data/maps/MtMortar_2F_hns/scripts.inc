@@ -16,7 +16,11 @@ MtMortar_2F_EventScript_Item_MaxRevive::
     end
 
 MtMortar_2F_EventScript_Item_Ether::
+#if IS_HNS
+    tcg_finditem ITEM_ETHER, ITEM_HYPER_POTION
+#else
     finditem ITEM_ETHER
+#endif
     end
 
 MtMortar_2F_EventScript_Item_RareCandy::
@@ -28,7 +32,11 @@ MtMortar_2F_EventScript_Item_DragonScale::
     end
 
 MtMortar_2F_EventScript_Item_Elixir::
+#if IS_HNS
+    tcg_finditem ITEM_ELIXIR, ITEM_AWAKENING
+#else
     finditem ITEM_ELIXIR
+#endif
     end
 
 MtMortar_2F_EventScript_Nerd::

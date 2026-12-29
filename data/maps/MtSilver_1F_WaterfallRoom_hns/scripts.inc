@@ -55,11 +55,19 @@ MtSilver_1F_WaterfallRoom_OnTransition:
 	end
 
 MtSilver_1F_WaterfallRoom_EventScript_MaxPotion::
+#if IS_HNS
+	tcg_finditem ITEM_MAX_POTION, ITEM_X_ATTACK
+#else
 	finditem ITEM_MAX_POTION
+#endif
 	end
 
 MtSilver_1F_WaterfallRoom_EventScript_DireHit::
+#if IS_HNS
+	tcg_finditem ITEM_DIRE_HIT, ITEM_X_ATTACK
+#else
 	finditem ITEM_DIRE_HIT
+#endif
 	end
 
 MtSilver_1F_WaterfallRoom_EventScript_FullRestore::

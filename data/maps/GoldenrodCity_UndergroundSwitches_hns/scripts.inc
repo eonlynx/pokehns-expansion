@@ -510,11 +510,19 @@ GoldenrodCity_UndergroundSwitches_EventScript_Grunt27::
 	end
 
 GoldenrodCity_UndergroundSwitches_EventScript_Item_Revive::
+#if IS_HNS
+	tcg_finditem ITEM_MAX_REVIVE, ITEM_CARBOS
+#else
 	finditem ITEM_MAX_REVIVE
+#endif
 	end
 
 GoldenrodCity_UndergroundSwitches_EventScript_Item_MaxPotion::
+#if IS_HNS
+	tcg_finditem ITEM_MAX_POTION, ITEM_X_ATTACK
+#else
 	finditem ITEM_MAX_POTION
+#endif
 	end
 
 GoldenrodCity_UndergroundSwitches_EventScript_Item_SmokeBall::

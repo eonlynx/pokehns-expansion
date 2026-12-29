@@ -11,6 +11,8 @@
 #include "graphics.h"
 #include "gpu_regs.h"
 #include "item.h"
+#include "tcg.h"
+#include "tcg_item_sources.h"
 #include "m4a.h"
 #include "overworld.h"
 #include "palette.h"
@@ -533,18 +535,28 @@ static void SaveArenaChallenge(void)
 static void SetArenaPrize(void)
 {
     enum FrontierLevelMode lvlMode = gSaveBlock2Ptr->frontier.lvlMode;
+    u8 isLong = gSaveBlock2Ptr->frontier.arenaWinStreaks[lvlMode] > 41;
+    const u16 *table = isLong ? sLongStreakPrizeItems : sShortStreakPrizeItems;
+    u32 count = isLong ? ARRAY_COUNT(sLongStreakPrizeItems) : ARRAY_COUNT(sShortStreakPrizeItems);
+    u8 index = Random() % count;
+    u16 item = table[index];
 
-    if (gSaveBlock2Ptr->frontier.arenaWinStreaks[lvlMode] > 41)
-        gSaveBlock2Ptr->frontier.arenaPrize = sLongStreakPrizeItems[Random() % ARRAY_COUNT(sLongStreakPrizeItems)];
-    else
-        gSaveBlock2Ptr->frontier.arenaPrize = sShortStreakPrizeItems[Random() % ARRAY_COUNT(sShortStreakPrizeItems)];
+#if IS_HNS
+    if (Tcg_IsModeEnabled())
+    {
+        u16 mappedItem = TcgSource_GetArenaPrizeItem(isLong, index);
+        if (mappedItem != ITEM_NONE)
+            item = mappedItem;
+    }
+#endif
+    gSaveBlock2Ptr->frontier.arenaPrize = item;
 }
 
 static void GiveArenaPrize(void)
 {
     if (AddBagItem(gSaveBlock2Ptr->frontier.arenaPrize, 1) == TRUE)
     {
-        CopyItemName(gSaveBlock2Ptr->frontier.arenaPrize, gStringVar1);
+        Tcg_CopyItemDisplayName(gSaveBlock2Ptr->frontier.arenaPrize, gStringVar1, 1);
         gSaveBlock2Ptr->frontier.arenaPrize = ITEM_NONE;
         gSpecialVar_Result = TRUE;
     }

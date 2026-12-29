@@ -230,7 +230,11 @@ VioletCity_EventScript_ItemPechaBerry::
 	end
 
 VioletCity_EventScript_ItemHyperPotion::
+#if IS_HNS
+	tcg_finditem ITEM_HYPER_POTION, ITEM_CALCIUM
+#else
 	finditem ITEM_HYPER_POTION
+#endif
 	end
 
 VioletCity_Movement_Earl_Spin:

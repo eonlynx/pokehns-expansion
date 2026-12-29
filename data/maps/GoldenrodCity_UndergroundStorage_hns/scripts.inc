@@ -44,7 +44,11 @@ GoldenrodCity_UndergroundStorage_EventScript_Item_UltraBall::
     end
 
 GoldenrodCity_UndergroundStorage_EventScript_Item_MaxEther::
+#if IS_HNS
+    tcg_finditem ITEM_MAX_ETHER, ITEM_ZINC
+#else
     finditem ITEM_MAX_ETHER
+#endif
     end
 
 RadioTowerBasement_Text_GruntM24Seen:

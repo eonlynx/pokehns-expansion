@@ -8,7 +8,11 @@ MtSilver_Snow_OnTransition:
 	end
 
 MtSilver_Snow_EventScript_RareCandy::
+#if IS_HNS
+	tcg_finditem ITEM_RARE_CANDY, ITEM_PROTEIN
+#else
 	finditem ITEM_RARE_CANDY
+#endif
 	end
 MtSilver_Snow_EventScript_NevermeltIce::	
 	finditem ITEM_NEVER_MELT_ICE

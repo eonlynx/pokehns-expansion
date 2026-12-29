@@ -276,7 +276,11 @@ VermilionCity_Gym_EventScript_Surge::
 
 VermilionCity_Gym_EventScript_GiveThunderstone::
 	msgbox VermilionGym_Text_LtSurgeThunderstone, MSGBOX_DEFAULT
+#if IS_HNS
+	tcg_giveitem ITEM_THUNDER_STONE, ITEM_BRIGHT_POWDER
+#else
 	giveitem ITEM_THUNDER_STONE
+#endif
 	return
 
 VermilionCity_Gym_EventScript_GiveTM::

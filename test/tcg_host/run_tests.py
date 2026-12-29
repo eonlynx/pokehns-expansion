@@ -10,6 +10,7 @@ Usage:
 """
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -751,6 +752,75 @@ def verify_tcg_item_text_dedup():
     )
 
 
+def verify_tcg_item_sources_manifest():
+    """Audit the manual per-location TCG item source map and its generated tables."""
+    manifest_path = ROOT / "tools/tcg_item_sources_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    records = manifest["locations"]
+    target = manifest["card_target_counts"]
+    card_items = manifest["card_canonical_items"]
+    expected = [54, 45, 42, 31, 30, 29, 28, 27, 27, 26, 26, 25, 25, 24, 24, 24, 23, 21, 21, 20, 19, 19, 14, 13, 12, 11, 11, 10, 9, 9, 9, 9, 9, 9, 8, 8, 8, 7, 7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5]
+    if sorted(target.values(), reverse=True) != expected or sum(target.values()) != 844:
+        raise SystemExit("ERROR: TCG source target counts no longer match the filtered non-TCG ranking")
+    if len(records) != 844 or len(target) != 50 or len(card_items) != 50:
+        raise SystemExit(f"ERROR: expected 844 mapped locations / 50 cards, got {len(records)} / {len(target)}")
+    actual = {card: 0 for card in target}
+    for r in records:
+        if r["canonical_item"] != card_items[r["card_label"]]:
+            raise SystemExit(f"ERROR: location {r['source']} uses wrong canonical item for {r['card_label']}")
+        actual[r["card_label"]] += 1
+    if actual != {k: v for k, v in target.items() if v}:
+        raise SystemExit(f"ERROR: mapped location counts differ from target ranking: {actual} != {target}")
+
+    items_text = (ROOT / "src/data/items.h").read_text(encoding="utf-8", errors="replace")
+    top_items = set(manifest["filtered_source_ranking"])
+    if set(card_items.values()) != top_items or len(set(card_items.values())) != 50:
+        raise SystemExit("ERROR: card canonical items must be a bijection over the 50 mapped source items")
+    forbidden_pockets = ("POCKET_KEY_ITEMS", "POCKET_POKE_BALLS", "POCKET_TM_HM", "POCKET_BERRIES", "POCKET_TREASURES")
+    for item in card_items.values():
+        if item.startswith(("ITEM_TM_", "ITEM_HM_")):
+            raise SystemExit(f"ERROR: TM/HM used as TCG source item: {item}")
+        marker = f"[{item}] ="
+        start = items_text.find(marker)
+        if start < 0:
+            raise SystemExit(f"ERROR: source item {item} missing from items.h")
+        end = items_text.find("\n    },", start)
+        block = items_text[start:end]
+        if any(p in block for p in forbidden_pockets):
+            raise SystemExit(f"ERROR: real/forbidden pocket item used as TCG source: {item}")
+        # Items with no battle, summary or hold effect (Nugget/Pearl/Heart Scale/etc.)
+        # must remain ordinary items in TCG mode, never card-source proxies.
+        if ("fieldUseFunc = ItemUseOutOfBattle_CannotUse" in block
+                and ".battleUsage =" not in block and ".holdEffect =" not in block):
+            raise SystemExit(f"ERROR: no-effect item used as TCG source: {item}")
+
+    if len(manifest["flag_overrides"]) != 208 or len(manifest["bp_shop_overrides"]) != 36:
+        raise SystemExit("ERROR: hidden/visible flag or BP shop override table size changed unexpectedly")
+    stores = manifest["mart_stores"]
+    group_records = [r for r in records if r.get("mart_kind") == "group"]
+    if (len(stores) != 33 or sum(len(s["calls"]) for s in stores) != 38
+            or sum(len(s["cards"]) for s in stores) != len(group_records)):
+        raise SystemExit("ERROR: mart store source mapping no longer matches its mapped locations/call sites")
+    for store in stores:
+        if len(store["cards"]) != len(set(store["cards"])):
+            raise SystemExit(f"ERROR: shop source {store['source_id']} lists a duplicate card")
+    if len(manifest.get("location_duplicate_repairs", [])) != 4:
+        raise SystemExit("ERROR: same-location duplicate card repairs were lost")
+    generated = (ROOT / "src/tcg_item_sources.c").read_text(encoding="utf-8", errors="replace")
+    if (generated.count("{ FLAG_") != 208 or generated.count("MAP_GROUP(") != 36
+            or "TcgSource_BuildShopCardList(" not in generated or "gTcgShopSourceId" not in generated):
+        raise SystemExit("ERROR: generated TCG source C tables are out of sync with the manifest")
+    macros = (ROOT / "asm/macros/event.inc").read_text(encoding="utf-8", errors="replace")
+    story = (ROOT / "src/tcg_hns_story.c").read_text(encoding="utf-8", errors="replace")
+    sample_map = (ROOT / "data/maps/Akala_Forest_hns/scripts.inc").read_text(encoding="utf-8", errors="replace")
+    if ("TcgHns_Script_ResolveTcgItemVar" not in macros
+            or "if (Tcg_IsModeEnabled())\n        VarSet(varId, tcgItem);" not in story
+            or "tcg_finditem ITEM_FULL_RESTORE, ITEM_PP_UP, 1" not in sample_map
+            or "\tfinditem ITEM_FULL_RESTORE, 1" not in sample_map):
+        raise SystemExit("ERROR: script item overrides must choose their TCG item at runtime and keep the original item for non-TCG")
+    print("[TCG ITEM SOURCES PASS] 844 per-location mappings, 50 cards, ranking counts preserved, runtime non-TCG isolated")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clean", action="store_true", help="remove build output before building")
@@ -769,6 +839,7 @@ def main():
     verify_tcg_card_name_dedup()
     verify_tcg_move_text_dedup()
     verify_tcg_item_text_dedup()
+    verify_tcg_item_sources_manifest()
     return 0
 
 

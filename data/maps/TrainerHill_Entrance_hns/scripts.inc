@@ -252,7 +252,11 @@ TrainerHill_Entrance_hns_EventScript_Clerk::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_HNS
+	tcg_pokemart TrainerHill_Entrance_hns_Pokemart_Basic, 31
+#else
 	pokemart TrainerHill_Entrance_hns_Pokemart_Basic
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
@@ -262,7 +266,11 @@ TrainerHill_Entrance_hns_EventScript_Clerk2::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_HNS
+	tcg_pokemart 0, 30
+#else
 	pokemart 0
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

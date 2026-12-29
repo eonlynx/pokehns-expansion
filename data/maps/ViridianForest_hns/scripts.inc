@@ -267,15 +267,27 @@ ViridianForest_EventScript_Item_Psych_Up::
     end
 
 ViridianForest_EventScript_MaxPotion::
+#if IS_HNS
+    tcg_finditem ITEM_MAX_POTION, ITEM_PROTEIN
+#else
     finditem ITEM_MAX_POTION
+#endif
     end
 
 ViridianForest_EventScript_Elixir::
+#if IS_HNS
+    tcg_finditem ITEM_ELIXIR, ITEM_AWAKENING
+#else
     finditem ITEM_ELIXIR
+#endif
     end
 
 ViridianForest_EventScript_Revive::
+#if IS_HNS
+    tcg_finditem ITEM_REVIVE, ITEM_MAX_POTION
+#else
     finditem ITEM_REVIVE
+#endif
     end
 
 ViridianForest_EventScript_FullRestore::
@@ -283,7 +295,11 @@ ViridianForest_EventScript_FullRestore::
     end
 
 ViridianForest_EventScript_MaxEther::
+#if IS_HNS
+    tcg_finditem ITEM_MAX_ETHER, ITEM_ZINC
+#else
     finditem ITEM_MAX_ETHER
+#endif
     end
 
 ViridianForest_EventScript_FullHeal::

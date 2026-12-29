@@ -253,7 +253,11 @@ RocketHideout_B3F_EventScript_Item_IceHeal::
 	end
 
 RocketHideout_B3F_EventScript_Item_Protein::
+#if IS_HNS
+	tcg_finditem ITEM_PROTEIN, ITEM_CARBOS
+#else
 	finditem ITEM_PROTEIN
+#endif
 	end
 
 RocketHideout_B3F_EventScript_Item_FullHeal::
@@ -261,11 +265,19 @@ RocketHideout_B3F_EventScript_Item_FullHeal::
 	end
 
 RocketHideout_B3F_EventScript_Item_GuardSpec::
+#if IS_HNS
+	tcg_finditem ITEM_GUARD_SPEC, ITEM_X_DEFENSE
+#else
 	finditem ITEM_GUARD_SPEC
+#endif
 	end
 
 RocketHideout_B3F_EventScript_Item_HyperPotion::
+#if IS_HNS
+	tcg_finditem ITEM_HYPER_POTION, ITEM_CALCIUM
+#else
 	finditem ITEM_HYPER_POTION
+#endif
 	end
 
 RocketHideout_B3F_Text_B3FLockedDoorNeedsPassword:

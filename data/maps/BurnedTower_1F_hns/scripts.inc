@@ -60,11 +60,19 @@ BurnedTower_1FEusineIntroText:
 	.string "But where exactly could it be?$"
 
 BurnedTower_1F_EventScript_Item_HpUp::
+#if IS_HNS
+	tcg_finditem ITEM_HP_UP, ITEM_ETHER
+#else
 	finditem ITEM_HP_UP
+#endif
 	end
 
 BurnedTower_1F_EventScript_Item_Ether::
+#if IS_HNS
+	tcg_finditem ITEM_ETHER, ITEM_HYPER_POTION
+#else
 	finditem ITEM_ETHER
+#endif
 	end
 
 BurnedTower_1F_EventScript_Eusine::

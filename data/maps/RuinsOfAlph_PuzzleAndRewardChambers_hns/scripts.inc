@@ -443,7 +443,11 @@ RuinsOfAlph_EventScript_Item_SacredAsh::
 
 @ Aero
 RuinsOfAlph_EventScript_Item_HealPowder1::
+#if IS_HNS
+	tcg_finditem ITEM_HEAL_POWDER, ITEM_QUICK_CLAW
+#else
 	finditem ITEM_HEAL_POWDER
+#endif
 	end
 
 RuinsOfAlph_EventScript_Item_EnergyRoot::
@@ -460,7 +464,11 @@ RuinsOfAlph_EventScript_Item_MoonStone::
 
 @ Kabuto
 RuinsOfAlph_EventScript_Item_HealPowder2::
+#if IS_HNS
+	tcg_finditem ITEM_HEAL_POWDER, ITEM_PP_MAX
+#else
 	finditem ITEM_HEAL_POWDER
+#endif
 	end
 
 RuinsOfAlph_EventScript_Item_EnergyPowder::
@@ -489,5 +497,9 @@ RuinsOfAlph_EventScript_Item_LumBerry2::
 	end
 
 RuinsOfAlph_EventScript_Item_WaterStone::
+#if IS_HNS
+	tcg_finditem ITEM_WATER_STONE, ITEM_MOON_STONE
+#else
 	finditem ITEM_WATER_STONE
+#endif
 	end

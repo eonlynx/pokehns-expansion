@@ -7,7 +7,11 @@ PetalburgCity_Mart_EventScript_Clerk::
 	message gText_HowMayIServeYou
 	waitmessage
 	goto_if_set FLAG_PETALBURG_MART_EXPANDED_ITEMS, PetalburgCity_Mart_EventScript_ExpandedItems
+#if IS_HNS
+	tcg_pokemart PetalburgCity_Mart_Pokemart_Basic, 23
+#else
 	pokemart PetalburgCity_Mart_Pokemart_Basic
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
@@ -28,7 +32,11 @@ PetalburgCity_Mart_Pokemart_Basic:
 	pokemartlistend
 
 PetalburgCity_Mart_EventScript_ExpandedItems::
+#if IS_HNS
+	tcg_pokemart PetalburgCity_Mart_Pokemart_Expanded, 23
+#else
 	pokemart PetalburgCity_Mart_Pokemart_Expanded
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

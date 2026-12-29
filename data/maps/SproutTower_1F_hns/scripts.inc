@@ -39,7 +39,11 @@ SproutTower_1F_EventScript_Teacher::
 	end
 
 SproutTower_1F_EventScript_ItemParalyzeHeal::
+#if IS_HNS
+	tcg_finditem ITEM_PARALYZE_HEAL, ITEM_MAX_ETHER
+#else
 	finditem ITEM_PARALYZE_HEAL
+#endif
 	end
 
 SproutTower_Text_SageChow_Seen:

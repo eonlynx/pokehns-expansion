@@ -365,7 +365,11 @@ IlexForest_EventScript_SuperPotion::
 	end
 
 IlexForest_EventScript_Ether::
+#if IS_HNS
+	tcg_finditem ITEM_ETHER, ITEM_PARALYZE_HEAL
+#else
 	finditem ITEM_ETHER
+#endif
 	end
 
 IlexForest_EventScript_FullHeal::

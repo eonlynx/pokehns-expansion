@@ -18,7 +18,11 @@ LilycoveCity_DepartmentStore_2F_EventScript_ClerkLeft::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_HNS
+	tcg_pokemart LilycoveCity_DepartmentStore_2F_Pokemart1, 12
+#else
 	pokemart LilycoveCity_DepartmentStore_2F_Pokemart1
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
@@ -43,7 +47,11 @@ LilycoveCity_DepartmentStore_2F_EventScript_ClerkRight::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_HNS
+	tcg_pokemart LilycoveCity_DepartmentStore_2F_Pokemart2, 13
+#else
 	pokemart LilycoveCity_DepartmentStore_2F_Pokemart2
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

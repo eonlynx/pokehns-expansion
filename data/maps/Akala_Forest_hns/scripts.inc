@@ -3,12 +3,20 @@ Akala_Forest_hns_MapScripts::
 
 
 Alola_Akala_Forest_FindItem1::
+#if IS_HNS
+	tcg_finditem ITEM_FULL_RESTORE, ITEM_PP_UP, 1
+#else
 	finditem ITEM_FULL_RESTORE, 1
+#endif
 	end
 
 
 Alola_Akala_Forest_FindItem2::
+#if IS_HNS
+	tcg_finditem ITEM_PP_UP, ITEM_LEAF_STONE, 1
+#else
 	finditem ITEM_PP_UP, 1
+#endif
 	end
 
 

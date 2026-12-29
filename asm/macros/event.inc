@@ -2178,6 +2178,44 @@
 	callstd STD_FIND_ITEM
 	.endm
 
+	@ HnS TCG-mode item source helpers. The native only replaces the item when
+	@ Tcg_IsModeEnabled() is true, so HnS non-TCG saves keep the original item.
+	.macro tcg_resolve_item_var varId:req, tcgItem:req
+	callnative TcgHns_Script_ResolveTcgItemVar
+	.2byte \varId
+	.2byte \tcgItem
+	.endm
+
+	.macro tcg_giveitem item:req, tcgItem:req, amount=1
+	setorcopyvar VAR_0x8000, \item
+	tcg_resolve_item_var VAR_0x8000, \tcgItem
+	setorcopyvar VAR_0x8001, \amount
+	callstd STD_OBTAIN_ITEM
+	.endm
+
+	.macro tcg_finditem item:req, tcgItem:req, amount=1
+	setorcopyvar VAR_0x8000, \item
+	tcg_resolve_item_var VAR_0x8000, \tcgItem
+	setorcopyvar VAR_0x8001, \amount
+	callstd STD_FIND_ITEM
+	.endm
+
+	.macro tcg_setitemvar varId:req, item:req, tcgItem:req
+	setvar \varId, \item
+	tcg_resolve_item_var \varId, \tcgItem
+	.endm
+
+	.macro tcg_setitemandprice item:req, tcgItem:req, price:req
+	tcg_setitemvar VAR_0x8009, \item, \tcgItem
+	setvar VAR_0x8008, \price
+	.endm
+
+	.macro tcg_pokemart products:req, sourceId:req
+	callnative TcgHns_Script_SetTcgShopSource
+	.2byte \sourceId
+	pokemart \products
+	.endm
+
 	@ Prints the message "{PLAYER} put the {ITEM} in the {POCKET}." The item name is pluralized, if applicable.
 	.macro putitemaway item:req, amount=1
 	setorcopyvar VAR_0x8000, \item

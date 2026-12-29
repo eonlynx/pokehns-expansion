@@ -105,7 +105,11 @@ Route35_EventScript_Item_Nugget::
 	end
 
 Route35_EventScript_Item_ParalyzeHeal::
+#if IS_HNS
+	tcg_finditem ITEM_PARALYZE_HEAL, ITEM_FLUFFY_TAIL
+#else
 	finditem ITEM_PARALYZE_HEAL
+#endif
 	end
 
 Route35_Text_CamperIvanSeen:

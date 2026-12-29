@@ -9,6 +9,8 @@
 #include "random.h"
 #include "string_util.h"
 #include "item.h"
+#include "tcg.h"
+#include "tcg_item_sources.h"
 #include "constants/items.h"
 #include "item_menu.h"
 #include "text.h"
@@ -272,7 +274,15 @@ u16 FavorLadyGetPrize(void)
 
     sFavorLadyPtr = &gSaveBlock1Ptr->lilycoveLady.favor;
     prize = sFavorLady[sFavorLadyPtr->favorId].prize;
-    BufferItemName(gStringVar2, prize);
+#if IS_HNS
+    if (Tcg_IsModeEnabled())
+    {
+        u16 mappedItem = TcgSource_GetFavorPrizeItem(sFavorLadyPtr->favorId);
+        if (mappedItem != ITEM_NONE)
+            prize = mappedItem;
+    }
+#endif
+    Tcg_CopyItemDisplayName(prize, gStringVar2, 1);
     sFavorLadyPtr->state = LILYCOVE_LADY_STATE_PRIZE;
     return prize;
 }
@@ -299,6 +309,14 @@ static void QuizLadyPickQuestion(void)
 
     sQuizLadyPtr->correctAnswer = sQuizLadyQuestions[questionId].answer;
     sQuizLadyPtr->prize = sQuizLadyQuestions[questionId].prize;
+#if IS_HNS
+    if (Tcg_IsModeEnabled())
+    {
+        u16 mappedItem = TcgSource_GetQuizPrizeItem(questionId);
+        if (mappedItem != ITEM_NONE)
+            sQuizLadyPtr->prize = mappedItem;
+    }
+#endif
     sQuizLadyPtr->questionId = questionId;
     sQuizLadyPtr->playerName[0] = EOS;
 }
@@ -367,6 +385,14 @@ u8 GetQuizAuthor(void)
 
         quiz->correctAnswer = sQuizLadyQuestions[i].answer;
         quiz->prize = sQuizLadyQuestions[i].prize;
+#if IS_HNS
+        if (Tcg_IsModeEnabled())
+        {
+            u16 mappedItem = TcgSource_GetQuizPrizeItem(i);
+            if (mappedItem != ITEM_NONE)
+                quiz->prize = mappedItem;
+        }
+#endif
         quiz->questionId = i;
         quiz->playerName[0] = EOS;
     }
@@ -445,7 +471,7 @@ static u8 GetPlayerNameLength(const u8 *playerName)
 
 void BufferQuizPrizeName(void)
 {
-    StringCopy(gStringVar1, GetItemName(sQuizLadyPtr->prize));
+    Tcg_CopyItemDisplayName(sQuizLadyPtr->prize, gStringVar1, 1);
 }
 
 bool8 BufferQuizAuthorNameAndCheckIfLady(void)

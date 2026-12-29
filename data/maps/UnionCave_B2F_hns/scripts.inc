@@ -38,7 +38,11 @@ UnionCave_B2F_EventScript_LaprasRan::
 
 
 UnionCave_B2F_EventScript_Item_Ether::
+#if IS_HNS
+	tcg_finditem ITEM_ETHER, ITEM_HYPER_POTION
+#else
 	finditem ITEM_ETHER
+#endif
 	end
 
 UnionCave_B2F_EventScript_Item_HyperPotion::
@@ -46,7 +50,11 @@ UnionCave_B2F_EventScript_Item_HyperPotion::
 	end
 
 UnionCave_B2F_EventScript_Item_MaxRevive::
+#if IS_HNS
+	tcg_finditem ITEM_MAX_REVIVE, ITEM_HP_UP
+#else
 	finditem ITEM_MAX_REVIVE
+#endif
 	end
 
 UnionCave_B2F_Text_CooltrainermNickSeen:

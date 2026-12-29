@@ -196,7 +196,7 @@ def check_cards(cards, item_pockets):
         if item in source_items:
             error(f"Card {cid} reuses source item {item} from card {source_items[item]}")
         pocket = item_pockets.get(item)
-        if pocket in ("POCKET_POKE_BALLS", "POCKET_KEY_ITEMS", "POCKET_TM_HM"):
+        if pocket in ("POCKET_POKE_BALLS", "POCKET_KEY_ITEMS", "POCKET_TM_HM", "POCKET_BERRIES", "POCKET_TREASURES"):
             error(f"Card {cid} uses forbidden real item as conversion source {item} ({pocket})")
         if icon_item in (None, "ITEM_NONE"):
             error(f"Card {cid} has no preserved icon item (iconItemId)")

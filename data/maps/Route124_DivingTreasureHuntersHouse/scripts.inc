@@ -234,7 +234,11 @@ Route124_DivingTreasureHuntersHouse_EventScript_TradeBlueShard::
 
 Route124_DivingTreasureHuntersHouse_EventScript_TradeGreenShard::
 	setvar VAR_0x8008, ITEM_GREEN_SHARD
+#if IS_HNS
+	tcg_setitemvar VAR_0x8009, ITEM_LEAF_STONE, ITEM_FOCUS_BAND
+#else
 	setvar VAR_0x8009, ITEM_LEAF_STONE
+#endif
 	goto Route124_DivingTreasureHuntersHouse_EventScript_TryTradeShard
 
 Route124_DivingTreasureHuntersHouse_EventScript_TryTradeShard::

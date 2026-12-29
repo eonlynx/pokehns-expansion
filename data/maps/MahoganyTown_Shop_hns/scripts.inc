@@ -196,7 +196,11 @@ MahoganyTown_Shop_EventScript_GrannyDuring::
 MahoganyTown_Shop_EventScript_GrannyShop::
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_HNS
+	tcg_pokemart MahoganyTown_Pokemart, 16
+#else
 	pokemart MahoganyTown_Pokemart
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

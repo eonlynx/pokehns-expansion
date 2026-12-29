@@ -6,7 +6,11 @@ NewSinjoh_Cafe_Script_Sister::
 	faceplayer
 	message NewSinjoh_Cafe_Text_ResturantGreeting
 	waitmessage
+#if IS_HNS
+	tcg_pokemart NewSinjoh_Cafe_Pokemart_Resturant, 20
+#else
 	pokemart NewSinjoh_Cafe_Pokemart_Resturant
+#endif
 	msgbox NewSinjoh_Cafe_Text_ResturantEnd, MSGBOX_DEFAULT
 	release
 	end

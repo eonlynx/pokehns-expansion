@@ -89,11 +89,19 @@ Route45_EventScript_Sign::
 	end
 
 Route45_EventScript_Item_Elixir::
+#if IS_HNS
+	tcg_finditem ITEM_ELIXIR, ITEM_AWAKENING
+#else
 	finditem ITEM_ELIXIR
+#endif
 	end
 
 Route45_EventScript_Item_Max_Potion::
+#if IS_HNS
+	tcg_finditem ITEM_MAX_POTION, ITEM_PROTEIN
+#else
 	finditem ITEM_MAX_POTION
+#endif
 	end
 
 Route45_EventScript_Item_Full_Heal::

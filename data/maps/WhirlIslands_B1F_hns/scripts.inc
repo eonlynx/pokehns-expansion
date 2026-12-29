@@ -21,11 +21,19 @@ WhirlIslands_B1F_EventScript_Item_Big_Nugget::
 	end
 
 WhirlIslands_B1F_EventScript_Item_Full_Restore::
+#if IS_HNS
+	tcg_finditem ITEM_FULL_RESTORE, ITEM_ZINC
+#else
 	finditem ITEM_FULL_RESTORE
+#endif
 	end
 
 WhirlIslands_B1F_EventScript_Item_Carbos::
+#if IS_HNS
+	tcg_finditem ITEM_CARBOS, ITEM_ETHER
+#else
 	finditem ITEM_CARBOS
+#endif
 	end
 
 WhirlIslands_B1F_EventScript_Item_Calcium::

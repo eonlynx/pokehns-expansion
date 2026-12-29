@@ -14,6 +14,8 @@
 #include "battle.h"
 #include "field_screen_effect.h"
 #include "string_util.h"
+#include "tcg.h"
+#include "tcg_item_sources.h"
 
 #if IS_HNS
 
@@ -118,20 +120,38 @@ bool8 JudgeBugContestMon(void)
         ITEM_PECHA_BERRY, ITEM_RAWST_BERRY, ITEM_ASPEAR_BERRY, ITEM_CHESTO_BERRY
     };
 
-    switch (placement)
     {
-    case 1:
-        VarSet(VAR_0x8005, sFirstPlaceRewards[Random() % ARRAY_COUNT(sFirstPlaceRewards)]);
-        break;
-    case 2:
-        VarSet(VAR_0x8005, sSecondPlaceRewards[Random() % ARRAY_COUNT(sSecondPlaceRewards)]);
-        break;
-    case 3:
-        VarSet(VAR_0x8005, sThirdPlaceRewards[Random() % ARRAY_COUNT(sThirdPlaceRewards)]);
-        break;
-    default:
-        VarSet(VAR_0x8005, ITEM_NONE);
-        break;
+        u16 reward = ITEM_NONE;
+        u32 rewardIndex = 0;
+        u8 rewardPlacement = placement;
+
+        switch (placement)
+        {
+        case 1:
+            rewardIndex = Random() % ARRAY_COUNT(sFirstPlaceRewards);
+            reward = sFirstPlaceRewards[rewardIndex];
+            break;
+        case 2:
+            rewardIndex = Random() % ARRAY_COUNT(sSecondPlaceRewards);
+            reward = sSecondPlaceRewards[rewardIndex];
+            break;
+        case 3:
+            rewardIndex = Random() % ARRAY_COUNT(sThirdPlaceRewards);
+            reward = sThirdPlaceRewards[rewardIndex];
+            break;
+        default:
+            rewardPlacement = 0;
+            break;
+        }
+#if IS_HNS
+        if (reward != ITEM_NONE && Tcg_IsModeEnabled())
+        {
+            u16 mappedItem = TcgSource_GetBugContestPrizeItem(rewardPlacement, rewardIndex);
+            if (mappedItem != ITEM_NONE)
+                reward = mappedItem;
+        }
+#endif
+        VarSet(VAR_0x8005, reward);
     }
 
     return FALSE;

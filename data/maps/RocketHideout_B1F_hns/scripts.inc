@@ -303,11 +303,19 @@ RocketHideout_B1F_EventScript_Item_BigNugget::
 	end
 
 RocketHideout_B1F_EventScript_Item_HyperPotion::
+#if IS_HNS
+	tcg_finditem ITEM_HYPER_POTION, ITEM_CALCIUM
+#else
 	finditem ITEM_HYPER_POTION
+#endif
 	end
 
 RocketHideout_B1F_EventScript_Item_Revive::
+#if IS_HNS
+	tcg_finditem ITEM_REVIVE, ITEM_MAX_POTION
+#else
 	finditem ITEM_REVIVE
+#endif
 	end
 
 RocketHideout_B1F_EventScript_Persian::

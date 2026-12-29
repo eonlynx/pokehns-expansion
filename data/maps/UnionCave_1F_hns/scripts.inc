@@ -63,11 +63,19 @@ UnionCave_1F_EventScript_Item_GreatBall::
 	end
 
 UnionCave_1F_EventScript_Item_Xattack::
+#if IS_HNS
+	tcg_finditem ITEM_X_ATTACK, ITEM_X_DEFENSE
+#else
 	finditem ITEM_X_ATTACK
+#endif
 	end
 
 UnionCave_1F_EventScript_Item_Awakening::
+#if IS_HNS
+	tcg_finditem ITEM_AWAKENING, ITEM_SODA_POP
+#else
 	finditem ITEM_AWAKENING
+#endif
 	end
 
 UnionCave_1F_Text_HikerRussellSeen:

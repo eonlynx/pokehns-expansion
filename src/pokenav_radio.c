@@ -18,6 +18,8 @@
 #include "rtc.h"
 #include "pokemon.h"
 #include "item.h"
+#include "tcg.h"
+#include "tcg_item_sources.h"
 #include "move.h"
 #include "script_menu.h"
 #include "strings.h"
@@ -1450,8 +1452,17 @@ void Special_BuenaRollReward(void)
         cumulative += sBuenaRewardTable[i].weight;
         if (roll < cumulative)
         {
-            gSpecialVar_Result = sBuenaRewardTable[i].item;
-            CopyItemName(sBuenaRewardTable[i].item, gStringVar1);
+            u16 item = sBuenaRewardTable[i].item;
+#if IS_HNS
+            if (Tcg_IsModeEnabled())
+            {
+                u16 mappedItem = TcgSource_GetRadioRewardItem(i);
+                if (mappedItem != ITEM_NONE)
+                    item = mappedItem;
+            }
+#endif
+            gSpecialVar_Result = item;
+            Tcg_CopyItemDisplayName(item, gStringVar1, 1);
             return;
         }
     }

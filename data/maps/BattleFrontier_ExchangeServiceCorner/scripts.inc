@@ -231,27 +231,51 @@ BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseVitamin::
 	end
 
 BattleFrontier_ExchangeServiceCorner_EventScript_Protein::
+#if IS_HNS
+	tcg_setitemandprice ITEM_PROTEIN, ITEM_CARBOS, 1
+#else
 	setitemandprice ITEM_PROTEIN, 1
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseVitamin
 
 BattleFrontier_ExchangeServiceCorner_EventScript_Calcium::
+#if IS_HNS
+	tcg_setitemandprice ITEM_CALCIUM, ITEM_FIRE_STONE, 1
+#else
 	setitemandprice ITEM_CALCIUM, 1
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseVitamin
 
 BattleFrontier_ExchangeServiceCorner_EventScript_Iron::
+#if IS_HNS
+	tcg_setitemandprice ITEM_IRON, ITEM_IRON, 1
+#else
 	setitemandprice ITEM_IRON, 1
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseVitamin
 
 BattleFrontier_ExchangeServiceCorner_EventScript_Zinc::
+#if IS_HNS
+	tcg_setitemandprice ITEM_ZINC, ITEM_PP_UP, 1
+#else
 	setitemandprice ITEM_ZINC, 1
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseVitamin
 
 BattleFrontier_ExchangeServiceCorner_EventScript_Carbos::
+#if IS_HNS
+	tcg_setitemandprice ITEM_CARBOS, ITEM_HP_UP, 1
+#else
 	setitemandprice ITEM_CARBOS, 1
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseVitamin
 
 BattleFrontier_ExchangeServiceCorner_EventScript_HPUp::
+#if IS_HNS
+	tcg_setitemandprice ITEM_HP_UP, ITEM_ETHER, 1
+#else
 	setitemandprice ITEM_HP_UP, 1
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseVitamin
 
 
@@ -300,39 +324,75 @@ BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseHoldItem::
 	end
 
 BattleFrontier_ExchangeServiceCorner_EventScript_Leftovers::
+#if IS_HNS
+	tcg_setitemandprice ITEM_LEFTOVERS, ITEM_THUNDER_STONE, 48
+#else
 	setitemandprice ITEM_LEFTOVERS, 48
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseHoldItem
 
 BattleFrontier_ExchangeServiceCorner_EventScript_WhiteHerb::
+#if IS_HNS
+	tcg_setitemandprice ITEM_WHITE_HERB, ITEM_DIRE_HIT, 48
+#else
 	setitemandprice ITEM_WHITE_HERB, 48
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseHoldItem
 
 BattleFrontier_ExchangeServiceCorner_EventScript_QuickClaw::
+#if IS_HNS
+	tcg_setitemandprice ITEM_QUICK_CLAW, ITEM_MENTAL_HERB, 48
+#else
 	setitemandprice ITEM_QUICK_CLAW, 48
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseHoldItem
 
 BattleFrontier_ExchangeServiceCorner_EventScript_MentalHerb::
+#if IS_HNS
+	tcg_setitemandprice ITEM_MENTAL_HERB, ITEM_X_SPEED, 48
+#else
 	setitemandprice ITEM_MENTAL_HERB, 48
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseHoldItem
 
 BattleFrontier_ExchangeServiceCorner_EventScript_Brightpowder::
+#if IS_HNS
+	tcg_setitemandprice ITEM_BRIGHT_POWDER, ITEM_WATER_STONE, 64
+#else
 	setitemandprice ITEM_BRIGHT_POWDER, 64
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseHoldItem
 
 BattleFrontier_ExchangeServiceCorner_EventScript_ChoiceBand::
+#if IS_HNS
+	tcg_setitemandprice ITEM_CHOICE_BAND, ITEM_WHITE_HERB, 64
+#else
 	setitemandprice ITEM_CHOICE_BAND, 64
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseHoldItem
 
 BattleFrontier_ExchangeServiceCorner_EventScript_KingsRock::
+#if IS_HNS
+	tcg_setitemandprice ITEM_KINGS_ROCK, ITEM_KINGS_ROCK, 64
+#else
 	setitemandprice ITEM_KINGS_ROCK, 64
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseHoldItem
 
 BattleFrontier_ExchangeServiceCorner_EventScript_FocusBand::
+#if IS_HNS
+	tcg_setitemandprice ITEM_FOCUS_BAND, ITEM_BURN_HEAL, 64
+#else
 	setitemandprice ITEM_FOCUS_BAND, 64
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseHoldItem
 
 BattleFrontier_ExchangeServiceCorner_EventScript_ScopeLens::
+#if IS_HNS
+	tcg_setitemandprice ITEM_SCOPE_LENS, ITEM_HEAL_POWDER, 64
+#else
 	setitemandprice ITEM_SCOPE_LENS, 64
+#endif
 	goto BattleFrontier_ExchangeServiceCorner_EventScript_PurchaseHoldItem
 
 BattleFrontier_ExchangeServiceCorner_EventScript_Man::

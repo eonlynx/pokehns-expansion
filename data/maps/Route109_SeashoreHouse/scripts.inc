@@ -24,7 +24,11 @@ Route109_SeashoreHouse_EventScript_AlreadyGaveIntroduction::
 
 Route109_SeashoreHouse_EventScript_DefeatedTrainers::
 	msgbox Route109_SeashoreHouse_Text_TakeTheseSodaPopBottles, MSGBOX_DEFAULT
+#if IS_HNS
+	tcg_giveitem ITEM_SODA_POP, ITEM_MAX_ELIXIR, 6
+#else
 	giveitem ITEM_SODA_POP, 6
+#endif
 	goto_if_eq VAR_RESULT, FALSE, Route109_SeashoreHouse_EventScript_BagFull
 	setflag FLAG_RECEIVED_6_SODA_POP
 	release
@@ -54,9 +58,17 @@ Route109_SeashoreHouse_EventScript_BuySodaPop::
 	updatemoneybox
 .if OW_SHOW_ITEM_DESCRIPTIONS != OW_ITEM_DESCRIPTIONS_OFF
 	hidemoneybox
+#if IS_HNS
+	tcg_giveitem ITEM_SODA_POP, ITEM_MAX_ELIXIR
+#else
 	giveitem ITEM_SODA_POP
+#endif
 .else
+#if IS_HNS
+	tcg_giveitem ITEM_SODA_POP, ITEM_MAX_ELIXIR
+#else
 	giveitem ITEM_SODA_POP
+#endif
 	hidemoneybox
 .endif
 	release

@@ -8,7 +8,11 @@ Route4_OnTransition:
 	end
 
 Route4_EventScript_HpUp::
+#if IS_HNS
+	tcg_finditem ITEM_HP_UP, ITEM_ETHER
+#else
 	finditem ITEM_HP_UP
+#endif
 	end
 
 Route4_EventScript_UltraBall::

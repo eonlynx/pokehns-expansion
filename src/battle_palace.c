@@ -6,6 +6,8 @@
 #include "battle_tower.h"
 #include "frontier_util.h"
 #include "item.h"
+#include "tcg.h"
+#include "tcg_item_sources.h"
 #include "string_util.h"
 #include "constants/items.h"
 #include "constants/battle_frontier.h"
@@ -191,18 +193,28 @@ static void SetRandomPalacePrize(void)
 {
     u32 battleMode = VarGet(VAR_FRONTIER_BATTLE_MODE);
     enum FrontierLevelMode lvlMode = gSaveBlock2Ptr->frontier.lvlMode;
+    u8 isLate = gSaveBlock2Ptr->frontier.palaceWinStreaks[battleMode][lvlMode] > 41;
+    const u16 *table = isLate ? sBattlePalaceLatePrizes : sBattlePalaceEarlyPrizes;
+    u32 count = isLate ? ARRAY_COUNT(sBattlePalaceLatePrizes) : ARRAY_COUNT(sBattlePalaceEarlyPrizes);
+    u8 index = Random() % count;
+    u16 item = table[index];
 
-    if (gSaveBlock2Ptr->frontier.palaceWinStreaks[battleMode][lvlMode] > 41)
-        gSaveBlock2Ptr->frontier.palacePrize = sBattlePalaceLatePrizes[Random() % ARRAY_COUNT(sBattlePalaceLatePrizes)];
-    else
-        gSaveBlock2Ptr->frontier.palacePrize = sBattlePalaceEarlyPrizes[Random() % ARRAY_COUNT(sBattlePalaceEarlyPrizes)];
+#if IS_HNS
+    if (Tcg_IsModeEnabled())
+    {
+        u16 mappedItem = TcgSource_GetPalacePrizeItem(isLate, index);
+        if (mappedItem != ITEM_NONE)
+            item = mappedItem;
+    }
+#endif
+    gSaveBlock2Ptr->frontier.palacePrize = item;
 }
 
 static void GivePalacePrize(void)
 {
     if (AddBagItem(gSaveBlock2Ptr->frontier.palacePrize, 1) == TRUE)
     {
-        CopyItemName(gSaveBlock2Ptr->frontier.palacePrize, gStringVar1);
+        Tcg_CopyItemDisplayName(gSaveBlock2Ptr->frontier.palacePrize, gStringVar1, 1);
         gSaveBlock2Ptr->frontier.palacePrize = 0;
         gSpecialVar_Result = TRUE;
     }

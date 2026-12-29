@@ -35,6 +35,8 @@
 #include "start_menu.h"
 #include "trainer_see.h"
 #include "trainer_hill.h"
+#include "tcg.h"
+#include "tcg_item_sources.h"
 #include "vs_seeker.h"
 #include "wild_encounter.h"
 #include "constants/event_bg.h"
@@ -490,6 +492,14 @@ static const u8 *GetInteractedBackgroundEventScript(struct MapPosition *position
             return NULL;
         gSpecialVar_0x8004 = bgEvent->bgUnion.hiddenItem.hiddenItemId + FLAG_HIDDEN_ITEMS_START;
         gSpecialVar_0x8005 = bgEvent->bgUnion.hiddenItem.item;
+#if IS_HNS
+        if (Tcg_IsModeEnabled())
+        {
+            u16 mappedItem = TcgSource_GetMappedItemForFlag(gSpecialVar_0x8004);
+            if (mappedItem != ITEM_NONE)
+                gSpecialVar_0x8005 = mappedItem;
+        }
+#endif
         gSpecialVar_0x8009 = bgEvent->bgUnion.hiddenItem.quantity;
         if (FlagGet(gSpecialVar_0x8004) == TRUE)
             return NULL;

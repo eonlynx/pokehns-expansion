@@ -7,7 +7,11 @@ OldaleTown_Mart_EventScript_Clerk::
 	message gText_HowMayIServeYou
 	waitmessage
 	goto_if_set FLAG_ADVENTURE_STARTED, OldaleTown_Mart_ExpandedItems
+#if IS_HNS
+	tcg_pokemart OldaleTown_Mart_Pokemart_Basic, 22
+#else
 	pokemart OldaleTown_Mart_Pokemart_Basic
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
@@ -21,7 +25,11 @@ OldaleTown_Mart_Pokemart_Basic:
 	pokemartlistend
 
 OldaleTown_Mart_ExpandedItems::
+#if IS_HNS
+	tcg_pokemart OldaleTown_Mart_Pokemart_Expanded, 22
+#else
 	pokemart OldaleTown_Mart_Pokemart_Expanded
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

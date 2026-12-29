@@ -55,7 +55,11 @@ GoldenrodDeptStore2_EventScript_Clerk::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_HNS
+	tcg_pokemart GoldenrodDeptStore2_Pokemart, 7
+#else
 	pokemart GoldenrodDeptStore2_Pokemart
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
@@ -110,7 +114,11 @@ GoldenrodDeptStore_EventScript_FreshWater::
 	end
 
 GoldenrodDeptStore_EventScript_SodaPop::
+#if IS_HNS
+	tcg_setitemvar VAR_TEMP_0, ITEM_SODA_POP, ITEM_MAX_ELIXIR
+#else
 	setvar VAR_TEMP_0, ITEM_SODA_POP
+#endif
 	goto GoldenrodDeptStore_EventScript_TryBuyDrink
 	end
 

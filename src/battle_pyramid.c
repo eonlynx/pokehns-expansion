@@ -16,6 +16,8 @@
 #include "field_message_box.h"
 #include "random.h"
 #include "item.h"
+#include "tcg.h"
+#include "tcg_item_sources.h"
 #include "util.h"
 #include "sound.h"
 #include "task.h"
@@ -949,11 +951,21 @@ static void SavePyramidChallenge(void)
 static void SetBattlePyramidPrize(void)
 {
     enum FrontierLevelMode lvlMode = gSaveBlock2Ptr->frontier.lvlMode;
+    u8 isLong = gSaveBlock2Ptr->frontier.pyramidWinStreaks[lvlMode] > 41;
+    const u16 *table = isLong ? sLongStreakRewardItems : sShortStreakRewardItems;
+    u32 count = isLong ? ARRAY_COUNT(sLongStreakRewardItems) : ARRAY_COUNT(sShortStreakRewardItems);
+    u8 index = Random() % count;
+    u16 item = table[index];
 
-    if (gSaveBlock2Ptr->frontier.pyramidWinStreaks[lvlMode] > 41)
-        gSaveBlock2Ptr->frontier.pyramidPrize = sLongStreakRewardItems[Random() % ARRAY_COUNT(sLongStreakRewardItems)];
-    else
-        gSaveBlock2Ptr->frontier.pyramidPrize = sShortStreakRewardItems[Random() % ARRAY_COUNT(sShortStreakRewardItems)];
+#if IS_HNS
+    if (Tcg_IsModeEnabled())
+    {
+        u16 mappedItem = TcgSource_GetPyramidPrizeItem(isLong, index);
+        if (mappedItem != ITEM_NONE)
+            item = mappedItem;
+    }
+#endif
+    gSaveBlock2Ptr->frontier.pyramidPrize = item;
 }
 
 static void GiveBattlePyramidPrize(void)
