@@ -8597,6 +8597,30 @@ static void TestTcgEvolutionRewardsInHost(void)
         }
         if (battleSrc != NULL)
         {
+            Check(strstr(tcgSrc, "bool8 TcgWinMilestone_BeginBattleWon(void)") != NULL
+               && strstr(tcgSrc,
+                  "        if (TcgMessage_IsBusy())\n"
+                  "            return TRUE;") != NULL
+               && strstr(tcgSrc,
+                  "        if (!IsFanfareTaskInactive() || TcgMessage_IsBusy())\n"
+                  "            return TRUE;") != NULL
+               && strstr(battleSrc,
+                  "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgWinMilestone_BeginBattleWon())\n"
+                  "    {\n"
+                  "        gBattleMainFunc = HandleEndTurn_WaitTcgMilestone;\n"
+                  "        return;\n"
+                  "    }") != NULL
+               && strstr(battleSrc,
+                  "static void HandleEndTurn_WaitTcgMilestone(void)\n"
+                  "{\n"
+                  "    if (TcgWinMilestone_BeginBattleWon())\n"
+                  "        return;\n"
+                  "    HandleEndTurn_BattleWon();\n"
+                  "}") != NULL
+               && strstr(battleSrc, "BattleScript_LocalTrainerBattleWon") != NULL
+               && strstr(battleSrc, "TcgWinMilestone_BeginBattleWon()")
+                  < strstr(battleSrc, "BattleScript_LocalTrainerBattleWon"),
+                  "TCG win milestone waits before the victory script (You defeated / prize money) like a level-up message");
             Check(strstr(battleSrc, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgEvolutionReward_HasPending())") != NULL
                && strstr(battleSrc, "gBattleMainFunc = StartTcgEvolutionReward;") != NULL
                && strstr(battleSrc, "EvolutionRewardScene(&gPlayerParty[partyId], postEvoSpecies, partyId);") != NULL

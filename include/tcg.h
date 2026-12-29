@@ -375,6 +375,7 @@ u16 TcgSave_GetCardUsedCount(u16 cardId);
 u16 TcgSave_GetCardWonCount(u16 cardId);
 void TcgSave_RecordBattleStats(bool8 won);
 void TcgWinMilestone_ResetBattle(void);
+bool8 TcgWinMilestone_BeginBattleWon(void);
 bool8 TcgWinMilestone_BeginBattleEnd(bool8 completed, bool8 won);
 bool8 TcgEvolutionReward_HasPending(void);
 bool8 TcgEvolutionReward_PrepareScene(u16 *outPostEvoSpecies, u8 *outPartyId);

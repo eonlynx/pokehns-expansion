@@ -715,15 +715,20 @@ void TcgEvolutionReward_Complete(void)
     sPendingEvolutionRewardCardId = 0;
 }
 
-// Called once when the TCG battle is finishing. Returns TRUE while the
-// single post-battle milestone message must still finish displaying.
-bool8 TcgWinMilestone_BeginBattleEnd(bool8 completed, bool8 won)
+// Called at the start of HandleEndTurn_BattleWon, before the victory script
+// prints "You defeated ...!" / prize money.  Returns TRUE while the milestone
+// message and its level-up fanfare must still finish displaying.
+bool8 TcgWinMilestone_BeginBattleWon(void)
 {
     if (sTcgWinMilestoneEndState == 0)
     {
+        // Let the final KO narration drain first so the milestone line does
+        // not pre-empt queued battle text or play its fanfare early.
+        if (TcgMessage_IsBusy())
+            return TRUE;
+
         sTcgWinMilestoneEndState = 2;
-        if (completed)
-            TcgSave_RecordBattleStats(won);
+        TcgSave_RecordBattleStats(TRUE);
         if (sTcgWinMilestoneMessage[0] != EOS)
         {
             TcgUi_ShowMessage(B_WIN_MSG, sTcgWinMilestoneMessage);
@@ -735,9 +740,24 @@ bool8 TcgWinMilestone_BeginBattleEnd(bool8 completed, bool8 won)
     }
     else if (sTcgWinMilestoneEndState == 1)
     {
-        if (!IsFanfareTaskInactive())
+        // Like a level-up message, wait for both the text and fanfare before
+        // returning to the victory sequence.
+        if (!IsFanfareTaskInactive() || TcgMessage_IsBusy())
             return TRUE;
         sTcgWinMilestoneEndState = 2;
+    }
+    return FALSE;
+}
+
+// Called once when the TCG battle is finishing (non-win outcomes record their
+// loss/usage here; wins were already recorded before the victory script).
+bool8 TcgWinMilestone_BeginBattleEnd(bool8 completed, bool8 won)
+{
+    if (sTcgWinMilestoneEndState == 0)
+    {
+        sTcgWinMilestoneEndState = 2;
+        if (completed)
+            TcgSave_RecordBattleStats(won);
     }
     return FALSE;
 }

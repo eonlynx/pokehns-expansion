@@ -137,6 +137,7 @@ static void StartTcgEvolutionReward(void);
 static void WaitForTcgEvolutionReward(void);
 static void HandleEndTurn_ContinueBattle(void);
 static void HandleEndTurn_BattleWon(void);
+static void HandleEndTurn_WaitTcgMilestone(void);
 static void HandleEndTurn_BattleLost(void);
 static void HandleEndTurn_RanFromBattle(void);
 static void HandleEndTurn_MonFled(void);
@@ -5981,9 +5982,24 @@ static void RunTurnActionsFunctions(void)
         gBattleMainFunc = sEndTurnFuncsTable[gBattleOutcome & 0x7F];
 }
 
+static void HandleEndTurn_WaitTcgMilestone(void)
+{
+    if (TcgWinMilestone_BeginBattleWon())
+        return;
+    HandleEndTurn_BattleWon();
+}
+
 static void HandleEndTurn_BattleWon(void)
 {
     gCurrentActionFuncId = 0;
+
+    // TCG win milestones are announced before the victory script's
+    // "You defeated ...!" and prize-money text, matching a level-up message.
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgWinMilestone_BeginBattleWon())
+    {
+        gBattleMainFunc = HandleEndTurn_WaitTcgMilestone;
+        return;
+    }
 
     if (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK))
     {
