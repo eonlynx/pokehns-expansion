@@ -139,3 +139,13 @@ Documento generado a partir de `tools/tcg_item_sources_manifest.json` (mapa manu
 - En el catálogo TCG del juego existen exactamente 50 cartas de item/supporter (IDs 382-431): 34 `CARD_TYPE_TRAINER_ITEM`, 14 `CARD_TYPE_TRAINER_SUPPORTER` y 2 cartas que en TCG son Trainer Item pero el motor modela como Pokémon Básico (`Mysterious Fossil` y `Clefairy Doll`). Las 50 están incluidas en el mapeo 1:1; no hay más cartas Trainer/Supporter existentes sin asignar.
 - El resto del catálogo (673 cartas) son cartas Pokémon, no items/supporters.
 - Del ranking no-TCG filtrado quedan 149 items fuera del top 50: sus ubicaciones no se reemplazan y conservan el item ordinario en modo no-TCG (y en TCG quedan como items ordinarios, igual que los items excluidos sin equivalente).
+
+## Orden de los Poké Mart en TCG
+
+- Cada tienda conserva el orden de su propia lista no-TCG: cada carta ocupa la posición relativa del objeto original que reemplaza, no la posición del ranking TCG. El orden se mantiene aunque el surtido de la tienda tenga solo un subconjunto o cambie según el progreso. Los objetos no reemplazados (por ejemplo Poké Balls, TMs u otros objetos reales) permanecen en la tienda como objetos normales, intercalados en su posición original junto a las cartas.
+- El mismo criterio mixto aplica a las tiendas de BP y al almacenamiento de objetos de la PC del jugador (cartas y objetos normales pueden convivir en la misma lista).
+- Inventario mixto final de las 33 tiendas: 235 casillas de carta, 121 casillas de objeto real sin reemplazar (53 objetos distintos). 25 tiendas combinan cartas y objetos reales, y 8 son solo de cartas. Todas respetan la posicion original de cada casilla.
+- La PC de objetos del jugador conserva nombres, iconos y descripciones de carta para los items canonicos mapeados y muestra nombres, iconos y descripciones normales para los objetos reales; al retirar, las cartas van al binder y los objetos reales a su bolsillo normal.
+- Los vendedores por script que intercambian un item a la vez (bebidas de Lilycove/Goldenrod, polvo de baya de Slateport, intercambio de fragmentos de Route 124) tambien son mixtos: cada posicion decide por runtime si entrega carta o el objeto real, y el nombre mostrado se bufferiza despues de la resolucion.
+- La Bolsa (Bag) ya separa binder de cartas y bolsillos de objetos reales en la vista combinada de TCG; no requiere un mapeo adicional.
+

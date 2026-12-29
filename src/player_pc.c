@@ -10,6 +10,7 @@
 #include "item.h"
 #include "tcg.h"
 #include "tcg_item_sources.h"
+#include "tcg_card_icons.h"
 #include "item_icon.h"
 #include "item_menu.h"
 #include "constants/items.h"
@@ -85,7 +86,30 @@ struct ItemStorageMenu
     u8 toSwapPos;
     u8 spriteId;
     u8 swapLineSpriteIds[SWAP_LINE_LENGTH];
+    bool8 iconIsCard;
 };
+
+static EWRAM_DATA u8 sItemStorageCardDescBuf[TCG_CARD_DESC_BUFFER_SIZE];
+
+static const u8 *ItemStorage_GetDescription(enum Item itemId)
+{
+#if IS_HNS
+    if (Tcg_IsModeEnabled())
+    {
+        u16 cardId = Tcg_GetCardIdForItemDisplay(itemId);
+        const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+
+        if (info != NULL)
+        {
+            const u8 *cardDescription = TcgCard_GetDescriptionText(info, sItemStorageCardDescBuf,
+                sizeof(sItemStorageCardDescBuf), FONT_NORMAL, WindowWidthPx(ITEMPC_WIN_MESSAGE) - 6);
+            if (cardDescription != NULL)
+                return cardDescription;
+        }
+    }
+#endif
+    return GetItemDescription(itemId);
+}
 
 static void InitPlayerPCMenu(u8);
 static void PlayerPCProcessMenuInput(u8);
@@ -965,6 +989,7 @@ static void ItemStorage_Init(void)
     memset(sItemStorageMenu->windowIds, WINDOW_NONE, ITEMPC_WIN_COUNT);
     sItemStorageMenu->toSwapPos = NOT_SWAPPING;
     sItemStorageMenu->spriteId = SPRITE_NONE;
+    sItemStorageMenu->iconIsCard = FALSE;
 }
 
 static void ItemStorage_Free(void)
@@ -972,6 +997,10 @@ static void ItemStorage_Free(void)
     u32 i;
     for (i = 0; i < ITEMPC_WIN_COUNT; i++)
         ItemStorage_RemoveWindow(i);
+#if IS_HNS
+    if (Tcg_IsModeEnabled())
+        TcgCardIcon_FreeSharedItemPalette();
+#endif
     Free(sItemStorageMenu);
 }
 
@@ -1027,7 +1056,7 @@ void ItemStorage_RefreshListMenu(void)
 
 void CopyItemName_PlayerPC(u8 *string, enum Item itemId)
 {
-    CopyItemName(itemId, string);
+    Tcg_CopyItemDisplayName(itemId, string, 1);
 }
 
 static void ItemStorage_MoveCursor(s32 id, bool8 onInit, struct ListMenu *list)
@@ -1069,7 +1098,7 @@ static void ItemStorage_PrintDescription(s32 id)
 
     // Get item description (or Cancel text)
     if (id != LIST_CANCEL)
-        description = (u8 *)GetItemDescription(gSaveBlock1Ptr->pcItems[id].itemId);
+        description = ItemStorage_GetDescription(gSaveBlock1Ptr->pcItems[id].itemId);
     else
         description = gText_GoBackPrevMenu;
 
@@ -1117,6 +1146,27 @@ static void ItemStorage_DrawItemIcon(enum Item itemId)
 
     if (*spriteIdLoc == SPRITE_NONE)
     {
+#if IS_HNS
+        if (Tcg_IsModeEnabled())
+        {
+            u16 cardId = Tcg_GetCardIdForItemDisplay(itemId);
+
+            if (cardId != 0)
+            {
+                spriteId = TcgCardIcon_CreateSprite(cardId, 0, 0, 0);
+                if (spriteId != MAX_SPRITES)
+                {
+                    sItemStorageMenu->iconIsCard = TRUE;
+                    *spriteIdLoc = spriteId;
+                    gSprites[spriteId].oam.priority = 0;
+                    gSprites[spriteId].x2 = 24;
+                    gSprites[spriteId].y2 = 80;
+                }
+                return;
+            }
+        }
+#endif
+        sItemStorageMenu->iconIsCard = FALSE;
         FreeSpriteTilesByTag(TAG_ITEM_ICON);
         FreeSpritePaletteByTag(TAG_ITEM_ICON);
         spriteId = AddItemIconSprite(TAG_ITEM_ICON, TAG_ITEM_ICON, itemId);
@@ -1135,6 +1185,15 @@ static void ItemStorage_EraseItemIcon(void)
     u8 *spriteIdLoc = &sItemStorageMenu->spriteId;
     if (*spriteIdLoc != SPRITE_NONE)
     {
+#if IS_HNS
+        if (sItemStorageMenu->iconIsCard)
+        {
+            TcgCardIcon_DestroySprite(*spriteIdLoc);
+            sItemStorageMenu->iconIsCard = FALSE;
+            *spriteIdLoc = SPRITE_NONE;
+            return;
+        }
+#endif
         FreeSpriteTilesByTag(TAG_ITEM_ICON);
         FreeSpritePaletteByTag(TAG_ITEM_ICON);
         DestroySprite(&gSprites[*spriteIdLoc]);
@@ -1255,7 +1314,7 @@ static void ItemStorage_StartItemSwap(u8 taskId)
     sItemStorageMenu->toSwapPos = gPlayerPCItemPageInfo.itemsAbove + gPlayerPCItemPageInfo.cursorPos;
     ItemStorage_SetSwapArrow(tListTaskId, 0, 0);
     ItemStorage_UpdateSwapLinePos(sItemStorageMenu->toSwapPos);
-    CopyItemName(gSaveBlock1Ptr->pcItems[sItemStorageMenu->toSwapPos].itemId, gStringVar1);
+    Tcg_CopyItemDisplayName(gSaveBlock1Ptr->pcItems[sItemStorageMenu->toSwapPos].itemId, gStringVar1, 1);
     ItemStorage_PrintMessage(gText_MoveVar1Where);
     gTasks[taskId].func = ItemStorage_ProcessItemSwapInput;
 }
@@ -1345,7 +1404,7 @@ static void ItemStorage_DoItemAction(u8 taskId)
         }
 
         // Withdrawing multiple items, show "how many" message
-        end = CopyItemNameHandlePlural(gSaveBlock1Ptr->pcItems[pos].itemId, gStringVar1, 2);
+        end = Tcg_CopyItemDisplayName(gSaveBlock1Ptr->pcItems[pos].itemId, gStringVar1, 2);
         WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(ITEMPC_WIN_MESSAGE) - 6);
         ItemStorage_PrintMessage(sText_WithdrawHowManyItems);
     }
@@ -1359,7 +1418,7 @@ static void ItemStorage_DoItemAction(u8 taskId)
         }
 
         // Tossing multiple items, show "how many" message
-        end = CopyItemNameHandlePlural(gSaveBlock1Ptr->pcItems[pos].itemId, gStringVar1, 2);
+        end = Tcg_CopyItemDisplayName(gSaveBlock1Ptr->pcItems[pos].itemId, gStringVar1, 2);
         WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(ITEMPC_WIN_MESSAGE) - 6);
         ItemStorage_PrintMessage(gText_TossHowManyVar1s);
     }
@@ -1395,7 +1454,7 @@ static void ItemStorage_HandleQuantityRolling(u8 taskId)
             // Canceled action
             PlaySE(SE_SELECT);
             ItemStorage_RemoveWindow(ITEMPC_WIN_QUANTITY);
-            ItemStorage_PrintMessage(GetItemDescription(gSaveBlock1Ptr->pcItems[pos].itemId));
+            ItemStorage_PrintMessage(ItemStorage_GetDescription(gSaveBlock1Ptr->pcItems[pos].itemId));
             ItemStorage_ReturnToListInput(taskId);
         }
     }
@@ -1409,7 +1468,7 @@ static void ItemStorage_DoItemWithdraw(u8 taskId)
     if (AddBagItem(gSaveBlock1Ptr->pcItems[pos].itemId, tQuantity) == TRUE)
     {
         // Item withdrawn
-        u8 *end = CopyItemNameHandlePlural(gSaveBlock1Ptr->pcItems[pos].itemId, gStringVar1, tQuantity);
+        u8 *end = Tcg_CopyItemDisplayName(gSaveBlock1Ptr->pcItems[pos].itemId, gStringVar1, tQuantity);
         WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(ITEMPC_WIN_MESSAGE) - 6);
         ConvertIntToDecimalStringN(gStringVar2, tQuantity, STR_CONV_MODE_LEFT_ALIGN, 3);
         ItemStorage_PrintMessage(sText_WithdrawXItems);
@@ -1432,7 +1491,7 @@ static void ItemStorage_DoItemToss(u8 taskId)
     if (!GetItemImportance(gSaveBlock1Ptr->pcItems[pos].itemId))
     {
         // Show toss confirmation prompt
-        u8 *end = CopyItemNameHandlePlural(gSaveBlock1Ptr->pcItems[pos].itemId, gStringVar1, tQuantity);
+        u8 *end = Tcg_CopyItemDisplayName(gSaveBlock1Ptr->pcItems[pos].itemId, gStringVar1, tQuantity);
         WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(ITEMPC_WIN_MESSAGE) - 6);
         ConvertIntToDecimalStringN(gStringVar2, tQuantity, STR_CONV_MODE_LEFT_ALIGN, 3);
         ItemStorage_PrintMessage(gText_ConfirmTossItems);
@@ -1455,7 +1514,7 @@ static void ItemStorage_TossItemYes(u8 taskId)
 
 static void ItemStorage_TossItemNo(u8 taskId)
 {
-    ItemStorage_PrintMessage(GetItemDescription(gSaveBlock1Ptr->pcItems[gPlayerPCItemPageInfo.itemsAbove + gPlayerPCItemPageInfo.cursorPos].itemId));
+    ItemStorage_PrintMessage(ItemStorage_GetDescription(gSaveBlock1Ptr->pcItems[gPlayerPCItemPageInfo.itemsAbove + gPlayerPCItemPageInfo.cursorPos].itemId));
     ItemStorage_ReturnToListInput(taskId);
 }
 
@@ -1479,7 +1538,7 @@ static void ItemStorage_HandleErrorMessageInput(u8 taskId)
 {
     if (JOY_NEW(A_BUTTON | B_BUTTON))
     {
-        ItemStorage_PrintMessage(GetItemDescription(gSaveBlock1Ptr->pcItems[gPlayerPCItemPageInfo.itemsAbove + gPlayerPCItemPageInfo.cursorPos].itemId));
+        ItemStorage_PrintMessage(ItemStorage_GetDescription(gSaveBlock1Ptr->pcItems[gPlayerPCItemPageInfo.itemsAbove + gPlayerPCItemPageInfo.cursorPos].itemId));
         ItemStorage_ReturnToListInput(taskId);
     }
 }

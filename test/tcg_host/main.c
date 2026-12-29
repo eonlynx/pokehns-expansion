@@ -5771,9 +5771,11 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(shopSrc, "static void SetTcgCardShopInventory(const u16 *items)") != NULL
        && strstr(shopSrc, "TcgSource_GetBPShopItem(") != NULL
        && strstr(shopSrc, "TcgWorld_GetShopTier") != NULL
-       && strstr(shopSrc, "const u8 *cardDescription = TcgCard_GetDescriptionText(info, cardDescBuf, sizeof(cardDescBuf),\n                    FONT_NORMAL, WindowWidthPx(WIN_ITEM_DESCRIPTION) - 3);") != NULL
-       && strstr(shopSrc, "AddCardToBag(tItemId, tItemCount)") != NULL,
-          "HnS marts switch to the 1:1 TCG card shop and bake each store's mapped canonical items only when TCG mode is enabled");
+       && strstr(shopSrc, "const u8 *cardDescription = TcgCard_GetDescriptionText(info, cardDescBuf, sizeof(cardDescBuf),\n                        FONT_NORMAL, WindowWidthPx(WIN_ITEM_DESCRIPTION) - 3);") != NULL
+       && strstr(shopSrc, "TCG_SHOP_ENTRY_IS_CARD(entry)") != NULL
+       && strstr(shopSrc, "AddCardToBag(entryId, tItemCount)") != NULL
+       && strstr(shopSrc, "AddBagItem((enum Item)entryId, tItemCount)") != NULL,
+          "HnS marts switch to the 1:1 TCG card shop with mixed card/real-item inventories and keep the non-TCG order only when TCG mode is enabled");
     Check(strstr(storySrc, "TcgHns_Script_OnGymVictory") != NULL
        && strstr(storySrc, "TcgHns_Script_OnRivalEncounter") != NULL
        && strstr(storySrc, "TcgHns_Script_ClaimStarterPack") != NULL

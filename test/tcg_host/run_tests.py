@@ -801,14 +801,44 @@ def verify_tcg_item_sources_manifest():
     if (len(stores) != 33 or sum(len(s["calls"]) for s in stores) != 38
             or sum(len(s["cards"]) for s in stores) != len(group_records)):
         raise SystemExit("ERROR: mart store source mapping no longer matches its mapped locations/call sites")
+    group_card_by_item = {
+        (r["mart_group"], r["original_item"]): r["card_id"]
+        for r in records if r.get("mart_kind") == "group"
+    }
+    shop_card_count = 0
+    shop_item_count = 0
     for store in stores:
-        if len(store["cards"]) != len(set(store["cards"])):
-            raise SystemExit(f"ERROR: shop source {store['source_id']} lists a duplicate card")
+        entries = store["entries"]
+        if not entries or len(entries) != len(store["source_items"]):
+            raise SystemExit(f"ERROR: shop source {store['source_id']} has a misaligned mixed inventory")
+        group_key = "|".join(store["group"])
+        mapped_cards = []
+        for item, entry in zip(store["source_items"], entries):
+            if entry["kind"] == "card":
+                if item not in store["items"]:
+                    raise SystemExit(f"ERROR: shop source {store['source_id']} maps an unexpected card slot {item}")
+                if entry["id"] != group_card_by_item[(group_key, item)]:
+                    raise SystemExit(f"ERROR: shop source {store['source_id']} card slot mismatch at {item}")
+                mapped_cards.append(entry["id"])
+                shop_card_count += 1
+            elif entry["kind"] == "item":
+                if entry["item"] != item:
+                    raise SystemExit(f"ERROR: shop source {store['source_id']} real item shifted from its non-TCG slot")
+                if item in store["items"]:
+                    raise SystemExit(f"ERROR: shop source {store['source_id']} replaced item left as a real item")
+                shop_item_count += 1
+            else:
+                raise SystemExit(f"ERROR: unknown shop entry kind in source {store['source_id']}")
+        if len(mapped_cards) != len(set(mapped_cards)) or mapped_cards != store["cards"]:
+            raise SystemExit(f"ERROR: shop source {store['source_id']} mapped cards do not follow its non-TCG order")
+    if shop_card_count != len(group_records) or shop_item_count == 0:
+        raise SystemExit("ERROR: mixed mart inventory lost replaced cards or unreplaced real items")
     if len(manifest.get("location_duplicate_repairs", [])) != 4:
         raise SystemExit("ERROR: same-location duplicate card repairs were lost")
     generated = (ROOT / "src/tcg_item_sources.c").read_text(encoding="utf-8", errors="replace")
     if (generated.count("{ FLAG_") != 208 or generated.count("MAP_GROUP(") != 36
-            or "TcgSource_BuildShopCardList(" not in generated or "gTcgShopSourceId" not in generated):
+            or "TcgSource_BuildShopCardList(" not in generated or "gTcgShopSourceId" not in generated
+            or "TCG_SHOP_CARD_FLAG |" not in generated or "ITEM_POKE_BALL" not in generated):
         raise SystemExit("ERROR: generated TCG source C tables are out of sync with the manifest")
     macros = (ROOT / "asm/macros/event.inc").read_text(encoding="utf-8", errors="replace")
     story = (ROOT / "src/tcg_hns_story.c").read_text(encoding="utf-8", errors="replace")

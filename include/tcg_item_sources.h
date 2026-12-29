@@ -21,6 +21,9 @@ u16 TcgSource_GetStartPCItem(u8 index);
 u16 TcgSource_GetBPShopItem(u8 mapGroup, u8 mapNum, u8 shopKind, u8 index);
 u32 TcgSource_BuildShopCardList(u16 sourceId, u16 *out, u32 max);
 extern u16 gTcgShopSourceId;
+#define TCG_SHOP_CARD_FLAG 0x8000u
+#define TCG_SHOP_ENTRY_IS_CARD(entry) (((u16)(entry) & TCG_SHOP_CARD_FLAG) != 0)
+#define TCG_SHOP_ENTRY_ID(entry) ((u16)((u16)(entry) & ~TCG_SHOP_CARD_FLAG))
 #endif
 
 #endif // GUARD_TCG_ITEM_SOURCES_H

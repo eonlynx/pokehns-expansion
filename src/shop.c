@@ -172,9 +172,9 @@ static void BuyMenuBuildListMenuTemplate(void);
 static void BuyMenuInitBgs(void);
 static void BuyMenuInitWindows(void);
 static void BuyMenuDecompressBgGraphics(void);
-static void BuyMenuSetListEntry(struct ListMenuItem *, enum Item, u8 *);
-static void BuyMenuAddItemIcon(enum Item, u8);
-static void BuyMenuRemoveItemIcon(enum Item, u8);
+static void BuyMenuSetListEntry(struct ListMenuItem *, u16, u8 *);
+static void BuyMenuAddItemIcon(u16, u8);
+static void BuyMenuRemoveItemIcon(u16, u8);
 static void BuyMenuPrint(u8 windowId, const u8 *text, u8 x, u8 y, s8 speed, u8 colorSet);
 static void BuyMenuDrawMapGraphics(void);
 static void BuyMenuCopyMenuBgToBg1TilemapBuffer(void);
@@ -204,7 +204,7 @@ static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, s
 static void BuyMenuPrintPriceInList(u8 windowId, u32 itemId, u8 y);
 #if IS_HNS
 static void SetTcgCardShopInventory(const u16 *items);
-static EWRAM_DATA u16 sTcgShopCardList[64] = {0};
+static EWRAM_DATA u16 sTcgShopEntryList[64] = {0};
 #endif
 
 static u16 GetBerryFromBall(u16 ballItem)
@@ -1000,6 +1000,9 @@ static u8 GetNumberOfBadges(void)
 #endif
 
 #if IS_HNS
+// TCG shop entries are mixed: mapped slots store TCG_SHOP_CARD_FLAG | cardId,
+// while unreplaced real items keep their ordinary item id. This preserves the
+// non-TCG shop sequence even when cards and real items are interleaved.
 static void SetTcgCardShopInventory(const u16 *items)
 {
     const u16 *fallback;
@@ -1011,11 +1014,11 @@ static void SetTcgCardShopInventory(const u16 *items)
     gTcgShopSourceId = 0;
     if (sourceId != 0)
     {
-        count = TcgSource_BuildShopCardList(sourceId, sTcgShopCardList, ARRAY_COUNT(sTcgShopCardList) - 1);
+        count = TcgSource_BuildShopCardList(sourceId, sTcgShopEntryList, ARRAY_COUNT(sTcgShopEntryList) - 1);
         if (count > 0)
         {
-            sTcgShopCardList[count] = ITEM_NONE;
-            sMartInfo.itemList = sTcgShopCardList;
+            sTcgShopEntryList[count] = ITEM_NONE;
+            sMartInfo.itemList = sTcgShopEntryList;
             sMartInfo.itemCount = count;
             return;
         }
@@ -1023,33 +1026,34 @@ static void SetTcgCardShopInventory(const u16 *items)
 
     if (items != NULL)
     {
-        for (i = 0; items[i] != ITEM_NONE && count < ARRAY_COUNT(sTcgShopCardList) - 1; i++)
+        for (i = 0; items[i] != ITEM_NONE && count < ARRAY_COUNT(sTcgShopEntryList) - 1; i++)
         {
-            u16 cardId = GetCardIdFromItemId(items[i]);
-            u32 j;
+            u16 item = items[i];
+            u16 cardId = GetCardIdFromItemId(item);
 
-            if (cardId == 0)
-                continue;
-            for (j = 0; j < count; j++)
-                if (sTcgShopCardList[j] == cardId)
-                    break;
-            if (j == count)
-                sTcgShopCardList[count++] = cardId;
+            if (cardId != 0)
+                sTcgShopEntryList[count++] = TCG_SHOP_CARD_FLAG | cardId;
+            else
+                sTcgShopEntryList[count++] = item;
         }
         if (count > 0)
         {
-            sTcgShopCardList[count] = ITEM_NONE;
-            sMartInfo.itemList = sTcgShopCardList;
+            sTcgShopEntryList[count] = ITEM_NONE;
+            sMartInfo.itemList = sTcgShopEntryList;
             sMartInfo.itemCount = count;
             return;
         }
     }
 
     fallback = TcgWorld_GetShopInventory(tier);
-    sMartInfo.itemList = fallback;
-    sMartInfo.itemCount = 0;
-    while (fallback[sMartInfo.itemCount] != 0)
-        sMartInfo.itemCount++;
+    while (fallback[count] != 0 && count < ARRAY_COUNT(sTcgShopEntryList) - 1)
+    {
+        sTcgShopEntryList[count] = TCG_SHOP_CARD_FLAG | fallback[count];
+        count++;
+    }
+    sTcgShopEntryList[count] = ITEM_NONE;
+    sMartInfo.itemList = sTcgShopEntryList;
+    sMartInfo.itemCount = count;
 }
 #endif
 
@@ -1289,28 +1293,37 @@ static void BuyMenuBuildListMenuTemplate(void)
     sShopData->itemsShowed = gMultiuseListMenuTemplate.maxShowed;
 }
 
-static void BuyMenuSetListEntry(struct ListMenuItem *menuItem, enum Item item, u8 *name)
+static void BuyMenuSetListEntry(struct ListMenuItem *menuItem, u16 item, u8 *name)
 {
 #if IS_HNS
     if (sMartInfo.martType == MART_TYPE_TCG)
     {
-        const struct TcgCardInfo *info = GetTcgCardInfo(item);
-        const u8 *cardName = TcgCard_GetName(info);
+        if (TCG_SHOP_ENTRY_IS_CARD(item))
+        {
+            const struct TcgCardInfo *info = GetTcgCardInfo(TCG_SHOP_ENTRY_ID(item));
+            const u8 *cardName = TcgCard_GetName(info);
 
-        if (info != NULL)
-            TcgFormatCardCodeName(info->cardId, name);
-        else if (cardName != NULL)
-            StringCopy(name, cardName);
+            if (info != NULL)
+                TcgFormatCardCodeName(info->cardId, name);
+            else if (cardName != NULL)
+                StringCopy(name, cardName);
+            else
+                StringCopy(name, COMPOUND_STRING("Card"));
+        }
         else
-            StringCopy(name, COMPOUND_STRING("Card"));
+        {
+            CopyItemName((enum Item)item, name);
+        }
+        menuItem->name = name;
+        menuItem->id = item;
+        return;
     }
-    else
 #endif
     if (sMartInfo.martType == MART_TYPE_NORMAL
         || sMartInfo.martType == MART_TYPE_KURT
         || sMartInfo.martType == MART_TYPE_BP
         || sMartInfo.martType == MART_TYPE_BP_ITEM)
-        CopyItemName(item, name);
+        CopyItemName((enum Item)item, name);
     else
         StringCopy(name, gDecorations[item].name);
 
@@ -1327,38 +1340,47 @@ static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, s
         PlaySECursorMove(SE_SELECT);
 
     if (item != LIST_CANCEL)
-        BuyMenuAddItemIcon(item, sShopData->iconSlot);
+        BuyMenuAddItemIcon((u16)item, sShopData->iconSlot);
     else
         BuyMenuAddItemIcon(ITEM_LIST_END, sShopData->iconSlot);
 
-    BuyMenuRemoveItemIcon(item, sShopData->iconSlot ^ 1);
+    BuyMenuRemoveItemIcon((u16)item, sShopData->iconSlot ^ 1);
     sShopData->iconSlot ^= 1;
     if (item != LIST_CANCEL)
     {
 #if IS_HNS
         if (sMartInfo.martType == MART_TYPE_TCG)
         {
-            const struct TcgCardInfo *info = GetTcgCardInfo(item);
+            u16 entry = (u16)item;
 
-            if (info != NULL
-             && (info->cardType == CARD_TYPE_TRAINER_ITEM
-              || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+            if (TCG_SHOP_ENTRY_IS_CARD(entry))
             {
-                const u8 *cardDescription = TcgCard_GetDescriptionText(info, cardDescBuf, sizeof(cardDescBuf),
-                    FONT_NORMAL, WindowWidthPx(WIN_ITEM_DESCRIPTION) - 3);
+                const struct TcgCardInfo *info = GetTcgCardInfo(TCG_SHOP_ENTRY_ID(entry));
 
-                description = (cardDescription != NULL)
-                    ? cardDescription
-                    : sText_TcgCardFallback;
-            }
-            else if (info != NULL)
-            {
-                TcgCard_BuildMemoText(info, cardMemo, TCG_CARD_MEMO_WIDTH);
-                description = cardMemo;
+                if (info != NULL
+                 && (info->cardType == CARD_TYPE_TRAINER_ITEM
+                  || info->cardType == CARD_TYPE_TRAINER_SUPPORTER))
+                {
+                    const u8 *cardDescription = TcgCard_GetDescriptionText(info, cardDescBuf, sizeof(cardDescBuf),
+                        FONT_NORMAL, WindowWidthPx(WIN_ITEM_DESCRIPTION) - 3);
+
+                    description = (cardDescription != NULL)
+                        ? cardDescription
+                        : sText_TcgCardFallback;
+                }
+                else if (info != NULL)
+                {
+                    TcgCard_BuildMemoText(info, cardMemo, TCG_CARD_MEMO_WIDTH);
+                    description = cardMemo;
+                }
+                else
+                {
+                    description = sText_TcgCardFallback;
+                }
             }
             else
             {
-                description = sText_TcgCardFallback;
+                description = GetItemDescription((enum Item)TCG_SHOP_ENTRY_ID(entry));
             }
         }
         else
@@ -1402,8 +1424,14 @@ static void BuyMenuPrintPriceInList(u8 windowId, u32 itemId, u8 y)
 #if IS_HNS
         if (sMartInfo.martType == MART_TYPE_TCG)
         {
-            ConvertIntToDecimalStringN(gStringVar1, TcgWorld_GetCardPrice(itemId),
-                                       STR_CONV_MODE_LEFT_ALIGN, 6);
+            u16 entry = (u16)itemId;
+            u32 price;
+
+            if (TCG_SHOP_ENTRY_IS_CARD(entry))
+                price = TcgWorld_GetCardPrice(TCG_SHOP_ENTRY_ID(entry));
+            else
+                price = GetItemPrice(TCG_SHOP_ENTRY_ID(entry)) >> IsPokeNewsActive(POKENEWS_SLATEPORT);
+            ConvertIntToDecimalStringN(gStringVar1, price, STR_CONV_MODE_LEFT_ALIGN, 6);
             StringExpandPlaceholders(gStringVar4, gText_PokedollarVar1);
             x = GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 120);
             AddTextPrinterParameterized4(windowId, FONT_NARROW, x, y, 0, 0, sShopBuyMenuTextColors[COLORID_ITEM_LIST], TEXT_SKIP_DRAW, gStringVar4);
@@ -1492,7 +1520,7 @@ static void BuyMenuPrintCursor(u8 scrollIndicatorsTaskId, u8 colorSet)
     BuyMenuPrint(WIN_ITEM_LIST, gText_SelectorArrow2, 0, y, 0, colorSet);
 }
 
-static void BuyMenuAddItemIcon(enum Item item, u8 iconSlot)
+static void BuyMenuAddItemIcon(u16 item, u8 iconSlot)
 {
     u8 spriteId;
     u8 *spriteIdPtr = &sShopData->itemSpriteIds[iconSlot];
@@ -1500,12 +1528,13 @@ static void BuyMenuAddItemIcon(enum Item item, u8 iconSlot)
         return;
 
 #if IS_HNS
-    if (sMartInfo.martType == MART_TYPE_TCG && item != ITEM_LIST_END)
+    if (sMartInfo.martType == MART_TYPE_TCG && item != ITEM_LIST_END && TCG_SHOP_ENTRY_IS_CARD(item))
     {
-        const struct TcgCardInfo *info = GetTcgCardInfo(item);
+        u16 cardId = TCG_SHOP_ENTRY_ID(item);
+        const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
         bool8 isMonIcon = (info != NULL && info->species != SPECIES_NONE);
 
-        spriteId = TcgCardIcon_CreateSprite(item, 0, 0, 1);
+        spriteId = TcgCardIcon_CreateSprite(cardId, 0, 0, 1);
         if (spriteId != MAX_SPRITES)
         {
             *spriteIdPtr = spriteId;
@@ -1524,6 +1553,7 @@ static void BuyMenuAddItemIcon(enum Item item, u8 iconSlot)
         || sMartInfo.martType == MART_TYPE_KURT
         || sMartInfo.martType == MART_TYPE_BP
         || sMartInfo.martType == MART_TYPE_BP_ITEM
+        || sMartInfo.martType == MART_TYPE_TCG
         || item == ITEM_LIST_END)
     {
         spriteId = AddItemIconSprite(iconSlot + TAG_ITEM_ICON_BASE, iconSlot + TAG_ITEM_ICON_BASE, item);
@@ -1542,7 +1572,7 @@ static void BuyMenuAddItemIcon(enum Item item, u8 iconSlot)
     }
 }
 
-static void BuyMenuRemoveItemIcon(enum Item item, u8 iconSlot)
+static void BuyMenuRemoveItemIcon(u16 item, u8 iconSlot)
 {
     u8 *spriteIdPtr = &sShopData->itemSpriteIds[iconSlot];
     if (*spriteIdPtr == SPRITE_NONE)
@@ -1880,7 +1910,14 @@ static void Task_BuyMenu(u8 taskId)
                 sShopData->totalCost = (GetItemPrice(itemId) >> IsPokeNewsActive(POKENEWS_SLATEPORT));
 #if IS_HNS
             else if (sMartInfo.martType == MART_TYPE_TCG)
-                sShopData->totalCost = TcgWorld_GetCardPrice(itemId);
+            {
+                u16 entry = (u16)itemId;
+
+                if (TCG_SHOP_ENTRY_IS_CARD(entry))
+                    sShopData->totalCost = TcgWorld_GetCardPrice(TCG_SHOP_ENTRY_ID(entry));
+                else
+                    sShopData->totalCost = GetItemPrice(TCG_SHOP_ENTRY_ID(entry)) >> IsPokeNewsActive(POKENEWS_SLATEPORT);
+            }
 #endif
             else if (sMartInfo.martType == MART_TYPE_KURT)
                 sShopData->totalCost = 1;
@@ -1910,14 +1947,17 @@ static void Task_BuyMenu(u8 taskId)
 #if IS_HNS
             else if (sMartInfo.martType == MART_TYPE_TCG)
             {
-                const struct TcgCardInfo *info = GetTcgCardInfo(itemId);
+                u16 entry = (u16)itemId;
+                u16 entryId = TCG_SHOP_ENTRY_ID(entry);
 
                 if (!IsEnoughMoney(&gSaveBlock1Ptr->money, sShopData->totalCost))
                 {
                     BuyMenuDisplayMessage(taskId, gText_YouDontHaveMoney, BuyMenuReturnToItemList);
                 }
-                else
+                else if (TCG_SHOP_ENTRY_IS_CARD(entry))
                 {
+                    const struct TcgCardInfo *info = GetTcgCardInfo(entryId);
+
                     if (info != NULL)
                         TcgFormatCardCodeName(info->cardId, gStringVar1);
                     else
@@ -1926,6 +1966,24 @@ static void Task_BuyMenu(u8 taskId)
                     StringExpandPlaceholders(gStringVar4, gText_YouWantedVar1ThatllBeVar2);
                     tItemCount = 1;
                     BuyMenuDisplayMessage(taskId, gStringVar4, BuyMenuConfirmPurchase);
+                }
+                else if (GetItemImportance((enum Item)entryId)
+                 && (CheckBagHasItem((enum Item)entryId, 1) || CheckPCHasItem((enum Item)entryId, 1)))
+                {
+                    BuyMenuDisplayMessage(taskId, gText_ThatItemIsSoldOut, BuyMenuReturnToItemList);
+                }
+                else
+                {
+                    CopyItemName((enum Item)entryId, gStringVar1);
+                    if (GetItemPocket((enum Item)entryId) == POCKET_TM_HM)
+                    {
+                        StringCopy(gStringVar2, GetMoveName(ItemIdToBattleMoveId((enum Item)entryId)));
+                        BuyMenuDisplayMessage(taskId, gText_Var1CertainlyHowMany2, Task_BuyHowManyDialogueInit);
+                    }
+                    else
+                    {
+                        BuyMenuDisplayMessage(taskId, gText_Var1CertainlyHowMany, Task_BuyHowManyDialogueInit);
+                    }
                 }
             }
 #endif
@@ -2022,8 +2080,15 @@ static void Task_BuyHowManyDialogueInit(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
 
-    u16 quantityInBag = CountTotalItemQuantityInBag(tItemId);
+    u16 shopEntry = (u16)tItemId;
+    u16 quantityInBag;
     u16 maxQuantity;
+
+#if IS_HNS
+    if (sMartInfo.martType == MART_TYPE_TCG)
+        shopEntry = TCG_SHOP_ENTRY_ID(shopEntry);
+#endif
+    quantityInBag = CountTotalItemQuantityInBag((enum Item)shopEntry);
 
     DrawStdFrameWithCustomTileAndPalette(WIN_QUANTITY_IN_BAG, FALSE, 1, 13);
     ConvertIntToDecimalStringN(gStringVar1, quantityInBag, STR_CONV_MODE_RIGHT_ALIGN, MAX_ITEM_DIGITS + 1);
@@ -2062,18 +2127,32 @@ static void Task_BuyHowManyDialogueHandleInput(u8 taskId)
 
     if (AdjustQuantityAccordingToDPadInput(&tItemCount, sShopData->maxQuantity) == TRUE)
     {
+        u16 shopEntry = (u16)tItemId;
+
         if (sMartInfo.martType == MART_TYPE_KURT)
             sShopData->totalCost = tItemCount;
         else if (sMartInfo.martType == MART_TYPE_BP)
             sShopData->totalCost = GetBPCostForItem(tItemId) * tItemCount;
         else
-            sShopData->totalCost = (GetItemPrice(tItemId) >> IsPokeNewsActive(POKENEWS_SLATEPORT)) * tItemCount;
+        {
+#if IS_HNS
+            if (sMartInfo.martType == MART_TYPE_TCG)
+                shopEntry = TCG_SHOP_ENTRY_ID(shopEntry);
+#endif
+            sShopData->totalCost = (GetItemPrice((enum Item)shopEntry) >> IsPokeNewsActive(POKENEWS_SLATEPORT)) * tItemCount;
+        }
         BuyMenuPrintItemQuantityAndPrice(taskId);
     }
     else
     {
         if (JOY_NEW(A_BUTTON))
         {
+            u16 shopEntry = (u16)tItemId;
+
+#if IS_HNS
+            if (sMartInfo.martType == MART_TYPE_TCG)
+                shopEntry = TCG_SHOP_ENTRY_ID(shopEntry);
+#endif
             PlaySE(SE_SELECT);
             RemoveQuantityBerryIcon();
             ClearStdWindowAndFrameToTransparent(WIN_QUANTITY_PRICE, FALSE);
@@ -2081,7 +2160,7 @@ static void Task_BuyHowManyDialogueHandleInput(u8 taskId)
             ClearWindowTilemap(WIN_QUANTITY_PRICE);
             ClearWindowTilemap(WIN_QUANTITY_IN_BAG);
             PutWindowTilemap(WIN_ITEM_LIST);
-            CopyItemName(tItemId, gStringVar1);
+            CopyItemName((enum Item)shopEntry, gStringVar1);
             ConvertIntToDecimalStringN(gStringVar2, tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
             ConvertIntToDecimalStringN(gStringVar3, sShopData->totalCost, STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
             if (sMartInfo.martType == MART_TYPE_KURT)
@@ -2157,8 +2236,20 @@ static void BuyMenuTryMakePurchase(u8 taskId)
 #if IS_HNS
     else if (sMartInfo.martType == MART_TYPE_TCG)
     {
-        if (AddCardToBag(tItemId, tItemCount))
+        u16 entry = (u16)tItemId;
+        u16 entryId = TCG_SHOP_ENTRY_ID(entry);
+
+        if (TCG_SHOP_ENTRY_IS_CARD(entry))
         {
+            if (AddCardToBag(entryId, tItemCount))
+                BuyMenuDisplayMessage(taskId, gText_HereYouGoThankYou, BuyMenuSubtractMoney);
+            else
+                BuyMenuDisplayMessage(taskId, gText_NoMoreRoomForThis, BuyMenuReturnToItemList);
+        }
+        else if (AddBagItem((enum Item)entryId, tItemCount) == TRUE)
+        {
+            GetSetItemObtained((enum Item)entryId, FLAG_SET_ITEM_OBTAINED);
+            RecordItemPurchase(taskId);
             BuyMenuDisplayMessage(taskId, gText_HereYouGoThankYou, BuyMenuSubtractMoney);
         }
         else
@@ -2241,7 +2332,12 @@ static void BuyMenuSubtractMoney(u8 taskId)
             gTasks[taskId].func = Task_ReturnToItemListAfterItemPurchase;
 #if IS_HNS
         else if (sMartInfo.martType == MART_TYPE_TCG)
-            gTasks[taskId].func = Task_ReturnToItemListAfterDecorationPurchase;
+        {
+            if (TCG_SHOP_ENTRY_IS_CARD((u16)tItemId))
+                gTasks[taskId].func = Task_ReturnToItemListAfterDecorationPurchase;
+            else
+                gTasks[taskId].func = Task_ReturnToItemListAfterItemPurchase;
+        }
 #endif
         else
             gTasks[taskId].func = Task_ReturnToItemListAfterDecorationPurchase;

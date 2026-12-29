@@ -52,6 +52,9 @@ u16 TcgSource_GetStartPCItem(u8 index);
 u16 TcgSource_GetBPShopItem(u8 mapGroup, u8 mapNum, u8 shopKind, u8 index);
 u32 TcgSource_BuildShopCardList(u16 sourceId, u16 *out, u32 max);
 extern u16 gTcgShopSourceId;
+#define TCG_SHOP_CARD_FLAG 0x8000u
+#define TCG_SHOP_ENTRY_IS_CARD(entry) (((u16)(entry) & TCG_SHOP_CARD_FLAG) != 0)
+#define TCG_SHOP_ENTRY_ID(entry) ((u16)((u16)(entry) & ~TCG_SHOP_CARD_FLAG))
 #endif
 
 #endif // GUARD_TCG_ITEM_SOURCES_H
@@ -264,8 +267,16 @@ struct TcgShopGroupCards
 ''')
     stores = data.get("mart_stores", [])
     for store in stores:
-        cards = ", ".join(str(c) for c in store["cards"])
-        out.append(f"static const u16 sTcgShopCards_{store['source_id']}[] = {{ {cards} }};")
+        # Store entries keep the order of the original non-TCG shop list(s),
+        # including unreplaced real items such as Poke Balls or TMs.
+        entries = []
+        for entry in store["entries"]:
+            if entry["kind"] == "card":
+                entries.append(f"TCG_SHOP_CARD_FLAG | {entry['id']}")
+            else:
+                entries.append(entry["item"])
+        joined = ", ".join(entries)
+        out.append(f"static const u16 sTcgShopCards_{store['source_id']}[] = {{ {joined} }};")
     out.append("static const struct TcgShopGroupCards sTcgShopGroups[] =\n{")
     for store in stores:
         out.append(f"    {{ {store['source_id']}, sTcgShopCards_{store['source_id']}, ARRAY_COUNT(sTcgShopCards_{store['source_id']}) }},")

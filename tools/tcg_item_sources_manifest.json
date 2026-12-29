@@ -11100,17 +11100,17 @@
     }
    ],
    "cards": [
-    418,
-    398,
-    400,
-    405,
-    421,
     411,
-    426,
     385,
-    410,
+    405,
+    400,
     420,
-    427
+    410,
+    418,
+    426,
+    427,
+    398,
+    421
    ],
    "items": {
     "ITEM_REVIVE": "ITEM_MAX_POTION",
@@ -11124,7 +11124,89 @@
     "ITEM_IRON": "ITEM_IRON",
     "ITEM_ZINC": "ITEM_PP_UP",
     "ITEM_FULL_RESTORE": "ITEM_ZINC"
-   }
+   },
+   "item_order": [
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_RESTORE",
+    "ITEM_FULL_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_PROTEIN",
+    "ITEM_CALCIUM",
+    "ITEM_IRON",
+    "ITEM_ZINC",
+    "ITEM_CARBOS",
+    "ITEM_HP_UP"
+   ],
+   "source_items": [
+    "ITEM_ULTRA_BALL",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_RESTORE",
+    "ITEM_FULL_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_MAX_REPEL",
+    "ITEM_PROTEIN",
+    "ITEM_CALCIUM",
+    "ITEM_IRON",
+    "ITEM_ZINC",
+    "ITEM_CARBOS",
+    "ITEM_HP_UP"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_ULTRA_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 411
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 405
+    },
+    {
+     "kind": "card",
+     "id": 400
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MAX_REPEL"
+    },
+    {
+     "kind": "card",
+     "id": 410
+    },
+    {
+     "kind": "card",
+     "id": 418
+    },
+    {
+     "kind": "card",
+     "id": 426
+    },
+    {
+     "kind": "card",
+     "id": 427
+    },
+    {
+     "kind": "card",
+     "id": 398
+    },
+    {
+     "kind": "card",
+     "id": 421
+    }
+   ]
   },
   {
    "source_id": 2,
@@ -11141,17 +11223,17 @@
     }
    ],
    "cards": [
-    418,
-    398,
-    400,
-    415,
-    421,
     411,
-    426,
     385,
-    410,
+    415,
+    400,
     420,
-    427
+    410,
+    418,
+    426,
+    427,
+    398,
+    421
    ],
    "items": {
     "ITEM_REVIVE": "ITEM_MAX_POTION",
@@ -11165,7 +11247,89 @@
     "ITEM_IRON": "ITEM_IRON",
     "ITEM_ZINC": "ITEM_PP_UP",
     "ITEM_FULL_RESTORE": "ITEM_FULL_RESTORE"
-   }
+   },
+   "item_order": [
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_RESTORE",
+    "ITEM_FULL_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_PROTEIN",
+    "ITEM_CALCIUM",
+    "ITEM_IRON",
+    "ITEM_ZINC",
+    "ITEM_CARBOS",
+    "ITEM_HP_UP"
+   ],
+   "source_items": [
+    "ITEM_ULTRA_BALL",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_RESTORE",
+    "ITEM_FULL_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_MAX_REPEL",
+    "ITEM_PROTEIN",
+    "ITEM_CALCIUM",
+    "ITEM_IRON",
+    "ITEM_ZINC",
+    "ITEM_CARBOS",
+    "ITEM_HP_UP"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_ULTRA_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 411
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 415
+    },
+    {
+     "kind": "card",
+     "id": 400
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MAX_REPEL"
+    },
+    {
+     "kind": "card",
+     "id": 410
+    },
+    {
+     "kind": "card",
+     "id": 418
+    },
+    {
+     "kind": "card",
+     "id": 426
+    },
+    {
+     "kind": "card",
+     "id": 427
+    },
+    {
+     "kind": "card",
+     "id": 398
+    },
+    {
+     "kind": "card",
+     "id": 421
+    }
+   ]
   },
   {
    "source_id": 3,
@@ -11188,13 +11352,13 @@
     }
    ],
    "cards": [
-    424,
     387,
     382,
     411,
     385,
     415,
     400,
+    424,
     413,
     417,
     389,
@@ -11216,7 +11380,126 @@
     "ITEM_AWAKENING": "ITEM_REVIVE",
     "ITEM_ICE_HEAL": "ITEM_SODA_POP",
     "ITEM_BURN_HEAL": "ITEM_LEFTOVERS"
-   }
+   },
+   "item_order": [
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_RESTORE",
+    "ITEM_FULL_HEAL",
+    "ITEM_ANTIDOTE",
+    "ITEM_BURN_HEAL",
+    "ITEM_ICE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_FLUFFY_TAIL"
+   ],
+   "source_items": [
+    "ITEM_POKE_BALL",
+    "ITEM_GREAT_BALL",
+    "ITEM_ULTRA_BALL",
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_RESTORE",
+    "ITEM_FULL_HEAL",
+    "ITEM_ANTIDOTE",
+    "ITEM_BURN_HEAL",
+    "ITEM_ICE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_REPEL",
+    "ITEM_SUPER_REPEL",
+    "ITEM_MAX_REPEL",
+    "ITEM_FLUFFY_TAIL",
+    "ITEM_ESCAPE_ROPE"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_POKE_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_GREAT_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ULTRA_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 387
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 411
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 415
+    },
+    {
+     "kind": "card",
+     "id": 400
+    },
+    {
+     "kind": "card",
+     "id": 424
+    },
+    {
+     "kind": "card",
+     "id": 413
+    },
+    {
+     "kind": "card",
+     "id": 417
+    },
+    {
+     "kind": "card",
+     "id": 389
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_SUPER_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MAX_REPEL"
+    },
+    {
+     "kind": "card",
+     "id": 388
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ESCAPE_ROPE"
+    }
+   ]
   },
   {
    "source_id": 4,
@@ -11233,10 +11516,10 @@
     }
    ],
    "cards": [
-    400,
-    415,
     411,
     385,
+    415,
+    400,
     420
    ],
    "items": {
@@ -11245,7 +11528,53 @@
     "ITEM_FULL_HEAL": "ITEM_FULL_HEAL",
     "ITEM_HYPER_POTION": "ITEM_CALCIUM",
     "ITEM_FULL_RESTORE": "ITEM_FULL_RESTORE"
-   }
+   },
+   "item_order": [
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_RESTORE",
+    "ITEM_FULL_HEAL",
+    "ITEM_REVIVE"
+   ],
+   "source_items": [
+    "ITEM_ULTRA_BALL",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_RESTORE",
+    "ITEM_FULL_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_MAX_REPEL"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_ULTRA_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 411
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 415
+    },
+    {
+     "kind": "card",
+     "id": 400
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MAX_REPEL"
+    }
+   ]
   },
   {
    "source_id": 5,
@@ -11262,15 +11591,15 @@
     }
    ],
    "cards": [
-    399,
-    387,
-    389,
-    396,
     382,
+    399,
+    396,
+    409,
+    385,
     420,
     397,
-    385,
-    409
+    387,
+    389
    ],
    "items": {
     "ITEM_SUPER_POTION": "ITEM_SUPER_POTION",
@@ -11282,7 +11611,82 @@
     "ITEM_DIRE_HIT": "ITEM_POTION",
     "ITEM_GUARD_SPEC": "ITEM_REVIVE",
     "ITEM_X_SP_ATK": "ITEM_X_ATTACK"
-   }
+   },
+   "item_order": [
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_X_SP_ATK",
+    "ITEM_X_SPEED",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_DIRE_HIT",
+    "ITEM_GUARD_SPEC"
+   ],
+   "source_items": [
+    "ITEM_GREAT_BALL",
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_ESCAPE_ROPE",
+    "ITEM_SUPER_REPEL",
+    "ITEM_X_SP_ATK",
+    "ITEM_X_SPEED",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_DIRE_HIT",
+    "ITEM_GUARD_SPEC"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_GREAT_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 399
+    },
+    {
+     "kind": "card",
+     "id": 396
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ESCAPE_ROPE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_SUPER_REPEL"
+    },
+    {
+     "kind": "card",
+     "id": 409
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "card",
+     "id": 397
+    },
+    {
+     "kind": "card",
+     "id": 387
+    },
+    {
+     "kind": "card",
+     "id": 389
+    }
+   ]
   },
   {
    "source_id": 6,
@@ -11299,12 +11703,12 @@
     }
    ],
    "cards": [
-    399,
-    383,
+    382,
     411,
+    399,
     402,
-    420,
-    382
+    383,
+    420
    ],
    "items": {
     "ITEM_REVIVE": "ITEM_MAX_POTION",
@@ -11313,7 +11717,69 @@
     "ITEM_PARALYZE_HEAL": "ITEM_MAX_ETHER",
     "ITEM_ANTIDOTE": "ITEM_ELIXIR",
     "ITEM_AWAKENING": "ITEM_SCOPE_LENS"
-   }
+   },
+   "item_order": [
+    "ITEM_SUPER_POTION",
+    "ITEM_HYPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_REVIVE"
+   ],
+   "source_items": [
+    "ITEM_GREAT_BALL",
+    "ITEM_ULTRA_BALL",
+    "ITEM_SUPER_POTION",
+    "ITEM_HYPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_REVIVE",
+    "ITEM_SUPER_REPEL",
+    "ITEM_WOOD_MAIL"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_GREAT_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ULTRA_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 411
+    },
+    {
+     "kind": "card",
+     "id": 399
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "card",
+     "id": 383
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_SUPER_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_WOOD_MAIL"
+    }
+   ]
   },
   {
    "source_id": 7,
@@ -11330,20 +11796,20 @@
     }
    ],
    "cards": [
-    424,
-    383,
-    419,
     430,
-    400,
-    411,
-    404,
-    385,
-    402,
-    387,
-    420,
-    382,
+    396,
     392,
-    396
+    387,
+    382,
+    411,
+    385,
+    420,
+    424,
+    402,
+    419,
+    404,
+    383,
+    400
    ],
    "items": {
     "ITEM_REVIVE": "ITEM_MAX_POTION",
@@ -11360,7 +11826,132 @@
     "ITEM_BURN_HEAL": "ITEM_GUARD_SPEC",
     "ITEM_THUNDER_STONE": "ITEM_BRIGHT_POWDER",
     "ITEM_FIRE_STONE": "ITEM_X_SP_ATK"
-   }
+   },
+   "item_order": [
+    "ITEM_FIRE_STONE",
+    "ITEM_WATER_STONE",
+    "ITEM_THUNDER_STONE",
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_REVIVE",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_BURN_HEAL",
+    "ITEM_ICE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_FULL_HEAL"
+   ],
+   "source_items": [
+    "ITEM_POKE_BALL",
+    "ITEM_GREAT_BALL",
+    "ITEM_ULTRA_BALL",
+    "ITEM_FIRE_STONE",
+    "ITEM_WATER_STONE",
+    "ITEM_THUNDER_STONE",
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_REVIVE",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_BURN_HEAL",
+    "ITEM_ICE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_FULL_HEAL",
+    "ITEM_ESCAPE_ROPE",
+    "ITEM_REPEL",
+    "ITEM_SUPER_REPEL",
+    "ITEM_MAX_REPEL"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_POKE_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_GREAT_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ULTRA_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 430
+    },
+    {
+     "kind": "card",
+     "id": 396
+    },
+    {
+     "kind": "card",
+     "id": 392
+    },
+    {
+     "kind": "card",
+     "id": 387
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 411
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "card",
+     "id": 424
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "card",
+     "id": 419
+    },
+    {
+     "kind": "card",
+     "id": 404
+    },
+    {
+     "kind": "card",
+     "id": 383
+    },
+    {
+     "kind": "card",
+     "id": 400
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ESCAPE_ROPE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_SUPER_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MAX_REPEL"
+    }
+   ]
   },
   {
    "source_id": 8,
@@ -11377,13 +11968,13 @@
     }
    ],
    "cards": [
-    387,
-    420,
-    429,
+    389,
+    394,
     409,
     397,
-    389,
-    394
+    387,
+    420,
+    429
    ],
    "items": {
     "ITEM_X_DEFENSE": "ITEM_X_DEFENSE",
@@ -11393,7 +11984,55 @@
     "ITEM_GUARD_SPEC": "ITEM_MAX_POTION",
     "ITEM_X_SP_ATK": "ITEM_CHOICE_BAND",
     "ITEM_X_ACCURACY": "ITEM_X_ACCURACY"
-   }
+   },
+   "item_order": [
+    "ITEM_X_SPEED",
+    "ITEM_X_SP_ATK",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_DIRE_HIT",
+    "ITEM_GUARD_SPEC",
+    "ITEM_X_ACCURACY"
+   ],
+   "source_items": [
+    "ITEM_X_SPEED",
+    "ITEM_X_SP_ATK",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_DIRE_HIT",
+    "ITEM_GUARD_SPEC",
+    "ITEM_X_ACCURACY"
+   ],
+   "entries": [
+    {
+     "kind": "card",
+     "id": 389
+    },
+    {
+     "kind": "card",
+     "id": 394
+    },
+    {
+     "kind": "card",
+     "id": 409
+    },
+    {
+     "kind": "card",
+     "id": 397
+    },
+    {
+     "kind": "card",
+     "id": 387
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "card",
+     "id": 429
+    }
+   ]
   },
   {
    "source_id": 9,
@@ -11410,12 +12049,12 @@
     }
    ],
    "cards": [
-    418,
-    412,
-    398,
-    426,
     410,
-    427
+    418,
+    426,
+    427,
+    412,
+    398
    ],
    "items": {
     "ITEM_PROTEIN": "ITEM_CARBOS",
@@ -11424,7 +12063,49 @@
     "ITEM_CALCIUM": "ITEM_FIRE_STONE",
     "ITEM_IRON": "ITEM_IRON",
     "ITEM_ZINC": "ITEM_PP_UP"
-   }
+   },
+   "item_order": [
+    "ITEM_PROTEIN",
+    "ITEM_CALCIUM",
+    "ITEM_IRON",
+    "ITEM_ZINC",
+    "ITEM_CARBOS",
+    "ITEM_HP_UP"
+   ],
+   "source_items": [
+    "ITEM_PROTEIN",
+    "ITEM_CALCIUM",
+    "ITEM_IRON",
+    "ITEM_ZINC",
+    "ITEM_CARBOS",
+    "ITEM_HP_UP"
+   ],
+   "entries": [
+    {
+     "kind": "card",
+     "id": 410
+    },
+    {
+     "kind": "card",
+     "id": 418
+    },
+    {
+     "kind": "card",
+     "id": 426
+    },
+    {
+     "kind": "card",
+     "id": 427
+    },
+    {
+     "kind": "card",
+     "id": 412
+    },
+    {
+     "kind": "card",
+     "id": 398
+    }
+   ]
   },
   {
    "source_id": 10,
@@ -11445,7 +12126,39 @@
    ],
    "items": {
     "ITEM_HEAL_POWDER": "ITEM_PP_MAX"
-   }
+   },
+   "item_order": [
+    "ITEM_HEAL_POWDER"
+   ],
+   "source_items": [
+    "ITEM_ENERGY_POWDER",
+    "ITEM_ENERGY_ROOT",
+    "ITEM_HEAL_POWDER",
+    "ITEM_REVIVAL_HERB",
+    "ITEM_MIRROR_HERB"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_ENERGY_POWDER"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ENERGY_ROOT"
+    },
+    {
+     "kind": "card",
+     "id": 428
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REVIVAL_HERB"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MIRROR_HERB"
+    }
+   ]
   },
   {
    "source_id": 11,
@@ -11462,12 +12175,12 @@
     }
    ],
    "cards": [
+    382,
     424,
+    402,
     417,
     419,
-    402,
     420,
-    382,
     409
    ],
    "items": {
@@ -11478,7 +12191,65 @@
     "ITEM_AWAKENING": "ITEM_SODA_POP",
     "ITEM_X_SPEED": "ITEM_X_ATTACK",
     "ITEM_BURN_HEAL": "ITEM_GUARD_SPEC"
-   }
+   },
+   "item_order": [
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_BURN_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_X_SPEED"
+   ],
+   "source_items": [
+    "ITEM_GREAT_BALL",
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_BURN_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_SUPER_REPEL",
+    "ITEM_X_SPEED"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_GREAT_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 424
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "card",
+     "id": 417
+    },
+    {
+     "kind": "card",
+     "id": 419
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_SUPER_REPEL"
+    },
+    {
+     "kind": "card",
+     "id": 409
+    }
+   ]
   },
   {
    "source_id": 12,
@@ -11495,13 +12266,13 @@
     }
    ],
    "cards": [
-    399,
-    417,
-    419,
-    388,
     400,
+    399,
+    402,
+    419,
     404,
-    402
+    417,
+    388
    ],
    "items": {
     "ITEM_FULL_HEAL": "ITEM_FULL_HEAL",
@@ -11511,7 +12282,75 @@
     "ITEM_AWAKENING": "ITEM_SODA_POP",
     "ITEM_ICE_HEAL": "ITEM_ICE_HEAL",
     "ITEM_BURN_HEAL": "ITEM_GUARD_SPEC"
-   }
+   },
+   "item_order": [
+    "ITEM_FULL_HEAL",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_BURN_HEAL",
+    "ITEM_ICE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_FLUFFY_TAIL"
+   ],
+   "source_items": [
+    "ITEM_POKE_BALL",
+    "ITEM_GREAT_BALL",
+    "ITEM_ULTRA_BALL",
+    "ITEM_ESCAPE_ROPE",
+    "ITEM_FULL_HEAL",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_BURN_HEAL",
+    "ITEM_ICE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_FLUFFY_TAIL"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_POKE_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_GREAT_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ULTRA_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ESCAPE_ROPE"
+    },
+    {
+     "kind": "card",
+     "id": 400
+    },
+    {
+     "kind": "card",
+     "id": 399
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "card",
+     "id": 419
+    },
+    {
+     "kind": "card",
+     "id": 404
+    },
+    {
+     "kind": "card",
+     "id": 417
+    },
+    {
+     "kind": "card",
+     "id": 388
+    }
+   ]
   },
   {
    "source_id": 13,
@@ -11528,11 +12367,11 @@
     }
    ],
    "cards": [
+    387,
+    382,
     411,
     385,
-    387,
-    420,
-    382
+    420
    ],
    "items": {
     "ITEM_REVIVE": "ITEM_MAX_POTION",
@@ -11540,7 +12379,68 @@
     "ITEM_POTION": "ITEM_POTION",
     "ITEM_HYPER_POTION": "ITEM_CALCIUM",
     "ITEM_SUPER_POTION": "ITEM_SUPER_POTION"
-   }
+   },
+   "item_order": [
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_REVIVE"
+   ],
+   "source_items": [
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_REVIVE",
+    "ITEM_REPEL",
+    "ITEM_SUPER_REPEL",
+    "ITEM_MAX_REPEL",
+    "ITEM_WAVE_MAIL",
+    "ITEM_MECH_MAIL"
+   ],
+   "entries": [
+    {
+     "kind": "card",
+     "id": 387
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 411
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_SUPER_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MAX_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_WAVE_MAIL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MECH_MAIL"
+    }
+   ]
   },
   {
    "source_id": 14,
@@ -11557,13 +12457,13 @@
     }
    ],
    "cards": [
-    385,
-    420,
-    429,
+    389,
+    394,
     409,
     397,
-    389,
-    394
+    385,
+    420,
+    429
    ],
    "items": {
     "ITEM_X_DEFENSE": "ITEM_X_DEFENSE",
@@ -11573,7 +12473,55 @@
     "ITEM_GUARD_SPEC": "ITEM_MAX_POTION",
     "ITEM_X_SP_ATK": "ITEM_CHOICE_BAND",
     "ITEM_X_ACCURACY": "ITEM_X_ACCURACY"
-   }
+   },
+   "item_order": [
+    "ITEM_X_SPEED",
+    "ITEM_X_SP_ATK",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_DIRE_HIT",
+    "ITEM_GUARD_SPEC",
+    "ITEM_X_ACCURACY"
+   ],
+   "source_items": [
+    "ITEM_X_SPEED",
+    "ITEM_X_SP_ATK",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_DIRE_HIT",
+    "ITEM_GUARD_SPEC",
+    "ITEM_X_ACCURACY"
+   ],
+   "entries": [
+    {
+     "kind": "card",
+     "id": 389
+    },
+    {
+     "kind": "card",
+     "id": 394
+    },
+    {
+     "kind": "card",
+     "id": 409
+    },
+    {
+     "kind": "card",
+     "id": 397
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "card",
+     "id": 429
+    }
+   ]
   },
   {
    "source_id": 15,
@@ -11590,12 +12538,12 @@
     }
    ],
    "cards": [
-    418,
-    420,
-    398,
-    426,
     410,
-    427
+    418,
+    426,
+    427,
+    420,
+    398
    ],
    "items": {
     "ITEM_PROTEIN": "ITEM_CARBOS",
@@ -11604,7 +12552,49 @@
     "ITEM_CALCIUM": "ITEM_FIRE_STONE",
     "ITEM_IRON": "ITEM_IRON",
     "ITEM_ZINC": "ITEM_PP_UP"
-   }
+   },
+   "item_order": [
+    "ITEM_PROTEIN",
+    "ITEM_CALCIUM",
+    "ITEM_IRON",
+    "ITEM_ZINC",
+    "ITEM_CARBOS",
+    "ITEM_HP_UP"
+   ],
+   "source_items": [
+    "ITEM_PROTEIN",
+    "ITEM_CALCIUM",
+    "ITEM_IRON",
+    "ITEM_ZINC",
+    "ITEM_CARBOS",
+    "ITEM_HP_UP"
+   ],
+   "entries": [
+    {
+     "kind": "card",
+     "id": 410
+    },
+    {
+     "kind": "card",
+     "id": 418
+    },
+    {
+     "kind": "card",
+     "id": 426
+    },
+    {
+     "kind": "card",
+     "id": 427
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "card",
+     "id": 398
+    }
+   ]
   },
   {
    "source_id": 16,
@@ -11625,7 +12615,114 @@
    ],
    "items": {
     "ITEM_KINGS_ROCK": "ITEM_KINGS_ROCK"
-   }
+   },
+   "item_order": [
+    "ITEM_KINGS_ROCK"
+   ],
+   "source_items": [
+    "ITEM_RAGE_CANDY_BAR",
+    "ITEM_ICE_STONE",
+    "ITEM_METAL_COAT",
+    "ITEM_DRAGON_SCALE",
+    "ITEM_KINGS_ROCK",
+    "ITEM_UPGRADE",
+    "ITEM_DUBIOUS_DISC",
+    "ITEM_REAPER_CLOTH",
+    "ITEM_NEVER_MELT_ICE",
+    "ITEM_PROTECTOR",
+    "ITEM_ELECTIRIZER",
+    "ITEM_MAGMARIZER",
+    "ITEM_OVAL_STONE",
+    "ITEM_RAZOR_FANG",
+    "ITEM_RAZOR_CLAW",
+    "ITEM_DUSK_STONE",
+    "ITEM_DAWN_STONE",
+    "ITEM_SHINY_STONE",
+    "ITEM_BLACK_AUGURITE",
+    "ITEM_PEAT_BLOCK"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_RAGE_CANDY_BAR"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ICE_STONE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_METAL_COAT"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_DRAGON_SCALE"
+    },
+    {
+     "kind": "card",
+     "id": 386
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_UPGRADE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_DUBIOUS_DISC"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REAPER_CLOTH"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_NEVER_MELT_ICE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_PROTECTOR"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ELECTIRIZER"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MAGMARIZER"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_OVAL_STONE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_RAZOR_FANG"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_RAZOR_CLAW"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_DUSK_STONE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_DAWN_STONE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_SHINY_STONE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_BLACK_AUGURITE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_PEAT_BLOCK"
+    }
+   ]
   },
   {
    "source_id": 17,
@@ -11642,16 +12739,16 @@
     }
    ],
    "cards": [
-    399,
-    383,
-    409,
-    389,
-    402,
     382,
-    429,
+    399,
+    402,
+    383,
+    385,
     420,
     397,
-    385
+    389,
+    409,
+    429
    ],
    "items": {
     "ITEM_SUPER_POTION": "ITEM_SUPER_POTION",
@@ -11664,7 +12761,83 @@
     "ITEM_DIRE_HIT": "ITEM_X_ATTACK",
     "ITEM_GUARD_SPEC": "ITEM_REVIVE",
     "ITEM_X_ACCURACY": "ITEM_X_ACCURACY"
-   }
+   },
+   "item_order": [
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_X_SPEED",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_GUARD_SPEC",
+    "ITEM_DIRE_HIT",
+    "ITEM_X_ACCURACY"
+   ],
+   "source_items": [
+    "ITEM_POKE_BALL",
+    "ITEM_GREAT_BALL",
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_X_SPEED",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_GUARD_SPEC",
+    "ITEM_DIRE_HIT",
+    "ITEM_X_ACCURACY"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_POKE_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_GREAT_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 399
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "card",
+     "id": 383
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "card",
+     "id": 397
+    },
+    {
+     "kind": "card",
+     "id": 389
+    },
+    {
+     "kind": "card",
+     "id": 409
+    },
+    {
+     "kind": "card",
+     "id": 429
+    }
+   ]
   },
   {
    "source_id": 18,
@@ -11681,8 +12854,8 @@
     }
    ],
    "cards": [
-    400,
     411,
+    400,
     420,
     417,
     397
@@ -11693,7 +12866,63 @@
     "ITEM_HYPER_POTION": "ITEM_CALCIUM",
     "ITEM_X_DEFENSE": "ITEM_X_DEFENSE",
     "ITEM_X_ATTACK": "ITEM_SODA_POP"
-   }
+   },
+   "item_order": [
+    "ITEM_HYPER_POTION",
+    "ITEM_FULL_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE"
+   ],
+   "source_items": [
+    "ITEM_ULTRA_BALL",
+    "ITEM_NET_BALL",
+    "ITEM_DIVE_BALL",
+    "ITEM_HYPER_POTION",
+    "ITEM_FULL_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_MAX_REPEL",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_ULTRA_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_NET_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_DIVE_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 411
+    },
+    {
+     "kind": "card",
+     "id": 400
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MAX_REPEL"
+    },
+    {
+     "kind": "card",
+     "id": 417
+    },
+    {
+     "kind": "card",
+     "id": 397
+    }
+   ]
   },
   {
    "source_id": 19,
@@ -11716,7 +12945,50 @@
    "items": {
     "ITEM_MOON_STONE": "ITEM_MOON_STONE",
     "ITEM_SODA_POP": "ITEM_MAX_ELIXIR"
-   }
+   },
+   "item_order": [
+    "ITEM_MOON_STONE",
+    "ITEM_SODA_POP"
+   ],
+   "source_items": [
+    "ITEM_MOON_STONE",
+    "ITEM_POKE_DOLL",
+    "ITEM_FRESH_WATER",
+    "ITEM_SODA_POP",
+    "ITEM_LEMONADE",
+    "ITEM_REPEL",
+    "ITEM_STRANGE_SOUVENIR"
+   ],
+   "entries": [
+    {
+     "kind": "card",
+     "id": 396
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_POKE_DOLL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_FRESH_WATER"
+    },
+    {
+     "kind": "card",
+     "id": 425
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_LEMONADE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_STRANGE_SOUVENIR"
+    }
+   ]
   },
   {
    "source_id": 20,
@@ -11733,13 +13005,66 @@
     }
    ],
    "cards": [
-    428,
-    425
+    425,
+    428
    ],
    "items": {
     "ITEM_HEAL_POWDER": "ITEM_PP_MAX",
     "ITEM_SODA_POP": "ITEM_MAX_ELIXIR"
-   }
+   },
+   "item_order": [
+    "ITEM_SODA_POP",
+    "ITEM_HEAL_POWDER"
+   ],
+   "source_items": [
+    "ITEM_YACHE_BERRY",
+    "ITEM_LANSAT_BERRY",
+    "ITEM_ROWAP_BERRY",
+    "ITEM_BERRY_JUICE",
+    "ITEM_SODA_POP",
+    "ITEM_LAVA_COOKIE",
+    "ITEM_HEAL_POWDER",
+    "ITEM_LEEK",
+    "ITEM_BIG_ROOT"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_YACHE_BERRY"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_LANSAT_BERRY"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ROWAP_BERRY"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_BERRY_JUICE"
+    },
+    {
+     "kind": "card",
+     "id": 425
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_LAVA_COOKIE"
+    },
+    {
+     "kind": "card",
+     "id": 428
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_LEEK"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_BIG_ROOT"
+    }
+   ]
   },
   {
    "source_id": 21,
@@ -11756,13 +13081,61 @@
     }
    ],
    "cards": [
-    408,
-    428
+    428,
+    408
    ],
    "items": {
     "ITEM_ELIXIR": "ITEM_AWAKENING",
     "ITEM_HEAL_POWDER": "ITEM_PP_MAX"
-   }
+   },
+   "item_order": [
+    "ITEM_HEAL_POWDER",
+    "ITEM_ELIXIR"
+   ],
+   "source_items": [
+    "ITEM_ENERGY_ROOT",
+    "ITEM_REVIVAL_HERB",
+    "ITEM_HEAL_POWDER",
+    "ITEM_ELIXIR",
+    "ITEM_MAX_REPEL",
+    "ITEM_MAX_LURE",
+    "ITEM_GREAT_BALL",
+    "ITEM_ULTRA_BALL"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_ENERGY_ROOT"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REVIVAL_HERB"
+    },
+    {
+     "kind": "card",
+     "id": 428
+    },
+    {
+     "kind": "card",
+     "id": 408
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MAX_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MAX_LURE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_GREAT_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ULTRA_BALL"
+    }
+   ]
   },
   {
    "source_id": 22,
@@ -11785,17 +13158,52 @@
     }
    ],
    "cards": [
+    387,
     424,
-    383,
     402,
-    387
+    383
    ],
    "items": {
     "ITEM_POTION": "ITEM_POTION",
     "ITEM_PARALYZE_HEAL": "ITEM_MAX_ETHER",
     "ITEM_ANTIDOTE": "ITEM_ANTIDOTE",
     "ITEM_AWAKENING": "ITEM_SCOPE_LENS"
-   }
+   },
+   "item_order": [
+    "ITEM_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_AWAKENING"
+   ],
+   "source_items": [
+    "ITEM_POKE_BALL",
+    "ITEM_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_AWAKENING"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_POKE_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 387
+    },
+    {
+     "kind": "card",
+     "id": 424
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "card",
+     "id": 383
+    }
+   ]
   },
   {
    "source_id": 23,
@@ -11818,14 +13226,14 @@
     }
    ],
    "cards": [
-    424,
-    417,
-    402,
     387,
-    409,
-    397,
+    382,
+    424,
+    402,
+    417,
     398,
-    382
+    409,
+    397
    ],
    "items": {
     "ITEM_POTION": "ITEM_POTION",
@@ -11836,7 +13244,86 @@
     "ITEM_X_DEFENSE": "ITEM_X_DEFENSE",
     "ITEM_X_ATTACK": "ITEM_X_ATTACK",
     "ITEM_X_SPEED": "ITEM_ETHER"
-   }
+   },
+   "item_order": [
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_X_SPEED",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE"
+   ],
+   "source_items": [
+    "ITEM_POKE_BALL",
+    "ITEM_GREAT_BALL",
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_ESCAPE_ROPE",
+    "ITEM_REPEL",
+    "ITEM_X_SPEED",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_ORANGE_MAIL"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_POKE_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_GREAT_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 387
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 424
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "card",
+     "id": 417
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ESCAPE_ROPE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REPEL"
+    },
+    {
+     "kind": "card",
+     "id": 398
+    },
+    {
+     "kind": "card",
+     "id": 409
+    },
+    {
+     "kind": "card",
+     "id": 397
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ORANGE_MAIL"
+    }
+   ]
   },
   {
    "source_id": 24,
@@ -11859,13 +13346,13 @@
     }
    ],
    "cards": [
-    399,
-    402,
     387,
     382,
+    399,
+    402,
+    420,
     409,
-    397,
-    420
+    397
    ],
    "items": {
     "ITEM_POTION": "ITEM_POTION",
@@ -11875,7 +13362,80 @@
     "ITEM_X_DEFENSE": "ITEM_X_DEFENSE",
     "ITEM_X_ATTACK": "ITEM_X_ATTACK",
     "ITEM_X_SPEED": "ITEM_MAX_POTION"
-   }
+   },
+   "item_order": [
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_X_SPEED",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE"
+   ],
+   "source_items": [
+    "ITEM_POKE_BALL",
+    "ITEM_TIMER_BALL",
+    "ITEM_REPEAT_BALL",
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_ESCAPE_ROPE",
+    "ITEM_REPEL",
+    "ITEM_X_SPEED",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_POKE_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_TIMER_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REPEAT_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 387
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 399
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ESCAPE_ROPE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REPEL"
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "card",
+     "id": 409
+    },
+    {
+     "kind": "card",
+     "id": 397
+    }
+   ]
   },
   {
    "source_id": 25,
@@ -11892,12 +13452,12 @@
     }
    ],
    "cards": [
-    418,
-    398,
-    421,
-    426,
     410,
-    427
+    426,
+    398,
+    427,
+    418,
+    421
    ],
    "items": {
     "ITEM_PROTEIN": "ITEM_CARBOS",
@@ -11906,7 +13466,49 @@
     "ITEM_CALCIUM": "ITEM_FIRE_STONE",
     "ITEM_IRON": "ITEM_IRON",
     "ITEM_ZINC": "ITEM_PP_UP"
-   }
+   },
+   "item_order": [
+    "ITEM_PROTEIN",
+    "ITEM_IRON",
+    "ITEM_CARBOS",
+    "ITEM_ZINC",
+    "ITEM_CALCIUM",
+    "ITEM_HP_UP"
+   ],
+   "source_items": [
+    "ITEM_PROTEIN",
+    "ITEM_IRON",
+    "ITEM_CARBOS",
+    "ITEM_ZINC",
+    "ITEM_CALCIUM",
+    "ITEM_HP_UP"
+   ],
+   "entries": [
+    {
+     "kind": "card",
+     "id": 410
+    },
+    {
+     "kind": "card",
+     "id": 426
+    },
+    {
+     "kind": "card",
+     "id": 398
+    },
+    {
+     "kind": "card",
+     "id": 427
+    },
+    {
+     "kind": "card",
+     "id": 418
+    },
+    {
+     "kind": "card",
+     "id": 421
+    }
+   ]
   },
   {
    "source_id": 26,
@@ -11923,12 +13525,12 @@
     }
    ],
    "cards": [
-    418,
-    398,
-    421,
-    426,
     410,
-    427
+    426,
+    398,
+    427,
+    418,
+    421
    ],
    "items": {
     "ITEM_PROTEIN": "ITEM_CARBOS",
@@ -11937,7 +13539,49 @@
     "ITEM_CALCIUM": "ITEM_FIRE_STONE",
     "ITEM_IRON": "ITEM_IRON",
     "ITEM_ZINC": "ITEM_PP_UP"
-   }
+   },
+   "item_order": [
+    "ITEM_PROTEIN",
+    "ITEM_IRON",
+    "ITEM_CARBOS",
+    "ITEM_ZINC",
+    "ITEM_CALCIUM",
+    "ITEM_HP_UP"
+   ],
+   "source_items": [
+    "ITEM_PROTEIN",
+    "ITEM_IRON",
+    "ITEM_CARBOS",
+    "ITEM_ZINC",
+    "ITEM_CALCIUM",
+    "ITEM_HP_UP"
+   ],
+   "entries": [
+    {
+     "kind": "card",
+     "id": 410
+    },
+    {
+     "kind": "card",
+     "id": 426
+    },
+    {
+     "kind": "card",
+     "id": 398
+    },
+    {
+     "kind": "card",
+     "id": 427
+    },
+    {
+     "kind": "card",
+     "id": 418
+    },
+    {
+     "kind": "card",
+     "id": 421
+    }
+   ]
   },
   {
    "source_id": 27,
@@ -11954,17 +13598,72 @@
     }
    ],
    "cards": [
-    399,
-    402,
     387,
-    382
+    382,
+    399,
+    402
    ],
    "items": {
     "ITEM_POTION": "ITEM_POTION",
     "ITEM_SUPER_POTION": "ITEM_SUPER_POTION",
     "ITEM_PARALYZE_HEAL": "ITEM_MAX_ETHER",
     "ITEM_ANTIDOTE": "ITEM_ELIXIR"
-   }
+   },
+   "item_order": [
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL"
+   ],
+   "source_items": [
+    "ITEM_POKE_BALL",
+    "ITEM_GREAT_BALL",
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_ESCAPE_ROPE",
+    "ITEM_REPEL",
+    "ITEM_HARBOR_MAIL"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_POKE_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_GREAT_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 387
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 399
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ESCAPE_ROPE"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_HARBOR_MAIL"
+    }
+   ]
   },
   {
    "source_id": 28,
@@ -11981,9 +13680,9 @@
     }
    ],
    "cards": [
-    400,
     411,
     385,
+    400,
     420,
     389,
     397
@@ -11995,7 +13694,64 @@
     "ITEM_HYPER_POTION": "ITEM_CALCIUM",
     "ITEM_X_DEFENSE": "ITEM_X_DEFENSE",
     "ITEM_X_ATTACK": "ITEM_REVIVE"
-   }
+   },
+   "item_order": [
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE"
+   ],
+   "source_items": [
+    "ITEM_ULTRA_BALL",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_MAX_REPEL",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_SHADOW_MAIL"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_ULTRA_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 411
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 400
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MAX_REPEL"
+    },
+    {
+     "kind": "card",
+     "id": 389
+    },
+    {
+     "kind": "card",
+     "id": 397
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_SHADOW_MAIL"
+    }
+   ]
   },
   {
    "source_id": 29,
@@ -12018,22 +13774,22 @@
     }
    ],
    "cards": [
-    424,
-    417,
-    416,
-    389,
-    402,
+    411,
     382,
-    429,
-    409,
-    397,
+    385,
+    424,
+    415,
+    402,
+    400,
+    417,
+    420,
     387,
     394,
-    400,
-    415,
-    411,
-    385,
-    420
+    409,
+    397,
+    416,
+    389,
+    429
    ],
    "items": {
     "ITEM_REVIVE": "ITEM_MAX_POTION",
@@ -12052,7 +13808,109 @@
     "ITEM_GUARD_SPEC": "ITEM_REVIVE",
     "ITEM_X_SP_ATK": "ITEM_CHOICE_BAND",
     "ITEM_X_ACCURACY": "ITEM_X_ACCURACY"
-   }
+   },
+   "item_order": [
+    "ITEM_HYPER_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_FULL_RESTORE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_FULL_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_REVIVE",
+    "ITEM_X_SPEED",
+    "ITEM_X_SP_ATK",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_DIRE_HIT",
+    "ITEM_GUARD_SPEC",
+    "ITEM_X_ACCURACY"
+   ],
+   "source_items": [
+    "ITEM_HYPER_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_FULL_RESTORE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_FULL_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_REVIVE",
+    "ITEM_X_SPEED",
+    "ITEM_X_SP_ATK",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_DIRE_HIT",
+    "ITEM_GUARD_SPEC",
+    "ITEM_X_ACCURACY"
+   ],
+   "entries": [
+    {
+     "kind": "card",
+     "id": 411
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 424
+    },
+    {
+     "kind": "card",
+     "id": 415
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "card",
+     "id": 400
+    },
+    {
+     "kind": "card",
+     "id": 417
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "card",
+     "id": 387
+    },
+    {
+     "kind": "card",
+     "id": 394
+    },
+    {
+     "kind": "card",
+     "id": 409
+    },
+    {
+     "kind": "card",
+     "id": 397
+    },
+    {
+     "kind": "card",
+     "id": 416
+    },
+    {
+     "kind": "card",
+     "id": 389
+    },
+    {
+     "kind": "card",
+     "id": 429
+    }
+   ]
   },
   {
    "source_id": 30,
@@ -12097,7 +13955,126 @@
     "ITEM_AWAKENING": "ITEM_SCOPE_LENS",
     "ITEM_ICE_HEAL": "ITEM_ICE_HEAL",
     "ITEM_BURN_HEAL": "ITEM_GUARD_SPEC"
-   }
+   },
+   "item_order": [
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_RESTORE",
+    "ITEM_FULL_HEAL",
+    "ITEM_ANTIDOTE",
+    "ITEM_BURN_HEAL",
+    "ITEM_ICE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_FLUFFY_TAIL"
+   ],
+   "source_items": [
+    "ITEM_POKE_BALL",
+    "ITEM_GREAT_BALL",
+    "ITEM_ULTRA_BALL",
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_RESTORE",
+    "ITEM_FULL_HEAL",
+    "ITEM_ANTIDOTE",
+    "ITEM_BURN_HEAL",
+    "ITEM_ICE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_REPEL",
+    "ITEM_SUPER_REPEL",
+    "ITEM_MAX_REPEL",
+    "ITEM_FLUFFY_TAIL",
+    "ITEM_ESCAPE_ROPE"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_POKE_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_GREAT_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ULTRA_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 387
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 411
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 415
+    },
+    {
+     "kind": "card",
+     "id": 400
+    },
+    {
+     "kind": "card",
+     "id": 424
+    },
+    {
+     "kind": "card",
+     "id": 419
+    },
+    {
+     "kind": "card",
+     "id": 404
+    },
+    {
+     "kind": "card",
+     "id": 383
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_SUPER_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MAX_REPEL"
+    },
+    {
+     "kind": "card",
+     "id": 388
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ESCAPE_ROPE"
+    }
+   ]
   },
   {
    "source_id": 31,
@@ -12114,13 +14091,13 @@
     }
    ],
    "cards": [
-    385,
-    420,
-    429,
+    389,
+    394,
     409,
     397,
-    389,
-    394
+    385,
+    420,
+    429
    ],
    "items": {
     "ITEM_X_DEFENSE": "ITEM_X_DEFENSE",
@@ -12130,7 +14107,55 @@
     "ITEM_GUARD_SPEC": "ITEM_MAX_POTION",
     "ITEM_X_SP_ATK": "ITEM_CHOICE_BAND",
     "ITEM_X_ACCURACY": "ITEM_X_ACCURACY"
-   }
+   },
+   "item_order": [
+    "ITEM_X_SPEED",
+    "ITEM_X_SP_ATK",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_DIRE_HIT",
+    "ITEM_GUARD_SPEC",
+    "ITEM_X_ACCURACY"
+   ],
+   "source_items": [
+    "ITEM_X_SPEED",
+    "ITEM_X_SP_ATK",
+    "ITEM_X_ATTACK",
+    "ITEM_X_DEFENSE",
+    "ITEM_DIRE_HIT",
+    "ITEM_GUARD_SPEC",
+    "ITEM_X_ACCURACY"
+   ],
+   "entries": [
+    {
+     "kind": "card",
+     "id": 389
+    },
+    {
+     "kind": "card",
+     "id": 394
+    },
+    {
+     "kind": "card",
+     "id": 409
+    },
+    {
+     "kind": "card",
+     "id": 397
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "card",
+     "id": 429
+    }
+   ]
   },
   {
    "source_id": 32,
@@ -12147,14 +14172,14 @@
     }
    ],
    "cards": [
+    382,
     424,
+    402,
     383,
     419,
-    388,
     404,
-    402,
-    382,
-    394
+    394,
+    388
    ],
    "items": {
     "ITEM_SUPER_POTION": "ITEM_SUPER_POTION",
@@ -12165,7 +14190,76 @@
     "ITEM_ICE_HEAL": "ITEM_ICE_HEAL",
     "ITEM_BURN_HEAL": "ITEM_GUARD_SPEC",
     "ITEM_X_SP_ATK": "ITEM_CHOICE_BAND"
-   }
+   },
+   "item_order": [
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_BURN_HEAL",
+    "ITEM_ICE_HEAL",
+    "ITEM_X_SP_ATK",
+    "ITEM_FLUFFY_TAIL"
+   ],
+   "source_items": [
+    "ITEM_GREAT_BALL",
+    "ITEM_NEST_BALL",
+    "ITEM_SUPER_POTION",
+    "ITEM_ANTIDOTE",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_BURN_HEAL",
+    "ITEM_ICE_HEAL",
+    "ITEM_REPEL",
+    "ITEM_X_SP_ATK",
+    "ITEM_FLUFFY_TAIL"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_GREAT_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_NEST_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 424
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "card",
+     "id": 383
+    },
+    {
+     "kind": "card",
+     "id": 419
+    },
+    {
+     "kind": "card",
+     "id": 404
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REPEL"
+    },
+    {
+     "kind": "card",
+     "id": 394
+    },
+    {
+     "kind": "card",
+     "id": 388
+    }
+   ]
   },
   {
    "source_id": 33,
@@ -12210,7 +14304,126 @@
     "ITEM_AWAKENING": "ITEM_SODA_POP",
     "ITEM_ICE_HEAL": "ITEM_ICE_HEAL",
     "ITEM_BURN_HEAL": "ITEM_GUARD_SPEC"
-   }
+   },
+   "item_order": [
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_RESTORE",
+    "ITEM_FULL_HEAL",
+    "ITEM_ANTIDOTE",
+    "ITEM_BURN_HEAL",
+    "ITEM_ICE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_FLUFFY_TAIL"
+   ],
+   "source_items": [
+    "ITEM_POKE_BALL",
+    "ITEM_GREAT_BALL",
+    "ITEM_ULTRA_BALL",
+    "ITEM_POTION",
+    "ITEM_SUPER_POTION",
+    "ITEM_HYPER_POTION",
+    "ITEM_MAX_POTION",
+    "ITEM_FULL_RESTORE",
+    "ITEM_FULL_HEAL",
+    "ITEM_ANTIDOTE",
+    "ITEM_BURN_HEAL",
+    "ITEM_ICE_HEAL",
+    "ITEM_AWAKENING",
+    "ITEM_PARALYZE_HEAL",
+    "ITEM_REVIVE",
+    "ITEM_REPEL",
+    "ITEM_SUPER_REPEL",
+    "ITEM_MAX_REPEL",
+    "ITEM_FLUFFY_TAIL",
+    "ITEM_ESCAPE_ROPE"
+   ],
+   "entries": [
+    {
+     "kind": "item",
+     "item": "ITEM_POKE_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_GREAT_BALL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ULTRA_BALL"
+    },
+    {
+     "kind": "card",
+     "id": 387
+    },
+    {
+     "kind": "card",
+     "id": 382
+    },
+    {
+     "kind": "card",
+     "id": 411
+    },
+    {
+     "kind": "card",
+     "id": 385
+    },
+    {
+     "kind": "card",
+     "id": 415
+    },
+    {
+     "kind": "card",
+     "id": 400
+    },
+    {
+     "kind": "card",
+     "id": 424
+    },
+    {
+     "kind": "card",
+     "id": 419
+    },
+    {
+     "kind": "card",
+     "id": 404
+    },
+    {
+     "kind": "card",
+     "id": 417
+    },
+    {
+     "kind": "card",
+     "id": 402
+    },
+    {
+     "kind": "card",
+     "id": 420
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_SUPER_REPEL"
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_MAX_REPEL"
+    },
+    {
+     "kind": "card",
+     "id": 388
+    },
+    {
+     "kind": "item",
+     "item": "ITEM_ESCAPE_ROPE"
+    }
+   ]
   }
  ],
  "location_duplicate_repairs": [

@@ -769,12 +769,12 @@ SlateportCity_EventScript_EnergyRoot::
 	end
 
 SlateportCity_EventScript_HealPowder::
-	bufferitemname STR_VAR_1, ITEM_HEAL_POWDER
 #if IS_HNS
 	tcg_setitemvar VAR_0x8008, ITEM_HEAL_POWDER, ITEM_PP_MAX
 #else
 	setvar VAR_0x8008, ITEM_HEAL_POWDER
 #endif
+	bufferitemname STR_VAR_1, VAR_0x8008
 	setvar VAR_0x8009, 50
 	goto SlateportCity_EventScript_TryBuyBerryPowderItem
 	end
@@ -787,78 +787,78 @@ SlateportCity_EventScript_RevivalHerb::
 	end
 
 SlateportCity_EventScript_Protein::
-	bufferitemname STR_VAR_1, ITEM_PROTEIN
 #if IS_HNS
 	tcg_setitemvar VAR_0x8008, ITEM_PROTEIN, ITEM_CARBOS
 #else
 	setvar VAR_0x8008, ITEM_PROTEIN
 #endif
+	bufferitemname STR_VAR_1, VAR_0x8008
 	setvar VAR_0x8009, 1000
 	goto SlateportCity_EventScript_TryBuyBerryPowderItem
 	end
 
 SlateportCity_EventScript_Iron::
-	bufferitemname STR_VAR_1, ITEM_IRON
 #if IS_HNS
 	tcg_setitemvar VAR_0x8008, ITEM_IRON, ITEM_IRON
 #else
 	setvar VAR_0x8008, ITEM_IRON
 #endif
+	bufferitemname STR_VAR_1, VAR_0x8008
 	setvar VAR_0x8009, 1000
 	goto SlateportCity_EventScript_TryBuyBerryPowderItem
 	end
 
 SlateportCity_EventScript_Carbos::
-	bufferitemname STR_VAR_1, ITEM_CARBOS
 #if IS_HNS
 	tcg_setitemvar VAR_0x8008, ITEM_CARBOS, ITEM_ETHER
 #else
 	setvar VAR_0x8008, ITEM_CARBOS
 #endif
+	bufferitemname STR_VAR_1, VAR_0x8008
 	setvar VAR_0x8009, 1000
 	goto SlateportCity_EventScript_TryBuyBerryPowderItem
 	end
 
 SlateportCity_EventScript_Calcium::
-	bufferitemname STR_VAR_1, ITEM_CALCIUM
 #if IS_HNS
 	tcg_setitemvar VAR_0x8008, ITEM_CALCIUM, ITEM_FIRE_STONE
 #else
 	setvar VAR_0x8008, ITEM_CALCIUM
 #endif
+	bufferitemname STR_VAR_1, VAR_0x8008
 	setvar VAR_0x8009, 1000
 	goto SlateportCity_EventScript_TryBuyBerryPowderItem
 	end
 
 SlateportCity_EventScript_Zinc::
-	bufferitemname STR_VAR_1, ITEM_ZINC
 #if IS_HNS
 	tcg_setitemvar VAR_0x8008, ITEM_ZINC, ITEM_PP_UP
 #else
 	setvar VAR_0x8008, ITEM_ZINC
 #endif
+	bufferitemname STR_VAR_1, VAR_0x8008
 	setvar VAR_0x8009, 1000
 	goto SlateportCity_EventScript_TryBuyBerryPowderItem
 	end
 
 SlateportCity_EventScript_HPUp::
-	bufferitemname STR_VAR_1, ITEM_HP_UP
 #if IS_HNS
 	tcg_setitemvar VAR_0x8008, ITEM_HP_UP, ITEM_X_ATTACK
 #else
 	setvar VAR_0x8008, ITEM_HP_UP
 #endif
+	bufferitemname STR_VAR_1, VAR_0x8008
 	setvar VAR_0x8009, 1000
 	goto SlateportCity_EventScript_TryBuyBerryPowderItem
 	end
 
 SlateportCity_EventScript_PPUp::
-	bufferitemname STR_VAR_1, ITEM_PP_UP
 #if IS_HNS
 	tcg_setitemvar VAR_0x8008, ITEM_PP_UP, ITEM_LEAF_STONE
 #else
 	setvar VAR_0x8008, ITEM_PP_UP
 #endif
+	bufferitemname STR_VAR_1, VAR_0x8008
 	setvar VAR_0x8009, 3000
 	goto SlateportCity_EventScript_TryBuyBerryPowderItem
 	end
