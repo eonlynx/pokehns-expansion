@@ -941,6 +941,17 @@ u16 TcgWild_ConvertEnemyToCard(struct Pokemon *mon)
     return cardId;
 }
 
+// SetNuzlockeChecks() runs before battle startup and needs the converted card
+// so Shiny Clause can inspect the deterministic TCG shiny state.
+static EWRAM_DATA u16 sTcgPreparedEnemyCardId;
+
+void TcgWild_PrepareEnemyForNuzlocke(void)
+{
+    if (!Tcg_IsModeEnabled())
+        return;
+    sTcgPreparedEnemyCardId = TcgWild_ConvertEnemyToCard(&gEnemyParty[0]);
+}
+
 // Convert the wild enemy before BattleInitAllSprites paints the healthbox.
 // Doing it in BattleStartClearSetData/InitTcgBattleState was too late: the
 // initial healthbox read the RPG EXP as a card ID (showing "----" for wild
@@ -952,7 +963,17 @@ void TcgWild_PrepareEnemyForBattle(void)
     if ((gBattleTypeFlags & BATTLE_TYPE_SAFARI)
      || ((gBattleTypeFlags & BATTLE_TYPE_TCG)
       && !(gBattleTypeFlags & BATTLE_TYPE_TRAINER)))
+    {
+        if (sTcgPreparedEnemyCardId != 0
+         && GetMonCardId(&gEnemyParty[0]) == sTcgPreparedEnemyCardId
+         && TcgMon_IsCardMon(&gEnemyParty[0]))
+        {
+            sTcgPreparedEnemyCardId = 0;
+            return;
+        }
+        sTcgPreparedEnemyCardId = 0;
         TcgWild_ConvertEnemyToCard(&gEnemyParty[0]);
+    }
 }
 
 u16 GetRandomCardIdFromSpecies(u16 species)

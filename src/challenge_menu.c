@@ -440,6 +440,10 @@ static const u8 *const sDescTcg_ShinyChance[] = {
     COMPOUND_STRING("About 10% of the card pool\nis SHINY this save."),
     COMPOUND_STRING("About 18.5% of the card pool\nis SHINY this save."),
 };
+static const u8 *const sDescTcg_ShinyClause[] = {
+    COMPOUND_STRING("Wild SHINY cards can always be\ncaught. RECOMMENDED!"),
+    COMPOUND_STRING("Wild SHINY cards can only be\ncaught as the first encounter."),
+};
 static const u8 *const sDescTcg_SurvivePoison[] = {
     COMPOUND_STRING("Poison can reduce your Active\nto 0 HP as usual."),
     COMPOUND_STRING("Poison never drops your Active\nbelow 1 HP."),
@@ -1062,6 +1066,7 @@ static const struct ChallengeMenuItem sTabItems_Nuzlocke[] = {
         .descriptions = sDesc_ShinyClause,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
+        .tcgDescriptions = sDescTcg_ShinyClause,
     },
     [ITEM_NUZLOCKE_NICKNAMING] = {
         .name         = COMPOUND_STRING("NICKNAMES"),
@@ -1414,7 +1419,6 @@ static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)
     case TAB_NUZLOCKE:
         switch (itemIndex)
         {
-        case ITEM_NUZLOCKE_SHINY_CLAUSE:
         case ITEM_NUZLOCKE_NICKNAMING:
         case ITEM_NUZLOCKE_RARE_CANDY:
             return TRUE;
@@ -2587,8 +2591,7 @@ void ChallengeMenu_SanitizeForTcg(void)
     // and sync it into the save's deterministic shiny ratio.
     TcgShiny_SyncFromChallengeSettings();
 
-    // NUZLOCKE
-    cs->tx_Nuzlocke_ShinyClause = 0;
+    // NUZLOCKE: SHINY CLAUSE is TCG-supported; keep it active.
     cs->tx_Nuzlocke_Nicknaming = 0;
     cs->tx_Nuzlocke_RareCandy = 0;
 

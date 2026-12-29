@@ -7003,7 +7003,17 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "    if ((gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n"
             "     || ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
             "      && !(gBattleTypeFlags & BATTLE_TYPE_TRAINER)))\n"
+            "    {\n"
+            "        if (sTcgPreparedEnemyCardId != 0\n"
+            "         && GetMonCardId(&gEnemyParty[0]) == sTcgPreparedEnemyCardId\n"
+            "         && TcgMon_IsCardMon(&gEnemyParty[0]))\n"
+            "        {\n"
+            "            sTcgPreparedEnemyCardId = 0;\n"
+            "            return;\n"
+            "        }\n"
+            "        sTcgPreparedEnemyCardId = 0;\n"
             "        TcgWild_ConvertEnemyToCard(&gEnemyParty[0]);\n"
+            "    }\n"
             "}") != NULL
            && strstr(battleControllers,
             "    TcgBattle_NormalizeFormat();\n"
@@ -7723,6 +7733,7 @@ static void TestTcgDeterministicShinySystemInHost(void)
         char *tcgHeader = ReadSourceFile("include/tcg.h");
         char *menu = ReadSourceFile("src/challenge_menu.c");
         char *newGame = ReadSourceFile("src/new_game.c");
+        char *nuzlocke = ReadSourceFile("src/nuzlocke.c");
         char *saveSrc = ReadSourceFile("src/tcg_save.c");
         char *globalH = ReadSourceFile("include/global.h");
 
@@ -7757,6 +7768,20 @@ static void TestTcgDeterministicShinySystemInHost(void)
            && strstr(menu, "cs->tx_Features_ShinyChance = 0;") == NULL
            && strstr(menu, "return itemIndex == ITEM_FEATURES_SHINY_CHANCE;") == NULL,
               "SHINY CHANCE is visible in TCG Challenges, has TCG wording, and is preserved on save");
+        Check(menu != NULL
+           && strstr(menu, "static const u8 *const sDescTcg_ShinyClause[] = {") != NULL
+           && strstr(menu, ".tcgDescriptions = sDescTcg_ShinyClause,") != NULL
+           && strstr(menu, "case ITEM_NUZLOCKE_SHINY_CLAUSE:\n            return TRUE;") == NULL
+           && strstr(menu, "    // NUZLOCKE: SHINY CLAUSE is TCG-supported; keep it active.\n"
+                           "    cs->tx_Nuzlocke_Nicknaming = 0;\n"
+                           "    cs->tx_Nuzlocke_RareCandy = 0;") != NULL
+           && nuzlocke != NULL
+           && strstr(nuzlocke, "if (Tcg_IsModeEnabled())\n        TcgWild_PrepareEnemyForNuzlocke();") != NULL
+           && strstr(nuzlocke, "if ((IsMonShiny(&gEnemyParty[0]) && gSaveBlock3Ptr->challengeSettings.tx_Nuzlocke_ShinyClause)") != NULL
+           && tcg != NULL
+           && strstr(tcg, "void TcgWild_PrepareEnemyForNuzlocke(void)") != NULL
+           && strstr(tcg, "sTcgPreparedEnemyCardId = TcgWild_ConvertEnemyToCard(&gEnemyParty[0]);") != NULL,
+              "SHINY CLAUSE is visible in TCG Nuzlocke Challenges, preserved on save, and checks the converted wild card before battle init");
         Check(newGame != NULL
            && strstr(newGame, "gSaveblock3.challengeSettings.tx_Features_ShinyChance     = 0;") != NULL,
               "the default Challenge setting remains the classic 1/8192 label");
@@ -7777,6 +7802,7 @@ static void TestTcgDeterministicShinySystemInHost(void)
         free(tcgHeader);
         free(menu);
         free(newGame);
+        free(nuzlocke);
         free(saveSrc);
         free(globalH);
     }

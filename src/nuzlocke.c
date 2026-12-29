@@ -15,6 +15,8 @@
 #include "constants/pokedex.h"
 #include "battle.h"
 #include "bug_contest.h"
+#include "tcg.h"
+#include "tcg_mon.h"
 
 EWRAM_DATA u8 NuzlockeIsCaptureBlocked = FALSE;
 EWRAM_DATA u8 NuzlockeIsSpeciesClauseActive = FALSE;
@@ -444,6 +446,11 @@ u8 NuzlockeIsCaptureBlockedBySpeciesClause(u16 species)
 
 void SetNuzlockeChecks(void)
 {
+    // In TCG mode the wild enemy must already be the actual card before the
+    // One Type / Species / Shiny clauses inspect its species and shiny state.
+    if (Tcg_IsModeEnabled())
+        TcgWild_PrepareEnemyForNuzlocke();
+
     OneTypeChallengeCaptureBlocked = !DoesSpeciesPassOneTypeChallenge(
         GetMonData(&gEnemyParty[0], MON_DATA_SPECIES));
 

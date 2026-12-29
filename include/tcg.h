@@ -327,6 +327,7 @@ void CreateTempMonFromCardIdWild(struct Pokemon *mon, u16 cardId);
 void CreateTempMonFromCardIdNoShiny(struct Pokemon *mon, u16 cardId);
 u16 TcgWild_ConvertEnemyToCard(struct Pokemon *mon);
 void TcgWild_PrepareEnemyForBattle(void);
+void TcgWild_PrepareEnemyForNuzlocke(void);
 u16 GetMonCardId(const struct Pokemon *mon);
 void SetMonCardId(struct Pokemon *mon, u16 cardId);
 // Single HP mutation contract for TCG card state. All direct MON_DATA_HP
