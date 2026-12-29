@@ -249,6 +249,52 @@ void TcgSave_AddBattleStat(u16 cardId, bool8 won)
     TcgSave_WriteBattleStat(save, slot, cardId, 1, won ? 1 : 0);
 }
 
+// Debug helper: set one card's win counter without changing its used count.
+// A missing entry is inserted with used=1 so the entry remains a valid battle
+// stat record.
+void TcgSave_SetCardWonCount(u16 cardId, u16 wins)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u16 slot = TCG_SAVE_BATTLE_STATS_CAP;
+    u16 lowestUsedSlot = 0;
+    u8 lowestUsed = 0xFF;
+    u16 i;
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC
+     || cardId == 0 || cardId > gTcgCardCount)
+        return;
+    if (wins > TCG_SAVE_MAX_BATTLE_WINS)
+        wins = TCG_SAVE_MAX_BATTLE_WINS;
+
+    for (i = 0; i < TCG_SAVE_BATTLE_STATS_CAP; i++)
+    {
+        u16 entryId;
+        u8 used;
+        u16 oldWins;
+
+        TcgSave_ReadBattleStat(save, i, &entryId, &used, &oldWins);
+        if (entryId == 0)
+        {
+            slot = i;
+            break;
+        }
+        if (entryId == cardId)
+        {
+            TcgSave_WriteBattleStat(save, i, cardId, used == 0 ? 1 : used, wins);
+            return;
+        }
+        if (used < lowestUsed)
+        {
+            lowestUsed = used;
+            lowestUsedSlot = i;
+        }
+    }
+
+    if (slot >= TCG_SAVE_BATTLE_STATS_CAP)
+        slot = lowestUsedSlot;
+    TcgSave_WriteBattleStat(save, slot, cardId, 1, wins);
+}
+
 u16 TcgSave_GetCardUsedCount(u16 cardId)
 {
     struct TcgSaveData *save = TcgSave_Get();

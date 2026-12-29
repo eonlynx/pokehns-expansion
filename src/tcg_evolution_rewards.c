@@ -12,6 +12,8 @@
 #define TCG_EVO_REWARD_SPECIES_BYTES ((NUM_SPECIES + 7) / 8)
 #define TCG_EVO_REWARD_MAX_TRIGGER_LINES DECK_SIZE
 
+static EWRAM_DATA bool8 sDebugAllowAnyRewards = FALSE;
+
 struct TcgEvolutionTriggerInfo
 {
     u16 typeMask;
@@ -227,6 +229,7 @@ static void TcgEvoRewards_CollectTriggers(const struct TcgWinMilestoneCard *card
 static bool8 TcgEvoRewards_IsCandidateEligible(u16 cardId, u8 stage,
                                                const struct TcgEvolutionTriggerInfo *trigger,
                                                const u8 *ownedBits,
+                                               bool8 requireRegistration,
                                                u16 *outRootSpecies,
                                                u16 *outSpecies)
 {
@@ -253,7 +256,8 @@ static bool8 TcgEvoRewards_IsCandidateEligible(u16 cardId, u8 stage,
 
         if (!TcgEvoRewards_IsValidSpecies(root))
             return FALSE;
-        if (!TcgEvoRewards_IsSpeciesRegisteredWithBits(root, ownedBits))
+        if (requireRegistration
+         && !TcgEvoRewards_IsSpeciesRegisteredWithBits(root, ownedBits))
             return FALSE;
         if (outRootSpecies != NULL)
             *outRootSpecies = root;
@@ -305,6 +309,16 @@ u32 TcgEvoRewards_GetCandidateWeight(u16 cardId, bool8 triggerLineMissing)
                                            !TcgEvoRewards_IsCardOwned(cardId));
 }
 
+void TcgEvoRewards_SetDebugAllowAnyRewards(bool8 allow)
+{
+    sDebugAllowAnyRewards = allow ? TRUE : FALSE;
+}
+
+bool8 TcgEvoRewards_GetDebugAllowAnyRewards(void)
+{
+    return sDebugAllowAnyRewards;
+}
+
 static bool8 TcgEvoRewards_TryStage(const struct TcgWinMilestoneCard *cards,
                                     u8 cardCount, u8 stage, u32 randomValue,
                                     struct TcgEvolutionRewardResult *out)
@@ -313,6 +327,8 @@ static bool8 TcgEvoRewards_TryStage(const struct TcgWinMilestoneCard *cards,
     u8 ownedSpeciesBits[TCG_EVO_REWARD_SPECIES_BYTES];
     u16 baseWins;
     bool8 allowDuplicateFallback;
+    bool8 allowAnyRewards = TcgEvoRewards_GetDebugAllowAnyRewards();
+    bool8 requireRegistration = allowAnyRewards ? FALSE : TRUE;
     bool8 anyCandidate = FALSE;
     bool8 hasMissingSpecies = FALSE;
     u16 cardId;
@@ -336,7 +352,9 @@ static bool8 TcgEvoRewards_TryStage(const struct TcgWinMilestoneCard *cards,
         u16 species = 0;
 
         if (!TcgEvoRewards_IsCandidateEligible(cardId, stage, &trigger,
-                                               ownedSpeciesBits, NULL, &species))
+                                               ownedSpeciesBits,
+                                               requireRegistration,
+                                               NULL, &species))
             continue;
         anyCandidate = TRUE;
         if (!TcgEvoRewards_BitGet(ownedSpeciesBits, species))
@@ -348,12 +366,13 @@ static bool8 TcgEvoRewards_TryStage(const struct TcgWinMilestoneCard *cards,
 
     if (!anyCandidate)
         return FALSE;
-    if (!hasMissingSpecies && !allowDuplicateFallback)
+    if (!allowAnyRewards && !hasMissingSpecies && !allowDuplicateFallback)
         return FALSE;
 
     // Weight pass.  If any evolution species is missing, owned species are
     // discarded completely (owning one printing of a species is enough -- the
     // reward does not chase the remaining printings of that same Pokemon).
+    // The debug toggle includes every eligible card and bypasses this filter.
     for (cardId = 1; cardId <= gTcgCardCount; cardId++)
     {
         u16 root = 0;
@@ -364,13 +383,15 @@ static bool8 TcgEvoRewards_TryStage(const struct TcgWinMilestoneCard *cards,
         u32 weight;
 
         if (!TcgEvoRewards_IsCandidateEligible(cardId, stage, &trigger,
-                                               ownedSpeciesBits, &root, &species))
+                                               ownedSpeciesBits,
+                                               requireRegistration,
+                                               &root, &species))
             continue;
         speciesMissing = TcgEvoRewards_BitGet(ownedSpeciesBits, species) ? FALSE : TRUE;
-        if (hasMissingSpecies && !speciesMissing)
+        if (!allowAnyRewards && hasMissingSpecies && !speciesMissing)
             continue;
 
-        triggerBoost = (hasMissingSpecies
+        triggerBoost = ((allowAnyRewards || hasMissingSpecies)
                      && TcgEvoRewards_LineInTriggerList(&trigger, root)) ? TRUE : FALSE;
         cardUnowned = (TcgSave_GetCardCount(cardId) == 0) ? TRUE : FALSE;
         weight = TcgEvoRewards_GetWeightInternal(cardId, species,
@@ -392,13 +413,15 @@ static bool8 TcgEvoRewards_TryStage(const struct TcgWinMilestoneCard *cards,
         u32 weight;
 
         if (!TcgEvoRewards_IsCandidateEligible(cardId, stage, &trigger,
-                                               ownedSpeciesBits, &root, &species))
+                                               ownedSpeciesBits,
+                                               requireRegistration,
+                                               &root, &species))
             continue;
         speciesMissing = TcgEvoRewards_BitGet(ownedSpeciesBits, species) ? FALSE : TRUE;
-        if (hasMissingSpecies && !speciesMissing)
+        if (!allowAnyRewards && hasMissingSpecies && !speciesMissing)
             continue;
 
-        triggerBoost = (hasMissingSpecies
+        triggerBoost = ((allowAnyRewards || hasMissingSpecies)
                      && TcgEvoRewards_LineInTriggerList(&trigger, root)) ? TRUE : FALSE;
         cardUnowned = (TcgSave_GetCardCount(cardId) == 0) ? TRUE : FALSE;
         weight = TcgEvoRewards_GetWeightInternal(cardId, species,
@@ -410,7 +433,7 @@ static bool8 TcgEvoRewards_TryStage(const struct TcgWinMilestoneCard *cards,
             out->cardId = cardId;
             out->milestone = trigger.maxMilestone;
             out->stage = stage;
-            out->usedDuplicateFallback = (!hasMissingSpecies) ? TRUE : FALSE;
+            out->usedDuplicateFallback = (!allowAnyRewards && !hasMissingSpecies) ? TRUE : FALSE;
             return TRUE;
         }
         roll -= weight;

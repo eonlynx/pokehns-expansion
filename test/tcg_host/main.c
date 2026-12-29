@@ -8539,6 +8539,63 @@ static void TestTcgEvolutionRewardsInHost(void)
     Check(!TcgEvoRewards_SelectForBattleWithRoll(cards, 1, 0, &result),
           "milestones below the 20-win Stage 1 threshold grant no evolution reward");
 
+    // Debug helper: set the current card's win total directly and keep used
+    // count semantics valid for existing and newly created stat entries.
+    ResetRewardTestSave();
+    TcgSave_AddBattleStat(TEST_REWARD_BULBASAUR, TRUE);
+    TcgSave_AddBattleStat(TEST_REWARD_BULBASAUR, TRUE);
+    TcgSave_SetCardWonCount(TEST_REWARD_BULBASAUR, 19);
+    TcgSave_SetCardWonCount(TEST_REWARD_CHARMANDER, 149);
+    TcgSave_SetCardWonCount(TEST_REWARD_VENUSAUR, 20000);
+    Check(TcgSave_GetCardWonCount(TEST_REWARD_BULBASAUR) == 19
+       && TcgSave_GetCardUsedCount(TEST_REWARD_BULBASAUR) == 2,
+          "debug win setter updates an existing battle-stat entry without changing its used count");
+    Check(TcgSave_GetCardWonCount(TEST_REWARD_CHARMANDER) == 149
+       && TcgSave_GetCardUsedCount(TEST_REWARD_CHARMANDER) == 1,
+          "debug win setter creates a valid entry at 149 wins for the next Stage 2 milestone");
+    Check(TcgSave_GetCardWonCount(TEST_REWARD_VENUSAUR) == TCG_SAVE_MAX_BATTLE_WINS,
+          "debug win setter clamps values to the packed 4-digit win maximum");
+
+    // Debug toggle: ignore ownership and registration so rewards can still be
+    // tested when every evolution is already owned (or no base is captured).
+    ResetRewardTestSave();
+    memset(cards, 0, sizeof(cards));
+    cards[0].cardId = TEST_REWARD_BULBASAUR;
+    cards[0].previousWins = 19;
+    cards[0].newWins = 20;
+    TcgEvoRewards_SetDebugAllowAnyRewards(FALSE);
+    Check(!TcgEvoRewards_SelectForBattleWithRoll(cards, 1, 0, &result),
+          "without the debug toggle, an unregistered base has no reward candidates");
+    TcgEvoRewards_SetDebugAllowAnyRewards(TRUE);
+    Check(TcgEvoRewards_GetDebugAllowAnyRewards(),
+          "the debug reward toggle can be enabled");
+    Check(TcgEvoRewards_SelectForBattleWithRoll(cards, 1, 0, &result)
+       && result.stage == TCG_EVO_REWARD_STAGE_1
+       && result.milestone == 20
+       && (result.cardId == TEST_REWARD_IVYSAUR
+        || result.cardId == TEST_REWARD_IVYSAUR_2
+        || result.cardId == TEST_REWARD_EXEGGUTOR
+        || result.cardId == TEST_REWARD_CLEFABLE),
+          "the debug toggle allows stage/type candidates even with no captured base species");
+    ResetRewardTestSave();
+    RegisterRewardTestSpecies(SPECIES_BULBASAUR);
+    RegisterRewardTestSpecies(SPECIES_EXEGGCUTE);
+    TcgSave_AddCard(TEST_REWARD_IVYSAUR, 1);
+    TcgSave_AddCard(TEST_REWARD_EXEGGUTOR, 1);
+    cards[0].previousWins = 24;
+    cards[0].newWins = 25;
+    TcgEvoRewards_SetDebugAllowAnyRewards(FALSE);
+    Check(!TcgEvoRewards_SelectForBattleWithRoll(cards, 1, 0, &result),
+          "without the debug toggle, a higher milestone with all evolutions owned grants nothing");
+    TcgEvoRewards_SetDebugAllowAnyRewards(TRUE);
+    Check(TcgEvoRewards_SelectForBattleWithRoll(cards, 1, 0, &result)
+       && result.stage == TCG_EVO_REWARD_STAGE_1
+       && result.milestone == 25,
+          "the debug toggle permits owned evolution rewards even at higher milestones");
+    TcgEvoRewards_SetDebugAllowAnyRewards(FALSE);
+    Check(!TcgEvoRewards_GetDebugAllowAnyRewards(),
+          "the debug reward toggle can be turned off again");
+
     // Deterministic shiny profile: shiny candidates carry a lower weight.
     ResetRewardTestSave();
     TcgSave_Get()->shinySeed = 0x2468ACE1u;
@@ -8579,8 +8636,11 @@ static void TestTcgEvolutionRewardsInHost(void)
         char *tcgSrc = ReadSourceFile("src/tcg.c");
         char *battleSrc = ReadSourceFile("src/battle_main.c");
         char *evoSceneSrc = ReadSourceFile("src/evolution_scene.c");
+        char *debugSrc = ReadSourceFile("src/debug.c");
+        char *saveSrc = ReadSourceFile("src/tcg_save.c");
 
-        Check(tcgSrc != NULL && battleSrc != NULL && evoSceneSrc != NULL,
+        Check(tcgSrc != NULL && battleSrc != NULL && evoSceneSrc != NULL
+           && debugSrc != NULL && saveSrc != NULL,
               "evolution-reward integration sources are readable by the host harness");
         if (tcgSrc != NULL)
         {
@@ -8638,9 +8698,28 @@ static void TestTcgEvolutionRewardsInHost(void)
                && strstr(evoSceneSrc, "if (!sEvoRewardMode && !gTasks[taskId].tEvoWasStopped)\n                CreateShedinja") != NULL,
                   "reward evolution mode skips move prompts, Shedinja and SE_EXP while reusing the evolution animation");
         }
+        if (debugSrc != NULL && tcgSrc != NULL && saveSrc != NULL)
+        {
+            Check(strstr(debugSrc, "COMPOUND_STRING(\"TCG.\")") != NULL
+               && strstr(debugSrc, "COMPOUND_STRING(\"Deck wins -> 19\")") != NULL
+               && strstr(debugSrc, "COMPOUND_STRING(\"Deck wins -> 149\")") != NULL
+               && strstr(debugSrc, "TcgDebug_SetCurrentDeckWins(19)") != NULL
+               && strstr(debugSrc, "TcgDebug_SetCurrentDeckWins(149)") != NULL
+               && strstr(debugSrc, "TcgEvoRewards_SetDebugAllowAnyRewards(!TcgEvoRewards_GetDebugAllowAnyRewards());") != NULL
+               && strstr(debugSrc, "sDebugMenuListData->listId = 3;") != NULL
+               && strstr(debugSrc, "DebugAction_OpenSubMenuTcg") != NULL,
+                  "debug menu exposes TCG deck win setup and the owned/unregistered reward toggle");
+            Check(strstr(tcgSrc, "bool8 TcgDebug_SetCurrentDeckWins(u16 wins)") != NULL
+               && strstr(tcgSrc, "TcgCollectDeckCard(gDefaultDecks[deckIndex].cards[i], seen, &seenCount);") != NULL
+               && strstr(tcgSrc, "TcgSave_SetCardWonCount(seen[i], wins);") != NULL
+               && strstr(saveSrc, "void TcgSave_SetCardWonCount(u16 cardId, u16 wins)") != NULL,
+                  "TCG debug win setup updates every unique card in the active deck's packed win stats");
+        }
         free(tcgSrc);
         free(battleSrc);
         free(evoSceneSrc);
+        free(debugSrc);
+        free(saveSrc);
     }
 
     EndRewardTestCards();

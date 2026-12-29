@@ -49,6 +49,13 @@ bool8 TcgEvoRewards_IsCardOwned(u16 cardId);
 // profile and collection ownership).
 u32 TcgEvoRewards_GetCandidateWeight(u16 cardId, bool8 triggerLineMissing);
 
+// Debug-only toggle (overworld debug menu): ignore the evolution-owned and
+// base-species registration gate and allow any stage/type candidate, including
+// duplicates of already-owned evolutions and unregistered lines.  Used to test
+// reward selection after the player already owns every evolution.
+void TcgEvoRewards_SetDebugAllowAnyRewards(bool8 allow);
+bool8 TcgEvoRewards_GetDebugAllowAnyRewards(void);
+
 // Selects at most one reward card for the battle.  out is zeroed when no
 // reward is granted.  SelectForBattle uses Random32(); WithRoll is the pure
 // deterministic entry point used by the host harness.

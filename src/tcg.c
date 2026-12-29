@@ -588,6 +588,42 @@ void TcgChallenge_ApplyMirrorThief(void)
     }
 }
 
+// Debug helper for the overworld debug menu: set every unique card in the
+// active TCG deck to the given win total (19/149 lets the next win cross the
+// Stage 1/Stage 2 base milestone).
+bool8 TcgDebug_SetCurrentDeckWins(u16 wins)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u16 seen[DECK_SIZE];
+    u8 seenCount = 0;
+    u8 deckIndex;
+    u8 i;
+
+    if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return FALSE;
+    deckIndex = save->currentDeckIndex;
+    if (save->isCurrentDeckDefault)
+    {
+        if (deckIndex >= MAX_DEFAULT_DECKS)
+            return FALSE;
+        for (i = 0; i < DECK_SIZE; i++)
+            TcgCollectDeckCard(gDefaultDecks[deckIndex].cards[i], seen, &seenCount);
+    }
+    else
+    {
+        if (deckIndex >= MAX_CUSTOM_DECKS)
+            return FALSE;
+        for (i = 0; i < DECK_SIZE; i++)
+            TcgCollectDeckCard(TcgCustomDeck_GetCard(&save->customDecks[deckIndex], i),
+                               seen, &seenCount);
+    }
+    if (seenCount == 0)
+        return FALSE;
+    for (i = 0; i < seenCount; i++)
+        TcgSave_SetCardWonCount(seen[i], wins);
+    return TRUE;
+}
+
 void TcgSave_RecordBattleStats(bool8 won)
 {
     struct TcgSaveData *save = TcgSave_Get();

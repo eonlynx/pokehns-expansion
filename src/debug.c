@@ -49,6 +49,8 @@
 #include "strings.h"
 #include "string_util.h"
 #include "task.h"
+#include "tcg.h"
+#include "tcg_evolution_rewards.h"
 #include "tv.h"
 #include "pokemon_summary_screen.h"
 #include "wild_encounter.h"
@@ -161,6 +163,13 @@ enum DebugTrainerSelection
     TRAINERS_DEBUG_SELECTION_PARTNER,
 };
 
+enum DebugTcgMenuItems
+{
+    DEBUG_TCG_MENU_ITEM_SET_WINS_19,
+    DEBUG_TCG_MENU_ITEM_SET_WINS_149,
+    DEBUG_TCG_MENU_ITEM_ALLOW_ANY_REWARDS,
+};
+
 // *******************************
 // Constants
 #define DEBUG_MENU_FONT FONT_NORMAL
@@ -254,6 +263,10 @@ static void DebugAction_OpenSubMenuTrainers(u8 taskId, const struct DebugMenuOpt
 static void DebugAction_OpenSubMenuFlagsVars(u8 taskId, const struct DebugMenuOption *items);
 static void DebugAction_OpenSubMenuFakeRTC(u8 taskId, const struct DebugMenuOption *items);
 static void DebugAction_OpenSubMenuCreateFollowerNPC(u8 taskId, const struct DebugMenuOption *items);
+static void DebugAction_OpenSubMenuTcg(u8 taskId, const struct DebugMenuOption *items);
+static void DebugAction_Tcg_SetDeckWins19(u8 taskId);
+static void DebugAction_Tcg_SetDeckWins149(u8 taskId);
+static void DebugAction_Tcg_ToggleAllowAnyRewards(u8 taskId);
 static void DebugAction_ExecuteScript(u8 taskId, const u8 *script);
 static void DebugAction_ToggleFlag(u8 taskId);
 
@@ -726,10 +739,19 @@ static const u8 *const sDebugMenu_Actions_BagUse_Options[] =
     COMPOUND_STRING("No Bag: {STR_VAR_1}Invalid value"),
 };
 
+static const struct DebugMenuOption sDebugMenu_Actions_Tcg[] =
+{
+    { COMPOUND_STRING("Deck wins -> 19"),              DebugAction_Tcg_SetDeckWins19 },
+    { COMPOUND_STRING("Deck wins -> 149"),             DebugAction_Tcg_SetDeckWins149 },
+    { COMPOUND_STRING("{STR_VAR_1}Allow any rewards"), DebugAction_ToggleFlag, DebugAction_Tcg_ToggleAllowAnyRewards },
+    { NULL }
+};
+
 static const struct DebugMenuOption sDebugMenu_Actions_Main[] =
 {
     { COMPOUND_STRING("Utilities…"),    DebugAction_OpenSubMenu, sDebugMenu_Actions_Utilities, },
     { COMPOUND_STRING("PC/Bag…"),       DebugAction_OpenSubMenu, sDebugMenu_Actions_PCBag, },
+    { COMPOUND_STRING("TCG."),          DebugAction_OpenSubMenuTcg, sDebugMenu_Actions_Tcg, },
     { COMPOUND_STRING("Party…"),        DebugAction_OpenSubMenu, sDebugMenu_Actions_Party, },
     { COMPOUND_STRING("Give X…"),       DebugAction_OpenSubMenu, sDebugMenu_Actions_Give, },
     { COMPOUND_STRING("Player…"),       DebugAction_OpenSubMenu, sDebugMenu_Actions_Player, },
@@ -855,6 +877,7 @@ static bool32 IsSubMenuAction(const void *action)
         || action == DebugAction_OpenSubMenuFlagsVars
         || action == DebugAction_OpenSubMenuFakeRTC
         || action == DebugAction_OpenSubMenuCreateFollowerNPC
+        || action == DebugAction_OpenSubMenuTcg
         || action == DebugAction_OpenSubMenuTrainers;
 }
 
@@ -882,7 +905,7 @@ static void Debug_ShowMenu(DebugFunc HandleInput, const struct DebugMenuOption *
     {
         totalItems = Debug_GenerateListTrainerMenu();
     }
-    else if (sDebugMenuListData->listId == 1)
+    else if (sDebugMenuListData->listId == 1 || sDebugMenuListData->listId == 3)
     {
         totalItems = Debug_GenerateListMenuNames();
     }
@@ -1287,10 +1310,13 @@ static u8 Debug_GenerateListMenuNames(void)
     if (sDebugMenuListData->listId == 1)
         // Failsafe to prevent memory corruption
         totalItems = min(ARRAY_COUNT(sDebugMenu_Actions_Flags) - 1, DEBUG_MAX_MENU_ITEMS);
+    else if (sDebugMenuListData->listId == 3)
+        totalItems = min(ARRAY_COUNT(sDebugMenu_Actions_Tcg) - 1, DEBUG_MAX_MENU_ITEMS);
 
     // Copy item names for all entries but the last (which is Cancel)
     for (i = 0; i < totalItems; i++)
     {
+        flagResult = 0xFF;
         if (sDebugMenuListData->listId == 1)
         {
             flagResult = Debug_CheckToggleFlags(i);
@@ -1298,6 +1324,12 @@ static u8 Debug_GenerateListMenuNames(void)
                 name = sDebugMenu_Actions_BagUse_Options[flagResult];
             else
                 name = sDebugMenu_Actions_Flags[i].text;
+        }
+        else if (sDebugMenuListData->listId == 3)
+        {
+            name = sDebugMenu_Actions_Tcg[i].text;
+            if (i == DEBUG_TCG_MENU_ITEM_ALLOW_ANY_REWARDS)
+                flagResult = TcgEvoRewards_GetDebugAllowAnyRewards() ? TRUE : FALSE;
         }
 
         if (i == DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_BAG_USE && flagResult == NO_BAG_INVALID_VALUE)
@@ -1420,6 +1452,13 @@ static void DebugAction_OpenSubMenu(u8 taskId, const struct DebugMenuOption *ite
 {
     Debug_DestroyMenu(taskId);
     sDebugMenuListData->listId = 0;
+    Debug_ShowMenu(DebugTask_HandleMenuInput_General, items);
+}
+
+static void DebugAction_OpenSubMenuTcg(u8 taskId, const struct DebugMenuOption *items)
+{
+    Debug_DestroyMenu(taskId);
+    sDebugMenuListData->listId = 3;
     Debug_ShowMenu(DebugTask_HandleMenuInput_General, items);
 }
 
@@ -1776,6 +1815,26 @@ static void DebugAction_Util_WatchCredits(u8 taskId)
 {
     Debug_DestroyMenu_Full(taskId);
     SetMainCallback2(CB2_StartCreditsSequence);
+}
+
+static void DebugAction_Tcg_SetDeckWins19(u8 taskId)
+{
+    if (TcgDebug_SetCurrentDeckWins(19))
+        PlaySE(SE_PC_LOGIN);
+    (void)taskId;
+}
+
+static void DebugAction_Tcg_SetDeckWins149(u8 taskId)
+{
+    if (TcgDebug_SetCurrentDeckWins(149))
+        PlaySE(SE_PC_LOGIN);
+    (void)taskId;
+}
+
+static void DebugAction_Tcg_ToggleAllowAnyRewards(u8 taskId)
+{
+    TcgEvoRewards_SetDebugAllowAnyRewards(!TcgEvoRewards_GetDebugAllowAnyRewards());
+    (void)taskId;
 }
 
 static void DebugAction_Player_Name(u8 taskId)
