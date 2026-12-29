@@ -2600,6 +2600,7 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
     char *visual = ReadSourceFile("src/tcg_visual.c");
     char *benchUi = ReadSourceFile("src/tcg_bench_ui.c");
     char *cardIcons = ReadSourceFile("src/tcg_card_icons.c");
+    char *itemPalettes = ReadSourceFile("src/data/tcg_item_palettes.h");
     char *cursor = ReadSourceFile("src/tcg_cursor.c");
     char *battleInterface = ReadSourceFile("src/battle_interface.c");
     char *battleBg = ReadSourceFile("src/battle_bg.c");
@@ -2609,6 +2610,7 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
     char *energyIconsHeader = ReadSourceFile("include/tcg_energy_icons.h");
 
     Check(message != NULL && visual != NULL && benchUi != NULL && cardIcons != NULL
+       && itemPalettes != NULL
        && cursor != NULL && battleInterface != NULL && battleBg != NULL
        && battleAnim != NULL && gfxSfx != NULL && energyIcons != NULL
        && energyIconsHeader != NULL,
@@ -2784,6 +2786,16 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
            && strstr(benchUi, "TcgBenchUi_GetSlotLayout(side, slot, baseX, baseY, &layout);") != NULL
            && strstr(benchUi, "TcgBenchUi_SetPriority(priority);") != NULL,
               "bench arrow tracks live healthbox priority and keeps fixed fallback anchors");
+        Check(strstr(cardIcons, "u8 TcgCardIcon_GetItemAtlasIndex(u16 cardId)") != NULL
+           && strstr(cardIcons, "u8 TcgCardIcon_GetItemAtlasPalette(u8 atlas)") != NULL
+           && strstr(cardIcons, "void TcgCardIcon_BuildDeckItemAtlases(const u16 *cardIds, u8 count)") != NULL
+           && strstr(cardIcons, "EWRAM_DATA static u16 sActiveItemAtlasPalettes[TCG_ITEM_ATLAS_COUNT][16];") != NULL
+           && strstr(cardIcons, "TcgItemCopyExactPalette") != NULL
+           && strstr(cardIcons, "void TcgCardIcon_RemapItemIconToAtlasPalette(enum Item itemId, u8 *tiles, u8 atlas)") != NULL
+           && strstr(cardIcons, "#include \"data/tcg_item_palettes.h\"") != NULL
+           && strstr(itemPalettes, "static const u8 sTcgItemAtlasByCard[TCG_ITEM_ATLAS_CARD_COUNT]") != NULL
+           && strstr(itemPalettes, "static const u16 sTcgItemAtlasPalettes[TCG_ITEM_ATLAS_COUNT][16]") != NULL,
+              "deck Trainer icons remap into two dedicated TCG Trainer palette atlases");
         Check(strstr(cardIcons, "palNum = LoadSpritePalette(&spritePalette);\n        if (palNum == 0xFF)\n            return 0xFF;") != NULL
            && strstr(cardIcons, "palNum = TcgCardIcon_GetSharedItemPalette();\n        if (palNum == 0xFF)\n        {\n            DestroySprite(&gSprites[spriteId]);\n            return MAX_SPRITES;\n        }") != NULL
            && strstr(cardIcons, "if (IndexOfSpritePaletteTag(POKE_ICON_BASE_PAL_TAG + gSpeciesInfo[species].iconPalIndex) == 0xFF)\n        {\n            FreeAndDestroyMonIconSprite(&gSprites[spriteId]);\n            return MAX_SPRITES;\n        }") != NULL,
@@ -2827,6 +2839,7 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
     free(visual);
     free(benchUi);
     free(cardIcons);
+    free(itemPalettes);
     free(cursor);
     free(battleInterface);
     free(battleBg);
@@ -4286,12 +4299,21 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "&& (!Tcg_IsModeEnabled()\n          || (!gMain.inBattle && gTcgBattleState.pcStorageMode != TCG_PC_MODE_VIEW_ONLY)))") != NULL,
               "box cursor/multi-move input use the 5x4/20-slot TCG grid, allow both buttons and block LR scroll in view-only");
         Check(strstr(storage, "static void ResetItemSpritePalettes(void)") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        ResetItemSpritePalettes();\n        TcgCardIcon_GetSharedItemPalette();\n    }\n    else\n    {\n        LoadMonIconPalettes();\n    }") != NULL
+           && strstr(storage, "TcgCardIcon_FreeItemAtlasPalettes();") != NULL
+           && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        ResetItemSpritePalettes();\n        LoadTcgItemAtlasPalettes();\n    }\n    else\n    {\n        LoadMonIconPalettes();\n    }") != NULL
+           && strstr(storage, "static bool8 LoadTcgItemAtlasPalettes(void)") != NULL
            && strstr(storage, "static bool8 ApplyTcgTrainerCardBoxIcon(struct Sprite *sprite, u16 cardId)") != NULL
-           && strstr(storage, "TcgCardIcon_RemapItemIconToSharedPalette(itemId, buffer4x4);") != NULL
-           && strstr(storage, "sprite->oam.paletteNum = GetOrCreateItemSpritePalette(itemId);") != NULL
+           && strstr(storage, "TcgCardIcon_RemapItemIconToAtlasPalette(itemId, buffer4x4, atlas);") != NULL
+           && strstr(storage, "sprite->oam.paletteNum = GetOrCreateItemSpritePalette(atlas);") != NULL
+           && strstr(storage, "u8 palNum = TcgCardIcon_GetItemAtlasPalette(atlas);") != NULL
            && strstr(storage, "if (palNum == 0xFF)\n        palNum = IndexOfSpritePaletteTag(PALTAG_DISPLAY_MON);") != NULL,
-              "TCG box icons use the shared card icon palette and fail closed instead of writing 0xFF");
+              "TCG box icons use the two-atlas item palettes and fail closed instead of writing 0xFF");
+        Check(strstr(storage, "static void BuildTcgDeckItemAtlasesForBox(u8 boxId)") != NULL
+           && strstr(storage, "TcgCardIcon_BuildDeckItemAtlases(deckCards, DECK_SIZE);") != NULL
+           && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        BuildTcgDeckItemAtlasesForBox(boxId);\n        ResetItemSpritePalettes();\n        LoadTcgItemAtlasPalettes();\n    }") != NULL
+           && strstr(storage, "static void RefreshTcgDeckItemAtlases(u8 boxId)") != NULL
+           && strstr(storage, "if (Tcg_IsModeEnabled())\n                RefreshTcgDeckItemAtlases(sStorage->newCurrBoxId);") != NULL,
+              "deck item palettes are rebuilt per deck box and refreshed after switching decks");
         Check(strstr(storage, "static struct Sprite *CreateMonIconSprite(u16 species, u32 personality, s16 x, s16 y, u8 oamPriority, u8 subpriority, bool32 isEgg)") != NULL
            && strstr(storage, "if (IndexOfSpritePaletteTag(template.paletteTag) == 0xFF)\n        LoadSpritePalette(&gMonIconPaletteTable[template.paletteTag - POKE_ICON_BASE_PAL_TAG]);\n    if (IndexOfSpritePaletteTag(template.paletteTag) == 0xFF)\n        return NULL;") != NULL
            && strstr(storage, "sStorageMonIconTemplates") == NULL
@@ -5814,6 +5836,10 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(shopSrc, "AddCardToBag(entryId, tItemCount)") != NULL
        && strstr(shopSrc, "AddBagItem((enum Item)entryId, tItemCount)") != NULL,
           "HnS marts switch to the 1:1 TCG card shop with mixed card/real-item inventories and keep the non-TCG order only when TCG mode is enabled");
+    Check(strstr(shopSrc, "if (info == NULL || !TcgCard_IsTrainerLike(info))") != NULL
+       && strstr(shopSrc, "item = (info->iconItemId != ITEM_NONE) ? info->iconItemId : ITEM_POKE_BALL;") != NULL
+       && strstr(shopSrc, "spriteId = AddItemIconSprite(iconSlot + TAG_ITEM_ICON_BASE, iconSlot + TAG_ITEM_ICON_BASE, item);") != NULL,
+          "shop Trainer card icons use the item's own 15-color palette instead of the shared deck-atlas palette");
     Check(strstr(storySrc, "TcgHns_Script_OnGymVictory") != NULL
        && strstr(storySrc, "TcgHns_Script_OnRivalEncounter") != NULL
        && strstr(storySrc, "TcgHns_Script_ClaimStarterPack") != NULL
@@ -7030,15 +7056,15 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
            && strstr(storage, "#define TAG_TCG_DISCARD_ITEM_TINT_PAL 55271") != NULL
            && strstr(storage, "static const u8 sTcgDiscardMonLuminance[16] =") != NULL
            && strstr(storage, "static u16 TcgDiscardTintTone(u8 luminance)") != NULL
-           && strstr(storage, "BuildTcgDiscardTintPal(tintPal, isItemIcon);") != NULL
+           && strstr(storage, "BuildTcgDiscardTintPal(tintPal, isItemIcon, atlas);") != NULL
+           && strstr(storage, "const u16 *itemPal = TcgCardIcon_GetItemAtlasPaletteColors(atlas);") != NULL
            && strstr(storage, "sprite->oam.paletteNum = palNum;") != NULL
            && strstr(storage, "sprite->oam.objMode = ST_OAM_OBJ_NORMAL;") != NULL
            && strstr(storage, "static bool32 ShouldBoxmonSpriteBeDiscarded(u32 boxId, u32 boxPosition)") != NULL
            && strstr(storage, "if (!Tcg_IsModeEnabled() || !gMain.inBattle)\n        return FALSE;") != NULL
            && strstr(storage, "return (copyIdx <= remainingInDeck + discardCount);") != NULL
-           && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(boxId, boxPosition))\n                        ApplyTcgDiscardTint(sStorage->boxMonsSprites[count], isItemIcon);") != NULL
-           && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(StorageGetCurrentBox(), boxPosition))\n                ApplyTcgDiscardTint(sStorage->boxMonsSprites[boxPosition], isItemIcon);") != NULL
-           && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(sStorage->incomingBoxId, boxPosition))\n                    ApplyTcgDiscardTint(sStorage->boxMonsSprites[boxPosition], isItemIcon);") != NULL
+           && strstr(storage, "ApplyTcgDiscardTint(sStorage->boxMonsSprites[count], isItemIcon,") != NULL
+           && strstr(storage, "ApplyTcgDiscardTint(sStorage->boxMonsSprites[boxPosition], isItemIcon,") != NULL
            && strstr(storage, "RGB(31, 0, 0), RGB(31, 0, 0)") == NULL,
               "in-battle deck view applies an opaque multi-tone red tint palette only to card copies counted in the discard pile, removing their used-card transparency so the discarded art stays readable");
     }

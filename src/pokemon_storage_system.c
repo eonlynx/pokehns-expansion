@@ -886,6 +886,7 @@ static u8 GetDeckQuickSwapFailureMessage(u8 boxId);
 static void SetQuickSwapMenuStates(void);
 static const u8 *GetQuickSwapDeckDisplayName(u8 slot);
 static struct BoxPokemon *GetCursorBoxMon(void);
+static void RefreshTcgDeckItemAtlases(u8 boxId);
 
 // Misc
 static void CreateMainMenu(u8, s16 *);
@@ -3317,6 +3318,8 @@ static void Task_PokeStorageMain(u8 taskId)
         if (!ScrollToBox())
         {
             SetCurrentBox(sStorage->newCurrBoxId);
+            if (Tcg_IsModeEnabled())
+                RefreshTcgDeckItemAtlases(sStorage->newCurrBoxId);
             if (!sInPartyMenu && !IsMonBeingMoved())
             {
                 RefreshDisplayMon();
@@ -6146,14 +6149,23 @@ static void InitCursorItemIcon(void)
 static void ResetItemSpritePalettes(void)
 {
     TcgCardIcon_FreeSharedItemPalette();
+    TcgCardIcon_FreeItemAtlasPalettes();
 }
 
-static u8 GetOrCreateItemSpritePalette(u16 itemId)
+static bool8 LoadTcgItemAtlasPalettes(void)
 {
-    u8 palNum;
+    u8 atlas;
 
-    (void)itemId;
-    palNum = TcgCardIcon_GetSharedItemPalette();
+    for (atlas = 0; atlas < TCG_ITEM_ATLAS_COUNT; atlas++)
+        if (TcgCardIcon_GetItemAtlasPalette(atlas) == 0xFF)
+            return FALSE;
+    return TRUE;
+}
+
+static u8 GetOrCreateItemSpritePalette(u8 atlas)
+{
+    u8 palNum = TcgCardIcon_GetItemAtlasPalette(atlas);
+
     if (palNum == 0xFF)
         palNum = IndexOfSpritePaletteTag(PALTAG_DISPLAY_MON);
     if (palNum == 0xFF)
@@ -6162,11 +6174,12 @@ static u8 GetOrCreateItemSpritePalette(u16 itemId)
 }
 
 // Replace a box mon icon's placeholder Unown tiles/palette with the Trainer
-// card's shared-atlas item art. Returns TRUE when the icon was rewritten.
-static bool8 ApplyTcgTrainerCardBoxIcon(struct Sprite *sprite, u16 cardId)
+// card's item art remapped to its two-atlas deck palette.
+static bool8 WriteTcgTrainerCardBoxIcon(struct Sprite *sprite, u16 cardId, bool8 applyOffset)
 {
     const struct TcgCardInfo *info;
     enum Item itemId;
+    u8 atlas;
     ALIGNED(4) u8 decompBuffer[0x120];
     ALIGNED(4) u8 buffer4x4[0x200];
     u16 tileNum;
@@ -6179,16 +6192,40 @@ static bool8 ApplyTcgTrainerCardBoxIcon(struct Sprite *sprite, u16 cardId)
         return FALSE;
 
     itemId = (info->iconItemId != ITEM_NONE) ? info->iconItemId : ITEM_POKE_BALL;
+    atlas = TcgCardIcon_GetItemAtlasIndex(cardId);
     DecompressDataWithHeaderWram(GetItemIconPic(itemId), decompBuffer);
     memset(buffer4x4, 0, sizeof(buffer4x4));
     CopyItemIconPicTo4x4Buffer(decompBuffer, buffer4x4);
-    TcgCardIcon_RemapItemIconToSharedPalette(itemId, buffer4x4);
+    TcgCardIcon_RemapItemIconToAtlasPalette(itemId, buffer4x4, atlas);
     tileNum = sprite->oam.tileNum;
     CpuCopy32(buffer4x4, (void *)(OBJ_VRAM0) + tileNum * TILE_SIZE_4BPP, 0x200);
-    sprite->oam.paletteNum = GetOrCreateItemSpritePalette(itemId);
-    sprite->x += TCG_ITEM_ICON_OFFSET_X;
-    sprite->y += TCG_ITEM_ICON_OFFSET_Y;
+    sprite->oam.paletteNum = GetOrCreateItemSpritePalette(atlas);
+    if (applyOffset)
+    {
+        sprite->x += TCG_ITEM_ICON_OFFSET_X;
+        sprite->y += TCG_ITEM_ICON_OFFSET_Y;
+    }
     return TRUE;
+}
+
+static bool8 ApplyTcgTrainerCardBoxIcon(struct Sprite *sprite, u16 cardId)
+{
+    return WriteTcgTrainerCardBoxIcon(sprite, cardId, TRUE);
+}
+
+static bool8 ReapplyTcgTrainerCardBoxIcon(struct Sprite *sprite, u16 cardId)
+{
+    return WriteTcgTrainerCardBoxIcon(sprite, cardId, FALSE);
+}
+
+static void BuildTcgDeckItemAtlasesForBox(u8 boxId)
+{
+    u16 deckCards[DECK_SIZE];
+    u8 i;
+
+    for (i = 0; i < DECK_SIZE; i++)
+        deckCards[i] = GetBoxCardIdWithFallback(boxId, i);
+    TcgCardIcon_BuildDeckItemAtlases(deckCards, DECK_SIZE);
 }
 
 static void InitMonIconFields(void)
@@ -6198,7 +6235,7 @@ static void InitMonIconFields(void)
     if (Tcg_IsModeEnabled())
     {
         ResetItemSpritePalettes();
-        TcgCardIcon_GetSharedItemPalette();
+        LoadTcgItemAtlasPalettes();
     }
     else
     {
@@ -6253,18 +6290,18 @@ static u16 TcgDiscardTintTone(u8 luminance)
     return RGB(r, g, b);
 }
 
-static void BuildTcgDiscardTintPal(u16 *pal, bool32 isItemIcon)
+static void BuildTcgDiscardTintPal(u16 *pal, bool32 isItemIcon, u8 atlas)
 {
     u32 i;
 
     pal[0] = 0;
     if (isItemIcon)
     {
-        const u16 *shared = TcgCardIcon_GetSharedItemPaletteColors();
+        const u16 *itemPal = TcgCardIcon_GetItemAtlasPaletteColors(atlas);
 
         for (i = 1; i < 16; i++)
         {
-            u16 color = shared[i] & 0x7FFF;
+            u16 color = itemPal[i] & 0x7FFF;
             u32 r = color & 0x1F;
             u32 g = (color >> 5) & 0x1F;
             u32 b = (color >> 10) & 0x1F;
@@ -6280,21 +6317,28 @@ static void BuildTcgDiscardTintPal(u16 *pal, bool32 isItemIcon)
     }
 }
 
-static void ApplyTcgDiscardTint(struct Sprite *sprite, bool32 isItemIcon)
+static void ApplyTcgDiscardTint(struct Sprite *sprite, bool32 isItemIcon, u8 atlas)
 {
     u16 tintPal[16];
-    u16 tag = isItemIcon ? TAG_TCG_DISCARD_ITEM_TINT_PAL : TAG_TCG_DISCARD_TINT_PAL;
+    u16 tag;
     u8 palNum;
 
     if (sprite == NULL)
         return;
+    if (isItemIcon && atlas >= TCG_ITEM_ATLAS_COUNT)
+        atlas = 0;
+    tag = isItemIcon ? (TAG_TCG_DISCARD_ITEM_TINT_PAL + atlas) : TAG_TCG_DISCARD_TINT_PAL;
     palNum = IndexOfSpritePaletteTag(tag);
+    BuildTcgDiscardTintPal(tintPal, isItemIcon, atlas);
     if (palNum == 0xFF)
     {
-        BuildTcgDiscardTintPal(tintPal, isItemIcon);
         if (LoadSpritePaletteWithTag(tintPal, tag) == 0xFF)
             return;
         palNum = IndexOfSpritePaletteTag(tag);
+    }
+    else
+    {
+        LoadPalette(tintPal, OBJ_PLTT_ID(palNum), PLTT_SIZE_4BPP);
     }
     if (palNum != 0xFF)
     {
@@ -6415,8 +6459,9 @@ static void InitBoxMonSprites(u8 boxId)
 
     if (Tcg_IsModeEnabled())
     {
+        BuildTcgDeckItemAtlasesForBox(boxId);
         ResetItemSpritePalettes();
-        TcgCardIcon_GetSharedItemPalette();
+        LoadTcgItemAtlasPalettes();
     }
 
     count = 0;
@@ -6442,7 +6487,8 @@ static void InitBoxMonSprites(u8 boxId)
                     isItemIcon = ApplyTcgTrainerCardBoxIcon(sStorage->boxMonsSprites[count],
                         GetBoxMonDataAt(boxId, boxPosition, MON_DATA_EXP));
                     if (ShouldBoxmonSpriteBeDiscarded(boxId, boxPosition))
-                        ApplyTcgDiscardTint(sStorage->boxMonsSprites[count], isItemIcon);
+                        ApplyTcgDiscardTint(sStorage->boxMonsSprites[count], isItemIcon,
+                            TcgCardIcon_GetItemAtlasIndex((u16)(GetBoxMonDataAt(boxId, boxPosition, MON_DATA_EXP) & 0xFFFF)));
                 }
             }
             else
@@ -6452,6 +6498,31 @@ static void InitBoxMonSprites(u8 boxId)
             boxPosition++;
             count++;
         }
+    }
+}
+
+static void RefreshTcgDeckItemAtlases(u8 boxId)
+{
+    u8 i;
+
+    if (!Tcg_IsModeEnabled())
+        return;
+    BuildTcgDeckItemAtlasesForBox(boxId);
+    LoadTcgItemAtlasPalettes();
+    for (i = 0; i < DECK_SIZE; i++)
+    {
+        struct Sprite *sprite = sStorage->boxMonsSprites[i];
+        u16 cardId;
+        u8 atlas;
+
+        if (sprite == NULL)
+            continue;
+        cardId = GetBoxCardIdWithFallback(boxId, i);
+        atlas = TcgCardIcon_GetItemAtlasIndex(cardId);
+        if (!ReapplyTcgTrainerCardBoxIcon(sprite, cardId))
+            continue;
+        if (ShouldBoxmonSpriteBeDiscarded(boxId, i))
+            ApplyTcgDiscardTint(sprite, TRUE, atlas);
     }
 }
 
@@ -6481,7 +6552,8 @@ static void CreateBoxMonIconAtPos(u8 boxPosition)
             isItemIcon = ApplyTcgTrainerCardBoxIcon(sStorage->boxMonsSprites[boxPosition],
                 GetCurrentBoxMonData(boxPosition, MON_DATA_EXP));
             if (ShouldBoxmonSpriteBeDiscarded(StorageGetCurrentBox(), boxPosition))
-                ApplyTcgDiscardTint(sStorage->boxMonsSprites[boxPosition], isItemIcon);
+                ApplyTcgDiscardTint(sStorage->boxMonsSprites[boxPosition], isItemIcon,
+                    TcgCardIcon_GetItemAtlasIndex((u16)(GetCurrentBoxMonData(boxPosition, MON_DATA_EXP) & 0xFFFF)));
         }
     }
 }
@@ -6604,7 +6676,8 @@ static u8 CreateBoxMonIconsInColumn(u8 column, u16 distance, s16 speed)
                     sStorage->boxMonsSprites[boxPosition]->sScrollInDestX = xDest + TCG_ITEM_ICON_OFFSET_X;
                 }
                 if (ShouldBoxmonSpriteBeDiscarded(sStorage->incomingBoxId, boxPosition))
-                    ApplyTcgDiscardTint(sStorage->boxMonsSprites[boxPosition], isItemIcon);
+                    ApplyTcgDiscardTint(sStorage->boxMonsSprites[boxPosition], isItemIcon,
+                        TcgCardIcon_GetItemAtlasIndex((u16)(GetBoxMonDataAt(sStorage->incomingBoxId, boxPosition, MON_DATA_EXP) & 0xFFFF)));
                 iconsCreated++;
             }
         }

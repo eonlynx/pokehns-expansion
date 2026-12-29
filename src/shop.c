@@ -1530,19 +1530,28 @@ static void BuyMenuAddItemIcon(u16 item, u8 iconSlot)
     {
         u16 cardId = TCG_SHOP_ENTRY_ID(item);
         const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-        bool8 isMonIcon = (info != NULL && info->species != SPECIES_NONE);
 
-        spriteId = TcgCardIcon_CreateSprite(cardId, 0, 0, 1);
-        if (spriteId != MAX_SPRITES)
+        if (info == NULL || !TcgCard_IsTrainerLike(info))
         {
-            *spriteIdPtr = spriteId;
-            sShopData->itemIsCard[iconSlot] = TRUE;
-            // Match the Bag's centered Pokemon icon cell; item icons stay on
-            // the 24x24 cell origin so card art never overflows bottom/right.
-            gSprites[spriteId].x2 = isMonIcon ? 20 : 24;
-            gSprites[spriteId].y2 = isMonIcon ? 82 : 88;
+            bool8 isMonIcon = (info != NULL && info->species != SPECIES_NONE);
+
+            spriteId = TcgCardIcon_CreateSprite(cardId, 0, 0, 1);
+            if (spriteId != MAX_SPRITES)
+            {
+                *spriteIdPtr = spriteId;
+                sShopData->itemIsCard[iconSlot] = TRUE;
+                // Match the Bag's centered Pokemon icon cell; item icons stay on
+                // the 24x24 cell origin so card art never overflows bottom/right.
+                gSprites[spriteId].x2 = isMonIcon ? 20 : 24;
+                gSprites[spriteId].y2 = isMonIcon ? 82 : 88;
+            }
+            return;
         }
-        return;
+
+        // The shop previews one icon at a time, so Trainer card icons can use
+        // the item's own 15-color palette instead of the shared deck-atlas
+        // palette (which averages all 50 Trainer item palettes together).
+        item = (info->iconItemId != ITEM_NONE) ? info->iconItemId : ITEM_POKE_BALL;
     }
 #endif
 
