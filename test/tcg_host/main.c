@@ -9138,17 +9138,8 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
 
     if (playerSrc != NULL)
     {
-        Check(strstr(playerSrc,
-            "    else if (JOY_NEW(B_BUTTON) && Tcg_IsWildBattle())\n"
-            "    {\n"
-            "        // TCG wild battles have no RUN action slot in the four-icon menu.\n"
-            "        // B is the escape shortcut and uses the vanilla TryRunFromBattle roll,\n"
-            "        // including the LESS ESCAPES probability reduction.\n"
-            "        TryHideLastUsedBall();\n"
-            "        BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_RUN, 0);\n"
-            "        BtlController_Complete(battler);\n"
-            "    }") != NULL,
-              "TCG wild battles expose B as the run shortcut through the vanilla escape roll");
+        Check(strstr(playerSrc, "else if (JOY_NEW(B_BUTTON) && Tcg_IsWildBattle())") == NULL,
+              "TCG wild battles do not expose B as a run shortcut");
     }
 
     free(tcgSrc);
