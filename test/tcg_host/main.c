@@ -6409,6 +6409,14 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
            && strstr(tcgSrc, "COMPOUND_STRING(\"'s HP\\nwas restored!\")") != NULL
            && strstr(tcgSrc, "COMPOUND_STRING(\"'s attack\\nwas boosted by \")") != NULL,
               "TCG healing narration uses the HnS restored-HP wording");
+        Check(strstr(tcgText, "const u8 TCG_TEXT_NO_EFFECT[] = _(\"But it had no effect!\");") != NULL
+           && strstr(tcgSrc, "TcgEffect_ShowText(COMPOUND_STRING(\"But it had no effect!\"), deferred);") != NULL
+           && strstr(tcgSrc, "ptr = StringCopy(line, COMPOUND_STRING(\"It won't have any effect\\non \"));") != NULL,
+              "generic no-effect text matches the non-TCG HnS string and the targeted message matches STRINGID_NOEFFECTONTARGET");
+        Check(strstr(battleUtil, "COMPOUND_STRING(\"'s\\nKabuto Armor halved the damage!\")") != NULL
+           && strstr(battleUtil, "COMPOUND_STRING(\"'s\\nInvisible Wall blocked the damage!\")") != NULL
+           && strstr(battleUtil, "COMPOUND_STRING(\"'s Neutralizing\\nShield blocked the damage!\")") != NULL,
+              "long TCG damage-modifier messages wrap to two lines so the prompt arrow is not clipped");
     }
 
     if (playerController != NULL)
@@ -8111,6 +8119,10 @@ static void TestTcgDeterministicShinySystemInHost(void)
            && strstr(tcg, "s8 handSlot = (s8)(Random() % 5);") != NULL
            && strstr(tcg, "if (basicIdx > 0)") == NULL,
               "opening hands keep a natural Basic in hand and use a random slot when repairing, instead of forcing Basic to slot 0");
+        Check(tcg != NULL
+           && strstr(tcg, "ptr = StringCopy(line, COMPOUND_STRING(\"It won't have any effect\\non \"));") != NULL
+           && strstr(tcg, "*ptr++ = CHAR_EXCL_MARK;") != NULL,
+              "the TCG no-effect message uses the non-TCG wording and wraps before the target name so the exclamation mark and A-press arrow stay inside the battle textbox");
         Check(tcgMon != NULL
            && strstr(tcgMon, "isShiny = TcgShiny_IsCardShinyRevealed(cardId) ? TRUE : FALSE;") != NULL
            && strstr(tcgMon, "isShiny = TcgShiny_IsCardShiny(cardId) ? TRUE : FALSE;") != NULL

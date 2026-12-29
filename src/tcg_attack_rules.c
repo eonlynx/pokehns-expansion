@@ -1436,7 +1436,7 @@ static void RulePostDamageActive(const struct TcgAttackRule *rule, u8 atk, u8 de
     if (dmg > 0)
     {
         RuleDamageActive(def, dmg);
-        TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING(" took the hit!"), TRUE);
+        TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING(" took\nthe hit!"), TRUE);
     }
     if (rule->pp[3] == 1 || (rule->pp[3] == 2 && TcgCoinFlipDeferred()))
         RulePostDiscardFoeEnergy(&(struct TcgAttackRule){ .pp = { TCG_COND_ALWAYS, 1 } }, atk, def);
@@ -1467,7 +1467,7 @@ static void RulePostCopyFoeAttack(const struct TcgAttackRule *rule, u8 atk, u8 d
     if (dmg < rule->pp[1])
         dmg = rule->pp[1];
     RuleDamageActive(def, dmg);
-    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING(" was hit back!"), TRUE);
+    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING(" was\nhit back!"), TRUE);
 }
 
 static void RulePostMysteryAttack(u8 atk, u8 def)
@@ -1575,8 +1575,8 @@ static void RulePostSearchDeck(const struct TcgAttackRule *rule, u8 atk)
     if ((toBench && benchSlot == 0xFF)
      || (rule->pp[3] == 1 && RuleHandCount(side) >= TCG_HAND_MAX))
     {
-        // Search/bench cards have no field target to name; never report the
-        // failure as "It had no effect on <attacker>!".
+        // Search/bench cards have no field target to name; use the generic
+        // non-TCG "But it had no effect!" fallback.
         TcgEffect_ShowNoEffect(side, 0xFF, TRUE);
         return;
     }

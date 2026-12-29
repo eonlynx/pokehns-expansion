@@ -8336,7 +8336,7 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
             {
                 dmg += 30; // Primeape: Frenzy
                 if (!ctx->aiCalc)
-                    TcgEffect_ShowStatus(atkSide, 0, COMPOUND_STRING("'s Frenzy added 30 damage!"), TRUE);
+                    TcgEffect_ShowStatus(atkSide, 0, COMPOUND_STRING("'s Frenzy\nadded 30 damage!"), TRUE);
             }
 
             // Prehistoric Dream: all of the side's Fossil Pokémon gain +10.
@@ -8347,7 +8347,7 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
             {
                 dmg += gTcgBattleState.fossilBonus[atkSide];
                 if (!ctx->aiCalc)
-                    TcgEffect_ShowStatus(atkSide, 0, COMPOUND_STRING("'s Prehistoric Dream added damage!"), TRUE);
+                    TcgEffect_ShowStatus(atkSide, 0, COMPOUND_STRING("'s\nPrehistoric Dream added damage!"), TRUE);
             }
         }
         if (infoDef != NULL)
@@ -8361,11 +8361,11 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
                 {
                     dmg = 0; // Haunter: Transparency (heads prevents damage)
                     if (!ctx->aiCalc)
-                        TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Transparency blocked the attack!"), TRUE);
+                        TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s\nTransparency blocked the attack!"), TRUE);
                 }
                 else if (!ctx->aiCalc)
                 {
-                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Transparency failed!"), TRUE);
+                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s\nTransparency failed!"), TRUE);
                 }
             }
             else if (TcgChallenges_GetCardPowerId(infoDef) == 5 && dmg > 0 && !ctx->aiCalc)
@@ -8378,7 +8378,7 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
             {
                 dmg /= 2; // Kabuto: Kabuto Armor
                 if (!ctx->aiCalc)
-                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Kabuto Armor halved the damage!"), TRUE);
+                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s\nKabuto Armor halved the damage!"), TRUE);
             }
             else if (TcgSlotEffectiveType(defSide, 0) == ENERGY_DARKNESS
                   && TcgSideHasPowerOnField(defSide, 51))
@@ -8388,20 +8388,20 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
                 if (dmg < 0)
                     dmg = 0;
                 if (!ctx->aiCalc && reduce > 0)
-                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Darkness Veil reduced damage!"), TRUE);
+                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s\nDarkness Veil reduced damage!"), TRUE);
             }
             else if (TcgChallenges_GetCardPowerId(infoDef) == 47 && dmg >= 30)
             {
                 dmg = 0; // Mr. Mime: Invisible Wall
                 if (!ctx->aiCalc)
-                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Invisible Wall blocked the damage!"), TRUE);
+                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s\nInvisible Wall blocked the damage!"), TRUE);
             }
             else if (TcgChallenges_GetCardPowerId(infoDef) == 49 && infoAtk != NULL
                   && (infoAtk->cardType == CARD_TYPE_POKEMON_STAGE1 || infoAtk->cardType == CARD_TYPE_POKEMON_STAGE2))
             {
                 dmg = 0; // Mew: Neutralizing Shield
                 if (!ctx->aiCalc)
-                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Neutralizing Shield blocked the damage!"), TRUE);
+                    TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Neutralizing\nShield blocked the damage!"), TRUE);
             }
 
             // Machamp: Strikes Back. Counter damage is applied once the real
@@ -8412,7 +8412,7 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
                 counterHp = (counterHp > 10) ? counterHp - 10 : 0;
                 gBattleMons[ctx->battlerAtk].hp = counterHp;
                 TcgCard_SetHp(GetBattlerMon(ctx->battlerAtk), counterHp);
-                TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Strikes Back dealt 10 damage!"), TRUE);
+                TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s\nStrikes Back dealt 10 damage!"), TRUE);
             }
         }
 
@@ -8425,7 +8425,7 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
                 dmg = 0;
             if (!ctx->aiCalc)
                 TcgEffect_ShowStatus(GetBattlerSide(ctx->battlerDef), 0,
-                    COMPOUND_STRING("'s Defender reduced the damage!"), TRUE);
+                    COMPOUND_STRING("'s\nDefender reduced the damage!"), TRUE);
         }
 
         // H4.5 Light Screen: halve the next attack damage rounded down to 10.
@@ -8436,7 +8436,7 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
             {
                 gTcgBattleState.halveNextDamage[ctx->battlerDef] = 0;
                 TcgEffect_ShowStatus(GetBattlerSide(ctx->battlerDef), 0,
-                    COMPOUND_STRING("'s Light Screen halved the damage!"), TRUE);
+                    COMPOUND_STRING("'s\nLight Screen halved the damage!"), TRUE);
             }
         }
     }

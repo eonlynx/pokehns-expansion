@@ -6884,7 +6884,7 @@ void TcgEffect_ShowEnergyDiscard(u8 side, u8 slot, u8 count, bool8 deferred)
 
     TcgEffect_GetSlotNickname(side, slot, line);
     ptr = line + StringLength(line);
-    ptr = StringCopy(ptr, COMPOUND_STRING(" discarded "));
+    ptr = StringCopy(ptr, COMPOUND_STRING(" discarded\n"));
     ptr = TcgEffect_AppendNumber(ptr, count);
     ptr = StringCopy(ptr, COMPOUND_STRING(" Energy!"));
     *ptr = EOS;
@@ -6898,7 +6898,7 @@ void TcgEffect_ShowEnergyAttach(u8 side, u8 slot, u8 count, bool8 deferred)
 
     TcgEffect_GetSlotNickname(side, slot, line);
     ptr = line + StringLength(line);
-    ptr = StringCopy(ptr, COMPOUND_STRING(" attached "));
+    ptr = StringCopy(ptr, COMPOUND_STRING(" attached\n"));
     ptr = TcgEffect_AppendNumber(ptr, count);
     ptr = StringCopy(ptr, COMPOUND_STRING(" Energy!"));
     *ptr = EOS;
@@ -6912,7 +6912,7 @@ void TcgEffect_ShowBenchDamage(u8 side, u8 slot, u16 amount, bool8 deferred)
 
     TcgEffect_GetSlotNickname(side, slot, line);
     ptr = line + StringLength(line);
-    ptr = StringCopy(ptr, COMPOUND_STRING(" took "));
+    ptr = StringCopy(ptr, COMPOUND_STRING(" took\n"));
     ptr = TcgEffect_AppendNumber(ptr, amount);
     ptr = StringCopy(ptr, COMPOUND_STRING(" damage!"));
     *ptr = EOS;
@@ -6926,7 +6926,7 @@ void TcgEffect_ShowSwitch(u8 side, u8 slot, bool8 deferred)
 
     TcgEffect_GetSlotNickname(side, slot, line);
     ptr = line + StringLength(line);
-    ptr = StringCopy(ptr, COMPOUND_STRING(" was dragged out!"));
+    ptr = StringCopy(ptr, COMPOUND_STRING(" was\ndragged out!"));
     *ptr = EOS;
     TcgEffect_ShowText(line, deferred);
 }
@@ -6938,7 +6938,7 @@ void TcgEffect_ShowProtection(u8 side, u8 slot, bool8 deferred)
 
     TcgEffect_GetSlotNickname(side, slot, line);
     ptr = line + StringLength(line);
-    ptr = StringCopy(ptr, COMPOUND_STRING(" is protected from attacks!"));
+    ptr = StringCopy(ptr, COMPOUND_STRING(" is\nprotected from attacks!"));
     *ptr = EOS;
     TcgEffect_ShowText(line, deferred);
 }
@@ -6950,7 +6950,7 @@ void TcgEffect_ShowDisable(u8 side, u8 slot, bool8 deferred)
 
     TcgEffect_GetSlotNickname(side, slot, line);
     ptr = line + StringLength(line);
-    ptr = StringCopy(ptr, COMPOUND_STRING("'s attack was disabled!"));
+    ptr = StringCopy(ptr, COMPOUND_STRING("'s attack\nwas disabled!"));
     *ptr = EOS;
     TcgEffect_ShowText(line, deferred);
 }
@@ -6974,7 +6974,7 @@ void TcgEffect_ShowSelfDamage(u8 side, u8 slot, u16 amount, bool8 deferred)
 
     TcgEffect_GetSlotNickname(side, slot, line);
     ptr = line + StringLength(line);
-    ptr = StringCopy(ptr, COMPOUND_STRING(" took "));
+    ptr = StringCopy(ptr, COMPOUND_STRING(" took\n"));
     ptr = TcgEffect_AppendNumber(ptr, amount);
     ptr = StringCopy(ptr, COMPOUND_STRING(" recoil damage!"));
     *ptr = EOS;
@@ -7019,11 +7019,14 @@ void TcgEffect_ShowNoEffect(u8 side, u8 slot, bool8 deferred)
     TcgMessage_GetSlotNameMid(side, slot, name);
     if (name[0] == EOS)
     {
-        TcgEffect_ShowText(COMPOUND_STRING("It had no effect!"), deferred);
+        TcgEffect_ShowText(COMPOUND_STRING("But it had no effect!"), deferred);
         return;
     }
 
-    ptr = StringCopy(line, COMPOUND_STRING("It had no effect on "));
+    // Match non-TCG STRINGID_NOEFFECTONTARGET wording and wrap it under the
+    // 26-tile battle message width so the final '!' and the A-press down
+    // arrow are not clipped off the right edge.
+    ptr = StringCopy(line, COMPOUND_STRING("It won't have any effect\non "));
     ptr = StringCopy(ptr, name);
     *ptr++ = CHAR_EXCL_MARK;
     *ptr = EOS;
