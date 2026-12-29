@@ -8,7 +8,10 @@
 #include "tcg_message.h"
 #include "tcg_visual.h"
 #include "tcg_attack_rules.h"
+#include "tcg_challenges.h"
 #include "tcg_message.h"
+#include "challenge_menu.h"
+#include "randomizer.h"
 #include "tcg_bench_ui.h"
 #include "item.h"
 #include "main.h"
@@ -55,6 +58,11 @@
 STATIC_ASSERT(TCG_DEFAULT_DECK_PAGE_SIZE == TOTAL_BOXES_COUNT, DefaultDeckPageMatchesBoxes);
 
 EWRAM_DATA struct TcgBattleState gTcgBattleState = {0};
+
+u32 TcgChallenges_GetRandomizerSeed(void)
+{
+    return GetRandomizerSeed();
+}
 
 static EWRAM_DATA u8 sTcgDefeatedWildName[POKEMON_NAME_LENGTH + 1];
 static EWRAM_DATA bool8 sTcgWildVictoryShown;
@@ -556,6 +564,27 @@ u16 CountCardIdInDeck(const struct TcgDeck *deck, u16 cardId)
     return count;
 }
 
+static bool8 TcgChallengeCardAllowedInDeck(const struct TcgCardInfo *info)
+{
+    struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
+
+    if (!Tcg_IsModeEnabled() || info == NULL || info->species == SPECIES_NONE)
+        return TRUE;
+
+    // FRONTIER BANS (BAN is stored as 0, matching the non-TCG option polarity).
+    if (cs->tx_Features_FrontierBans == 0
+     && gSpeciesInfo[GET_BASE_SPECIES_ID(info->species)].isFrontierBanned)
+        return FALSE;
+
+    // ONE TYPE ONLY applies to every Pokemon card in the recipe; Trainers stay
+    // legal because they have no species.
+    if (IsOneTypeChallengeActive()
+     && !DoesSpeciesPassOneTypeChallenge(info->species))
+        return FALSE;
+
+    return TRUE;
+}
+
 static bool8 ValidateDeckCards(const u16 *cards)
 {
     if (cards == NULL)
@@ -597,6 +626,8 @@ static bool8 ValidateDeckCards(const u16 *cards)
 
         const struct TcgCardInfo *info = GetTcgCardInfo(cid);
         if (!info)
+            return FALSE;
+        if (!TcgChallengeCardAllowedInDeck(info))
             return FALSE;
 
         // Check bag quantity
@@ -2141,6 +2172,17 @@ void InitTcgBattleState(void)
 
         gTcgBattleState.playerPrizeTarget = 1;
         gTcgBattleState.opponentPrizeTarget = 3;
+    }
+
+    if (Tcg_IsModeEnabled())
+    {
+        // PARTY LIMIT maps to the TCG win condition: both sides need at most
+        // the configured number of prize points.
+        u8 prizeCap = TcgChallenges_GetPrizeTargetCap();
+        if (gTcgBattleState.playerPrizeTarget > prizeCap)
+            gTcgBattleState.playerPrizeTarget = prizeCap;
+        if (gTcgBattleState.opponentPrizeTarget > prizeCap)
+            gTcgBattleState.opponentPrizeTarget = prizeCap;
     }
 
     gTcgBattleState.nextGeneratedEnergyType[B_SIDE_OPPONENT] =

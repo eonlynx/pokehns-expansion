@@ -502,9 +502,18 @@ static bool32 HandleEndTurnPoison(enum BattlerId battler)
             u16 damage = 10;
             if (gTcgBattleState.poisonMistTurns > 0)
                 damage = 20;
-            SetPassiveDamageAmount(battler, damage);
-            BattleScriptExecute(BattleScript_PoisonTurnDmg);
-            effect = TRUE;
+            // SURVIVE POISON: the player's Active never drops below 1 HP from
+            // the TCG between-turns poison checkup.
+            if (gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive
+             && GetBattlerSide(battler) == B_SIDE_PLAYER
+             && damage >= gBattleMons[battler].hp)
+                damage = (gBattleMons[battler].hp > 1) ? gBattleMons[battler].hp - 1 : 0;
+            if (damage > 0)
+            {
+                SetPassiveDamageAmount(battler, damage);
+                BattleScriptExecute(BattleScript_PoisonTurnDmg);
+                effect = TRUE;
+            }
         }
 
         if (battler == gBattlersCount - 1 && gTcgBattleState.poisonMistTurns > 0)

@@ -54,6 +54,7 @@
 #define TCG_EVOLVE_SAME_TURN            4
 #define TCG_EVOLVE_ALREADY_EVOLVED      5
 #define TCG_EVOLVE_POWER_BLOCKED        6
+#define TCG_EVOLVE_LIMIT_BLOCKED        7
 
 enum TcgCardType {
     CARD_TYPE_POKEMON_BASIC,

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "tcg.h"
+#include "tcg_challenges.h"
 #include "tcg_world.h"
 #include "data/tcg_hns_world.h"
 
@@ -109,6 +110,7 @@ u8 TcgWorld_GetShopCardCount(u8 tier)
 u16 TcgWorld_GetCardPrice(u16 cardId)
 {
     const struct TcgCardInfo *info;
+    u32 price;
 
     if (cardId == 0 || cardId > TCG_WORLD_GEN1_CARD_MAX)
         return 0;
@@ -120,16 +122,25 @@ u16 TcgWorld_GetCardPrice(u16 cardId)
     switch (info->cardType)
     {
     case CARD_TYPE_POKEMON_BASIC:
-        return 200 + info->maxHp + (cardId % 5) * 25;
+        price = 200 + info->maxHp + (cardId % 5) * 25;
+        break;
     case CARD_TYPE_POKEMON_STAGE1:
-        return 300 + info->maxHp + (cardId % 5) * 25;
+        price = 300 + info->maxHp + (cardId % 5) * 25;
+        break;
     case CARD_TYPE_POKEMON_STAGE2:
-        return 450 + info->maxHp + (cardId % 5) * 25;
+        price = 450 + info->maxHp + (cardId % 5) * 25;
+        break;
     case CARD_TYPE_TRAINER_ITEM:
-        return 150 + (cardId % 7) * 25;
+        price = 150 + (cardId % 7) * 25;
+        break;
     default:
-        return 250 + (cardId % 7) * 50;
+        price = 250 + (cardId % 7) * 50;
+        break;
     }
+
+    // ULTRA EXPENSIVE!: applies to the TCG card shop as well as packs.
+    price *= TcgChallenges_GetShopPriceMultiplier();
+    return (price > 0xFFFF) ? 0xFFFF : (u16)price;
 }
 
 u8 TcgWorld_GetPackCount(void)
@@ -153,9 +164,12 @@ u8 TcgWorld_GetPackSetCode(u8 packId)
 
 u16 TcgWorld_GetPackPrice(u8 packId)
 {
+    u32 price;
+
     if (packId >= TCG_WORLD_PACK_COUNT)
         return 0;
-    return sTcgPackPrices[packId];
+    price = (u32)sTcgPackPrices[packId] * TcgChallenges_GetShopPriceMultiplier();
+    return (price > 0xFFFF) ? 0xFFFF : (u16)price;
 }
 
 u8 TcgWorld_IsPackUnlocked(u8 packId, u32 progressFlags)

@@ -15361,12 +15361,31 @@ void BS_TryGiveDroppedItems(void)
 
         for (i = 0; i < 1 + IsDoubleBattle(); i++)
         {
-            gLastUsedItem = gBattleMons[battlers[i]].item;
+            if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+            {
+                // TCG clears held items from the BattlePokemon projection for
+                // card battles; the wild mon in gParties still carries the
+                // original item that ITEM DROP must read.
+                struct Pokemon *wildMon = GetBattlerMon(battlers[i]);
+                gLastUsedItem = (wildMon != NULL)
+                    ? GetMonData(wildMon, MON_DATA_HELD_ITEM) : ITEM_NONE;
+            }
+            else
+            {
+                gLastUsedItem = gBattleMons[battlers[i]].item;
+            }
             if (gLastUsedItem != ITEM_NONE)
             {
                 TCG_LOG("[TCG-WILDEND] dropItem tcg=%d slot=%d item=%d",
                         (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0, i, gLastUsedItem);
                 gBattleMons[battlers[i]].item = ITEM_NONE;
+                if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+                {
+                    struct Pokemon *wildMon = GetBattlerMon(battlers[i]);
+                    u16 zeroItem = ITEM_NONE;
+                    if (wildMon != NULL)
+                        SetMonData(wildMon, MON_DATA_HELD_ITEM, &zeroItem);
+                }
                 if (AddBagItem(gLastUsedItem, 1))
                     BattleScriptCall(BattleScript_DroppedItemObtained);
                 else

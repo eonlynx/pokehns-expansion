@@ -5,6 +5,7 @@
 #include "tcg_visual.h"
 #include "tcg_flow.h"
 #include "tcg_trainer_rules.h"
+#include "tcg_challenges.h"
 #include "tcg_turn.h"
 #include "pokemon.h"
 #include "battle.h"
@@ -1478,7 +1479,10 @@ bool8 ExecuteOpponentTrainerCardEffect(u16 cardId)
                 {
                     u16 handCard = gTcgBattleState.opponentHand[h];
                     const struct TcgCardInfo *evoInfo = GetTcgCardInfo(handCard);
-                    if (evoInfo == NULL || evoInfo->cardType != CARD_TYPE_POKEMON_STAGE2 || evoInfo->preEvoSpecies != stage1Species)
+                    if (evoInfo == NULL
+                     || evoInfo->cardType != CARD_TYPE_POKEMON_STAGE2
+                     || evoInfo->preEvoSpecies != stage1Species
+                     || !TcgChallenges_CanEvolveCard(evoInfo))
                         continue;
                     for (u32 k = h; k + 1 < gTcgBattleState.opponentHandCount; k++)
                         gTcgBattleState.opponentHand[k] = gTcgBattleState.opponentHand[k + 1];
@@ -2103,7 +2107,8 @@ bool8 ExecuteTrainerCardEffect(u16 cardId, u8 battler, u8 targetSlot)
                         const struct TcgCardInfo *evoInfo = GetTcgCardInfo(handCard);
                         if (evoInfo == NULL
                          || evoInfo->cardType != CARD_TYPE_POKEMON_STAGE2
-                         || evoInfo->preEvoSpecies != stage1Species)
+                         || evoInfo->preEvoSpecies != stage1Species
+                         || !TcgChallenges_CanEvolveCard(evoInfo))
                             continue;
 
                         TcgHand_RemoveAt(h);

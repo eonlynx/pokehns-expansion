@@ -5,6 +5,7 @@
 #include "global.h"
 #include "battle.h"
 #include "tcg.h"
+#include "tcg_challenges.h"
 #include "tcg_bench_ui.h"
 #include "tcg_hand.h"
 #include "tcg_field.h"
@@ -70,6 +71,7 @@ static void Check(bool condition, const char *message)
 static struct TcgBattleState sStateStorage;
 static struct SaveBlock3 sSaveBlock3;
 struct SaveBlock3 *gSaveBlock3Ptr = &sSaveBlock3;
+u32 TcgChallenges_GetRandomizerSeed(void) { return 0x54434731u; }
 const u16 gTcgCardCount = NUM_TCG_CARDS;
 struct TcgBattleState gTcgBattleState;
 struct Pokemon gParties[4][PARTY_SIZE];
@@ -5521,7 +5523,8 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(nurseScript, "msgbox gText_WouldYouLikeToRestYourPkmn, MSGBOX_YESNO") != NULL
        && strstr(nurseScript, "special HealPlayerParty") != NULL,
           "vanilla nurse healing stays untouched outside TCG mode and routes TCG saves to the quick-swap nurse");
-    Check(strstr(sharedSrc, "TcgHns_EventScript_PkmnCenterNurse::\nTcgHns_EventScript_PkmnCenterNurse_Ask::\n\tgoto_if_set FLAG_EVEN_FASTER_JOY, TcgHns_EventScript_PkmnCenterNurse_AskFast\n\tmessage TcgHns_Text_NurseQuickSwapAsk\n\twaitmessage\n\tgoto TcgHns_EventScript_PkmnCenterNurse_OpenMenu\n\nTcgHns_EventScript_PkmnCenterNurse_AskFast::\n\tmessage TcgHns_Text_NurseQuickSwapAskFast\n\twaitmessage\n\nTcgHns_EventScript_PkmnCenterNurse_OpenMenu::\n\tcallnative TcgHns_Script_OpenNurseQuickSwapMenu\n\tgoto_if_eq VAR_RESULT, MULTI_B_PRESSED, TcgHns_EventScript_PkmnCenterNurse_Goodbye") != NULL
+    Check(strstr(sharedSrc, "TcgHns_EventScript_PkmnCenterNurse::\n\tcallnative TcgHns_Script_IsPokecenterBlocked\n\tgoto_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_PkmnCenterNurse_Blocked\nTcgHns_EventScript_PkmnCenterNurse_Ask::\n\tgoto_if_set FLAG_EVEN_FASTER_JOY, TcgHns_EventScript_PkmnCenterNurse_AskFast\n\tmessage TcgHns_Text_NurseQuickSwapAsk\n\twaitmessage\n\tgoto TcgHns_EventScript_PkmnCenterNurse_OpenMenu\n\nTcgHns_EventScript_PkmnCenterNurse_AskFast::\n\tmessage TcgHns_Text_NurseQuickSwapAskFast\n\twaitmessage\n\nTcgHns_EventScript_PkmnCenterNurse_OpenMenu::\n\tcallnative TcgHns_Script_OpenNurseQuickSwapMenu\n\tgoto_if_eq VAR_RESULT, MULTI_B_PRESSED, TcgHns_EventScript_PkmnCenterNurse_Goodbye") != NULL
+       && strstr(sharedSrc, "TcgHns_EventScript_PkmnCenterNurse_Blocked::\n\tmsgbox TcgHns_Text_NurseBlocked, MSGBOX_DEFAULT") != NULL
        && strstr(sharedSrc, "TcgHns_Text_NurseQuickSwapAskFast:\n\t.string \"Which QUICK SWAP deck should be\\n\"\n\t.string \"your current deck?$\"") != NULL
        && strstr(sharedSrc, "callnative TcgHns_Script_SetQuickSwapCurrent\n\tgoto_if_eq VAR_RESULT, FALSE, TcgHns_EventScript_PkmnCenterNurse_Empty\n\tgoto TcgHns_EventScript_PkmnCenterNurse_Heal") != NULL
        && strstr(sharedSrc, "TcgHns_EventScript_PkmnCenterNurse_Heal::\n\tgoto_if_set FLAG_EVEN_FASTER_JOY, TcgHns_EventScript_PkmnCenterNurse_HealFast\n\tmessage TcgHns_Text_NurseQuickSwapTake\n\twaitmessage\n\tincrementgamestat GAME_STAT_USED_POKECENTER") != NULL
@@ -6881,6 +6884,87 @@ static void TestNonTcgIsolationRegressionsInHost(void)
     free(reshow);
 }
 
+static void TestTcgChallengeRulesInHost(void)
+{
+    struct SaveBlock3 saved = sSaveBlock3;
+    struct ChallengeSettings *cs = &sSaveBlock3.challengeSettings;
+    struct TcgCardInfo info;
+    const struct TcgCardInfo *bulbasaur;
+    u8 typeA, typeB, weaknessA, weaknessB;
+
+    memset(&sSaveBlock3, 0, sizeof(sSaveBlock3));
+    Tcg_EnsureSaveData();
+    TcgMode_SetEnabled(TRUE);
+    bulbasaur = GetTcgCardInfo(CARD_BULBASAUR_LV12);
+    Check(Tcg_IsModeEnabled() && bulbasaur != NULL,
+          "challenge rule test enables TCG mode with a real card lookup");
+
+    cs->tx_Random_Type = 1;
+    typeA = TcgChallenges_GetCardEnergyType(bulbasaur);
+    typeB = TcgChallenges_GetCardEnergyType(bulbasaur);
+    Check(typeA == typeB && typeA < NUM_ENERGY_TYPES,
+          "randomized card energy type is deterministic per card ID and stays in range");
+
+    cs->tx_Random_TypeEffectiveness = 1;
+    weaknessA = TcgChallenges_GetCardWeaknessType(bulbasaur);
+    weaknessB = TcgChallenges_GetCardWeaknessType(bulbasaur);
+    Check(weaknessA == weaknessB && weaknessA < NUM_ENERGY_TYPES,
+          "randomized card weakness is deterministic per card ID and stays in range");
+
+    memset(&info, 0, sizeof(info));
+    info.cardType = CARD_TYPE_POKEMON_STAGE2;
+    cs->tx_Challenges_EvoLimit = 1;
+    Check(!TcgChallenges_CanEvolveCard(&info) && !TcgChallenges_CanUsePokemonBreeder(),
+          "EVO LIMIT FIRST blocks Stage 2 evolution and Pokemon Breeder");
+    info.cardType = CARD_TYPE_POKEMON_STAGE1;
+    Check(TcgChallenges_CanEvolveCard(&info),
+          "EVO LIMIT FIRST still allows Basic to Stage 1 evolution");
+    cs->tx_Challenges_EvoLimit = 2;
+    Check(!TcgChallenges_CanEvolveCard(&info),
+          "EVO LIMIT ALL blocks Stage 1 evolution as well");
+    cs->tx_Challenges_EvoLimit = 0;
+    Check(TcgChallenges_CanEvolveCard(&info) && TcgChallenges_CanUsePokemonBreeder(),
+          "EVO LIMIT OFF restores normal evolution and Pokemon Breeder");
+
+    cs->tx_Challenges_PartyLimit = 3;
+    Check(TcgChallenges_GetPrizeTargetCap() == 3,
+          "PARTY LIMIT 3 maps to a three-prize target cap in TCG");
+    cs->tx_Challenges_PartyLimit = 5;
+    Check(TcgChallenges_GetPrizeTargetCap() == 1,
+          "PARTY LIMIT 1 maps to a one-prize target cap in TCG");
+    cs->tx_Challenges_PartyLimit = 0;
+    Check(TcgChallenges_GetPrizeTargetCap() == PARTY_SIZE,
+          "PARTY LIMIT OFF leaves the TCG prize cap at the full party size");
+
+    cs->tx_Challenges_Expensive = 0;
+    Check(TcgChallenges_GetShopPriceMultiplier() == 1, "ULTRA EXPENSIVE OFF is x1 in TCG");
+    cs->tx_Challenges_Expensive = 2;
+    Check(TcgChallenges_GetShopPriceMultiplier() == 10, "ULTRA EXPENSIVE x10 scales TCG shop prices");
+    cs->tx_Challenges_Expensive = 3;
+    Check(TcgChallenges_GetShopPriceMultiplier() == 50, "ULTRA EXPENSIVE x50 scales TCG shop prices");
+
+    info.cardType = CARD_TYPE_TRAINER_ITEM;
+    cs->tx_Challenges_NoItemPlayer = 1;
+    cs->tx_Challenges_NoItemTrainer = 0;
+    Check(!TcgChallenges_CanUseTrainerItem(B_SIDE_PLAYER, &info)
+       && TcgChallenges_CanUseTrainerItem(B_SIDE_OPPONENT, &info),
+          "PLAYER ITEMS blocks only the player's Trainer Item cards in TCG");
+    cs->tx_Challenges_NoItemPlayer = 0;
+    cs->tx_Challenges_NoItemTrainer = 1;
+    Check(TcgChallenges_CanUseTrainerItem(B_SIDE_PLAYER, &info)
+       && !TcgChallenges_CanUseTrainerItem(B_SIDE_OPPONENT, &info),
+          "TRAINER ITEMS blocks only the opponent's Trainer Item cards in TCG");
+    info.cardType = CARD_TYPE_TRAINER_SUPPORTER;
+    Check(TcgChallenges_CanUseTrainerItem(B_SIDE_OPPONENT, &info),
+          "item challenge restrictions leave Supporter cards playable");
+
+    TcgMode_SetEnabled(FALSE);
+    cs->tx_Random_Type = 1;
+    Check(TcgChallenges_GetCardEnergyType(bulbasaur) == bulbasaur->energyType,
+          "challenge card randomizers are inert when TCG mode is disabled");
+    sSaveBlock3 = saved;
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -6925,6 +7009,7 @@ int main(void)
     RUN_TEST(TestTcgDeckPcSelectQuantityInHost);
     RUN_TEST(TestTcgBinderSortAndMoveInHost);
     RUN_TEST(TestNonTcgIsolationRegressionsInHost);
+    RUN_TEST(TestTcgChallengeRulesInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

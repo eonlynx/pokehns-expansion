@@ -3369,6 +3369,9 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
                 case TCG_EVOLVE_POWER_BLOCKED:
                     TcgFieldSelection_ShowErrorAndPrompt(TCG_TEXT_EVOLVE_POWER_BLOCKED);
                     break;
+                case TCG_EVOLVE_LIMIT_BLOCKED:
+                    TcgFieldSelection_ShowErrorAndPrompt(TCG_TEXT_EVOLVE_LIMIT_BLOCKED);
+                    break;
                 case TCG_EVOLVE_NO_TARGET:
                     if (slot > 0 && !TcgPlayer_BenchSlotAlive(slot))
                         TcgFieldSelection_ShowErrorAndPrompt(TCG_TEXT_BENCH_EMPTY);

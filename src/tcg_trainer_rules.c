@@ -1,6 +1,7 @@
 #include "global.h"
 #include "tcg_trainer_rules.h"
 #include "tcg.h"
+#include "tcg_challenges.h"
 #include "tcg_hand.h"
 #include "tcg_message.h"
 #include "battle.h"
@@ -348,7 +349,8 @@ static bool8 RuleHandHasStage2ForBasic(u8 side, u16 basicSpecies)
         const struct TcgCardInfo *evo = GetTcgCardInfo(RuleHandCard(side, i));
         if (evo != NULL
          && evo->cardType == CARD_TYPE_POKEMON_STAGE2
-         && evo->preEvoSpecies == stage1)
+         && evo->preEvoSpecies == stage1
+         && TcgChallenges_CanEvolveCard(evo))
             return TRUE;
     }
     return FALSE;
@@ -357,6 +359,9 @@ static bool8 RuleHandHasStage2ForBasic(u8 side, u16 basicSpecies)
 static bool8 RuleCanUseBreeder(u8 side)
 {
     u8 trainer = RuleTrainerForSide(side);
+
+    if (!TcgChallenges_CanUsePokemonBreeder())
+        return FALSE;
 
     // Aerodactyl: Prehistoric Power blocks Evolution while it is Active.
     if (TcgSideActiveHasPower(side ^ 1, 35))
@@ -877,6 +882,8 @@ bool8 TcgTrainerRules_CanUse(u16 cardId, u8 side)
 
     if (rule == NULL)
         return FALSE;
+    if (!TcgChallenges_CanUseTrainerItem(side, info))
+        return FALSE;
     if (TcgTrainerRules_IsFirstTurnSupporterBlock(cardId, side))
         return FALSE;
     // H4.5 Headache/Spookify: Trainer cards are locked for the foe's turn.
@@ -908,6 +915,9 @@ const u8 *TcgTrainerRules_GetFailureText(u16 cardId, u8 side)
     if (info == NULL
      || (info->cardType != CARD_TYPE_TRAINER_ITEM
       && info->cardType != CARD_TYPE_TRAINER_SUPPORTER))
+        return TCG_TEXT_TRAINER_GENERIC;
+
+    if (!TcgChallenges_CanUseTrainerItem(side, info))
         return TCG_TEXT_TRAINER_GENERIC;
 
     if (TcgTrainerRules_IsFirstTurnSupporterBlock(cardId, side))

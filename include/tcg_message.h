@@ -192,6 +192,7 @@ extern const u8 TCG_TEXT_EVOLVE_FIRST_TURN[];
 extern const u8 TCG_TEXT_EVOLVE_SAME_TURN[];
 extern const u8 TCG_TEXT_EVOLVE_ALREADY[];
 extern const u8 TCG_TEXT_EVOLVE_POWER_BLOCKED[];
+extern const u8 TCG_TEXT_EVOLVE_LIMIT_BLOCKED[];
 
 // --- Shared formatters -------------------------------------------------------
 // These are the single source for name/prefix formatting across the battle

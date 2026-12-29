@@ -45,6 +45,7 @@
 #include "test/battle.h"
 #include "test/test_runner_battle.h"
 #include "tcg.h"
+#include "tcg_challenges.h"
 #include "tcg_field.h"
 #include "tcg_hand.h"
 #include "tcg_turn.h"
@@ -808,7 +809,8 @@ static bool8 OpponentHandHasEvolutionFor(u16 species)
         const struct TcgCardInfo *info = GetTcgCardInfo(gTcgBattleState.opponentHand[i]);
         if (info != NULL
          && (info->cardType == CARD_TYPE_POKEMON_STAGE1 || info->cardType == CARD_TYPE_POKEMON_STAGE2)
-         && info->preEvoSpecies == species)
+         && info->preEvoSpecies == species
+         && TcgChallenges_CanEvolveCard(info))
             return TRUE;
     }
     return FALSE;
@@ -821,7 +823,8 @@ static bool8 OpponentDeckHasEvolutionFor(u16 species)
         const struct TcgCardInfo *info = GetTcgCardInfo(gTcgBattleState.opponentDeckRemaining[i]);
         if (info != NULL
          && (info->cardType == CARD_TYPE_POKEMON_STAGE1 || info->cardType == CARD_TYPE_POKEMON_STAGE2)
-         && info->preEvoSpecies == species)
+         && info->preEvoSpecies == species
+         && TcgChallenges_CanEvolveCard(info))
             return TRUE;
     }
     return FALSE;

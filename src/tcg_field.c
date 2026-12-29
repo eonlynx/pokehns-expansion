@@ -1,6 +1,7 @@
 #include "global.h"
 #include "tcg.h"
 #include "tcg_field.h"
+#include "tcg_challenges.h"
 #include "tcg_message.h"
 #include "tcg_visual.h"
 #include "tcg_bench_ui.h"
@@ -194,6 +195,8 @@ bool8 TcgField_CanEvolve(u8 side, u8 slot, const struct TcgCardInfo *info)
         return FALSE;
     if (info->cardType != CARD_TYPE_POKEMON_STAGE1 && info->cardType != CARD_TYPE_POKEMON_STAGE2)
         return FALSE;
+    if (!TcgChallenges_CanEvolveCard(info))
+        return FALSE;
 
     species = GetMonData(mon, MON_DATA_SPECIES);
     hp = GetMonData(mon, MON_DATA_HP);
@@ -245,6 +248,9 @@ u8 TcgField_EvolveFailureReason(u8 side, u8 slot, const struct TcgCardInfo *info
 
     if (fieldSlot->depth >= ARRAY_COUNT(fieldSlot->stack))
         return TCG_EVOLVE_NO_TARGET;
+
+    if (!TcgChallenges_CanEvolveCard(info))
+        return TCG_EVOLVE_LIMIT_BLOCKED;
 
     if (TcgSideActiveHasPower(side ^ 1, 35))
         return TCG_EVOLVE_POWER_BLOCKED;

@@ -1,6 +1,7 @@
 #include "global.h"
 #include "tcg.h"
 #include "tcg_world.h"
+#include "challenge_menu.h"
 #include "event_data.h"
 #include "item.h"
 #include "main.h"
@@ -310,9 +311,15 @@ static bool8 TcgHns_StartNurseQuickSwapMenu(void)
     return TRUE;
 }
 
+void TcgHns_Script_IsPokecenterBlocked(struct ScriptContext *ctx)
+{
+    (void)ctx;
+    gSpecialVar_Result = (Tcg_IsModeEnabled() && IsPokecenterChallengeActivated()) ? TRUE : FALSE;
+}
+
 void TcgHns_Script_OpenNurseQuickSwapMenu(struct ScriptContext *ctx)
 {
-    if (!Tcg_IsModeEnabled())
+    if (!Tcg_IsModeEnabled() || IsPokecenterChallengeActivated())
     {
         gSpecialVar_Result = MULTI_B_PRESSED;
         return;

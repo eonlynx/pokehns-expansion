@@ -292,3 +292,4 @@ const u8 TCG_TEXT_EVOLVE_FIRST_TURN[] = _("You can't evolve\non the first turn!"
 const u8 TCG_TEXT_EVOLVE_SAME_TURN[] = _("This Pokémon can't evolve\non the turn it was placed!");
 const u8 TCG_TEXT_EVOLVE_ALREADY[] = _("This Pokémon already\nevolved this turn!");
 const u8 TCG_TEXT_EVOLVE_POWER_BLOCKED[] = _("Prehistoric Power\nprevents evolution!");
+const u8 TCG_TEXT_EVOLVE_LIMIT_BLOCKED[] = _("The EVO LIMIT rule\nprevents evolution!");

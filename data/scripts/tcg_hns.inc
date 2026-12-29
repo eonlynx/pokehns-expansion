@@ -85,6 +85,8 @@ TcgHns_EventScript_RivalReward::
 	return
 
 TcgHns_EventScript_PkmnCenterNurse::
+	callnative TcgHns_Script_IsPokecenterBlocked
+	goto_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_PkmnCenterNurse_Blocked
 TcgHns_EventScript_PkmnCenterNurse_Ask::
 	goto_if_set FLAG_EVEN_FASTER_JOY, TcgHns_EventScript_PkmnCenterNurse_AskFast
 	message TcgHns_Text_NurseQuickSwapAsk
@@ -133,6 +135,15 @@ TcgHns_EventScript_PkmnCenterNurse_HealFast::
 	playse SE_FASTER_JOY_HEAL
 	message TcgHns_Text_NurseQuickSwapFastDone
 	waitmessage
+	applymovement VAR_0x800B, Movement_PkmnCenterNurse_Bow
+	waitmovement 0
+	message gText_WeHopeToSeeYouAgain
+	goto EventScript_PkmnCenterNurse_PlayerTurn
+	end
+
+TcgHns_EventScript_PkmnCenterNurse_Blocked::
+	msgbox TcgHns_Text_NurseBlocked, MSGBOX_DEFAULT
+	closemessage
 	applymovement VAR_0x800B, Movement_PkmnCenterNurse_Bow
 	waitmovement 0
 	message gText_WeHopeToSeeYouAgain
@@ -194,6 +205,11 @@ TcgHns_Text_RivalReward:
 	.string "Your rival sparked your TCG spirit!\p"
 	.string "You unlocked the {STR_VAR_1} deck and\l"
 	.string "got {STR_VAR_2} and {STR_VAR_3}!$"
+
+TcgHns_Text_NurseBlocked:
+	.string "I'm sorry, we can't offer any\n"
+	.string "services while the POKéMON CENTER\l"
+	.string "challenge is active.$"
 
 TcgHns_Text_NurseQuickSwapAsk:
 	.string "Hello, and welcome to\n"
