@@ -712,6 +712,8 @@ struct OriginalTrainerId
 
 extern u8 gPartiesCount[MAX_BATTLE_TRAINERS];
 extern struct Pokemon gParties[MAX_BATTLE_TRAINERS][PARTY_SIZE];
+// Non-TCG Mirror party backup. TCG mode never runs that swap, so it reuses
+// this buffer to back up the field while the hand party menu is open.
 extern struct Pokemon gPlayerPartyBackup[PARTY_SIZE];
 #define gPlayerParty (gParties[B_TRAINER_0])
 #define gPlayerPartyCount (gPartiesCount[B_TRAINER_0])

@@ -299,7 +299,6 @@ u16 GetCardQuantityInBag(u16 cardId) { (void)cardId; return 0; }
 u16 CountCardIdInDeck(const struct TcgDeck *deck, u16 cardId) { (void)deck; (void)cardId; return 0; }
 bool8 ValidateDeck(const struct TcgDeck *deck) { (void)deck; return FALSE; }
 bool8 ValidateDefaultDeck(const struct TcgDefaultDeck *deck) { (void)deck; return FALSE; }
-void InitTcgSaveData(void) {}
 u16 GetTcgFollowerSpecies(void) { return 0; }
 void SetTcgFollowerSpecies(u16 species) { (void)species; }
 bool8 GetTcgFollowerMon(struct Pokemon *mon) { (void)mon; return FALSE; }
@@ -707,20 +706,20 @@ static void TestTurnOwnershipContract(void)
 {
     ResetTestState();
     TcgTurn_Reset();
-    Check(TcgTurn_StartSide(B_SIDE_PLAYER), "turn starts for the active side");
+    Check(TcgTurn_Begin(B_SIDE_PLAYER), "turn starts for the active side");
     Check(gTcgBattleState.currentTurnSide == B_SIDE_PLAYER, "turn side records the player");
-    Check(!TcgTurn_StartSide(B_SIDE_OPPONENT), "duplicate turn start is rejected");
+    Check(!TcgTurn_Begin(B_SIDE_OPPONENT), "duplicate turn start is rejected");
     Check(TcgTurn_IsActiveSide(B_SIDE_PLAYER), "active side predicate is true");
     Check(!TcgTurn_IsActiveSide(B_SIDE_OPPONENT), "inactive side predicate is false");
     TcgTurn_SetBusyOwner(TCG_BUSY_MESSAGE, TRUE);
     Check(TcgTurn_IsBusy(), "busy owner marks the turn busy");
     Check(gTcgBattleState.busyOwner == TCG_BUSY_MESSAGE, "busy owner is recorded");
-    TcgTurn_EndSide();
+    TcgTurn_End();
     Check(!TcgTurn_IsBusy(), "turn end clears the busy lock");
     TcgTurn_Supervise();
     Check(gTcgBattleState.busyOwner == TCG_BUSY_NONE, "turn supervision clears the stale busy owner");
     Check(gTcgBattleState.currentTurnSide == B_SIDE_OPPONENT, "turn end hands control to the rival");
-    Check(TcgTurn_StartSide(B_SIDE_OPPONENT), "the next side can start after turn end");
+    Check(TcgTurn_Begin(B_SIDE_OPPONENT), "the next side can start after turn end");
     Check(TcgTurn_IsActiveSide(B_SIDE_OPPONENT), "the next side owns the new turn");
 }
 
@@ -1760,7 +1759,7 @@ static void TestTcgSaveModeAndCollection(void)
 {
     memset(&sSaveBlock3, 0, sizeof(sSaveBlock3));
     Check(!Tcg_IsModeEnabled(), "TCG mode is disabled before the save section is initialized");
-    Tcg_EnsureSaveData();
+    InitTcgSaveData();
     Check(TcgSave_Get() != NULL && TcgSave_Get()->magic == TCG_SAVE_MAGIC,
           "TCG save section initializes with a stable magic");
     {
@@ -3090,11 +3089,13 @@ static void TestTcgPhase4BPartyHandInHost(void)
               "HAND party menu includes all TCG card/hand/field/message dependencies");
         Check(strstr(party, "static EWRAM_DATA bool8 sViewingTcgHand = FALSE;") != NULL
            && strstr(party, "static EWRAM_DATA bool8 sTcgFieldPartyBackedUp = FALSE;") != NULL
-           && strstr(party, "static EWRAM_DATA struct Pokemon sTcgFieldPartyBackup[PARTY_SIZE];") != NULL
-           && strstr(party, "static EWRAM_DATA struct Pokemon sTcgHandMons[TCG_HAND_MAX];") != NULL
+           && strstr(party, "#define sTcgFieldPartyBackup gPlayerPartyBackup") != NULL
+           && strstr(party, "#define sTcgHandMons (&gParties[B_TRAINER_PARTNER][0])") != NULL
+           && strstr(party, "static EWRAM_DATA struct Pokemon sTcgHandMons") == NULL
+           && strstr(party, "static EWRAM_DATA struct Pokemon sTcgFieldPartyBackup") == NULL
            && strstr(party, "#define TCG_HAND_WINDOW_COUNT (TCG_HAND_MAX + 1)") != NULL
            && strstr(party, "static EWRAM_DATA u8 sTcgTrainerIconSpriteIds[TCG_HAND_WINDOW_COUNT];") != NULL,
-              "HAND state separates the backed-up field and ten projected card mons from party data");
+              "HAND state reuses the non-TCG party backup and unused 1v1 party rows instead of reserving new EWRAM");
         Check(strstr(party, "return sViewingTcgHand ? TCG_HAND_MAX : PARTY_SIZE;") != NULL
            && strstr(party, "return sViewingTcgHand ? TCG_HAND_MAX + 1 : PARTY_SIZE + 1;") != NULL
            && strstr(party, "static struct Pokemon *GetPartyMonFromPartyMenuId(s8 menuId)") != NULL
@@ -5415,7 +5416,7 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(storySrc, "save->modeEnabled = FALSE;\n    save->progressFlags |= TCG_PROGRESS_MODE_CHOSEN;") != NULL
        && strstr(storySrc, "if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)\n        return;") != NULL
        && strstr(sharedSrc, "TcgHns_EventScript_OfferStarterDeck_No::\n\tcallnative TcgHns_Script_DeclineAdventure\n\treturn") != NULL
-       && strstr(tcgSaveSrc, "#if IS_HNS\n        // The HnS intro locks the player's yes/no choice once per save.\n        if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)\n            return;\n#endif") != NULL,
+       && strstr(tcgSaveSrc, "#if IS_HNS\n    // The HnS intro locks the player's yes/no choice once per save.\n    if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)\n        return;\n#endif") != NULL,
           "HnS mode choice is locked once yes or no is selected and cannot be flipped later in the save");
     Check(strstr(storySrc, "// Unique TCG-mode selector path (via TcgHns_EventScript_OfferStarterDeck):\n// do not gate this on Tcg_IsModeEnabled(), because this function is what turns\n// TCG mode on.") != NULL
        && strstr(sharedSrc, "@ Unique TCG-mode selector: the lab starter flow calls this once in both modes.\n@ YES enables TCG mode through TcgHns_Script_StartAdventure; NO records the choice\n@ and leaves vanilla/HnS mode off. Keep this reachable so TCG mode can be entered.\nTcgHns_EventScript_OfferStarterDeck::") != NULL
@@ -7197,17 +7198,20 @@ static void TestTcgSafariAndWildFleeInHost(void)
 
     if (tcgSrc != NULL)
     {
-        Check(strstr(tcgSrc,
-            "    if (sPartyIsBackedUp)\n"
-            "    {\n"
-            "        for (u32 i = 0; i < PARTY_SIZE; i++)\n"
-            "        {\n"
-            "            gParties[B_TRAINER_PLAYER][i] = sSavedOverworldParty[i];\n"
-            "            gSaveBlock1Ptr->playerParty[i] = sSavedOverworldParty[i];\n"
-            "        }\n"
-            "        gPartiesCount[B_TRAINER_PLAYER] = sSavedOverworldPartyCount;\n"
-            "        gSaveBlock1Ptr->playerPartyCount = sSavedOverworldPartyCount;") != NULL,
-              "TCG battle end restores both the runtime and saveblock overworld parties");
+        Check(strstr(tcgSrc, "sSavedOverworldParty") == NULL
+           && strstr(tcgSrc, "sPartyIsBackedUp") == NULL
+           && strstr(tcgSrc,
+              "    // TCG has no RPG party: field cards live in gParties only for the duel.\n"
+              "    // Clear them on exit so the overworld and vanilla scripts always see an\n"
+              "    // empty party, without keeping a permanent 6-mon EWRAM backup.\n"
+              "    for (u32 i = 0; i < PARTY_SIZE; i++)\n"
+              "    {\n"
+              "        ZeroMonData(&gParties[B_TRAINER_PLAYER][i]);\n"
+              "        ZeroMonData(&gSaveBlock1Ptr->playerParty[i]);\n"
+              "    }\n"
+              "    gPartiesCount[B_TRAINER_PLAYER] = 0;\n"
+              "    gSaveBlock1Ptr->playerPartyCount = 0;") != NULL,
+              "TCG battle end clears the temporary field party instead of maintaining a dead overworld-party backup");
     }
 
     if (battleScripts2 != NULL)
@@ -7444,7 +7448,7 @@ static void TestTcgChallengeRulesInHost(void)
     u8 typeA, typeB, weaknessA, weaknessB;
 
     memset(&sSaveBlock3, 0, sizeof(sSaveBlock3));
-    Tcg_EnsureSaveData();
+    InitTcgSaveData();
     TcgMode_SetEnabled(TRUE);
     bulbasaur = GetTcgCardInfo(CARD_BULBASAUR_LV12);
     Check(Tcg_IsModeEnabled() && bulbasaur != NULL,
@@ -7703,7 +7707,8 @@ static void TestTcgDeterministicShinySystemInHost(void)
           "TCG shiny card hash is deterministic and depends on seed and card ID");
 
     memset(&sSaveBlock3, 0, sizeof(sSaveBlock3));
-    Tcg_EnsureSaveData();
+    InitTcgSaveData();
+    TcgShiny_InitForNewGame(TCG_SHINY_DEFAULT_RATIO);
     TcgMode_SetEnabled(TRUE);
     Check(TcgShiny_GetSeed() != 0 && TcgShiny_GetRatioMode() == TCG_SHINY_DEFAULT_RATIO,
           "a TCG save initializes a non-zero shiny seed and 1/8192 default mode");
@@ -7798,14 +7803,11 @@ static void TestTcgDeterministicShinySystemInHost(void)
               "restoring seed and mode reproduces the exact same shiny set");
     }
 
-    TcgSave_Get()->shinySeed = 0;
-    TcgSave_Get()->shinyRatioMode = 0;
-    sSaveBlock3.challengeSettings.tx_Features_ShinyChance = TCG_SHINY_RATIO_512;
-    TcgShiny_EnsureInitialized();
+    TcgShiny_InitForNewGame(TCG_SHINY_RATIO_512);
     Check(TcgShiny_GetSeed() != 0
        && TcgShiny_GetRatioMode() == TCG_SHINY_RATIO_512
-       && (TcgSave_Get()->shinyRatioMode & 0xF0) == 0xA0,
-          "legacy saves with no shiny fields initialize lazily from the challenge setting");
+       && TcgSave_Get()->shinyRatioMode == TCG_SHINY_RATIO_512,
+          "new-game init writes a non-zero seed and a plain ratio profile without legacy validity bits");
     sSaveBlock3.challengeSettings.tx_Features_ShinyChance = TCG_SHINY_RATIO_2048;
     TcgShiny_SyncFromChallengeSettings();
     Check(TcgShiny_GetRatioMode() == TCG_SHINY_RATIO_2048,
@@ -7822,6 +7824,7 @@ static void TestTcgDeterministicShinySystemInHost(void)
         char *newGame = ReadSourceFile("src/new_game.c");
         char *nuzlocke = ReadSourceFile("src/nuzlocke.c");
         char *saveSrc = ReadSourceFile("src/tcg_save.c");
+        char *tcgShinySrc = ReadSourceFile("src/tcg_shiny.c");
         char *globalH = ReadSourceFile("include/global.h");
 
         Check(tcg != NULL && strstr(tcg, "totalWeight += TcgShiny_GetCardWeight(i);") != NULL
@@ -7872,14 +7875,22 @@ static void TestTcgDeterministicShinySystemInHost(void)
         Check(newGame != NULL
            && strstr(newGame, "gSaveblock3.challengeSettings.tx_Features_ShinyChance     = 0;") != NULL,
               "the default Challenge setting remains the classic 1/8192 label");
-        char *initSrc = ReadSourceFile("src/tcg.c");
-
-        Check(initSrc != NULL && strstr(initSrc, "TcgShiny_InitForNewGame(") != NULL
+        Check(newGame != NULL
+           && strstr(newGame, "TcgShiny_InitForNewGame(gSaveBlock3Ptr->challengeSettings.tx_Features_ShinyChance);") != NULL
            && globalH != NULL
            && strstr(globalH, "u32 shinySeed;") != NULL
            && strstr(globalH, "u8 shinyRatioMode;") != NULL,
               "new games persist only the shiny seed and ratio mode inside TcgSaveData");
-        free(initSrc);
+        Check(tcg != NULL
+           && strstr(tcg, "TcgQuickSwap_EnsureMigrated") == NULL
+           && strstr(tcg, "sSavedOverworldParty") == NULL
+           && saveSrc != NULL
+           && strstr(saveSrc, "void InitTcgSaveData(void)") != NULL
+           && strstr(saveSrc, "Tcg_EnsureSaveData") == NULL
+           && tcgShinySrc != NULL
+           && strstr(tcgShinySrc, "TcgShiny_EnsureInitialized") == NULL
+           && strstr(tcgShinySrc, "TCG_SHINY_MODE_VALID") == NULL,
+              "TCG save initialization is new-game only; old-save lazy-init and validity compatibility code is gone");
 
         free(tcg);
         free(tcgMon);
@@ -7891,6 +7902,7 @@ static void TestTcgDeterministicShinySystemInHost(void)
         free(newGame);
         free(nuzlocke);
         free(saveSrc);
+        free(tcgShinySrc);
         free(globalH);
     }
 }
@@ -8014,7 +8026,7 @@ static void TestTcgWinMilestonesInHost(void)
     }
 
     memset(&sSaveBlock3, 0, sizeof(sSaveBlock3));
-    Tcg_EnsureSaveData();
+    InitTcgSaveData();
     TcgMode_SetEnabled(TRUE);
     for (i = 0; i < TCG_SAVE_BATTLE_STATS_CAP; i++)
         TcgSave_AddBattleStat((u16)(i + 1), TRUE);

@@ -9,7 +9,9 @@
 
 // TCG field metadata. The engine-facing battle monster lives in gParties as a
 // projection, but the field itself (card identity, evolution stack and turn
-// bookkeeping) is owned by this module. The hand never touches gParties.
+// bookkeeping) is owned by this module. The hand never touches the active
+// gParties rows; in TCG mode the unused 1v1 rows (B_TRAINER_2/3) serve only as
+// temporary Pokemon projections while the party-menu hand browser is open.
 struct TcgFieldSlot
 {
     u16 cardId;

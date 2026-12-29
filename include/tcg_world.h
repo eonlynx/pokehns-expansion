@@ -12,7 +12,6 @@
 #define TCG_PROGRESS_JOHTO_CLEARED   (1u << 4)
 #define TCG_PROGRESS_KANTO_CLEARED   (1u << 5)
 #define TCG_PROGRESS_PACK_OPENED     (1u << 6)
-#define TCG_PROGRESS_QUICK_SWAP_READY (1u << 7)
 #define TCG_PROGRESS_GYM_BASE        8
 #define TCG_PROGRESS_GYM_COUNT       16
 #define TCG_WORLD_GYM_COUNT          16

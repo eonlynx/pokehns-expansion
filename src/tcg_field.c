@@ -9,7 +9,6 @@
 #include "battle_message.h"
 #include "pokemon.h"
 #include "string_util.h"
-#include "tcg_message.h"
 #include "constants/battle.h"
 #include "constants/characters.h"
 #include "constants/species.h"

@@ -29,6 +29,7 @@
 #include "mail.h"
 #include "battle_records.h"
 #include "tcg.h"
+#include "tcg_shiny.h"
 #include "item.h"
 #include "pokedex.h"
 #include "apprentice.h"
@@ -242,6 +243,7 @@ void NewGameInitData(void)
     SetDefaultChallengeSettings();
     gSaveBlock3Ptr->challengeSettings = savedChallenge;
     InitTcgSaveData();
+    TcgShiny_InitForNewGame(gSaveBlock3Ptr->challengeSettings.tx_Features_ShinyChance);
     ClearAllMail();
     gSaveBlock2Ptr->specialSaveWarpFlags = 0;
     gSaveBlock2Ptr->gcnLinkFlags = 0;

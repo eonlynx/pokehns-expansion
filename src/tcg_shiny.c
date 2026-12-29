@@ -4,8 +4,6 @@
 #include "random.h"
 #include "constants/species.h"
 
-#define TCG_SHINY_MODE_VALID      0xA0u
-#define TCG_SHINY_MODE_VALUE_MASK 0x0Fu
 #define TCG_SHINY_CARD_BYTES      ((NUM_TCG_CARDS + 1 + 7) / 8)
 #define TCG_SHINY_SINGLE_SALT     0xA5A55A5Au
 #define TCG_SHINY_DEFAULT_SEED    0x54435348u
@@ -281,94 +279,56 @@ static void TcgShiny_BuildCache(u32 seed, u8 ratioMode)
     sShinyCacheValid = TRUE;
 }
 
-void TcgShiny_EnsureInitialized(void)
-{
-    struct TcgSaveData *save = TcgSave_Get();
-    u8 setting;
-
-    if (save == NULL)
-        return;
-    if (save->magic != TCG_SAVE_MAGIC)
-    {
-        Tcg_EnsureSaveData();
-        save = TcgSave_Get();
-        if (save == NULL || save->magic != TCG_SAVE_MAGIC)
-            return;
-    }
-
-    if (save->shinySeed == 0
-     || (save->shinyRatioMode & 0xF0) != TCG_SHINY_MODE_VALID)
-    {
-        setting = (gSaveBlock3Ptr != NULL)
-            ? gSaveBlock3Ptr->challengeSettings.tx_Features_ShinyChance
-            : TCG_SHINY_DEFAULT_RATIO;
-        save->shinySeed = TcgShiny_GenerateSeed();
-        save->shinyRatioMode = (u8)(TCG_SHINY_MODE_VALID | TcgShiny_ClampMode(setting));
-        sShinyCacheValid = FALSE;
-    }
-}
-
 void TcgShiny_InitForNewGame(u8 ratioMode)
 {
-    struct TcgSaveData *save = TcgSave_Get();
+    struct TcgSaveData *save = TcgShiny_ValidSave();
 
-    ratioMode = TcgShiny_ClampMode(ratioMode);
     if (save != NULL)
     {
         save->shinySeed = TcgShiny_GenerateSeed();
-        save->shinyRatioMode = (u8)(TCG_SHINY_MODE_VALID | ratioMode);
+        save->shinyRatioMode = TcgShiny_ClampMode(ratioMode);
     }
     sShinyCacheValid = FALSE;
 }
 
 void TcgShiny_SetRatioMode(u8 ratioMode)
 {
-    struct TcgSaveData *save;
+    struct TcgSaveData *save = TcgShiny_ValidSave();
 
-    TcgShiny_EnsureInitialized();
-    save = TcgShiny_ValidSave();
     if (save != NULL)
-        save->shinyRatioMode = (u8)(TCG_SHINY_MODE_VALID | TcgShiny_ClampMode(ratioMode));
+        save->shinyRatioMode = TcgShiny_ClampMode(ratioMode);
     sShinyCacheValid = FALSE;
 }
 
 void TcgShiny_SyncFromChallengeSettings(void)
 {
-    struct TcgSaveData *save;
+    struct TcgSaveData *save = TcgShiny_ValidSave();
     u8 setting;
 
-    TcgShiny_EnsureInitialized();
-    save = TcgShiny_ValidSave();
     if (save == NULL || gSaveBlock3Ptr == NULL)
         return;
 
     setting = TcgShiny_ClampMode(gSaveBlock3Ptr->challengeSettings.tx_Features_ShinyChance);
-    if ((save->shinyRatioMode & TCG_SHINY_MODE_VALUE_MASK) != setting
-     || (save->shinyRatioMode & 0xF0) != TCG_SHINY_MODE_VALID)
+    if (save->shinyRatioMode != setting)
     {
-        save->shinyRatioMode = (u8)(TCG_SHINY_MODE_VALID | setting);
+        save->shinyRatioMode = setting;
         sShinyCacheValid = FALSE;
     }
 }
 
 u32 TcgShiny_GetSeed(void)
 {
-    struct TcgSaveData *save;
+    struct TcgSaveData *save = TcgShiny_ValidSave();
 
-    TcgShiny_EnsureInitialized();
-    save = TcgShiny_ValidSave();
     return (save != NULL) ? save->shinySeed : 0;
 }
 
 u8 TcgShiny_GetRatioMode(void)
 {
-    struct TcgSaveData *save;
+    struct TcgSaveData *save = TcgShiny_ValidSave();
 
-    TcgShiny_EnsureInitialized();
-    save = TcgShiny_ValidSave();
-    if (save == NULL)
-        return TCG_SHINY_DEFAULT_RATIO;
-    return TcgShiny_ClampMode(save->shinyRatioMode & TCG_SHINY_MODE_VALUE_MASK);
+    return (save != NULL) ? TcgShiny_ClampMode(save->shinyRatioMode)
+                          : TCG_SHINY_DEFAULT_RATIO;
 }
 
 bool8 TcgShiny_IsCardShiny(u16 cardId)
@@ -379,12 +339,11 @@ bool8 TcgShiny_IsCardShiny(u16 cardId)
     if (!Tcg_IsModeEnabled() || !TcgShiny_IsPoolCard(cardId))
         return FALSE;
 
-    TcgShiny_EnsureInitialized();
     save = TcgShiny_ValidSave();
     if (save == NULL)
         return FALSE;
 
-    mode = TcgShiny_ClampMode(save->shinyRatioMode & TCG_SHINY_MODE_VALUE_MASK);
+    mode = TcgShiny_ClampMode(save->shinyRatioMode);
     if (!sShinyCacheValid
      || sShinyCacheSeed != save->shinySeed
      || sShinyCacheMode != mode)

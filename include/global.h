@@ -436,7 +436,7 @@ struct TcgSaveData
     // Per-run deterministic shiny identity. Only these two values are saved;
     // the shiny card set is derived from seed+mode and the live card catalog.
     u32 shinySeed;
-    u8 shinyRatioMode;         // high nibble validity marker, low nibble mode
+    u8 shinyRatioMode;         // 0..4 ratio profile index
 };
 
 struct SaveBlock3

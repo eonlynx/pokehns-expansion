@@ -51,16 +51,6 @@ u8 TcgEvolveTurnFailureReason(u8 side, u8 slot)
     return TCG_EVOLVE_OK;
 }
 
-bool32 TcgTurn_StartSide(enum BattleSide side)
-{
-    return TcgTurn_Begin(side);
-}
-
-void TcgTurn_EndSide(void)
-{
-    TcgTurn_End();
-}
-
 void TcgTurn_AssertOwnership(enum BattleSide side)
 {
 #if defined(TCG_DEBUG_ASSERTS)

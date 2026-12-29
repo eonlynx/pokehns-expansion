@@ -11,7 +11,6 @@
 #include "tcg_visual.h"
 #include "tcg_attack_rules.h"
 #include "tcg_challenges.h"
-#include "tcg_message.h"
 #include "challenge_menu.h"
 #include "randomizer.h"
 #include "tcg_bench_ui.h"
@@ -946,29 +945,6 @@ bool8 Tcg_CurrentDeckIsValid(void)
     return ValidateCustomDeck(&save->customDecks[save->currentDeckIndex]);
 }
 
-void InitTcgSaveData(void)
-{
-    struct TcgSaveData *save = TcgSave_Get();
-    if (save == NULL)
-        return;
-
-    save->magic = 0;
-    Tcg_EnsureSaveData();
-    save = TcgSave_Get();
-    save->modeEnabled = FALSE;
-    save->isCurrentDeckDefault = TRUE;
-    save->currentDeckIndex = 0;
-    save->unlockedDefaultDecksMask = 0;
-    save->progressFlags = 0;
-    save->tcgFollowerSpecies = SPECIES_NONE;
-    for (u32 i = 0; i < TCG_QUICK_SWAP_SLOTS; i++)
-        save->quickSwapDecks[i] = 0;
-    TcgSave_ClearCardCounts();
-    TcgShiny_InitForNewGame(gSaveBlock3Ptr != NULL
-        ? gSaveBlock3Ptr->challengeSettings.tx_Features_ShinyChance
-        : TCG_SHINY_DEFAULT_RATIO);
-}
-
 u16 GetCardIdFromSpecies(u16 species)
 {
     if (species == SPECIES_NONE)
@@ -1227,7 +1203,6 @@ void GiveStarterDeck(u8 starterNum)
             for (u32 i = 0; i < TCG_QUICK_SWAP_SLOTS; i++)
                 save->quickSwapDecks[i] = 0;
             save->quickSwapDecks[0] = TcgQuickSwap_EncodeDeck(FALSE, 0);
-            save->progressFlags |= TCG_PROGRESS_QUICK_SWAP_READY;
 
             save->customDecks[0].wallpaper = randomDeck.wallpaper;
             while (nameLen < TCG_DECK_NAME_LENGTH
@@ -1264,7 +1239,6 @@ void GiveStarterDeck(u8 starterNum)
     for (u32 i = 0; i < TCG_QUICK_SWAP_SLOTS; i++)
         TcgSave_Get()->quickSwapDecks[i] = 0;
     TcgSave_Get()->quickSwapDecks[0] = TcgQuickSwap_EncodeDeck(TRUE, deckIndex);
-    TcgSave_Get()->progressFlags |= TCG_PROGRESS_QUICK_SWAP_READY;
     TcgSave_Get()->unlockedDefaultDecksMask |= (1 << deckIndex);
     // Register the chosen starter as the persistent overworld follower for
     // the rest of the save.
@@ -1296,10 +1270,6 @@ void Script_GiveStarterDeck(void)
     GiveStarterDeck(VarGet(VAR_STARTER_MON));
 }
 
-EWRAM_DATA static struct Pokemon sSavedOverworldParty[PARTY_SIZE] = {0};
-static u8 sSavedOverworldPartyCount = 0;
-static bool8 sPartyIsBackedUp = FALSE;
-
 void RestorePlayerPartyAfterBattle(void)
 {
     TcgTurn_Reset();
@@ -1308,17 +1278,16 @@ void RestorePlayerPartyAfterBattle(void)
     ResetTcgPartyMenuState();
     TcgBenchUi_Reset();
 
-    if (sPartyIsBackedUp)
+    // TCG has no RPG party: field cards live in gParties only for the duel.
+    // Clear them on exit so the overworld and vanilla scripts always see an
+    // empty party, without keeping a permanent 6-mon EWRAM backup.
+    for (u32 i = 0; i < PARTY_SIZE; i++)
     {
-        for (u32 i = 0; i < PARTY_SIZE; i++)
-        {
-            gParties[B_TRAINER_PLAYER][i] = sSavedOverworldParty[i];
-            gSaveBlock1Ptr->playerParty[i] = sSavedOverworldParty[i];
-        }
-        gPartiesCount[B_TRAINER_PLAYER] = sSavedOverworldPartyCount;
-        gSaveBlock1Ptr->playerPartyCount = sSavedOverworldPartyCount;
-        sPartyIsBackedUp = FALSE;
+        ZeroMonData(&gParties[B_TRAINER_PLAYER][i]);
+        ZeroMonData(&gSaveBlock1Ptr->playerParty[i]);
     }
+    gPartiesCount[B_TRAINER_PLAYER] = 0;
+    gSaveBlock1Ptr->playerPartyCount = 0;
 
     TcgHand_Reset();
     TcgField_Reset();
@@ -1601,34 +1570,6 @@ bool8 TcgQuickSwap_CanUseDeck(bool8 isDefault, u8 deckIndex)
         && ValidateCustomDeck(&save->customDecks[deckIndex]);
 }
 
-void TcgQuickSwap_EnsureMigrated(void)
-{
-    struct TcgSaveData *save = TcgSave_Get();
-    bool8 hasSlot = FALSE;
-
-    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
-        return;
-    if (save->progressFlags & TCG_PROGRESS_QUICK_SWAP_READY)
-        return;
-    for (u32 i = 0; i < TCG_QUICK_SWAP_SLOTS; i++)
-    {
-        bool8 isDefault;
-        u8 deckIndex;
-
-        if (!TcgQuickSwap_DecodeDeck(save->quickSwapDecks[i], &isDefault, &deckIndex)
-         || !TcgQuickSwap_CanUseDeck(isDefault, deckIndex))
-        {
-            save->quickSwapDecks[i] = 0;
-            continue;
-        }
-        hasSlot = TRUE;
-    }
-    if (!hasSlot && TcgQuickSwap_CanUseDeck(save->isCurrentDeckDefault, save->currentDeckIndex))
-        save->quickSwapDecks[0] = TcgQuickSwap_EncodeDeck(
-            save->isCurrentDeckDefault, save->currentDeckIndex);
-    save->progressFlags |= TCG_PROGRESS_QUICK_SWAP_READY;
-}
-
 u16 TcgQuickSwap_GetSlotDeck(u8 slot)
 {
     struct TcgSaveData *save = TcgSave_Get();
@@ -1638,7 +1579,6 @@ u16 TcgQuickSwap_GetSlotDeck(u8 slot)
 
     if (save == NULL || save->magic != TCG_SAVE_MAGIC || slot >= TCG_QUICK_SWAP_SLOTS)
         return 0;
-    TcgQuickSwap_EnsureMigrated();
     ref = save->quickSwapDecks[slot];
     return TcgQuickSwap_DecodeDeck(ref, &isDefault, &deckIndex) ? ref : 0;
 }
@@ -1681,7 +1621,6 @@ bool8 TcgQuickSwap_AssignDeckRef(u8 slot, u16 ref)
 
     if (slot >= TCG_QUICK_SWAP_SLOTS || save == NULL || save->magic != TCG_SAVE_MAGIC)
         return FALSE;
-    TcgQuickSwap_EnsureMigrated();
     if (!TcgQuickSwap_DecodeDeck(ref, &isDefault, &deckIndex))
         return FALSE;
     if (!TcgQuickSwap_CanUseDeck(isDefault, deckIndex))
@@ -1714,7 +1653,6 @@ bool8 TcgQuickSwap_SetCurrentSlot(u8 slot)
 
     if (slot >= TCG_QUICK_SWAP_SLOTS || save == NULL || save->magic != TCG_SAVE_MAGIC)
         return FALSE;
-    TcgQuickSwap_EnsureMigrated();
     ref = save->quickSwapDecks[slot];
     if (!TcgQuickSwap_DecodeDeck(ref, &isDefault, &deckIndex))
         return FALSE;
@@ -2114,14 +2052,6 @@ void InitTcgBattleState(void)
         gTcgBattleState.lastGeneratedEnergyType[i] = NUM_ENERGY_TYPES;
 
     SyncTcgPokedexFlags();
-
-    if (!sPartyIsBackedUp)
-    {
-        for (u32 i = 0; i < PARTY_SIZE; i++)
-            sSavedOverworldParty[i] = gParties[B_TRAINER_PLAYER][i];
-        sSavedOverworldPartyCount = gPartiesCount[B_TRAINER_PLAYER];
-        sPartyIsBackedUp = TRUE;
-    }
 
     u16 customCards[DECK_SIZE];
     const u16 *playerCards;

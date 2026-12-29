@@ -6,7 +6,9 @@
 #define TCG_HAND_MAX 10
 
 // The player's hand is a list of card IDs. It is deliberately independent from
-// struct Pokemon / gParties: a card is not a party member.
+// struct Pokemon / the active gParties rows: a card is not a party member.
+// (The party-menu hand browser projects display copies into the unused
+// B_TRAINER_2/3 rows only while that menu is open.)
 struct TcgHand
 {
     u16 cards[TCG_HAND_MAX];

@@ -28,14 +28,24 @@ static void Check(bool condition, const char *message)
     }
 }
 
-int main(void)
+static void InitHostHnsTcgSave(void)
 {
     memset(&sSaveBlock3, 0, sizeof(sSaveBlock3));
-    Check(!Tcg_IsModeEnabled(), "mode is off before the isolated TCG save exists");
+    sSaveBlock3.tcg.magic = TCG_SAVE_MAGIC;
+    sSaveBlock3.tcg.isCurrentDeckDefault = TRUE;
+}
 
-    Tcg_EnsureSaveData();
-    Check(sSaveBlock3.tcg.magic == TCG_SAVE_MAGIC, "save initialization creates the TCG section");
-    Check(!Tcg_IsModeEnabled(), "a fresh HnS save stays vanilla until the starter offer");
+int main(void)
+{
+    InitHostHnsTcgSave();
+    Check(sSaveBlock3.tcg.magic == TCG_SAVE_MAGIC
+       && sSaveBlock3.tcg.isCurrentDeckDefault == TRUE,
+          "fresh TCG save data has a magic marker and default deck selection");
+    Check(!Tcg_IsModeEnabled(), "a fresh HnS save with TCG data stays vanilla until the starter offer");
+    TcgMode_SetEnabled(TRUE);
+    Check(Tcg_IsModeEnabled(), "an unlocked save can enable TCG mode");
+    TcgMode_SetEnabled(FALSE);
+    Check(!Tcg_IsModeEnabled(), "an unlocked save can disable TCG mode again");
 
     /* Declining the offer: mode is written off and the choice bit locks it. */
     TcgMode_SetEnabled(FALSE);
@@ -44,8 +54,7 @@ int main(void)
     Check(!Tcg_IsModeEnabled(), "once declined, TCG mode cannot be enabled later");
 
     /* Accepting the offer: mode is written on and the choice bit locks it. */
-    memset(&sSaveBlock3, 0, sizeof(sSaveBlock3));
-    Tcg_EnsureSaveData();
+    InitHostHnsTcgSave();
     TcgMode_SetEnabled(TRUE);
     sSaveBlock3.tcg.progressFlags |= TCG_PROGRESS_MODE_CHOSEN;
     TcgMode_SetEnabled(FALSE);

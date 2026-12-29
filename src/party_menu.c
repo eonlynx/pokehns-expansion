@@ -243,13 +243,18 @@ static EWRAM_DATA u8 sFinalLevel = 0;
 // TCG HAND view. The party screen is reused as the hand browser: the real
 // field party is backed up while the visible hand cards are projected through
 // sTcgHandMons, and restored when the menu closes or a card is played.
+// TCG mode never uses the RPG Mirror party backup, so that existing EWRAM
+// buffer holds the field party while this menu is open.
+#define sTcgFieldPartyBackup gPlayerPartyBackup
+// TCG duels are 1v1 (TcgBattle_NormalizeFormat strips multi/two-opponent
+// flags), leaving B_TRAINER_2 and B_TRAINER_3 unused. Together their 12 party
+// slots hold the 10 projected hand monsters without a dedicated EWRAM array.
+#define sTcgHandMons (&gParties[B_TRAINER_PARTNER][0])
 static EWRAM_DATA bool8 sViewingTcgHand = FALSE;
 static EWRAM_DATA bool8 sTcgFieldPartyBackedUp = FALSE;
-static EWRAM_DATA struct Pokemon sTcgFieldPartyBackup[PARTY_SIZE];
 static EWRAM_DATA u8 sTcgFieldPartyBackupCount = 0;
 #define TCG_HAND_WINDOW_COUNT (TCG_HAND_MAX + 1)
 static EWRAM_DATA u8 sTcgTrainerIconSpriteIds[TCG_HAND_WINDOW_COUNT];
-static EWRAM_DATA struct Pokemon sTcgHandMons[TCG_HAND_MAX];
 
 static u8 GetPartyMenuSlotCount(void)
 {

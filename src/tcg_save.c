@@ -8,19 +8,20 @@ struct TcgSaveData *TcgSave_Get(void)
     return (gSaveBlock3Ptr != NULL) ? &gSaveBlock3Ptr->tcg : NULL;
 }
 
-void Tcg_EnsureSaveData(void)
+// Called once when a new save is created. There is no lazy initialization for
+// pre-TCG saves: the TCG/vanilla mode is chosen during new-game setup and
+// cannot change later.
+void InitTcgSaveData(void)
 {
     struct TcgSaveData *save = TcgSave_Get();
-    if (save == NULL || save->magic == TCG_SAVE_MAGIC)
+    if (save == NULL)
         return;
 
     memset(save, 0, sizeof(*save));
     save->magic = TCG_SAVE_MAGIC;
     save->isCurrentDeckDefault = TRUE;
     save->currentDeckIndex = 0;
-    save->unlockedDefaultDecksMask = 0;
     save->tcgFollowerSpecies = SPECIES_NONE;
-    save->modeEnabled = FALSE;
 
     for (u32 i = 0; i < MAX_CUSTOM_DECKS; i++)
     {
@@ -41,8 +42,6 @@ void Tcg_EnsureSaveData(void)
             save->customDecks[i].name[7] = EOS;
         }
         save->customDecks[i].wallpaper = i % TCG_BOX_DEFAULT_WALLPAPER_COUNT;
-        for (u32 j = 0; j < TCG_DECK_SIZE; j++)
-            TcgCustomDeck_SetCard(&save->customDecks[i], j, 0);
     }
 }
 
@@ -54,17 +53,16 @@ bool8 Tcg_IsModeEnabled(void)
 
 void TcgMode_SetEnabled(bool8 enabled)
 {
-    Tcg_EnsureSaveData();
     struct TcgSaveData *save = TcgSave_Get();
-    if (save != NULL)
-    {
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return;
 #if IS_HNS
-        // The HnS intro locks the player's yes/no choice once per save.
-        if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)
-            return;
+    // The HnS intro locks the player's yes/no choice once per save.
+    if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)
+        return;
 #endif
-        save->modeEnabled = enabled ? TRUE : FALSE;
-    }
+    save->modeEnabled = enabled ? TRUE : FALSE;
 }
 
 static u8 TcgSave_GetPackedCardCount(const struct TcgSaveData *save, u16 cardId)
@@ -115,9 +113,9 @@ u16 TcgSave_GetCardCount(u16 cardId)
 
 bool32 TcgSave_SetCardCount(u16 cardId, u16 count)
 {
-    Tcg_EnsureSaveData();
     struct TcgSaveData *save = TcgSave_Get();
-    if (save == NULL || cardId == 0 || cardId > gTcgCardCount
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC
+     || cardId == 0 || cardId > gTcgCardCount
      || cardId >= TCG_SAVE_CARD_CAPACITY)
         return FALSE;
     if (count > TCG_SAVE_MAX_CARD_COUNT)
@@ -128,9 +126,9 @@ bool32 TcgSave_SetCardCount(u16 cardId, u16 count)
 
 bool32 TcgSave_AddCard(u16 cardId, u16 count)
 {
-    Tcg_EnsureSaveData();
     struct TcgSaveData *save = TcgSave_Get();
-    if (save == NULL || cardId == 0 || cardId > gTcgCardCount
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC
+     || cardId == 0 || cardId > gTcgCardCount
      || cardId >= TCG_SAVE_CARD_CAPACITY)
         return FALSE;
     u32 current = TcgSave_GetPackedCardCount(save, cardId);

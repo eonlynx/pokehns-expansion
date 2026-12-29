@@ -86,7 +86,6 @@ void TcgHns_Script_StartAdventure(struct ScriptContext *ctx)
 
     (void)ctx;
     gSpecialVar_Result = FALSE;
-    Tcg_EnsureSaveData();
     save = TcgSave_Get();
     if (save == NULL || save->magic != TCG_SAVE_MAGIC)
         return;
@@ -114,7 +113,6 @@ void TcgHns_Script_DeclineAdventure(struct ScriptContext *ctx)
 
     (void)ctx;
     gSpecialVar_Result = FALSE;
-    Tcg_EnsureSaveData();
     save = TcgSave_Get();
     if (save == NULL || save->magic != TCG_SAVE_MAGIC)
         return;

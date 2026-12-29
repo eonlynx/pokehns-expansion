@@ -35,7 +35,6 @@ u16 TcgShiny_GetPoolSpeciesCount(void);
 
 // Save-backed per-run configuration.
 void TcgShiny_InitForNewGame(u8 ratioMode);
-void TcgShiny_EnsureInitialized(void);
 void TcgShiny_SetRatioMode(u8 ratioMode);
 void TcgShiny_SyncFromChallengeSettings(void);
 u32 TcgShiny_GetSeed(void);
