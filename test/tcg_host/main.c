@@ -4289,10 +4289,59 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "static u8 GetTcgTypeIconPaletteIndex(const struct TcgCardInfo *info)") != NULL
            && strstr(storage, "return TCG_TYPE_BADGE_PALETTE_OFFSET + 2;") != NULL
            && strstr(storage, "return TCG_TYPE_BADGE_PALETTE_OFFSET + 1;") != NULL
-           && strstr(storage, "LoadPalette(gMoveTypes_Pal + GetTcgTypeIconPaletteIndex(cardInfo) * 16,\n                OBJ_PLTT_ID(sStorage->tcgTypeIconPalSlot), PLTT_SIZE_4BPP);") != NULL
+           && strstr(storage, "LoadPalette(gMoveTypes_Pal + GetTcgTypeIconPaletteIndex(cardInfo) * 16,") != NULL
+           && strstr(storage, "OBJ_PLTT_ID(sStorage->tcgTypeIconPalSlot), PLTT_SIZE_4BPP);") != NULL
            && strstr(storage, "if (sStorage->displayMonCardId != 0)\n        cardInfo = GetTcgCardInfo(sStorage->displayMonCardId);") != NULL
            && strstr(storage, "CpuCopy32(gfx, sStorage->tcgTypeIconTilesPtr, 0x100);") != NULL,
                "every deck view renders the selected card's TCG badge in the old markings slot using TCG-only badge assets");
+        Check(strstr(storage, "static const ALIGNED(4) u8 sTcgStatusIcon_Dscard[] = INCBIN_U8(\"graphics/pokemon_storage/status_dscard.4bpp\");") != NULL
+           && strstr(storage, "static const ALIGNED(4) u8 sTcgStatusIcon_Onplay[] = INCBIN_U8(\"graphics/pokemon_storage/status_onplay.4bpp\");") != NULL
+           && strstr(storage, "static const ALIGNED(4) u8 sTcgStatusIcon_Ondeck[] = INCBIN_U8(\"graphics/pokemon_storage/status_ondeck.4bpp\");") != NULL
+           && strstr(storage, "static const u16 sTcgStatusIcon_DscardPal[] = INCBIN_U16(\"graphics/pokemon_storage/status_dscard.gbapal\");") != NULL
+           && strstr(storage, "static const u16 sTcgStatusIcon_OnplayPal[] = INCBIN_U16(\"graphics/pokemon_storage/status_onplay.gbapal\");") != NULL
+           && strstr(storage, "static const u16 sTcgStatusIcon_OndeckPal[] = INCBIN_U16(\"graphics/pokemon_storage/status_ondeck.gbapal\");") != NULL
+           && strstr(storage, "static bool8 IsTcgBattleDeckStatusView(void)\n{\n    return Tcg_IsModeEnabled()\n        && gMain.inBattle\n        && gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY;\n}") != NULL
+           && strstr(storage, "static const u8 *GetTcgStatusIconGfx(u8 status)") != NULL
+           && strstr(storage, "case TCG_DECK_STATUS_DISCARD: return sTcgStatusIcon_Dscard;") != NULL
+           && strstr(storage, "case TCG_DECK_STATUS_PLAY:    return sTcgStatusIcon_Onplay;") != NULL
+           && strstr(storage, "case TCG_DECK_STATUS_DECK:    return sTcgStatusIcon_Ondeck;") != NULL
+           && strstr(storage, "static const u16 *GetTcgStatusIconPal(const u8 *gfx)") != NULL
+           && strstr(storage, "if (statusView)\n    {\n        if (cardInfo != NULL && sCursorArea == CURSOR_AREA_IN_BOX)\n            status = GetTcgDeckCardStatus(StorageGetCurrentBox(), sCursorPosition);\n        gfx = GetTcgStatusIconGfx(status);\n        statusPal = GetTcgStatusIconPal(gfx);\n    }") != NULL
+           && strstr(storage, "sStorage->markingComboSprite->oam.shape = SPRITE_SHAPE(32x8);\n            sStorage->markingComboSprite->oam.size = SPRITE_SIZE(32x8);") != NULL
+           && strstr(storage, "sStorage->markingComboSprite->oam.shape = SPRITE_SHAPE(32x16);\n            sStorage->markingComboSprite->oam.size = SPRITE_SIZE(32x16);") != NULL
+           && strstr(storage, "CalcCenterToCornerVec(sStorage->markingComboSprite,") != NULL
+           && strstr(storage, "CpuCopy32(gfx, sStorage->tcgTypeIconTilesPtr, 0x80);") != NULL
+           && strstr(storage, "LoadPalette(statusPal, OBJ_PLTT_ID(sStorage->tcgTypeIconPalSlot), PLTT_SIZE_4BPP);") != NULL
+           && strstr(storage, "static u8 GetTcgDeckCardStatus(u8 boxId, u8 boxPosition)") != NULL
+           && strstr(storage, "if (ShouldBoxmonSpriteBeDiscarded(boxId, boxPosition))\n        return TCG_DECK_STATUS_DISCARD;\n    if (ShouldBoxmonSpriteBeTransparent(boxId, boxPosition))\n        return TCG_DECK_STATUS_PLAY;\n    return TCG_DECK_STATUS_DECK;") != NULL
+           && strstr(storage, "enum TcgDeckCardStatus\n{\n    TCG_DECK_STATUS_NONE,\n    TCG_DECK_STATUS_DECK,\n    TCG_DECK_STATUS_PLAY,\n    TCG_DECK_STATUS_DISCARD,\n};") != NULL,
+               "battle deck view swaps the selected card's type badge for 32x8 DSCARD/ONPLAY/ONDECK status badges driven by discard, transparent and normal card copies");
+        {
+            static const char *const statusPngs[] = {
+                "graphics/pokemon_storage/status_dscard.png",
+                "graphics/pokemon_storage/status_onplay.png",
+                "graphics/pokemon_storage/status_ondeck.png",
+            };
+            bool32 statusAssetsOk = TRUE;
+            u32 statusPngIndex;
+
+            for (statusPngIndex = 0; statusPngIndex < ARRAY_COUNT(statusPngs); statusPngIndex++)
+            {
+                char *png = ReadSourceFile(statusPngs[statusPngIndex]);
+                const u8 *bytes = (const u8 *)png;
+
+                if (png == NULL
+                 || bytes[0] != 0x89 || bytes[1] != 'P' || bytes[2] != 'N' || bytes[3] != 'G'
+                 || bytes[12] != 'I' || bytes[13] != 'H' || bytes[14] != 'D' || bytes[15] != 'R'
+                 || bytes[16] != 0 || bytes[17] != 0 || bytes[18] != 0 || bytes[19] != 32
+                 || bytes[20] != 0 || bytes[21] != 0 || bytes[22] != 0 || bytes[23] != 8)
+                    statusAssetsOk = FALSE;
+                if (png != NULL)
+                    free(png);
+            }
+            Check(statusAssetsOk,
+                  "all three TCG deck status badges are indexed PNG assets sized 32x8");
+        }
         Check(strstr(storage, "case INPUT_SHOW_PARTY:\n            if (sStorage->boxOption != OPTION_MOVE_MONS && sStorage->boxOption != OPTION_MOVE_ITEMS && sStorage->boxOption != OPTION_SELECT_MON)") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled()\n         && (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY))\n        {\n            if (JOY_NEW(A_BUTTON | DPAD_LEFT | DPAD_RIGHT))\n            {\n                PlaySE(SE_FAILURE);\n                return INPUT_NONE;\n            }\n        }") != NULL
            && strstr(storage, "if (Tcg_IsModeEnabled())\n                cursorPosition = DECK_SIZE - 1;") != NULL

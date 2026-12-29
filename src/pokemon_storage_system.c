@@ -92,6 +92,21 @@ static bool8 TcgPcIsSingleDeckView(void)
         && gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY;
 }
 
+static bool8 IsTcgBattleDeckStatusView(void)
+{
+    return Tcg_IsModeEnabled()
+        && gMain.inBattle
+        && gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY;
+}
+
+enum TcgDeckCardStatus
+{
+    TCG_DECK_STATUS_NONE,
+    TCG_DECK_STATUS_DECK,
+    TCG_DECK_STATUS_PLAY,
+    TCG_DECK_STATUS_DISCARD,
+};
+
 // PC main menu options
 enum {
 #if OW_PC_MOVE_ORDER <= GEN_3
@@ -908,6 +923,7 @@ static void CreateDisplayMonSprite(void);
 static void CreateMarkingComboSprite(void);
 static void CreateTcgTypeIconSprite(void);
 static void UpdateTcgTypeIconDisplay(void);
+static u8 GetTcgDeckCardStatus(u8 boxId, u8 boxPosition);
 static void CreateWaveformSprites(void);
 static void ClearBottomWindow(void);
 static void InitSupplementalTilemaps(void);
@@ -1105,6 +1121,13 @@ static const ALIGNED(4) u8 sTcgTypeIcon_Darkns[]   = INCBIN_U8("graphics/types/t
 static const ALIGNED(4) u8 sTcgTypeIcon_Metal[]    = INCBIN_U8("graphics/types/tcg_metal.4bpp");
 static const ALIGNED(4) u8 sTcgTypeIcon_Colrls[]   = INCBIN_U8("graphics/types/tcg_colrls.4bpp");
 static const ALIGNED(4) u8 sTcgTypeIcon_Trainer[]  = INCBIN_U8("graphics/types/trainer.4bpp");
+
+static const ALIGNED(4) u8 sTcgStatusIcon_Dscard[] = INCBIN_U8("graphics/pokemon_storage/status_dscard.4bpp");
+static const ALIGNED(4) u8 sTcgStatusIcon_Onplay[] = INCBIN_U8("graphics/pokemon_storage/status_onplay.4bpp");
+static const ALIGNED(4) u8 sTcgStatusIcon_Ondeck[] = INCBIN_U8("graphics/pokemon_storage/status_ondeck.4bpp");
+static const u16 sTcgStatusIcon_DscardPal[] = INCBIN_U16("graphics/pokemon_storage/status_dscard.gbapal");
+static const u16 sTcgStatusIcon_OnplayPal[] = INCBIN_U16("graphics/pokemon_storage/status_onplay.gbapal");
+static const u16 sTcgStatusIcon_OndeckPal[] = INCBIN_U16("graphics/pokemon_storage/status_ondeck.gbapal");
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
@@ -5414,16 +5437,51 @@ static u8 GetTcgTypeIconPaletteIndex(const struct TcgCardInfo *info)
     }
 }
 
+static const u8 *GetTcgStatusIconGfx(u8 status)
+{
+    switch (status)
+    {
+    case TCG_DECK_STATUS_DISCARD: return sTcgStatusIcon_Dscard;
+    case TCG_DECK_STATUS_PLAY:    return sTcgStatusIcon_Onplay;
+    case TCG_DECK_STATUS_DECK:    return sTcgStatusIcon_Ondeck;
+    default:                      return NULL;
+    }
+}
+
+static const u16 *GetTcgStatusIconPal(const u8 *gfx)
+{
+    if (gfx == sTcgStatusIcon_Dscard)
+        return sTcgStatusIcon_DscardPal;
+    if (gfx == sTcgStatusIcon_Onplay)
+        return sTcgStatusIcon_OnplayPal;
+    if (gfx == sTcgStatusIcon_Ondeck)
+        return sTcgStatusIcon_OndeckPal;
+    return NULL;
+}
+
 static void UpdateTcgTypeIconDisplay(void)
 {
     const struct TcgCardInfo *cardInfo = NULL;
     const u8 *gfx;
+    const u16 *statusPal = NULL;
+    bool8 statusView = IsTcgBattleDeckStatusView();
+    u8 status = TCG_DECK_STATUS_NONE;
 
     if (sStorage->markingComboSprite == NULL)
         return;
     if (sStorage->displayMonCardId != 0)
         cardInfo = GetTcgCardInfo(sStorage->displayMonCardId);
-    gfx = GetTcgTypeIconGfx(cardInfo);
+    if (statusView)
+    {
+        if (cardInfo != NULL && sCursorArea == CURSOR_AREA_IN_BOX)
+            status = GetTcgDeckCardStatus(StorageGetCurrentBox(), sCursorPosition);
+        gfx = GetTcgStatusIconGfx(status);
+        statusPal = GetTcgStatusIconPal(gfx);
+    }
+    else
+    {
+        gfx = GetTcgTypeIconGfx(cardInfo);
+    }
     if (gfx == NULL)
     {
         sStorage->tcgTypeIconGfx = NULL;
@@ -5433,12 +5491,39 @@ static void UpdateTcgTypeIconDisplay(void)
     if (sStorage->tcgTypeIconGfx != gfx)
     {
         sStorage->tcgTypeIconGfx = gfx;
+        if (statusView)
+        {
+            sStorage->markingComboSprite->oam.shape = SPRITE_SHAPE(32x8);
+            sStorage->markingComboSprite->oam.size = SPRITE_SIZE(32x8);
+        }
+        else
+        {
+            sStorage->markingComboSprite->oam.shape = SPRITE_SHAPE(32x16);
+            sStorage->markingComboSprite->oam.size = SPRITE_SIZE(32x16);
+        }
+        CalcCenterToCornerVec(sStorage->markingComboSprite,
+            sStorage->markingComboSprite->oam.shape,
+            sStorage->markingComboSprite->oam.size,
+            sStorage->markingComboSprite->oam.affineMode);
         if (sStorage->tcgTypeIconTilesPtr != NULL)
-            CpuCopy32(gfx, sStorage->tcgTypeIconTilesPtr, 0x100);
+        {
+            if (statusView)
+                CpuCopy32(gfx, sStorage->tcgTypeIconTilesPtr, 0x80);
+            else
+                CpuCopy32(gfx, sStorage->tcgTypeIconTilesPtr, 0x100);
+        }
         if (sStorage->tcgTypeIconPalSlot != 0xFF)
         {
-            LoadPalette(gMoveTypes_Pal + GetTcgTypeIconPaletteIndex(cardInfo) * 16,
-                OBJ_PLTT_ID(sStorage->tcgTypeIconPalSlot), PLTT_SIZE_4BPP);
+            if (statusView)
+            {
+                if (statusPal != NULL)
+                    LoadPalette(statusPal, OBJ_PLTT_ID(sStorage->tcgTypeIconPalSlot), PLTT_SIZE_4BPP);
+            }
+            else
+            {
+                LoadPalette(gMoveTypes_Pal + GetTcgTypeIconPaletteIndex(cardInfo) * 16,
+                    OBJ_PLTT_ID(sStorage->tcgTypeIconPalSlot), PLTT_SIZE_4BPP);
+            }
             sStorage->markingComboSprite->oam.paletteNum = sStorage->tcgTypeIconPalSlot;
         }
     }
@@ -6441,6 +6526,24 @@ static bool32 ShouldBoxmonSpriteBeTransparent(u32 boxId, u32 boxPosition)
         }
     }
     return FALSE;
+}
+
+static u8 GetTcgDeckCardStatus(u8 boxId, u8 boxPosition)
+{
+    u16 cardId;
+
+    if (!IsTcgBattleDeckStatusView())
+        return TCG_DECK_STATUS_NONE;
+    if (GetBoxMonDataAt(boxId, boxPosition, MON_DATA_SPECIES) == SPECIES_NONE)
+        return TCG_DECK_STATUS_NONE;
+    cardId = (u16)(GetBoxMonDataAt(boxId, boxPosition, MON_DATA_EXP) & 0xFFFF);
+    if (cardId == 0 || GetTcgCardInfo(cardId) == NULL)
+        return TCG_DECK_STATUS_NONE;
+    if (ShouldBoxmonSpriteBeDiscarded(boxId, boxPosition))
+        return TCG_DECK_STATUS_DISCARD;
+    if (ShouldBoxmonSpriteBeTransparent(boxId, boxPosition))
+        return TCG_DECK_STATUS_PLAY;
+    return TCG_DECK_STATUS_DECK;
 }
 
 static void InitBoxMonSprites(u8 boxId)
