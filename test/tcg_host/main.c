@@ -8211,6 +8211,90 @@ static u32 FindRewardTestSeedAvoidingShiny(const u16 *ids, u8 count)
     return 1;
 }
 
+static void TestTcgEvolutionTurnRulesInHost(void)
+{
+    // Wild rival-first: the wild Pokémon's first turn is engine round 0 and
+    // the player's first turn is round 1. Neither may evolve on its first turn.
+    ResetTestState();
+    TcgTurn_Reset();
+    gBattleTypeFlags = BATTLE_TYPE_TCG;
+    gTcgBattleState.firstTurnFirstPlayer = FALSE;
+    Check(TcgTurn_Begin(B_SIDE_OPPONENT), "wild rival-first starts the rival's opening turn");
+    Check(TcgEvolveTurnFailureReason(B_SIDE_OPPONENT, 0) == TCG_EVOLVE_FIRST_TURN,
+          "wild rival cannot evolve on its first turn");
+    TcgTurn_End();
+    gBattleTurnCounter = 1;
+    Check(TcgTurn_Begin(B_SIDE_PLAYER), "wild rival-first then starts the player's first turn");
+    Check(TcgEvolveTurnFailureReason(B_SIDE_PLAYER, 0) == TCG_EVOLVE_FIRST_TURN,
+          "player cannot evolve the Active on their first turn when a wild Pokemon went first");
+    TcgTurn_End();
+    gBattleTurnCounter = 2;
+    Check(TcgTurn_Begin(B_SIDE_OPPONENT), "wild rival starts its second turn");
+    Check(TcgEvolveTurnFailureReason(B_SIDE_OPPONENT, 0) == TCG_EVOLVE_OK,
+          "wild rival can evolve on its second turn");
+    TcgTurn_End();
+    gBattleTurnCounter = 3;
+    Check(TcgTurn_Begin(B_SIDE_PLAYER), "player starts their second turn");
+    Check(TcgEvolveTurnFailureReason(B_SIDE_PLAYER, 0) == TCG_EVOLVE_OK,
+          "player can evolve on their second turn after a wild Pokemon went first");
+    gTcgBattleState.turnMonPlaced[B_SIDE_PLAYER * PARTY_SIZE + 1] = (u8)gBattleTurnCounter;
+    Check(TcgEvolveTurnFailureReason(B_SIDE_PLAYER, 1) == TCG_EVOLVE_SAME_TURN,
+          "a Basic placed this turn still cannot evolve on that same turn");
+    gTcgBattleState.turnMonPlaced[B_SIDE_PLAYER * PARTY_SIZE + 1] = 0;
+    gTcgBattleState.turnMonEvolved[B_SIDE_PLAYER * PARTY_SIZE + 1] = (u8)gBattleTurnCounter;
+    Check(TcgEvolveTurnFailureReason(B_SIDE_PLAYER, 1) == TCG_EVOLVE_ALREADY_EVOLVED,
+          "a Pokemon can only evolve once per turn");
+    TcgTurn_End();
+
+    // Trainer rival-first: the rival's opening turn runs during the intro
+    // without consuming an engine round; the player's first turn is round 0
+    // and the rival's second turn is round 1.
+    ResetTestState();
+    TcgTurn_Reset();
+    gBattleTypeFlags = BATTLE_TYPE_TCG | BATTLE_TYPE_TRAINER;
+    gTcgBattleState.firstTurnFirstPlayer = FALSE;
+    Check(TcgTurn_Begin(B_SIDE_OPPONENT), "trainer rival-first starts the intro opening turn");
+    Check(TcgEvolveTurnFailureReason(B_SIDE_OPPONENT, 0) == TCG_EVOLVE_FIRST_TURN,
+          "trainer rival cannot evolve on its intro opening turn");
+    TcgTurn_End();
+    gBattleTurnCounter = 0;
+    Check(TcgTurn_Begin(B_SIDE_PLAYER), "trainer rival-first then starts the player's first turn at round 0");
+    Check(TcgEvolveTurnFailureReason(B_SIDE_PLAYER, 0) == TCG_EVOLVE_FIRST_TURN,
+          "player cannot evolve on their first turn when a trainer went first");
+    TcgTurn_End();
+    gBattleTurnCounter = 1;
+    Check(TcgTurn_Begin(B_SIDE_OPPONENT), "trainer rival starts its second turn");
+    Check(TcgEvolveTurnFailureReason(B_SIDE_OPPONENT, 0) == TCG_EVOLVE_OK,
+          "trainer rival can evolve on its second turn");
+    TcgTurn_End();
+    gBattleTurnCounter = 2;
+    Check(TcgTurn_Begin(B_SIDE_PLAYER), "player starts their second turn vs a rival-first trainer");
+    Check(TcgEvolveTurnFailureReason(B_SIDE_PLAYER, 0) == TCG_EVOLVE_OK,
+          "player can evolve on their second turn vs a rival-first trainer");
+    TcgTurn_End();
+
+    // Trainer player-first: round 0 is the player's first turn and round 1 is
+    // the rival's first turn.
+    ResetTestState();
+    TcgTurn_Reset();
+    gBattleTypeFlags = BATTLE_TYPE_TCG | BATTLE_TYPE_TRAINER;
+    gTcgBattleState.firstTurnFirstPlayer = TRUE;
+    Check(TcgTurn_Begin(B_SIDE_PLAYER), "trainer player-first starts the player's first turn");
+    Check(TcgEvolveTurnFailureReason(B_SIDE_PLAYER, 0) == TCG_EVOLVE_FIRST_TURN,
+          "player cannot evolve on their first turn when going first");
+    TcgTurn_End();
+    gBattleTurnCounter = 1;
+    Check(TcgTurn_Begin(B_SIDE_OPPONENT), "trainer rival starts its first turn at round 1");
+    Check(TcgEvolveTurnFailureReason(B_SIDE_OPPONENT, 0) == TCG_EVOLVE_FIRST_TURN,
+          "trainer rival cannot evolve on its first turn");
+    TcgTurn_End();
+    gBattleTurnCounter = 2;
+    Check(TcgTurn_Begin(B_SIDE_PLAYER), "trainer player-first starts the player's second turn");
+    Check(TcgEvolveTurnFailureReason(B_SIDE_PLAYER, 0) == TCG_EVOLVE_OK,
+          "player can evolve on their second turn when going first");
+    TcgTurn_End();
+}
+
 static void TestTcgEvolutionRewardsInHost(void)
 {
     struct SaveBlock3 saved = sSaveBlock3;
@@ -9019,6 +9103,7 @@ int main(void)
     RUN_TEST(TestTcgChallengeRulesInHost);
     RUN_TEST(TestTcgDeterministicShinySystemInHost);
     RUN_TEST(TestTcgWinMilestonesInHost);
+    RUN_TEST(TestTcgEvolutionTurnRulesInHost);
     RUN_TEST(TestTcgEvolutionRewardsInHost);
     RUN_TEST(TestTcgChallengeIntegrationIsolationInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);

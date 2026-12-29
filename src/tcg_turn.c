@@ -8,11 +8,18 @@
 #include "constants/characters.h"
 
 static EWRAM_DATA bool8 sTcgTurnBusy;
+// Number of completed turns for each side in this duel. This is tracked per
+// side instead of inferring the first turn from gBattleTurnCounter: trainer
+// rival-first runs the rival opening turn during the intro (without an engine
+// round), while a wild rival-first runs it as engine round 0, so the player's
+// first turn can be round 0 or round 1 depending on the battle type.
+static EWRAM_DATA u8 sTcgSideTurnsTaken[NUM_BATTLE_SIDES];
 
 void TcgTurn_Reset(void)
 {
     sTcgTurnBusy = FALSE;
     gTcgBattleState.busyOwner = TCG_BUSY_NONE;
+    memset(sTcgSideTurnsTaken, 0, sizeof(sTcgSideTurnsTaken));
     // InitTcgBattleState() runs this at battle setup, before the intro Active
     // is placed. The intro placement stamps turnMonPlaced, so a counter left
     // over from the previous duel would make the Active look as if it had
@@ -20,17 +27,10 @@ void TcgTurn_Reset(void)
     gBattleTurnCounter = 0;
 }
 
-static bool8 TcgIsFirstEvolutionTurn(void)
+static bool8 TcgIsFirstEvolutionTurn(u8 side)
 {
-    // Neither player may evolve on their first turn. When the player goes
-    // first, engine rounds 0 and 1 are the two players' first turns. When the
-    // rival goes first, its opening turn runs during the intro at 0, the
-    // player's first turn also starts at 0 after the intro reset, and engine
-    // round 1 is already the rival's second turn.
-    if (gBattleTurnCounter == 0)
-        return TRUE;
-    return gBattleTurnCounter == 1
-        && gTcgBattleState.firstTurnFirstPlayer;
+    // Neither side may evolve on its own first turn.
+    return (sTcgSideTurnsTaken[side] == 0) ? TRUE : FALSE;
 }
 
 u8 TcgEvolveTurnFailureReason(u8 side, u8 slot)
@@ -39,7 +39,7 @@ u8 TcgEvolveTurnFailureReason(u8 side, u8 slot)
 
     if (side >= NUM_BATTLE_SIDES || slot >= PARTY_SIZE)
         return TCG_EVOLVE_NO_TARGET;
-    if (TcgIsFirstEvolutionTurn())
+    if (TcgIsFirstEvolutionTurn(side))
         return TCG_EVOLVE_FIRST_TURN;
 
     index = side * PARTY_SIZE + slot;
@@ -104,6 +104,11 @@ bool32 TcgTurn_Begin(enum BattleSide side)
 
 void TcgTurn_End(void)
 {
+    u8 side = gTcgBattleState.currentTurnSide;
+
+    if (side < NUM_BATTLE_SIDES && gTcgBattleState.turnStarted
+     && sTcgSideTurnsTaken[side] < 0xFF)
+        sTcgSideTurnsTaken[side]++;
     gTcgBattleState.currentTurnSide ^= 1;
     gTcgBattleState.turnStarted = FALSE;
     gTcgBattleState.energyAttachedSide = 0xFF;
