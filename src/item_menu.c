@@ -72,22 +72,9 @@
 #define TCG_COMBINED_BAG_COUNT    (POCKET_KEY_ITEMS - POCKET_ITEMS + 1)
 #define TCG_COMBINED_POCKET_COUNT (TCG_COMBINED_BINDER_COUNT + TCG_COMBINED_BAG_COUNT)
 
-static bool8 IsSafariBattleBagMenu(void)
-{
-    return gBagPosition.location == ITEMMENULOCATION_BATTLE
-        && (gBattleTypeFlags & BATTLE_TYPE_SAFARI);
-}
-
-// The TCG binder/bag presentation applies to TCG menus, never to a Safari
-// battle's vanilla Ball bag while TCG mode is enabled.
-static bool8 IsTcgBagUiActive(void)
-{
-    return Tcg_IsModeEnabled() && !IsSafariBattleBagMenu();
-}
-
 static u8 DefaultBagPocketForGame(void)
 {
-    return IsTcgBagUiActive() ? POCKET_BINDER_GRASS : POCKET_ITEMS;
+    return Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS;
 }
 
 static u8 CombinedBagSlotForPocket(u8 pocketId)
@@ -1033,7 +1020,7 @@ static bool8 LoadBagMenu_Graphics(void)
         if (FreeTempTileDataBuffersIfPossible() != TRUE)
         {
             DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);
-            if (IsTcgBagUiActive())
+            if (Tcg_IsModeEnabled())
                 PatchBagPocketHeaderTilemap();
             gBagMenu->graphicsLoadState++;
         }
@@ -1043,7 +1030,7 @@ static bool8 LoadBagMenu_Graphics(void)
             LoadPalette(gBagScreenFemale_Pal, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
         else
             LoadPalette(gBagScreenMale_Pal, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
-        if (IsTcgBagUiActive())
+        if (Tcg_IsModeEnabled())
             LoadPalette(sTcgBadgeShadowPalette, BG_PLTT_ID(1) + TCG_BADGE_SHADOW_RED,
                 sizeof(sTcgBadgeShadowPalette));
         LoadBagPocketHeaderPalette(gBagPosition.pocket);
@@ -1589,7 +1576,7 @@ static void Task_BagMenu_HandleInput(u8 taskId)
 
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE && !gPaletteFade.active)
     {
-        if (!gBagMenu->pocketSwitchDisabled && IsTcgBagUiActive())
+        if (!gBagMenu->pocketSwitchDisabled && Tcg_IsModeEnabled())
         {
             if (JOY_NEW(L_BUTTON))
             {
@@ -1714,7 +1701,7 @@ static u8 GetSwitchBagPocketDirection(void)
 
     if (gBagMenu->pocketSwitchDisabled)
         return SWITCH_POCKET_NONE;
-    if (!IsTcgBagUiActive())
+    if (!Tcg_IsModeEnabled())
         LRKeys = GetLRKeysPressed();
     if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)
     {
@@ -1731,7 +1718,7 @@ static u8 GetSwitchBagPocketDirection(void)
 
 static void ChangeBagPocketId(u8 *bagPocketId, s8 deltaBagPocketId)
 {
-    if (IsTcgBagUiActive())
+    if (Tcg_IsModeEnabled())
     {
         s16 slot = CombinedBagSlotForPocket(*bagPocketId) + deltaBagPocketId;
 
@@ -1929,7 +1916,7 @@ static void DrawPocketIndicators(u8 pocketId)
     u8 i;
     u16 tile;
 
-    if (IsTcgBagUiActive())
+    if (Tcg_IsModeEnabled())
     {
         // The single-line BINDER/BAG button hint takes over the old row-3
         // indicator strip. Dots move above the item preview cell as four
@@ -3388,7 +3375,7 @@ static void LoadBagPocketHeaderPalette(u8 pocketId)
 
     for (i = 0; i < 16; i++)
         palette[i] = screenPal[16 + i];
-    if (IsTcgBagUiActive())
+    if (Tcg_IsModeEnabled())
     {
         palette[3] = RGB(16, 15, 14); // binder text shadow gray
         palette[TCG_BINDER_COLORLESS_SHADOW_IDX] = RGB(22, 22, 22); // lighter Colorless shadow
@@ -3418,7 +3405,7 @@ static void PrintBagModeHeader(void)
 {
     int offset;
 
-    if (!IsTcgBagUiActive())
+    if (!Tcg_IsModeEnabled())
         return;
     FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));
     offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);
@@ -3442,7 +3429,7 @@ static void LoadBagMenuTextWindows(void)
         FillWindowPixelBuffer(i, PIXEL_FILL(0));
         PutWindowTilemap(i);
     }
-    if (IsTcgBagUiActive())
+    if (Tcg_IsModeEnabled())
     {
         FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));
         PutWindowTilemap(WIN_BAG_MODE);

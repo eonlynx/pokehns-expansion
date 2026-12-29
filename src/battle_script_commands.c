@@ -4258,8 +4258,10 @@ static void Cmd_getexp(void)
     u8 *expMonId = &gBattleStruct->expGetterMonId;
     u32 currLvl;
 
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
     {
+        // TCG cards never gain RPG experience (Safari included while TCG mode
+        // is enabled so it cannot write into the empty overworld party).
         gBattlescriptCurrInstr = cmd->nextInstr;
         return;
     }
@@ -11479,6 +11481,15 @@ static void Cmd_givecaughtmon(void)
 static void Cmd_trysetcaughtmondexflags(void)
 {
     CMD_ARGS(const u8 *failInstr);
+
+    if (Tcg_IsModeEnabled())
+    {
+        // Card captures go straight to the TCG collection flow: no vanilla
+        // dex-entry page or nickname prompt while the battle heap/sprites are
+        // still live. Safari uses this same path while TCG mode is enabled.
+        gBattlescriptCurrInstr = BattleScript_TryGiveCaughtMonTcg;
+        return;
+    }
 
     struct Pokemon *caughtMon = GetBattlerMon(GetCatchingBattler());
     u32 species = GetMonData(caughtMon, MON_DATA_SPECIES);

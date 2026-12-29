@@ -2554,8 +2554,15 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
               "active TCG healthboxes overlay attached Energy icons in cost format (normal first, small when too wide) and hide the overlay at zero Energy so the card code returns");
         Check(strstr(battleInterface, "struct TcgHealthboxNickCache *cache = NULL;") != NULL
            && strstr(battleInterface, "StringCopy(ptr, gText_HealthboxGender_None);") != NULL
-           && strstr(battleInterface, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        struct TcgHealthboxNickCache") != NULL,
-              "UpdateNickInHealthbox caches nicknames and omits gender symbols only in TCG");
+           && strstr(battleInterface,
+            "    tcgCardHealthbox = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
+            "        || (Tcg_IsModeEnabled()\n"
+            "         && (gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n"
+            "         && TcgMon_IsCardMon(mon));\n"
+            "    if (tcgCardHealthbox)\n"
+            "    {\n"
+            "        struct TcgHealthboxNickCache") != NULL,
+              "UpdateNickInHealthbox caches nicknames and omits gender symbols for TCG cards, including Safari enemy cards");
         Check(strstr(battleInterface, "static void SetTcgPartyStatusBalls(struct HpAndStatus *partyInfo, bool8 isOpponent)") != NULL
            && strstr(battleInterface, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        SetTcgPartyStatusBalls(partyInfo, isOpponent);") != NULL
            && strstr(battleInterface, "gTcgBattleState.playerPrizeTarget") != NULL
@@ -2729,7 +2736,7 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
            && strstr(itemMenu, "u8 bagPocket_TcgCounts[TCG_SAVE_CARD_COUNT_BYTES];") != NULL
            && strstr(itemMenu, "bagPocket_TcgCountsExtended") == NULL,
               "item list buffers account for the larger binder pockets and preserve Wally backup");
-        Check(strstr(itemMenu, "return IsTcgBagUiActive() ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
+        Check(strstr(itemMenu, "return Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
            && strstr(itemMenu, "gBagPosition.pocket = DefaultBagPocketForGame();") != NULL
            && strstr(itemMenu, "GoToBagMenu(ITEMMENULOCATION_FIELD, DefaultBagPocketForGame(), CB2_ReturnToFieldWithOpenMenu);") != NULL
            && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n        SyncTcgPokedexFlags();") != NULL
@@ -2865,14 +2872,14 @@ static void TestTcgBagBinderModesInHost(void)
            && strstr(itemMenu, "static const u16 sBagModeHeaderPalette[] = INCBIN_U16(\"graphics/interface/option_menu_text_custom.gbapal\");") != NULL
            && strstr(itemMenu, "[WIN_BAG_MODE] = {\n        .bg = 1,\n        .tilemapLeft = 0,\n        .tilemapTop = 2,\n        .width = 14,\n        .height = 3,\n        .paletteNum = 2,\n        .baseBlock = 0x280,\n    },\n    [WIN_TCG_POCKET_DOTS] = {\n        .bg = 1,\n        .tilemapLeft = 0,\n        .tilemapTop = 5,\n        .width = 5,\n        .height = 4,\n        .paletteNum = 1,\n        .baseBlock = 0x2B0,\n    },") != NULL
            && strstr(itemMenu, "[WIN_POCKET_NAME] = {\n        .bg = 0,\n        .tilemapLeft = 4,\n        .tilemapTop = 1,\n        .width = 8,\n        .height = 2,") != NULL
-           && strstr(itemMenu, "if (!IsTcgBagUiActive())\n        return;\n    FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n    offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);\n    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 6, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);\n    CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);") != NULL
-           && strstr(itemMenu, "if (IsTcgBagUiActive())\n    {\n        FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n        PutWindowTilemap(WIN_BAG_MODE);\n        FillWindowPixelBuffer(WIN_TCG_POCKET_DOTS, PIXEL_FILL(0));\n        PutWindowTilemap(WIN_TCG_POCKET_DOTS);\n    }") != NULL
+           && strstr(itemMenu, "if (!Tcg_IsModeEnabled())\n        return;\n    FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n    offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);\n    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 6, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);\n    CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);") != NULL
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n    {\n        FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n        PutWindowTilemap(WIN_BAG_MODE);\n        FillWindowPixelBuffer(WIN_TCG_POCKET_DOTS, PIXEL_FILL(0));\n        PutWindowTilemap(WIN_TCG_POCKET_DOTS);\n    }") != NULL
            && strstr(itemMenu, "LoadPalette(sBagModeHeaderPalette, BG_PLTT_ID(2), PLTT_SIZE_4BPP);") != NULL,
               "TCG bag mode header is one centered L BINDER R BAG line lowered to y-offset 6 on a BG1 overlay while non-TCG hides it along with the TCG dot window");
         Check(strstr(itemMenu, ".firstY = 16,") != NULL
            && strstr(itemMenu, ".secondY = 16,") != NULL
            && strstr(itemMenu, "ShiftBagBannerRowsForModeHeader") == NULL
-           && strstr(itemMenu, "DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            if (IsTcgBagUiActive())\n                PatchBagPocketHeaderTilemap();\n            gBagMenu->graphicsLoadState++;") != NULL,
+           && strstr(itemMenu, "DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            if (Tcg_IsModeEnabled())\n                PatchBagPocketHeaderTilemap();\n            gBagMenu->graphicsLoadState++;") != NULL,
               "bag banner and pocket title stay in their original top position above the pocket indicators");
         Check(strstr(itemMenu, "static void DrawTcgPocketDots(u8 selectedSlot)\n{\n    u8 row, col;\n\n    FillWindowPixelBuffer(WIN_TCG_POCKET_DOTS, PIXEL_FILL(0));\n    for (row = 0; row < 4; row++)\n    {\n        u8 centerY = 2 + row * 8;") != NULL
            && strstr(itemMenu, "if (row < 2)\n        {\n            u8 baseSlot = row * 4;\n\n            for (col = 0; col < 4; col++)\n            {\n                u8 centerX = 8 + col * 8;") != NULL
@@ -2911,7 +2918,7 @@ static void TestTcgBagBinderModesInHost(void)
            && strstr(itemMenu, "GetBagPocketTypeIcon") == NULL
            && strstr(itemMenu, "LoadCompressedSpriteSheet(&gSpriteSheet_MoveTypes);") == NULL,
               "binder header colors the ribbon with the pocket color and draws the pocket name with the font instead of overlaying type badge sprites");
-        Check(strstr(itemMenuIcons, "bool8 tcgBagUi = Tcg_IsModeEnabled()\n        && !(gBagPosition.location == ITEMMENULOCATION_BATTLE\n          && (gBattleTypeFlags & BATTLE_TYPE_SAFARI));\n\n    *spriteId = CreateSprite(&sBagSpriteTemplate, tcgBagUi ? 72 : 68, tcgBagUi ? 68 : 66, 0);") != NULL,
+        Check(strstr(itemMenuIcons, "CreateSprite(&sBagSpriteTemplate, Tcg_IsModeEnabled() ? 72 : 68, Tcg_IsModeEnabled() ? 68 : 66, 0);") != NULL,
               "TCG bag sprite shifts one tile left to x=72 and 2px down to y=68 while non-TCG restores vanilla x=68/y=66");
         Check(strstr(itemMenu, "TcgCard_BuildMemoText(cardInfo, gStringVar4, TCG_CARD_MEMO_WIDTH);") != NULL
            && strstr(itemMenu, "cardInfo->cardType == CARD_TYPE_TRAINER_ITEM\n                 || cardInfo->cardType == CARD_TYPE_TRAINER_SUPPORTER") != NULL,
@@ -2920,10 +2927,10 @@ static void TestTcgBagBinderModesInHost(void)
            && strstr(itemMenu, "return TCG_COMBINED_BINDER_COUNT + (pocketId - POCKET_ITEMS);") != NULL
            && strstr(itemMenu, "return (CombinedBagSlotForPocket(targetPocket) > CombinedBagSlotForPocket(currentPocket))\n        ? MENU_CURSOR_DELTA_RIGHT : MENU_CURSOR_DELTA_LEFT;") != NULL
            && strstr(itemMenu, "if (JOY_NEW(L_BUTTON))\n            {\n                if (gBagPosition.pocket != POCKET_BINDER_GRASS)\n                {\n                    PlaySECursorMove(SE_SELECT);\n                    SwitchBagPocketTo(taskId, POCKET_BINDER_GRASS,\n                        CombinedBagSwitchDirection(gBagPosition.pocket, POCKET_BINDER_GRASS), FALSE);\n                }\n                return;\n            }\n            if (JOY_NEW(R_BUTTON))\n            {\n                if (gBagPosition.pocket != POCKET_ITEMS)\n                {\n                    PlaySECursorMove(SE_SELECT);\n                    SwitchBagPocketTo(taskId, POCKET_ITEMS,\n                        CombinedBagSwitchDirection(gBagPosition.pocket, POCKET_ITEMS), FALSE);\n                }\n                return;\n            }") != NULL
-           && strstr(itemMenu, "if (IsTcgBagUiActive())\n    {\n        s16 slot = CombinedBagSlotForPocket(*bagPocketId) + deltaBagPocketId;") != NULL
-           && strstr(itemMenu, "if (!IsTcgBagUiActive())\n        LRKeys = GetLRKeysPressed();\n    if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)\n    {\n        PlaySECursorMove(SE_SELECT);\n        return SWITCH_POCKET_LEFT;\n    }\n    if (JOY_NEW(DPAD_RIGHT) || LRKeys == MENU_R_PRESSED)\n    {\n        PlaySECursorMove(SE_SELECT);\n        return SWITCH_POCKET_RIGHT;\n    }\n    return SWITCH_POCKET_NONE;") != NULL,
-              "TCG combines 8 binder then 6 bag pockets in one DPAD carousel; L jumps to BINDER grass (slot 1) and R to BAG items (slot 9), while non-TCG and Safari cycle only the six vanilla bag pockets");
-        Check(strstr(itemMenu, "return IsTcgBagUiActive() ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n    {\n        s16 slot = CombinedBagSlotForPocket(*bagPocketId) + deltaBagPocketId;") != NULL
+           && strstr(itemMenu, "if (!Tcg_IsModeEnabled())\n        LRKeys = GetLRKeysPressed();\n    if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)\n    {\n        PlaySECursorMove(SE_SELECT);\n        return SWITCH_POCKET_LEFT;\n    }\n    if (JOY_NEW(DPAD_RIGHT) || LRKeys == MENU_R_PRESSED)\n    {\n        PlaySECursorMove(SE_SELECT);\n        return SWITCH_POCKET_RIGHT;\n    }\n    return SWITCH_POCKET_NONE;") != NULL,
+              "TCG combines 8 binder then 6 bag pockets in one DPAD carousel; L jumps to BINDER grass (slot 1) and R to BAG items (slot 9), while non-TCG cycles only the six vanilla bag pockets");
+        Check(strstr(itemMenu, "return Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
            && strstr(itemMenu, "GoToBagMenu(ITEMMENULOCATION_FIELD, DefaultBagPocketForGame(), CB2_ReturnToFieldWithOpenMenu);") != NULL
            && strstr(itemMenu, "gBagPosition.pocket = DefaultBagPocketForGame();") != NULL,
               "default open is normal BAG for non-TCG and BINDER (Grass) for TCG");
@@ -5799,7 +5806,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
     {
         Check(strstr(tcgSrc, "data/tcg_hns_species_fallback.h") == NULL
            && strstr(tcgSrc, "static u16 GetFallbackWildCardId(u16 species)") != NULL
-           && strstr(tcgSrc, "if (cardId == 0)\n            cardId = GetFallbackWildCardId(wildSpecies);") != NULL,
+           && strstr(tcgSrc, "    if (cardId == 0)\n        cardId = GetFallbackWildCardId(wildSpecies);") != NULL,
               "wild card lookup has no duplicate HnS fallback table and keeps only a type safety net");
 
         Check(strstr(fallbackTable, "\"SPECIES_SENTRET\":") != NULL
@@ -6655,7 +6662,7 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
            && strstr(itemMenu, "bool8 allSelected = (selectedCount >= itemSlot.quantity);\n                const u8 *badgeGfx;\n\n                if (allSelected)\n                    badgeGfx = (selectedCount >= 2) ? sTcgCardBadgeAll2_Gfx : sTcgCardBadgeAll1_Gfx;\n                else\n                    badgeGfx = (selectedCount >= 2) ? sTcgCardBadgeSome2_Gfx : sTcgCardBadgeSome1_Gfx;\n                BlitBitmapToWindow(windowId, badgeGfx, 96, y - 1, 24, 16);") != NULL
            && strstr(itemMenu, "TCG_BADGE_SHADOW_RED = 7,\n    TCG_BADGE_SHADOW_GREEN = 8,\n    TCG_BADGE_SHADOW_GRAY = 9,") != NULL
            && strstr(itemMenu, "static const u16 sTcgBadgeShadowPalette[] =\n{\n    RGB(20, 0, 0),\n    RGB(0, 20, 0),\n    RGB(12, 12, 12),\n};") != NULL
-           && strstr(itemMenu, "if (IsTcgBagUiActive())\n            LoadPalette(sTcgBadgeShadowPalette, BG_PLTT_ID(1) + TCG_BADGE_SHADOW_RED,\n                sizeof(sTcgBadgeShadowPalette));") != NULL
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n            LoadPalette(sTcgBadgeShadowPalette, BG_PLTT_ID(1) + TCG_BADGE_SHADOW_RED,\n                sizeof(sTcgBadgeShadowPalette));") != NULL
            && strstr(itemMenu, "sText_TcgBadgeQuantity") == NULL
            && strstr(itemMenu, "FONT_TCG_BADGE") == NULL
            && strstr(itemMenu, "selectedCount = Tcg_CountCardInCustomDeckBox(gTcgBattleState.pcCustomBox, itemSlot.itemId);") != NULL,
@@ -6824,7 +6831,7 @@ static void TestNonTcgIsolationRegressionsInHost(void)
             "\n"
             "    if (gBagMenu->pocketSwitchDisabled)\n"
             "        return SWITCH_POCKET_NONE;\n"
-            "    if (!IsTcgBagUiActive())\n"
+            "    if (!Tcg_IsModeEnabled())\n"
             "        LRKeys = GetLRKeysPressed();\n"
             "    if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)\n"
             "    {\n"
@@ -6839,8 +6846,8 @@ static void TestNonTcgIsolationRegressionsInHost(void)
             "    return SWITCH_POCKET_NONE;\n"
             "}");
         Check(bagFunction != NULL
-           && strstr(itemMenu, "if (!IsTcgBagUiActive())\n        LRKeys = GetLRKeysPressed();") != NULL,
-              "non-TCG and Safari bag pocket switching still reads GetLRKeysPressed while TCG binder menus leave LRKeys untouched");
+           && strstr(itemMenu, "if (!Tcg_IsModeEnabled())\n        LRKeys = GetLRKeysPressed();") != NULL,
+              "non-TCG bag pocket switching still reads GetLRKeysPressed while TCG binder menus leave LRKeys untouched");
         Check(bagFunction != NULL
            && strstr(bagFunction, "if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)") != NULL
            && strstr(bagFunction, "return SWITCH_POCKET_LEFT;") != NULL
@@ -6896,11 +6903,14 @@ static void TestTcgSafariAndWildFleeInHost(void)
     char *aiMain = ReadSourceFile("src/battle_ai_main.c");
     char *aiHeader = ReadSourceFile("include/battle_ai_main.h");
     char *itemIcons = ReadSourceFile("src/item_menu_icons.c");
+    char *battleInterface = ReadSourceFile("src/battle_interface.c");
+    char *battleScripts2 = ReadSourceFile("data/battle_scripts_2.s");
 
     Check(tcgSrc != NULL && mainSrc != NULL && gfxSfx != NULL
        && battleMessage != NULL && commandsSrc != NULL && itemMenu != NULL
        && opponentSrc != NULL && aiMain != NULL && aiHeader != NULL
-       && itemIcons != NULL,
+       && itemIcons != NULL && battleInterface != NULL
+       && battleScripts2 != NULL,
           "TCG Safari and wild flee sources are readable by the host harness");
 
     if (tcgSrc != NULL)
@@ -6912,8 +6922,21 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "    {\n"
             "        gBattleTypeFlags &= ~BATTLE_TYPE_TCG;\n"
             "        return;\n"
-            "    }") != NULL,
-              "Safari battles are exempt from the TCG format flag and stay vanilla while TCG mode is enabled");
+            "    }") != NULL
+           && strstr(tcgSrc,
+            "u16 TcgWild_ConvertEnemyToCard(struct Pokemon *mon)\n"
+            "{\n"
+            "    u16 wildSpecies;\n"
+            "    u16 wildHeldItem;\n"
+            "    u16 cardId;\n") != NULL
+           && strstr(tcgSrc,
+            "        u16 cardId = TcgWild_ConvertEnemyToCard(&gParties[B_TRAINER_OPPONENT_A][0]);") != NULL
+           && strstr(tcgSrc,
+            "    CreateTempMonFromCardId(mon, cardId);\n"
+            "    if (wildHeldItem != ITEM_NONE)\n"
+            "        SetMonData(mon, MON_DATA_HELD_ITEM, &wildHeldItem);\n"
+            "    return cardId;") != NULL,
+              "Safari battles stay vanilla while the wild enemy uses the shared TCG card conversion helper");
     }
 
     if (mainSrc != NULL)
@@ -6935,6 +6958,15 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "             && gBattleOutcome != B_OUTCOME_PLAYER_TELEPORTED)\n"
             "                TcgSave_RecordBattleStats(gBattleOutcome == B_OUTCOME_WON);") != NULL,
               "a wild mon fleeing does not record a used TCG battle or a loss");
+        Check(strstr(mainSrc,
+            "    gBattleStruct->safariEscapeFactor = 3;\n"
+            "    if (Tcg_IsModeEnabled() && (gBattleTypeFlags & BATTLE_TYPE_SAFARI))\n"
+            "    {\n"
+            "        // Safari keeps the vanilla controller/menu/AI, but the wild mon is\n"
+            "        // still converted to the same TCG card a regular wild encounter gets,\n"
+            "        // so the battle labels and capture use that exact card.\n"
+            "        u16 safariCardId = TcgWild_ConvertEnemyToCard(&gEnemyParty[0]);") != NULL,
+              "Safari converts the wild enemy to its TCG card before the battle starts");
     }
 
     if (gfxSfx != NULL)
@@ -6961,29 +6993,57 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "        if (Tcg_IsModeEnabled())\n"
             "        {\n"
             "            // TCG Pocket stores captured cards in the collection, never in\n"
-            "            // gPlayerParty or the RPG PC boxes. This also applies to Safari\n") != NULL,
-              "Safari captures under TCG mode are stored as collection cards, not RPG party mons");
+            "            // gPlayerParty or the RPG PC boxes. This also applies to Safari\n") != NULL
+           && strstr(commandsSrc,
+            "            u16 cardId = GetMonCardId(caughtMon);\n") != NULL
+           && strstr(commandsSrc,
+            "            if (cardId != 0)\n"
+            "                AddCardToBag(cardId, 1);") != NULL
+           && strstr(commandsSrc,
+            "    if (Tcg_IsModeEnabled())\n"
+            "    {\n"
+            "        // Card captures go straight to the TCG collection flow: no vanilla\n"
+            "        // dex-entry page or nickname prompt while the battle heap/sprites are\n"
+            "        // still live. Safari uses this same path while TCG mode is enabled.\n"
+            "        gBattlescriptCurrInstr = BattleScript_TryGiveCaughtMonTcg;") != NULL
+           && strstr(commandsSrc,
+            "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n"
+            "    {\n"
+            "        // TCG cards never gain RPG experience") != NULL,
+              "TCG/Safari captures use the same card-collection flow without vanilla dex/nickname screens or RPG exp");
+    }
+
+    if (battleScripts2 != NULL)
+    {
+        Check(strstr(battleScripts2,
+            "BattleScript_TryGiveCaughtMonTcg::\n"
+            "\tgivecaughtmon BattleScript_SuccessBallThrowEnd") != NULL,
+              "the TCG capture battle-script shortcut goes directly to givecaughtmon");
+    }
+
+    if (battleInterface != NULL)
+    {
+        Check(strstr(battleInterface,
+            "    bool32 tcgCardLabels = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
+            "        || (Tcg_IsModeEnabled()\n"
+            "         && (gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n"
+            "         && !IsOnPlayerSide(battler));") != NULL
+           && strstr(battleInterface,
+            "    if (tcgCardLabels)\n"
+            "    {\n"
+            "        u16 tileNum = gSprites[spriteId].oam.tileNum;") != NULL
+           && strstr(battleInterface,
+            "            TcgFormatCardCode(cardId, text);\n"
+            "            tcgCardText = TRUE;") != NULL,
+              "Safari enemy healthbox shows the TCG card code instead of Lv in TCG mode");
     }
 
     if (itemMenu != NULL && itemIcons != NULL)
     {
-        Check(strstr(itemIcons, "bool8 tcgBagUi = Tcg_IsModeEnabled()\n        && !(gBagPosition.location == ITEMMENULOCATION_BATTLE\n          && (gBattleTypeFlags & BATTLE_TYPE_SAFARI));") != NULL,
-              "the Safari Ball bag sprite keeps the vanilla position while TCG mode is enabled");
-        Check(strstr(itemMenu,
-            "static bool8 IsSafariBattleBagMenu(void)\n"
-            "{\n"
-            "    return gBagPosition.location == ITEMMENULOCATION_BATTLE\n"
-            "        && (gBattleTypeFlags & BATTLE_TYPE_SAFARI);\n"
-            "}\n") != NULL
-           && strstr(itemMenu,
-            "static bool8 IsTcgBagUiActive(void)\n"
-            "{\n"
-            "    return Tcg_IsModeEnabled() && !IsSafariBattleBagMenu();\n"
-            "}\n") != NULL
-           && strstr(itemMenu, "if (!gBagMenu->pocketSwitchDisabled && IsTcgBagUiActive())") != NULL
-           && strstr(itemMenu, "if (IsTcgBagUiActive())\n    {\n        // The single-line BINDER/BAG button hint takes over the old row-3") != NULL
-           && strstr(itemMenu, "if (!IsTcgBagUiActive())\n        return;\n    FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));") != NULL,
-              "the HNS Safari Ball bag keeps its vanilla pockets and layout while TCG mode is enabled");
+        Check(strstr(itemIcons, "CreateSprite(&sBagSpriteTemplate, Tcg_IsModeEnabled() ? 72 : 68, Tcg_IsModeEnabled() ? 68 : 66, 0);") != NULL
+           && strstr(itemMenu, "IsSafariBattleBagMenu") == NULL
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n        SyncTcgPokedexFlags();") != NULL,
+              "the Safari Ball bag keeps the TCG bag presentation while TCG mode is enabled");
     }
 
     if (opponentSrc != NULL && aiMain != NULL && aiHeader != NULL)
@@ -7036,6 +7096,8 @@ static void TestTcgSafariAndWildFleeInHost(void)
     free(aiMain);
     free(aiHeader);
     free(itemIcons);
+    free(battleInterface);
+    free(battleScripts2);
 }
 
 static void TestTcgItemIconMappingInHost(void)

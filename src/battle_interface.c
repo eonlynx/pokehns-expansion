@@ -24,6 +24,7 @@
 #include "pokemon_icon.h"
 #include "tcg.h"
 #include "tcg_bench_ui.h"
+#include "tcg_mon.h"
 #include "tcg_energy_icons.h"
 #include "trig.h"
 #include "data.h"
@@ -2379,11 +2380,15 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
     enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
     u32 spriteId = gSprites[healthboxSpriteId].oam.affineParam;
     bool8 tcgCardText = FALSE;
+    bool32 tcgCardLabels = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        || (Tcg_IsModeEnabled()
+         && (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
+         && !IsOnPlayerSide(battler));
 
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
         TcgHealthboxEnergy_Ensure(healthboxSpriteId);
 
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if (tcgCardLabels)
     {
         struct Pokemon *mon = GetBattlerMon(battler);
         u16 cardId = GetMonCardId(mon);
@@ -2392,12 +2397,15 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
         {
             u16 species = GetMonData(mon, MON_DATA_SPECIES);
 
-            for (u16 c = 1; c <= gTcgCardCount; c++)
+            if (species != SPECIES_NONE)
             {
-                if (gTcgCards[c].species == species)
+                for (u16 c = 1; c <= gTcgCardCount; c++)
                 {
-                    cardId = c;
-                    break;
+                    if (gTcgCards[c].species == species)
+                    {
+                        cardId = c;
+                        break;
+                    }
                 }
             }
         }
@@ -2429,7 +2437,7 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
         }
     }
 
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if (tcgCardLabels)
     {
         u16 tileNum = gSprites[spriteId].oam.tileNum;
 
@@ -3385,13 +3393,18 @@ void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon)
     u32 species;
     u8 gender;
     struct Pokemon *illusionMon = GetIllusionMonPtr(gSprites[healthboxSpriteId].hMain_Battler);
+    bool32 tcgCardHealthbox;
     if (illusionMon != NULL)
         mon = illusionMon;
 
     GetMonData(mon, MON_DATA_NICKNAME, nickname);
     StringGet_Nickname(nickname);
 
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    tcgCardHealthbox = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        || (Tcg_IsModeEnabled()
+         && (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
+         && TcgMon_IsCardMon(mon));
+    if (tcgCardHealthbox)
     {
         struct TcgHealthboxNickCache *cache = NULL;
         u16 tileNum = gSprites[healthboxSpriteId].oam.tileNum;

@@ -3368,6 +3368,15 @@ static void BattleStartClearSetData(void)
     if (gBattleStruct->safariCatchFactor == 0)
         gBattleStruct->safariCatchFactor = 1;
     gBattleStruct->safariEscapeFactor = 3;
+    if (Tcg_IsModeEnabled() && (gBattleTypeFlags & BATTLE_TYPE_SAFARI))
+    {
+        // Safari keeps the vanilla controller/menu/AI, but the wild mon is
+        // still converted to the same TCG card a regular wild encounter gets,
+        // so the battle labels and capture use that exact card.
+        u16 safariCardId = TcgWild_ConvertEnemyToCard(&gEnemyParty[0]);
+        TCG_LOG("[TCG-BOOT] safariInit card=%d flags=%08X", safariCardId, gBattleTypeFlags);
+        (void)safariCardId;
+    }
     gBattleStruct->wildVictorySong = 0;
     // Amulet Coin applies as long as any party mon holds it, even if that mon never enters the battle.
     if (DoesPartyHoldDoublePrizeItem())

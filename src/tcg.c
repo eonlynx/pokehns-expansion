@@ -68,6 +68,7 @@ static EWRAM_DATA u8 sTcgDefeatedWildName[POKEMON_NAME_LENGTH + 1];
 static EWRAM_DATA bool8 sTcgWildVictoryShown;
 
 static bool8 TcgBuildRandomPoolDeck(u32 salt, struct TcgDeck *dest, bool8 applyRandomizerFilters);
+static u16 GetFallbackWildCardId(u16 species);
 static u16 TcgDeckLeadSpecies(const struct TcgDeck *deck);
 static struct Pokemon *TcgPowerParty(u8 side);
 static bool8 TcgPowerBenchAlive(u8 side);
@@ -909,6 +910,31 @@ u16 GetCardIdFromSpecies(u16 species)
         }
     }
     return fallbackId;
+}
+
+u16 TcgWild_ConvertEnemyToCard(struct Pokemon *mon)
+{
+    u16 wildSpecies;
+    u16 wildHeldItem;
+    u16 cardId;
+
+    if (mon == NULL)
+        return 0;
+    wildSpecies = GetMonData(mon, MON_DATA_SPECIES);
+    if (wildSpecies == SPECIES_NONE)
+        return 0;
+
+    wildHeldItem = GetMonData(mon, MON_DATA_HELD_ITEM);
+    cardId = GetRandomCardIdFromSpecies(wildSpecies);
+    if (cardId == 0)
+        cardId = GetFallbackWildCardId(wildSpecies);
+    if (cardId == 0)
+        return 0;
+
+    CreateTempMonFromCardId(mon, cardId);
+    if (wildHeldItem != ITEM_NONE)
+        SetMonData(mon, MON_DATA_HELD_ITEM, &wildHeldItem);
+    return cardId;
 }
 
 u16 GetRandomCardIdFromSpecies(u16 species)
@@ -2334,18 +2360,13 @@ void InitTcgBattleState(void)
     {
         u16 wildSpecies = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES);
         u16 wildHeldItem = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_HELD_ITEM);
-        u16 cardId = GetRandomCardIdFromSpecies(wildSpecies);
-        if (cardId == 0)
-            cardId = GetFallbackWildCardId(wildSpecies);
+        u16 cardId = TcgWild_ConvertEnemyToCard(&gParties[B_TRAINER_OPPONENT_A][0]);
         if (cardId != 0)
-        {
-            CreateTempMonFromCardId(&gParties[B_TRAINER_OPPONENT_A][0], cardId);
             TcgSetFieldCardStack(B_SIDE_OPPONENT, 0, cardId);
-        }
         TCG_LOG("[TCG-BOOT] wildInit species=%d card=%d heldItem=%d flags=%08X",
                 wildSpecies, cardId, wildHeldItem, gBattleTypeFlags);
-        if (wildHeldItem != ITEM_NONE)
-            SetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_HELD_ITEM, &wildHeldItem);
+        (void)wildSpecies;
+        (void)wildHeldItem;
         for (u32 m = 1; m < PARTY_SIZE; m++)
             ZeroMonData(&gParties[B_TRAINER_OPPONENT_A][m]);
         gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
