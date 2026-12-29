@@ -4624,9 +4624,7 @@ static void CursorCb_SendMon(u8 taskId)
         }
 
         if (!gTcgBattleState.activeMonPlaced
-         && (info->cardType != CARD_TYPE_POKEMON_BASIC
-          || cardId == CARD_MYSTERIOUS_FOSSIL
-          || cardId == CARD_CLEFAIRY_DOLL))
+         && info->cardType != CARD_TYPE_POKEMON_BASIC)
         {
             PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
             PlaySE(SE_FAILURE);

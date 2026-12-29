@@ -282,6 +282,11 @@ const struct TcgCardInfo *GetTcgCardInfo(u16 cardId)
         info->species = SPECIES_BULBASAUR;
         info->energyType = ENERGY_GRASS;
         break;
+    case CARD_MYSTERIOUS_FOSSIL:
+    case CARD_CLEFAIRY_DOLL:
+        info->cardType = CARD_TYPE_POKEMON_BASIC;
+        info->species = SPECIES_NONE;
+        break;
     case CARD_ODDISH_LV8:
     case CARD_ODDISH_LV21:
         info->cardType = CARD_TYPE_POKEMON_BASIC;
@@ -795,6 +800,37 @@ static void TestHandCardConservationAtLimit(void)
     Check(TcgHand_ReturnCard(CARD_POTION), "return succeeds after freeing a slot");
     Check(TcgHand_GetCount() == TCG_HAND_MAX, "returned card restores the hand count");
     Check(TcgHand_GetCard(TCG_HAND_MAX - 1) == CARD_POTION, "returned card stays at the tail");
+}
+
+static void TestOpeningHandBasicExcludesFossilAndDoll(void)
+{
+    bool8 hasBasic = FALSE;
+    bool8 fossilStillInHand = FALSE;
+
+    ResetTestState();
+    TcgHand_Reset();
+    gTcgBattleState.playerDeckRemaining[0] = CARD_MYSTERIOUS_FOSSIL;
+    gTcgBattleState.playerDeckRemaining[1] = CARD_CLEFAIRY_DOLL;
+    gTcgBattleState.playerDeckRemaining[2] = CARD_SNORLAX_LV20;
+    gTcgBattleState.playerDeckRemainingCount = 3;
+    TcgHand_AddCard(CARD_MYSTERIOUS_FOSSIL);
+    TcgHand_AddCard(CARD_CLEFAIRY_DOLL);
+    TcgHand_AddCard(CARD_POTION);
+    TcgHand_AddCard(CARD_BILL);
+    TcgHand_AddCard(CARD_SLEEP);
+    TcgHand_RepairOpeningHand();
+    for (u8 i = 0; i < TcgHand_GetCount(); i++)
+    {
+        if (TcgHand_GetCard(i) == CARD_SNORLAX_LV20)
+            hasBasic = TRUE;
+        if (TcgHand_GetCard(i) == CARD_MYSTERIOUS_FOSSIL)
+            fossilStillInHand = TRUE;
+    }
+    Check(hasBasic,
+          "opening hand repair brings in a real Basic when only Mysterious Fossil/Clefairy Doll are present");
+    Check(fossilStillInHand && TcgHand_GetCount() == 5
+       && gTcgBattleState.playerDeckRemainingCount == 3,
+          "opening hand repair keeps item-Pokemon in hand and conserves the deck");
 }
 
 static void TestTurnOwnershipContract(void)
@@ -3376,7 +3412,8 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "if (sViewingTcgHand)\n        return ACTIONS_SEND_OUT;") != NULL,
               "HAND selection actions read projected hand cards and expose Send Out");
         Check(strstr(party, "if (sViewingTcgHand)\n    {\n        u8 handIndex = gPartyMenu.slotId;") != NULL
-           && strstr(party, "if (!gTcgBattleState.activeMonPlaced\n         && (info->cardType != CARD_TYPE_POKEMON_BASIC") != NULL
+           && strstr(party, "if (!gTcgBattleState.activeMonPlaced\n         && info->cardType != CARD_TYPE_POKEMON_BASIC)") != NULL
+           && strstr(party, "|| cardId == CARD_MYSTERIOUS_FOSSIL\n          || cardId == CARD_CLEFAIRY_DOLL)") == NULL
            && strstr(party, "RestoreTcgFieldPartyForHandAction();") != NULL
            && strstr(party, "if (!TcgTrainerRules_CanUse(cardId, B_SIDE_PLAYER))") != NULL
            && strstr(party, "TcgTrainerRules_GetFailureText(cardId, B_SIDE_PLAYER);") != NULL
@@ -9164,6 +9201,7 @@ int main(void)
     printf("TCG host harness (Phase 0 baseline)\n");
     RUN_TEST(TestHandBounds);
     RUN_TEST(TestHandCardConservationAtLimit);
+    RUN_TEST(TestOpeningHandBasicExcludesFossilAndDoll);
     RUN_TEST(TestTurnOwnershipContract);
     RUN_TEST(TestFlowGuardDeadlineAndProgress);
     RUN_TEST(TestRivalFirstIntroTurnContract);

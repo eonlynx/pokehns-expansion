@@ -82,8 +82,9 @@ static bool8 TcgHand_IsOpeningBasic(u16 cardId)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
 
-    // Mysterious Fossil and Clefairy Doll are Basic cards in the TCG rulebook
-    // but cannot be the starting Active in this implementation.
+    // Like poketcg2, Mysterious Fossil and Clefairy Doll do not satisfy the
+    // deck/opening-hand Basic requirement (they can still be chosen for the
+    // initial Active/Bench placement once a real Basic is in hand).
     return info != NULL
         && info->cardType == CARD_TYPE_POKEMON_BASIC
         && info->species != SPECIES_NONE
