@@ -6957,11 +6957,154 @@ static void TestTcgChallengeRulesInHost(void)
     Check(TcgChallenges_CanUseTrainerItem(B_SIDE_OPPONENT, &info),
           "item challenge restrictions leave Supporter cards playable");
 
+    {
+        struct TcgCardInfo basic;
+        struct TcgCardInfo stage1;
+        struct TcgCardInfo stage2;
+        struct TcgAttackCost cost;
+
+        memset(&basic, 0, sizeof(basic));
+        memset(&stage1, 0, sizeof(stage1));
+        memset(&stage2, 0, sizeof(stage2));
+        basic.cardId = CARD_BULBASAUR_LV12;
+        basic.cardType = CARD_TYPE_POKEMON_BASIC;
+        basic.species = SPECIES_BULBASAUR;
+        basic.energyType = ENERGY_GRASS;
+        basic.move1 = MOVE_TACKLE;
+        basic.move1Cost.energyCount[ENERGY_FIRE] = 1;
+        basic.move1Cost.energyCount[ENERGY_COLORLESS] = 1;
+        stage1.cardType = CARD_TYPE_POKEMON_STAGE1;
+        stage1.species = SPECIES_CHARMELEON;
+        stage1.preEvoSpecies = SPECIES_CHARMANDER;
+        stage2.cardType = CARD_TYPE_POKEMON_STAGE2;
+        stage2.species = SPECIES_CHARIZARD;
+        stage2.preEvoSpecies = SPECIES_CHARMELEON;
+
+        cs->tx_Challenges_NoItemTrainer = 0;
+        cs->tx_Random_EvolutionMethods = 0;
+        cs->tx_Random_Evolutions = 0;
+        Check(!TcgChallenges_IsEvolutionMatch(&basic, &stage1),
+              "normal TCG evolution still requires the printed previous species");
+        cs->tx_Random_EvolutionMethods = 1;
+        Check(TcgChallenges_IsEvolutionMatch(&basic, &stage1)
+           && TcgChallenges_CanBreederEvolve(&basic, &stage2),
+              "EVO LINES lets any Basic evolve into any Stage 1 and any Stage 2");
+        cs->tx_Random_EvolutionMethods = 0;
+
+        cs->tx_Random_Type = 1;
+        {
+            u8 targetType = TcgChallenges_GetCardEnergyType(&basic);
+            u8 nonColorless = 0;
+
+            TcgChallenges_GetAttackCostValue(&basic, 0, &cost);
+            nonColorless = 0;
+            for (u8 t = 0; t < NUM_ENERGY_TYPES; t++)
+                if (t != ENERGY_COLORLESS)
+                    nonColorless += cost.energyCount[t];
+            Check(targetType < NUM_ENERGY_TYPES
+               && nonColorless == 1
+               && cost.energyCount[targetType] == 1
+               && cost.energyCount[ENERGY_COLORLESS] == 1,
+                  "randomized card type retypes non-Colorless attack costs while preserving Colorless");
+        }
+        cs->tx_Random_Type = 0;
+    }
+
     TcgMode_SetEnabled(FALSE);
     cs->tx_Random_Type = 1;
     Check(TcgChallenges_GetCardEnergyType(bulbasaur) == bulbasaur->energyType,
           "challenge card randomizers are inert when TCG mode is disabled");
     sSaveBlock3 = saved;
+}
+
+static void TestTcgChallengeIntegrationIsolationInHost(void)
+{
+    char *tcgSrc = ReadSourceFile("src/tcg.c");
+    char *menuSrc = ReadSourceFile("src/challenge_menu.c");
+    char *storySrc = ReadSourceFile("src/tcg_hns_story.c");
+    char *mainSrc = ReadSourceFile("src/battle_main.c");
+    char *commandsSrc = ReadSourceFile("src/battle_script_commands.c");
+    char *scriptSrc = ReadSourceFile("data/scripts/tcg_hns.inc");
+
+    Check(tcgSrc != NULL && menuSrc != NULL && storySrc != NULL
+       && mainSrc != NULL && commandsSrc != NULL && scriptSrc != NULL,
+          "TCG challenge integration sources are readable by the host harness");
+
+    if (tcgSrc != NULL)
+    {
+        Check(strstr(tcgSrc, "void TcgChallenge_ApplyNuzlockeLosses(void)") != NULL
+           && strstr(tcgSrc, "void TcgChallenge_ApplyMirrorThief(void)") != NULL,
+              "TCG-only Nuzlocke loss and Mirror Thief hooks are implemented");
+        Check(strstr(tcgSrc,
+            "    if (Tcg_IsModeEnabled()\n"
+            "     && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)\n"
+            "     && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror)\n"
+            "    {\n"
+            "        // MIRROR MODE: fight trainer battles with the rival's deck recipe") != NULL,
+              "Mirror Mode uses the rival deck only for TCG trainer battles");
+        Check(strstr(tcgSrc, "if (Tcg_IsModeEnabled()\n     && (gSaveBlock3Ptr->challengeSettings.tx_Random_Starter\n      || IsOneTypeChallengeActive()))") != NULL,
+              "randomized starter deck selection also guarantees a legal One Type starter");
+    }
+
+    if (mainSrc != NULL)
+    {
+        Check(strstr(mainSrc,
+            "            TcgChallenge_ApplyNuzlockeLosses();\n"
+            "            TcgChallenge_ApplyMirrorThief();\n"
+            "            TcgMessage_ResetForBattleEnd();") != NULL,
+              "Nuzlocke losses and Mirror Thief run only inside the TCG end-of-battle block");
+        Check(strstr(mainSrc, "if (!Tcg_IsModeEnabled()\n             && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror") != NULL
+           && strstr(mainSrc, "if (!Tcg_IsModeEnabled()\n         && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror") != NULL,
+              "the legacy RPG Mirror party swap is disabled in TCG mode at both battle start and end");
+    }
+
+    if (commandsSrc != NULL)
+    {
+        Check(strstr(commandsSrc,
+            "        if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
+            "        {\n"
+            "            // TCG Pocket stores captured cards in the collection, never in\n"
+            "            // gPlayerParty or the RPG PC boxes.") != NULL,
+              "TCG capture bypasses GiveCapturedMonToPlayer before card conversion");
+    }
+
+    if (menuSrc != NULL)
+    {
+        Check(strstr(menuSrc, "static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)\n{\n    if (!Tcg_IsModeEnabled())\n        return FALSE;") != NULL
+           && strstr(menuSrc, "case ITEM_MODE_GEN_ONE_RECHARGE:\n            return TRUE;") != NULL
+           && strstr(menuSrc, "case ITEM_DIFFICULTY_LESS_ESCAPES:\n            return TRUE;") != NULL
+           && strstr(menuSrc, "return itemIndex == ITEM_CHALLENGES_BST_EQUALIZER;") != NULL,
+              "TCG mode hides exactly the unsupported challenge rows while non-TCG shows all rows");
+        Check(strstr(menuSrc, ".tcgName      = COMPOUND_STRING(\"PRIZE LIMIT\"),") != NULL
+           && strstr(menuSrc, ".tcgName      = COMPOUND_STRING(\"POWERS\"),") != NULL
+           && strstr(menuSrc, "sDescTcg_MirrorThief[]") != NULL,
+              "TCG mode provides mode-specific names and descriptions for reinterpreted challenges");
+        Check(strstr(menuSrc, "void ChallengeMenu_SanitizeForTcg(void)") != NULL
+           && strstr(menuSrc, "if (Tcg_IsModeEnabled())\n        ChallengeMenu_SanitizeForTcg();") != NULL,
+              "hidden RPG-only options are sanitized both at TCG activation and after a TCG menu save");
+    }
+
+    if (storySrc != NULL)
+    {
+        Check(strstr(storySrc, "    TcgMode_SetEnabled(TRUE);\n    ChallengeMenu_SanitizeForTcg();\n    GiveStarterDeck(VarGet(VAR_STARTER_MON));") != NULL
+           && strstr(storySrc, "void TcgHns_Script_IsPokecenterBlocked(struct ScriptContext *ctx)") != NULL
+           && strstr(storySrc, "if (!Tcg_IsModeEnabled() || IsPokecenterChallengeActivated())") != NULL,
+              "HnS TCG activation sanitizes challenge settings and blocks the nurse under POKeMON CENTER");
+    }
+
+    if (scriptSrc != NULL)
+    {
+        Check(strstr(scriptSrc, "TcgHns_EventScript_PkmnCenterNurse::\n\tcallnative TcgHns_Script_IsPokecenterBlocked") != NULL
+           && strstr(scriptSrc, "TcgHns_EventScript_PkmnCenterNurse_Blocked::") != NULL,
+              "the TCG nurse script routes blocked POKeMON CENTER visits to a dedicated refusal");
+    }
+
+    free(tcgSrc);
+    free(menuSrc);
+    free(storySrc);
+    free(mainSrc);
+    free(commandsSrc);
+    free(scriptSrc);
 }
 
 int main(void)
@@ -7009,6 +7152,7 @@ int main(void)
     RUN_TEST(TestTcgBinderSortAndMoveInHost);
     RUN_TEST(TestNonTcgIsolationRegressionsInHost);
     RUN_TEST(TestTcgChallengeRulesInHost);
+    RUN_TEST(TestTcgChallengeIntegrationIsolationInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

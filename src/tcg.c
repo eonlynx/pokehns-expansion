@@ -67,7 +67,7 @@ u32 TcgChallenges_GetRandomizerSeed(void)
 static EWRAM_DATA u8 sTcgDefeatedWildName[POKEMON_NAME_LENGTH + 1];
 static EWRAM_DATA bool8 sTcgWildVictoryShown;
 
-static bool8 TcgBuildRandomPoolDeck(u32 salt, struct TcgDeck *dest);
+static bool8 TcgBuildRandomPoolDeck(u32 salt, struct TcgDeck *dest, bool8 applyRandomizerFilters);
 static u16 TcgDeckLeadSpecies(const struct TcgDeck *deck);
 static struct Pokemon *TcgPowerParty(u8 side);
 static bool8 TcgPowerBenchAlive(u8 side);
@@ -471,6 +471,111 @@ static void TcgRecordDeckCardBattle(u16 cardId, bool8 won, u16 *seen, u8 *seenCo
     if (*seenCount < DECK_SIZE)
         seen[(*seenCount)++] = cardId;
     TcgSave_AddBattleStat(cardId, won);
+}
+
+void TcgChallenge_ApplyNuzlockeLosses(void)
+{
+    struct ChallengeSettings *cs;
+
+    if (!Tcg_IsModeEnabled())
+        return;
+    cs = &gSaveBlock3Ptr->challengeSettings;
+    if (!cs->tx_Challenges_Nuzlocke && !cs->tx_Nuzlocke_EasyMode)
+        return;
+
+    for (u8 i = 0; i < gTcgBattleState.knockedOutPlayerCardCount; i++)
+    {
+        u16 cardId = gTcgBattleState.knockedOutPlayerCards[i];
+        const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+        u16 count;
+
+        if (info == NULL || info->species == SPECIES_NONE)
+            continue;
+        count = TcgSave_GetCardCount(cardId);
+        if (count > 0)
+            TcgSave_SetCardCount(cardId, count - 1);
+    }
+}
+
+void TcgChallenge_ApplyMirrorThief(void)
+{
+    struct ChallengeSettings *cs;
+    struct TcgSaveData *save;
+    struct TcgDeck deck;
+    u8 freeSlot = 0xFF;
+
+    if (!Tcg_IsModeEnabled()
+     || !(gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+     || gBattleOutcome != B_OUTCOME_WON)
+        return;
+    cs = &gSaveBlock3Ptr->challengeSettings;
+    if (!cs->tx_Challenges_Mirror || !cs->tx_Challenges_Mirror_Thief)
+        return;
+    save = TcgSave_Get();
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return;
+
+    BuildTemporaryTrainerDeck(gTcgBattleState.opponentTrainerId, &deck);
+
+    // The stolen recipe must be a usable custom deck, so grant any missing
+    // collection copies (normally at most two per card).
+    for (u32 i = 0; i < DECK_SIZE; i++)
+    {
+        u16 cid = deck.cards[i];
+        u16 needed = 0;
+        u16 owned;
+
+        if (cid == 0)
+            continue;
+        for (u32 j = 0; j < DECK_SIZE; j++)
+            if (deck.cards[j] == cid)
+                needed++;
+        owned = TcgSave_GetCardCount(cid);
+        if (owned < needed)
+            AddCardToBag(cid, needed - owned);
+    }
+
+    for (u8 slot = 0; slot < MAX_CUSTOM_DECKS; slot++)
+    {
+        bool8 empty = TRUE;
+        for (u32 i = 0; i < DECK_SIZE; i++)
+        {
+            if (TcgCustomDeck_GetCard(&save->customDecks[slot], i) != 0)
+            {
+                empty = FALSE;
+                break;
+            }
+        }
+        if (empty)
+        {
+            freeSlot = slot;
+            break;
+        }
+    }
+    if (freeSlot == 0xFF)
+        return;
+
+    save->customDecks[freeSlot].wallpaper = deck.wallpaper;
+    {
+        u8 nameLen = 0;
+        while (nameLen < TCG_DECK_NAME_LENGTH
+            && deck.name[nameLen] != EOS
+            && deck.name[nameLen] != 0)
+        {
+            save->customDecks[freeSlot].name[nameLen] = deck.name[nameLen];
+            nameLen++;
+        }
+        save->customDecks[freeSlot].name[nameLen] = EOS;
+    }
+    for (u32 i = 0; i < DECK_SIZE; i++)
+        TcgCustomDeck_SetCard(&save->customDecks[freeSlot], i, deck.cards[i]);
+    // Select the stolen recipe only when it is legal under the player's
+    // current challenge rules; it still remains saved for later repair.
+    if (ValidateCustomDeck(&save->customDecks[freeSlot]))
+    {
+        save->isCurrentDeckDefault = FALSE;
+        save->currentDeckIndex = freeSlot;
+    }
 }
 
 void TcgSave_RecordBattleStats(bool8 won)
@@ -963,11 +1068,13 @@ void GiveStarterDeck(u8 starterNum)
 #endif
 
     if (Tcg_IsModeEnabled()
-     && gSaveBlock3Ptr->challengeSettings.tx_Random_Starter)
+     && (gSaveBlock3Ptr->challengeSettings.tx_Random_Starter
+      || IsOneTypeChallengeActive()))
     {
         struct TcgDeck randomDeck;
+        bool8 randomizerFilters = gSaveBlock3Ptr->challengeSettings.tx_Random_Starter != 0;
 
-        if (TcgBuildRandomPoolDeck(0x100u + starterNum, &randomDeck))
+        if (TcgBuildRandomPoolDeck(0x100u + starterNum, &randomDeck, randomizerFilters))
         {
             struct TcgSaveData *save = TcgSave_Get();
             u8 nameLen = 0;
@@ -1833,6 +1940,7 @@ void InitTcgBattleState(void)
     gTcgBattleState.phase = TCG_PHASE_INTRO;
     gTcgBattleState.pendingPromotionSide = 0xFF;
     gTcgBattleState.pendingHandCardIndex = 0xFF;
+    gTcgBattleState.opponentTrainerId = TRAINER_BATTLE_PARAM.opponentA;
     sTcgDefeatedWildName[0] = EOS;
     sTcgWildVictoryShown = FALSE;
     TcgMessage_BeginBattle();
@@ -1865,7 +1973,24 @@ void InitTcgBattleState(void)
 
     u16 customCards[DECK_SIZE];
     const u16 *playerCards;
-    if (TcgSave_Get()->isCurrentDeckDefault)
+    struct TcgDeck mirrorDeck;
+    bool8 useMirrorDeck = FALSE;
+
+    if (Tcg_IsModeEnabled()
+     && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+     && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror)
+    {
+        // MIRROR MODE: fight trainer battles with the rival's deck recipe
+        // without modifying the player's saved collection or active recipe.
+        BuildTemporaryTrainerDeck(TRAINER_BATTLE_PARAM.opponentA, &mirrorDeck);
+        useMirrorDeck = TRUE;
+    }
+
+    if (useMirrorDeck)
+    {
+        playerCards = mirrorDeck.cards;
+    }
+    else if (TcgSave_Get()->isCurrentDeckDefault)
     {
         if (TcgSave_Get()->currentDeckIndex >= MAX_DEFAULT_DECKS)
             TcgSave_Get()->currentDeckIndex = 0;
@@ -2007,7 +2132,10 @@ void InitTcgBattleState(void)
         // Build and shuffle the opponent's 20-card deck before drawing the
         // opening hand. The deck is never rewritten during the duel.
         struct TcgDeck oppDeck;
-        BuildTemporaryTrainerDeck(TRAINER_BATTLE_PARAM.opponentA, &oppDeck);
+        if (useMirrorDeck)
+            oppDeck = mirrorDeck;
+        else
+            BuildTemporaryTrainerDeck(TRAINER_BATTLE_PARAM.opponentA, &oppDeck);
 
         for (s32 i = DECK_SIZE - 1; i > 0; i--)
         {
@@ -3172,16 +3300,10 @@ static void TcgDiscardFaintedSlot(u8 side, u8 slot, struct Pokemon *party)
     }
     if (side == B_SIDE_PLAYER && cardId != 0)
     {
-        bool8 known = FALSE;
-        for (u8 i = 0; i < gTcgBattleState.knockedOutPlayerCardCount; i++)
-        {
-            if (gTcgBattleState.knockedOutPlayerCards[i] == cardId)
-            {
-                known = TRUE;
-                break;
-            }
-        }
-        if (!known && gTcgBattleState.knockedOutPlayerCardCount < DECK_SIZE)
+        // Record every KO instance so Nuzlocke can remove one collection copy
+        // per fainted card. The array is bounded by the 20-card deck size;
+        // duplicate entries also remain harmless for the FNT summary check.
+        if (gTcgBattleState.knockedOutPlayerCardCount < DECK_SIZE)
             gTcgBattleState.knockedOutPlayerCards[gTcgBattleState.knockedOutPlayerCardCount++] = cardId;
     }
     if (side == B_SIDE_OPPONENT && slot == 0 && Tcg_IsWildBattle())
@@ -6876,7 +6998,7 @@ static void TcgCopyPoolDeckToTemp(u16 poolIndex, struct TcgDeck *dest)
 #endif
 }
 
-static bool8 TcgRandomDeckAllowed(const struct TcgDeck *deck)
+static bool8 TcgRandomDeckAllowed(const struct TcgDeck *deck, bool8 applyRandomizerFilters)
 {
     struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
     bool8 hasBasic = FALSE;
@@ -6895,7 +7017,7 @@ static bool8 TcgRandomDeckAllowed(const struct TcgDeck *deck)
          && cid != CARD_MYSTERIOUS_FOSSIL
          && cid != CARD_CLEFAIRY_DOLL)
             hasBasic = TRUE;
-        if (info->species != SPECIES_NONE)
+        if (applyRandomizerFilters && info->species != SPECIES_NONE)
         {
             u16 base = GET_BASE_SPECIES_ID(info->species);
             if (!cs->tx_Random_IncludeLegendaries
@@ -6910,7 +7032,7 @@ static bool8 TcgRandomDeckAllowed(const struct TcgDeck *deck)
     return hasBasic;
 }
 
-static bool8 TcgBuildRandomPoolDeck(u32 salt, struct TcgDeck *dest)
+static bool8 TcgBuildRandomPoolDeck(u32 salt, struct TcgDeck *dest, bool8 applyRandomizerFilters)
 {
     u16 total = TcgRandomDeckPoolCount();
     u32 start;
@@ -6924,7 +7046,7 @@ static bool8 TcgBuildRandomPoolDeck(u32 salt, struct TcgDeck *dest)
     {
         u16 index = (start + step) % total;
         TcgCopyPoolDeckToTemp(index, &candidate);
-        if (TcgRandomDeckAllowed(&candidate))
+        if (TcgRandomDeckAllowed(&candidate, applyRandomizerFilters))
         {
             *dest = candidate;
             return TRUE;
@@ -6959,7 +7081,7 @@ void BuildTemporaryTrainerDeck(u16 trainerId, struct TcgDeck *destDeck)
 
     if (Tcg_IsModeEnabled()
      && gSaveBlock3Ptr->challengeSettings.tx_Random_Trainer
-     && TcgBuildRandomPoolDeck((u32)trainerId + 1, destDeck))
+     && TcgBuildRandomPoolDeck((u32)trainerId + 1, destDeck, TRUE))
         return;
 
     const struct TcgDeck *chosen = NULL;

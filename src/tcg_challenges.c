@@ -358,14 +358,83 @@ const u8 *TcgChallenges_GetAttackDescription(const struct TcgCardInfo *info, u8 
     return (sourceSlot == 0) ? source->move1Description : source->move2Description;
 }
 
+// Small ring of effective cost buffers. Randomized attacks keep their energy
+// count and Colorless requirement, but every non-Colorless requirement is
+// retyped to the card's effective energy type (including a randomized TYPE).
+#define TCG_ADJUSTED_COST_SLOTS 8
+static EWRAM_DATA struct TcgAttackCost sTcgAdjustedAttackCosts[TCG_ADJUSTED_COST_SLOTS];
+static u8 sTcgAdjustedCostCursor;
+
+void TcgChallenges_GetAttackCostValue(const struct TcgCardInfo *info, u8 slot,
+                                      struct TcgAttackCost *out)
+{
+    struct TcgAttackCost zero = {0};
+    u8 targetType = TcgChallenges_GetCardEnergyType(info);
+    bool8 adjust;
+    u8 sourceSlot = slot;
+    const struct TcgCardInfo *source;
+    const struct TcgAttackCost *raw;
+
+    if (out == NULL)
+        return;
+    if (info == NULL)
+    {
+        *out = zero;
+        return;
+    }
+    adjust = Tcg_IsModeEnabled()
+          && (TcgChallengeSettings()->tx_Random_Moves
+           || targetType != info->energyType);
+    source = TcgChallengeAttackInfo(info, slot, &sourceSlot);
+    raw = (source != NULL)
+        ? ((sourceSlot == 0) ? &source->move1Cost : &source->move2Cost)
+        : NULL;
+    if (raw == NULL)
+    {
+        *out = zero;
+        return;
+    }
+    if (!adjust)
+    {
+        *out = *raw;
+        return;
+    }
+    if (targetType >= NUM_ENERGY_TYPES)
+        targetType = ENERGY_COLORLESS;
+
+    *out = zero;
+    out->energyCount[ENERGY_COLORLESS] = raw->energyCount[ENERGY_COLORLESS];
+    for (u8 t = 0; t < NUM_ENERGY_TYPES; t++)
+    {
+        if (t != ENERGY_COLORLESS)
+            out->energyCount[targetType] += raw->energyCount[t];
+    }
+}
+
 const struct TcgAttackCost *TcgChallenges_GetAttackCost(const struct TcgCardInfo *info, u8 slot)
 {
-    u8 sourceSlot;
-    const struct TcgCardInfo *source = TcgChallengeAttackInfo(info, slot, &sourceSlot);
+    struct TcgAttackCost *buffer;
+    bool8 needsAdjust;
+    u8 sourceSlot = slot;
+    const struct TcgCardInfo *source;
+    const struct TcgAttackCost *raw;
 
+    if (info == NULL)
+        return NULL;
+    needsAdjust = Tcg_IsModeEnabled()
+        && (TcgChallengeSettings()->tx_Random_Moves
+         || TcgChallenges_GetCardEnergyType(info) != info->energyType);
+    source = TcgChallengeAttackInfo(info, slot, &sourceSlot);
     if (source == NULL)
         return NULL;
-    return (sourceSlot == 0) ? &source->move1Cost : &source->move2Cost;
+    raw = (sourceSlot == 0) ? &source->move1Cost : &source->move2Cost;
+    if (!needsAdjust)
+        return raw;
+
+    buffer = &sTcgAdjustedAttackCosts[sTcgAdjustedCostCursor];
+    sTcgAdjustedCostCursor = (sTcgAdjustedCostCursor + 1) % TCG_ADJUSTED_COST_SLOTS;
+    TcgChallenges_GetAttackCostValue(info, slot, buffer);
+    return buffer;
 }
 
 const struct TcgAttackRule *TcgChallenges_GetAttackRule(const struct TcgCardInfo *info, u8 slot)

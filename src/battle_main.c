@@ -6349,6 +6349,8 @@ static void HandleEndTurn_FinishBattle(void)
             if (gBattleOutcome != B_OUTCOME_RAN
              && gBattleOutcome != B_OUTCOME_PLAYER_TELEPORTED)
                 TcgSave_RecordBattleStats(gBattleOutcome == B_OUTCOME_WON);
+            TcgChallenge_ApplyNuzlockeLosses();
+            TcgChallenge_ApplyMirrorThief();
             TcgMessage_ResetForBattleEnd();
         }
         TCG_LOG("[TCG-BOOT] finishBattle outcome=%d flags=%08X tcg=%d ending=%d clearMons=%d/%d",

@@ -280,6 +280,7 @@ struct TcgBattleState {
     // discard Pokemon. Empty selections fall back to the AI/first match.
     u16 pendingTrainerSelections[3];
     u8 pendingTrainerSelectionCount;
+    u16 opponentTrainerId;
     // H4.4: interactive Power picks for Matter Exchange, Reel In and
     // Special Delivery. Empty selections keep the deterministic fallback.
     u16 pendingPowerSelections[3];
@@ -368,6 +369,8 @@ void TcgSave_AddBattleStat(u16 cardId, bool8 won);
 u16 TcgSave_GetCardUsedCount(u16 cardId);
 u16 TcgSave_GetCardWonCount(u16 cardId);
 void TcgSave_RecordBattleStats(bool8 won);
+void TcgChallenge_ApplyNuzlockeLosses(void);
+void TcgChallenge_ApplyMirrorThief(void);
 u16 GetTcgFollowerSpecies(void);
 void SetTcgFollowerSpecies(u16 species);
 bool8 GetTcgFollowerMon(struct Pokemon *mon);

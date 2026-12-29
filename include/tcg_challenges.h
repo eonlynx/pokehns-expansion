@@ -38,6 +38,7 @@ u16 TcgChallenges_GetAttackEffect(const struct TcgCardInfo *info, u8 slot);
 const u8 *TcgChallenges_GetAttackName(const struct TcgCardInfo *info, u8 slot);
 const u8 *TcgChallenges_GetAttackDescription(const struct TcgCardInfo *info, u8 slot);
 const struct TcgAttackCost *TcgChallenges_GetAttackCost(const struct TcgCardInfo *info, u8 slot);
+void TcgChallenges_GetAttackCostValue(const struct TcgCardInfo *info, u8 slot, struct TcgAttackCost *out);
 const struct TcgAttackRule *TcgChallenges_GetAttackRule(const struct TcgCardInfo *info, u8 slot);
 bool8 TcgChallenges_IsAttackBenchOnly(const struct TcgCardInfo *info, u8 slot);
 

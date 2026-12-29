@@ -94,6 +94,7 @@ void TcgHns_Script_StartAdventure(struct ScriptContext *ctx)
         return;
 
     TcgMode_SetEnabled(TRUE);
+    ChallengeMenu_SanitizeForTcg();
     GiveStarterDeck(VarGet(VAR_STARTER_MON));
     save = TcgSave_Get();
     if (save == NULL)

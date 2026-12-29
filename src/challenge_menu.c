@@ -25,6 +25,7 @@
 #include "config/randomizer.h"
 #include "overworld.h"
 #include "script.h"
+#include "tcg.h"
 #include "challenge_menu.h"
 
 
@@ -149,6 +150,9 @@ struct ChallengeMenuItem
     const u8 *const *descriptions;
     u8 numChoices;
     const u8 *const *choiceNames;
+    // Optional TCG-mode wording. NULL keeps the original no-TCG text.
+    const u8 *tcgName;
+    const u8 *const *tcgDescriptions;
 };
 
 // =============================================================================
@@ -163,6 +167,8 @@ struct ChallengeMenuState
     u16 scrollOffset[TAB_COUNT];
     u16 selectedRow[TAB_COUNT];
     u8 selections[TAB_COUNT * MAX_ITEMS_PER_TAB];
+    u8 visibleItems[MAX_ITEMS_PER_TAB];
+    u8 visibleCount;
 };
 
 static EWRAM_DATA struct ChallengeMenuState *sMenu = NULL;
@@ -422,6 +428,103 @@ static const u8 *const sDesc_Next[] = {
     COMPOUND_STRING("Continue to the next page."),
 };
 
+// -----------------------------------------------------------------------------
+// TCG-mode wording. These replace only the displayed labels/descriptions when
+// Tcg_IsModeEnabled() is true; the original no-TCG strings stay untouched.
+// -----------------------------------------------------------------------------
+static const u8 *const sDescTcg_SurvivePoison[] = {
+    COMPOUND_STRING("Poison can reduce your Active\nto 0 HP as usual."),
+    COMPOUND_STRING("Poison never drops your Active\nbelow 1 HP."),
+};
+static const u8 *const sDescTcg_ItemDrop[] = {
+    COMPOUND_STRING("Wild cards keep their held item\nunless captured."),
+    COMPOUND_STRING("Defeated wild cards drop their\nheld item."),
+};
+static const u8 *const sDescTcg_FrontierBans[] = {
+    COMPOUND_STRING("Banned species cannot appear\nin TCG deck recipes."),
+    COMPOUND_STRING("Banned species can be used\nin TCG deck recipes."),
+};
+static const u8 *const sDescTcg_RandomStarter[] = {
+    COMPOUND_STRING("Standard starter deck."),
+    COMPOUND_STRING("Random starter deck from all\ndefined deck recipes."),
+};
+static const u8 *const sDescTcg_RandomTrainer[] = {
+    COMPOUND_STRING("Trainers use their assigned deck."),
+    COMPOUND_STRING("Trainers use a random deck from\nall defined deck recipes."),
+};
+static const u8 *const sDescTcg_RandomType[] = {
+    COMPOUND_STRING("Card energy types stay as printed."),
+    COMPOUND_STRING("Randomize every card's energy\ntype by card ID."),
+};
+static const u8 *const sDescTcg_RandomMoves[] = {
+    COMPOUND_STRING("Card attacks stay as printed."),
+    COMPOUND_STRING("Randomize card attacks by card ID;\ncosts adapt to the card's type."),
+};
+static const u8 *const sDescTcg_RandomAbilities[] = {
+    COMPOUND_STRING("Card Powers stay as printed."),
+    COMPOUND_STRING("Randomize card Powers by card ID."),
+};
+static const u8 *const sDescTcg_RandomEvolutions[] = {
+    COMPOUND_STRING("Card evolution links stay as printed."),
+    COMPOUND_STRING("Randomize card evolution links\nby card ID."),
+};
+static const u8 *const sDescTcg_RandomEvoLines[] = {
+    COMPOUND_STRING("Card evolution stages stay as printed."),
+    COMPOUND_STRING("Any Basic -> Stage 1 and any\nStage 1 -> Stage 2."),
+};
+static const u8 *const sDescTcg_RandomEffectiveness[] = {
+    COMPOUND_STRING("Card weaknesses stay as printed."),
+    COMPOUND_STRING("Randomize every card's weakness\nby card ID."),
+};
+static const u8 *const sDescTcg_NuzlockeFainting[] = {
+    COMPOUND_STRING("Each KO'd card loses one copy\nfrom the collection after battle."),
+    COMPOUND_STRING("Each KO'd card is removed from\nthe collection after battle."),
+};
+static const u8 sText_DescTcg_PrizeLimit[] = _("Both sides win at the chosen number\nof prize points.");
+static const u8 *const sDescTcg_PartyLimit[] = {
+    sText_DescTcg_PrizeLimit, sText_DescTcg_PrizeLimit, sText_DescTcg_PrizeLimit,
+    sText_DescTcg_PrizeLimit, sText_DescTcg_PrizeLimit, sText_DescTcg_PrizeLimit,
+};
+static const u8 *const sDescTcg_ItemPlayer[] = {
+    COMPOUND_STRING("You can play Item cards."),
+    COMPOUND_STRING("You cannot play Item cards.\nSupporter cards still work."),
+};
+static const u8 *const sDescTcg_ItemTrainer[] = {
+    COMPOUND_STRING("Trainers can play Item cards."),
+    COMPOUND_STRING("Trainers cannot play Item cards.\nSupporter cards still work."),
+};
+static const u8 sText_DescTcg_OneType[] = _("Only cards whose species match the\nchosen type can be captured and used.");
+static const u8 *const sDescTcg_OneType[] = {
+    sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType,
+    sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType,
+    sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType,
+    sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType,
+    sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType,
+};
+static const u8 *const sDescTcg_Pokecenter[] = {
+    COMPOUND_STRING("The TCG nurse offers Quick Swap."),
+    COMPOUND_STRING("The TCG nurse offers no service\nwhile this challenge is active."),
+};
+static const u8 *const sDescTcg_Expensive[] = {
+    COMPOUND_STRING("Cards and packs use their normal cost."),
+    COMPOUND_STRING("Cards and packs cost x5!"),
+    COMPOUND_STRING("Cards and packs cost x10!"),
+    COMPOUND_STRING("Cards and packs cost x50!"),
+};
+static const u8 *const sDescTcg_EvoLimit[] = {
+    COMPOUND_STRING("Cards evolve as usual."),
+    COMPOUND_STRING("Basic -> Stage 1 only;\nPokemon Breeder is blocked."),
+    COMPOUND_STRING("No card can evolve;\nPokemon Breeder is blocked."),
+};
+static const u8 *const sDescTcg_Mirror[] = {
+    COMPOUND_STRING("The player uses their own deck."),
+    COMPOUND_STRING("In Trainer battles, use a copy\nof the rival's deck."),
+};
+static const u8 *const sDescTcg_MirrorThief[] = {
+    COMPOUND_STRING("Your saved deck is unchanged."),
+    COMPOUND_STRING("After a Trainer win, copy the\nrival deck to a custom slot."),
+};
+
 static const struct ChallengeMenuItem sTabItems_Mode[] = {
     [ITEM_MODE_GAMEMODE] = {
         .name         = COMPOUND_STRING("GAMEMODE"),
@@ -482,6 +585,7 @@ static const struct ChallengeMenuItem sTabItems_Mode[] = {
         .descriptions = sDesc_SurvivePoison,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
+        .tcgDescriptions = sDescTcg_SurvivePoison,
     },
     [ITEM_MODE_SPLIT] = {
         .name         = COMPOUND_STRING("PHYS/SP SPLIT"),
@@ -681,12 +785,14 @@ static const struct ChallengeMenuItem sTabItems_Features[] = {
         .descriptions = sDesc_ItemDrop,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
+        .tcgDescriptions = sDescTcg_ItemDrop,
     },
     [ITEM_FEATURES_FRONTIER_BANS] = {
         .name         = COMPOUND_STRING("FRONTIER BANS"),
         .descriptions = sDesc_FrontierBans,
         .numChoices   = 2,
         .choiceNames  = sChoices_BanUnban,
+        .tcgDescriptions = sDescTcg_FrontierBans,
     },
     [ITEM_FEATURES_NEXT] = {
         .name         = COMPOUND_STRING("NEXT"),
@@ -784,6 +890,7 @@ static const struct ChallengeMenuItem sTabItems_Randomizer[] = {
         .descriptions = sDesc_RandomStarter,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
+        .tcgDescriptions = sDescTcg_RandomStarter,
     },
     [ITEM_RANDOM_WILD_PKMN] = {
         .name         = COMPOUND_STRING("WILD {PKMN}"),
@@ -802,6 +909,7 @@ static const struct ChallengeMenuItem sTabItems_Randomizer[] = {
         .descriptions = sDesc_RandomTrainer,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
+        .tcgDescriptions = sDescTcg_RandomTrainer,
     },
     [ITEM_RANDOM_STATIC] = {
         .name         = COMPOUND_STRING("STATIC {PKMN}"),
@@ -832,36 +940,43 @@ static const struct ChallengeMenuItem sTabItems_Randomizer[] = {
         .descriptions = sDesc_RandomType,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
+        .tcgDescriptions = sDescTcg_RandomType,
     },
     [ITEM_RANDOM_MOVES] = {
         .name         = COMPOUND_STRING("MOVES"),
         .descriptions = sDesc_RandomMoves,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
+        .tcgDescriptions = sDescTcg_RandomMoves,
     },
     [ITEM_RANDOM_ABILITIES] = {
         .name         = COMPOUND_STRING("ABILITIES"),
         .descriptions = sDesc_RandomAbilities,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
+        .tcgName      = COMPOUND_STRING("POWERS"),
+        .tcgDescriptions = sDescTcg_RandomAbilities,
     },
     [ITEM_RANDOM_EVOLUTIONS] = {
         .name         = COMPOUND_STRING("EVOLUTIONS"),
         .descriptions = sDesc_RandomEvolutions,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
+        .tcgDescriptions = sDescTcg_RandomEvolutions,
     },
     [ITEM_RANDOM_EVO_METHODS] = {
         .name         = COMPOUND_STRING("EVO LINES"),
         .descriptions = sDesc_RandomEvoMethods,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
+        .tcgDescriptions = sDescTcg_RandomEvoLines,
     },
     [ITEM_RANDOM_TYPE_EFFEC] = {
         .name         = COMPOUND_STRING("EFFECTIVENESS"),
         .descriptions = sDesc_RandomTypeEffec,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
+        .tcgDescriptions = sDescTcg_RandomEffectiveness,
     },
     [ITEM_RANDOM_ITEMS] = {
         .name         = COMPOUND_STRING("ITEMS"),
@@ -947,6 +1062,7 @@ static const struct ChallengeMenuItem sTabItems_Nuzlocke[] = {
         .descriptions = sDesc_Deletion,
         .numChoices   = 2,
         .choiceNames  = sChoices_CemeteryRelease,
+        .tcgDescriptions = sDescTcg_NuzlockeFainting,
     },
     [ITEM_NUZLOCKE_RARE_CANDY] = {
         .name         = COMPOUND_STRING("INF. RARE CANDY"),
@@ -1028,6 +1144,8 @@ static const struct ChallengeMenuItem sTabItems_Difficulty[] = {
         .descriptions = sDesc_PartyLimit,
         .numChoices   = 6,
         .choiceNames  = sChoices_PartyLimit,
+        .tcgName      = COMPOUND_STRING("PRIZE LIMIT"),
+        .tcgDescriptions = sDescTcg_PartyLimit,
     },
     [ITEM_DIFFICULTY_LEVEL_CAP] = {
         .name         = COMPOUND_STRING("LEVEL CAP"),
@@ -1046,12 +1164,14 @@ static const struct ChallengeMenuItem sTabItems_Difficulty[] = {
         .descriptions = sDesc_ItemPlayer,
         .numChoices   = 2,
         .choiceNames  = sChoices_YesNo,
+        .tcgDescriptions = sDescTcg_ItemPlayer,
     },
     [ITEM_DIFFICULTY_ITEM_TRAINER] = {
         .name         = COMPOUND_STRING("TRAINER ITEMS"),
         .descriptions = sDesc_ItemTrainer,
         .numChoices   = 2,
         .choiceNames  = sChoices_YesNo,
+        .tcgDescriptions = sDescTcg_ItemTrainer,
     },
     [ITEM_DIFFICULTY_MAX_PARTY_IVS] = {
         .name         = COMPOUND_STRING("PLAYER IVs"),
@@ -1149,24 +1269,28 @@ static const struct ChallengeMenuItem sTabItems_Challenges[] = {
         .descriptions = sDesc_Pokecenter,
         .numChoices   = 2,
         .choiceNames  = sChoices_PkmnCenter,
+        .tcgDescriptions = sDescTcg_Pokecenter,
     },
     [ITEM_CHALLENGES_EXPENSIVE] = {
         .name         = COMPOUND_STRING("ULTRA EXPENSIVE!"),
         .descriptions = sDesc_Expensive,
         .numChoices   = 4,
         .choiceNames  = sChoices_Expensive,
+        .tcgDescriptions = sDescTcg_Expensive,
     },
     [ITEM_CHALLENGES_EVO_LIMIT] = {
         .name         = COMPOUND_STRING("EVO LIMIT"),
         .descriptions = sDesc_EvoLimit,
         .numChoices   = 3,
         .choiceNames  = sChoices_EvoLimit,
+        .tcgDescriptions = sDescTcg_EvoLimit,
     },
     [ITEM_CHALLENGES_ONE_TYPE] = {
         .name         = COMPOUND_STRING("ONE TYPE ONLY"),
         .descriptions = sDesc_OneType,
         .numChoices   = NUM_ONE_TYPE_CHOICES,
         .choiceNames  = NULL,
+        .tcgDescriptions = sDescTcg_OneType,
     },
     [ITEM_CHALLENGES_BST_EQUALIZER] = {
         .name         = COMPOUND_STRING("BST EQUALIZER"),
@@ -1179,12 +1303,14 @@ static const struct ChallengeMenuItem sTabItems_Challenges[] = {
         .descriptions = sDesc_Mirror,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
+        .tcgDescriptions = sDescTcg_Mirror,
     },
     [ITEM_CHALLENGES_MIRROR_THIEF] = {
         .name         = COMPOUND_STRING("MIRROR THIEF"),
         .descriptions = sDesc_MirrorThief,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
+        .tcgDescriptions = sDescTcg_MirrorThief,
     },
     [ITEM_CHALLENGES_SAVE] = {
         .name         = COMPOUND_STRING("SAVE"),
@@ -1249,14 +1375,86 @@ static u8 *GetSelectionPtr(u8 tab, u8 itemIndex)
     return &sMenu->selections[tab * MAX_ITEMS_PER_TAB + itemIndex];
 }
 
-static u8 GetCurrentTabItemCount(void)
+static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)
 {
-    return sTabs[sMenu->currentTab].count;
+    if (!Tcg_IsModeEnabled())
+        return FALSE;
+    switch (tab)
+    {
+    case TAB_MODE:
+        switch (itemIndex)
+        {
+        case ITEM_MODE_MODERN_MOVES:
+        case ITEM_MODE_SYNCHRONIZE:
+        case ITEM_MODE_STURDY:
+        case ITEM_MODE_NEW_CITRUS:
+        case ITEM_MODE_FAIRY_TYPES:
+        case ITEM_MODE_LEGENDARY_ABILITIES:
+        case ITEM_MODE_INFINITE_TMS:
+        case ITEM_MODE_MINTS:
+        case ITEM_MODE_SPLIT:
+        case ITEM_MODE_GEN_ONE_RECHARGE:
+            return TRUE;
+        default:
+            return FALSE;
+        }
+    case TAB_FEATURES:
+        return itemIndex == ITEM_FEATURES_SHINY_CHANCE;
+    case TAB_NUZLOCKE:
+        switch (itemIndex)
+        {
+        case ITEM_NUZLOCKE_SHINY_CLAUSE:
+        case ITEM_NUZLOCKE_NICKNAMING:
+        case ITEM_NUZLOCKE_RARE_CANDY:
+            return TRUE;
+        default:
+            return FALSE;
+        }
+    case TAB_DIFFICULTY:
+        switch (itemIndex)
+        {
+        case ITEM_DIFFICULTY_LEVEL_CAP:
+        case ITEM_DIFFICULTY_EXP_MULTIPLIER:
+        case ITEM_DIFFICULTY_MAX_PARTY_IVS:
+        case ITEM_DIFFICULTY_SCALING_IVS:
+        case ITEM_DIFFICULTY_NO_EVS:
+        case ITEM_DIFFICULTY_SCALING_EVS:
+        case ITEM_DIFFICULTY_LESS_ESCAPES:
+            return TRUE;
+        default:
+            return FALSE;
+        }
+    case TAB_CHALLENGES:
+        return itemIndex == ITEM_CHALLENGES_BST_EQUALIZER;
+    default:
+        return FALSE;
+    }
 }
 
 static const struct ChallengeMenuItem *GetCurrentTabItems(void)
 {
     return sTabs[sMenu->currentTab].items;
+}
+
+static const u8 *GetChallengeItemName(const struct ChallengeMenuItem *item)
+{
+    if (Tcg_IsModeEnabled() && item->tcgName != NULL)
+        return item->tcgName;
+    return item->name;
+}
+
+static const u8 *const *GetChallengeItemDescriptions(const struct ChallengeMenuItem *item)
+{
+    if (Tcg_IsModeEnabled() && item->tcgDescriptions != NULL)
+        return item->tcgDescriptions;
+    return item->descriptions;
+}
+
+static u8 GetVisibleItemOriginalIndex(u8 visibleIndex)
+{
+    if (sMenu == NULL || visibleIndex >= sMenu->visibleCount)
+        return 0xFF;
+    return sMenu->visibleItems[visibleIndex];
 }
 
 // =============================================================================
@@ -1488,23 +1686,26 @@ static void ChallengeMenu_MoveCursorFunc(s32 itemIndex, bool8 onInit, struct Lis
 static void ChallengeMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
 {
     const struct ChallengeMenuItem *items = GetCurrentTabItems();
+    u8 original;
 
-    if (itemId >= GetCurrentTabItemCount())
+    if (itemId >= sMenu->visibleCount)
         return;
+    original = sMenu->visibleItems[itemId];
+    const struct ChallengeMenuItem *item = &items[original];
 
-    bool8 active = CheckConditions(sMenu->currentTab, itemId);
+    bool8 active = CheckConditions(sMenu->currentTab, original);
 
     // Gray out locked item names by overriding the ListMenu text colors
     if (!active)
     {
         u8 color[3] = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_OPTIONS_GRAY_LIGHT_FG, TEXT_COLOR_OPTIONS_GRAY_SHADOW };
-        AddTextPrinterParameterized4(windowId, FONT_NORMAL, 8, y + 1, 0, 0, color, TEXT_SKIP_DRAW, items[itemId].name);
+        AddTextPrinterParameterized4(windowId, FONT_NORMAL, 8, y + 1, 0, 0, color, TEXT_SKIP_DRAW, GetChallengeItemName(item));
     }
 
-    u8 sel = *GetSelectionPtr(sMenu->currentTab, itemId);
+    u8 sel = *GetSelectionPtr(sMenu->currentTab, original);
 
     // ONE_TYPE draws type names dynamically instead of using choiceNames
-    if (sMenu->currentTab == TAB_CHALLENGES && itemId == ITEM_CHALLENGES_ONE_TYPE)
+    if (sMenu->currentTab == TAB_CHALLENGES && original == ITEM_CHALLENGES_ONE_TYPE)
     {
         u8 n = sel;
         const u8 *text;
@@ -1522,35 +1723,35 @@ static void ChallengeMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
         return;
     }
 
-    if (items[itemId].numChoices == 0 || items[itemId].choiceNames == NULL)
+    if (item->numChoices == 0 || item->choiceNames == NULL)
         return;
 
-    if (sel >= items[itemId].numChoices)
+    if (sel >= item->numChoices)
         sel = 0;
 
-    switch (items[itemId].numChoices)
+    switch (item->numChoices)
     {
     case 2:
     {
-        int leftX = (sMenu->currentTab == TAB_MODE && itemId == ITEM_MODE_GAMEMODE) ? 74 : 104;
-        DrawChoices_Two(items[itemId].choiceNames, sel, y, active, leftX);
+        int leftX = (sMenu->currentTab == TAB_MODE && original == ITEM_MODE_GAMEMODE) ? 74 : 104;
+        DrawChoices_Two(item->choiceNames, sel, y, active, leftX);
         break;
     }
     case 3:
-        DrawChoices_Three(items[itemId].choiceNames, sel, y, active);
+        DrawChoices_Three(item->choiceNames, sel, y, active);
         break;
     case 4:
-        DrawChoices_Four(items[itemId].choiceNames, sel, y, active);
+        DrawChoices_Four(item->choiceNames, sel, y, active);
         break;
     case 5:
-        DrawChoices_Five(items[itemId].choiceNames, sel, y, active);
+        DrawChoices_Five(item->choiceNames, sel, y, active);
         break;
     case 6:
-        DrawChoices_Six(items[itemId].choiceNames, sel, y, active);
+        DrawChoices_Six(item->choiceNames, sel, y, active);
         break;
     default:
     {
-        const u8 *choiceStr = items[itemId].choiceNames[sel];
+        const u8 *choiceStr = item->choiceNames[sel];
         u8 x = GetStringRightAlignXOffset(FONT_NORMAL, choiceStr, 198);
         DrawRightSideChoiceText(choiceStr, x, y + 1, TRUE, active);
         break;
@@ -1566,11 +1767,20 @@ static void InitListMenu(void)
 {
     struct ListMenuTemplate template;
     const struct ChallengeMenuItem *items = GetCurrentTabItems();
-    u8 count = GetCurrentTabItemCount();
+    u8 originalCount = sTabs[sMenu->currentTab].count;
+    u8 count = 0;
 
+    sMenu->visibleCount = 0;
+    for (u8 i = 0; i < originalCount && i < MAX_ITEMS_PER_TAB; i++)
+    {
+        if (!IsChallengeItemHiddenInTcg(sMenu->currentTab, i))
+            sMenu->visibleItems[sMenu->visibleCount++] = i;
+    }
+    count = sMenu->visibleCount;
     for (u8 i = 0; i < count; i++)
     {
-        sListItems[i].name = items[i].name;
+        u8 original = sMenu->visibleItems[i];
+        sListItems[i].name = GetChallengeItemName(&items[original]);
         sListItems[i].id = i;
     }
 
@@ -1663,21 +1873,28 @@ static void DrawDescription(void)
     const u8 color[3] = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_OPTIONS_GRAY_FG, TEXT_COLOR_OPTIONS_GRAY_SHADOW };
     u16 scrollOffset, selectedRow;
     ListMenuGetScrollAndRow(sMenu->listTaskId, &scrollOffset, &selectedRow);
-    u8 itemIndex = scrollOffset + selectedRow;
+    u8 visibleIndex = scrollOffset + selectedRow;
+    u8 itemIndex = GetVisibleItemOriginalIndex(visibleIndex);
 
     FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(1));
 
     const struct ChallengeMenuItem *items = GetCurrentTabItems();
-    if (itemIndex < GetCurrentTabItemCount() && items[itemIndex].descriptions != NULL)
+    if (itemIndex != 0xFF)
     {
-        u8 sel = *GetSelectionPtr(sMenu->currentTab, itemIndex);
-        if (sel >= items[itemIndex].numChoices)
-            sel = 0;
-        const u8 *desc = items[itemIndex].descriptions[sel];
-        if (desc != NULL)
+        const struct ChallengeMenuItem *item = &items[itemIndex];
+        const u8 *const *descriptions = GetChallengeItemDescriptions(item);
+
+        if (descriptions != NULL)
         {
-            AddTextPrinterParameterized4(WIN_DESCRIPTION, FONT_NORMAL,
-                8, 1, 0, 0, color, TEXT_SKIP_DRAW, desc);
+            u8 sel = *GetSelectionPtr(sMenu->currentTab, itemIndex);
+            if (sel >= item->numChoices)
+                sel = 0;
+            const u8 *desc = descriptions[sel];
+            if (desc != NULL)
+            {
+                AddTextPrinterParameterized4(WIN_DESCRIPTION, FONT_NORMAL,
+                    8, 1, 0, 0, color, TEXT_SKIP_DRAW, desc);
+            }
         }
     }
 
@@ -1773,10 +1990,10 @@ static void ProcessLeftRight(void)
 {
     u16 scrollOffset, selectedRow;
     ListMenuGetScrollAndRow(sMenu->listTaskId, &scrollOffset, &selectedRow);
-    u8 itemIndex = scrollOffset + selectedRow;
+    u8 itemIndex = GetVisibleItemOriginalIndex(scrollOffset + selectedRow);
 
     const struct ChallengeMenuItem *items = GetCurrentTabItems();
-    if (itemIndex >= GetCurrentTabItemCount())
+    if (itemIndex == 0xFF)
         return;
     if (items[itemIndex].numChoices == 0)
         return;
@@ -1892,18 +2109,21 @@ static void Task_ProcessInput(u8 taskId)
         return;
     }
 
-    if (sMenu->currentTab == TAB_CHALLENGES && (u32)input == ITEM_CHALLENGES_SAVE)
-    {
-        gTasks[taskId].func = Task_Save;
+    if ((u32)input >= sMenu->visibleCount)
         return;
-    }
-
-    const struct ChallengeMenuItem *items = GetCurrentTabItems();
-    if ((u32)input < GetCurrentTabItemCount()
-        && items[input].numChoices == 0
-        && sMenu->currentTab < TAB_COUNT - 1)
     {
-        SwitchTab(taskId, +1);
+        u8 original = sMenu->visibleItems[input];
+        if (sMenu->currentTab == TAB_CHALLENGES && original == ITEM_CHALLENGES_SAVE)
+        {
+            gTasks[taskId].func = Task_Save;
+            return;
+        }
+        const struct ChallengeMenuItem *items = GetCurrentTabItems();
+        if (items[original].numChoices == 0
+         && sMenu->currentTab < TAB_COUNT - 1)
+        {
+            SwitchTab(taskId, +1);
+        }
     }
 }
 
@@ -2096,6 +2316,9 @@ static void Task_ConfirmSaveYes(u8 taskId)
     // If Fairy monotype challenge set, force "Add Fairy Type" on
     if (!cs->tx_Mode_Fairy_Types)    
         cs->tx_Mode_Fairy_Types = cs->tx_Challenges_OneTypeChallenge == TYPE_FAIRY;
+
+    if (Tcg_IsModeEnabled())
+        ChallengeMenu_SanitizeForTcg();
 
     BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
     gTasks[taskId].func = Task_FadeOut;
@@ -2325,6 +2548,50 @@ void CB2_InitChallengeMenu(void)
 void ChallengeMenu_SetInitialSetup(bool8 isInitial)
 {
     sIsInitialSetup = isInitial;
+}
+
+// The initial Challenge Menu opens before the TCG/vanilla choice. Once TCG is
+// selected, clear every option that has no TCG equivalent so stale RPG rules
+// can never leak into card battles or the overworld card-mode systems.
+void ChallengeMenu_SanitizeForTcg(void)
+{
+    struct ChallengeSettings *cs;
+
+    if (gSaveBlock3Ptr == NULL)
+        return;
+    cs = &gSaveBlock3Ptr->challengeSettings;
+
+    // MODE
+    cs->tx_Mode_Modern_Moves = 0;
+    cs->tx_Mode_Synchronize = 0;
+    cs->tx_Mode_Sturdy = 0;
+    cs->tx_Mode_New_Citrus = 0;
+    cs->tx_Mode_Fairy_Types = 0;
+    cs->tx_Mode_Legendary_Abilities = 0;
+    cs->tx_Mode_InfiniteTMs = 0;
+    cs->tx_Mode_Mints = 0;
+    cs->optionStyle = 0;
+    cs->genOneRecharge = 0;
+
+    // FEATURES
+    cs->tx_Features_ShinyChance = 0;
+
+    // NUZLOCKE
+    cs->tx_Nuzlocke_ShinyClause = 0;
+    cs->tx_Nuzlocke_Nicknaming = 0;
+    cs->tx_Nuzlocke_RareCandy = 0;
+
+    // DIFFICULTY
+    cs->tx_Challenges_LevelCap = 0;
+    cs->tx_Challenges_ExpMultiplier = 0;
+    cs->tx_Challenges_MaxPartyIVs = 0;
+    cs->tx_Challenges_TrainerScalingIVs = 0;
+    cs->tx_Challenges_NoEVs = 0;
+    cs->tx_Challenges_TrainerScalingEVs = 0;
+    cs->tx_Challenges_LessEscapes = 0;
+
+    // CHALLENGES
+    cs->tx_Challenges_BaseStatEqualizer = 0;
 }
 
 void Script_OpenChallengeMenu(struct ScriptContext *ctx)
