@@ -24,6 +24,7 @@
 #include "pokemon_icon.h"
 #include "tcg.h"
 #include "tcg_bench_ui.h"
+#include "tcg_battle_ui.h"
 #include "tcg_mon.h"
 #include "tcg_energy_icons.h"
 #include "trig.h"
@@ -629,16 +630,10 @@ static const union TextColor sHealthBoxTextColor =
 // The same goes for a 2 vs 1 where opponent has only one pokemon.
 enum BattleCoordTypes GetBattlerCoordsIndex(enum BattlerId battler)
 {
-    // TCG uses the doubles Active layout for its 1v1 battles so the Active
-    // healthboxes never collide with the dedicated bench / Bag / Run areas.
-    // Safari keeps the singles layout. Vanilla/HnS battles retain their
-    // original layout selection below.
+    // TCG uses the singles Active layout for its 1v1 battles; the 30 px Bench
+    // bands live outside the active scene. Doubles stay untouched for non-TCG.
     if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
-    {
-        if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
-            return BATTLE_COORDS_SINGLES;
-        return BATTLE_COORDS_DOUBLES;
-    }
+        return BATTLE_COORDS_SINGLES;
 
     if (GetBattlerPosition(battler) == B_POSITION_PLAYER_LEFT && gPlayerPartyCount == 1 && !(gBattleTypeFlags & BATTLE_TYPE_MULTI))
         return BATTLE_COORDS_SINGLES;
@@ -2376,6 +2371,8 @@ void GetBattlerHealthboxCoords(enum BattlerId battler, s16 *x, s16 *y)
 
     *x = sBattlerHealthboxCoords[index][position][0];
     *y = sBattlerHealthboxCoords[index][position][1];
+    if (TcgBattleUi_IsShiftedBattle())
+        *y += TCG_BATTLE_UI_SHIFT_Y;
 }
 
 void InitBattlerHealthboxCoords(enum BattlerId battler)

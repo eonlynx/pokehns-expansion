@@ -6174,8 +6174,9 @@ static void TestTcgBattleIntegrationParityInHost(void)
         Check(strstr(battleInterface, "void TcgBattle_ResetAllRuntimeState(void)\n{\n    bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0 || Tcg_IsModeEnabled();") != NULL,
               "TCG runtime reset also clears stale sprite ids before the TCG battle flag is set");
 
-        Check(strstr(battleInterface, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n    {\n        if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n            return BATTLE_COORDS_SINGLES;\n        return BATTLE_COORDS_DOUBLES;\n    }") != NULL,
-              "TCG active healthboxes use the doubles layout while Safari and vanilla keep theirs");
+        Check(strstr(battleInterface, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n        return BATTLE_COORDS_SINGLES;") != NULL
+           && strstr(battleInterface, "if (TcgBattleUi_IsShiftedBattle())\n        *y += TCG_BATTLE_UI_SHIFT_Y;") != NULL,
+               "TCG active healthboxes use the singles layout shifted down 18 px while vanilla doubles stay untouched");
     }
 
     if (textSrc != NULL)

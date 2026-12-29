@@ -2,6 +2,7 @@
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_interface.h"
+#include "tcg_battle_ui.h"
 #include "bg.h"
 #include "contest.h"
 #include "data.h"
@@ -104,6 +105,8 @@ u8 GetBattlerSpriteCoord(enum BattlerId battler, u8 coordType)
         break;
     case BATTLER_COORD_Y:
         retVal = sBattlerCoords[coordsIndex][position].y;
+        if (TcgBattleUi_IsShiftedBattle())
+            retVal += TCG_BATTLE_UI_SHIFT_Y;
         break;
     case BATTLER_COORD_Y_PIC_OFFSET:
     case BATTLER_COORD_Y_PIC_OFFSET_DEFAULT:
@@ -219,12 +222,14 @@ u8 GetBattlerSpriteFinal_Y(enum BattlerId battler, u16 species, bool8 a3)
         ? (IsDoubleBattle() ? BATTLE_COORDS_DOUBLES : BATTLE_COORDS_SINGLES)
         : GetBattlerCoordsIndex(battler);
     y = offset + sBattlerCoords[coordsIndex][position].y;
+    if (TcgBattleUi_IsShiftedBattle())
+        y += TCG_BATTLE_UI_SHIFT_Y;
     if (a3)
     {
         if (IsOnPlayerSide(battler))
             y += 8;
-        if (y > DISPLAY_HEIGHT - MON_PIC_HEIGHT + 8)
-            y = DISPLAY_HEIGHT - MON_PIC_HEIGHT + 8;
+        if (y > DISPLAY_HEIGHT + (TcgBattleUi_IsShiftedBattle() ? TCG_BATTLE_UI_SHIFT_Y : 0) - MON_PIC_HEIGHT + 8)
+            y = DISPLAY_HEIGHT + (TcgBattleUi_IsShiftedBattle() ? TCG_BATTLE_UI_SHIFT_Y : 0) - MON_PIC_HEIGHT + 8;
     }
     return y;
 }
