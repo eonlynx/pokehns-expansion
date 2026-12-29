@@ -3513,6 +3513,13 @@ static void InitFieldSelection(enum BattlerId battler)
         TcgPlayer_ShowFullScreenMessage(battler, TCG_TEXT_NO_ACTIVE);
         return;
     }
+    TCG_LOG("[TCG-FIELD] open-select battler=%d battlerSprite0=%d/%d battlerSprite1=%d/%d box0=%d box1=%d",
+            battler,
+            gBattlerSpriteIds[B_BATTLER_0],
+            (gBattlerSpriteIds[B_BATTLER_0] < MAX_SPRITES && gSprites[gBattlerSpriteIds[B_BATTLER_0]].inUse) ? gSprites[gBattlerSpriteIds[B_BATTLER_0]].oam.tileNum : -1,
+            gBattlerSpriteIds[B_BATTLER_1],
+            (gBattlerSpriteIds[B_BATTLER_1] < MAX_SPRITES && gSprites[gBattlerSpriteIds[B_BATTLER_1]].inUse) ? gSprites[gBattlerSpriteIds[B_BATTLER_1]].oam.tileNum : -1,
+            gHealthboxSpriteIds[B_BATTLER_0], gHealthboxSpriteIds[B_BATTLER_1]);
     TcgPlayerFlow_EndWatch();
 
     PlaySE(SE_SELECT);
@@ -7058,9 +7065,15 @@ static void OpenBagAndChooseItem(enum BattlerId battler)
 {
     if (!gPaletteFade.active)
     {
+        TCG_LOG("[TCG-BAG] open battler=%d flags=%08X phase=%d callback=%08X",
+                battler, gBattleTypeFlags, gTcgBattleState.phase,
+                (u32)gMain.callback2);
         gBattlerControllerFuncs[battler] = CompleteWhenChoseItem;
         ReshowBattleScreenDummy();
-        FreeAllWindowBuffers();
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+            CloseMainBattleScreen();
+        else
+            FreeAllWindowBuffers();
         CB2_BagMenuFromBattle();
     }
 }
@@ -7291,6 +7304,15 @@ void ActionSelectionCreateCursorAt(u8 cursorPosition, u8 baseTileNum)
     u8 x = (gBattleTypeFlags & BATTLE_TYPE_TCG) ? TcgActionCursorX(cursorPosition) : 7 * (cursorPosition & 1) + 16;
     src[0] = 1;
     src[1] = 2;
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TCG_LOG("[TCG-BGCURSOR] create pos=%d x=%d y=%d tile1=%08X tile2=%08X pal6=%04X%04X%04X%04X",
+                cursorPosition, x, 35 + (cursorPosition & 2),
+                ((const u32 *)BG_CHAR_ADDR(0))[8], ((const u32 *)BG_CHAR_ADDR(0))[16],
+                gPlttBufferUnfaded[BG_PLTT_ID(TCG_CURSOR_PALETTE) + 1],
+                gPlttBufferUnfaded[BG_PLTT_ID(TCG_CURSOR_PALETTE) + 9],
+                gPlttBufferUnfaded[BG_PLTT_ID(TCG_CURSOR_PALETTE) + 7],
+                gPlttBufferUnfaded[BG_PLTT_ID(TCG_CURSOR_PALETTE) + 10]);
 
     CopyToBgTilemapBufferRect_ChangePalette(0, src, x, 35 + (cursorPosition & 2), 1, 2, palette);
     CopyBgTilemapBufferToVram(0);

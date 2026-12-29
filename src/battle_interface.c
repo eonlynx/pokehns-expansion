@@ -1308,11 +1308,29 @@ void TcgBattle_ResetSpriteRuntimeState(void)
     if (!((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))
         return;
 
+    TCG_LOG("[TCG-RESHOW] reset-sprite-state flags=%08X battlers=%d oldBattler0=%d oldBattler1=%d oldBox0=%d oldBox1=%d",
+            gBattleTypeFlags, gBattlersCount,
+            gBattlerSpriteIds[B_BATTLER_0], gBattlerSpriteIds[B_BATTLER_1],
+            gHealthboxSpriteIds[B_BATTLER_0], gHealthboxSpriteIds[B_BATTLER_1]);
+
     TcgHealthboxNickCache_Reset();
     TcgHealthboxCardCache_Reset();
     TcgBenchHpTextCache_Reset();
     TcgHealthboxEnergy_Reset();
     TcgHpAnim_Reset();
+    // The bench selector arrow lives in tcg_bench_ui.c with its own cached
+    // sprite id. Every other menu resets it through CloseMainBattleScreen(),
+    // but the battle Bag path did not. If the old arrow id is recycled after
+    // ResetSpriteData(), Hide/SetSelection can hide or hijack an unrelated
+    // battle sprite (including the Active mon or the wild shortcut icons).
+    TcgBenchUi_Reset();
+    if (sTcgBenchFeedbackTaskId < NUM_TASKS
+     && gTasks[sTcgBenchFeedbackTaskId].isActive
+     && gTasks[sTcgBenchFeedbackTaskId].func == Task_TcgBenchFeedback)
+        DestroyTask(sTcgBenchFeedbackTaskId);
+    sTcgBenchFeedbackTaskId = TASK_NONE;
+    sTcgBenchFeedbackMask = 0;
+    sTcgBenchFeedbackFrame = 0;
     for (u8 b = 0; b < MAX_BATTLERS_COUNT; b++)
     {
         gHealthboxSpriteIds[b] = MAX_SPRITES;

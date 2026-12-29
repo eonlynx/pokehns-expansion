@@ -124,6 +124,12 @@ void TcgBenchUi_Reset(void)
     // A menu/transition can free sprites without clearing the cached arrow id.
     // Always drop the stale id even when the old slot is no longer in use, or
     // a recycled sprite would later receive the arrow's layer writes.
+    TCG_LOG("[TCG-CURSOR] reset arrowId=%d inUse=%d tileStart=%d pal=%d sel=%d/%d",
+            sTcgBenchArrowSpriteId,
+            (sTcgBenchArrowSpriteId < MAX_SPRITES && gSprites[sTcgBenchArrowSpriteId].inUse) ? 1 : 0,
+            GetSpriteTileStartByTag(TAG_TCG_BENCH_ARROW_TILE),
+            IndexOfSpritePaletteTag(TAG_TCG_BENCH_ARROW_PAL),
+            sTcgBenchSelectedSide, sTcgBenchSelectedSlot);
     if (!sTcgBenchInitialized)
         sTcgBenchInitialized = TRUE;
     else if (sTcgBenchArrowSpriteId < MAX_SPRITES && gSprites[sTcgBenchArrowSpriteId].inUse)
@@ -180,6 +186,9 @@ static void TcgBenchUi_UpdateArrow(void)
 
     if (slot < 1 || slot > TCG_BENCH_SLOTS || side >= NUM_BATTLE_SIDES)
     {
+        TCG_LOG("[TCG-CURSOR] hide slot=%d side=%d arrowId=%d inUse=%d",
+                slot, side, sTcgBenchArrowSpriteId,
+                (sTcgBenchArrowSpriteId < MAX_SPRITES && gSprites[sTcgBenchArrowSpriteId].inUse) ? 1 : 0);
         if (sTcgBenchArrowSpriteId < MAX_SPRITES && gSprites[sTcgBenchArrowSpriteId].inUse)
             gSprites[sTcgBenchArrowSpriteId].invisible = TRUE;
         return;
@@ -192,8 +201,16 @@ static void TcgBenchUi_UpdateArrow(void)
         return;
     }
 
+    TCG_LOG("[TCG-CURSOR] updateArrow side=%d slot=%d cachedId=%d inUse=%d",
+            side, slot, sTcgBenchArrowSpriteId,
+            (sTcgBenchArrowSpriteId < MAX_SPRITES && gSprites[sTcgBenchArrowSpriteId].inUse) ? 1 : 0);
     if (sTcgBenchArrowSpriteId >= MAX_SPRITES || !gSprites[sTcgBenchArrowSpriteId].inUse)
         sTcgBenchArrowSpriteId = CreateSprite(&sTcgBenchArrowTemplate, 0, 0, 0);
+
+    TCG_LOG("[TCG-CURSOR] updateArrow side=%d slot=%d arrowId=%d tileStart=%d pal=%d",
+            side, slot, sTcgBenchArrowSpriteId,
+            GetSpriteTileStartByTag(TAG_TCG_BENCH_ARROW_TILE),
+            IndexOfSpritePaletteTag(TAG_TCG_BENCH_ARROW_PAL));
 
     if (sTcgBenchArrowSpriteId >= MAX_SPRITES)
         return;
@@ -251,6 +268,9 @@ static void TcgBenchUi_UpdateArrow(void)
 
 void TcgBenchUi_SetSelection(u8 side, u8 slot)
 {
+    TCG_LOG("[TCG-CURSOR] setSelection side=%d slot=%d arrowId=%d inUse=%d",
+            side, slot, sTcgBenchArrowSpriteId,
+            (sTcgBenchArrowSpriteId < MAX_SPRITES && gSprites[sTcgBenchArrowSpriteId].inUse) ? 1 : 0);
     sTcgBenchSelectedSide = side;
     sTcgBenchSelectedSlot = slot;
     TcgBenchUi_UpdateArrow();
@@ -258,6 +278,9 @@ void TcgBenchUi_SetSelection(u8 side, u8 slot)
 
 void TcgBenchUi_HideSelection(void)
 {
+    TCG_LOG("[TCG-CURSOR] hideSelection arrowId=%d inUse=%d",
+            sTcgBenchArrowSpriteId,
+            (sTcgBenchArrowSpriteId < MAX_SPRITES && gSprites[sTcgBenchArrowSpriteId].inUse) ? 1 : 0);
     sTcgBenchSelectedSlot = 0;
     TcgBenchUi_UpdateArrow();
 }
