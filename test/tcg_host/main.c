@@ -2936,15 +2936,22 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
             "};") != NULL
            && strstr(itemMenu,
             "static const u8 sContextMenuItems_BerriesPocket_Tcg[] = {\n"
-            "    ACTION_TOSS,        ACTION_CHECK_TAG,\n"
+            "    ACTION_CHECK_TAG,   ACTION_TOSS,\n"
             "    ACTION_DUMMY,       ACTION_CANCEL\n"
             "};") != NULL
            && strstr(itemMenu,
             "static const u8 sContextMenuItems_MedicinePocket_Tcg[] = {\n"
             "    ACTION_TOSS,        ACTION_CANCEL\n"
             "};") != NULL
-           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n            {\n                switch (gBagPosition.pocket)") != NULL,
-              "TCG pocket menus drop Give, drop Use from Medicine/Berries/TMHM/Poke Balls, and place gaps bottom-left");
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n            {\n                switch (gBagPosition.pocket)") != NULL
+           && strstr(itemMenu,
+            "        if (Tcg_IsModeEnabled()\n"
+            "         && (gBagPosition.pocket == POCKET_MEDICINE\n"
+            "          || gBagPosition.pocket == POCKET_BERRIES\n"
+            "          || gBagPosition.pocket == POCKET_TM_HM))\n"
+            "        {\n"
+            "            gBagMenu->contextMenuItemsPtr = sContextMenuItems_Cancel;") != NULL,
+              "TCG pocket menus drop Give, drop Use from Medicine/Berries/TMHM, place gaps bottom-left, order Berries Check Tag before Toss, and allow Poke Ball Use only in battle");
         Check(strstr(itemMenu,
             "static void PrintThereIsNoPokemon(u8 taskId)\n"
             "{\n"

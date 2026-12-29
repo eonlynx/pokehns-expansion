@@ -438,7 +438,7 @@ static const u8 sContextMenuItems_TmHmPocket_Tcg[] = {
 };
 
 static const u8 sContextMenuItems_BerriesPocket_Tcg[] = {
-    ACTION_TOSS,        ACTION_CHECK_TAG,
+    ACTION_CHECK_TAG,   ACTION_TOSS,
     ACTION_DUMMY,       ACTION_CANCEL
 };
 
@@ -2123,8 +2123,7 @@ static void OpenContextMenu(u8 taskId)
         if (Tcg_IsModeEnabled()
          && (gBagPosition.pocket == POCKET_MEDICINE
           || gBagPosition.pocket == POCKET_BERRIES
-          || gBagPosition.pocket == POCKET_TM_HM
-          || gBagPosition.pocket == POCKET_POKE_BALLS))
+          || gBagPosition.pocket == POCKET_TM_HM))
         {
             gBagMenu->contextMenuItemsPtr = sContextMenuItems_Cancel;
             gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_Cancel);
