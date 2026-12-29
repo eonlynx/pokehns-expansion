@@ -2,6 +2,7 @@
 #define GUARD_TCG_BATTLE_UI_H
 
 #include "global.h"
+#include "constants/battle.h"
 
 // TCG battle screen layout. The active battle scene keeps the classic
 // 240x160 composition shifted down by 18 px, leaving two 30 px bands for the
@@ -11,6 +12,77 @@
 #define TCG_BATTLE_SCENE_TOP        TCG_BENCH_BAND_H
 #define TCG_BATTLE_SCENE_BOTTOM     (DISPLAY_HEIGHT - TCG_BENCH_BAND_H)
 
+// Shared board geometry (panel sprite is 64x32; the visible card panel uses
+// rows 4..29 of that cell).
+#define TCG_UI_SLOT_W               64
+#define TCG_UI_SLOT_H               32
+#define TCG_UI_TOP_SLOT_Y           14
+#define TCG_UI_BOTTOM_SLOT_Y        145
+
+enum TcgBattleUiTargetKind
+{
+    TCG_UI_TARGET_NONE,
+    TCG_UI_TARGET_FIELD,
+    TCG_UI_TARGET_HAND,
+    TCG_UI_TARGET_END_TURN,
+};
+
+struct TcgBattleUiTarget
+{
+    u8 kind;
+    u8 side;
+    u8 slot;
+};
+
+// Card viewer actions.
+enum
+{
+    TCG_CARD_ACTION_PLAY = 0,
+    TCG_CARD_ACTION_ATTACH,
+    TCG_CARD_ACTION_RETREAT,
+    TCG_CARD_ACTION_COUNT,
+};
+
 bool32 TcgBattleUi_IsShiftedBattle(void);
+void TcgBattleUi_Reset(void);
+void TcgBattleUi_OpenBoard(void);
+void TcgBattleUi_CloseBoard(void);
+bool32 TcgBattleUi_IsBoardActive(void);
+void TcgBattleUi_Refresh(void);
+void TcgBattleUi_MoveFocus(u8 direction);
+struct TcgBattleUiTarget TcgBattleUi_GetFocus(void);
+void TcgBattleUi_SetFocus(u8 kind, u8 side, u8 slot);
+s16 TcgBattleUi_GetBenchSlotCenterX(u8 side, u8 slot);
+s16 TcgBattleUi_GetBenchSlotCenterY(u8 side);
+
+// Card viewer / action menu. The viewer is owned by this module for drawing
+// and cursor navigation; the battle controller owns the game rules.
+void TcgBattleUi_OpenCard(u8 side, u8 slot);
+void TcgBattleUi_CloseCard(void);
+bool32 TcgBattleUi_IsCardOpen(void);
+void TcgBattleUi_SetCardActions(u8 count, bool8 allowRetreat);
+void TcgBattleUi_MoveCardFocus(u8 direction);
+u8 TcgBattleUi_GetCardFocusKind(void);
+u8 TcgBattleUi_GetCardAction(void);
+u8 TcgBattleUi_GetCardMove(void);
+void TcgBattleUi_SetCardMoveMode(bool8 moveMode);
+bool32 TcgBattleUi_IsCardMoveMode(void);
+u8 TcgBattleUi_GetCardViewSide(void);
+u8 TcgBattleUi_GetCardViewSlot(void);
+
+// Card viewer window ids (TCG-only reuse of unused battle windows).
+#define TCG_WIN_CARD_NAME     B_WIN_VS_PLAYER
+#define TCG_WIN_CARD_HP       B_WIN_VS_OPPONENT
+#define TCG_WIN_CARD_ACTION_1 B_WIN_VS_MULTI_PLAYER_1
+#define TCG_WIN_CARD_ACTION_2 B_WIN_VS_MULTI_PLAYER_2
+#define TCG_WIN_CARD_ACTION_3 B_WIN_VS_MULTI_PLAYER_3
+#define TCG_WIN_CARD_DETAIL_1 B_WIN_VS_MULTI_PLAYER_4
+#define TCG_WIN_CARD_DETAIL_2 B_WIN_VS_OUTCOME_DRAW
+#define TCG_WIN_CARD_DETAIL_3 B_WIN_VS_OUTCOME_LEFT
+#define TCG_WIN_CARD_DETAIL_4 B_WIN_VS_OUTCOME_RIGHT
+#define TCG_WIN_CARD_COST_1   B_WIN_PP
+#define TCG_WIN_CARD_COST_2   B_WIN_PP_REMAINING
+#define TCG_WIN_CARD_COST_3   B_WIN_MOVE_TYPE
+#define TCG_WIN_CARD_COST_4   B_WIN_SWITCH_PROMPT
 
 #endif // GUARD_TCG_BATTLE_UI_H

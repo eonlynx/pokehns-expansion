@@ -58,6 +58,7 @@
 #include "tcg_message.h"
 #include "tcg_cursor.h"
 #include "tcg_bench_ui.h"
+#include "tcg_battle_ui.h"
 #include "tcg_visual.h"
 #include "tcg_trainer_rules.h"
 #include "tcg_attack_rules.h"
@@ -2099,6 +2100,7 @@ static void TcgPlayer_ShowFullScreenMessage(enum BattlerId battler, const u8 *te
 {
     sTcgMainActionMenu = FALSE;
 
+    TcgBattleUi_CloseBoard();
     TcgBenchUi_HideActionCursor();
     TcgBenchUi_HideSelection();
     for (u32 i = 0; i < 4; i++)
@@ -3534,6 +3536,7 @@ static void TcgPlayer_EndTurn(enum BattlerId battler)
 {
     u8 *ptr;
 
+    TcgBattleUi_CloseBoard();
     TcgBenchUi_HideActionCursor();
     ActionSelectionDestroyCursorAt(gActionSelectionCursor[battler]);
     TcgBenchUi_HideSelection();
@@ -4558,6 +4561,67 @@ static void TcgHandleInputChooseAction(enum BattlerId battler)
 
     TcgPlayer_BounceOwnActive();
 
+    if (TcgBattleUi_IsBoardActive())
+    {
+        struct TcgBattleUiTarget target;
+
+        TcgBattleUi_Refresh();
+        if (JOY_NEW(DPAD_ANY))
+        {
+            u8 direction = JOY_NEW(DPAD_UP) ? DPAD_UP
+                         : JOY_NEW(DPAD_DOWN) ? DPAD_DOWN
+                         : JOY_NEW(DPAD_LEFT) ? DPAD_LEFT : DPAD_RIGHT;
+
+            TcgBattleUi_MoveFocus(direction);
+            PlaySE(SE_SELECT);
+            return;
+        }
+        if (JOY_NEW(SELECT_BUTTON))
+        {
+            TcgBattleUi_CloseBoard();
+            OpenDeckStorageFromBattle(battler);
+            return;
+        }
+        if (!JOY_NEW(A_BUTTON))
+            return;
+
+        target = TcgBattleUi_GetFocus();
+        switch (target.kind)
+        {
+        case TCG_UI_TARGET_HAND:
+            PlaySE(SE_SELECT);
+            TcgBattleUi_CloseBoard();
+            OpenTcgHandFromBattle(battler);
+            return;
+        case TCG_UI_TARGET_END_TURN:
+            if (GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES) == SPECIES_NONE
+             || gBattleMons[battler].hp == 0)
+            {
+                PlaySE(SE_FAILURE);
+                TcgPlayer_ShowFullScreenMessage(battler, TCG_TEXT_NO_ACTIVE);
+                return;
+            }
+            PlaySE(SE_SELECT);
+            TcgBattleUi_CloseBoard();
+            if (TcgPlayer_HasUsefulActions(battler))
+                TcgPlayer_ShowEndTurnConfirm(battler);
+            else
+                TcgPlayer_EndTurn(battler);
+            return;
+        case TCG_UI_TARGET_FIELD:
+            PlaySE(SE_SELECT);
+            gTcgBattleState.selectedFieldSide = target.side;
+            gTcgBattleState.selectedFieldSlot = target.slot;
+            gTcgBattleState.fieldTargetBlinkState = 0;
+            TcgBattleUi_CloseBoard();
+            TcgBenchUi_HideSelection();
+            InitPokemonActionSubMenu(battler);
+            return;
+        default:
+            return;
+        }
+    }
+
     if (JOY_REPEAT(DPAD_ANY) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
         gPlayerDpadHoldFrames++;
     else
@@ -5273,21 +5337,9 @@ static void TcgPlayerHandleChooseAction(enum BattlerId battler)
     TcgBenchUi_HideSelection();
     sTcgMainActionMenu = TRUE;
 
-    // Put BG0 on the action-menu row before drawing the cursor so the arrow is
-    // never created while the message box scroll is still active.
-    if (!TcgUi_IsSuspended())
-    {
-        gBattle_BG0_X = 0;
-        gBattle_BG0_Y = DISPLAY_HEIGHT;
-    }
-    TcgMessage_Show(B_WIN_ACTION_MENU, TCG_TEXT_ACTION_MENU_MAIN);
-
-    for (i = 0; i < 4; i++)
-        ActionSelectionDestroyCursorAt(i);
-
-    TryRestoreLastUsedBall();
-    ActionSelectionCreateCursorAt(gActionSelectionCursor[battler], 0);
-    TcgPlayer_ShowMainPrompt(battler);
+    TcgBattleUi_OpenBoard();
+    TcgPlayerFlow_EndWatch();
+    gBattlerControllerFuncs[battler] = TcgHandleInputChooseAction;
 }
 
 static void TcgMoveSelectionDisplayMoveNames(enum BattlerId battler)

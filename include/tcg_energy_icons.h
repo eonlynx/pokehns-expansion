@@ -34,6 +34,7 @@ struct TcgEnergyCostLayout
 
 void TcgEnergyIcons_LoadPalette(u8 paletteNum);
 const u16 *TcgEnergyIcons_GetPalette(void);
+const u8 *TcgEnergyIcons_GetGfx(void);
 bool8 TcgEnergyCost_BuildLayout(const struct TcgAttackCost *cost, u8 fontId, u16 maxWidth,
                                 struct TcgEnergyCostLayout *layout);
 bool8 TcgEnergyCost_BuildLayoutWithSize(const struct TcgAttackCost *cost, u8 fontId, u16 maxWidth,

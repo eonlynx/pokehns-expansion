@@ -806,7 +806,7 @@ static void Task_TcgBenchFeedback(u8 taskId)
         struct TcgBenchSlotLayout layout;
         u8 slot;
 
-        if (boxId >= MAX_SPRITES || !gSprites[boxId].inUse)
+        if (!TcgBattleUi_IsShiftedBattle() && (boxId >= MAX_SPRITES || !gSprites[boxId].inUse))
             continue;
         for (slot = 1; slot <= 3; slot++)
         {
@@ -815,7 +815,7 @@ static void Task_TcgBenchFeedback(u8 taskId)
 
             if (!(sTcgBenchFeedbackMask & (1u << (side * 3 + slot - 1))))
                 continue;
-            TcgBenchUi_GetSlotLayout(side, slot, gSprites[boxId].x, gSprites[boxId].y, &layout);
+            TcgBenchUi_GetSlotLayout(side, slot, 0, 0, &layout);
             iconId = sTcgBenchIconSpriteIds[side][slot - 1];
             if (iconId < MAX_SPRITES && gSprites[iconId].inUse)
                 gSprites[iconId].y = layout.iconY + offset;
@@ -901,12 +901,9 @@ static void UpdateTcgWildShortcutIcons(bool8 visible, s16 boxX, s16 boxY)
         }
 
         TcgBenchUi_GetSlotLayout(B_SIDE_OPPONENT, i + 1, boxX, boxY, &layout);
-        // The selection arrow is drawn from the slot anchor, but the 32x32
-        // item art sits lower and slightly to the right of the monster-icon
-        // anchor. Nudge only the wild item sprites; the trainer bench and the
-        // arrow positions keep their existing layout.
-        gSprites[spriteId].x = layout.iconX + 6;
-        gSprites[spriteId].y = layout.iconY + 8;
+        // Centre the wild shortcut art in the new top-band slots.
+        gSprites[spriteId].x = TcgBattleUi_GetBenchSlotCenterX(B_SIDE_OPPONENT, i + 1);
+        gSprites[spriteId].y = TcgBattleUi_GetBenchSlotCenterY(B_SIDE_OPPONENT) + 1;
         gSprites[spriteId].x2 = 0;
         gSprites[spriteId].y2 = 0;
         gSprites[spriteId].oam.priority = TcgBench_GetEffectivePriority();
@@ -1314,6 +1311,7 @@ void TcgBattle_ResetSpriteRuntimeState(void)
     // ResetSpriteData(), Hide/SetSelection can hide or hijack an unrelated
     // battle sprite (including the Active mon or the wild shortcut icons).
     TcgBenchUi_Reset();
+    TcgBattleUi_Reset();
     if (sTcgBenchFeedbackTaskId < NUM_TASKS
      && gTasks[sTcgBenchFeedbackTaskId].isActive
      && gTasks[sTcgBenchFeedbackTaskId].func == Task_TcgBenchFeedback)
@@ -1365,6 +1363,7 @@ void TcgBattle_ResetAllRuntimeState(void)
     TcgBenchHpTextCache_Reset();
     TcgHealthboxEnergy_Reset();
     TcgHpAnim_Reset();
+    TcgBattleUi_Reset();
     sTcgBenchIconDirtyMask = 0;
     for (u8 b = 0; b < MAX_BATTLERS_COUNT; b++)
     {
@@ -1607,7 +1606,8 @@ static void UpdateTcgBenchIcon(u8 side, u8 slot, struct Pokemon *mon, u8 healthb
     u8 iconId = sTcgBenchIconSpriteIds[side][slot - 1];
     struct TcgBenchSlotLayout layout;
 
-    TcgBenchUi_GetSlotLayout(side, slot, gSprites[healthboxId].x, gSprites[healthboxId].y, &layout);
+    (void)healthboxId;
+    TcgBenchUi_GetSlotLayout(side, slot, 0, 0, &layout);
 
     if (species == SPECIES_NONE || hp == 0)
     {
@@ -1744,6 +1744,85 @@ void UpdateTcgBenchHealthboxes(void)
     if (IsDoubleBattle() || (gBattleTypeFlags & BATTLE_TYPE_SAFARI))
         return;
 
+    if (TcgBattleUi_IsShiftedBattle())
+    {
+        for (u8 side = 0; side < NUM_BATTLE_SIDES; side++)
+        {
+            u8 benchIdx = 2 + side;
+            enum BattleTrainer trainer = (side == B_SIDE_PLAYER) ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A;
+            bool32 showBench = TcgBench_IsVisible(side);
+            u8 oldLeft = gHealthboxSpriteIds[benchIdx];
+            u8 oldRight = sTcgBenchRightSpriteIds[side];
+
+            if (oldLeft < MAX_SPRITES && gSprites[oldLeft].inUse)
+                gSprites[oldLeft].invisible = TRUE;
+            if (oldRight < MAX_SPRITES && gSprites[oldRight].inUse)
+                gSprites[oldRight].invisible = TRUE;
+
+            if (side == B_SIDE_OPPONENT && Tcg_IsWildBattle())
+                UpdateTcgWildShortcutIcons(showBench, 0, 0);
+            else if (side == B_SIDE_OPPONENT)
+                DestroyTcgWildShortcutIcons();
+
+            for (u8 slot = 1; slot <= 3; slot++)
+            {
+                struct Pokemon *mon = &gParties[trainer][slot];
+                u16 species = GetMonData(mon, MON_DATA_SPECIES);
+                u16 hp = GetMonData(mon, MON_DATA_HP);
+
+                if (!showBench)
+                {
+                    u8 iconId = sTcgBenchIconSpriteIds[side][slot - 1];
+                    if (iconId < MAX_SPRITES && gSprites[iconId].inUse)
+                        gSprites[iconId].invisible = TRUE;
+                    HideTcgBenchHp(side, slot);
+                    continue;
+                }
+                if (side == B_SIDE_OPPONENT && Tcg_IsWildBattle())
+                {
+                    UpdateTcgBenchIcon(side, slot, mon, MAX_SPRITES, FALSE);
+                    HideTcgBenchHp(side, slot);
+                    continue;
+                }
+                if (species == SPECIES_NONE || hp == 0)
+                {
+                    UpdateTcgBenchIcon(side, slot, mon, MAX_SPRITES, TRUE);
+                    HideTcgBenchHp(side, slot);
+                    continue;
+                }
+                {
+                    bool8 blinkTarget = gTcgBattleState.fieldTargetBlinkState
+                                     && gTcgBattleState.selectedFieldSide == side
+                                     && gTcgBattleState.selectedFieldSlot == slot;
+
+                    UpdateTcgBenchIcon(side, slot, mon, MAX_SPRITES, !blinkTarget);
+                    if (blinkTarget)
+                    {
+                        HideTcgBenchHp(side, slot);
+                        continue;
+                    }
+                    u8 lineBuf[20];
+                    u8 *ptr = ConvertIntToDecimalStringN(lineBuf, hp, STR_CONV_MODE_LEFT_ALIGN, 3);
+                    *ptr++ = CHAR_SLASH;
+                    ConvertIntToDecimalStringN(ptr, GetMonData(mon, MON_DATA_MAX_HP), STR_CONV_MODE_LEFT_ALIGN, 3);
+                    struct TcgBenchSlotLayout layout;
+
+                    TcgBenchUi_GetSlotLayout(side, slot, 0, 0, &layout);
+                    DrawTcgBenchHp(side, slot, lineBuf, layout.hpX, layout.hpY, TRUE);
+                }
+            }
+        }
+        if (sTcgBenchPriorityOverrideActive)
+            TcgBench_ApplyGroupPriority(sTcgBenchPriorityOverrideValue);
+        else
+        {
+            sTcgBenchGroupPriority = 1;
+            TcgBench_ApplyGroupPriority(1);
+        }
+        TcgBattleUi_Refresh();
+        return;
+    }
+
     if (!Tcg_IsWildBattle())
         DestroyTcgWildShortcutIcons();
 
@@ -1877,7 +1956,7 @@ void UpdateTcgBenchHealthboxes(void)
                 // healthbox toggles between bars and hp/maxHp text.
                 struct TcgBenchSlotLayout layout;
 
-                TcgBenchUi_GetSlotLayout(side, slot, gSprites[leftId].x, gSprites[leftId].y, &layout);
+                TcgBenchUi_GetSlotLayout(side, slot, 0, 0, &layout);
                 DrawTcgBenchHp(side, slot, lineBuf, layout.hpX, layout.hpY, !gSprites[leftId].invisible);
             }
     }

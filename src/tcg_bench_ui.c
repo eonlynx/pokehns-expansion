@@ -1,5 +1,6 @@
 #include "global.h"
 #include "tcg_bench_ui.h"
+#include "tcg_battle_ui.h"
 #include "tcg.h"
 #include "battle.h"
 #include "palette.h"
@@ -143,21 +144,17 @@ void TcgBenchUi_Reset(void)
 // never moves the healthbox frame or the other element.
 void TcgBenchUi_GetSlotLayout(u8 side, u8 slot, s16 boxX, s16 boxY, struct TcgBenchSlotLayout *layout)
 {
-    s16 originX = boxX + BENCH_SLOT_ORIGIN_OFFSET_X + (slot - 1) * BENCH_SLOT_WIDTH;
-    s16 originY = boxY + BENCH_SLOT_ORIGIN_OFFSET_Y;
+    s16 centerX = TcgBattleUi_GetBenchSlotCenterX(side, slot);
+    s16 centerY = TcgBattleUi_GetBenchSlotCenterY(side);
 
-    // Wild battles replace the rival's three bench slots with two shortcut
-    // icons (Berry Pouch and Escape Rope). Shift the two virtual slots right
-    // so they are centred in the three-slot frame.
-    if (Tcg_IsWildBattle() && side == B_SIDE_OPPONENT && slot >= 1 && slot <= 2)
-        originX += 15;
-
-    layout->originX = originX;
-    layout->originY = originY;
-    layout->iconX = originX + BENCH_ICON_OFFSET_X;
-    layout->iconY = originY + BENCH_ICON_OFFSET_Y;
-    layout->hpX = originX + BENCH_HP_OFFSET_X;
-    layout->hpY = originY + BENCH_HP_OFFSET_Y;
+    (void)boxX;
+    (void)boxY;
+    layout->originX = centerX - 15;
+    layout->originY = centerY;
+    layout->iconX = centerX - 15;
+    layout->iconY = centerY;
+    layout->hpX = centerX + 14;
+    layout->hpY = centerY;
 }
 
 void TcgBenchUi_SetPriority(u8 priority)
@@ -177,6 +174,15 @@ static void TcgBenchUi_UpdateArrow(void)
     u8 boxId;
     s16 baseX, baseY;
     struct TcgBenchSlotLayout layout;
+
+    // The new battle UI uses the floating finger cursor for every board
+    // selection; the old bench arrow stays hidden in TCG battles.
+    if (TcgBattleUi_IsShiftedBattle())
+    {
+        if (sTcgBenchArrowSpriteId < MAX_SPRITES && gSprites[sTcgBenchArrowSpriteId].inUse)
+            gSprites[sTcgBenchArrowSpriteId].invisible = TRUE;
+        return;
+    }
 
     if (slot < 1 || slot > TCG_BENCH_SLOTS || side >= NUM_BATTLE_SIDES)
     {
