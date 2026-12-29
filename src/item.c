@@ -108,7 +108,7 @@ static bool8 TcgCardMatchesBagPocket(u16 cardId, enum Pocket pocketId)
     return FALSE;
 }
 
-static enum Pocket TcgCardBagPocket(u16 cardId)
+enum Pocket GetTcgCardBagPocket(u16 cardId)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
 
@@ -840,7 +840,7 @@ bool32 AddBagItem(enum Item itemId, u16 count)
             cardInfo = GetTcgCardInfo(tcgCardId);
             if (cardInfo != NULL)
             {
-                enum Pocket tcgPocket = TcgCardBagPocket(tcgCardId);
+                enum Pocket tcgPocket = GetTcgCardBagPocket(tcgCardId);
                 bool32 added = BagPocket_AddItem(&gBagPockets[tcgPocket], (enum Item)tcgCardId, count);
                 if (added)
                     TcgPokedex_MarkOwnedCard(tcgCardId);
@@ -910,7 +910,7 @@ bool32 RemoveBagItem(enum Item itemId, u16 count)
         u16 cardId = GetCardIdFromItemId(itemId);
         if (cardId != 0)
         {
-            enum Pocket tcgPocket = TcgCardBagPocket(cardId);
+            enum Pocket tcgPocket = GetTcgCardBagPocket(cardId);
             if (tcgPocket < POCKETS_COUNT)
                 return BagPocket_RemoveItem(&gBagPockets[tcgPocket], (enum Item)cardId, count);
         }
@@ -918,7 +918,7 @@ bool32 RemoveBagItem(enum Item itemId, u16 count)
         // regular item ID), so resolve it as a card when no item map exists.
         if (GetTcgCardInfo(itemId) != NULL)
         {
-            enum Pocket tcgPocket = TcgCardBagPocket(itemId);
+            enum Pocket tcgPocket = GetTcgCardBagPocket(itemId);
             if (tcgPocket < POCKETS_COUNT)
                 return BagPocket_RemoveItem(&gBagPockets[tcgPocket], itemId, count);
         }

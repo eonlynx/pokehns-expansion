@@ -911,6 +911,7 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_TCG_FIRST_TURN_WILD]                  = TCG_TEXT_INTRO_FIRST_WILD,
     [STRINGID_TCG_CHOOSE_INITIAL]                   = TCG_TEXT_INTRO_CHOOSE_BASIC,
     [STRINGID_TCG_BATTLE_DRAW]                      = TCG_TEXT_BATTLE_DRAW,
+    [STRINGID_TCG_CARD_PUT_AWAY]                    = COMPOUND_STRING("{STR_VAR_2} was put away\nin the {STR_VAR_3} POCKET."),
 };
 
 const u16 gTrainerUsedItemStringIds[] =

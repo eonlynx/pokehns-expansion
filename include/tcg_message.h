@@ -221,6 +221,7 @@ void TcgMessage_BuildPlayerPlace(u16 cardId, u8 slot, u8 *line);
 #define TCG_MSG_OWNER_PROMPT 3
 
 void TcgMessage_Reset(void);
+void TcgMessage_SuspendForFullScreenView(void);
 void TcgMessage_ResetForBattleEnd(void);
 void TcgMessage_BeginBattle(void);
 bool32 TcgMessage_BattleIsEnding(void);

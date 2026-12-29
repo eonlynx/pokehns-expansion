@@ -215,8 +215,17 @@ BattleScript_TryNicknameCaughtMon::
 	goto BattleScript_SuccessBallThrowEnd
 BattleScript_GiveCaughtMonEnd::
 	givecaughtmon BattleScript_SuccessBallThrowEnd
+BattleScript_TryCatchMonTcgDexInfo::
+	printstring STRINGID_PKMNDATAADDEDTODEX
+	waitstate
+	setbyte gBattleCommunication, 0
+	displaydexinfo
+	goto BattleScript_TryGiveCaughtMonTcg
 BattleScript_TryGiveCaughtMonTcg::
 	givecaughtmon BattleScript_SuccessBallThrowEnd
+	printstring STRINGID_TCG_CARD_PUT_AWAY
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_SuccessBallThrowEnd
 BattleScript_SuccessBallThrowEnd::
 	setbyte gBattleOutcome, B_OUTCOME_CAUGHT
 	finishturn

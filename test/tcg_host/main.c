@@ -6905,12 +6905,14 @@ static void TestTcgSafariAndWildFleeInHost(void)
     char *itemIcons = ReadSourceFile("src/item_menu_icons.c");
     char *battleInterface = ReadSourceFile("src/battle_interface.c");
     char *battleScripts2 = ReadSourceFile("data/battle_scripts_2.s");
+    char *tcgMessage = ReadSourceFile("src/tcg_message.c");
+    char *itemSrc = ReadSourceFile("src/item.c");
 
     Check(tcgSrc != NULL && mainSrc != NULL && gfxSfx != NULL
        && battleMessage != NULL && commandsSrc != NULL && itemMenu != NULL
        && opponentSrc != NULL && aiMain != NULL && aiHeader != NULL
        && itemIcons != NULL && battleInterface != NULL
-       && battleScripts2 != NULL,
+       && battleScripts2 != NULL && tcgMessage != NULL && itemSrc != NULL,
           "TCG Safari and wild flee sources are readable by the host harness");
 
     if (tcgSrc != NULL)
@@ -6985,6 +6987,9 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "      || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))))\n"
             "        printerTemplate.fontId = FONT_NARROW;") != NULL,
               "Safari keeps the non-TCG battle font while TCG mode is enabled");
+        Check(strstr(battleMessage,
+            "[STRINGID_TCG_CARD_PUT_AWAY]                    = COMPOUND_STRING(\"{STR_VAR_2} was put away\\nin the {STR_VAR_3} POCKET.\"),") != NULL,
+              "the TCG capture final message reports the card name and bag pocket passively");
     }
 
     if (commandsSrc != NULL)
@@ -6996,7 +7001,7 @@ static void TestTcgSafariAndWildFleeInHost(void)
         const char *tcgCaptureReturn = giveCaught ? strstr(giveCaught,
             "        gSelectedMonPartyId = PARTY_SIZE;\n"
             "        gBattleCommunication[MULTIUSE_STATE] = 0;\n"
-            "        gBattlescriptCurrInstr = cmd->passInstr;\n"
+            "        gBattlescriptCurrInstr = cmd->nextInstr;\n"
             "        return;\n"
             "    }\n"
             "\n"
@@ -7021,7 +7026,13 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "        if (cardId != 0)\n"
             "            AddCardToBag(cardId, 1);") != NULL
            && strstr(commandsSrc,
-            "        gBattlescriptCurrInstr = cmd->passInstr;\n"
+            "            const struct TcgCardInfo *info = GetTcgCardInfo(cardId);\n"
+            "            const u8 *cardName = (info != NULL) ? TcgCard_GetName(info) : NULL;\n"
+            "            enum Pocket pocket = GetTcgCardBagPocket(cardId);") != NULL
+           && strstr(commandsSrc,
+            "            StringCopy(gStringVar3, gPocketNamesStringsTable[pocket]);") != NULL
+           && strstr(commandsSrc,
+            "        gBattlescriptCurrInstr = cmd->nextInstr;\n"
             "        return;\n"
             "    }\n"
             "\n"
@@ -7032,20 +7043,29 @@ static void TestTcgSafariAndWildFleeInHost(void)
            && giveCaughtState < nonTcgCapture
            && (firstPlayerParty == NULL || firstPlayerParty > giveCaughtState)
            && CountSubstring(commandsSrc, "GiveCapturedMonToPlayer(caughtMon)") == 1
-           && CountSubstring(commandsSrc, "CopyMonToPC(&gPlayerParty[gSelectedMonPartyId])") == 1,
-              "TCG/Safari captures are handled before the vanilla party/PC state machine and never touch gPlayerParty, GiveCapturedMonToPlayer or CopyMonToPC");
+           && CountSubstring(commandsSrc, "CopyMonToPC(&gPlayerParty[gSelectedMonPartyId])") == 1
+           && strstr(itemSrc, "enum Pocket GetTcgCardBagPocket(u16 cardId)\n{") != NULL,
+              "TCG/Safari captures are handled before the vanilla party/PC state machine, use the bag's pocket mapping and never touch gPlayerParty, GiveCapturedMonToPlayer or CopyMonToPC");
         Check(strstr(commandsSrc,
-            "    if (Tcg_IsModeEnabled())\n"
-            "    {\n"
-            "        // Card captures go straight to the TCG collection flow: no vanilla\n"
-            "        // dex-entry page or nickname prompt while the battle heap/sprites are\n"
-            "        // still live. Safari uses this same path while TCG mode is enabled.\n"
-            "        gBattlescriptCurrInstr = BattleScript_TryGiveCaughtMonTcg;") != NULL
+            "    bool8 tcgCapture = ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled());") != NULL
+           && strstr(commandsSrc,
+            "        gBattlescriptCurrInstr = tcgCapture\n"
+            "            ? BattleScript_TryGiveCaughtMonTcg\n"
+            "            : cmd->failInstr;") != NULL
+           && strstr(commandsSrc,
+            "        gBattlescriptCurrInstr = tcgCapture\n"
+            "            ? BattleScript_TryCatchMonTcgDexInfo\n"
+            "            : cmd->nextInstr;") != NULL
+           && strstr(commandsSrc,
+            "            if (Tcg_IsModeEnabled())\n"
+            "                TcgMessage_SuspendForFullScreenView();\n"
+            "            FreeAllWindowBuffers();\n"
+            "            gBattleCommunication[TASK_ID] = DisplayCaughtMonDexPage(species,") != NULL
            && strstr(commandsSrc,
             "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n"
             "    {\n"
             "        // TCG cards never gain RPG experience") != NULL,
-              "TCG/Safari captures skip the vanilla dex/nickname screens and RPG exp");
+              "TCG/Safari captures keep the Pokedex new-entry page, skip nickname/RPG exp and free the TCG message heap before the page");
     }
 
     if (tcgSrc != NULL)
@@ -7066,9 +7086,41 @@ static void TestTcgSafariAndWildFleeInHost(void)
     if (battleScripts2 != NULL)
     {
         Check(strstr(battleScripts2,
+            "BattleScript_TryCatchMonTcgDexInfo::\n"
+            "\tprintstring STRINGID_PKMNDATAADDEDTODEX\n"
+            "\twaitstate\n"
+            "\tsetbyte gBattleCommunication, 0\n"
+            "\tdisplaydexinfo\n"
+            "\tgoto BattleScript_TryGiveCaughtMonTcg\n"
             "BattleScript_TryGiveCaughtMonTcg::\n"
-            "\tgivecaughtmon BattleScript_SuccessBallThrowEnd") != NULL,
-              "the TCG capture battle-script shortcut goes directly to givecaughtmon");
+            "\tgivecaughtmon BattleScript_SuccessBallThrowEnd\n"
+            "\tprintstring STRINGID_TCG_CARD_PUT_AWAY\n"
+            "\twaitmessage B_WAIT_TIME_LONG\n"
+            "\tgoto BattleScript_SuccessBallThrowEnd") != NULL,
+              "the TCG capture battle script keeps the Pokedex page for new entries and prints the pocket storage message after storing the card");
+        Check(strstr(battleScripts2,
+            "BattleScript_TryNicknameCaughtMon::\n"
+            "\tprintstring STRINGID_GIVENICKNAMECAPTURED\n") != NULL
+           && strstr(battleScripts2,
+            "\tgivecaughtmon BattleScript_SuccessBallThrowEnd\n"
+            "\tprintfromtable gCaughtMonStringIds\n"
+            "\twaitmessage B_WAIT_TIME_LONG\n"
+            "\tgoto BattleScript_SuccessBallThrowEnd") != NULL,
+              "non-TCG captures keep the vanilla nickname and PC-transfer final message flow");
+    }
+
+    if (tcgMessage != NULL)
+    {
+        Check(strstr(tcgMessage,
+            "void TcgMessage_SuspendForFullScreenView(void)\n"
+            "{\n"
+            "    if (sTcgMessageStorage == NULL)\n"
+            "        return;") != NULL
+           && strstr(tcgMessage,
+            "    TcgMessage_ResetInternal(FALSE);\n"
+            "    Free(sTcgMessageStorage);\n"
+            "    sTcgMessageStorage = NULL;") != NULL,
+              "the TCG message heap is released for the Pokedex page and reallocated lazily afterwards");
     }
 
     if (battleInterface != NULL)
@@ -7148,6 +7200,8 @@ static void TestTcgSafariAndWildFleeInHost(void)
     free(itemIcons);
     free(battleInterface);
     free(battleScripts2);
+    free(tcgMessage);
+    free(itemSrc);
 }
 
 static void TestTcgItemIconMappingInHost(void)

@@ -30,6 +30,7 @@
 #include "malloc.h"
 #include "bg.h"
 #include "string_util.h"
+#include "strings.h"
 #include "pokemon_icon.h"
 #include "caps.h"
 #include "challenge_menu.h"
@@ -11299,6 +11300,24 @@ static void Cmd_givecaughtmon(void)
         if (cardId != 0)
             AddCardToBag(cardId, 1);
 
+        // The bag's pocket for the card is derived from its effective energy
+        // type (randomized when TYPE randomization is active). Reuse that same
+        // mapping once, after storing the card, for the final capture message.
+        {
+            const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+            const u8 *cardName = (info != NULL) ? TcgCard_GetName(info) : NULL;
+            enum Pocket pocket = GetTcgCardBagPocket(cardId);
+
+            if (cardName != NULL)
+                StringCopy(gStringVar2, cardName);
+            else
+                GetMonData(caughtMon, MON_DATA_NICKNAME, gStringVar2);
+
+            if (pocket >= POCKETS_COUNT || gPocketNamesStringsTable[pocket] == NULL)
+                pocket = POCKET_BINDER_COLORLESS;
+            StringCopy(gStringVar3, gPocketNamesStringsTable[pocket]);
+        }
+
         enum Item heldItem = GetMonData(caughtMon, MON_DATA_HELD_ITEM);
         if (heldItem != ITEM_NONE)
         {
@@ -11314,7 +11333,7 @@ static void Cmd_givecaughtmon(void)
         gBattleResults.caughtMonBall = GetMonData(caughtMon, MON_DATA_POKEBALL);
         gSelectedMonPartyId = PARTY_SIZE;
         gBattleCommunication[MULTIUSE_STATE] = 0;
-        gBattlescriptCurrInstr = cmd->passInstr;
+        gBattlescriptCurrInstr = cmd->nextInstr;
         return;
     }
 
@@ -11485,27 +11504,26 @@ static void Cmd_trysetcaughtmondexflags(void)
 {
     CMD_ARGS(const u8 *failInstr);
 
-    if (Tcg_IsModeEnabled())
-    {
-        // Card captures go straight to the TCG collection flow: no vanilla
-        // dex-entry page or nickname prompt while the battle heap/sprites are
-        // still live. Safari uses this same path while TCG mode is enabled.
-        gBattlescriptCurrInstr = BattleScript_TryGiveCaughtMonTcg;
-        return;
-    }
-
     struct Pokemon *caughtMon = GetBattlerMon(GetCatchingBattler());
     u32 species = GetMonData(caughtMon, MON_DATA_SPECIES);
     u32 personality = GetMonData(caughtMon, MON_DATA_PERSONALITY);
+    bool8 tcgCapture = ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled());
 
     if (GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_CAUGHT))
     {
-        gBattlescriptCurrInstr = cmd->failInstr;
+        // TCG captures skip only the nickname prompt; an already-registered
+        // species still goes straight to the card-collection flow.
+        gBattlescriptCurrInstr = tcgCapture
+            ? BattleScript_TryGiveCaughtMonTcg
+            : cmd->failInstr;
     }
     else
     {
         HandleSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_SET_CAUGHT, personality);
-        gBattlescriptCurrInstr = cmd->nextInstr;
+        // TCG captures keep the Pokedex new-entry page, then skip nickname.
+        gBattlescriptCurrInstr = tcgCapture
+            ? BattleScript_TryCatchMonTcgDexInfo
+            : cmd->nextInstr;
     }
 }
 
@@ -11528,6 +11546,10 @@ static void Cmd_displaydexinfo(void)
     case 1:
         if (!gPaletteFade.active)
         {
+            // The Pokedex entry page needs the battle heap headroom that the
+            // TCG message queue occupies; release it for the full-screen view.
+            if (Tcg_IsModeEnabled())
+                TcgMessage_SuspendForFullScreenView();
             FreeAllWindowBuffers();
             gBattleCommunication[TASK_ID] = DisplayCaughtMonDexPage(species,
                                                                     GetMonData(mon, MON_DATA_IS_SHINY),

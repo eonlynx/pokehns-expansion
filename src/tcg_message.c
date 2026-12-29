@@ -535,6 +535,20 @@ void TcgMessage_Reset(void)
     TcgMessage_ResetInternal(TRUE);
 }
 
+void TcgMessage_SuspendForFullScreenView(void)
+{
+    if (sTcgMessageStorage == NULL)
+        return;
+
+    // The ~7 KiB queue is the difference between the battle heap and the
+    // Pokedex entry page's allocations (2 tilemaps + window buffers +
+    // PokedexView). Drop it for the full-screen detour; queue users allocate
+    // it again lazily after the battle UI is restored.
+    TcgMessage_ResetInternal(FALSE);
+    Free(sTcgMessageStorage);
+    sTcgMessageStorage = NULL;
+}
+
 void TcgMessage_ResetForBattleEnd(void)
 {
     // Freeze TCG palette/window/print re-entry for the whole fade to the map.
