@@ -2921,6 +2921,39 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
            && strstr(itemMenu, "static void Task_ItemContext_GiveToPC(u8 taskId)\n{\n    if (IsBinderBagPocket(gBagPosition.pocket))") != NULL
            && strstr(itemMenu, "GetItemNameFromPocket(gStringVar1, gSpecialVar_ItemId);") != NULL,
               "binder cards never route through vanilla battle-use or item-give item logic");
+        Check(strstr(itemMenu,
+            "static const u8 sContextMenuItems_ItemsPocket_Tcg[] = {\n"
+            "    ACTION_USE,         ACTION_TOSS,\n"
+            "    ACTION_DUMMY,       ACTION_CANCEL\n"
+            "};") != NULL
+           && strstr(itemMenu,
+            "static const u8 sContextMenuItems_BallsPocket_Tcg[] = {\n"
+            "    ACTION_TOSS,        ACTION_CANCEL\n"
+            "};") != NULL
+           && strstr(itemMenu,
+            "static const u8 sContextMenuItems_TmHmPocket_Tcg[] = {\n"
+            "    ACTION_CANCEL\n"
+            "};") != NULL
+           && strstr(itemMenu,
+            "static const u8 sContextMenuItems_BerriesPocket_Tcg[] = {\n"
+            "    ACTION_TOSS,        ACTION_CHECK_TAG,\n"
+            "    ACTION_DUMMY,       ACTION_CANCEL\n"
+            "};") != NULL
+           && strstr(itemMenu,
+            "static const u8 sContextMenuItems_MedicinePocket_Tcg[] = {\n"
+            "    ACTION_TOSS,        ACTION_CANCEL\n"
+            "};") != NULL
+           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n            {\n                switch (gBagPosition.pocket)") != NULL,
+              "TCG pocket menus drop Give, drop Use from Medicine/Berries/TMHM/Poke Balls, and place gaps bottom-left");
+        Check(strstr(itemMenu,
+            "static void PrintThereIsNoPokemon(u8 taskId)\n"
+            "{\n"
+            "    if (Tcg_IsModeEnabled())\n"
+            "        DisplayDadsAdviceCannotUseItemMessage(taskId, FALSE);\n"
+            "    else\n"
+            "        DisplayItemMessage(taskId, FONT_NORMAL, gText_NoPokemon, HandleErrorMessage);\n"
+            "}") != NULL,
+              "TCG items that used to report There is no POKeMON now show ELM's advice without affecting distinct item messages like Repel");
     }
 
     if (itemMenuIcons != NULL && itemIcon != NULL)

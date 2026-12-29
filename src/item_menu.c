@@ -421,6 +421,31 @@ static const u8 sContextMenuItems_MedicinePocket[] = {
     ACTION_TOSS,        ACTION_CANCEL
 };
 
+// TCG mode has no RPG party, so GIVE is never available. Pockets whose
+// actions cannot target a party also drop USE. Remaining entries keep the
+// usual reading order with any empty cell at bottom-left.
+static const u8 sContextMenuItems_ItemsPocket_Tcg[] = {
+    ACTION_USE,         ACTION_TOSS,
+    ACTION_DUMMY,       ACTION_CANCEL
+};
+
+static const u8 sContextMenuItems_BallsPocket_Tcg[] = {
+    ACTION_TOSS,        ACTION_CANCEL
+};
+
+static const u8 sContextMenuItems_TmHmPocket_Tcg[] = {
+    ACTION_CANCEL
+};
+
+static const u8 sContextMenuItems_BerriesPocket_Tcg[] = {
+    ACTION_TOSS,        ACTION_CHECK_TAG,
+    ACTION_DUMMY,       ACTION_CANCEL
+};
+
+static const u8 sContextMenuItems_MedicinePocket_Tcg[] = {
+    ACTION_TOSS,        ACTION_CANCEL
+};
+
 #if I_COMBINE_BAG_POCKETS == FALSE
 static const u8 sContextMenuItems_BattleItemsPocket[] = {
     ACTION_USE,         ACTION_GIVE,
@@ -429,6 +454,15 @@ static const u8 sContextMenuItems_BattleItemsPocket[] = {
 
 static const u8 sContextMenuItems_TreasuresPocket[] = {
     ACTION_GIVE,        ACTION_DUMMY,
+    ACTION_TOSS,        ACTION_CANCEL
+};
+
+static const u8 sContextMenuItems_BattleItemsPocket_Tcg[] = {
+    ACTION_USE,         ACTION_TOSS,
+    ACTION_DUMMY,       ACTION_CANCEL
+};
+
+static const u8 sContextMenuItems_TreasuresPocket_Tcg[] = {
     ACTION_TOSS,        ACTION_CANCEL
 };
 #endif
@@ -2086,7 +2120,16 @@ static void OpenContextMenu(u8 taskId)
     {
     case ITEMMENULOCATION_BATTLE:
     case ITEMMENULOCATION_WALLY:
-        if (GetItemBattleUsage(gSpecialVar_ItemId))
+        if (Tcg_IsModeEnabled()
+         && (gBagPosition.pocket == POCKET_MEDICINE
+          || gBagPosition.pocket == POCKET_BERRIES
+          || gBagPosition.pocket == POCKET_TM_HM
+          || gBagPosition.pocket == POCKET_POKE_BALLS))
+        {
+            gBagMenu->contextMenuItemsPtr = sContextMenuItems_Cancel;
+            gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_Cancel);
+        }
+        else if (GetItemBattleUsage(gSpecialVar_ItemId))
         {
             gBagMenu->contextMenuItemsPtr = sContextMenuItems_BattleUse;
             gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BattleUse);
@@ -2158,53 +2201,107 @@ static void OpenContextMenu(u8 taskId)
         }
         else
         {
-            switch (gBagPosition.pocket)
+            if (Tcg_IsModeEnabled())
             {
-            case POCKET_ITEMS:
-                gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;
-                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_ItemsPocket);
-                memcpy(&gBagMenu->contextMenuItemsBuffer, &sContextMenuItems_ItemsPocket, sizeof(sContextMenuItems_ItemsPocket));
-                if (ItemIsMail(gSpecialVar_ItemId) == TRUE)
-                    gBagMenu->contextMenuItemsBuffer[0] = ACTION_CHECK;
-                break;
-            case POCKET_KEY_ITEMS:
-                gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;
-                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_KeyItemsPocket);
-                memcpy(&gBagMenu->contextMenuItemsBuffer, &sContextMenuItems_KeyItemsPocket, sizeof(sContextMenuItems_KeyItemsPocket));
-                if (gSaveBlock1Ptr->registeredItem == gSpecialVar_ItemId || gSaveBlock3Ptr->registeredItemHold == gSpecialVar_ItemId)
-                    gBagMenu->contextMenuItemsBuffer[1] = ACTION_DESELECT;
-                if (gSpecialVar_ItemId == ITEM_MACH_BIKE || gSpecialVar_ItemId == ITEM_ACRO_BIKE || gSpecialVar_ItemId == ITEM_BICYCLE)
+                switch (gBagPosition.pocket)
                 {
-                    if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE))
-                        gBagMenu->contextMenuItemsBuffer[0] = ACTION_WALK;
-                }
-                break;
-            case POCKET_POKE_BALLS:
-                gBagMenu->contextMenuItemsPtr = sContextMenuItems_BallsPocket;
-                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BallsPocket);
-                break;
-            case POCKET_TM_HM:
-                gBagMenu->contextMenuItemsPtr = sContextMenuItems_TmHmPocket;
-                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_TmHmPocket);
-                break;
-            case POCKET_BERRIES:
-                gBagMenu->contextMenuItemsPtr = sContextMenuItems_BerriesPocket;
-                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BerriesPocket);
-                break;
-            case POCKET_MEDICINE:
-                gBagMenu->contextMenuItemsPtr = sContextMenuItems_MedicinePocket;
-                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_MedicinePocket);
-                break;
+                case POCKET_ITEMS:
+                    gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_ItemsPocket_Tcg);
+                    memcpy(&gBagMenu->contextMenuItemsBuffer, &sContextMenuItems_ItemsPocket_Tcg, sizeof(sContextMenuItems_ItemsPocket_Tcg));
+                    if (ItemIsMail(gSpecialVar_ItemId) == TRUE)
+                        gBagMenu->contextMenuItemsBuffer[0] = ACTION_CHECK;
+                    break;
+                case POCKET_KEY_ITEMS:
+                    gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_KeyItemsPocket);
+                    memcpy(&gBagMenu->contextMenuItemsBuffer, &sContextMenuItems_KeyItemsPocket, sizeof(sContextMenuItems_KeyItemsPocket));
+                    if (gSaveBlock1Ptr->registeredItem == gSpecialVar_ItemId || gSaveBlock3Ptr->registeredItemHold == gSpecialVar_ItemId)
+                        gBagMenu->contextMenuItemsBuffer[1] = ACTION_DESELECT;
+                    if (gSpecialVar_ItemId == ITEM_MACH_BIKE || gSpecialVar_ItemId == ITEM_ACRO_BIKE || gSpecialVar_ItemId == ITEM_BICYCLE)
+                    {
+                        if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE))
+                            gBagMenu->contextMenuItemsBuffer[0] = ACTION_WALK;
+                    }
+                    break;
+                case POCKET_POKE_BALLS:
+                    gBagMenu->contextMenuItemsPtr = sContextMenuItems_BallsPocket_Tcg;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BallsPocket_Tcg);
+                    break;
+                case POCKET_TM_HM:
+                    gBagMenu->contextMenuItemsPtr = sContextMenuItems_TmHmPocket_Tcg;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_TmHmPocket_Tcg);
+                    break;
+                case POCKET_BERRIES:
+                    gBagMenu->contextMenuItemsPtr = sContextMenuItems_BerriesPocket_Tcg;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BerriesPocket_Tcg);
+                    break;
+                case POCKET_MEDICINE:
+                    gBagMenu->contextMenuItemsPtr = sContextMenuItems_MedicinePocket_Tcg;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_MedicinePocket_Tcg);
+                    break;
 #if I_COMBINE_BAG_POCKETS == FALSE
-            case POCKET_BATTLE_ITEMS:
-                gBagMenu->contextMenuItemsPtr = sContextMenuItems_BattleItemsPocket;
-                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BattleItemsPocket);
-                break;
-            case POCKET_TREASURES:
-                gBagMenu->contextMenuItemsPtr = sContextMenuItems_TreasuresPocket;
-                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_TreasuresPocket);
-                break;
+                case POCKET_BATTLE_ITEMS:
+                    gBagMenu->contextMenuItemsPtr = sContextMenuItems_BattleItemsPocket_Tcg;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BattleItemsPocket_Tcg);
+                    break;
+                case POCKET_TREASURES:
+                    gBagMenu->contextMenuItemsPtr = sContextMenuItems_TreasuresPocket_Tcg;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_TreasuresPocket_Tcg);
+                    break;
 #endif
+                }
+            }
+            else
+            {
+                switch (gBagPosition.pocket)
+                {
+                case POCKET_ITEMS:
+                    gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_ItemsPocket);
+                    memcpy(&gBagMenu->contextMenuItemsBuffer, &sContextMenuItems_ItemsPocket, sizeof(sContextMenuItems_ItemsPocket));
+                    if (ItemIsMail(gSpecialVar_ItemId) == TRUE)
+                        gBagMenu->contextMenuItemsBuffer[0] = ACTION_CHECK;
+                    break;
+                case POCKET_KEY_ITEMS:
+                    gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_KeyItemsPocket);
+                    memcpy(&gBagMenu->contextMenuItemsBuffer, &sContextMenuItems_KeyItemsPocket, sizeof(sContextMenuItems_KeyItemsPocket));
+                    if (gSaveBlock1Ptr->registeredItem == gSpecialVar_ItemId || gSaveBlock3Ptr->registeredItemHold == gSpecialVar_ItemId)
+                        gBagMenu->contextMenuItemsBuffer[1] = ACTION_DESELECT;
+                    if (gSpecialVar_ItemId == ITEM_MACH_BIKE || gSpecialVar_ItemId == ITEM_ACRO_BIKE || gSpecialVar_ItemId == ITEM_BICYCLE)
+                    {
+                        if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE))
+                            gBagMenu->contextMenuItemsBuffer[0] = ACTION_WALK;
+                    }
+                    break;
+                case POCKET_POKE_BALLS:
+                    gBagMenu->contextMenuItemsPtr = sContextMenuItems_BallsPocket;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BallsPocket);
+                    break;
+                case POCKET_TM_HM:
+                    gBagMenu->contextMenuItemsPtr = sContextMenuItems_TmHmPocket;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_TmHmPocket);
+                    break;
+                case POCKET_BERRIES:
+                    gBagMenu->contextMenuItemsPtr = sContextMenuItems_BerriesPocket;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BerriesPocket);
+                    break;
+                case POCKET_MEDICINE:
+                    gBagMenu->contextMenuItemsPtr = sContextMenuItems_MedicinePocket;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_MedicinePocket);
+                    break;
+#if I_COMBINE_BAG_POCKETS == FALSE
+                case POCKET_BATTLE_ITEMS:
+                    gBagMenu->contextMenuItemsPtr = sContextMenuItems_BattleItemsPocket;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BattleItemsPocket);
+                    break;
+                case POCKET_TREASURES:
+                    gBagMenu->contextMenuItemsPtr = sContextMenuItems_TreasuresPocket;
+                    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_TreasuresPocket);
+                    break;
+#endif
+                }
             }
         }
     }
@@ -2622,7 +2719,10 @@ static void ItemMenu_Give(u8 taskId)
 
 static void PrintThereIsNoPokemon(u8 taskId)
 {
-    DisplayItemMessage(taskId, FONT_NORMAL, gText_NoPokemon, HandleErrorMessage);
+    if (Tcg_IsModeEnabled())
+        DisplayDadsAdviceCannotUseItemMessage(taskId, FALSE);
+    else
+        DisplayItemMessage(taskId, FONT_NORMAL, gText_NoPokemon, HandleErrorMessage);
 }
 
 static void PrintItemCantBeHeld(u8 taskId)
