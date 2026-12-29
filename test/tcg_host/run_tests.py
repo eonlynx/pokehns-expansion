@@ -35,6 +35,7 @@ HOST_SOURCES = [
     "src/tcg_attack_rules.c",
     "src/tcg_save.c",
     "src/tcg_world.c",
+    "src/tcg_challenges.c",
     "src/tcg_text.c",
 ]
 
