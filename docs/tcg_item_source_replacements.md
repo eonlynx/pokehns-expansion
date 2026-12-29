@@ -191,7 +191,7 @@ Cada una de las 50 cartas Trainer/Supporter tiene un único item canónico disti
 
 - Se revisó que ninguna carta TCG use como `equivItemId` ni como `iconItemId` un item excluido.
 - Cambios realizados para eliminar donaciones detectadas en cartas:
-  - `ITEM_MOON_STONE` (carta Moon Stone, 396) usaba `ITEM_MOON_STONE` como icono → ahora usa `ITEM_STAR_SWEET` (estrella brillante, objeto no obtenible en HNS).
+  - `ITEM_MOON_STONE` (carta Moon Stone, 396) usaba `ITEM_MOON_STONE` como icono → ahora usa `ITEM_STAR_SWEET` (estrella amarilla).
   - `ITEM_RARE_CANDY` (carta Pokémon Breeder, 416) usaba `ITEM_RARE_CANDY` como icono → ahora usa `ITEM_SOOTHE_BELL`.
   - `ITEM_EXP_CANDY_L` no es usado como icono por ninguna carta.
 - Verificación final: 0 referencias de `equivItemId` o `iconItemId` de las 50 cartas a items excluidos.
