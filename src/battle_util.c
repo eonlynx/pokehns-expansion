@@ -28,6 +28,7 @@
 #include "task.h"
 #include "test_runner.h"
 #include "tcg.h"
+#include "tcg_challenges.h"
 #include "tcg_attack_rules.h"
 #include "tcg_field.h"
 #include "tcg_mon.h"
@@ -553,7 +554,7 @@ void HandleAction_Switch(void)
         // drag out the first valid foe Benched Pokémon.
         {
             const struct TcgCardInfo *retreatInfo = GetTcgCardInfo(GetMonCardId(GetBattlerMon(gBattlerAttacker)));
-            if (retreatInfo != NULL && retreatInfo->pokemonPowerId == 1)
+            if (retreatInfo != NULL && TcgChallenges_GetCardPowerId(retreatInfo) == 1)
             {
                 struct Pokemon *foe = gParties[B_TRAINER_OPPONENT_A];
                 for (u8 s = 1; s < MAX_FIELD_POKEMON; s++)
@@ -7938,17 +7939,15 @@ static s8 TcgMoveCoinRequirement(struct BattleContext *ctx, const struct TcgCard
     if (info == NULL)
         return -1;
     slot = TcgMove_GetCardMoveSlot(ctx->battlerAtk, ctx->move);
-    if (slot == 0 && info->move1Description != NULL)
-        desc = info->move1Description;
-    else if (slot == 1 && info->move2Description != NULL)
-        desc = info->move2Description;
+    if (slot != 0xFF)
+        desc = TcgChallenges_GetAttackDescription(info, slot);
     if (desc == NULL || desc[0] == EOS)
     {
         // Shared descriptions store NULL on the card and use the move table.
-        if (slot == 0 && info->move1 != MOVE_NONE)
-            desc = GetMoveDescription(info->move1);
-        else if (slot == 1 && info->move2 != MOVE_NONE)
-            desc = GetMoveDescription(info->move2);
+        u16 attackMove = (slot != 0xFF)
+            ? TcgChallenges_GetAttackMove(info, slot) : MOVE_NONE;
+        if (attackMove != MOVE_NONE)
+            desc = GetMoveDescription(attackMove);
     }
 
     if (desc == NULL || desc[0] == EOS)
@@ -8018,7 +8017,7 @@ void TcgMove_ApplyPostAnimationEffect(enum BattlerId battlerAtk, enum BattlerId 
 
     cardSlot = TcgMove_GetCardMoveSlot(battlerAtk, move);
     if (cardSlot != 0xFF)
-        attackRule = TcgAttackRules_Get(infoAtk->cardId, cardSlot);
+        attackRule = TcgChallenges_GetAttackRule(infoAtk, cardSlot);
     if (attackRule != NULL)
     {
         TcgAttackRules_ApplyPost(attackRule, battlerAtk, battlerDef);
@@ -8139,7 +8138,7 @@ void TcgMove_ApplyPostAnimationEffect(enum BattlerId battlerAtk, enum BattlerId 
     case EFFECT_TCG_DISCARD_USER_ENERGY:
         {
             u8 atkSide = GetBattlerSide(battlerAtk);
-            u8 energyType = (infoAtk != NULL) ? infoAtk->energyType : NUM_ENERGY_TYPES;
+            u8 energyType = (infoAtk != NULL) ? TcgChallenges_GetCardEnergyType(infoAtk) : NUM_ENERGY_TYPES;
             bool8 discarded;
 
             if (TcgSlotHasEnergyBurn(atkSide, 0))
@@ -8237,7 +8236,7 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
     {
         u8 cardSlot = TcgMove_GetCardMoveSlot(ctx->battlerAtk, ctx->move);
         if (cardSlot != 0xFF)
-            attackRule = TcgAttackRules_Get(infoAtk->cardId, cardSlot);
+            attackRule = TcgChallenges_GetAttackRule(infoAtk, cardSlot);
     }
     // H4.4 custom rules compute their base/multiplier damage before Weakness,
     // PlusPower and passive modifiers are applied.
@@ -8282,9 +8281,9 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
          && TcgSlotEffectiveType(defSide, 0) == ENERGY_GRASS)
             ignoreWeakness = TRUE; // Metapod: Green Shield
 
-        if (!ignoreWeakness && infoAtk && infoDef && infoDef->weaknessType != NUM_ENERGY_TYPES)
+        if (!ignoreWeakness && infoAtk && infoDef && TcgChallenges_GetCardWeaknessType(infoDef) != NUM_ENERGY_TYPES)
         {
-            if (atkType == infoDef->weaknessType)
+            if (atkType == TcgChallenges_GetCardWeaknessType(infoDef))
             {
                 dmg += 20;
                 if (!ctx->aiCalc)
@@ -8333,7 +8332,7 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
                 if (!ctx->aiCalc && bonus > 0)
                     TcgEffect_ShowBoost(atkSide, 0, bonus, TRUE);
             }
-            if (infoAtk->pokemonPowerId == 31 && gBattleMons[ctx->battlerAtk].volatiles.confusionTurns > 0)
+            if (TcgChallenges_GetCardPowerId(infoAtk) == 31 && gBattleMons[ctx->battlerAtk].volatiles.confusionTurns > 0)
             {
                 dmg += 30; // Primeape: Frenzy
                 if (!ctx->aiCalc)
@@ -8355,7 +8354,7 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
         {
             u8 defSide = GetBattlerSide(ctx->battlerDef);
 
-            if (infoDef->pokemonPowerId == 40)
+            if (TcgChallenges_GetCardPowerId(infoDef) == 40)
             {
                 bool8 heads = ctx->aiCalc ? ((Random() % 2) == 0) : TcgCoinFlipDeferred();
                 if (heads)
@@ -8369,13 +8368,13 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
                     TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Transparency failed!"), TRUE);
                 }
             }
-            else if (infoDef->pokemonPowerId == 5 && dmg > 0 && !ctx->aiCalc)
+            else if (TcgChallenges_GetCardPowerId(infoDef) == 5 && dmg > 0 && !ctx->aiCalc)
             {
                 // Kakuna: Poison Fluid poisons the attacker when hit.
                 TcgStatus_Set(ctx->battlerAtk, gBattleMons[ctx->battlerAtk].status1 | STATUS1_POISON);
                 TcgEffect_ShowStatus(GetBattlerSide(ctx->battlerAtk), 0, TCG_TEXT_POISONED, TRUE);
             }
-            else if (infoDef->pokemonPowerId == 33)
+            else if (TcgChallenges_GetCardPowerId(infoDef) == 33)
             {
                 dmg /= 2; // Kabuto: Kabuto Armor
                 if (!ctx->aiCalc)
@@ -8391,13 +8390,13 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
                 if (!ctx->aiCalc && reduce > 0)
                     TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Darkness Veil reduced damage!"), TRUE);
             }
-            else if (infoDef->pokemonPowerId == 47 && dmg >= 30)
+            else if (TcgChallenges_GetCardPowerId(infoDef) == 47 && dmg >= 30)
             {
                 dmg = 0; // Mr. Mime: Invisible Wall
                 if (!ctx->aiCalc)
                     TcgEffect_ShowStatus(defSide, 0, COMPOUND_STRING("'s Invisible Wall blocked the damage!"), TRUE);
             }
-            else if (infoDef->pokemonPowerId == 49 && infoAtk != NULL
+            else if (TcgChallenges_GetCardPowerId(infoDef) == 49 && infoAtk != NULL
                   && (infoAtk->cardType == CARD_TYPE_POKEMON_STAGE1 || infoAtk->cardType == CARD_TYPE_POKEMON_STAGE2))
             {
                 dmg = 0; // Mew: Neutralizing Shield
@@ -8407,7 +8406,7 @@ static s32 ApplyTcgModifiersAfterDmgRoll(struct BattleContext *ctx, s32 dmg)
 
             // Machamp: Strikes Back. Counter damage is applied once the real
             // damage calculation completes, never during AI scoring.
-            if (infoDef->pokemonPowerId == 32 && dmg > 0 && !ctx->aiCalc)
+            if (TcgChallenges_GetCardPowerId(infoDef) == 32 && dmg > 0 && !ctx->aiCalc)
             {
                 u16 counterHp = gBattleMons[ctx->battlerAtk].hp;
                 counterHp = (counterHp > 10) ? counterHp - 10 : 0;

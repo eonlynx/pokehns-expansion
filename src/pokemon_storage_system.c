@@ -1,5 +1,6 @@
 #include "global.h"
 #include "tcg.h"
+#include "tcg_challenges.h"
 #include "tcg_card_icons.h"
 #include "malloc.h"
 #include "bg.h"
@@ -5378,7 +5379,7 @@ static const u8 *GetTcgTypeIconGfx(const struct TcgCardInfo *info)
     if (info->cardType == CARD_TYPE_TRAINER_ITEM
      || info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
         return sTcgTypeIcon_Trainer;
-    switch (info->energyType)
+    switch (TcgChallenges_GetCardEnergyType(info))
     {
     case ENERGY_GRASS:     return sTcgTypeIcon_Grass;
     case ENERGY_FIRE:      return sTcgTypeIcon_Fire;
@@ -5400,7 +5401,7 @@ static u8 GetTcgTypeIconPaletteIndex(const struct TcgCardInfo *info)
     if (info->cardType == CARD_TYPE_TRAINER_ITEM
      || info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
         return TCG_TYPE_BADGE_PALETTE_OFFSET + 2;
-    switch (info->energyType)
+    switch (TcgChallenges_GetCardEnergyType(info))
     {
     case ENERGY_LIGHTNING:
     case ENERGY_FIGHTING:

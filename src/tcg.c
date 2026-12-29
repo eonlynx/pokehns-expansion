@@ -112,14 +112,23 @@ const struct TcgCardInfo *GetTcgTrainerCardForItem(u16 itemId)
 
 const u8 *TcgCard_GetMoveName(const struct TcgCardInfo *info, u8 slot)
 {
-    u16 move = (slot == 0) ? info->move1 : info->move2;
-    const u8 *name = (slot == 0) ? info->move1Name : info->move2Name;
+    u16 move = TcgChallenges_GetAttackMove(info, slot);
+    const u8 *name = TcgChallenges_GetAttackName(info, slot);
 
     if (move == MOVE_NONE)
         return NULL;
     if (name != NULL && name[0] != EOS)
         return name;
     return GetMoveName(move);
+}
+
+static bool8 TcgCardUsesEnergyType(const struct TcgCardInfo *info, u8 type)
+{
+    const struct TcgAttackCost *move1 = TcgChallenges_GetAttackCost(info, 0);
+    const struct TcgAttackCost *move2 = TcgChallenges_GetAttackCost(info, 1);
+
+    return (move1 != NULL && move1->energyCount[type] > 0)
+        || (move2 != NULL && move2->energyCount[type] > 0);
 }
 
 static u32 TcgWrapMemoPiece(u8 *dst, const u8 *src, u32 maxWidthPx, u32 fontId)
@@ -209,10 +218,10 @@ void TcgCard_BuildMemoText(const struct TcgCardInfo *info, u8 *dst, u32 maxWidth
     u8 moves[96];
     u8 body[192];
 
-    if (info->pokemonPowerId != 0 && info->powerName != NULL && info->powerName[0] != EOS)
+    if (TcgChallenges_GetCardPowerId(info) != 0 && TcgChallenges_GetCardPowerName(info) != NULL && TcgChallenges_GetCardPowerName(info)[0] != EOS)
     {
         StringCopy(ability, COMPOUND_STRING("Ability: "));
-        StringAppend(ability, info->powerName);
+        StringAppend(ability, TcgChallenges_GetCardPowerName(info));
         StringAppend(ability, COMPOUND_STRING("."));
     }
     else
@@ -678,9 +687,7 @@ static bool8 ValidateDeckCards(const u16 *cards)
             for (u32 j = 0; j < DECK_SIZE; j++)
             {
                 const struct TcgCardInfo *preInfo = GetTcgCardInfo(cards[j]);
-                if (preInfo != NULL
-                 && preInfo->cardType == CARD_TYPE_POKEMON_BASIC
-                 && preInfo->species == info->preEvoSpecies)
+                if (TcgChallenges_IsEvolutionMatch(preInfo, info))
                 {
                     hasBasic = TRUE;
                     break;
@@ -694,18 +701,14 @@ static bool8 ValidateDeckCards(const u16 *cards)
             for (u32 j = 0; j < DECK_SIZE; j++)
             {
                 const struct TcgCardInfo *stage1Info = GetTcgCardInfo(cards[j]);
-                if (stage1Info == NULL
-                 || stage1Info->cardType != CARD_TYPE_POKEMON_STAGE1
-                 || stage1Info->species != info->preEvoSpecies)
+                if (!TcgChallenges_IsEvolutionMatch(stage1Info, info))
                     continue;
 
                 hasStage1 = TRUE;
                 for (u32 k = 0; k < DECK_SIZE; k++)
                 {
                     const struct TcgCardInfo *basicInfo = GetTcgCardInfo(cards[k]);
-                    if (basicInfo != NULL
-                     && basicInfo->cardType == CARD_TYPE_POKEMON_BASIC
-                     && basicInfo->species == stage1Info->preEvoSpecies)
+                    if (TcgChallenges_IsEvolutionMatch(basicInfo, stage1Info))
                     {
                         hasBasic = TRUE;
                         break;
@@ -1892,7 +1895,7 @@ void InitTcgBattleState(void)
 
         for (u32 t = 0; t < NUM_ENERGY_TYPES; t++)
         {
-            if (t != ENERGY_COLORLESS && (info->move1Cost.energyCount[t] > 0 || info->move2Cost.energyCount[t] > 0))
+            if (t != ENERGY_COLORLESS && TcgCardUsesEnergyType(info, t))
             {
                 bool8 exists = FALSE;
                 for (u32 k = 0; k < gTcgBattleState.numPlayerDeckEnergyTypes; k++)
@@ -2164,7 +2167,7 @@ void InitTcgBattleState(void)
             if (!info) continue;
             for (u32 t = 0; t < NUM_ENERGY_TYPES; t++)
             {
-                if (t != ENERGY_COLORLESS && (info->move1Cost.energyCount[t] > 0 || info->move2Cost.energyCount[t] > 0))
+                if (t != ENERGY_COLORLESS && TcgCardUsesEnergyType(info, t))
                 {
                     bool8 exists = FALSE;
                     for (u32 k = 0; k < gTcgBattleState.numOpponentDeckEnergyTypes; k++)
@@ -2214,8 +2217,9 @@ void InitTcgBattleState(void)
         gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
 
         const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-        if (info && info->energyType != ENERGY_COLORLESS)
-            gTcgBattleState.opponentDeckEnergyTypes[gTcgBattleState.numOpponentDeckEnergyTypes++] = info->energyType;
+        u8 wildEnergyType = (info != NULL) ? TcgChallenges_GetCardEnergyType(info) : ENERGY_COLORLESS;
+        if (wildEnergyType != ENERGY_COLORLESS)
+            gTcgBattleState.opponentDeckEnergyTypes[gTcgBattleState.numOpponentDeckEnergyTypes++] = wildEnergyType;
         else
             gTcgBattleState.opponentDeckEnergyTypes[gTcgBattleState.numOpponentDeckEnergyTypes++] = ENERGY_GRASS;
 
@@ -2311,12 +2315,12 @@ void BeginTcgTurn(u8 side)
         const struct TcgCardInfo *info = GetTcgCardInfo(GetMonCardId(GetBattlerMon(opp)));
         if (info != NULL)
         {
-            u8 moveSlot = (info->pokemonPowerId != 0) ? 1 : 0;
+            u8 moveSlot = (TcgChallenges_GetCardPowerId(info) != 0) ? 1 : 0;
             const struct TcgAttackCost *cost = GetTcgMoveCost(info, moveSlot);
             if (cost != NULL)
             {
                 u16 totalCost = 0;
-                u8 dominantType = info->energyType;
+                u8 dominantType = TcgChallenges_GetCardEnergyType(info);
                 u8 have;
                 for (u8 t = 0; t < NUM_ENERGY_TYPES; t++)
                 {
@@ -2455,7 +2459,7 @@ u8 TcgSlotEffectiveType(u8 side, u8 slot)
     party = (side == B_SIDE_PLAYER) ? gParties[B_TRAINER_PLAYER]
                                     : gParties[B_TRAINER_OPPONENT_A];
     info = GetTcgCardInfo(GetMonCardId(&party[slot]));
-    return (info != NULL) ? info->energyType : NUM_ENERGY_TYPES;
+    return (info != NULL) ? TcgChallenges_GetCardEnergyType(info) : NUM_ENERGY_TYPES;
 }
 
 // H3.92a: Energy Burn is a continuous Power, not a manual activation. While
@@ -2484,7 +2488,7 @@ bool8 TcgBenchSniper_IsValidTarget(u8 side, u8 slot)
         return FALSE;
 
     info = GetTcgCardInfo(GetMonCardId(&party[slot]));
-    if (info != NULL && info->pokemonPowerId == 28)
+    if (info != NULL && TcgChallenges_GetCardPowerId(info) == 28)
         return FALSE; // Go Underground
     if (TcgSideActiveHasPower(side, 24))
         return FALSE; // Aurora Veil
@@ -2570,7 +2574,7 @@ bool8 TcgSlotHasEnergyBurn(u8 side, u8 slot)
         return FALSE;
 
     info = GetTcgCardInfo(GetMonCardId(&party[slot]));
-    if (info == NULL || info->pokemonPowerId != 15)
+    if (info == NULL || TcgChallenges_GetCardPowerId(info) != 15)
         return FALSE;
 
     // Goop Gas Attack and Toxic Gas suppress every other Power.
@@ -2959,23 +2963,32 @@ bool8 HasEnoughEnergyForAttack(u8 side, u8 slot, const struct TcgAttackCost *cos
 
 const struct TcgAttackCost *GetTcgMoveCost(const struct TcgCardInfo *info, u8 moveSlot)
 {
+    u8 cardSlot;
+
     if (info == NULL)
         return NULL;
 
-    if (info->pokemonPowerId != 0)
+    if (TcgChallenges_GetCardPowerId(info) != 0)
     {
-        if (moveSlot == 1 && info->move1 != MOVE_NONE)
-            return &info->move1Cost;
-        if (moveSlot == 2 && info->move2 != MOVE_NONE)
-            return &info->move2Cost;
-        return NULL;
+        if (moveSlot == 1)
+            cardSlot = 0;
+        else if (moveSlot == 2)
+            cardSlot = 1;
+        else
+            return NULL;
     }
-
-    if (moveSlot == 0 && info->move1 != MOVE_NONE)
-        return &info->move1Cost;
-    if (moveSlot == 1 && info->move2 != MOVE_NONE)
-        return &info->move2Cost;
-    return NULL;
+    else
+    {
+        if (moveSlot == 0)
+            cardSlot = 0;
+        else if (moveSlot == 1)
+            cardSlot = 1;
+        else
+            return NULL;
+    }
+    if (TcgChallenges_GetAttackMove(info, cardSlot) == MOVE_NONE)
+        return NULL;
+    return TcgChallenges_GetAttackCost(info, cardSlot);
 }
 
 // Effect-level move precondition. Damage attacks remain usable even when
@@ -2995,20 +3008,22 @@ bool8 TcgMove_CanUse(u8 side, const struct TcgCardInfo *info, u8 moveSlot)
     if (side < NUM_BATTLE_SIDES && gTcgBattleState.attackLockedSide[side])
         return FALSE;
 
-    if (info->pokemonPowerId != 0)
+    if (TcgChallenges_GetCardPowerId(info) != 0)
     {
-        if (moveSlot == 1) { effect = info->move1Effect; damage = info->move1Damage; cardSlot = 0; }
-        else if (moveSlot == 2) { effect = info->move2Effect; damage = info->move2Damage; cardSlot = 1; }
+        if (moveSlot == 1) cardSlot = 0;
+        else if (moveSlot == 2) cardSlot = 1;
         else return TRUE;
     }
     else
     {
-        if (moveSlot == 0) { effect = info->move1Effect; damage = info->move1Damage; cardSlot = 0; }
-        else if (moveSlot == 1) { effect = info->move2Effect; damage = info->move2Damage; cardSlot = 1; }
+        if (moveSlot == 0) cardSlot = 0;
+        else if (moveSlot == 1) cardSlot = 1;
         else return TRUE;
     }
+    effect = TcgChallenges_GetAttackEffect(info, cardSlot);
+    damage = TcgChallenges_GetAttackDamage(info, cardSlot);
 
-    rule = TcgAttackRules_Get(info->cardId, cardSlot);
+    rule = TcgChallenges_GetAttackRule(info, cardSlot);
     if (rule != NULL)
         return TcgAttackRules_CanUse(rule, side, 0);
 
@@ -3024,8 +3039,8 @@ bool8 TcgMove_CanUse(u8 side, const struct TcgCardInfo *info, u8 moveSlot)
             return FALSE;
         if (TcgSlotHasEnergyBurn(side, 0))
             return TRUE;
-        if (info->energyType < NUM_ENERGY_TYPES)
-            return TcgSlotEnergyCountOfType(side, 0, info->energyType) > 0;
+        if (TcgChallenges_GetCardEnergyType(info) < NUM_ENERGY_TYPES)
+            return TcgSlotEnergyCountOfType(side, 0, TcgChallenges_GetCardEnergyType(info)) > 0;
         return TRUE;
     case EFFECT_TCG_DISCARD_TARGET_ENERGY:
         return gTcgBattleState.slotEnergyCount[side ^ 1][0] > 0;
@@ -3072,11 +3087,13 @@ u8 GetTcgBestAffordableMove(u8 side, u8 slot, u16 *outDamage)
         if (!HasEnoughEnergyForAttack(side, slot, cost))
             continue;
 
+        u8 cardSlot;
         u16 damage;
-        if (info->pokemonPowerId != 0)
-            damage = (moveSlot == 1) ? info->move1Damage : info->move2Damage;
+        if (TcgChallenges_GetCardPowerId(info) != 0)
+            cardSlot = (moveSlot == 1) ? 0 : 1;
         else
-            damage = (moveSlot == 0) ? info->move1Damage : info->move2Damage;
+            cardSlot = (moveSlot == 0) ? 0 : 1;
+        damage = TcgChallenges_GetAttackDamage(info, cardSlot);
 
         if (bestSlot == 0xFF || damage > bestDamage)
         {
@@ -3218,7 +3235,7 @@ static void TcgDiscardFaintedSlot(u8 side, u8 slot, struct Pokemon *party)
     // Dark Gyarados: Final Beam. The damage is queued and applied after the
     // current faint pass, so it can KO the foe Active without re-entering the
     // resolver from inside the discard step.
-    if (info != NULL && info->pokemonPowerId == 20 && finalBeamWater > 0
+    if (info != NULL && TcgChallenges_GetCardPowerId(info) == 20 && finalBeamWater > 0
      && TcgCoinFlip())
     {
         u8 foeSide = side ^ 1;
@@ -4092,7 +4109,7 @@ bool8 TcgSideActiveHasPower(u8 side, u16 powerId)
         return FALSE;
 
     info = GetTcgCardInfo(GetMonCardId(&party[0]));
-    return info != NULL && info->pokemonPowerId == powerId;
+    return info != NULL && TcgChallenges_GetCardPowerId(info) == powerId;
 }
 
 bool8 TcgSideHasPowerOnField(u8 side, u16 powerId)
@@ -4118,7 +4135,7 @@ bool8 TcgSideHasPowerOnField(u8 side, u16 powerId)
          || GetMonData(&party[slot], MON_DATA_HP) == 0)
             continue;
         info = GetTcgCardInfo(GetMonCardId(&party[slot]));
-        if (info != NULL && info->pokemonPowerId == powerId)
+        if (info != NULL && TcgChallenges_GetCardPowerId(info) == powerId)
         {
             if (slot == 0)
             {
@@ -4151,7 +4168,7 @@ bool8 TcgSideCanReceiveStatus(u8 side, u8 slot)
      || TcgToxicGasActive())
         return TRUE;
     // Snorlax/Ursaring: Thick Skinned.
-    return info == NULL || info->pokemonPowerId != 54;
+    return info == NULL || TcgChallenges_GetCardPowerId(info) != 54;
 }
 
 #if TESTING
@@ -4220,7 +4237,7 @@ void TcgHandleManualRetreatTriggers(u8 side, u8 retreatedSlot)
      || TcgToxicGasActive())
         return;
     retreatedInfo = GetTcgCardInfo(GetMonCardId(&ownParty[retreatedSlot]));
-    if (retreatedInfo == NULL || retreatedInfo->pokemonPowerId != 1)
+    if (retreatedInfo == NULL || TcgChallenges_GetCardPowerId(retreatedInfo) != 1)
         return;
 
     foeParty = (foeSide == B_SIDE_PLAYER) ? gParties[B_TRAINER_PLAYER] : gParties[B_TRAINER_OPPONENT_A];
@@ -4281,7 +4298,7 @@ s8 GetTcgPuppetMasterHypnoSlot(u8 side)
          || GetMonData(&party[slot], MON_DATA_HP) == 0)
             continue;
         const struct TcgCardInfo *info = GetTcgCardInfo(GetMonCardId(&party[slot]));
-        if (info != NULL && info->pokemonPowerId == 45)
+        if (info != NULL && TcgChallenges_GetCardPowerId(info) == 45)
             return slot;
     }
     return -1;
@@ -4316,23 +4333,27 @@ u8 TcgMove_GetCardMoveSlot(enum BattlerId battler, enum Move move)
 {
     const struct TcgCardInfo *info = GetTcgEffectiveBattleCard(battler);
 
+    u16 move1, move2;
+
     if (info == NULL)
         return 0xFF;
-    if (info->move1 != move && info->move2 != move)
+    move1 = TcgChallenges_GetAttackMove(info, 0);
+    move2 = TcgChallenges_GetAttackMove(info, 1);
+    if (move1 != move && move2 != move)
         return 0xFF;
 
-    if (info->move1 == info->move2)
+    if (move1 == move2)
     {
         u8 pos = 0;
 
         if (gBattleStruct != NULL && battler < MAX_BATTLERS_COUNT)
             pos = gBattleStruct->chosenMovePositions[battler];
-        if (info->pokemonPowerId != 0 && pos > 0)
+        if (TcgChallenges_GetCardPowerId(info) != 0 && pos > 0)
             pos--;
         return (pos == 0) ? 0 : 1;
     }
 
-    return (move == info->move2) ? 1 : 0;
+    return (move == move2) ? 1 : 0;
 }
 
 // Full printed TCG attack name. The vanilla gMoveNames table is truncated to
@@ -4343,11 +4364,12 @@ const u8 *TcgMove_GetCardMoveName(enum BattlerId battler, enum Move move)
     const struct TcgCardInfo *info = GetTcgEffectiveBattleCard(battler);
     u8 slot = TcgMove_GetCardMoveSlot(battler, move);
 
+    const u8 *name;
+
     if (info == NULL || slot == 0xFF)
         return NULL;
-    if (slot == 0)
-        return (info->move1Name != NULL && info->move1Name[0] != EOS) ? info->move1Name : NULL;
-    return (info->move2Name != NULL && info->move2Name[0] != EOS) ? info->move2Name : NULL;
+    name = TcgChallenges_GetAttackName(info, slot);
+    return (name != NULL && name[0] != EOS) ? name : NULL;
 }
 
 bool8 TcgMove_GetCardEffect(enum BattlerId battler, enum Move move, u16 *effect, u16 *damage)
@@ -4358,9 +4380,9 @@ bool8 TcgMove_GetCardEffect(enum BattlerId battler, enum Move move, u16 *effect,
     if (info == NULL || slot == 0xFF)
         return FALSE;
     if (effect != NULL)
-        *effect = (slot == 0) ? info->move1Effect : info->move2Effect;
+        *effect = TcgChallenges_GetAttackEffect(info, slot);
     if (damage != NULL)
-        *damage = (slot == 0) ? info->move1Damage : info->move2Damage;
+        *damage = TcgChallenges_GetAttackDamage(info, slot);
     return TRUE;
 }
 
@@ -4424,8 +4446,8 @@ void TcgRefreshPuppetMasterMoves(void)
     if (hypno == NULL)
         return;
 
-    gBattleMons[battler].moves[0] = hypno->move1;
-    gBattleMons[battler].moves[1] = hypno->move2;
+    gBattleMons[battler].moves[0] = TcgChallenges_GetAttackMove(hypno, 0);
+    gBattleMons[battler].moves[1] = TcgChallenges_GetAttackMove(hypno, 1);
     gBattleMons[battler].moves[2] = MOVE_RETREAT;
     gBattleMons[battler].moves[3] = MOVE_NONE;
 }
@@ -4593,7 +4615,7 @@ bool8 TcgPower_IsValidTarget(u8 side, u8 slot, u16 powerId)
         return GetMonData(&party[slot], MON_DATA_HP)
              < GetMonData(&party[slot], MON_DATA_MAX_HP);
     case 17:
-        return info != NULL && info->energyType == ENERGY_WATER
+        return info != NULL && TcgChallenges_GetCardEnergyType(info) == ENERGY_WATER
             && gTcgBattleState.slotEnergyCount[side][slot] < 4;
     default:
         return TRUE;
@@ -4916,7 +4938,7 @@ bool8 TcgPower_CanActivate(u8 side, u8 slot, u16 powerId)
             if (!TcgPowerSlotAlive(side, s))
                 continue;
             info = GetTcgCardInfo(GetMonCardId(&party[s]));
-            if (info != NULL && info->energyType == ENERGY_WATER
+            if (info != NULL && TcgChallenges_GetCardEnergyType(info) == ENERGY_WATER
              && gTcgBattleState.slotEnergyCount[side][s] < 4)
                 return TRUE;
         }
@@ -5055,7 +5077,7 @@ void TcgTriggerOnPlayPower(u8 side, u8 slot, u16 cardId)
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
     enum BattlerId battler;
 
-    if (info == NULL || info->pokemonPowerId == 0 || slot >= MAX_FIELD_POKEMON)
+    if (info == NULL || TcgChallenges_GetCardPowerId(info) == 0 || slot >= MAX_FIELD_POKEMON)
         return;
     // Goop Gas Attack and Toxic Gas nullify on-play triggers as well as
     // manually activated Pokémon Powers.
@@ -5066,7 +5088,7 @@ void TcgTriggerOnPlayPower(u8 side, u8 slot, u16 cardId)
 
     // Only these Powers have an on-play trigger. Do not announce passive
     // Powers that happen to be printed on the same card.
-    switch (info->pokemonPowerId)
+    switch (TcgChallenges_GetCardPowerId(info))
     {
     case 6:  // Dark Golbat: Sneak Attack
     case 16: // Moltres: Firegiver
@@ -5096,14 +5118,14 @@ void TcgTriggerOnPlayPower(u8 side, u8 slot, u16 cardId)
         StringGet_Nickname(nickname);
         ptr = StringCopy(line, nickname);
         ptr = StringCopy(ptr, TCG_TEXT_POWER_POSSESSIVE);
-        if (info->powerName != NULL)
-            ptr = StringCopy(ptr, info->powerName);
+        if (TcgChallenges_GetCardPowerName(info) != NULL)
+            ptr = StringCopy(ptr, TcgChallenges_GetCardPowerName(info));
         ptr = StringCopy(ptr, TCG_TEXT_POWER_SUFFIX);
         *ptr = EOS;
         TcgUi_ShowMessage(B_WIN_MSG, line);
     }
 
-    switch (info->pokemonPowerId)
+    switch (TcgChallenges_GetCardPowerId(info))
     {
     case 57: // Dragonite: Healing Wind heals 20 from each of your Pokémon
         for (u8 s = 0; s < MAX_FIELD_POKEMON; s++)
@@ -5188,7 +5210,7 @@ static u8 sTcgSummonedCount;
 static bool8 ExecutePokemonPowerInternal(u16 cardId, u8 slot, u8 battler)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-    if (!info || info->pokemonPowerId == 0 || slot >= PARTY_SIZE)
+    if (!info || TcgChallenges_GetCardPowerId(info) == 0 || slot >= PARTY_SIZE)
         return FALSE;
 
     u8 side = GetBattlerSide(battler);
@@ -5201,7 +5223,7 @@ static bool8 ExecutePokemonPowerInternal(u16 cardId, u8 slot, u8 battler)
         ? B_POSITION_OPPONENT_LEFT : B_POSITION_PLAYER_LEFT);
 
     // Wigglytuff: Helping Hand is explicitly a Bench Power.
-    if (info->pokemonPowerId == 52 && slot == 0)
+    if (TcgChallenges_GetCardPowerId(info) == 52 && slot == 0)
         return FALSE;
 
     if (gTcgBattleState.goopGasActive[side] || gTcgBattleState.goopGasActive[side ^ 1])
@@ -5232,7 +5254,7 @@ static bool8 ExecutePokemonPowerInternal(u16 cardId, u8 slot, u8 battler)
            sizeof(gTcgBattleState.pendingPowerSelections));
     gTcgBattleState.pendingPowerSelectionCount = 0;
 
-    switch (info->pokemonPowerId)
+    switch (TcgChallenges_GetCardPowerId(info))
     {
     case 2: // Solar Power: clear Sleep/Confusion/Paralysis/Poison on both Actives
         for (u8 b = 0; b < gBattlersCount; b++)
@@ -6106,9 +6128,9 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
     if (info == NULL)
         return FALSE;
 
-    if (!TcgPower_CanActivate(side, slot, info->pokemonPowerId))
+    if (!TcgPower_CanActivate(side, slot, TcgChallenges_GetCardPowerId(info)))
     {
-        TcgEffect_ShowText(TcgPower_GetBlockText(info->pokemonPowerId), FALSE);
+        TcgEffect_ShowText(TcgPower_GetBlockText(TcgChallenges_GetCardPowerId(info)), FALSE);
         return FALSE;
     }
 
@@ -6126,7 +6148,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         return FALSE;
     }
 
-    switch (info->pokemonPowerId)
+    switch (TcgChallenges_GetCardPowerId(info))
     {
     case 3:
     case 14:
@@ -6269,7 +6291,7 @@ bool8 ExecutePokemonPower(u16 cardId, u8 slot, u8 battler)
         else
         {
             u8 line[64];
-            const u8 *powerName = (info->powerName != NULL) ? info->powerName : TcgCard_GetName(info);
+            const u8 *powerName = (TcgChallenges_GetCardPowerName(info) != NULL) ? TcgChallenges_GetCardPowerName(info) : TcgCard_GetName(info);
             u8 *ptr = StringCopy(line, powerName);
             ptr = StringCopy(ptr, COMPOUND_STRING(" had no\neffect!"));
             *ptr = EOS;

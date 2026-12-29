@@ -1,5 +1,6 @@
 #include "global.h"
 #include "tcg.h"
+#include "tcg_challenges.h"
 #include "tcg_attack_rules.h"
 #include "tcg_hand.h"
 #include "tcg_message.h"
@@ -347,7 +348,7 @@ static bool8 RuleBenchProtected(u8 side, u8 slot)
     if (!RuleSlotAlive(side, slot))
         return TRUE;
     info = GetTcgCardInfo(GetMonCardId(&party[slot]));
-    if (info != NULL && info->pokemonPowerId == 28)
+    if (info != NULL && TcgChallenges_GetCardPowerId(info) == 28)
         return TRUE; // Go Underground: attack damage only
     if (TcgSideActiveHasPower(side, 24))
         return TRUE; // Aurora Veil
@@ -1453,7 +1454,12 @@ static void RulePostCopyFoeAttack(const struct TcgAttackRule *rule, u8 atk, u8 d
     }
     if (info != NULL)
     {
-        dmg = info->move1Damage > info->move2Damage ? info->move1Damage : info->move2Damage;
+        {
+            u8 damage1 = TcgChallenges_GetAttackDamage(info, 0);
+            u8 damage2 = TcgChallenges_GetAttackDamage(info, 1);
+
+            dmg = (damage1 > damage2) ? damage1 : damage2;
+        }
     }
     if (dmg < rule->pp[1])
         dmg = rule->pp[1];
@@ -1532,7 +1538,7 @@ static bool8 RuleSearchDeckCard(const struct TcgAttackRule *rule, u8 side, u16 a
         case 0: ok = info->cardType == CARD_TYPE_POKEMON_BASIC && info->species != SPECIES_NONE
                   && info->species == rule->pp[1]; break;
         case 1: ok = info->cardType == CARD_TYPE_POKEMON_BASIC && info->species != SPECIES_NONE
-                  && info->energyType == rule->pp[1]; break;
+                  && TcgChallenges_GetCardEnergyType(info) == rule->pp[1]; break;
         case 2: ok = info->cardType == CARD_TYPE_POKEMON_BASIC && info->species != SPECIES_NONE; break;
         case 3: ok = info->species == SPECIES_GYARADOS
                   && (info->cardType == CARD_TYPE_POKEMON_STAGE1 || info->cardType == CARD_TYPE_POKEMON_STAGE2); break;
@@ -1771,7 +1777,7 @@ bool8 TcgAttackRules_IsBenchOnly(u16 cardId, u8 moveSlot)
 
     if (rule == NULL || info == NULL)
         return FALSE;
-    dmg = (moveSlot == 0) ? info->move1Damage : info->move2Damage;
+    dmg = TcgChallenges_GetAttackDamage(info, moveSlot);
     if (dmg > 0)
         return FALSE;
     return rule->postKind == TCG_POST_DARK_STARMIE
@@ -2177,7 +2183,7 @@ static void RulePostMountainBreaker(u8 atk)
         for (u8 j = 0; j + 1 < *deckCount; j++)
             deck[j] = deck[j + 1];
         deck[--(*deckCount)] = 0;
-        if (info != NULL && info->energyType == ENERGY_FIGHTING
+        if (info != NULL && TcgChallenges_GetCardEnergyType(info) == ENERGY_FIGHTING
          && ((atkSide == B_SIDE_PLAYER && TcgHand_GetCount() < TCG_HAND_MAX)
           || (atkSide == B_SIDE_OPPONENT && gTcgBattleState.opponentHandCount < 10)))
         {

@@ -804,12 +804,15 @@ static u8 OpponentCountBenchPokemon(void)
 
 static bool8 OpponentHandHasEvolutionFor(u16 species)
 {
+    const struct TcgCardInfo *current = GetTcgCardInfo(GetCardIdFromSpecies(species));
+
+    if (current == NULL)
+        return FALSE;
     for (u8 i = 0; i < gTcgBattleState.opponentHandCount; i++)
     {
         const struct TcgCardInfo *info = GetTcgCardInfo(gTcgBattleState.opponentHand[i]);
         if (info != NULL
-         && (info->cardType == CARD_TYPE_POKEMON_STAGE1 || info->cardType == CARD_TYPE_POKEMON_STAGE2)
-         && info->preEvoSpecies == species
+         && TcgChallenges_IsEvolutionMatch(current, info)
          && TcgChallenges_CanEvolveCard(info))
             return TRUE;
     }
@@ -818,12 +821,15 @@ static bool8 OpponentHandHasEvolutionFor(u16 species)
 
 static bool8 OpponentDeckHasEvolutionFor(u16 species)
 {
+    const struct TcgCardInfo *current = GetTcgCardInfo(GetCardIdFromSpecies(species));
+
+    if (current == NULL)
+        return FALSE;
     for (u8 i = 0; i < gTcgBattleState.opponentDeckRemainingCount; i++)
     {
         const struct TcgCardInfo *info = GetTcgCardInfo(gTcgBattleState.opponentDeckRemaining[i]);
         if (info != NULL
-         && (info->cardType == CARD_TYPE_POKEMON_STAGE1 || info->cardType == CARD_TYPE_POKEMON_STAGE2)
-         && info->preEvoSpecies == species
+         && TcgChallenges_IsEvolutionMatch(current, info)
          && TcgChallenges_CanEvolveCard(info))
             return TRUE;
     }
@@ -841,7 +847,7 @@ static bool8 OpponentHasPowerToBlock(void)
          || GetMonData(&party[slot], MON_DATA_HP) == 0)
             continue;
         info = GetTcgCardInfo(GetMonCardId(&party[slot]));
-        if (info != NULL && info->pokemonPowerId != 0)
+        if (info != NULL && TcgChallenges_GetCardPowerId(info) != 0)
             return TRUE;
     }
     return FALSE;
@@ -1317,7 +1323,8 @@ static bool8 TcgOpponent_FindEvolution(u16 *outCardId, u8 *outSlot)
         if (slot == 0xFF)
             continue;
 
-        score = info->maxHp + info->move1Damage + info->move2Damage * 2;
+        score = info->maxHp + TcgChallenges_GetAttackDamage(info, 0)
+              + TcgChallenges_GetAttackDamage(info, 1) * 2;
         if (info->cardType == CARD_TYPE_POKEMON_STAGE2)
             score += 40;
         if (slot == 0)
@@ -1374,7 +1381,8 @@ static bool8 TcgOpponent_FindBasic(u16 *outCardId, u8 *outSlot)
         if (bench >= 2 && !evolves && field >= 2)
             continue;
 
-        score = info->maxHp + info->move1Damage + info->move2Damage + (evolves ? 80 : 0);
+        score = info->maxHp + TcgChallenges_GetAttackDamage(info, 0)
+              + TcgChallenges_GetAttackDamage(info, 1) + (evolves ? 80 : 0);
         if (score > bestScore)
         {
             bestScore = score;
@@ -1391,8 +1399,11 @@ static bool8 TcgOpponent_FindBasic(u16 *outCardId, u8 *outSlot)
 
 static bool8 OpponentCardUsesEnergyType(const struct TcgCardInfo *info, u8 type)
 {
-    return info->move1Cost.energyCount[type] > 0
-        || info->move2Cost.energyCount[type] > 0;
+    const struct TcgAttackCost *move1 = TcgChallenges_GetAttackCost(info, 0);
+    const struct TcgAttackCost *move2 = TcgChallenges_GetAttackCost(info, 1);
+
+    return (move1 != NULL && move1->energyCount[type] > 0)
+        || (move2 != NULL && move2->energyCount[type] > 0);
 }
 
 static u8 TcgOpponent_ChooseEnergySlot(void)
@@ -1426,9 +1437,10 @@ static u8 TcgOpponent_ChooseEnergySlot(void)
             score += 45;
         if (OpponentCardUsesEnergyType(info, type))
             score += 30;
-        if (info->energyType == type)
+        if (TcgChallenges_GetCardEnergyType(info) == type)
             score += 10;
-        score += info->move1Damage / 10 + info->move2Damage / 10;
+        score += TcgChallenges_GetAttackDamage(info, 0) / 10
+               + TcgChallenges_GetAttackDamage(info, 1) / 10;
         if (energy >= 4)
             score -= 50;
 
@@ -1485,7 +1497,8 @@ static s8 TcgOpponent_ChooseRetreatSlot(void)
             continue;
 
         score += GetMonData(&party[slot], MON_DATA_HP);
-        score += info->move1Damage + info->move2Damage;
+        score += TcgChallenges_GetAttackDamage(info, 0)
+               + TcgChallenges_GetAttackDamage(info, 1);
         if (GetTcgBestAffordableMove(B_SIDE_OPPONENT, slot, NULL) != 0xFF)
             score += 70;
         if (OpponentHandHasEvolutionFor(info->species))
@@ -1546,13 +1559,13 @@ static bool8 TcgOpponent_TryPower(enum BattlerId battler, u8 *outSlot, u16 *outC
             continue;
         cardId = GetMonCardId(&party[slot]);
         info = GetTcgCardInfo(cardId);
-        if (info == NULL || info->pokemonPowerId == 0)
+        if (info == NULL || TcgChallenges_GetCardPowerId(info) == 0)
             continue;
-        if (!TcgPowerIsManuallyActivatable(info->pokemonPowerId))
+        if (!TcgPowerIsManuallyActivatable(TcgChallenges_GetCardPowerId(info)))
             continue;
-        if ((info->pokemonPowerId == 52 || info->pokemonPowerId == 59) && slot == 0)
+        if ((TcgChallenges_GetCardPowerId(info) == 52 || TcgChallenges_GetCardPowerId(info) == 59) && slot == 0)
             continue; // Helping Hand / Step In are Bench-only
-        if (info->pokemonPowerId == 18 && slot != 0)
+        if (TcgChallenges_GetCardPowerId(info) == 18 && slot != 0)
             continue; // Cowardice is Active-only
         if (slot == 0
          && ((gBattleMons[active].status1 & (STATUS1_SLEEP | STATUS1_PARALYSIS))
@@ -1560,9 +1573,9 @@ static bool8 TcgOpponent_TryPower(enum BattlerId battler, u8 *outSlot, u16 *outC
             continue;
         if (gTcgBattleState.powerUsedThisTurn[B_SIDE_OPPONENT * PARTY_SIZE + slot])
             continue;
-        if (!TcgPower_CanActivate(B_SIDE_OPPONENT, slot, info->pokemonPowerId))
+        if (!TcgPower_CanActivate(B_SIDE_OPPONENT, slot, TcgChallenges_GetCardPowerId(info)))
             continue;
-        if (!TcgOpponent_ShouldUsePower(slot, info->pokemonPowerId))
+        if (!TcgOpponent_ShouldUsePower(slot, TcgChallenges_GetCardPowerId(info)))
             continue;
 
         *outSlot = slot;
@@ -1693,7 +1706,7 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
                     {
                         gBattlerControllerFuncs[0] = BattleControllerDummy;
                         TcgAnim_StartTablePair(B_BATTLER_1, B_BATTLER_1,
-                                                   TcgPowerAnimation(info ? info->pokemonPowerId : 0));
+                                                   TcgPowerAnimation(info ? TcgChallenges_GetCardPowerId(info) : 0));
                         data[12] = 1;
                     }
                     else
@@ -1779,7 +1792,7 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
 
             if (data[12] != 0)
                 TcgAnim_RestoreBattleLayerForAnimation(
-                    TcgPowerAnimation(powerInfo != NULL ? powerInfo->pokemonPowerId : 0));
+                    TcgPowerAnimation(powerInfo != NULL ? TcgChallenges_GetCardPowerId(powerInfo) : 0));
             gBattlerControllerFuncs[0] = Tcg_PlayerBufferRunCommand;
             TcgField_RefreshVisuals();
 
@@ -1790,8 +1803,8 @@ static void Task_TcgOpponentFieldAction(u8 taskId)
                 TcgMessage_GetSlotName(B_SIDE_OPPONENT, 0, line);
                 ptr = line + StringLength(line);
                 StringCopy(ptr, COMPOUND_STRING(" used\n"));
-                if (powerInfo != NULL && powerInfo->powerName != NULL)
-                    StringCopy(line + StringLength(line), powerInfo->powerName);
+                if (powerInfo != NULL && TcgChallenges_GetCardPowerName(powerInfo) != NULL)
+                    StringCopy(line + StringLength(line), TcgChallenges_GetCardPowerName(powerInfo));
                 StringCopy(line + StringLength(line), COMPOUND_STRING("!"));
             }
             TcgUi_ShowMessage(B_WIN_MSG, line);

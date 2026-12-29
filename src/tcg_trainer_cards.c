@@ -67,7 +67,7 @@ static bool8 ChoiceCardMatchesFilter(u16 cardId, u8 filter)
     case CHOICE_COLORLESS_EVOLUTION:
         return (info->cardType == CARD_TYPE_POKEMON_STAGE1
              || info->cardType == CARD_TYPE_POKEMON_STAGE2)
-            && info->energyType == ENERGY_COLORLESS;
+            && TcgChallenges_GetCardEnergyType(info) == ENERGY_COLORLESS;
     case CHOICE_DARK_EVOLUTION:
         return IsDarkEvolutionCard(info);
     case CHOICE_FOSSIL:
@@ -344,17 +344,6 @@ static u8 CollectFieldSlotCards(u8 side, u8 slot, u16 *out, u8 max)
             out[count++] = cardId;
     }
     return count;
-}
-
-static u16 FindStage1SpeciesForBasic(u16 basicSpecies)
-{
-    for (u32 c = 1; c <= NUM_TCG_CARDS; c++)
-    {
-        const struct TcgCardInfo *info = &gTcgCards[c];
-        if (info->cardType == CARD_TYPE_POKEMON_STAGE1 && info->preEvoSpecies == basicSpecies)
-            return info->species;
-    }
-    return SPECIES_NONE;
 }
 
 static void ApplyCardToSlotPreservingDamage(struct Pokemon *mon, u16 cardId, bool8 cureStatus)
@@ -906,7 +895,7 @@ static bool8 DrawEvolutionCardToOpponentHand(bool8 colorlessOnly, bool8 pokemonO
             continue;
         if (pokemonOnly && info->species == SPECIES_NONE)
             continue;
-        if (colorlessOnly && info->energyType != ENERGY_COLORLESS)
+        if (colorlessOnly && TcgChallenges_GetCardEnergyType(info) != ENERGY_COLORLESS)
             continue;
         if (darkOnly && !IsDarkEvolutionCard(info))
             continue;
@@ -1460,28 +1449,22 @@ bool8 ExecuteOpponentTrainerCardEffect(u16 cardId)
             for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)
             {
                 const struct TcgCardInfo *basicInfo = GetTcgCardInfo(GetMonCardId(&oppParty[slot]));
-                u16 basicSpecies;
 
                 if (basicInfo == NULL
                  || basicInfo->cardType != CARD_TYPE_POKEMON_BASIC
                  || basicInfo->species == SPECIES_NONE
                  || GetMonData(&oppParty[slot], MON_DATA_HP) == 0)
                     continue;
-                basicSpecies = basicInfo->species;
                 if (TcgSideActiveHasPower(B_SIDE_PLAYER, 35)
                  || !CanMonEvolveThisTurn(B_SIDE_OPPONENT, slot)
                  || gTcgBattleState.fieldCardDepth[B_SIDE_OPPONENT][slot] >= 3)
-                    continue;
-                u16 stage1Species = FindStage1SpeciesForBasic(basicSpecies);
-                if (stage1Species == SPECIES_NONE)
                     continue;
                 for (u32 h = 0; h < gTcgBattleState.opponentHandCount; h++)
                 {
                     u16 handCard = gTcgBattleState.opponentHand[h];
                     const struct TcgCardInfo *evoInfo = GetTcgCardInfo(handCard);
                     if (evoInfo == NULL
-                     || evoInfo->cardType != CARD_TYPE_POKEMON_STAGE2
-                     || evoInfo->preEvoSpecies != stage1Species
+                     || !TcgChallenges_CanBreederEvolve(basicInfo, evoInfo)
                      || !TcgChallenges_CanEvolveCard(evoInfo))
                         continue;
                     for (u32 k = h; k + 1 < gTcgBattleState.opponentHandCount; k++)
@@ -2093,21 +2076,17 @@ bool8 ExecuteTrainerCardEffect(u16 cardId, u8 battler, u8 targetSlot)
              && gTcgBattleState.fieldCardDepth[B_SIDE_PLAYER][i] < 3)
             {
                 const struct TcgCardInfo *basicInfo = GetTcgCardInfo(GetMonCardId(&sPlayerParty[i]));
-                u16 stage1Species = SPECIES_NONE;
 
                 if (basicInfo != NULL
                  && basicInfo->cardType == CARD_TYPE_POKEMON_BASIC
                  && basicInfo->species != SPECIES_NONE)
-                    stage1Species = FindStage1SpeciesForBasic(basicInfo->species);
-                if (stage1Species != SPECIES_NONE)
                 {
                     for (u32 h = 0; h < TcgHand_GetCount(); h++)
                     {
                         u16 handCard = TcgHand_GetCard(h);
                         const struct TcgCardInfo *evoInfo = GetTcgCardInfo(handCard);
                         if (evoInfo == NULL
-                         || evoInfo->cardType != CARD_TYPE_POKEMON_STAGE2
-                         || evoInfo->preEvoSpecies != stage1Species
+                         || !TcgChallenges_CanBreederEvolve(basicInfo, evoInfo)
                          || !TcgChallenges_CanEvolveCard(evoInfo))
                             continue;
 

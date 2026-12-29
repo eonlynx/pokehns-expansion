@@ -51,6 +51,7 @@
 #include "test/battle.h"
 #include "test/test_runner_battle.h"
 #include "tcg.h"
+#include "tcg_challenges.h"
 #include "tcg_hand.h"
 #include "tcg_field.h"
 #include "tcg_turn.h"
@@ -1445,7 +1446,7 @@ static u16 TcgPlayer_TaskPowerId(u8 taskId)
     if (slot >= PARTY_SIZE)
         return 0;
     info = GetTcgCardInfo(GetMonCardId(&gParties[B_TRAINER_PLAYER][slot]));
-    return (info != NULL) ? info->pokemonPowerId : 0;
+    return (info != NULL) ? TcgChallenges_GetCardPowerId(info) : 0;
 }
 
 static void TcgPlayer_PowerPickerPrint(u16 powerId, u8 count, u8 cursor)
@@ -1628,11 +1629,11 @@ static bool8 TcgPlayer_TryUsePower(enum BattlerId battler, u8 slot)
 
     cardId = GetMonCardId(&gParties[B_TRAINER_PLAYER][slot]);
     info = GetTcgCardInfo(cardId);
-    if (info == NULL || info->pokemonPowerId == 0)
+    if (info == NULL || TcgChallenges_GetCardPowerId(info) == 0)
         return FALSE;
 
-    if (!TcgPowerIsManuallyActivatable(info->pokemonPowerId)
-     || !TcgPowerSlotAllowed(info->pokemonPowerId, slot))
+    if (!TcgPowerIsManuallyActivatable(TcgChallenges_GetCardPowerId(info))
+     || !TcgPowerSlotAllowed(TcgChallenges_GetCardPowerId(info), slot))
     {
         PlaySE(SE_FAILURE);
         TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_PASSIVE_POWER);
@@ -1663,16 +1664,16 @@ static bool8 TcgPlayer_TryUsePower(enum BattlerId battler, u8 slot)
         return FALSE;
     }
 
-    if (!TcgPower_CanActivate(B_SIDE_PLAYER, slot, info->pokemonPowerId))
+    if (!TcgPower_CanActivate(B_SIDE_PLAYER, slot, TcgChallenges_GetCardPowerId(info)))
     {
         PlaySE(SE_FAILURE);
-        TcgUi_ShowMessage(B_WIN_MSG, TcgPower_GetBlockText(info->pokemonPowerId));
+        TcgUi_ShowMessage(B_WIN_MSG, TcgPower_GetBlockText(TcgChallenges_GetCardPowerId(info)));
         return FALSE;
     }
 
     // H4.4: Shift falls back to any opponent non-Colorless Pok mon when the
     // own field has no valid type target.
-    if (info->pokemonPowerId == 10 && gTcgBattleState.pendingPowerTargetSlot == 0xFF)
+    if (TcgChallenges_GetCardPowerId(info) == 10 && gTcgBattleState.pendingPowerTargetSlot == 0xFF)
     {
         bool8 hasOwnTarget = FALSE;
         gTcgBattleState.pendingPowerSourceSlot = slot;
@@ -1691,9 +1692,9 @@ static bool8 TcgPlayer_TryUsePower(enum BattlerId battler, u8 slot)
     // H3.85: a Power whose card text lets the player choose the field target
     // opens the selector before its animation/resolution. The selector stores
     // the slot and calls TcgPlayer_StartPowerResolution().
-    if (TcgPower_NeedsFieldTarget(info->pokemonPowerId)
+    if (TcgPower_NeedsFieldTarget(TcgChallenges_GetCardPowerId(info))
      && gTcgBattleState.pendingPowerTargetSlot == 0xFF)
-        return TcgPlayer_StartPowerTargetSelection(battler, slot, info->pokemonPowerId);
+        return TcgPlayer_StartPowerTargetSelection(battler, slot, TcgChallenges_GetCardPowerId(info));
 
     return TcgPlayer_StartPowerResolution(battler, slot);
 }
@@ -1715,7 +1716,7 @@ static bool8 TcgPlayer_StartPowerResolution(enum BattlerId battler, u8 slot)
             gTasks[task].data[1] = battler;
             gTasks[task].data[2] = slot;
             gTasks[task].data[3] = info->cardId;
-            gTasks[task].data[4] = TcgPowerAnimation(info->pokemonPowerId);
+            gTasks[task].data[4] = TcgPowerAnimation(TcgChallenges_GetCardPowerId(info));
             TcgPlayerFlow_BeginWatch(TCG_FLOW_WAIT_POWER, battler, TCG_FLOW_STAGE_RUNNING);
             return TRUE;
         }
@@ -1736,7 +1737,7 @@ static bool8 TcgPlayer_ResolvePower(enum BattlerId battler, u8 slot)
     // the result message are appended after it, so the player reads
     // Power -> coin -> result in that order.
     PlaySE(SE_USE_ITEM);
-    if (info->powerName != NULL && info->powerName[0] != EOS)
+    if (TcgChallenges_GetCardPowerName(info) != NULL && TcgChallenges_GetCardPowerName(info)[0] != EOS)
     {
         u8 line[48];
         u8 *ptr = line;
@@ -1744,7 +1745,7 @@ static bool8 TcgPlayer_ResolvePower(enum BattlerId battler, u8 slot)
         GetMonData(&gParties[B_TRAINER_PLAYER][slot], MON_DATA_NICKNAME, ptr);
         StringGet_Nickname(ptr);
         ptr = StringCopy(ptr + StringLength(ptr), TCG_TEXT_POWER_POSSESSIVE);
-        ptr = StringCopy(ptr, info->powerName);
+        ptr = StringCopy(ptr, TcgChallenges_GetCardPowerName(info));
         ptr = StringCopy(ptr, TCG_TEXT_POWER_SUFFIX);
         *ptr = EOS;
         TcgUi_ShowMessage(B_WIN_MSG, line);
@@ -4000,10 +4001,10 @@ static bool8 TcgPlayer_PowerUsableAtSlot(u8 slot)
 
     cardId = GetMonCardId(&gParties[B_TRAINER_PLAYER][slot]);
     info = GetTcgCardInfo(cardId);
-    if (info == NULL || info->pokemonPowerId == 0)
+    if (info == NULL || TcgChallenges_GetCardPowerId(info) == 0)
         return FALSE;
-    if (!TcgPowerIsManuallyActivatable(info->pokemonPowerId)
-     || !TcgPowerSlotAllowed(info->pokemonPowerId, slot))
+    if (!TcgPowerIsManuallyActivatable(TcgChallenges_GetCardPowerId(info))
+     || !TcgPowerSlotAllowed(TcgChallenges_GetCardPowerId(info), slot))
         return FALSE;
 
     if (gTcgBattleState.goopGasActive[B_SIDE_PLAYER]
@@ -4027,7 +4028,7 @@ static bool8 TcgPlayer_PowerUsableAtSlot(u8 slot)
     // Effect-level precondition (target/resource). This is the same predicate
     // the execution guard and the rival AI use, so gray state and behavior can
     // never disagree.
-    return TcgPower_CanActivate(B_SIDE_PLAYER, slot, info->pokemonPowerId);
+    return TcgPower_CanActivate(B_SIDE_PLAYER, slot, TcgChallenges_GetCardPowerId(info));
 }
 
 static bool8 TcgPlayer_RetreatUsable(enum BattlerId battler)
@@ -4055,22 +4056,19 @@ static bool8 TcgPlayer_RetreatUsable(enum BattlerId battler)
 // effect precondition or rule data.
 static u8 TcgPlayer_GetCardMoveSlot(const struct TcgCardInfo *info, enum Move move)
 {
+    u16 move1, move2;
+    u8 offset = 0;
+
     if (info == NULL || move == MOVE_NONE || move == MOVE_RETREAT || move == MOVE_HELPING_HAND)
         return 0xFF;
-    if (info->pokemonPowerId != 0)
-    {
-        if (move == info->move1)
-            return 1;
-        if (move == info->move2)
-            return 2;
-    }
-    else
-    {
-        if (move == info->move1)
-            return 0;
-        if (move == info->move2)
-            return 1;
-    }
+    move1 = TcgChallenges_GetAttackMove(info, 0);
+    move2 = TcgChallenges_GetAttackMove(info, 1);
+    if (TcgChallenges_GetCardPowerId(info) != 0)
+        offset = 1;
+    if (move == move1)
+        return offset;
+    if (move == move2)
+        return offset + 1;
     return 0xFF;
 }
 
@@ -4138,24 +4136,28 @@ static bool8 TcgPlayer_HasUsefulActions(enum BattlerId battler)
 
 static enum Move TcgBenchMoveAt(const struct TcgCardInfo *info, u8 slot)
 {
+    u16 move1, move2;
+
     if (info == NULL)
         return MOVE_NONE;
+    move1 = TcgChallenges_GetAttackMove(info, 0);
+    move2 = TcgChallenges_GetAttackMove(info, 1);
 
-    if (info->pokemonPowerId != 0)
+    if (TcgChallenges_GetCardPowerId(info) != 0)
     {
         if (slot == 0)
             return MOVE_HELPING_HAND;
         if (slot == 1)
-            return info->move1 != MOVE_NONE ? info->move1 : MOVE_TACKLE;
+            return move1 != MOVE_NONE ? move1 : MOVE_TACKLE;
         if (slot == 2)
-            return info->move2;
+            return move2;
         return MOVE_RETREAT;
     }
 
     if (slot == 0)
-        return info->move1 != MOVE_NONE ? info->move1 : MOVE_TACKLE;
+        return move1 != MOVE_NONE ? move1 : MOVE_TACKLE;
     if (slot == 1)
-        return info->move2;
+        return move2;
     if (slot == 2)
         return MOVE_NONE;
     return MOVE_RETREAT;
@@ -4288,7 +4290,7 @@ static void TcgBenchMoveMenu_HandleInput(enum BattlerId battler)
         if (sTcgBenchMoveSlot < PARTY_SIZE)
             info = GetTcgCardInfo(GetMonCardId(&gParties[B_TRAINER_PLAYER][sTcgBenchMoveSlot]));
 
-        if (cursor == 0 && info != NULL && info->pokemonPowerId != 0)
+        if (cursor == 0 && info != NULL && TcgChallenges_GetCardPowerId(info) != 0)
         {
             PlaySE(SE_SELECT);
             if (TcgPlayer_TryUsePower(battler, sTcgBenchMoveSlot))
@@ -4793,7 +4795,7 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
         // TCG Pocket Rule: Pokémon Power in Slot 1 cannot be used while Asleep, Paralyzed, or Confused
         enum Move selectedMove = moveInfo->moves[slot];
 
-        if (selectedMove == MOVE_HELPING_HAND && activeCardInfo && activeCardInfo->pokemonPowerId != 0)
+        if (selectedMove == MOVE_HELPING_HAND && activeCardInfo && TcgChallenges_GetCardPowerId(activeCardInfo) != 0)
         {
             if (TcgPlayer_TryUsePower(battler, 0))
             {
@@ -4955,12 +4957,12 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
                     ruleSlot = TcgMove_GetCardMoveSlot(battler,
                         moveInfo->moves[gMoveSelectionCursor[battler]]);
                     if (ruleSlot != 0xFF)
-                        benchRule = TcgAttackRules_Get(activeCardInfo->cardId, ruleSlot);
+                        benchRule = TcgChallenges_GetAttackRule(activeCardInfo, ruleSlot);
                     if (benchRule != NULL && benchRule->postKind == TCG_POST_BENCH_CHOOSE)
                     {
                         wantsBenchTarget = TRUE;
                         benchDamage = benchRule->pp[0];
-                        benchOnly = TcgAttackRules_IsBenchOnly(activeCardInfo->cardId, ruleSlot);
+                        benchOnly = TcgChallenges_IsAttackBenchOnly(activeCardInfo, ruleSlot);
                     }
                 }
             }
@@ -5306,7 +5308,7 @@ static void TcgMoveSelectionDisplayMoveNames(enum BattlerId battler)
     {
         enum Move move = bench ? TcgBenchMoveAt(info, i) : moveInfo->moves[i];
         bool8 gray = FALSE;
-        bool8 isAbility = (move == MOVE_HELPING_HAND && info != NULL && info->pokemonPowerId != 0);
+        bool8 isAbility = (move == MOVE_HELPING_HAND && info != NULL && TcgChallenges_GetCardPowerId(info) != 0);
         const u8 *prefix = NULL;
 
         MoveSelectionDestroyCursorAt(i);
@@ -5320,14 +5322,24 @@ static void TcgMoveSelectionDisplayMoveNames(enum BattlerId battler)
             // Resolve by the actual move ID in this slot. Using the card's
             // Power flags to choose the name made cards without a Power read
             // move1Name for both attack slots.
-            if (move == MOVE_HELPING_HAND && info->powerName != NULL && info->powerName[0] != EOS)
-                StringCopy(name, info->powerName);
-            else if (info->move1Name != NULL && info->move1Name[0] != EOS && move == info->move1)
-                StringCopy(name, info->move1Name);
-            else if (info->move2Name != NULL && info->move2Name[0] != EOS && move == info->move2)
-                StringCopy(name, info->move2Name);
+            if (move == MOVE_HELPING_HAND && TcgChallenges_GetCardPowerName(info) != NULL && TcgChallenges_GetCardPowerName(info)[0] != EOS)
+                StringCopy(name, TcgChallenges_GetCardPowerName(info));
             else
-                StringCopy(name, GetMoveName(move));
+            {
+                u8 nameSlot = TcgPlayer_GetCardMoveSlot(info, move);
+                const u8 *explicitName = NULL;
+
+                if (nameSlot != 0xFF)
+                {
+                    if (TcgChallenges_GetCardPowerId(info) != 0)
+                        nameSlot--;
+                    explicitName = TcgChallenges_GetAttackName(info, nameSlot);
+                }
+                if (explicitName != NULL && explicitName[0] != EOS)
+                    StringCopy(name, explicitName);
+                else
+                    StringCopy(name, GetMoveName(move));
+            }
         }
         else
         {
@@ -5338,7 +5350,7 @@ static void TcgMoveSelectionDisplayMoveNames(enum BattlerId battler)
         {
             // Bench Pokémon cannot use their normal attacks or Retreat. Only
             // a manually activatable Power in slot 0 stays selectable.
-            if (i == 0 && info != NULL && info->pokemonPowerId != 0)
+            if (i == 0 && info != NULL && TcgChallenges_GetCardPowerId(info) != 0)
                 gray = !TcgPlayer_PowerUsableAtSlot(benchSlot);
             else if (move != MOVE_NONE)
                 gray = TRUE;
@@ -5347,7 +5359,7 @@ static void TcgMoveSelectionDisplayMoveNames(enum BattlerId battler)
         {
             gray = !TcgPlayer_RetreatUsable(battler);
         }
-        else if (!puppetMaster && move == MOVE_HELPING_HAND && info != NULL && info->pokemonPowerId != 0)
+        else if (!puppetMaster && move == MOVE_HELPING_HAND && info != NULL && TcgChallenges_GetCardPowerId(info) != 0)
         {
             gray = !TcgPlayer_PowerUsableAtSlot(0);
         }
@@ -5424,18 +5436,19 @@ static void TcgMoveSelectionDisplayPpString(enum BattlerId battler)
             fallback = sText_Free;
         }
     }
-    else if (move == MOVE_HELPING_HAND && info != NULL && info->pokemonPowerId != 0)
+    else if (move == MOVE_HELPING_HAND && info != NULL && TcgChallenges_GetCardPowerId(info) != 0)
     {
         showAbility = TRUE;
     }
-    else if (info != NULL && move == info->move1)
+    else if (info != NULL)
     {
-        cost = &info->move1Cost;
-        fallback = sText_Free;
-    }
-    else if (info != NULL && move == info->move2)
-    {
-        cost = &info->move2Cost;
+        u8 moveSlot = TcgPlayer_GetCardMoveSlot(info, move);
+        if (moveSlot != 0xFF)
+        {
+            if (TcgChallenges_GetCardPowerId(info) != 0)
+                moveSlot--;
+            cost = TcgChallenges_GetAttackCost(info, moveSlot);
+        }
         fallback = sText_Free;
     }
     else
@@ -5486,10 +5499,13 @@ static void TcgMoveSelectionDisplayMoveType(enum BattlerId battler)
 
     if (info != NULL && move != MOVE_RETREAT && move != MOVE_NONE)
     {
-        if (move == info->move1)
-            dmg = info->move1Damage;
-        else if (move == info->move2)
-            dmg = info->move2Damage;
+        u8 moveSlot = TcgPlayer_GetCardMoveSlot(info, move);
+        if (moveSlot != 0xFF)
+        {
+            if (TcgChallenges_GetCardPowerId(info) != 0)
+                moveSlot--;
+            dmg = TcgChallenges_GetAttackDamage(info, moveSlot);
+        }
     }
 
     if (dmg > 0)
@@ -5549,42 +5565,31 @@ static void TcgMoveSelectionDisplayMoveDescription(enum BattlerId battler)
     }
     else if (info != NULL && move != MOVE_NONE)
     {
-        bool8 hasPower = (info->pokemonPowerId != 0);
+        bool8 hasPower = (TcgChallenges_GetCardPowerId(info) != 0);
         u8 move1Slot = hasPower ? 1 : 0;
         u8 move2Slot = hasPower ? 2 : 1;
 
-        // Map the selected move ID back to the card's catalog attack slot.
+        // Map the selected move ID back to the card's effective catalog slot.
         // Select can reorder the visible list, so the displayed slot number is
         // not authoritative for descriptions either.
+        (void)move1Slot;
+        (void)move2Slot;
         if (move == MOVE_HELPING_HAND && hasPower)
         {
-            if (info->powerDescription != NULL && info->powerDescription[0] != EOS)
-                desc = info->powerDescription;
+            if (TcgChallenges_GetCardPowerDescription(info) != NULL && TcgChallenges_GetCardPowerDescription(info)[0] != EOS)
+                desc = TcgChallenges_GetCardPowerDescription(info);
         }
-        else if (move == info->move1)
+        else
         {
-            if (info->move1Description != NULL && info->move1Description[0] != EOS)
-                desc = info->move1Description;
-        }
-        else if (move == info->move2)
-        {
-            if (info->move2Description != NULL && info->move2Description[0] != EOS)
-                desc = info->move2Description;
-        }
-        else if (slot == 0 && hasPower)
-        {
-            if (info->powerDescription != NULL && info->powerDescription[0] != EOS)
-                desc = info->powerDescription;
-        }
-        else if (slot == move1Slot)
-        {
-            if (info->move1Description != NULL && info->move1Description[0] != EOS)
-                desc = info->move1Description;
-        }
-        else if (slot == move2Slot)
-        {
-            if (info->move2Description != NULL && info->move2Description[0] != EOS)
-                desc = info->move2Description;
+            u8 moveSlot = TcgPlayer_GetCardMoveSlot(info, move);
+            if (moveSlot != 0xFF)
+            {
+                if (hasPower)
+                    moveSlot--;
+                const u8 *attackDesc = TcgChallenges_GetAttackDescription(info, moveSlot);
+                if (attackDesc != NULL && attackDesc[0] != EOS)
+                    desc = attackDesc;
+            }
         }
     }
 
@@ -7912,7 +7917,7 @@ static u32 CheckTcgWeaknessEffectiveness(enum BattlerId battlerAtk, enum Battler
     infoAtk = GetTcgEffectiveBattleCard(battlerAtk);
     infoDef = GetTcgCardInfo(GetMonCardId(GetBattlerMon(battlerDef)));
     if (infoAtk == NULL || infoDef == NULL
-     || infoDef->weaknessType == NUM_ENERGY_TYPES)
+     || TcgChallenges_GetCardWeaknessType(infoDef) == NUM_ENERGY_TYPES)
         return EFFECTIVENESS_NORMAL;
 
     // Mr. Mime: Dampening Shield disables Weakness on both sides.
@@ -7928,7 +7933,7 @@ static u32 CheckTcgWeaknessEffectiveness(enum BattlerId battlerAtk, enum Battler
         return EFFECTIVENESS_NORMAL;
 
     atkType = TcgSlotEffectiveType(atkSide, 0);
-    return (atkType == infoDef->weaknessType)
+    return (atkType == TcgChallenges_GetCardWeaknessType(infoDef))
         ? EFFECTIVENESS_SUPER_EFFECTIVE : EFFECTIVENESS_NORMAL;
 }
 

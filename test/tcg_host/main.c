@@ -2002,7 +2002,7 @@ static void TestTcgBattleResolutionHooksInHost(void)
     {
         Check(strstr(commands, "TcgMove_ApplyPostAnimationEffect(gBattlerAttacker, gBattlerTarget, gCurrentMove);") != NULL,
               "battle commands apply the TCG post-animation effect");
-        Check(strstr(commands, "TcgAttackRules_IsBenchOnly(GetMonCardId(GetBattlerMon(gBattlerAttacker)), cardSlot)") != NULL,
+        Check(strstr(commands, "TcgChallenges_IsAttackBenchOnly(attackInfo, cardSlot)") != NULL,
               "bench-only TCG attacks skip the Active animation");
         Check(strstr(commands, "TcgEffect_ResetMessages();") != NULL,
               "TCG effect messages reset at damage calc");
@@ -2841,7 +2841,7 @@ static void TestTcgBagBinderModesInHost(void)
         Check(strstr(itemConst, "    POCKET_BINDER_GRASS,\n    POCKET_BINDER_FIRE,\n    POCKET_BINDER_WATER,\n    POCKET_BINDER_LIGHTNING,\n    POCKET_BINDER_FIGHTING,\n    POCKET_BINDER_PSYCHIC,\n    POCKET_BINDER_COLORLESS,\n    POCKET_BINDER_TRAINER,") != NULL,
               "binder pockets follow the exact GRASS/FIRE/WATER/LIGHTNING/FIGHTING/PSYCHIC/COLORLESS/TRAINER order");
         Check(strstr(itemSrc, "if (pocketId == POCKET_BINDER_TRAINER)\n        return info->cardType == CARD_TYPE_TRAINER_ITEM\n            || info->cardType == CARD_TYPE_TRAINER_SUPPORTER;") != NULL
-           && strstr(itemSrc, "if (pocketId >= POCKET_BINDER_GRASS && pocketId <= POCKET_BINDER_COLORLESS)\n        return (info->cardType == CARD_TYPE_POKEMON_BASIC\n             || info->cardType == CARD_TYPE_POKEMON_STAGE1\n             || info->cardType == CARD_TYPE_POKEMON_STAGE2)\n            && TcgEnergyTypeToBinderPocket(info->energyType) == pocketId;") != NULL
+           && strstr(itemSrc, "if (pocketId >= POCKET_BINDER_GRASS && pocketId <= POCKET_BINDER_COLORLESS)\n        return (info->cardType == CARD_TYPE_POKEMON_BASIC\n             || info->cardType == CARD_TYPE_POKEMON_STAGE1\n             || info->cardType == CARD_TYPE_POKEMON_STAGE2)\n            && TcgEnergyTypeToBinderPocket(TcgChallenges_GetCardEnergyType(info)) == pocketId;") != NULL
            && strstr(itemSrc, "// Metal/Darkness and unknown energies fall back to Colorless.") != NULL,
               "binder matching merges trainer item/supporter cards and routes Pokemon to their energy pocket");
         Check(strstr(strings, "[POCKET_ITEMS] =        COMPOUND_STRING(\"ITEMS\"),") != NULL
@@ -3267,8 +3267,9 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "if (GetSummaryCardInfo(mon) != NULL)\n        {\n            sum->sanity = 0;\n            sum->isEgg = FALSE;") != NULL,
               "card summaries sanitize species and clear bad-egg/egg flags");
         Check(strstr(summary, "static void FreeSummaryScreen(void)\n{\n    FreeAllWindowBuffers();\n    Free(sMonSummaryScreen);\n    sMonSummaryScreen = NULL;\n}") != NULL
-           && strstr(summary, "if (cardInfo != NULL && cardInfo->maxHp > 0)\n    {\n        sum->atk = cardInfo->move1Damage;") != NULL
-           && strstr(summary, "sum->spdef = (cardInfo->weaknessType < NUM_ENERGY_TYPES) ? 20 : 0;") != NULL,
+           && strstr(summary, "if (cardInfo != NULL && cardInfo->maxHp > 0)\n    {\n        sum->atk = TcgChallenges_GetAttackDamage(cardInfo, 0);") != NULL
+           && strstr(summary, "sum->def = TcgChallenges_GetAttackDamage(cardInfo, 1);") != NULL
+           && strstr(summary, "sum->spdef = (TcgChallenges_GetCardWeaknessType(cardInfo) < NUM_ENERGY_TYPES) ? 20 : 0;") != NULL,
               "summary frees the heap buffer safely and maps card stats into the skills page");
 
         Check(strstr(summary, "static void ForceSummaryInfoPage(void)") != NULL
@@ -3358,13 +3359,11 @@ static void TestTcgPhase4BSummaryInHost(void)
         Check(strstr(summary, "static void FormatSummaryAttackCost") == NULL
            && strstr(summary, "static void PrintMoveNameAndPP(u8 moveIndex)") != NULL
            && strstr(summary, "if (cardInfo != NULL && sMonSummaryScreen->currPageIndex == PSS_PAGE_BATTLE_MOVES)") != NULL
-           && strstr(summary, "if (moveIndex == 0 && cardInfo->pokemonPowerId != 0)") != NULL
+           && strstr(summary, "if (moveIndex == 0 && TcgChallenges_GetCardPowerId(cardInfo) != 0)") != NULL
            && strstr(summary, "const struct TcgAttackCost *cost = NULL;") != NULL
            && strstr(summary, "retreatCost.energyCount[ENERGY_COLORLESS] = cardInfo->retreatCost;") != NULL
-           && strstr(summary, "cost = &cardInfo->move1Cost;") != NULL
-           && strstr(summary, "cost = &cardInfo->move2Cost;") != NULL
-           && strstr(summary, "damage = cardInfo->move1Damage;") != NULL
-           && strstr(summary, "damage = cardInfo->move2Damage;") != NULL
+           && strstr(summary, "cost = TcgChallenges_GetAttackCost(cardInfo, atkSlot);") != NULL
+           && strstr(summary, "damage = TcgChallenges_GetAttackDamage(cardInfo, atkSlot);") != NULL
            && strstr(summary, "PrintTcgMoveCost(costWindowId, cost, y);") != NULL
            && strstr(summary, "PrintTcgMoveDamage(damageWindowId, damage, y);") != NULL
            && strstr(summary, "PrintTcgMoveCost(costWindowId, NULL, y);") != NULL
@@ -3372,12 +3371,11 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "u8 costWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_COST_TCG);") != NULL
            && strstr(summary, "u8 damageWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_DAMAGE_TCG);") != NULL
            && strstr(summary, "PrintTextOnWindow(moveNameWindowId, gText_OneDash, 0, y, 0, 1);") != NULL
-           && strstr(summary, "if (cardInfo != NULL && sMonSummaryScreen->currPageIndex == PSS_PAGE_CONTEST_MOVES\n     && moveIndex == 0 && cardInfo->pokemonPowerId != 0)") != NULL
+           && strstr(summary, "if (cardInfo != NULL && sMonSummaryScreen->currPageIndex == PSS_PAGE_CONTEST_MOVES\n     && moveIndex == 0 && TcgChallenges_GetCardPowerId(cardInfo) != 0)") != NULL
            && strstr(summary, "if (move == MOVE_RETREAT)\n                mName = sText_CardRetreat;") != NULL
-           && strstr(summary, "? cardInfo->move1Name : GetMoveName(cardInfo->move1);") != NULL
-           && strstr(summary, "? cardInfo->move2Name : GetMoveName(cardInfo->move2);") != NULL
+           && strstr(summary, "const u8 *attackName = TcgChallenges_GetAttackName(cardInfo, atkSlot);") != NULL
            && strstr(summary, "u8 currentPp = (cardInfo != NULL) ? pp : summary->pp[moveIndex];") != NULL
-           && strstr(summary, "if (summary->moves[i] == MOVE_NONE\n         || (cardInfo != NULL && i == 0 && cardInfo->pokemonPowerId != 0))") != NULL
+           && strstr(summary, "if (summary->moves[i] == MOVE_NONE\n         || (cardInfo != NULL && i == 0 && TcgChallenges_GetCardPowerId(cardInfo) != 0))") != NULL
            && strstr(summary, "[PSS_DATA_WINDOW_MOVE_DAMAGE_TCG] = {\n        .bg = 0,\n        .tilemapLeft = 24,\n        .tilemapTop = 4,\n        .width = 6,\n        .height = 10,\n        .paletteNum = TCG_ENERGY_ICON_PALETTE_SUMMARY,\n        .baseBlock = 697,\n    },") != NULL
            && strstr(summary, "[PSS_DATA_WINDOW_MOVE_COST_TCG] = {\n        .bg = 0,\n        .tilemapLeft = 10,\n        .tilemapTop = 4,\n        .width = 5,\n        .height = 8,\n        .paletteNum = TCG_ENERGY_ICON_PALETTE_SUMMARY,\n        .baseBlock = 757,\n    },") != NULL
            && strstr(summary, "TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_SUMMARY);") != NULL
@@ -3453,8 +3451,8 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "static void SetTcgEnergyTypeSpritePosAndPal(u8 energyType, u8 x, u8 y, u8 spriteArrayId)") != NULL
            && strstr(summary, "static enum Type TcgEnergyToBattleType") == NULL
            && strstr(summary, "const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);\n\n    if (summary->isEgg)") != NULL
-           && strstr(summary, "SetTcgEnergyTypeSpritePosAndPal(cardInfo->energyType, typeX, 32, SPRITE_ARR_ID_TYPE);") != NULL
-           && strstr(summary, "SetTcgEnergyTypeSpritePosAndPal(cardInfo->weaknessType, weakX, 48, SPRITE_ARR_ID_TYPE + 1);") != NULL
+           && strstr(summary, "SetTcgEnergyTypeSpritePosAndPal(TcgChallenges_GetCardEnergyType(cardInfo), typeX, 32, SPRITE_ARR_ID_TYPE);") != NULL
+           && strstr(summary, "SetTcgEnergyTypeSpritePosAndPal(TcgChallenges_GetCardWeaknessType(cardInfo), weakX, 48, SPRITE_ARR_ID_TYPE + 1);") != NULL
            && strstr(summary, "if (cardInfo != NULL)\n    {\n        for (i = 0; i < MAX_MON_MOVES; i++)\n            SetSpriteInvisibility(i + SPRITE_ARR_ID_TYPE, TRUE);\n        return;\n    }") != NULL
            && strstr(summary, "LoadTcgTypeBadgePalettes();") != NULL
            && strstr(summary, "StartSpriteAnim(sprite, TYPE_ICON_FRAME_TCG_BASE + energyType);") != NULL,
@@ -6141,7 +6139,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
 
         Check(strstr(tcgText, "const u8 TCG_TEXT_ABILITY_PREFIX[] = _(\"{COLOR 8}{SHADOW 15}\");") != NULL
            && strstr(tcgText, "const u8 TCG_TEXT_ABILITY_DISABLED_PREFIX[] = _(\"{COLOR 9}{SHADOW 15}\");") != NULL
-           && strstr(playerController, "bool8 isAbility = (move == MOVE_HELPING_HAND && info != NULL && info->pokemonPowerId != 0);") != NULL
+           && strstr(playerController, "bool8 isAbility = (move == MOVE_HELPING_HAND && info != NULL && TcgChallenges_GetCardPowerId(info) != 0);") != NULL
            && strstr(playerController, "prefix = gray ? TCG_TEXT_ABILITY_DISABLED_PREFIX : TCG_TEXT_ABILITY_PREFIX;") != NULL
            && strstr(tcgMessage, "static const u16 sTcgBattleTextPalette[] = INCBIN_U16(\"graphics/battle_interface/text_tcg.gbapal\");") != NULL
            && strstr(tcgMessage, "LoadPalette(sTcgBattleTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);") != NULL
@@ -6154,12 +6152,12 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
 
         Check(strstr(playerController, "static u32 CheckTcgWeaknessEffectiveness(") != NULL
            && strstr(playerController, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        return CheckTcgWeaknessEffectiveness(battlerAtk, battlerDef);") != NULL
-           && strstr(playerController, "infoDef->weaknessType == NUM_ENERGY_TYPES") != NULL
+           && strstr(playerController, "TcgChallenges_GetCardWeaknessType(infoDef) == NUM_ENERGY_TYPES") != NULL
            && strstr(playerController, "if (gTcgBattleState.attackShield[battlerDef] != 0)") != NULL
            && strstr(playerController, "TcgSideHasPowerOnField(B_SIDE_PLAYER, 46)") != NULL
            && strstr(playerController, "TcgSideHasPowerOnField(defSide, 4)") != NULL
            && strstr(playerController, "atkType = TcgSlotEffectiveType(atkSide, 0);") != NULL
-           && strstr(playerController, "return (atkType == infoDef->weaknessType)\n        ? EFFECTIVENESS_SUPER_EFFECTIVE : EFFECTIVENESS_NORMAL;") != NULL,
+           && strstr(playerController, "return (atkType == TcgChallenges_GetCardWeaknessType(infoDef))\n        ? EFFECTIVENESS_SUPER_EFFECTIVE : EFFECTIVENESS_NORMAL;") != NULL,
               "TCG move info marks the Weakness +20 damage bonus as super effective and mirrors its shield exceptions");
 
         Check(strstr(battleUtil, "bool32 CanMoveBeBlockedByTarget(struct BattleContext *ctx, s32 movePriority)\n{\n    // TCG Pocket has no vanilla RPG type/ability/terrain immunities or powder\n    // restrictions: every card attack can affect every Pokemon. Card rules\n    // own their own prevention messages.\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        return FALSE;") != NULL
@@ -6374,8 +6372,8 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
 
     if (battleUtil != NULL)
     {
-        Check(strstr(battleUtil, "if (slot == 0 && info->move1 != MOVE_NONE)\n            desc = GetMoveDescription(info->move1);") != NULL
-           && strstr(battleUtil, "else if (slot == 1 && info->move2 != MOVE_NONE)\n            desc = GetMoveDescription(info->move2);") != NULL,
+        Check(strstr(battleUtil, "slot = TcgMove_GetCardMoveSlot(ctx->battlerAtk, ctx->move);\n    if (slot != 0xFF)\n        desc = TcgChallenges_GetAttackDescription(info, slot);") != NULL
+           && strstr(battleUtil, "desc = GetMoveDescription(attackMove);") != NULL,
               "coin-flip text detection falls back to the canonical move description when the card shares it");
     }
 

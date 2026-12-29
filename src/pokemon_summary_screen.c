@@ -35,6 +35,7 @@
 #include "pokemon_storage_system.h"
 #include "pokemon_summary_screen.h"
 #include "tcg.h"
+#include "tcg_challenges.h"
 #include "tcg_message.h"
 #include "tcg_energy_icons.h"
 #include "tcg_card_icons.h"
@@ -2328,10 +2329,10 @@ void ExtractMonSkillStatsData(struct Pokemon *mon, struct PokeSummary *sum)
 
     if (cardInfo != NULL && cardInfo->maxHp > 0)
     {
-        sum->atk = cardInfo->move1Damage;
-        sum->def = cardInfo->move2Damage;
+        sum->atk = TcgChallenges_GetAttackDamage(cardInfo, 0);
+        sum->def = TcgChallenges_GetAttackDamage(cardInfo, 1);
         sum->spatk = cardInfo->retreatCost;
-        sum->spdef = (cardInfo->weaknessType < NUM_ENERGY_TYPES) ? 20 : 0;
+        sum->spdef = (TcgChallenges_GetCardWeaknessType(cardInfo) < NUM_ENERGY_TYPES) ? 20 : 0;
         sum->speed = cardInfo->isRareShiny ? 2 : 1;
     }
     else
@@ -4509,7 +4510,7 @@ static void PrintInfoPageText(void)
 
             PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_RENTAL, COMPOUND_STRING("TYPE/"), 0, 1, 0, 0);
             PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, COMPOUND_STRING("WEAKNESS/"), 0, 1, 0, 0);
-            if (info->weaknessType < NUM_ENERGY_TYPES)
+            if (TcgChallenges_GetCardWeaknessType(info) < NUM_ENERGY_TYPES)
                 PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, COMPOUND_STRING(" +20"), weakLabelWidth + 32, 1, 0, 0);
             else
                 PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_INFO_TYPE, sText_Dash, weakLabelWidth, 1, 0, 0);
@@ -5219,9 +5220,9 @@ static void PrintMoveNameAndPP(u8 moveIndex)
         u8 damageWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_DAMAGE_TCG);
         u8 y = moveIndex * 16 + 1;
 
-        if (moveIndex == 0 && cardInfo->pokemonPowerId != 0)
+        if (moveIndex == 0 && TcgChallenges_GetCardPowerId(cardInfo) != 0)
         {
-            const u8 *pName = (cardInfo->powerName != NULL && cardInfo->powerName[0] != EOS) ? cardInfo->powerName : sText_AbilityHeader;
+            const u8 *pName = (TcgChallenges_GetCardPowerName(cardInfo) != NULL && TcgChallenges_GetCardPowerName(cardInfo)[0] != EOS) ? TcgChallenges_GetCardPowerName(cardInfo) : sText_AbilityHeader;
 
             PrintTextOnWindowToFit(moveNameWindowId, pName, 0, y, 0, PSS_TEXT_COLOR_TCG_ABILITY);
             PrintTcgAbilityIcon(costWindowId, y);
@@ -5233,7 +5234,7 @@ static void PrintMoveNameAndPP(u8 moveIndex)
             const u8 *mName = GetMoveName(move);
             const struct TcgAttackCost *cost = NULL;
             struct TcgAttackCost retreatCost = {0};
-            u8 atkSlot = (cardInfo->pokemonPowerId != 0) ? (moveIndex - 1) : moveIndex;
+            u8 atkSlot = (TcgChallenges_GetCardPowerId(cardInfo) != 0) ? (moveIndex - 1) : moveIndex;
             u32 damage = 0;
 
             if (move == MOVE_RETREAT)
@@ -5245,19 +5246,14 @@ static void PrintMoveNameAndPP(u8 moveIndex)
                     cost = &retreatCost;
                 }
             }
-            else if (atkSlot == 0 && cardInfo->move1 != 0)
+            else if (atkSlot < 2 && TcgChallenges_GetAttackMove(cardInfo, atkSlot) != MOVE_NONE)
             {
-                if (cardInfo->move1Name != NULL && cardInfo->move1Name[0] != EOS)
-                    mName = cardInfo->move1Name;
-                cost = &cardInfo->move1Cost;
-                damage = cardInfo->move1Damage;
-            }
-            else if (atkSlot == 1 && cardInfo->move2 != 0)
-            {
-                if (cardInfo->move2Name != NULL && cardInfo->move2Name[0] != EOS)
-                    mName = cardInfo->move2Name;
-                cost = &cardInfo->move2Cost;
-                damage = cardInfo->move2Damage;
+                const u8 *attackName = TcgChallenges_GetAttackName(cardInfo, atkSlot);
+
+                if (attackName != NULL && attackName[0] != EOS)
+                    mName = attackName;
+                cost = TcgChallenges_GetAttackCost(cardInfo, atkSlot);
+                damage = TcgChallenges_GetAttackDamage(cardInfo, atkSlot);
             }
 
             PrintTextOnWindowToFit(moveNameWindowId, mName, 0, y, 0, 1);
@@ -5275,7 +5271,7 @@ static void PrintMoveNameAndPP(u8 moveIndex)
     }
 
     if (cardInfo != NULL && sMonSummaryScreen->currPageIndex == PSS_PAGE_CONTEST_MOVES
-     && moveIndex == 0 && cardInfo->pokemonPowerId != 0)
+     && moveIndex == 0 && TcgChallenges_GetCardPowerId(cardInfo) != 0)
     {
         ppValueWindowId = AddWindowFromTemplateList(sPageMovesTemplate, PSS_DATA_WINDOW_MOVE_PP);
         PrintTextOnWindow(moveNameWindowId, gText_OneDash, 0, moveIndex * 16 + 1, 0, 1);
@@ -5292,16 +5288,17 @@ static void PrintMoveNameAndPP(u8 moveIndex)
 
         if (cardInfo != NULL && sMonSummaryScreen->currPageIndex == PSS_PAGE_CONTEST_MOVES)
         {
-            u8 atkSlot = (cardInfo->pokemonPowerId != 0) ? (moveIndex - 1) : moveIndex;
+            u8 atkSlot = (TcgChallenges_GetCardPowerId(cardInfo) != 0) ? (moveIndex - 1) : moveIndex;
 
             if (move == MOVE_RETREAT)
                 mName = sText_CardRetreat;
-            else if (atkSlot == 0 && cardInfo->move1 != 0)
-                mName = (cardInfo->move1Name != NULL && cardInfo->move1Name[0] != EOS)
-                    ? cardInfo->move1Name : GetMoveName(cardInfo->move1);
-            else if (atkSlot == 1 && cardInfo->move2 != 0)
-                mName = (cardInfo->move2Name != NULL && cardInfo->move2Name[0] != EOS)
-                    ? cardInfo->move2Name : GetMoveName(cardInfo->move2);
+            else if (atkSlot < 2 && TcgChallenges_GetAttackMove(cardInfo, atkSlot) != MOVE_NONE)
+            {
+                const u8 *attackName = TcgChallenges_GetAttackName(cardInfo, atkSlot);
+
+                mName = (attackName != NULL && attackName[0] != EOS)
+                    ? attackName : GetMoveName(TcgChallenges_GetAttackMove(cardInfo, atkSlot));
+            }
         }
 
         pp = CalculatePPWithBonus(move, summary->ppBonuses, moveIndex);
@@ -5467,29 +5464,35 @@ static void PrintMoveDetails(enum Move move)
                         cost = &retreatCost;
                     }
                 }
-                else if (cardInfo->pokemonPowerId != 0 && move == MOVE_HELPING_HAND)
+                else if (TcgChallenges_GetCardPowerId(cardInfo) != 0 && move == MOVE_HELPING_HAND)
                 {
-                    if (cardInfo->powerDescription != NULL && cardInfo->powerDescription[0] != EOS)
-                        desc = cardInfo->powerDescription;
+                    if (TcgChallenges_GetCardPowerDescription(cardInfo) != NULL && TcgChallenges_GetCardPowerDescription(cardInfo)[0] != EOS)
+                        desc = TcgChallenges_GetCardPowerDescription(cardInfo);
                     power = 0;
-                }
-                else if (move == cardInfo->move1 && cardInfo->move1 != 0)
-                {
-                    if (cardInfo->move1Description != NULL && cardInfo->move1Description[0] != EOS)
-                        desc = cardInfo->move1Description;
-                    power = cardInfo->move1Damage;
-                    cost = &cardInfo->move1Cost;
-                }
-                else if (move == cardInfo->move2 && cardInfo->move2 != 0)
-                {
-                    if (cardInfo->move2Description != NULL && cardInfo->move2Description[0] != EOS)
-                        desc = cardInfo->move2Description;
-                    power = cardInfo->move2Damage;
-                    cost = &cardInfo->move2Cost;
                 }
                 else
                 {
-                    power = 0;
+                    u8 atkSlot = 0xFF;
+
+                    if (TcgChallenges_GetAttackMove(cardInfo, 0) == move
+                     && TcgChallenges_GetAttackMove(cardInfo, 0) != MOVE_NONE)
+                        atkSlot = 0;
+                    else if (TcgChallenges_GetAttackMove(cardInfo, 1) == move
+                          && TcgChallenges_GetAttackMove(cardInfo, 1) != MOVE_NONE)
+                        atkSlot = 1;
+                    if (atkSlot != 0xFF)
+                    {
+                        const u8 *attackDesc = TcgChallenges_GetAttackDescription(cardInfo, atkSlot);
+
+                        if (attackDesc != NULL && attackDesc[0] != EOS)
+                            desc = attackDesc;
+                        power = TcgChallenges_GetAttackDamage(cardInfo, atkSlot);
+                        cost = TcgChallenges_GetAttackCost(cardInfo, atkSlot);
+                    }
+                    else
+                    {
+                        power = 0;
+                    }
                 }
 
                 FillWindowPixelRect(PSS_LABEL_WINDOW_MOVES_POWER_ACC, PIXEL_FILL(0), 40, 0, 32, 32);
@@ -5749,10 +5752,10 @@ static void SetMonTypeIcons(void)
             u32 typeX = panelLeft + GetStringWidth(FONT_NORMAL, COMPOUND_STRING("TYPE/"), 0);
             u32 weakX = panelLeft + GetStringWidth(FONT_NORMAL, COMPOUND_STRING("WEAKNESS/"), 0);
 
-            SetTcgEnergyTypeSpritePosAndPal(cardInfo->energyType, typeX, 32, SPRITE_ARR_ID_TYPE);
-            if (cardInfo->weaknessType < NUM_ENERGY_TYPES)
+            SetTcgEnergyTypeSpritePosAndPal(TcgChallenges_GetCardEnergyType(cardInfo), typeX, 32, SPRITE_ARR_ID_TYPE);
+            if (TcgChallenges_GetCardWeaknessType(cardInfo) < NUM_ENERGY_TYPES)
             {
-                SetTcgEnergyTypeSpritePosAndPal(cardInfo->weaknessType, weakX, 48, SPRITE_ARR_ID_TYPE + 1);
+                SetTcgEnergyTypeSpritePosAndPal(TcgChallenges_GetCardWeaknessType(cardInfo), weakX, 48, SPRITE_ARR_ID_TYPE + 1);
                 SetSpriteInvisibility(SPRITE_ARR_ID_TYPE + 1, FALSE);
             }
             else
@@ -5824,7 +5827,7 @@ static void SetContestMoveTypeIcons(void)
     for (i = 0; i < MAX_MON_MOVES; i++)
     {
         if (summary->moves[i] == MOVE_NONE
-         || (cardInfo != NULL && i == 0 && cardInfo->pokemonPowerId != 0))
+         || (cardInfo != NULL && i == 0 && TcgChallenges_GetCardPowerId(cardInfo) != 0))
             SetSpriteInvisibility(i + SPRITE_ARR_ID_TYPE, TRUE);
         else
             SetTypeSpritePosAndPal(NUMBER_OF_MON_TYPES + GetMoveContestCategory(summary->moves[i]), 85, 32 + (i * 16), i + SPRITE_ARR_ID_TYPE);

@@ -21,6 +21,7 @@
 #include "constants/item_effects.h"
 #include "constants/hold_effects.h"
 #include "tcg.h"
+#include "tcg_challenges.h"
 
 #define DUMMY_PC_BAG_POCKET                 \
 {                                           \
@@ -103,7 +104,7 @@ static bool8 TcgCardMatchesBagPocket(u16 cardId, enum Pocket pocketId)
         return (info->cardType == CARD_TYPE_POKEMON_BASIC
              || info->cardType == CARD_TYPE_POKEMON_STAGE1
              || info->cardType == CARD_TYPE_POKEMON_STAGE2)
-            && TcgEnergyTypeToBinderPocket(info->energyType) == pocketId;
+            && TcgEnergyTypeToBinderPocket(TcgChallenges_GetCardEnergyType(info)) == pocketId;
     return FALSE;
 }
 
@@ -119,7 +120,7 @@ static enum Pocket TcgCardBagPocket(u16 cardId)
     if (info->cardType == CARD_TYPE_POKEMON_BASIC
      || info->cardType == CARD_TYPE_POKEMON_STAGE1
      || info->cardType == CARD_TYPE_POKEMON_STAGE2)
-        return TcgEnergyTypeToBinderPocket(info->energyType);
+        return TcgEnergyTypeToBinderPocket(TcgChallenges_GetCardEnergyType(info));
     return POCKET_BINDER_COLORLESS;
 }
 

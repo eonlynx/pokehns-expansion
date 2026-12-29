@@ -1,5 +1,6 @@
 #include "global.h"
 #include "tcg.h"
+#include "tcg_challenges.h"
 #include "tcg_mon.h"
 #include "pokemon.h"
 #include "string_util.h"
@@ -129,17 +130,22 @@ void CreateTempMonFromCardId(struct Pokemon *mon, u16 cardId)
         u16 m3 = MOVE_NONE;
         u16 m4 = MOVE_RETREAT;
 
-        if (info->pokemonPowerId != 0)
         {
-            // Pokemon Power occupies Slot 1 (MOVE_HELPING_HAND marker).
-            m1 = MOVE_HELPING_HAND;
-            m2 = info->move1 != MOVE_NONE ? info->move1 : MOVE_TACKLE;
-            m3 = info->move2;
-        }
-        else
-        {
-            m1 = info->move1 != MOVE_NONE ? info->move1 : MOVE_TACKLE;
-            m2 = info->move2;
+            u16 attack1 = TcgChallenges_GetAttackMove(info, 0);
+            u16 attack2 = TcgChallenges_GetAttackMove(info, 1);
+
+            if (TcgChallenges_GetCardPowerId(info) != 0)
+            {
+                // Pokemon Power occupies Slot 1 (MOVE_HELPING_HAND marker).
+                m1 = MOVE_HELPING_HAND;
+                m2 = attack1 != MOVE_NONE ? attack1 : MOVE_TACKLE;
+                m3 = attack2;
+            }
+            else
+            {
+                m1 = attack1 != MOVE_NONE ? attack1 : MOVE_TACKLE;
+                m2 = attack2;
+            }
         }
 
         SetMonData(mon, MON_DATA_MOVE1, &m1);

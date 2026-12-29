@@ -193,7 +193,7 @@ static bool8 RuleCardMatchesFilter(u16 cardId, u8 filter)
     case RULE_FILTER_COLORLESS_EVOLUTION:
         return (info->cardType == CARD_TYPE_POKEMON_STAGE1
              || info->cardType == CARD_TYPE_POKEMON_STAGE2)
-            && info->energyType == ENERGY_COLORLESS;
+            && TcgChallenges_GetCardEnergyType(info) == ENERGY_COLORLESS;
     case RULE_FILTER_DARK_EVOLUTION:
         return RuleIsDarkEvolution(info);
     case RULE_FILTER_TRAINER:
@@ -324,32 +324,15 @@ static bool8 RuleHasEnergy(u8 side)
     return FALSE;
 }
 
-static u16 RuleFindStage1ForBasic(u16 basicSpecies)
+static bool8 RuleHandHasStage2ForBasic(u8 side, const struct TcgCardInfo *basicInfo)
 {
-    for (u16 c = 1; c <= NUM_TCG_CARDS; c++)
-    {
-        const struct TcgCardInfo *info = &gTcgCards[c];
-        if (info->cardType == CARD_TYPE_POKEMON_STAGE1 && info->preEvoSpecies == basicSpecies)
-            return info->species;
-    }
-    return SPECIES_NONE;
-}
+    u8 handCount = RuleHandCount(side);
 
-static bool8 RuleHandHasStage2ForBasic(u8 side, u16 basicSpecies)
-{
-    u16 stage1 = RuleFindStage1ForBasic(basicSpecies);
-    u8 handCount;
-
-    if (stage1 == SPECIES_NONE)
-        return FALSE;
-
-    handCount = RuleHandCount(side);
     for (u8 i = 0; i < handCount; i++)
     {
         const struct TcgCardInfo *evo = GetTcgCardInfo(RuleHandCard(side, i));
         if (evo != NULL
-         && evo->cardType == CARD_TYPE_POKEMON_STAGE2
-         && evo->preEvoSpecies == stage1
+         && TcgChallenges_CanBreederEvolve(basicInfo, evo)
          && TcgChallenges_CanEvolveCard(evo))
             return TRUE;
     }
@@ -381,7 +364,7 @@ static bool8 RuleCanUseBreeder(u8 side)
             continue;
         if (gTcgBattleState.fieldCardDepth[side][slot] >= 3)
             continue;
-        if (RuleHandHasStage2ForBasic(side, info->species))
+        if (RuleHandHasStage2ForBasic(side, info))
             return TRUE;
     }
     return FALSE;
@@ -627,7 +610,7 @@ static bool8 TcgTrainerRules_IsValidTargetForOwner(u16 cardId, u8 ownerSide, u8 
         if (info == NULL
          || info->cardType != CARD_TYPE_POKEMON_BASIC
          || info->species == SPECIES_NONE
-         || !RuleHandHasStage2ForBasic(ownerSide, info->species))
+         || !RuleHandHasStage2ForBasic(ownerSide, info))
             return FALSE;
         break;
 
@@ -852,7 +835,7 @@ const u8 *TcgTrainerRules_GetTargetFailureText(u16 cardId, u8 ownerSide, u8 slot
          || info->species == SPECIES_NONE
          || !CanMonEvolveThisTurn(side, slot)
          || gTcgBattleState.fieldCardDepth[side][slot] >= 3
-         || !RuleHandHasStage2ForBasic(ownerSide, info->species))
+         || !RuleHandHasStage2ForBasic(ownerSide, info))
             return TCG_TEXT_TRAINER_NO_EVOLUTION;
         break;
     default:

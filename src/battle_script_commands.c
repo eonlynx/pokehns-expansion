@@ -77,6 +77,7 @@
 #include "load_save.h"
 #include "nuzlocke.h"
 #include "tcg.h"
+#include "tcg_challenges.h"
 #include "tcg_cursor.h"
 #include "tcg_attack_rules.h"
 #include "tcg_message.h"
@@ -1574,8 +1575,9 @@ static void Cmd_attackanimation(void)
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
     {
         u8 cardSlot = TcgMove_GetCardMoveSlot(gBattlerAttacker, gCurrentMove);
+        const struct TcgCardInfo *attackInfo = GetTcgCardInfo(GetMonCardId(GetBattlerMon(gBattlerAttacker)));
         if (cardSlot != 0xFF
-         && TcgAttackRules_IsBenchOnly(GetMonCardId(GetBattlerMon(gBattlerAttacker)), cardSlot))
+         && TcgChallenges_IsAttackBenchOnly(attackInfo, cardSlot))
         {
             BattleScriptPush(cmd->nextInstr);
             gBattlescriptCurrInstr = BattleScript_Pausex20;

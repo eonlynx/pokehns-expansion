@@ -189,10 +189,13 @@ bool8 TcgField_CanEvolve(u8 side, u8 slot, const struct TcgCardInfo *info)
 {
     struct TcgFieldSlot *fieldSlot = TcgField_GetSlot(side, slot);
     struct Pokemon *mon = TcgField_GetMon(side, slot);
+    struct TcgCardInfo evoCopy;
     u16 species, hp, cardId;
 
     if (fieldSlot == NULL || mon == NULL || info == NULL)
         return FALSE;
+    evoCopy = *info;
+    info = &evoCopy;
     if (info->cardType != CARD_TYPE_POKEMON_STAGE1 && info->cardType != CARD_TYPE_POKEMON_STAGE2)
         return FALSE;
     if (!TcgChallenges_CanEvolveCard(info))
@@ -213,20 +216,23 @@ bool8 TcgField_CanEvolve(u8 side, u8 slot, const struct TcgCardInfo *info)
         return info->species == SPECIES_OMANYTE || info->species == SPECIES_KABUTO
             || info->species == SPECIES_AERODACTYL;
 
-    return species == info->preEvoSpecies
-        && cardId != CARD_CLEFAIRY_DOLL;
+    return cardId != CARD_CLEFAIRY_DOLL
+        && TcgChallenges_IsEvolutionMatch(GetTcgCardInfo(cardId), info);
 }
 
 u8 TcgField_EvolveFailureReason(u8 side, u8 slot, const struct TcgCardInfo *info)
 {
     struct TcgFieldSlot *fieldSlot = TcgField_GetSlot(side, slot);
     struct Pokemon *mon = TcgField_GetMon(side, slot);
+    struct TcgCardInfo evoCopy;
     u16 species, hp, cardId;
 
     if (side >= NUM_BATTLE_SIDES || slot >= PARTY_SIZE
      || fieldSlot == NULL || mon == NULL || info == NULL)
         return TCG_EVOLVE_NO_TARGET;
 
+    evoCopy = *info;
+    info = &evoCopy;
     species = GetMonData(mon, MON_DATA_SPECIES);
     hp = GetMonData(mon, MON_DATA_HP);
     cardId = GetMonCardId(mon);
@@ -241,7 +247,8 @@ u8 TcgField_EvolveFailureReason(u8 side, u8 slot, const struct TcgCardInfo *info
          && info->species != SPECIES_AERODACTYL)
             return TCG_EVOLVE_NO_MATCH;
     }
-    else if (species != info->preEvoSpecies || cardId == CARD_CLEFAIRY_DOLL)
+    else if (cardId == CARD_CLEFAIRY_DOLL
+          || !TcgChallenges_IsEvolutionMatch(GetTcgCardInfo(cardId), info))
     {
         return TCG_EVOLVE_NO_MATCH;
     }
