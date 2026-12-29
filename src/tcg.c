@@ -67,6 +67,8 @@ u32 TcgChallenges_GetRandomizerSeed(void)
 static EWRAM_DATA u8 sTcgDefeatedWildName[POKEMON_NAME_LENGTH + 1];
 static EWRAM_DATA bool8 sTcgWildVictoryShown;
 
+static bool8 TcgBuildRandomPoolDeck(u32 salt, struct TcgDeck *dest);
+static u16 TcgDeckLeadSpecies(const struct TcgDeck *deck);
 static struct Pokemon *TcgPowerParty(u8 side);
 static bool8 TcgPowerBenchAlive(u8 side);
 static u8 TcgPowerHandCount(u8 side);
@@ -956,6 +958,53 @@ void GiveStarterDeck(u8 starterNum)
     else
         deckIndex = DEFAULT_DECK_CHARMANDER;
 #endif
+
+    if (Tcg_IsModeEnabled()
+     && gSaveBlock3Ptr->challengeSettings.tx_Random_Starter)
+    {
+        struct TcgDeck randomDeck;
+
+        if (TcgBuildRandomPoolDeck(0x100u + starterNum, &randomDeck))
+        {
+            struct TcgSaveData *save = TcgSave_Get();
+            u8 nameLen = 0;
+
+            save->isCurrentDeckDefault = FALSE;
+            save->currentDeckIndex = 0;
+            for (u32 i = 0; i < TCG_QUICK_SWAP_SLOTS; i++)
+                save->quickSwapDecks[i] = 0;
+            save->quickSwapDecks[0] = TcgQuickSwap_EncodeDeck(FALSE, 0);
+            save->progressFlags |= TCG_PROGRESS_QUICK_SWAP_READY;
+
+            save->customDecks[0].wallpaper = randomDeck.wallpaper;
+            while (nameLen < TCG_DECK_NAME_LENGTH
+                && randomDeck.name[nameLen] != EOS
+                && randomDeck.name[nameLen] != 0)
+            {
+                save->customDecks[0].name[nameLen] = randomDeck.name[nameLen];
+                nameLen++;
+            }
+            save->customDecks[0].name[nameLen] = EOS;
+            for (u32 i = 0; i < DECK_SIZE; i++)
+            {
+                u16 cid = randomDeck.cards[i];
+                TcgCustomDeck_SetCard(&save->customDecks[0], i, cid);
+                if (cid != 0)
+                    AddCardToBag(cid, 1);
+            }
+
+            SetTcgFollowerSpecies(TcgDeckLeadSpecies(&randomDeck));
+            for (u32 i = 0; i < PARTY_SIZE; i++)
+            {
+                ZeroMonData(&gParties[B_TRAINER_PLAYER][i]);
+                ZeroMonData(&gSaveBlock1Ptr->playerParty[i]);
+            }
+            gPartiesCount[B_TRAINER_PLAYER] = 0;
+            gSaveBlock1Ptr->playerPartyCount = 0;
+            FlagSet(FLAG_SYS_POKEMON_GET);
+            return;
+        }
+    }
 
     TcgSave_Get()->isCurrentDeckDefault = TRUE;
     TcgSave_Get()->currentDeckIndex = deckIndex;
@@ -6764,9 +6813,131 @@ bool8 CanPlayerRetreatThisTurn(void)
     return CanSideRetreatThisTurn(B_SIDE_PLAYER);
 }
 
+#if IS_HNS
+#define TCG_TRAINER_VARIANT_COUNT TRAINERS_COUNT_HNS
+#else
+#define TCG_TRAINER_VARIANT_COUNT 624
+#endif
+
+static u16 TcgRandomDeckPoolCount(void)
+{
+#if IS_HNS
+    return MAX_DEFAULT_DECKS + TCG_TRAINER_VARIANT_COUNT;
+#else
+    return MAX_DEFAULT_DECKS + gThematicDeckCount + TCG_TRAINER_VARIANT_COUNT;
+#endif
+}
+
+static void TcgCopyPoolDeckToTemp(u16 poolIndex, struct TcgDeck *dest)
+{
+    if (poolIndex < MAX_DEFAULT_DECKS)
+    {
+        const struct TcgDefaultDeck *src = &gDefaultDecks[poolIndex];
+        memcpy(dest->cards, src->cards, sizeof(dest->cards));
+        memcpy(dest->name, src->name, sizeof(dest->name));
+        dest->wallpaper = src->wallpaper;
+        return;
+    }
+    poolIndex -= MAX_DEFAULT_DECKS;
+#if !IS_HNS
+    if (poolIndex < gThematicDeckCount)
+    {
+        *dest = gThematicDecks[poolIndex];
+        return;
+    }
+    poolIndex -= gThematicDeckCount;
+#endif
+#if IS_HNS
+    *dest = gTrainerVariantDecksHns[poolIndex];
+#else
+    *dest = gTrainerVariantDecks[poolIndex];
+#endif
+}
+
+static bool8 TcgRandomDeckAllowed(const struct TcgDeck *deck)
+{
+    struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
+    bool8 hasBasic = FALSE;
+
+    for (u32 i = 0; i < DECK_SIZE; i++)
+    {
+        u16 cid = deck->cards[i];
+        const struct TcgCardInfo *info = GetTcgCardInfo(cid);
+
+        if (info == NULL)
+            return FALSE;
+        if (!TcgChallengeCardAllowedInDeck(info))
+            return FALSE;
+        if (info->cardType == CARD_TYPE_POKEMON_BASIC
+         && info->species != SPECIES_NONE
+         && cid != CARD_MYSTERIOUS_FOSSIL
+         && cid != CARD_CLEFAIRY_DOLL)
+            hasBasic = TRUE;
+        if (info->species != SPECIES_NONE)
+        {
+            u16 base = GET_BASE_SPECIES_ID(info->species);
+            if (!cs->tx_Random_IncludeLegendaries
+             && (gSpeciesInfo[base].isRestrictedLegendary
+              || gSpeciesInfo[base].isSubLegendary
+              || gSpeciesInfo[base].isMythical))
+                return FALSE;
+            if (cs->tx_Random_GenScope && !IsSpeciesInGenScope(info->species))
+                return FALSE;
+        }
+    }
+    return hasBasic;
+}
+
+static bool8 TcgBuildRandomPoolDeck(u32 salt, struct TcgDeck *dest)
+{
+    u16 total = TcgRandomDeckPoolCount();
+    u32 start;
+    struct TcgDeck candidate;
+
+    if (total == 0)
+        return FALSE;
+    start = TcgChallenges_Hash(TcgChallenges_GetRandomizerSeed(),
+                               salt, TCG_CHALLENGE_DOMAIN_DECK) % total;
+    for (u16 step = 0; step < total; step++)
+    {
+        u16 index = (start + step) % total;
+        TcgCopyPoolDeckToTemp(index, &candidate);
+        if (TcgRandomDeckAllowed(&candidate))
+        {
+            *dest = candidate;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static u16 TcgDeckLeadSpecies(const struct TcgDeck *deck)
+{
+    for (u32 i = 0; i < DECK_SIZE; i++)
+    {
+        const struct TcgCardInfo *info = GetTcgCardInfo(deck->cards[i]);
+        if (info != NULL
+         && info->species != SPECIES_NONE
+         && info->cardType == CARD_TYPE_POKEMON_BASIC)
+            return info->species;
+    }
+    for (u32 i = 0; i < DECK_SIZE; i++)
+    {
+        const struct TcgCardInfo *info = GetTcgCardInfo(deck->cards[i]);
+        if (info != NULL && info->species != SPECIES_NONE)
+            return info->species;
+    }
+    return SPECIES_NONE;
+}
+
 void BuildTemporaryTrainerDeck(u16 trainerId, struct TcgDeck *destDeck)
 {
     if (!destDeck)
+        return;
+
+    if (Tcg_IsModeEnabled()
+     && gSaveBlock3Ptr->challengeSettings.tx_Random_Trainer
+     && TcgBuildRandomPoolDeck((u32)trainerId + 1, destDeck))
         return;
 
     const struct TcgDeck *chosen = NULL;

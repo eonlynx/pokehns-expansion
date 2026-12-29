@@ -5896,9 +5896,10 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(itemUseSrc, "gBagMenu->newScreenCallback = CB2_OpenFlyMap;") != NULL,
               "TCG Town Map uses Fly from badge/HM ownership while vanilla keeps its original behavior");
         Check(scriptMonSrc != NULL
-           && strstr(scriptMonSrc, "if (Tcg_IsModeEnabled())\n    {\n        u16 cardId = GetRandomCardIdFromSpecies(species);") != NULL
+           && strstr(scriptMonSrc, "if (Tcg_IsModeEnabled())\n    {\n#if RANDOMIZER_AVAILABLE") != NULL
+           && strstr(scriptMonSrc, "u16 cardId = GetRandomCardIdFromSpecies(species);") != NULL
            && strstr(scriptMonSrc, "if (item != ITEM_NONE)\n            AddBagItem(item, 1);") != NULL,
-              "TCG script-given mons convert to collection cards instead of corrupting the empty RPG party");
+              "TCG script-given mons randomize species first, then convert to collection cards instead of corrupting the empty RPG party");
         Check(scriptCmdSrc != NULL
            && CountSubstring(scriptCmdSrc, "if (Tcg_IsModeEnabled() && CalculatePlayerPartyCount() == 0)") == 2
            && strstr(scriptCmdSrc, "else if (Tcg_IsModeEnabled())\n    {\n        u16 species = GetTcgFollowerSpecies();") != NULL
