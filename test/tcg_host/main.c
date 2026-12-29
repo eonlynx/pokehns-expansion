@@ -8650,10 +8650,15 @@ static void TestTcgEvolutionRewardsInHost(void)
                && strstr(tcgSrc, "bool8 TcgEvolutionReward_HasPending(void)") != NULL
                && strstr(tcgSrc, "bool8 TcgEvolutionReward_PrepareScene(u16 *outPostEvoSpecies, u8 *outPartyId)") != NULL
                && strstr(tcgSrc, "void TcgEvolutionReward_Complete(void)") != NULL
+               && strstr(tcgSrc, "const u8 *TcgEvolutionReward_BuildPutAwayMessage(void)") != NULL
+               && strstr(tcgSrc, "GetTcgCardBagPocket(sPendingEvolutionRewardCardId)") != NULL
+               && strstr(tcgSrc, "gPocketNamesStringsTable[pocket]") != NULL
+               && strstr(tcgSrc, "gBattleStringsTable[STRINGID_TCG_CARD_PUT_AWAY]") != NULL
+               && strstr(tcgSrc, "*end++ = CHAR_PROMPT_CLEAR;") != NULL
                && strstr(tcgSrc, "AddCardToBag(cardId, 1);") != NULL
                && strstr(tcgSrc, "sPendingEvolutionRewardCardId = 0;") != NULL
                && strstr(tcgSrc, "SE_EXP") == NULL,
-                  "TCG battle end selects one reward card, prepares a pre-evolution mon and grants the card only after the scene");
+                  "TCG battle end selects one reward card, prepares a pre-evolution mon, formats the pocket put-away line and grants the card only after the scene");
         }
         if (battleSrc != NULL)
         {
@@ -8694,9 +8699,24 @@ static void TestTcgEvolutionRewardsInHost(void)
             Check(strstr(evoSceneSrc, "void EvolutionRewardScene(struct Pokemon *mon, u16 postEvoSpecies, u8 partyId)") != NULL
                && strstr(evoSceneSrc, "if (!sEvoRewardMode)\n                PlaySE(SE_EXP);") != NULL
                && strstr(evoSceneSrc, "if (sEvoRewardMode || IsSEPlaying())") != NULL
-               && strstr(evoSceneSrc, "if (sEvoRewardMode)\n            {\n                // Reward cards are not real party Pokemon: skip move prompts.") != NULL
+               && strstr(evoSceneSrc,
+                  "            if (sEvoRewardMode)\n"
+                  "            {\n"
+                  "                // Reward cards are not real party Pokemon: show the capture-\n"
+                  "                // style pocket confirmation after the congrats text, then\n"
+                  "                // wait for it to be dismissed before fading out.\n"
+                  "                BattlePutTextOnWindow(TcgEvolutionReward_BuildPutAwayMessage(), B_WIN_MSG);\n"
+                  "                gTasks[taskId].tState = EVOSTATE_REWARD_PUT_AWAY;") != NULL
+               && strstr(evoSceneSrc,
+                  "    case EVOSTATE_REWARD_PUT_AWAY:\n"
+                  "        if (!IsTextPrinterActiveOnWindow(0))\n"
+                  "        {\n"
+                  "            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);\n"
+                  "            gTasks[taskId].tState = EVOSTATE_END;\n"
+                  "        }\n"
+                  "        break;") != NULL
                && strstr(evoSceneSrc, "if (!sEvoRewardMode && !gTasks[taskId].tEvoWasStopped)\n                CreateShedinja") != NULL,
-                  "reward evolution mode skips move prompts, Shedinja and SE_EXP while reusing the evolution animation");
+                  "reward evolution mode replaces move prompts with the capture-style pocket message, waits for dismissal, and skips Shedinja/SE_EXP");
         }
         if (debugSrc != NULL && tcgSrc != NULL && saveSrc != NULL)
         {

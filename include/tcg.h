@@ -381,6 +381,7 @@ bool8 TcgWinMilestone_BeginBattleWon(void);
 bool8 TcgWinMilestone_BeginBattleEnd(bool8 completed, bool8 won);
 bool8 TcgEvolutionReward_HasPending(void);
 bool8 TcgEvolutionReward_PrepareScene(u16 *outPostEvoSpecies, u8 *outPartyId);
+const u8 *TcgEvolutionReward_BuildPutAwayMessage(void);
 void TcgEvolutionReward_Complete(void);
 void TcgChallenge_ApplyNuzlockeLosses(void);
 void TcgChallenge_ApplyMirrorThief(void);

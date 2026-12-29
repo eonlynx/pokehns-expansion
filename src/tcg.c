@@ -28,7 +28,9 @@
 #include "sprite.h"
 #include "battle_message.h"
 #include "battle_scripts.h"
+#include "strings.h"
 #include "constants/battle_anim.h"
+#include "constants/battle_string_ids.h"
 #include "battle_util.h"
 #include "battle_setup.h"
 #include "move.h"
@@ -738,6 +740,34 @@ bool8 TcgEvolutionReward_PrepareScene(u16 *outPostEvoSpecies, u8 *outPartyId)
     if (outPartyId != NULL)
         *outPartyId = partyId;
     return TRUE;
+}
+
+// Capture-style confirmation shown right after the evolution congrats text:
+// "<card name> was put away in the <TYPE> POCKET."  The prompt is appended so
+// the evolution scene waits for the player like the learned-move message.
+const u8 *TcgEvolutionReward_BuildPutAwayMessage(void)
+{
+    const struct TcgCardInfo *info = GetTcgCardInfo(sPendingEvolutionRewardCardId);
+    const u8 *cardName = (info != NULL) ? TcgCard_GetName(info) : NULL;
+    enum Pocket pocket;
+    u8 *end;
+
+    if (cardName != NULL)
+        StringCopy(gStringVar2, cardName);
+    else
+        StringCopy(gStringVar2, COMPOUND_STRING("Card"));
+
+    pocket = GetTcgCardBagPocket(sPendingEvolutionRewardCardId);
+    if (pocket >= POCKETS_COUNT || gPocketNamesStringsTable[pocket] == NULL)
+        pocket = POCKET_BINDER_COLORLESS;
+    StringCopy(gStringVar3, gPocketNamesStringsTable[pocket]);
+
+    BattleStringExpandPlaceholdersToDisplayedString(
+        gBattleStringsTable[STRINGID_TCG_CARD_PUT_AWAY]);
+    end = gDisplayedStringBattle + StringLength(gDisplayedStringBattle);
+    *end++ = CHAR_PROMPT_CLEAR;
+    *end = EOS;
+    return gDisplayedStringBattle;
 }
 
 // Called once the evolution animation has returned to BattleMainCB2.

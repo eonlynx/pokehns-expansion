@@ -27,6 +27,7 @@
 #include "string_util.h"
 #include "strings.h"
 #include "task.h"
+#include "tcg.h"
 #include "text.h"
 #include "text_window.h"
 #include "trig.h"
@@ -642,6 +643,7 @@ enum {
     EVOSTATE_LEARNED_MOVE,
     EVOSTATE_TRY_LEARN_ANOTHER_MOVE,
     EVOSTATE_REPLACE_MOVE,
+    EVOSTATE_REWARD_PUT_AWAY,
 };
 
 // States for the switch in EVOSTATE_REPLACE_MOVE
@@ -833,9 +835,11 @@ static void Task_EvolutionScene(u8 taskId)
         {
             if (sEvoRewardMode)
             {
-                // Reward cards are not real party Pokemon: skip move prompts.
-                BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
-                gTasks[taskId].tState++;
+                // Reward cards are not real party Pokemon: show the capture-
+                // style pocket confirmation after the congrats text, then
+                // wait for it to be dismissed before fading out.
+                BattlePutTextOnWindow(TcgEvolutionReward_BuildPutAwayMessage(), B_WIN_MSG);
+                gTasks[taskId].tState = EVOSTATE_REWARD_PUT_AWAY;
                 break;
             }
             var = MonTryLearningNewMoveEvolution(mon, gTasks[taskId].tLearnsFirstMove);
@@ -1099,6 +1103,13 @@ static void Task_EvolutionScene(u8 taskId)
             if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
                 gTasks[taskId].tLearnMoveState = MVSTATE_SHOW_MOVE_SELECT;
             break;
+        }
+        break;
+    case EVOSTATE_REWARD_PUT_AWAY:
+        if (!IsTextPrinterActiveOnWindow(0))
+        {
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
+            gTasks[taskId].tState = EVOSTATE_END;
         }
         break;
     }
