@@ -68,6 +68,15 @@ static bool8 IsTcgBagPocket(enum Pocket pocketId)
     return IsBinderBagPocket(pocketId);
 }
 
+// These vanilla pockets are preserved as real items in TCG mode (Key Items,
+// Poké Balls and TMs/HMs); they must never be routed through card ownership.
+static bool8 TcgPocketStoresRealItems(enum Pocket pocket)
+{
+    return pocket == POCKET_KEY_ITEMS
+        || pocket == POCKET_POKE_BALLS
+        || pocket == POCKET_TM_HM;
+}
+
 static enum Pocket TcgEnergyTypeToBinderPocket(u8 energyType)
 {
     switch (energyType)
@@ -683,7 +692,7 @@ bool32 CheckBagHasItem(enum Item itemId, u16 count)
     if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || FlagGet(FLAG_STORING_ITEMS_IN_PYRAMID_BAG) == TRUE)
         return CheckPyramidBagHasItem(itemId, count);
 
-    if (Tcg_IsModeEnabled())
+    if (Tcg_IsModeEnabled() && !TcgPocketStoresRealItems(GetItemPocket(itemId)))
     {
         u16 cardId = GetCardIdFromItemId(itemId);
         if (cardId != 0)
@@ -830,7 +839,7 @@ bool32 AddBagItem(enum Item itemId, u16 count)
 
         // Keep Key Items, real Poké Balls and TMs/HMs untouched: they are still
         // required for overworld progression and catching.
-        if (itemPocket == POCKET_KEY_ITEMS || itemPocket == POCKET_POKE_BALLS || itemPocket == POCKET_TM_HM)
+        if (TcgPocketStoresRealItems(itemPocket))
             return BagPocket_AddItem(&gBagPockets[itemPocket], itemId, count);
 
         // TCG Pocket auto-conversion of map items to Trainer cards.
@@ -905,7 +914,7 @@ bool32 RemoveBagItem(enum Item itemId, u16 count)
     if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || FlagGet(FLAG_STORING_ITEMS_IN_PYRAMID_BAG) == TRUE)
         return RemovePyramidBagItem(itemId, count);
 
-    if (Tcg_IsModeEnabled())
+    if (Tcg_IsModeEnabled() && !TcgPocketStoresRealItems(GetItemPocket(itemId)))
     {
         u16 cardId = GetCardIdFromItemId(itemId);
         if (cardId != 0)
@@ -913,14 +922,6 @@ bool32 RemoveBagItem(enum Item itemId, u16 count)
             enum Pocket tcgPocket = GetTcgCardBagPocket(cardId);
             if (tcgPocket < POCKETS_COUNT)
                 return BagPocket_RemoveItem(&gBagPockets[tcgPocket], (enum Item)cardId, count);
-        }
-        // TCG bag menus pass the raw card ID (which can numerically overlap a
-        // regular item ID), so resolve it as a card when no item map exists.
-        if (GetTcgCardInfo(itemId) != NULL)
-        {
-            enum Pocket tcgPocket = GetTcgCardBagPocket(itemId);
-            if (tcgPocket < POCKETS_COUNT)
-                return BagPocket_RemoveItem(&gBagPockets[tcgPocket], itemId, count);
         }
     }
 
@@ -1111,7 +1112,7 @@ static inline u16 NONNULL BagPocket_CountTotalItemQuantity(struct BagPocket *poc
 
 u16 CountTotalItemQuantityInBag(enum Item itemId)
 {
-    if (Tcg_IsModeEnabled())
+    if (Tcg_IsModeEnabled() && !TcgPocketStoresRealItems(GetItemPocket(itemId)))
     {
         u16 cardId = GetCardIdFromItemId(itemId);
         if (cardId != 0)

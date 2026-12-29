@@ -2731,6 +2731,25 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
            && strstr(itemSrc, "return TcgSave_GetCardCount(cardId) >= count;") != NULL
            && strstr(itemSrc, "TcgSave_ClearCardCounts();") != NULL,
               "AddBagItem conversion, checks and ClearBag are isolated behind Tcg_IsModeEnabled");
+        Check(strstr(itemSrc,
+            "static bool8 TcgPocketStoresRealItems(enum Pocket pocket)\n"
+            "{\n"
+            "    return pocket == POCKET_KEY_ITEMS\n"
+            "        || pocket == POCKET_POKE_BALLS\n"
+            "        || pocket == POCKET_TM_HM;\n"
+            "}") != NULL
+           && strstr(itemSrc,
+            "    if (Tcg_IsModeEnabled() && !TcgPocketStoresRealItems(GetItemPocket(itemId)))\n"
+            "    {\n"
+            "        u16 cardId = GetCardIdFromItemId(itemId);\n"
+            "        if (cardId != 0)\n"
+            "        {\n"
+            "            enum Pocket tcgPocket = GetTcgCardBagPocket(cardId);") != NULL
+           && strstr(itemSrc,
+            "        if (GetTcgCardInfo(itemId) != NULL)\n"
+            "        {\n"
+            "            enum Pocket tcgPocket = GetTcgCardBagPocket(itemId);") == NULL,
+              "RemoveBagItem/CheckBagHasItem/CountTotalItemQuantityInBag keep real balls, Key Items and TMs in their vanilla pockets instead of treating numeric item IDs as TCG card IDs");
     }
 
     if (itemMenu != NULL)
