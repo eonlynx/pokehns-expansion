@@ -154,6 +154,7 @@ struct ChallengeMenuItem
     // Optional TCG-mode wording. NULL keeps the original no-TCG text.
     const u8 *tcgName;
     const u8 *const *tcgDescriptions;
+    const u8 *const *tcgChoiceNames;
 };
 
 // =============================================================================
@@ -441,56 +442,56 @@ static const u8 *const sDescTcg_ShinyChance[] = {
     COMPOUND_STRING("About 18.5% of the card pool\nis SHINY this save."),
 };
 static const u8 *const sDescTcg_ShinyClause[] = {
-    COMPOUND_STRING("Wild SHINY cards can always be\ncaught. RECOMMENDED!"),
-    COMPOUND_STRING("Wild SHINY cards can only be\ncaught as the first encounter."),
-};
-static const u8 *const sDescTcg_SurvivePoison[] = {
-    COMPOUND_STRING("Poison can reduce your Active\nto 0 HP as usual."),
-    COMPOUND_STRING("Poison never drops your Active\nbelow 1 HP."),
+    COMPOUND_STRING("The player can always catch wild\nSHINY cards. RECOMMENDED!"),
+    COMPOUND_STRING("The player can only catch a wild\nSHINY card as the first encounter."),
 };
 static const u8 *const sDescTcg_ItemDrop[] = {
-    COMPOUND_STRING("Wild cards keep their held item\nunless captured."),
-    COMPOUND_STRING("Defeated wild cards drop their\nheld item."),
+    COMPOUND_STRING("Wild card items will be only\nobtainable via capture."),
+    COMPOUND_STRING("Wild cards will drop their held\nitem after defeating them."),
 };
 static const u8 *const sDescTcg_FrontierBans[] = {
-    COMPOUND_STRING("Banned species cannot appear\nin TCG deck recipes."),
-    COMPOUND_STRING("Banned species can be used\nin TCG deck recipes."),
+    COMPOUND_STRING("Powerful legendary cards are banned\nin TCG deck recipes. Default."),
+    COMPOUND_STRING("All legendary cards are allowed to\nappear in TCG deck recipes."),
 };
 static const u8 *const sDescTcg_RandomStarter[] = {
     COMPOUND_STRING("Standard starter deck."),
-    COMPOUND_STRING("Random starter deck from all\ndefined deck recipes."),
+    COMPOUND_STRING("Randomize starter deck."),
 };
 static const u8 *const sDescTcg_RandomTrainer[] = {
-    COMPOUND_STRING("Trainers use their assigned deck."),
-    COMPOUND_STRING("Trainers use a random deck from\nall defined deck recipes."),
+    COMPOUND_STRING("Enemy trainers use their expected\ndecks."),
+    COMPOUND_STRING("Randomize enemy trainer decks."),
 };
 static const u8 *const sDescTcg_RandomType[] = {
     COMPOUND_STRING("Card energy types stay as printed."),
-    COMPOUND_STRING("Randomize every card's energy\ntype by card ID."),
+    COMPOUND_STRING("Randomize all card energy types."),
 };
 static const u8 *const sDescTcg_RandomMoves[] = {
     COMPOUND_STRING("Card attacks stay as printed."),
-    COMPOUND_STRING("Randomize card attacks by card ID;\ncosts adapt to the card's type."),
+    COMPOUND_STRING("Randomize all card attacks."),
 };
 static const u8 *const sDescTcg_RandomAbilities[] = {
     COMPOUND_STRING("Card Abilities stay as printed."),
-    COMPOUND_STRING("Randomize card Abilities by card ID."),
+    COMPOUND_STRING("Randomize Abilities on cards that\nhave one."),
 };
 static const u8 *const sDescTcg_RandomEvolutions[] = {
     COMPOUND_STRING("Card evolution links stay as printed."),
-    COMPOUND_STRING("Randomize card evolution links\nby card ID."),
+    COMPOUND_STRING("Randomize all card evolution links."),
 };
 static const u8 *const sDescTcg_RandomEvoLines[] = {
     COMPOUND_STRING("Card evolution stages stay as printed."),
-    COMPOUND_STRING("Any Basic -> Stage 1 and any\nStage 1 -> Stage 2."),
+    COMPOUND_STRING("Randomize evolution lines. Allows\nnew evolution lines to occur!"),
 };
 static const u8 *const sDescTcg_RandomEffectiveness[] = {
     COMPOUND_STRING("Card weaknesses stay as printed."),
-    COMPOUND_STRING("Randomize every card's weakness\nby card ID."),
+    COMPOUND_STRING("Randomize all card weaknesses."),
 };
 static const u8 *const sDescTcg_NuzlockeFainting[] = {
     COMPOUND_STRING("Each KO'd card loses one copy\nfrom the collection after battle."),
-    COMPOUND_STRING("Each KO'd card is removed from\nthe collection after battle."),
+    COMPOUND_STRING("Each KO'd card loses all copies\nfrom the collection after battle."),
+};
+static const u8 *const sChoicesTcg_NuzlockeFainting[] = {
+    COMPOUND_STRING("LOSE 1"),
+    COMPOUND_STRING("LOSE ALL"),
 };
 static const u8 sText_DescTcg_PrizeLimit[] = _("Both sides win at the chosen number\nof prize points.");
 static const u8 *const sDescTcg_PartyLimit[] = {
@@ -498,47 +499,39 @@ static const u8 *const sDescTcg_PartyLimit[] = {
     sText_DescTcg_PrizeLimit, sText_DescTcg_PrizeLimit, sText_DescTcg_PrizeLimit,
 };
 static const u8 *const sDescTcg_ItemPlayer[] = {
-    COMPOUND_STRING("You can play Item cards."),
-    COMPOUND_STRING("You cannot play Item cards.\nSupporter cards still work."),
+    COMPOUND_STRING("The player can use battle items."),
+    COMPOUND_STRING("The player can NOT use battle items.\nSupporter cards are allowed!"),
 };
 static const u8 *const sDescTcg_ItemTrainer[] = {
-    COMPOUND_STRING("Trainers can play Item cards."),
-    COMPOUND_STRING("Trainers cannot play Item cards.\nSupporter cards still work."),
+    COMPOUND_STRING("Enemy trainers can use battle items."),
+    COMPOUND_STRING("Enemy trainers can NOT use battle\nitems. Supporter cards are allowed!"),
 };
 static const u8 *const sDescTcg_LessEscapes[] = {
-    COMPOUND_STRING("Wild TCG battles: press B to try\nto flee (vanilla odds)."),
-    COMPOUND_STRING("Fleeing wild TCG battles is\nmuch harder."),
-};
-static const u8 sText_DescTcg_OneType[] = _("Only cards whose species match the\nchosen type can be captured and used.");
-static const u8 *const sDescTcg_OneType[] = {
-    sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType,
-    sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType,
-    sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType,
-    sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType,
-    sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType, sText_DescTcg_OneType,
+    COMPOUND_STRING("The player can easily run away from\nwild battles, as usual."),
+    COMPOUND_STRING("The player can't easily run away\nfrom wild battles."),
 };
 static const u8 *const sDescTcg_Pokecenter[] = {
-    COMPOUND_STRING("The TCG nurse offers Quick Swap."),
-    COMPOUND_STRING("The TCG nurse offers no service\nwhile this challenge is active."),
+    COMPOUND_STRING("The player can visit {PKMN}centers\nand use the TCG nurse."),
+    COMPOUND_STRING("The player CAN'T visit {PKMN}centers\nor use the TCG nurse."),
 };
 static const u8 *const sDescTcg_Expensive[] = {
-    COMPOUND_STRING("Cards and packs use their normal cost."),
-    COMPOUND_STRING("Cards and packs cost x5!"),
-    COMPOUND_STRING("Cards and packs cost x10!"),
-    COMPOUND_STRING("Cards and packs cost x50!"),
+    COMPOUND_STRING("Cards and packs have the usual cost."),
+    COMPOUND_STRING("Cards and packs are 5 times more\nexpensive!"),
+    COMPOUND_STRING("Cards and packs are 10 times more\nexpensive!"),
+    COMPOUND_STRING("Cards and packs are 50 times more\nexpensive!"),
 };
 static const u8 *const sDescTcg_EvoLimit[] = {
     COMPOUND_STRING("Cards evolve as usual."),
-    COMPOUND_STRING("Basic -> Stage 1 only;\nPokemon Breeder is blocked."),
-    COMPOUND_STRING("No card can evolve;\nPokemon Breeder is blocked."),
+    COMPOUND_STRING("Cards can only evolve once;\nPokemon Breeder is blocked."),
+    COMPOUND_STRING("Cards can NOT evolve at all!\nPokemon Breeder is blocked."),
 };
 static const u8 *const sDescTcg_Mirror[] = {
     COMPOUND_STRING("The player uses their own deck."),
-    COMPOUND_STRING("In Trainer battles, use a copy\nof the rival's deck."),
+    COMPOUND_STRING("In Trainer battles, the player gets\na copy of the enemy's deck!"),
 };
 static const u8 *const sDescTcg_MirrorThief[] = {
-    COMPOUND_STRING("Your saved deck is unchanged."),
-    COMPOUND_STRING("After a Trainer win, copy the\nrival deck to a custom slot."),
+    COMPOUND_STRING("The player gets their own deck\nback after battles."),
+    COMPOUND_STRING("The player keeps the enemy's deck\nafter winning Trainer battles!"),
 };
 
 static const struct ChallengeMenuItem sTabItems_Mode[] = {
@@ -601,7 +594,6 @@ static const struct ChallengeMenuItem sTabItems_Mode[] = {
         .descriptions = sDesc_SurvivePoison,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
-        .tcgDescriptions = sDescTcg_SurvivePoison,
     },
     [ITEM_MODE_SPLIT] = {
         .name         = COMPOUND_STRING("PHYS/SP SPLIT"),
@@ -1079,7 +1071,9 @@ static const struct ChallengeMenuItem sTabItems_Nuzlocke[] = {
         .descriptions = sDesc_Deletion,
         .numChoices   = 2,
         .choiceNames  = sChoices_CemeteryRelease,
+        .tcgName      = COMPOUND_STRING("KO PENALTY"),
         .tcgDescriptions = sDescTcg_NuzlockeFainting,
+        .tcgChoiceNames  = sChoicesTcg_NuzlockeFainting,
     },
     [ITEM_NUZLOCKE_RARE_CANDY] = {
         .name         = COMPOUND_STRING("INF. RARE CANDY"),
@@ -1308,7 +1302,6 @@ static const struct ChallengeMenuItem sTabItems_Challenges[] = {
         .descriptions = sDesc_OneType,
         .numChoices   = NUM_ONE_TYPE_CHOICES,
         .choiceNames  = NULL,
-        .tcgDescriptions = sDescTcg_OneType,
     },
     [ITEM_CHALLENGES_BST_EQUALIZER] = {
         .name         = COMPOUND_STRING("BST EQUALIZER"),
@@ -1393,6 +1386,18 @@ static u8 *GetSelectionPtr(u8 tab, u8 itemIndex)
     return &sMenu->selections[tab * MAX_ITEMS_PER_TAB + itemIndex];
 }
 
+static bool8 IsChallengeTabHiddenInTcg(u8 tab)
+{
+    return Tcg_IsModeEnabled() && tab == TAB_MODE;
+}
+
+static s8 GetNextVisibleTab(s8 tab, s8 direction)
+{
+    while (tab >= 0 && tab < TAB_COUNT && IsChallengeTabHiddenInTcg((u8)tab))
+        tab += direction;
+    return tab;
+}
+
 static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)
 {
     if (!Tcg_IsModeEnabled())
@@ -1411,6 +1416,7 @@ static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)
         case ITEM_MODE_INFINITE_TMS:
         case ITEM_MODE_MINTS:
         case ITEM_MODE_SPLIT:
+        case ITEM_MODE_SURVIVE_POISON:
         case ITEM_MODE_GEN_ONE_RECHARGE:
             return TRUE;
         default:
@@ -1462,6 +1468,13 @@ static const u8 *const *GetChallengeItemDescriptions(const struct ChallengeMenuI
     if (Tcg_IsModeEnabled() && item->tcgDescriptions != NULL)
         return item->tcgDescriptions;
     return item->descriptions;
+}
+
+static const u8 *const *GetChallengeItemChoiceNames(const struct ChallengeMenuItem *item)
+{
+    if (Tcg_IsModeEnabled() && item->tcgChoiceNames != NULL)
+        return item->tcgChoiceNames;
+    return item->choiceNames;
 }
 
 static u8 GetVisibleItemOriginalIndex(u8 visibleIndex)
@@ -1737,39 +1750,43 @@ static void ChallengeMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
         return;
     }
 
-    if (item->numChoices == 0 || item->choiceNames == NULL)
-        return;
+    {
+        const u8 *const *choiceNames = GetChallengeItemChoiceNames(item);
 
-    if (sel >= item->numChoices)
-        sel = 0;
+        if (item->numChoices == 0 || choiceNames == NULL)
+            return;
 
-    switch (item->numChoices)
-    {
-    case 2:
-    {
-        int leftX = (sMenu->currentTab == TAB_MODE && original == ITEM_MODE_GAMEMODE) ? 74 : 104;
-        DrawChoices_Two(item->choiceNames, sel, y, active, leftX);
-        break;
-    }
-    case 3:
-        DrawChoices_Three(item->choiceNames, sel, y, active);
-        break;
-    case 4:
-        DrawChoices_Four(item->choiceNames, sel, y, active);
-        break;
-    case 5:
-        DrawChoices_Five(item->choiceNames, sel, y, active);
-        break;
-    case 6:
-        DrawChoices_Six(item->choiceNames, sel, y, active);
-        break;
-    default:
-    {
-        const u8 *choiceStr = item->choiceNames[sel];
-        u8 x = GetStringRightAlignXOffset(FONT_NORMAL, choiceStr, 198);
-        DrawRightSideChoiceText(choiceStr, x, y + 1, TRUE, active);
-        break;
-    }
+        if (sel >= item->numChoices)
+            sel = 0;
+
+        switch (item->numChoices)
+        {
+        case 2:
+        {
+            int leftX = (sMenu->currentTab == TAB_MODE && original == ITEM_MODE_GAMEMODE) ? 74 : 104;
+            DrawChoices_Two(choiceNames, sel, y, active, leftX);
+            break;
+        }
+        case 3:
+            DrawChoices_Three(choiceNames, sel, y, active);
+            break;
+        case 4:
+            DrawChoices_Four(choiceNames, sel, y, active);
+            break;
+        case 5:
+            DrawChoices_Five(choiceNames, sel, y, active);
+            break;
+        case 6:
+            DrawChoices_Six(choiceNames, sel, y, active);
+            break;
+        default:
+        {
+            const u8 *choiceStr = choiceNames[sel];
+            u8 x = GetStringRightAlignXOffset(FONT_NORMAL, choiceStr, 198);
+            DrawRightSideChoiceText(choiceStr, x, y + 1, TRUE, active);
+            break;
+        }
+        }
     }
 }
 
@@ -1861,16 +1878,18 @@ static void DrawTopBar(void)
     const u8 *tabName = sTabs[sMenu->currentTab].tabName;
     int width = GetStringWidth(FONT_SMALL, tabName, 0) / 2;
     int right = 240 - GetStringWidth(FONT_SMALL, sText_TopBar_Right, 0) - 5;
+    s8 firstVisibleTab = GetNextVisibleTab(0, +1);
+    s8 lastVisibleTab = GetNextVisibleTab(TAB_COUNT - 1, -1);
 
     FillWindowPixelBuffer(WIN_TOPBAR, PIXEL_FILL(15));
 
     AddTextPrinterParameterized3(WIN_TOPBAR, FONT_SMALL, 120 - width, 1, color, 0, tabName);
 
-    if (sMenu->currentTab > 0)
+    if (sMenu->currentTab > firstVisibleTab)
         AddTextPrinterParameterized3(WIN_TOPBAR, FONT_SMALL, 5, 1, color, 0, sText_TopBar_Left);
-    if (sMenu->currentTab < TAB_COUNT - 1)
+    if (sMenu->currentTab < lastVisibleTab)
         AddTextPrinterParameterized3(WIN_TOPBAR, FONT_SMALL, right, 1, color, 0, sText_TopBar_Right);
-    else if (sMenu->currentTab == TAB_COUNT - 1)
+    else if (sMenu->currentTab == lastVisibleTab)
         AddTextPrinterParameterized3(WIN_TOPBAR, FONT_SMALL, right, 1, color, 0, sText_TopBar_Save);
     if (!sIsInitialSetup)
     {
@@ -1972,7 +1991,7 @@ static void DrawConfirmWindowFrame(void)
 
 static void SwitchTab(u8 taskId, s8 direction)
 {
-    s8 newTab = sMenu->currentTab + direction;
+    s8 newTab = GetNextVisibleTab(sMenu->currentTab + direction, direction);
 
     if (newTab < 0 || newTab > TAB_COUNT)
         return;
@@ -2415,7 +2434,8 @@ void CB2_InitChallengeMenu(void)
         break;
     case 6:
         sMenu = AllocZeroed(sizeof(struct ChallengeMenuState));
-        sMenu->currentTab = TAB_MODE;
+        // TCG has no MODE tab; start the menu on FEATURES instead.
+        sMenu->currentTab = Tcg_IsModeEnabled() ? TAB_FEATURES : TAB_MODE;
         sMenu->arrowTaskId = TASK_NONE;
 
         {
@@ -2586,6 +2606,8 @@ void ChallengeMenu_SanitizeForTcg(void)
     cs->tx_Mode_Mints = 0;
     cs->optionStyle = 0;
     cs->genOneRecharge = 0;
+    // SURVIVE POISON is an RPG-only rule and must never affect TCG poison KO.
+    cs->tx_Mode_PoisonSurvive = 0;
 
     // FEATURES: SHINY CHANCE is a TCG-supported challenge setting; keep it
     // and sync it into the save's deterministic shiny ratio.

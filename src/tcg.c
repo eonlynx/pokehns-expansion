@@ -488,12 +488,15 @@ void TcgChallenge_ApplyNuzlockeLosses(void)
         u16 cardId = gTcgBattleState.knockedOutPlayerCards[i];
         const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
         u16 count;
+        u16 remaining;
 
         if (info == NULL || info->species == SPECIES_NONE)
             continue;
         count = TcgSave_GetCardCount(cardId);
-        if (count > 0)
-            TcgSave_SetCardCount(cardId, count - 1);
+        remaining = TcgChallenges_GetPostKnockOutCardCount(
+            count, cs->tx_Nuzlocke_Deletion != 0);
+        if (remaining != count)
+            TcgSave_SetCardCount(cardId, remaining);
     }
 }
 

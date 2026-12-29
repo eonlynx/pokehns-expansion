@@ -56,9 +56,13 @@ static const struct TcgCardInfo *TcgChallengeRandomPowerSource(
     u32 span = gTcgCardCount;
     u32 start;
 
+    // Randomizing ABILITIES swaps the Ability of cards that already have one;
+    // it must never grant an Ability to a card that was printed without one,
+    // so the card pool keeps the same proportion of Ability cards.
     if (info == NULL || !Tcg_IsModeEnabled()
      || !TcgChallengeSettings()->tx_Random_Abilities
-     || info->cardType > CARD_TYPE_POKEMON_STAGE2)
+     || info->cardType > CARD_TYPE_POKEMON_STAGE2
+     || info->pokemonPowerId == 0)
         return NULL;
 
     start = TcgChallenges_Hash(TcgChallenges_GetRandomizerSeed(),
@@ -588,4 +592,13 @@ u32 TcgChallenges_GetShopPriceMultiplier(void)
     if (setting >= ARRAY_COUNT(sMultipliers))
         return 1;
     return sMultipliers[setting];
+}
+
+// KO PENALTY: LOSE 1 removes one owned copy of each KO'd card, while
+// LOSE ALL removes every owned copy of that card from the collection.
+u16 TcgChallenges_GetPostKnockOutCardCount(u16 currentCount, bool8 loseAllCopies)
+{
+    if (currentCount == 0 || loseAllCopies)
+        return 0;
+    return currentCount - 1;
 }

@@ -197,11 +197,17 @@ const struct TcgCardInfo *GetTcgCardInfo(u16 cardId)
         info->species = SPECIES_IVYSAUR;
         info->preEvoSpecies = SPECIES_BULBASAUR;
         info->energyType = ENERGY_GRASS;
+        info->pokemonPowerId = 1;
+        info->powerName = (const u8 *)"Stub Ability A";
+        info->powerDescription = (const u8 *)"Stub.";
         break;
     case CARD_DARK_GOLBAT:
         info->cardType = CARD_TYPE_POKEMON_STAGE1;
         info->species = SPECIES_GOLBAT;
         info->energyType = ENERGY_GRASS;
+        info->pokemonPowerId = 6;
+        info->powerName = (const u8 *)"Stub Ability B";
+        info->powerDescription = (const u8 *)"Stub.";
         break;
     case CARD_NIDORAN_F_LV12:
         info->cardType = CARD_TYPE_POKEMON_BASIC;
@@ -7420,6 +7426,51 @@ static void TestTcgChallengeRulesInHost(void)
     Check(weaknessA == weaknessB && weaknessA < NUM_ENERGY_TYPES,
           "randomized card weakness is deterministic per card ID and stays in range");
 
+    {
+        u16 id;
+        u16 baseAbilityCards = 0;
+        u16 randomizedAbilityCards = 0;
+        bool8 grantedAbility = FALSE;
+        bool8 deterministic = TRUE;
+
+        cs->tx_Random_Abilities = 1;
+        for (id = 1; id <= gTcgCardCount; id++)
+        {
+            struct TcgCardInfo local = *GetTcgCardInfo(id);
+            u16 basePower = local.pokemonPowerId;
+            u16 randomizedPower = TcgChallenges_GetCardPowerId(&local);
+            u16 randomizedPowerAgain = TcgChallenges_GetCardPowerId(&local);
+
+            if (basePower != 0)
+            {
+                baseAbilityCards++;
+                if (randomizedPower == 0)
+                    deterministic = FALSE;
+            }
+            else if (randomizedPower != 0)
+            {
+                grantedAbility = TRUE;
+            }
+            if (randomizedPower != 0)
+                randomizedAbilityCards++;
+            if (randomizedPower != randomizedPowerAgain)
+                deterministic = FALSE;
+        }
+        Check(baseAbilityCards > 0
+           && randomizedAbilityCards == baseAbilityCards
+           && !grantedAbility,
+              "randomized ABILITIES keep the same proportion of Ability cards and never grant Abilities to cards without one");
+        Check(deterministic,
+              "randomized ABILITIES stay deterministic per card ID and only swap abilities among Ability cards");
+        Check(TcgChallenges_GetPostKnockOutCardCount(3, FALSE) == 2
+           && TcgChallenges_GetPostKnockOutCardCount(1, FALSE) == 0
+           && TcgChallenges_GetPostKnockOutCardCount(0, FALSE) == 0
+           && TcgChallenges_GetPostKnockOutCardCount(3, TRUE) == 0
+           && TcgChallenges_GetPostKnockOutCardCount(1, TRUE) == 0,
+              "KO PENALTY LOSE 1 removes one copy per KO while LOSE ALL removes every copy");
+        cs->tx_Random_Abilities = 0;
+    }
+
     memset(&info, 0, sizeof(info));
     info.cardType = CARD_TYPE_POKEMON_STAGE2;
     cs->tx_Challenges_EvoLimit = 1;
@@ -7820,18 +7871,38 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
     char *playerSrc = ReadSourceFile("src/battle_controller_player.c");
     char *itemDataSrc = ReadSourceFile("src/data/items.h");
     char *tcgCardDataSrc = ReadSourceFile("src/data/tcg_cards.h");
+    char *tcgChallengesSrc = ReadSourceFile("src/tcg_challenges.c");
+    char *battleEndTurnSrc = ReadSourceFile("src/battle_end_turn.c");
+    char *fieldPoisonSrc = ReadSourceFile("src/field_poison.c");
 
     Check(tcgSrc != NULL && menuSrc != NULL && storySrc != NULL
        && mainSrc != NULL && commandsSrc != NULL && scriptSrc != NULL
        && itemSrc != NULL && playerSrc != NULL
-       && itemDataSrc != NULL && tcgCardDataSrc != NULL,
+       && itemDataSrc != NULL && tcgCardDataSrc != NULL
+       && tcgChallengesSrc != NULL && battleEndTurnSrc != NULL
+       && fieldPoisonSrc != NULL,
           "TCG challenge integration sources are readable by the host harness");
 
     if (tcgSrc != NULL)
     {
         Check(strstr(tcgSrc, "void TcgChallenge_ApplyNuzlockeLosses(void)") != NULL
-           && strstr(tcgSrc, "void TcgChallenge_ApplyMirrorThief(void)") != NULL,
-              "TCG-only Nuzlocke loss and Mirror Thief hooks are implemented");
+           && strstr(tcgSrc, "void TcgChallenge_ApplyMirrorThief(void)") != NULL
+           && strstr(tcgSrc,
+               "        remaining = TcgChallenges_GetPostKnockOutCardCount(\n"
+               "            count, cs->tx_Nuzlocke_Deletion != 0);\n") != NULL
+           && strstr(tcgChallengesSrc,
+               "u16 TcgChallenges_GetPostKnockOutCardCount(u16 currentCount, bool8 loseAllCopies)\n"
+               "{\n"
+               "    if (currentCount == 0 || loseAllCopies)\n"
+               "        return 0;\n"
+               "    return currentCount - 1;\n"
+               "}") != NULL,
+              "TCG Nuzlocke KO penalties distinguish LOSE 1 from LOSE ALL, and Mirror Thief is implemented");
+        Check(strstr(tcgChallengesSrc,
+               "     || info->cardType > CARD_TYPE_POKEMON_STAGE2\n"
+               "     || info->pokemonPowerId == 0)\n"
+               "        return NULL;") != NULL,
+              "ABILITIES randomization only swaps Abilities on cards that already have one");
         Check(strstr(tcgSrc,
             "    if (Tcg_IsModeEnabled()\n"
             "     && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)\n"
@@ -7872,20 +7943,55 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
     {
         Check(strstr(menuSrc, "static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)\n{\n    if (!Tcg_IsModeEnabled())\n        return FALSE;") != NULL
            && strstr(menuSrc, "case ITEM_MODE_GEN_ONE_RECHARGE:\n            return TRUE;") != NULL
+           && strstr(menuSrc, "case ITEM_MODE_SURVIVE_POISON:\n        case ITEM_MODE_GEN_ONE_RECHARGE:\n            return TRUE;") != NULL
            && strstr(menuSrc, "case ITEM_DIFFICULTY_LESS_ESCAPES:\n            return TRUE;") == NULL
            && strstr(menuSrc, "return itemIndex == ITEM_CHALLENGES_BST_EQUALIZER;") != NULL
            && strstr(menuSrc, "return itemIndex == ITEM_FEATURES_SHINY_CHANCE;") == NULL
            && strstr(menuSrc, ".tcgDescriptions = sDescTcg_ShinyChance,") != NULL
-           && strstr(menuSrc, ".tcgDescriptions = sDescTcg_LessEscapes,") != NULL,
-              "TCG mode hides exactly the unsupported challenge rows, keeps SHINY CHANCE and LESS ESCAPES visible with TCG wording");
+           && strstr(menuSrc, ".tcgDescriptions = sDescTcg_LessEscapes,") != NULL
+           && strstr(menuSrc, "sDescTcg_SurvivePoison") == NULL
+           && strstr(menuSrc, ".tcgDescriptions = sDescTcg_OneType,") == NULL,
+              "TCG mode hides the MODE tab and other unsupported rows, keeps SHINY CHANCE, LESS ESCAPES and vanilla ONE TYPE wording");
+        Check(strstr(menuSrc,
+               "static bool8 IsChallengeTabHiddenInTcg(u8 tab)\n"
+               "{\n"
+               "    return Tcg_IsModeEnabled() && tab == TAB_MODE;\n"
+               "}\n") != NULL
+           && strstr(menuSrc,
+               "static s8 GetNextVisibleTab(s8 tab, s8 direction)\n"
+               "{\n"
+               "    while (tab >= 0 && tab < TAB_COUNT && IsChallengeTabHiddenInTcg((u8)tab))\n"
+               "        tab += direction;\n"
+               "    return tab;\n"
+               "}") != NULL
+           && strstr(menuSrc, "sMenu->currentTab = Tcg_IsModeEnabled() ? TAB_FEATURES : TAB_MODE;") != NULL
+           && strstr(menuSrc, "s8 newTab = GetNextVisibleTab(sMenu->currentTab + direction, direction);") != NULL,
+              "TCG mode removes the MODE tab, starts on FEATURES and skips hidden tabs while navigating");
         Check(strstr(menuSrc, ".tcgName      = COMPOUND_STRING(\"PRIZE LIMIT\"),") != NULL
+           && strstr(menuSrc, ".tcgName      = COMPOUND_STRING(\"KO PENALTY\"),") != NULL
+           && strstr(menuSrc, ".tcgChoiceNames  = sChoicesTcg_NuzlockeFainting,") != NULL
+           && strstr(menuSrc, "COMPOUND_STRING(\"LOSE 1\"),\n    COMPOUND_STRING(\"LOSE ALL\"),") != NULL
            && strstr(menuSrc, ".tcgName      = COMPOUND_STRING(\"POWERS\"),") == NULL
            && strstr(menuSrc, "COMPOUND_STRING(\"ABILITIES\"),") != NULL
            && strstr(menuSrc, "sDescTcg_MirrorThief[]") != NULL,
-              "TCG mode provides mode-specific names and descriptions while keeping the ABILITIES label");
+              "TCG mode provides mode-specific names and choices, distinct KO penalties, and keeps the ABILITIES label");
+        Check(strstr(menuSrc, "sDescTcg_ItemPlayer[] = {\n    COMPOUND_STRING(\"The player can use battle items.\"),") != NULL
+           && strstr(menuSrc, "You can play Item cards.") == NULL
+           && strstr(menuSrc, "sDescTcg_RandomAbilities[] = {\n    COMPOUND_STRING(\"Card Abilities stay as printed.\"),\n    COMPOUND_STRING(\"Randomize Abilities on cards that\\nhave one.\"),") != NULL,
+              "TCG challenge wording stays close to the non-TCG text and ABILITIES explains that only Ability cards are randomized");
         Check(strstr(menuSrc, "void ChallengeMenu_SanitizeForTcg(void)") != NULL
-           && strstr(menuSrc, "if (Tcg_IsModeEnabled())\n        ChallengeMenu_SanitizeForTcg();") != NULL,
-              "hidden RPG-only options are sanitized both at TCG activation and after a TCG menu save");
+           && strstr(menuSrc, "if (Tcg_IsModeEnabled())\n        ChallengeMenu_SanitizeForTcg();") != NULL
+           && strstr(menuSrc, "    // SURVIVE POISON is an RPG-only rule and must never affect TCG poison KO.\n    cs->tx_Mode_PoisonSurvive = 0;") != NULL,
+              "hidden RPG-only options, including SURVIVE POISON, are sanitized at TCG activation and after a TCG menu save");
+        Check(battleEndTurnSrc != NULL
+           && strstr(battleEndTurnSrc, "tx_Mode_PoisonSurvive") == NULL
+           && strstr(fieldPoisonSrc,
+               "static bool32 IsSurvivePoisonActive(void)\n"
+               "{\n"
+               "    return !Tcg_IsModeEnabled()\n"
+               "        && gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive != 0;\n"
+               "}") != NULL,
+              "SURVIVE POISON is ignored in TCG battle and overworld poison handling");
     }
 
     if (storySrc != NULL)
@@ -7949,6 +8055,9 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
     free(playerSrc);
     free(itemDataSrc);
     free(tcgCardDataSrc);
+    free(tcgChallengesSrc);
+    free(battleEndTurnSrc);
+    free(fieldPoisonSrc);
 }
 
 int main(void)

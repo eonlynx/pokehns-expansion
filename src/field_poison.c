@@ -20,6 +20,13 @@
 #include "constants/party_menu.h"
 #include "save.h"
 #include "nuzlocke.h"
+#include "tcg.h"
+
+static bool32 IsSurvivePoisonActive(void)
+{
+    return !Tcg_IsModeEnabled()
+        && gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive != 0;
+}
 
 static bool32 IsMonValidSpecies(struct Pokemon *pokemon)
 {
@@ -48,7 +55,7 @@ static void FaintFromFieldPoison(u8 partyIdx)
     struct Pokemon *pokemon = &gPlayerParty[partyIdx];
     u32 status = STATUS1_NONE;
 
-    if (gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive == 0)
+    if (!IsSurvivePoisonActive())
         AdjustFriendship(pokemon, FRIENDSHIP_EVENT_FAINT_FIELD_PSN);
 
     SetMonData(pokemon, MON_DATA_STATUS, &status);
@@ -61,7 +68,7 @@ static void FaintFromFieldPoison(u8 partyIdx)
 static bool32 MonFaintedFromPoison(u8 partyIdx)
 {
     struct Pokemon *pokemon = &gPlayerParty[partyIdx];
-    u32 threshold = (gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive == 0) ? 0 : 1;
+    u32 threshold = IsSurvivePoisonActive() ? 1 : 0;
     if (IsMonValidSpecies(pokemon) && GetMonData(pokemon, MON_DATA_HP) == threshold && GetAilmentFromStatus(GetMonData(pokemon, MON_DATA_STATUS)) == AILMENT_PSN)
         return TRUE;
 
@@ -82,7 +89,7 @@ static void Task_TryFieldPoisonWhiteOut(u8 taskId)
             if (MonFaintedFromPoison(tPartyIdx))
             {
                 FaintFromFieldPoison(tPartyIdx);
-                if (gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive == 0)
+                if (!IsSurvivePoisonActive())
                     ShowFieldMessage(gText_PkmnFainted_FldPsn);
                 else
                     ShowFieldMessage(gText_PkmnSurvived_FldPsn);
@@ -144,12 +151,12 @@ s32 DoPoisonFieldEffect(void)
         {
             // Apply poison damage
             hp = GetMonData(pokemon, MON_DATA_HP);
-            if (gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive == 0 && (hp == 0 || --hp == 0))
+            if (!IsSurvivePoisonActive() && (hp == 0 || --hp == 0))
             {
                 TryFormChange(&gPlayerParty[i], FORM_CHANGE_FAINT);
                 numFainted++;
             }
-            else if (gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive == 1 && (hp == 1 || --hp == 1))
+            else if (IsSurvivePoisonActive() && (hp == 1 || --hp == 1))
                 numFainted++;
 
             SetMonData(pokemon, MON_DATA_HP, &hp);

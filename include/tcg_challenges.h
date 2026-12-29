@@ -53,5 +53,6 @@ bool8 TcgChallenges_CanUseTrainerItem(u8 side, const struct TcgCardInfo *info);
 
 u8 TcgChallenges_GetPrizeTargetCap(void);
 u32 TcgChallenges_GetShopPriceMultiplier(void);
+u16 TcgChallenges_GetPostKnockOutCardCount(u16 currentCount, bool8 loseAllCopies);
 
 #endif // GUARD_TCG_CHALLENGES_H
