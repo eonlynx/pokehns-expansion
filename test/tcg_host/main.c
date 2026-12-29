@@ -7038,6 +7038,87 @@ static void TestTcgSafariAndWildFleeInHost(void)
     free(itemIcons);
 }
 
+static void TestTcgItemIconMappingInHost(void)
+{
+    char *items = ReadSourceFile("src/data/items.h");
+    char *vanillaItems = ReadSourceFile("src/data/vanilla_items.h");
+    char *updater = ReadSourceFile("tools/update_moves_and_items.py");
+    char *audit = ReadSourceFile("tools/audit_tcg_data.py");
+    char *cardIcons = ReadSourceFile("src/tcg_card_icons.c");
+    char *itemIcons = ReadSourceFile("src/item_menu_icons.c");
+
+    Check(items != NULL && vanillaItems != NULL && updater != NULL
+       && audit != NULL && cardIcons != NULL && itemIcons != NULL,
+          "TCG item icon mapping sources are readable by the host harness");
+
+    if (items != NULL && vanillaItems != NULL)
+    {
+        Check(strstr(vanillaItems,
+            "    [ITEM_SUPER_POTION] =\n"
+            "        {\n"
+            "            .name = ITEM_NAME(\"SUPER POTION\"),\n") != NULL
+           && strstr(vanillaItems, ".iconPic = gItemIcon_Potion,\n            .iconPalette = gItemIconPalette_SuperPotion,") != NULL
+           && strstr(items,
+            "        .effect = gItemEffect_SuperPotion,\n"
+            "        .flingPower = 30,\n"
+            "        .iconPic = gItemIcon_Potion,\n"
+            "        .iconPalette = gItemIconPalette_SuperPotion,") != NULL,
+              "Super Potion reuses the Potion iconPic with its own Super Potion palette instead of the Full Restore bottle");
+        Check(strstr(vanillaItems, ".iconPic = gItemIcon_LargePotion,\n            .iconPalette = gItemIconPalette_FullRestore,") != NULL
+           && strstr(items,
+            "        .effect = gItemEffect_FullRestore,\n"
+            "        .flingPower = 30,\n"
+            "        .iconPic = gItemIcon_LargePotion,\n"
+            "        .iconPalette = gItemIconPalette_FullRestore,") != NULL,
+              "Pokemon Center/Full Restore keeps the LargePotion icon with the Full Restore palette");
+        Check(strstr(items,
+            "        .effect = gItemEffect_MaxPotion,\n"
+            "        .flingPower = 30,\n"
+            "        .iconPic = gItemIcon_LargePotion,\n"
+            "        .iconPalette = gItemIconPalette_MaxPotion,") != NULL,
+              "Max Potion keeps the LargePotion icon with its own Max Potion palette");
+        Check(strstr(vanillaItems, ".iconPic = gItemIcon_BattleStatItem,\n            .iconPalette = gItemIconPalette_XDefend,") != NULL
+           && strstr(items,
+            "        .effect = gItemEffect_XDefense,\n"
+            "        .flingPower = 30,\n"
+            "        .iconPic = gItemIcon_BattleStatItem,\n"
+            "        .iconPalette = gItemIconPalette_XDefend,") != NULL,
+              "Defender reuses the Battle Stat Item iconPic with the X Defend palette instead of Protector");
+        Check(strstr(items, ".name = ITEM_NAME(\"REPEL\"),") != NULL
+           && strstr(items, ".iconPic = gItemIcon_Repel,\n        .iconPalette = gItemIconPalette_SuperRepel,") != NULL,
+              "Restored field items keep vanilla indentation and metadata for exact generator parsing");
+    }
+
+    if (updater != NULL)
+    {
+        Check(strstr(updater, "unique_icon_overrides") == NULL
+           && strstr(updater, "Sharing an iconPic\n    # with a different palette is valid and required") != NULL,
+              "the item/TGC synchronizer preserves vanilla iconPic/iconPalette instead of forcing unique icon pictures");
+    }
+
+    if (audit != NULL)
+    {
+        Check(strstr(audit, "Distinct Trainer cards may share an iconPic when their iconPalette\n        # differs") != NULL
+           && strstr(audit, "Expected one unique equivalent item per Trainer") != NULL,
+              "the TCG audit requires unique equivalent item matches, not unique icon pictures");
+    }
+
+    if (cardIcons != NULL && itemIcons != NULL)
+    {
+        Check(strstr(cardIcons, "pal = GetItemIconPalette(itemId);") != NULL
+           && strstr(cardIcons, "TcgCardIcon_RemapItemIconToSharedPalette(itemId, iconBuffer);") != NULL
+           && strstr(itemIcons, "iconSpriteId = AddItemIconSprite(id + TAG_ITEM_ICON, id + TAG_ITEM_ICON, iconItem);") != NULL,
+              "shared-icon items keep distinct palettes in both card sprites and bag icons");
+    }
+
+    free(items);
+    free(vanillaItems);
+    free(updater);
+    free(audit);
+    free(cardIcons);
+    free(itemIcons);
+}
+
 static void TestTcgChallengeRulesInHost(void)
 {
     struct SaveBlock3 saved = sSaveBlock3;
@@ -7383,6 +7464,7 @@ int main(void)
     RUN_TEST(TestTcgBinderSortAndMoveInHost);
     RUN_TEST(TestNonTcgIsolationRegressionsInHost);
     RUN_TEST(TestTcgSafariAndWildFleeInHost);
+    RUN_TEST(TestTcgItemIconMappingInHost);
     RUN_TEST(TestTcgChallengeRulesInHost);
     RUN_TEST(TestTcgChallengeIntegrationIsolationInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);

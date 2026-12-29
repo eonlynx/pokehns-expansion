@@ -256,14 +256,11 @@ def update_items_content(items_content, use_tcg_pockets):
         pocket = 'POCKET_BINDER_TRAINER'
         trainer_item_map[item_const] = (disp_name[:19], pocket, ctype, desc_str)
 
-    # Ensure 100% unique 1-to-1 iconPic across Trainer items when overrides are needed.
-    unique_icon_overrides = {
-        'ITEM_SUPER_POTION': ('gItemIcon_LargePotion', 'gItemIconPalette_SuperPotion'),
-        'ITEM_FULL_RESTORE': ('gItemIcon_PowderJar', 'gItemIconPalette_PowderJar'),
-        'ITEM_X_DEFENSE': ('gItemIcon_Protector', 'gItemIconPalette_Protector'),
-        'ITEM_ENERGY_POWDER': ('gItemIcon_AbilityCapsule', 'gItemIconPalette_AbilityCapsule'),
-    }
-
+    # Trainer items keep their vanilla iconPic/iconPalette. Sharing an iconPic
+    # with a different palette is valid and required (for example Potion and
+    # Super Potion both use gItemIcon_Potion, and X Attack and X Defense both
+    # use gItemIcon_BattleStatItem); never override icons merely to make them
+    # unique per Trainer card.
     blocks = re.findall(r'(\[(ITEM_[A-Za-z0-9_]+)\]\s*=\s*\{([\s\S]*?)\n    \},)', items_content)
     report = []
     changed = 0
@@ -301,11 +298,6 @@ def update_items_content(items_content, use_tcg_pockets):
                                       f'.pocket = {new_pocket},', new_body)
                 else:
                     new_pocket = current_pocket
-            if item_const in unique_icon_overrides:
-                ic_pic, ic_pal = unique_icon_overrides[item_const]
-                new_body = re.sub(r'\.iconPic\s*=\s*[A-Za-z0-9_]+,', f'.iconPic = {ic_pic},', new_body)
-                new_body = re.sub(r'\.iconPalette\s*=\s*[A-Za-z0-9_]+,',
-                                  f'.iconPalette = {ic_pal},', new_body)
             new_block = f'[{item_const}] =\n    {{{new_body}\n    }},'
             if new_block != full_block:
                 changed += 1

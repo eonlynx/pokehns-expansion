@@ -188,18 +188,21 @@ def check_cards(cards, item_pockets):
         trainer_count += 1
         item = card["equivItem"]
         if item in (None, "ITEM_NONE"):
-            error(f"Trainer {cid} has no icon item (equivItemId)")
+            error(f"Trainer {cid} has no equivalent item (equivItemId)")
             continue
         if item in trainer_items:
-            error(f"Trainer {cid} reuses icon {item} from Trainer {trainer_items[item]}")
+            error(f"Trainer {cid} reuses equivalent item {item} from Trainer {trainer_items[item]}")
         pocket = item_pockets.get(item)
         if pocket in ("POCKET_POKE_BALLS", "POCKET_KEY_ITEMS", "POCKET_TM_HM"):
             error(f"Trainer {cid} uses forbidden FireRed pocket icon {item} ({pocket})")
+        # Distinct Trainer cards may share an iconPic when their iconPalette
+        # differs (e.g. Potion/Super Potion, X Attack/X Defense); only the
+        # vanilla item match (equivItemId) must stay 1:1.
         trainer_items[item] = cid
     if trainer_count != 48:
         error(f"Expected 48 Trainer cards, found {trainer_count}")
     if len(trainer_items) != trainer_count:
-        error(f"Expected one unique icon per Trainer, found {len(trainer_items)} for {trainer_count}")
+        error(f"Expected one unique equivalent item per Trainer, found {len(trainer_items)} for {trainer_count}")
 
 
 def check_moves(cards, moves):
