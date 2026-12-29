@@ -588,7 +588,9 @@ static const u8 sText_TcgBasicForActive[] = _("Only Basic Pokémon can\nbe chose
 static const u8 sText_TcgCannotPlayCard[] = _("Cannot play this card\nright now!");
 static const u8 sText_TcgSupporterKind[] = _("SUPPORTER");
 static const u8 sText_TcgItemKind[] = _("ITEM");
-static const u8 sText_TcgPokemonKind[] = _("POKéMON");
+static const u8 sText_TcgBasicKind[] = _("BASIC {PKMN}");
+static const u8 sText_TcgStage1Kind[] = _("STAGE 1 {PKMN}");
+static const u8 sText_TcgStage2Kind[] = _("STAGE 2 {PKMN}");
 static const u8 sText_TcgHpPrefix[] = _("HP ");
 static const u8 sText_TcgCardFallback[] = _("Card");
 static const u8 sText_TcgHandChooseCard[] = _("Choose a card.");
@@ -3050,6 +3052,18 @@ static void DisplayTcgCardKind(u8 windowId, const u8 *str, u8 y, u8 rightEdge)
     AddTextPrinterParameterized3(windowId, FONT_SMALL, x, y, sFontColorTable[0], 0, str);
 }
 
+static const u8 *GetTcgCardKindText(const struct TcgCardInfo *info, u8 isPokemon)
+{
+    if (!isPokemon)
+        return (info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+            ? sText_TcgSupporterKind : sText_TcgItemKind;
+    if (info->cardType == CARD_TYPE_POKEMON_STAGE2)
+        return sText_TcgStage2Kind;
+    if (info->cardType == CARD_TYPE_POKEMON_STAGE1)
+        return sText_TcgStage1Kind;
+    return sText_TcgBasicKind;
+}
+
 static void DisplayPartyPokemonBarDetailToFit(u8 windowId, const u8 *str, u8 color, const u8 *align, u32 width)
 {
     AddTextPrinterParameterized3(windowId, GetFontIdToFit(str, FONT_SMALL, 0, width), align[0], align[1], sFontColorTable[color], 0, str);
@@ -3110,10 +3124,7 @@ static void DisplayTcgHandCardData(u8 slot)
     TcgFormatCardCode(cardId, code);
     DisplayPartyPokemonBarDetail(menuBox->windowId, code, 0,
         &menuBox->infoRects->dimensions[4]);
-    DisplayTcgCardKind(menuBox->windowId,
-        isPokemon ? sText_TcgPokemonKind
-                  : ((info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
-                     ? sText_TcgSupporterKind : sText_TcgItemKind),
+    DisplayTcgCardKind(menuBox->windowId, GetTcgCardKindText(info, isPokemon),
         menuBox->infoRects->dimensions[13], rightEdge);
     CopyWindowToVram(menuBox->windowId, COPYWIN_GFX);
 }
