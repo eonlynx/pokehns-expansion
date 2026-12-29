@@ -7408,6 +7408,22 @@ static void TestTcgChallengeRulesInHost(void)
         cs->tx_Random_Type = 0;
     }
 
+    {
+        const struct TcgAttackCost *cost0;
+        const struct TcgAttackCost *cost1;
+
+        cs->tx_Random_Type = 0;
+        cs->tx_Random_Moves = 0;
+        cost0 = TcgChallenges_GetAttackCost(bulbasaur, 0);
+        cost1 = TcgChallenges_GetAttackCost(bulbasaur, 1);
+        Check(cost0 == &bulbasaur->move1Cost
+           && cost1 == &bulbasaur->move2Cost
+           && cost0 != NULL && cost1 != NULL
+           && cost0->energyCount[ENERGY_COLORLESS] == bulbasaur->move1Cost.energyCount[ENERGY_COLORLESS]
+           && cost1->energyCount[ENERGY_GRASS] == bulbasaur->move2Cost.energyCount[ENERGY_GRASS],
+              "unedited attack costs return the card's persistent cost instead of a dangling stack copy");
+    }
+
     TcgMode_SetEnabled(FALSE);
     cs->tx_Random_Type = 1;
     Check(TcgChallenges_GetCardEnergyType(bulbasaur) == bulbasaur->energyType,
