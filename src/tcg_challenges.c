@@ -371,11 +371,52 @@ const u8 *TcgChallenges_GetAttackDescription(const struct TcgCardInfo *info, u8 
 static EWRAM_DATA struct TcgAttackCost sTcgAdjustedAttackCosts[TCG_ADJUSTED_COST_SLOTS];
 static u8 sTcgAdjustedCostCursor;
 
+// Retype only ONE non-Colorless energy type in a randomized attack cost:
+// prefer the source card's printed type (the attack's affinity), otherwise the
+// first non-Colorless energy present. Any secondary non-Colorless requirement
+// is preserved. Colorless costs are always preserved.
+static void TcgChallengeAdjustAttackCost(const struct TcgAttackCost *raw,
+                                         u8 targetType, u8 affinityType,
+                                         struct TcgAttackCost *out)
+{
+    u8 replaceType = 0xFF;
+    u8 firstType = 0xFF;
+    u8 distinct = 0;
+
+    *out = *raw;
+    if (targetType >= NUM_ENERGY_TYPES)
+        targetType = ENERGY_COLORLESS;
+
+    for (u8 t = 0; t < NUM_ENERGY_TYPES; t++)
+    {
+        if (t == ENERGY_COLORLESS || raw->energyCount[t] == 0)
+            continue;
+        if (firstType == 0xFF)
+            firstType = t;
+        if (t == affinityType)
+            replaceType = t;
+        distinct++;
+    }
+    if (distinct == 0)
+        return;
+    if (replaceType == 0xFF)
+        replaceType = firstType;
+    if (replaceType == targetType)
+        return;
+
+    out->energyCount[replaceType] = 0;
+    out->energyCount[targetType] += raw->energyCount[replaceType];
+}
+
 void TcgChallenges_GetAttackCostValue(const struct TcgCardInfo *info, u8 slot,
                                       struct TcgAttackCost *out)
 {
     struct TcgAttackCost zero = {0};
-    u8 targetType = TcgChallenges_GetCardEnergyType(info);
+    struct TcgCardInfo targetCopy;
+    const struct TcgCardInfo *target;
+    u8 targetType;
+    u8 affinityType;
+    bool8 randomMoves;
     bool8 adjust;
     u8 sourceSlot = slot;
     const struct TcgCardInfo *source;
@@ -388,10 +429,13 @@ void TcgChallenges_GetAttackCostValue(const struct TcgCardInfo *info, u8 slot,
         *out = zero;
         return;
     }
+    targetCopy = *info;
+    target = &targetCopy;
+    targetType = TcgChallenges_GetCardEnergyType(target);
+    randomMoves = Tcg_IsModeEnabled() && TcgChallengeSettings()->tx_Random_Moves;
     adjust = Tcg_IsModeEnabled()
-          && (TcgChallengeSettings()->tx_Random_Moves
-           || targetType != info->energyType);
-    source = TcgChallengeAttackInfo(info, slot, &sourceSlot);
+          && (randomMoves || targetType != target->energyType);
+    source = TcgChallengeAttackInfo(target, slot, &sourceSlot);
     raw = (source != NULL)
         ? ((sourceSlot == 0) ? &source->move1Cost : &source->move2Cost)
         : NULL;
@@ -405,21 +449,22 @@ void TcgChallenges_GetAttackCostValue(const struct TcgCardInfo *info, u8 slot,
         *out = *raw;
         return;
     }
-    if (targetType >= NUM_ENERGY_TYPES)
-        targetType = ENERGY_COLORLESS;
 
-    *out = zero;
-    out->energyCount[ENERGY_COLORLESS] = raw->energyCount[ENERGY_COLORLESS];
-    for (u8 t = 0; t < NUM_ENERGY_TYPES; t++)
-    {
-        if (t != ENERGY_COLORLESS)
-            out->energyCount[targetType] += raw->energyCount[t];
-    }
+    // With a swapped attack, the attack's original card type is its affinity.
+    // Without a move swap, the card's own printed type is the affinity.
+    affinityType = (randomMoves && source != NULL)
+        ? source->energyType : target->energyType;
+    TcgChallengeAdjustAttackCost(raw, targetType, affinityType, out);
 }
 
 const struct TcgAttackCost *TcgChallenges_GetAttackCost(const struct TcgCardInfo *info, u8 slot)
 {
     struct TcgAttackCost *buffer;
+    struct TcgCardInfo targetCopy;
+    const struct TcgCardInfo *target;
+    u8 targetType;
+    u8 affinityType;
+    bool8 randomMoves;
     bool8 needsAdjust;
     u8 sourceSlot = slot;
     const struct TcgCardInfo *source;
@@ -427,19 +472,24 @@ const struct TcgAttackCost *TcgChallenges_GetAttackCost(const struct TcgCardInfo
 
     if (info == NULL)
         return NULL;
+    targetCopy = *info;
+    target = &targetCopy;
+    targetType = TcgChallenges_GetCardEnergyType(target);
+    randomMoves = Tcg_IsModeEnabled() && TcgChallengeSettings()->tx_Random_Moves;
     needsAdjust = Tcg_IsModeEnabled()
-        && (TcgChallengeSettings()->tx_Random_Moves
-         || TcgChallenges_GetCardEnergyType(info) != info->energyType);
-    source = TcgChallengeAttackInfo(info, slot, &sourceSlot);
+        && (randomMoves || targetType != target->energyType);
+    source = TcgChallengeAttackInfo(target, slot, &sourceSlot);
     if (source == NULL)
         return NULL;
     raw = (sourceSlot == 0) ? &source->move1Cost : &source->move2Cost;
     if (!needsAdjust)
         return raw;
 
+    affinityType = (randomMoves && source != NULL)
+        ? source->energyType : target->energyType;
     buffer = &sTcgAdjustedAttackCosts[sTcgAdjustedCostCursor];
     sTcgAdjustedCostCursor = (sTcgAdjustedCostCursor + 1) % TCG_ADJUSTED_COST_SLOTS;
-    TcgChallenges_GetAttackCostValue(info, slot, buffer);
+    TcgChallengeAdjustAttackCost(raw, targetType, affinityType, buffer);
     return buffer;
 }
 

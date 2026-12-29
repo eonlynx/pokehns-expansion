@@ -7013,6 +7013,28 @@ static void TestTcgChallengeRulesInHost(void)
                && cost.energyCount[ENERGY_COLORLESS] == 1,
                   "randomized card type retypes non-Colorless attack costs while preserving Colorless");
         }
+
+        // Multi-type cost: the card's original type is the one replaced;
+        // any secondary non-Colorless requirement must survive.
+        memset(&basic.move1Cost, 0, sizeof(basic.move1Cost));
+        basic.energyType = ENERGY_FIRE;
+        basic.move1Cost.energyCount[ENERGY_FIRE] = 1;
+        basic.move1Cost.energyCount[ENERGY_WATER] = 1;
+        basic.move1Cost.energyCount[ENERGY_COLORLESS] = 1;
+        {
+            u8 targetType = TcgChallenges_GetCardEnergyType(&basic);
+            u8 nonColorless = 0;
+
+            TcgChallenges_GetAttackCostValue(&basic, 0, &cost);
+            for (u8 t = 0; t < NUM_ENERGY_TYPES; t++)
+                if (t != ENERGY_COLORLESS)
+                    nonColorless += cost.energyCount[t];
+            Check(targetType < NUM_ENERGY_TYPES
+               && nonColorless == 2
+               && cost.energyCount[ENERGY_COLORLESS] == 1
+               && cost.energyCount[ENERGY_WATER] == (targetType == ENERGY_WATER ? 2 : 1),
+                  "multi-type attack costs retype only the card's own type and keep other non-Colorless costs");
+        }
         cs->tx_Random_Type = 0;
     }
 
