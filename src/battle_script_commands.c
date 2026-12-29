@@ -11275,6 +11275,49 @@ static void Cmd_handleballthrow(void)
 static void Cmd_givecaughtmon(void)
 {
     CMD_ARGS(const u8 *passInstr);
+
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
+    {
+        // TCG Pocket stores captured cards in the collection, never in
+        // gPlayerParty or the RPG PC boxes. Handle the capture before the
+        // vanilla party-full/swap-to-PC state machine so no state can touch
+        // the overworld party. This also covers Safari battles, which keep
+        // vanilla Safari rules while TCG mode is enabled.
+        struct Pokemon *caughtMon = GetBattlerMon(GetCatchingBattler());
+        u16 cardId = GetMonCardId(caughtMon);
+        if (cardId == 0)
+        {
+            for (u16 c = 1; c <= gTcgCardCount; c++)
+            {
+                if (gTcgCards[c].species == GetMonData(caughtMon, MON_DATA_SPECIES))
+                {
+                    cardId = c;
+                    break;
+                }
+            }
+        }
+        if (cardId != 0)
+            AddCardToBag(cardId, 1);
+
+        enum Item heldItem = GetMonData(caughtMon, MON_DATA_HELD_ITEM);
+        if (heldItem != ITEM_NONE)
+        {
+            u16 zeroItem = ITEM_NONE;
+            SetMonData(caughtMon, MON_DATA_HELD_ITEM, &zeroItem);
+            AddBagItem(heldItem, 1);
+            CopyItemName(heldItem, gStringVar1);
+            PrepareStringBattle(STRINGID_TCG_FOUND_HELD_ITEM, GetCatchingBattler());
+        }
+
+        gBattleResults.caughtMonSpecies = GetMonData(caughtMon, MON_DATA_SPECIES);
+        GetMonData(caughtMon, MON_DATA_NICKNAME, gBattleResults.caughtMonNick);
+        gBattleResults.caughtMonBall = GetMonData(caughtMon, MON_DATA_POKEBALL);
+        gSelectedMonPartyId = PARTY_SIZE;
+        gBattleCommunication[MULTIUSE_STATE] = 0;
+        gBattlescriptCurrInstr = cmd->passInstr;
+        return;
+    }
+
     enum GiveCaughtMonStates state = gBattleCommunication[MULTIUSE_STATE];
     // Restore players party in order to handle properly the case when a wild mon is caught.
     if (IsNPCFollowerWildBattle())
@@ -11379,46 +11422,6 @@ static void Cmd_givecaughtmon(void)
     case GIVECAUGHTMON_GIVE_AND_SHOW_MSG:
     {
         struct Pokemon *caughtMon = GetBattlerMon(GetCatchingBattler());
-        if (Tcg_IsModeEnabled())
-        {
-            // TCG Pocket stores captured cards in the collection, never in
-            // gPlayerParty or the RPG PC boxes. This also applies to Safari
-            // battles, which keep vanilla Safari rules while TCG mode is on.
-            // Keep the capture self-contained here so GiveCapturedMonToPlayer()
-            // cannot leave a temporary mon in the party/PC.
-            u16 cardId = GetMonCardId(caughtMon);
-            if (cardId == 0)
-            {
-                for (u16 c = 1; c <= gTcgCardCount; c++)
-                {
-                    if (gTcgCards[c].species == GetMonData(caughtMon, MON_DATA_SPECIES))
-                    {
-                        cardId = c;
-                        break;
-                    }
-                }
-            }
-            if (cardId != 0)
-                AddCardToBag(cardId, 1);
-
-            enum Item heldItem = GetMonData(caughtMon, MON_DATA_HELD_ITEM);
-            if (heldItem != ITEM_NONE)
-            {
-                u16 zeroItem = ITEM_NONE;
-                SetMonData(caughtMon, MON_DATA_HELD_ITEM, &zeroItem);
-                AddBagItem(heldItem, 1);
-                CopyItemName(heldItem, gStringVar1);
-                PrepareStringBattle(STRINGID_TCG_FOUND_HELD_ITEM, GetCatchingBattler());
-            }
-
-            gBattleResults.caughtMonSpecies = GetMonData(caughtMon, MON_DATA_SPECIES);
-            GetMonData(caughtMon, MON_DATA_NICKNAME, gBattleResults.caughtMonNick);
-            gBattleResults.caughtMonBall = GetMonData(caughtMon, MON_DATA_POKEBALL);
-            gSelectedMonPartyId = PARTY_SIZE;
-            gBattleCommunication[MULTIUSE_STATE] = 0;
-            gBattlescriptCurrInstr = cmd->passInstr;
-            break;
-        }
         if (B_RESTORE_HELD_BATTLE_ITEMS >= GEN_9)
         {
             u16 lostItem = gBattleStruct->itemLost[B_SIDE_OPPONENT][gBattlerPartyIndexes[GetCatchingBattler()]].originalItem;

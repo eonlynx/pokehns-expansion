@@ -6989,17 +6989,52 @@ static void TestTcgSafariAndWildFleeInHost(void)
 
     if (commandsSrc != NULL)
     {
+        const char *giveCaught = strstr(commandsSrc,
+            "static void Cmd_givecaughtmon(void)\n{\n    CMD_ARGS(const u8 *passInstr);");
+        const char *giveCaughtState = giveCaught ? strstr(giveCaught,
+            "    enum GiveCaughtMonStates state = gBattleCommunication[MULTIUSE_STATE];") : NULL;
+        const char *tcgCaptureReturn = giveCaught ? strstr(giveCaught,
+            "        gSelectedMonPartyId = PARTY_SIZE;\n"
+            "        gBattleCommunication[MULTIUSE_STATE] = 0;\n"
+            "        gBattlescriptCurrInstr = cmd->passInstr;\n"
+            "        return;\n"
+            "    }\n"
+            "\n"
+            "    enum GiveCaughtMonStates state") : NULL;
+        const char *nonTcgCapture = giveCaught ? strstr(giveCaught,
+            "        if (GiveCapturedMonToPlayer(caughtMon) != MON_GIVEN_TO_PARTY") : NULL;
+        const char *firstPlayerParty = giveCaught ? strstr(giveCaught, "&gPlayerParty") : NULL;
+
         Check(strstr(commandsSrc,
-            "        if (Tcg_IsModeEnabled())\n"
-            "        {\n"
-            "            // TCG Pocket stores captured cards in the collection, never in\n"
-            "            // gPlayerParty or the RPG PC boxes. This also applies to Safari\n") != NULL
+            "static void Cmd_givecaughtmon(void)\n"
+            "{\n"
+            "    CMD_ARGS(const u8 *passInstr);\n"
+            "\n"
+            "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n"
+            "    {\n"
+            "        // TCG Pocket stores captured cards in the collection, never in\n"
+            "        // gPlayerParty or the RPG PC boxes. Handle the capture before the\n"
+            "        // vanilla party-full/swap-to-PC state machine so no state can touch\n"
+            "        // the overworld party. This also covers Safari battles, which keep\n"
+            "        // vanilla Safari rules while TCG mode is enabled.\n") != NULL
            && strstr(commandsSrc,
-            "            u16 cardId = GetMonCardId(caughtMon);\n") != NULL
+            "        if (cardId != 0)\n"
+            "            AddCardToBag(cardId, 1);") != NULL
            && strstr(commandsSrc,
-            "            if (cardId != 0)\n"
-            "                AddCardToBag(cardId, 1);") != NULL
-           && strstr(commandsSrc,
+            "        gBattlescriptCurrInstr = cmd->passInstr;\n"
+            "        return;\n"
+            "    }\n"
+            "\n"
+            "    enum GiveCaughtMonStates state") != NULL
+           && giveCaught != NULL && giveCaughtState != NULL
+           && tcgCaptureReturn != NULL && nonTcgCapture != NULL
+           && tcgCaptureReturn < giveCaughtState
+           && giveCaughtState < nonTcgCapture
+           && (firstPlayerParty == NULL || firstPlayerParty > giveCaughtState)
+           && CountSubstring(commandsSrc, "GiveCapturedMonToPlayer(caughtMon)") == 1
+           && CountSubstring(commandsSrc, "CopyMonToPC(&gPlayerParty[gSelectedMonPartyId])") == 1,
+              "TCG/Safari captures are handled before the vanilla party/PC state machine and never touch gPlayerParty, GiveCapturedMonToPlayer or CopyMonToPC");
+        Check(strstr(commandsSrc,
             "    if (Tcg_IsModeEnabled())\n"
             "    {\n"
             "        // Card captures go straight to the TCG collection flow: no vanilla\n"
@@ -7010,7 +7045,22 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n"
             "    {\n"
             "        // TCG cards never gain RPG experience") != NULL,
-              "TCG/Safari captures use the same card-collection flow without vanilla dex/nickname screens or RPG exp");
+              "TCG/Safari captures skip the vanilla dex/nickname screens and RPG exp");
+    }
+
+    if (tcgSrc != NULL)
+    {
+        Check(strstr(tcgSrc,
+            "    if (sPartyIsBackedUp)\n"
+            "    {\n"
+            "        for (u32 i = 0; i < PARTY_SIZE; i++)\n"
+            "        {\n"
+            "            gParties[B_TRAINER_PLAYER][i] = sSavedOverworldParty[i];\n"
+            "            gSaveBlock1Ptr->playerParty[i] = sSavedOverworldParty[i];\n"
+            "        }\n"
+            "        gPartiesCount[B_TRAINER_PLAYER] = sSavedOverworldPartyCount;\n"
+            "        gSaveBlock1Ptr->playerPartyCount = sSavedOverworldPartyCount;") != NULL,
+              "TCG battle end restores both the runtime and saveblock overworld parties");
     }
 
     if (battleScripts2 != NULL)
@@ -7415,10 +7465,13 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
     if (commandsSrc != NULL)
     {
         Check(strstr(commandsSrc,
-            "        if (Tcg_IsModeEnabled())\n"
-            "        {\n"
-            "            // TCG Pocket stores captured cards in the collection, never in\n"
-            "            // gPlayerParty or the RPG PC boxes. This also applies to Safari\n") != NULL,
+            "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n"
+            "    {\n"
+            "        // TCG Pocket stores captured cards in the collection, never in\n"
+            "        // gPlayerParty or the RPG PC boxes. Handle the capture before the\n"
+            "        // vanilla party-full/swap-to-PC state machine so no state can touch\n"
+            "        // the overworld party. This also covers Safari battles, which keep\n"
+            "        // vanilla Safari rules while TCG mode is enabled.\n") != NULL,
               "TCG mode capture bypasses GiveCapturedMonToPlayer before card conversion, including Safari");
     }
 
