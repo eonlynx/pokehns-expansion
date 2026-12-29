@@ -31,12 +31,13 @@
 #define TAG_TCG_UI_FINGER        0xD8A3
 #define TAG_TCG_UI_PAL           0xD8A4
 #define TAG_TCG_UI_FINGER_PAL    0xD8A5
+#define TAG_TCG_UI_SLOT_BOTTOM   0xD8A6
 #define TAG_TCG_UI_ENERGY_TILE(side) (0xD8B0 + (side))
 #define TAG_TCG_UI_ENERGY_PAL    0xD8B2
 
-#define TCG_UI_HAND_X            15
+#define TCG_UI_HAND_X            17
 #define TCG_UI_HAND_Y            145
-#define TCG_UI_END_TURN_X        222
+#define TCG_UI_END_TURN_X        224
 #define TCG_UI_END_TURN_Y        15
 
 #define TCG_UI_ENERGY_OPP_X      12
@@ -45,6 +46,7 @@
 #define TCG_UI_ENERGY_PLAYER_Y   124
 
 static const u8 sTcgUiSlotGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_slot_top.4bpp");
+static const u8 sTcgUiSlotBottomGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_slot_bottom.4bpp");
 static const u8 sTcgUiHandGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_hand.4bpp");
 static const u8 sTcgUiEndTurnGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_end_turn.4bpp");
 static const u8 sTcgUiPillGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_action_pill.4bpp");
@@ -56,10 +58,12 @@ static const u16 sTcgUiPalette[16] =
 {
     [0] = RGB(0, 0, 0),
     [1] = RGB(31, 31, 31),
-    [2] = RGB(3, 3, 5),
-    [3] = RGB(7, 8, 11),
-    [4] = RGB(28, 28, 29),
-    [5] = RGB(31, 31, 29),
+    [2] = RGB(4, 7, 0),
+    [3] = RGB(8, 8, 8),
+    [4] = RGB(28, 28, 28),
+    [5] = RGB(28, 27, 31),
+    [6] = RGB(24, 23, 23),
+    [7] = RGB(31, 31, 31),
 };
 
 static const struct OamData sTcgUiSlotOam =
@@ -71,8 +75,8 @@ static const struct OamData sTcgUiSlotOam =
 
 static const struct OamData sTcgUiButtonOam =
 {
-    .shape = SPRITE_SHAPE(16x16),
-    .size = SPRITE_SIZE(16x16),
+    .shape = SPRITE_SHAPE(32x32),
+    .size = SPRITE_SIZE(32x32),
     .priority = 1,
 };
 
@@ -93,6 +97,17 @@ static const struct OamData sTcgUiEnergyOam =
 static const struct SpriteTemplate sTcgUiSlotTemplate =
 {
     .tileTag = TAG_TCG_UI_SLOT,
+    .paletteTag = TAG_TCG_UI_PAL,
+    .oam = &sTcgUiSlotOam,
+    .anims = NULL,
+    .images = NULL,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy,
+};
+
+static const struct SpriteTemplate sTcgUiSlotBottomTemplate =
+{
+    .tileTag = TAG_TCG_UI_SLOT_BOTTOM,
     .paletteTag = TAG_TCG_UI_PAL,
     .oam = &sTcgUiSlotOam,
     .anims = NULL,
@@ -229,6 +244,8 @@ static bool32 TcgUi_LoadSharedResources(void)
     }
     if (!TcgUi_LoadSheet(TAG_TCG_UI_SLOT, sTcgUiSlotGfx, sizeof(sTcgUiSlotGfx)))
         return FALSE;
+    if (!TcgUi_LoadSheet(TAG_TCG_UI_SLOT_BOTTOM, sTcgUiSlotBottomGfx, sizeof(sTcgUiSlotBottomGfx)))
+        return FALSE;
     if (!TcgUi_LoadSheet(TAG_TCG_UI_HAND, sTcgUiHandGfx, sizeof(sTcgUiHandGfx)))
         return FALSE;
     if (!TcgUi_LoadSheet(TAG_TCG_UI_END_TURN, sTcgUiEndTurnGfx, sizeof(sTcgUiEndTurnGfx)))
@@ -272,6 +289,7 @@ static void TcgUi_FreeResources(void)
     for (i = 0; i < 2; i++)
         TcgUi_DestroySprite(&sTcgUi.energySprites[i]);
     FreeSpriteTilesByTag(TAG_TCG_UI_SLOT);
+    FreeSpriteTilesByTag(TAG_TCG_UI_SLOT_BOTTOM);
     FreeSpriteTilesByTag(TAG_TCG_UI_HAND);
     FreeSpriteTilesByTag(TAG_TCG_UI_END_TURN);
     FreeSpriteTilesByTag(TAG_TCG_UI_FINGER);
@@ -297,7 +315,8 @@ static void TcgUi_EnsureSprites(void)
     {
         if (sTcgUi.slotSprites[i] >= MAX_SPRITES || !gSprites[sTcgUi.slotSprites[i]].inUse)
         {
-            u8 id = CreateSprite(&sTcgUiSlotTemplate, 0, 0, 2);
+            const struct SpriteTemplate *slotTemplate = (i < 3) ? &sTcgUiSlotTemplate : &sTcgUiSlotBottomTemplate;
+            u8 id = CreateSprite(slotTemplate, 0, 0, 2);
             if (id < MAX_SPRITES)
             {
                 gSprites[id].invisible = TRUE;
@@ -406,7 +425,7 @@ s16 TcgBattleUi_GetBenchSlotCenterX(u8 side, u8 slot)
         return 120;
     if (TcgUi_SideIsPlayer(side))
     {
-        static const s16 sBottom[3] = {65, 134, 203};
+        static const s16 sBottom[3] = {64, 133, 202};
         return sBottom[slot - 1];
     }
     if (Tcg_IsWildBattle())
@@ -418,7 +437,7 @@ s16 TcgBattleUi_GetBenchSlotCenterX(u8 side, u8 slot)
     }
     else
     {
-        static const s16 sTop[3] = {38, 105, 172};
+        static const s16 sTop[3] = {36, 105, 174};
         return sTop[slot - 1];
     }
 }
@@ -824,7 +843,7 @@ void TcgBattleUi_UpdateBlend(void)
     // own blend and TcgAnim_RestoreBattleVisuals() restores it afterwards.
     SetGpuReg(REG_OFFSET_BLDCNT,
         BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT2_BG0);
-    SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(6, 10));
+    SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(8, 8));
 }
 
 static struct Pokemon *TcgUi_CardMon(u8 side, u8 slot)

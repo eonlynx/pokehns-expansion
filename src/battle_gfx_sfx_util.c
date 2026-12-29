@@ -1615,6 +1615,11 @@ void FillAroundBattleWindows(void)
     s32 i;
     s32 j;
 
+    // TCG owns BG0 through its runtime window templates; the legacy patch
+    // would corrupt TCG's tile tiles/palette bits.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        return;
+
     for (i = 0; i < 9; i++)
     {
         for (j = 0; j < 16; j++)

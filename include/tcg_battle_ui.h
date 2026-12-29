@@ -16,7 +16,7 @@
 // rows 4..29 of that cell).
 #define TCG_UI_SLOT_W               64
 #define TCG_UI_SLOT_H               32
-#define TCG_UI_TOP_SLOT_Y           14
+#define TCG_UI_TOP_SLOT_Y           15
 #define TCG_UI_BOTTOM_SLOT_Y        145
 
 enum TcgBattleUiTargetKind

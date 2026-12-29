@@ -1018,10 +1018,12 @@ static u8 GetBattleEnvironmentOverride(void)
 // match the active sprites/healthboxes; the top 18 px and the 30 px bottom
 // bench band are filled by extending the edge rows of the environment art.
 // Band rows use darkened copies of the environment palettes (loaded in the
-// free banks 6..8) so the full-width strips darken without extra layers.
-#define TCG_BG_DARK_PAL_BANK 6
+// free banks 11..12) so the full-width strips darken without extra layers.
+// Banks 0..10 are reserved in TCG battles (textbox, frame, environment,
+// text, cursor, energy icons and card viewer), so 11..12 are used instead.
+#define TCG_BG_DARK_PAL_BANK 11
 #define TCG_BG_PAL_BACKUP_BASE 2
-#define TCG_BG_TOP_BAND_ROWS_LAST 2
+#define TCG_BG_TOP_BAND_ROWS_LAST 1
 #define TCG_BG_BOTTOM_BAND_FIRST_ROW 14
 #define TCG_BG_BOTTOM_BAND_LAST_ROW 17
 
@@ -1045,9 +1047,10 @@ static u16 TcgBattleBg_DarkenColor(u16 color)
     u16 g = (color >> 5) & 0x1F;
     u16 b = (color >> 10) & 0x1F;
 
-    r = (r * 9) >> 4;
-    g = (g * 9) >> 4;
-    b = (b * 9) >> 4;
+    // Match the target mockup's darker bench bands (~62% brightness).
+    r = (r * 10) >> 4;
+    g = (g * 10) >> 4;
+    b = (b * 10) >> 4;
     return r | (g << 5) | (b << 10);
 }
 
@@ -1058,11 +1061,25 @@ static void TcgBattleBg_DarkenCell(u16 *cell)
 
     if ((value & 0x3FF) == 0)
         return;
-    if (bank >= TCG_BG_PAL_BACKUP_BASE && bank < TCG_BG_PAL_BACKUP_BASE + 3)
+    if (bank == 2)
     {
-        bank += (TCG_BG_DARK_PAL_BANK - TCG_BG_PAL_BACKUP_BASE);
-        *cell = (value & 0x0FFF) | (bank << 12);
+        *cell = (value & 0x0FFF) | (TCG_BG_DARK_PAL_BANK << 12);
     }
+    else if (bank == 3)
+    {
+        *cell = (value & 0x0FFF) | ((TCG_BG_DARK_PAL_BANK + 1) << 12);
+    }
+}
+
+// Modern environment maps use palette bank 0 for the rows that the vanilla
+// textbox used to cover (the solid floor band). In TCG those rows are visible
+// and must use the environment palette bank 2, not the BG0 textbox palette.
+static void TcgBattleBg_NormalizeCell(u16 *cell)
+{
+    u16 value = *cell;
+
+    if ((value & 0x3FF) != 0 && ((value >> 12) & 0xF) == 0)
+        *cell = (value & 0x0FFF) | (2 << 12);
 }
 
 static bool8 TcgBattleBg_RowHasArt(const u16 *base, u8 row)
@@ -1089,45 +1106,50 @@ void TcgBattleBg_ApplyLayout(void)
     sTcgAnimBackdropActive = FALSE;
 
     GetBattleEnvironmentGfx(GetBattleEnvironmentOverride(), &tileset, &tilemap, &palette);
-    for (i = 0; i < ARRAY_COUNT(darkPal); i++)
+    for (i = 0; i < 32; i++)
         darkPal[i] = TcgBattleBg_DarkenColor(((const u16 *)palette)[i]);
-    LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 3 * PLTT_SIZE_4BPP);
+    LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 2 * PLTT_SIZE_4BPP);
 
     map = (u16 *)BG_SCREEN_ADDR(26);
     for (block = 0; block < 2; block++)
     {
         u16 *base = map + block * 1024;
         s16 firstRow = -1;
-        s16 lastRow = -1;
+        s16 artRow;
 
         for (row = 0; row < DISPLAY_HEIGHT / 8; row++)
         {
-            if (TcgBattleBg_RowHasArt(base, row))
-            {
-                if (firstRow < 0)
-                    firstRow = row;
-                lastRow = row;
-            }
+            for (col = 0; col < 32; col++)
+                TcgBattleBg_NormalizeCell(&base[row * 32 + col]);
+            if (TcgBattleBg_RowHasArt(base, row) && firstRow < 0)
+                firstRow = row;
         }
         if (firstRow < 0)
             firstRow = 0;
-        if (lastRow < 0)
-            lastRow = 0;
+
+        // Fill every blank row in the visible area with the nearest art row:
+        // modern maps leave row 0 blank (stadium/building) while legacy maps
+        // stop at row 13 where the classic textbox covered the bottom band.
+        artRow = -1;
+        for (row = 0; row < DISPLAY_HEIGHT / 8; row++)
+        {
+            if (TcgBattleBg_RowHasArt(base, row))
+                artRow = row;
+            else if (artRow >= 0)
+                for (col = 0; col < 32; col++)
+                    base[row * 32 + col] = base[artRow * 32 + col];
+        }
+        // Any leading blank rows borrow the first art row instead.
+        if (!TcgBattleBg_RowHasArt(base, 0))
+            for (row = 0; row <= firstRow; row++)
+                for (col = 0; col < 32; col++)
+                    base[row * 32 + col] = base[firstRow * 32 + col];
 
         // +18 px top extension: the VBlank scroll pulls BG3VOFS back by 18 px,
-        // so the last map rows hold a copy of the first art row.
+        // so the last map rows hold a copy of the top art row.
         for (row = 29; row < 32; row++)
             for (col = 0; col < 32; col++)
                 base[row * 32 + col] = base[firstRow * 32 + col];
-
-        // +30 px bottom extension for environments whose art ended before the
-        // bottom bench band (legacy backgrounds stop where the old textbox was).
-        for (row = TCG_BG_BOTTOM_BAND_FIRST_ROW; row <= TCG_BG_BOTTOM_BAND_LAST_ROW; row++)
-        {
-            if (!TcgBattleBg_RowHasArt(base, row) && lastRow < row)
-                for (col = 0; col < 32; col++)
-                    base[row * 32 + col] = base[lastRow * 32 + col];
-        }
 
         // Darkened full-width strips: top rows pulled into view (29..31) plus
         // rows 0..1 that cover the rest of the 30 px top band, and the bottom
@@ -1199,7 +1221,7 @@ void BattleInitBgsAndWindows(void)
         // Height 4 tiles (32 px) matches the legacy FONT_NORMAL two-line
         // textbox; width 20 tiles keeps the legacy line layout readable.
         tcgTemplates[B_WIN_MSG].tilemapLeft = 1;
-        tcgTemplates[B_WIN_MSG].tilemapTop = 9;
+        tcgTemplates[B_WIN_MSG].tilemapTop = 8;
         tcgTemplates[B_WIN_MSG].width = 20;
         tcgTemplates[B_WIN_MSG].height = 4;
         tcgTemplates[B_WIN_MSG].paletteNum = 0;
@@ -1354,9 +1376,19 @@ void DrawMainBattleBackground(void)
 
 void LoadBattleTextboxAndBackground(void)
 {
-    DecompressDataWithHeaderVram(gBattleTextboxTiles, (void *)(BG_CHAR_ADDR(0)));
-    CopyToBgTilemapBuffer(0, gBattleTextboxTilemap, 0, 0);
-    CopyBgTilemapBufferToVram(0);
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        // TCG does not use the classic full-screen battle textbox on BG0.
+        // Clear the whole map so only TCG's own overlay/card windows draw on it.
+        FillBgTilemapBufferRect(0, 0, 0, 0, 32, 32, 0);
+        CopyBgTilemapBufferToVram(0);
+    }
+    else
+    {
+        DecompressDataWithHeaderVram(gBattleTextboxTiles, (void *)(BG_CHAR_ADDR(0)));
+        CopyToBgTilemapBuffer(0, gBattleTextboxTilemap, 0, 0);
+        CopyBgTilemapBufferToVram(0);
+    }
     LoadPalette(gBattleTextboxPalette, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
     LoadBattleMenuWindowGfx();
     if (B_TERRAIN_BG_CHANGE == TRUE)
@@ -1690,11 +1722,20 @@ bool8 LoadChosenBattleElement(u8 caseId)
     switch (caseId)
     {
     case 0:
-        DecompressDataWithHeaderVram(gBattleTextboxTiles, (void *)(BG_CHAR_ADDR(0)));
+        if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+            DecompressDataWithHeaderVram(gBattleTextboxTiles, (void *)(BG_CHAR_ADDR(0)));
         break;
     case 1:
-        CopyToBgTilemapBuffer(0, gBattleTextboxTilemap, 0, 0);
-        CopyBgTilemapBufferToVram(0);
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        {
+            FillBgTilemapBufferRect(0, 0, 0, 0, 32, 32, 0);
+            CopyBgTilemapBufferToVram(0);
+        }
+        else
+        {
+            CopyToBgTilemapBuffer(0, gBattleTextboxTilemap, 0, 0);
+            CopyBgTilemapBufferToVram(0);
+        }
         break;
     case 2:
         LoadPalette(gBattleTextboxPalette, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);

@@ -149,12 +149,15 @@ void TcgBenchUi_GetSlotLayout(u8 side, u8 slot, s16 boxX, s16 boxY, struct TcgBe
 
     (void)boxX;
     (void)boxY;
-    layout->originX = centerX - 15;
-    layout->originY = centerY;
-    layout->iconX = centerX - 15;
+    // Card box (64x32 sprite) spans centerX-32..centerX+31 and
+    // centerY-16..centerY+15. Its white icon panel sits on the left
+    // (screen x centerX-29..centerX-4); the HP label starts at centerX.
+    layout->originX = centerX - 32;
+    layout->originY = centerY - 16;
+    layout->iconX = centerX - 16;
     layout->iconY = centerY;
-    layout->hpX = centerX + 14;
-    layout->hpY = centerY;
+    layout->hpX = centerX + 16;
+    layout->hpY = centerY - 3;
 }
 
 void TcgBenchUi_SetPriority(u8 priority)

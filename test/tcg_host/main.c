@@ -9318,17 +9318,21 @@ static void TestTcgBattleUiV2InHost(void)
     char *tcgVisual = ReadSourceFile("src/tcg_visual.c");
     char *summary = ReadSourceFile("src/pokemon_summary_screen.c");
     char *tcgMessage = ReadSourceFile("src/tcg_message.c");
+    char *tcgBenchUi = ReadSourceFile("src/tcg_bench_ui.c");
+    char *battleGfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
 
     Check(uiHeader != NULL && ui != NULL && battleInterface != NULL
        && battleAnimMons != NULL && player != NULL && battleBg != NULL
        && battleMain != NULL && battleAnim != NULL && tcgVisual != NULL
-       && summary != NULL && tcgMessage != NULL,
+       && summary != NULL && tcgMessage != NULL && tcgBenchUi != NULL
+       && battleGfxSfx != NULL,
           "TCG battle UI v2 sources are readable by the host harness");
 
     if (uiHeader == NULL || ui == NULL || battleInterface == NULL
      || battleAnimMons == NULL || player == NULL || battleBg == NULL
      || battleMain == NULL || battleAnim == NULL || tcgVisual == NULL
-     || summary == NULL || tcgMessage == NULL)
+     || summary == NULL || tcgMessage == NULL || tcgBenchUi == NULL
+     || battleGfxSfx == NULL)
         return;
 
     Check(strstr(uiHeader, "#define TCG_BATTLE_UI_SHIFT_Y       18") != NULL
@@ -9374,24 +9378,49 @@ static void TestTcgBattleUiV2InHost(void)
 
     Check(strstr(ui, "void TcgBattleUi_UpdateBlend(void)") != NULL
        && strstr(ui, "BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT2_BG0") != NULL
-       && strstr(ui, "BLDALPHA_BLEND(6, 10)") != NULL
+       && strstr(ui, "BLDALPHA_BLEND(8, 8)") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].tilemapLeft = 1;") != NULL
-       && strstr(battleBg, "tcgTemplates[B_WIN_MSG].tilemapTop = 9;") != NULL
+       && strstr(battleBg, "tcgTemplates[B_WIN_MSG].tilemapTop = 8;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].width = 20;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].height = 4;") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0HOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_X);") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0VOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_Y);") != NULL,
           "TCG message overlay is a translucent 20x4 tile box at the left under the rival healthbox with no BG0 vertical paging");
 
-    Check(strstr(battleBg, "#define TCG_BG_DARK_PAL_BANK 6") != NULL
+    Check(strstr(battleBg, "#define TCG_BG_DARK_PAL_BANK 11") != NULL
        && strstr(battleBg, "TcgBattleBg_DarkenColor") != NULL
-       && strstr(battleBg, "LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 3 * PLTT_SIZE_4BPP);") != NULL
+       && strstr(battleBg, "TcgBattleBg_NormalizeCell") != NULL
+       && strstr(battleBg, "LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 2 * PLTT_SIZE_4BPP);") != NULL
        && strstr(battleBg, "for (row = 29; row < 32; row++)") != NULL
        && strstr(battleBg, "TCG_BG_BOTTOM_BAND_FIRST_ROW 14") != NULL
        && strstr(battleBg, "TCG_BG_BOTTOM_BAND_LAST_ROW 17") != NULL
        && strstr(battleBg, "void TcgBattleBg_ApplyLayout(void)\n{\n    const void *tileset, *tilemap, *palette;") != NULL
        && strstr(battleBg, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))\n        return;\n    sTcgAnimBackdropActive = FALSE;") != NULL,
           "TCG background expands 18 px above and 30 px below with darkened band palettes for legacy, modern and HNS environments");
+
+    Check(strstr(battleBg, "// TCG does not use the classic full-screen battle textbox on BG0.") != NULL
+       && strstr(battleBg, "FillBgTilemapBufferRect(0, 0, 0, 0, 32, 32, 0);") != NULL
+       && strstr(battleGfxSfx, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        return;\n\n    for (i = 0; i < 9; i++)") != NULL,
+          "TCG clears BG0 instead of loading the vanilla battle textbox and skips legacy FillAroundBattleWindows");
+
+    Check(strstr(ui, "static const u8 sTcgUiSlotBottomGfx[] = INCBIN_U8(\"graphics/battle_interface/tcg/tcg_slot_bottom.4bpp\");") != NULL
+       && strstr(ui, "static const struct SpriteTemplate sTcgUiSlotBottomTemplate") != NULL
+       && strstr(ui, "[2] = RGB(4, 7, 0),") != NULL
+       && strstr(ui, "[4] = RGB(28, 28, 28),") != NULL
+       && strstr(ui, "[5] = RGB(28, 27, 31),") != NULL
+       && strstr(ui, ".shape = SPRITE_SHAPE(32x32),\n    .size = SPRITE_SIZE(32x32),") != NULL
+       && strstr(ui, "static const s16 sBottom[3] = {64, 133, 202};") != NULL
+       && strstr(ui, "static const s16 sTop[3] = {36, 105, 174};") != NULL
+       && strstr(ui, "#define TCG_UI_HAND_X            17") != NULL
+       && strstr(ui, "#define TCG_UI_END_TURN_X        224") != NULL,
+          "TCG bench slots use the mockup white/lavender cards, 32x32 buttons and measured slot centers");
+
+    Check(strstr(tcgBenchUi, "layout->iconX = centerX - 16;") != NULL
+       && strstr(tcgBenchUi, "layout->hpX = centerX + 16;") != NULL
+       && strstr(tcgBenchUi, "layout->hpY = centerY - 3;") != NULL
+       && strstr(battleInterface, "*ptr++ = CHAR_SLASH;\n                    ConvertIntToDecimalStringN(ptr, GetMonData(mon, MON_DATA_MAX_HP), STR_CONV_MODE_LEFT_ALIGN, 3);") != NULL
+       && strstr(battleInterface, "gSprites[spriteId].x = TcgBattleUi_GetBenchSlotCenterX(B_SIDE_OPPONENT, i + 1) - 16;") != NULL,
+          "TCG bench labels show hp/maxHp inside the card HP area and wild shortcuts share the icon panel anchor");
 
     Check(strstr(battleMain, "SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y));") != NULL
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleBg_SetAnimBackdrop(TRUE);") != NULL
