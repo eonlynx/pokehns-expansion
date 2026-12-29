@@ -1459,7 +1459,15 @@ void ItemUseInBattle_BagMenu(u8 taskId)
     else
     {
         PlaySE(SE_SELECT);
-        if (!GetItemImportance(gSpecialVar_ItemId) && !(B_TRY_CATCH_TRAINER_BALL >= GEN_4 && (GetItemBattleUsage(gSpecialVar_ItemId) == EFFECT_ITEM_THROW_BALL) && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)))
+        // TCG Safari consumes the selected Safari Ball in
+        // CB2_SafariBagExitAndReshow together with gNumSafariBalls, so skip the
+        // generic removal here to avoid decrementing the bag twice.
+        bool32 tcgSafariBall = Tcg_IsModeEnabled()
+            && (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
+            && gSpecialVar_ItemId == ITEM_SAFARI_BALL;
+        if (!tcgSafariBall
+         && !GetItemImportance(gSpecialVar_ItemId)
+         && !(B_TRY_CATCH_TRAINER_BALL >= GEN_4 && (GetItemBattleUsage(gSpecialVar_ItemId) == EFFECT_ITEM_THROW_BALL) && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)))
             RemoveUsedItem();
         ScheduleBgCopyTilemapToVram(2);
         if (CurrentBattlePyramidLocation() == PYRAMID_LOCATION_NONE)

@@ -95,7 +95,7 @@ void ExitSafariMode(void)
     {
         u16 remaining = CountTotalItemQuantityInBag(ITEM_SAFARI_BALL);
         if (remaining > 0)
-            RemoveBagItem(ITEM_SAFARI_BALL, remaining);
+            RemoveSafariBallFromBag(remaining);
     }
 #endif
     gNumSafariBalls = 0;

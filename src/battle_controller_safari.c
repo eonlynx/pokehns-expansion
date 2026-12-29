@@ -6,6 +6,7 @@
 #include "battle_message.h"
 #include "bg.h"
 #include "data.h"
+#include "item.h"
 #include "item_menu.h"
 #include "link.h"
 #include "load_save.h"
@@ -20,11 +21,13 @@
 #include "safari_zone.h"
 #include "sound.h"
 #include "task.h"
+#include "tcg.h"
 #include "text.h"
 #include "util.h"
 #include "window.h"
 #include "line_break.h"
 #include "constants/battle_anim.h"
+#include "constants/items.h"
 #include "constants/party_menu.h"
 #include "constants/songs.h"
 #include "constants/trainers.h"
@@ -237,7 +240,14 @@ static void CompleteWhenChosePokeblock(enum BattlerId battler)
 static void CB2_SafariBagExitAndReshow(void)
 {
     if (gSpecialVar_ItemId != ITEM_NONE)
+    {
         gNumSafariBalls--;
+        // In TCG mode the selected ball is consumed here for Safari Balls so
+        // the bag count always follows the healthbox counter, independently of
+        // the generic battle-item removal path.
+        if (Tcg_IsModeEnabled() && gSpecialVar_ItemId == ITEM_SAFARI_BALL)
+            RemoveSafariBallFromBag(1);
+    }
     CB2_SetUpReshowBattleScreenAfterMenu2();
 }
 
