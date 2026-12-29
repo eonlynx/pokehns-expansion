@@ -223,7 +223,6 @@ bool32 AddBagItem(enum Item itemId, u16 count);
 bool32 AddCardToBag(u16 cardId, u16 count);
 enum Pocket GetTcgCardBagPocket(u16 cardId);
 bool32 RemoveBagItem(enum Item itemId, u16 count);
-bool32 RemoveSafariBallFromBag(u16 count);
 void RemoveBagItemFromSlot(struct BagPocket *pocket, u16 slotId, u16 count);
 u8 CountUsedPCItemSlots(void);
 bool32 CheckPCHasItem(enum Item itemId, u16 count);

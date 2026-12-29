@@ -6946,15 +6946,13 @@ static void TestTcgSafariAndWildFleeInHost(void)
     char *tcgMessage = ReadSourceFile("src/tcg_message.c");
     char *itemSrc = ReadSourceFile("src/item.c");
     char *battleControllers = ReadSourceFile("src/battle_controllers.c");
-    char *safariController = ReadSourceFile("src/battle_controller_safari.c");
-    char *itemUse = ReadSourceFile("src/item_use.c");
 
     Check(tcgSrc != NULL && mainSrc != NULL && gfxSfx != NULL
        && battleMessage != NULL && commandsSrc != NULL && itemMenu != NULL
        && opponentSrc != NULL && aiMain != NULL && aiHeader != NULL
        && itemIcons != NULL && battleInterface != NULL
        && battleScripts2 != NULL && tcgMessage != NULL && itemSrc != NULL
-       && battleControllers != NULL && safariController != NULL && itemUse != NULL,
+       && battleControllers != NULL,
           "TCG Safari and wild flee sources are readable by the host harness");
 
     if (tcgSrc != NULL)
@@ -7210,32 +7208,6 @@ static void TestTcgSafariAndWildFleeInHost(void)
               "the Safari Ball bag keeps the TCG bag presentation while TCG mode is enabled");
     }
 
-    if (safariController != NULL && itemUse != NULL)
-    {
-        Check(strstr(safariController,
-            "    if (gSpecialVar_ItemId != ITEM_NONE)\n"
-            "    {\n"
-            "        gNumSafariBalls--;\n"
-            "        // In TCG mode the selected ball is consumed here for Safari Balls so\n"
-            "        // the bag count always follows the healthbox counter, independently of\n"
-            "        // the generic battle-item removal path.\n"
-            "        if (Tcg_IsModeEnabled() && gSpecialVar_ItemId == ITEM_SAFARI_BALL)\n"
-            "            RemoveSafariBallFromBag(1);\n"
-            "    }") != NULL
-           && strstr(itemUse,
-            "        bool32 tcgSafariBall = Tcg_IsModeEnabled()\n"
-            "            && (gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n"
-            "            && gSpecialVar_ItemId == ITEM_SAFARI_BALL;\n"
-            "        if (!tcgSafariBall\n"
-            "         && !GetItemImportance(gSpecialVar_ItemId)") != NULL
-           && strstr(itemSrc,
-            "bool32 RemoveSafariBallFromBag(u16 count)\n"
-            "{\n"
-            "    return BagPocket_RemoveItem(&gBagPockets[POCKET_POKE_BALLS], ITEM_SAFARI_BALL, count);\n"
-            "}") != NULL,
-              "TCG Safari consumes the Safari Ball exactly once in the Safari bag-exit callback, in sync with the healthbox counter");
-    }
-
     if (opponentSrc != NULL && aiMain != NULL && aiHeader != NULL)
     {
         Check(strstr(aiHeader, "bool32 AI_RoamingCanFlee(enum BattlerId battlerAtk, enum BattlerId battlerDef);") != NULL
@@ -7291,8 +7263,6 @@ static void TestTcgSafariAndWildFleeInHost(void)
     free(tcgMessage);
     free(itemSrc);
     free(battleControllers);
-    free(safariController);
-    free(itemUse);
 }
 
 static void TestTcgItemIconMappingInHost(void)

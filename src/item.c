@@ -928,13 +928,6 @@ bool32 RemoveBagItem(enum Item itemId, u16 count)
     return BagPocket_RemoveItem(&gBagPockets[GetItemPocket(itemId)], itemId, count);
 }
 
-// Safari Balls always live in the real POKé BALLS pocket; bypass the generic
-// item/card routing so consuming one can never target a TCG binder pocket.
-bool32 RemoveSafariBallFromBag(u16 count)
-{
-    return BagPocket_RemoveItem(&gBagPockets[POCKET_POKE_BALLS], ITEM_SAFARI_BALL, count);
-}
-
 // Unsafe function: Only use with functions that already check the slot and count are valid
 void RemoveBagItemFromSlot(struct BagPocket *pocket, u16 slotId, u16 count)
 {
