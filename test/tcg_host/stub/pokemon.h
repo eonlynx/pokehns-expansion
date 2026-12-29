@@ -2,6 +2,7 @@
 #define GUARD_POKEMON_H
 
 #include "global.h"
+#include "constants/pokedex.h"
 
 struct Pokemon
 {
@@ -30,6 +31,7 @@ void SetMonData(struct Pokemon *mon, u8 field, const void *value);
 void ZeroMonData(struct Pokemon *mon);
 struct Pokemon *GetBattlerMon(int battler);
 const u8 *GetSpeciesName(u16 species);
+enum NationalDexOrder SpeciesToNationalPokedexNum(u16 species);
 
 extern struct Pokemon gParties[4][PARTY_SIZE];
 extern u8 gPartiesCount[4];

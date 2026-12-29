@@ -14,6 +14,7 @@ typedef int8_t s8;
 typedef int16_t s16;
 typedef int32_t s32;
 typedef bool bool8;
+typedef uint16_t bool16;
 typedef uint32_t bool32;
 
 #define EWRAM_DATA

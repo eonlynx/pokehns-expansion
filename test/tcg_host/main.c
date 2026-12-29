@@ -7,6 +7,7 @@
 #include "tcg.h"
 #include "tcg_challenges.h"
 #include "tcg_wins.h"
+#include "tcg_evolution_rewards.h"
 #include "tcg_bench_ui.h"
 #include "tcg_hand.h"
 #include "tcg_field.h"
@@ -28,6 +29,8 @@
 #include "constants/songs.h"
 #include "constants/species.h"
 #include "constants/characters.h"
+#include "constants/pokedex.h"
+#include "pokedex.h"
 
 // Phase 5 host compile of the HnS-only generated trainer -> deck table.
 // The production header is guarded by #if IS_HNS; the native stub global.h
@@ -151,13 +154,105 @@ static void CaptureTestMessage(const u8 *text)
     sCapturedMessageCount++;
 }
 
+// Minimal host Pokedex flag storage used by TCG evolution-reward tests.
+#define HOST_DEX_FLAG_SLOTS 2048
+static u8 sHostDexSeen[HOST_DEX_FLAG_SLOTS];
+static u8 sHostDexCaught[HOST_DEX_FLAG_SLOTS];
+
+enum NationalDexOrder SpeciesToNationalPokedexNum(u16 species)
+{
+    return (enum NationalDexOrder)species;
+}
+
+s8 GetSetPokedexFlag(enum NationalDexOrder nationalDexNo, u8 caseID)
+{
+    u32 index = (u32)nationalDexNo;
+
+    if (index == 0 || index >= HOST_DEX_FLAG_SLOTS)
+        return 0;
+    switch (caseID)
+    {
+    case FLAG_GET_SEEN:
+        return sHostDexSeen[index];
+    case FLAG_GET_CAUGHT:
+        return sHostDexCaught[index];
+    case FLAG_SET_SEEN:
+        sHostDexSeen[index] = 1;
+        break;
+    case FLAG_SET_CAUGHT:
+        sHostDexCaught[index] = 1;
+        break;
+    }
+    return 0;
+}
+
 static struct TcgCardInfo sCardInfoStorage;
+static struct TcgCardInfo sRewardTestCardTable[NUM_TCG_CARDS + 1];
+static u8 sRewardTestCardValid[NUM_TCG_CARDS + 1];
+static bool8 sRewardTestCardsActive = FALSE;
+static struct TcgCardInfo sRewardTestDummyCard;
 const struct TcgCardInfo gTcgCards[NUM_TCG_CARDS + 1] = {{0}};
+
+static void BeginRewardTestCards(void)
+{
+    u16 cardId;
+
+    memset(sRewardTestCardTable, 0, sizeof(sRewardTestCardTable));
+    memset(sRewardTestCardValid, 0, sizeof(sRewardTestCardValid));
+    memset(&sRewardTestDummyCard, 0, sizeof(sRewardTestDummyCard));
+    for (cardId = 0; cardId <= NUM_TCG_CARDS; cardId++)
+    {
+        sRewardTestCardTable[cardId].cardId = cardId;
+        sRewardTestCardTable[cardId].cardType = CARD_TYPE_TRAINER_ITEM;
+        sRewardTestCardTable[cardId].species = SPECIES_NONE;
+        sRewardTestCardTable[cardId].energyType = ENERGY_COLORLESS;
+        sRewardTestCardTable[cardId].name = (const u8 *)"Stub";
+    }
+    sRewardTestDummyCard.cardType = CARD_TYPE_TRAINER_ITEM;
+    sRewardTestDummyCard.species = SPECIES_NONE;
+    sRewardTestDummyCard.energyType = ENERGY_COLORLESS;
+    sRewardTestDummyCard.name = (const u8 *)"Stub";
+    sRewardTestCardsActive = TRUE;
+}
+
+static void AddRewardTestCard(u16 cardId, const char *name, u16 species,
+                              u16 preEvoSpecies, u8 cardType, u8 energyType,
+                              u8 encounterWeight)
+{
+    struct TcgCardInfo *info;
+
+    if (cardId == 0 || cardId > NUM_TCG_CARDS)
+        return;
+    info = &sRewardTestCardTable[cardId];
+    memset(info, 0, sizeof(*info));
+    info->cardId = cardId;
+    info->setCode = 'T';
+    info->setNumber = (u8)cardId;
+    info->name = (const u8 *)name;
+    info->species = species;
+    info->preEvoSpecies = preEvoSpecies;
+    info->cardType = cardType;
+    info->energyType = energyType;
+    info->encounterWeight = encounterWeight;
+    sRewardTestCardValid[cardId] = TRUE;
+}
+
+static void EndRewardTestCards(void)
+{
+    sRewardTestCardsActive = FALSE;
+}
 
 void UpdateTcgBenchHealthboxes(void) {}
 const struct TcgCardInfo *GetTcgCardInfo(u16 cardId)
 {
     struct TcgCardInfo *info = &sCardInfoStorage;
+
+    if (sRewardTestCardsActive)
+    {
+        if (cardId > 0 && cardId <= NUM_TCG_CARDS && sRewardTestCardValid[cardId])
+            return &sRewardTestCardTable[cardId];
+        return &sRewardTestDummyCard;
+    }
 
     memset(info, 0, sizeof(*info));
     info->cardId = cardId;
@@ -8043,6 +8138,493 @@ static void TestTcgWinMilestonesInHost(void)
     sSaveBlock3 = saved;
 }
 
+enum
+{
+    TEST_REWARD_BULBASAUR = 650,
+    TEST_REWARD_IVYSAUR,
+    TEST_REWARD_IVYSAUR_2,
+    TEST_REWARD_VENUSAUR,
+    TEST_REWARD_CHARMANDER,
+    TEST_REWARD_CHARMELEON,
+    TEST_REWARD_CHARIZARD,
+    TEST_REWARD_SQUIRTLE,
+    TEST_REWARD_WARTORTLE,
+    TEST_REWARD_BLASTOISE,
+    TEST_REWARD_EEVEE,
+    TEST_REWARD_VAPOREON,
+    TEST_REWARD_JOLTEON,
+    TEST_REWARD_FLAREON,
+    TEST_REWARD_EXEGGCUTE,
+    TEST_REWARD_EXEGGUTOR,
+    TEST_REWARD_CLEFAIRY,
+    TEST_REWARD_CLEFABLE,
+    TEST_REWARD_SURROGATE,
+    TEST_REWARD_TRAINER,
+};
+
+static const u16 sRewardTestPokemonIds[] = {
+    TEST_REWARD_BULBASAUR, TEST_REWARD_IVYSAUR, TEST_REWARD_IVYSAUR_2,
+    TEST_REWARD_VENUSAUR, TEST_REWARD_CHARMANDER, TEST_REWARD_CHARMELEON,
+    TEST_REWARD_CHARIZARD, TEST_REWARD_SQUIRTLE, TEST_REWARD_WARTORTLE,
+    TEST_REWARD_BLASTOISE, TEST_REWARD_EEVEE, TEST_REWARD_VAPOREON,
+    TEST_REWARD_JOLTEON, TEST_REWARD_FLAREON, TEST_REWARD_EXEGGCUTE,
+    TEST_REWARD_EXEGGUTOR, TEST_REWARD_CLEFAIRY, TEST_REWARD_CLEFABLE,
+};
+
+static void ResetRewardTestSave(void)
+{
+    memset(&sSaveBlock3, 0, sizeof(sSaveBlock3));
+    memset(sHostDexSeen, 0, sizeof(sHostDexSeen));
+    memset(sHostDexCaught, 0, sizeof(sHostDexCaught));
+    InitTcgSaveData();
+    TcgMode_SetEnabled(TRUE);
+    TcgSave_Get()->shinySeed = 0x13579BDFu;
+    TcgShiny_SetRatioMode(TCG_SHINY_RATIO_8192);
+}
+
+static void RegisterRewardTestSpecies(u16 species)
+{
+    GetSetPokedexFlag((enum NationalDexOrder)species, FLAG_SET_CAUGHT);
+}
+
+static u32 FindRewardTestSeedAvoidingShiny(const u16 *ids, u8 count)
+{
+    u32 seed;
+
+    for (seed = 1; seed < 100000; seed++)
+    {
+        u8 i;
+        bool8 anyShiny = FALSE;
+
+        TcgSave_Get()->shinySeed = seed;
+        for (i = 0; i < count; i++)
+        {
+            if (TcgShiny_IsCardShiny(ids[i]))
+            {
+                anyShiny = TRUE;
+                break;
+            }
+        }
+        if (!anyShiny)
+            return seed;
+    }
+    return 1;
+}
+
+static void TestTcgEvolutionRewardsInHost(void)
+{
+    struct SaveBlock3 saved = sSaveBlock3;
+    struct TcgWinMilestoneCard cards[3];
+    struct TcgEvolutionRewardResult result;
+    u16 i;
+    u32 roll;
+    u32 totalWeight;
+    u8 found;
+
+    BeginRewardTestCards();
+    AddRewardTestCard(TEST_REWARD_BULBASAUR, "BULBASAUR", SPECIES_BULBASAUR,
+                      SPECIES_NONE, CARD_TYPE_POKEMON_BASIC, ENERGY_GRASS, 50);
+    AddRewardTestCard(TEST_REWARD_IVYSAUR, "IVYSAUR", SPECIES_IVYSAUR,
+                      SPECIES_BULBASAUR, CARD_TYPE_POKEMON_STAGE1, ENERGY_GRASS, 50);
+    AddRewardTestCard(TEST_REWARD_IVYSAUR_2, "IVYSAUR 2", SPECIES_IVYSAUR,
+                      SPECIES_BULBASAUR, CARD_TYPE_POKEMON_STAGE1, ENERGY_GRASS, 50);
+    AddRewardTestCard(TEST_REWARD_VENUSAUR, "VENUSAUR", SPECIES_VENUSAUR,
+                      SPECIES_IVYSAUR, CARD_TYPE_POKEMON_STAGE2, ENERGY_GRASS, 50);
+    AddRewardTestCard(TEST_REWARD_CHARMANDER, "CHARMANDER", SPECIES_CHARMANDER,
+                      SPECIES_NONE, CARD_TYPE_POKEMON_BASIC, ENERGY_FIRE, 50);
+    AddRewardTestCard(TEST_REWARD_CHARMELEON, "CHARMELEON", SPECIES_CHARMELEON,
+                      SPECIES_CHARMANDER, CARD_TYPE_POKEMON_STAGE1, ENERGY_FIRE, 50);
+    AddRewardTestCard(TEST_REWARD_CHARIZARD, "CHARIZARD", SPECIES_CHARIZARD,
+                      SPECIES_CHARMELEON, CARD_TYPE_POKEMON_STAGE2, ENERGY_FIRE, 50);
+    AddRewardTestCard(TEST_REWARD_SQUIRTLE, "SQUIRTLE", SPECIES_SQUIRTLE,
+                      SPECIES_NONE, CARD_TYPE_POKEMON_BASIC, ENERGY_WATER, 50);
+    AddRewardTestCard(TEST_REWARD_WARTORTLE, "WARTORTLE", SPECIES_WARTORTLE,
+                      SPECIES_SQUIRTLE, CARD_TYPE_POKEMON_STAGE1, ENERGY_WATER, 50);
+    AddRewardTestCard(TEST_REWARD_BLASTOISE, "BLASTOISE", SPECIES_BLASTOISE,
+                      SPECIES_WARTORTLE, CARD_TYPE_POKEMON_STAGE2, ENERGY_WATER, 50);
+    AddRewardTestCard(TEST_REWARD_EEVEE, "EEVEE", SPECIES_EEVEE,
+                      SPECIES_NONE, CARD_TYPE_POKEMON_BASIC, ENERGY_COLORLESS, 50);
+    AddRewardTestCard(TEST_REWARD_VAPOREON, "VAPOREON", SPECIES_VAPOREON,
+                      SPECIES_EEVEE, CARD_TYPE_POKEMON_STAGE1, ENERGY_WATER, 50);
+    AddRewardTestCard(TEST_REWARD_JOLTEON, "JOLTEON", SPECIES_JOLTEON,
+                      SPECIES_EEVEE, CARD_TYPE_POKEMON_STAGE1, ENERGY_LIGHTNING, 50);
+    AddRewardTestCard(TEST_REWARD_FLAREON, "FLAREON", SPECIES_FLAREON,
+                      SPECIES_EEVEE, CARD_TYPE_POKEMON_STAGE1, ENERGY_FIRE, 50);
+    AddRewardTestCard(TEST_REWARD_EXEGGCUTE, "EXEGGCUTE", SPECIES_EXEGGCUTE,
+                      SPECIES_NONE, CARD_TYPE_POKEMON_BASIC, ENERGY_GRASS, 50);
+    AddRewardTestCard(TEST_REWARD_EXEGGUTOR, "EXEGGUTOR", SPECIES_EXEGGUTOR,
+                      SPECIES_EXEGGCUTE, CARD_TYPE_POKEMON_STAGE1, ENERGY_GRASS, 50);
+    AddRewardTestCard(TEST_REWARD_CLEFAIRY, "CLEFAIRY", SPECIES_CLEFAIRY,
+                      SPECIES_NONE, CARD_TYPE_POKEMON_BASIC, ENERGY_COLORLESS, 50);
+    AddRewardTestCard(TEST_REWARD_CLEFABLE, "CLEFABLE", SPECIES_CLEFABLE,
+                      SPECIES_CLEFAIRY, CARD_TYPE_POKEMON_STAGE1, ENERGY_COLORLESS, 50);
+    AddRewardTestCard(TEST_REWARD_SURROGATE, "SURROGATE", SPECIES_BULBASAUR,
+                      SPECIES_BULBASAUR, CARD_TYPE_POKEMON_STAGE1, ENERGY_GRASS, 0);
+    AddRewardTestCard(TEST_REWARD_TRAINER, "ITEM", SPECIES_NONE,
+                      SPECIES_NONE, CARD_TYPE_TRAINER_ITEM, ENERGY_COLORLESS, 0);
+
+    Check(TcgEvoRewards_GetStageBaseWins(TCG_EVO_REWARD_STAGE_1) == 20
+       && TcgEvoRewards_GetStageBaseWins(TCG_EVO_REWARD_STAGE_2) == 150
+       && TcgEvoRewards_GetStageBaseWins(TCG_EVO_REWARD_STAGE_NONE) == 0,
+          "evolution rewards use 20-win Stage 1 and 150-win Stage 2 base thresholds");
+    Check(TcgEvoRewards_IsStageCard(GetTcgCardInfo(TEST_REWARD_IVYSAUR), TCG_EVO_REWARD_STAGE_1)
+       && !TcgEvoRewards_IsStageCard(GetTcgCardInfo(TEST_REWARD_IVYSAUR), TCG_EVO_REWARD_STAGE_2)
+       && TcgEvoRewards_IsStageCard(GetTcgCardInfo(TEST_REWARD_VENUSAUR), TCG_EVO_REWARD_STAGE_2)
+       && !TcgEvoRewards_IsStageCard(GetTcgCardInfo(TEST_REWARD_VENUSAUR), TCG_EVO_REWARD_STAGE_1)
+       && TcgEvoRewards_IsStageCard(GetTcgCardInfo(TEST_REWARD_EXEGGUTOR), TCG_EVO_REWARD_STAGE_1)
+       && !TcgEvoRewards_IsStageCard(GetTcgCardInfo(TEST_REWARD_EXEGGUTOR), TCG_EVO_REWARD_STAGE_2),
+          "stage eligibility follows real TCG cardType metadata (Exeggutor is Stage 1)");
+    Check(!TcgEvoRewards_IsStageCard(GetTcgCardInfo(TEST_REWARD_BULBASAUR), TCG_EVO_REWARD_STAGE_1)
+       && !TcgEvoRewards_IsStageCard(GetTcgCardInfo(TEST_REWARD_TRAINER), TCG_EVO_REWARD_STAGE_1),
+          "Basic and Trainer cards are not evolution reward candidates");
+
+    ResetRewardTestSave();
+    Check(!TcgEvoRewards_IsSpeciesRegistered(SPECIES_BULBASAUR),
+          "an unseen/unowned base species is not a registered reward pool species");
+    GetSetPokedexFlag((enum NationalDexOrder)SPECIES_BULBASAUR, FLAG_SET_SEEN);
+    Check(!TcgEvoRewards_IsSpeciesRegistered(SPECIES_BULBASAUR),
+          "a seen-only Pokedex entry is not treated as a captured/registered base species");
+    RegisterRewardTestSpecies(SPECIES_BULBASAUR);
+    Check(TcgEvoRewards_IsSpeciesRegistered(SPECIES_BULBASAUR),
+          "a captured Pokedex species registers the base species");
+    ResetRewardTestSave();
+    TcgSave_AddCard(TEST_REWARD_BULBASAUR, 1);
+    Check(TcgEvoRewards_IsSpeciesRegistered(SPECIES_BULBASAUR)
+       && TcgEvoRewards_IsSpeciesOwned(SPECIES_BULBASAUR)
+       && TcgEvoRewards_IsCardOwned(TEST_REWARD_BULBASAUR),
+          "card-storage ownership is the fallback when Pokedex flags are not synced");
+    TcgSave_AddCard(TEST_REWARD_IVYSAUR, 1);
+    Check(TcgEvoRewards_IsSpeciesOwned(SPECIES_IVYSAUR)
+       && TcgEvoRewards_IsCardOwned(TEST_REWARD_IVYSAUR)
+       && !TcgEvoRewards_IsCardOwned(TEST_REWARD_IVYSAUR_2),
+          "owning one printing marks the evolution species owned without owning its alternate printings");
+
+    // Stage 1 candidate pool: trigger Grass + Colorless, registered base
+    // species only, no surrogates, no Stage 2 cards, and triggered line x4.
+    ResetRewardTestSave();
+    {
+        static const u16 avoidIds[] = {
+            TEST_REWARD_IVYSAUR, TEST_REWARD_IVYSAUR_2,
+            TEST_REWARD_EXEGGUTOR, TEST_REWARD_CLEFABLE
+        };
+        static const u16 allowedIds[] = {
+            TEST_REWARD_IVYSAUR, TEST_REWARD_IVYSAUR_2,
+            TEST_REWARD_EXEGGUTOR, TEST_REWARD_CLEFABLE
+        };
+        bool8 seenAllowed[ARRAY_COUNT(allowedIds)] = {FALSE};
+        bool8 ok = TRUE;
+
+        RegisterRewardTestSpecies(SPECIES_BULBASAUR);
+        RegisterRewardTestSpecies(SPECIES_EXEGGCUTE);
+        RegisterRewardTestSpecies(SPECIES_CLEFAIRY);
+        RegisterRewardTestSpecies(SPECIES_CHARMANDER);
+        RegisterRewardTestSpecies(SPECIES_SQUIRTLE);
+        RegisterRewardTestSpecies(SPECIES_EEVEE);
+        FindRewardTestSeedAvoidingShiny(avoidIds, ARRAY_COUNT(avoidIds));
+
+        totalWeight = 0;
+        totalWeight += TcgEvoRewards_GetCandidateWeight(TEST_REWARD_IVYSAUR, TRUE);
+        totalWeight += TcgEvoRewards_GetCandidateWeight(TEST_REWARD_IVYSAUR_2, TRUE);
+        totalWeight += TcgEvoRewards_GetCandidateWeight(TEST_REWARD_EXEGGUTOR, FALSE);
+        totalWeight += TcgEvoRewards_GetCandidateWeight(TEST_REWARD_CLEFABLE, FALSE);
+        Check(totalWeight > 0, "eligible Stage 1 pool has a positive total weight");
+
+        memset(cards, 0, sizeof(cards));
+        cards[0].cardId = TEST_REWARD_BULBASAUR;
+        cards[0].previousWins = 19;
+        cards[0].newWins = 20;
+        for (roll = 0; roll < totalWeight; roll++)
+        {
+            u8 j;
+
+            if (!TcgEvoRewards_SelectForBattleWithRoll(cards, 1, roll, &result)
+             || result.stage != TCG_EVO_REWARD_STAGE_1
+             || result.milestone != 20
+             || result.usedDuplicateFallback)
+            {
+                ok = FALSE;
+                break;
+            }
+            found = 0;
+            for (j = 0; j < ARRAY_COUNT(allowedIds); j++)
+            {
+                if (result.cardId == allowedIds[j])
+                {
+                    seenAllowed[j] = TRUE;
+                    found = 1;
+                    break;
+                }
+            }
+            if (!found)
+            {
+                ok = FALSE;
+                break;
+            }
+        }
+        Check(ok, "Stage 1 reward draws only eligible type/registration/stage candidates and never surrogates");
+        for (i = 0; i < ARRAY_COUNT(seenAllowed); i++)
+            Check(seenAllowed[i], "every eligible Stage 1 candidate is reachable by weighted roll");
+    }
+
+    // Base milestone duplicate fallback is per species: own one Ivysaur
+    // printing; base 20 can still grant an Ivysaur duplicate, preferring the
+    // unowned printing x5, but milestone 25 grants nothing at all.
+    ResetRewardTestSave();
+    {
+        static const u16 ivyIds[] = { TEST_REWARD_IVYSAUR, TEST_REWARD_IVYSAUR_2 };
+        u32 ownedPrintWeight, unownedPrintWeight, firstCount = 0, secondCount = 0;
+
+        RegisterRewardTestSpecies(SPECIES_BULBASAUR);
+        TcgSave_AddCard(TEST_REWARD_IVYSAUR, 1);
+        FindRewardTestSeedAvoidingShiny(ivyIds, ARRAY_COUNT(ivyIds));
+
+        ownedPrintWeight = TcgEvoRewards_GetCandidateWeight(TEST_REWARD_IVYSAUR, FALSE);
+        unownedPrintWeight = TcgEvoRewards_GetCandidateWeight(TEST_REWARD_IVYSAUR_2, FALSE);
+        Check(ownedPrintWeight == TCG_SHINY_WEIGHT_NORMAL
+           && unownedPrintWeight == TCG_SHINY_WEIGHT_NORMAL * TCG_EVO_REWARD_UNOWNED_CARD_BOOST,
+              "base duplicate fallback weights an unowned printing 5x over an owned printing");
+
+        cards[0].cardId = TEST_REWARD_BULBASAUR;
+        cards[0].previousWins = 19;
+        cards[0].newWins = 20;
+        totalWeight = ownedPrintWeight + unownedPrintWeight;
+        for (roll = 0; roll < totalWeight; roll++)
+        {
+            if (!TcgEvoRewards_SelectForBattleWithRoll(cards, 1, roll, &result)
+             || !result.usedDuplicateFallback
+             || result.stage != TCG_EVO_REWARD_STAGE_1
+             || result.milestone != 20)
+            {
+                firstCount = secondCount = 0;
+                break;
+            }
+            if (result.cardId == TEST_REWARD_IVYSAUR)
+                firstCount++;
+            else if (result.cardId == TEST_REWARD_IVYSAUR_2)
+                secondCount++;
+            else
+            {
+                firstCount = secondCount = 0;
+                break;
+            }
+        }
+        Check(firstCount == ownedPrintWeight && secondCount == unownedPrintWeight,
+              "base duplicate fallback probability matches the 1x owned / 5x unowned printing weights");
+
+        cards[0].previousWins = 24;
+        cards[0].newWins = 25;
+        Check(!TcgEvoRewards_SelectForBattleWithRoll(cards, 1, 0, &result)
+           && result.cardId == 0 && result.stage == TCG_EVO_REWARD_STAGE_NONE,
+              "higher milestones never force another printing of an already-owned evolution species");
+    }
+
+    // At a higher milestone, another missing line may be rewarded, but the
+    // owned species/printing is discarded from that pool.
+    ResetRewardTestSave();
+    RegisterRewardTestSpecies(SPECIES_BULBASAUR);
+    RegisterRewardTestSpecies(SPECIES_CHARMANDER);
+    TcgSave_AddCard(TEST_REWARD_IVYSAUR, 1);
+    memset(cards, 0, sizeof(cards));
+    cards[0].cardId = TEST_REWARD_BULBASAUR;
+    cards[0].previousWins = 24;
+    cards[0].newWins = 25;
+    cards[1].cardId = TEST_REWARD_CHARMANDER;
+    cards[1].previousWins = 24;
+    cards[1].newWins = 25;
+    Check(TcgEvoRewards_SelectForBattleWithRoll(cards, 2, 12345, &result)
+       && result.cardId == TEST_REWARD_CHARMELEON
+       && result.stage == TCG_EVO_REWARD_STAGE_1
+       && result.milestone == 25
+       && !result.usedDuplicateFallback,
+          "higher milestone re-check selects only a missing evolution species, never an owned line printing");
+
+    // Triggered-line boost: Bulbasaur crossed 20; Ivysaur candidates get x4
+    // while Exeggutor (registered Grass line, not triggered) keeps 1x.
+    ResetRewardTestSave();
+    {
+        static const u16 avoidIds[] = {
+            TEST_REWARD_IVYSAUR, TEST_REWARD_IVYSAUR_2, TEST_REWARD_EXEGGUTOR
+        };
+        u32 ivyCount = 0, exeCount = 0;
+
+        RegisterRewardTestSpecies(SPECIES_BULBASAUR);
+        RegisterRewardTestSpecies(SPECIES_EXEGGCUTE);
+        FindRewardTestSeedAvoidingShiny(avoidIds, ARRAY_COUNT(avoidIds));
+        Check(TcgEvoRewards_GetCandidateWeight(TEST_REWARD_IVYSAUR, TRUE)
+              == TCG_SHINY_WEIGHT_NORMAL * TCG_EVO_REWARD_TRIGGER_LINE_BOOST * TCG_EVO_REWARD_UNOWNED_CARD_BOOST
+           && TcgEvoRewards_GetCandidateWeight(TEST_REWARD_EXEGGUTOR, FALSE)
+              == TCG_SHINY_WEIGHT_NORMAL * TCG_EVO_REWARD_UNOWNED_CARD_BOOST,
+              "triggered evolution line receives the 4x reward weight boost");
+
+        totalWeight = TcgEvoRewards_GetCandidateWeight(TEST_REWARD_IVYSAUR, TRUE)
+                    + TcgEvoRewards_GetCandidateWeight(TEST_REWARD_IVYSAUR_2, TRUE)
+                    + TcgEvoRewards_GetCandidateWeight(TEST_REWARD_EXEGGUTOR, FALSE);
+        cards[0].cardId = TEST_REWARD_BULBASAUR;
+        cards[0].previousWins = 19;
+        cards[0].newWins = 20;
+        for (roll = 0; roll < totalWeight; roll++)
+        {
+            if (!TcgEvoRewards_SelectForBattleWithRoll(cards, 1, roll, &result))
+                break;
+            if (result.cardId == TEST_REWARD_IVYSAUR || result.cardId == TEST_REWARD_IVYSAUR_2)
+                ivyCount++;
+            else if (result.cardId == TEST_REWARD_EXEGGUTOR)
+                exeCount++;
+        }
+        Check(ivyCount == 160 && exeCount == 20,
+              "weighted selection gives the triggered Bulbasaur line 4x the untriggered Exeggcute line");
+    }
+
+    // Stage 2 rewards at 150/200, base duplicate fallback, and higher
+    // missing-only: once every registered Stage 2 species and Stage 1 species
+    // are owned, 200 grants nothing.
+    ResetRewardTestSave();
+    RegisterRewardTestSpecies(SPECIES_BULBASAUR);
+    RegisterRewardTestSpecies(SPECIES_EXEGGCUTE);
+    cards[0].cardId = TEST_REWARD_IVYSAUR;
+    cards[0].previousWins = 149;
+    cards[0].newWins = 150;
+    Check(TcgEvoRewards_SelectForBattleWithRoll(cards, 1, 0, &result)
+       && result.cardId == TEST_REWARD_VENUSAUR
+       && result.stage == TCG_EVO_REWARD_STAGE_2
+       && result.milestone == 150
+       && !result.usedDuplicateFallback,
+          "Stage 2 base milestone 150 selects a missing Stage 2 evolution, not a Stage 1 card");
+    cards[0].previousWins = 199;
+    cards[0].newWins = 200;
+    Check(TcgEvoRewards_SelectForBattleWithRoll(cards, 1, 0, &result)
+       && result.cardId == TEST_REWARD_VENUSAUR
+       && result.stage == TCG_EVO_REWARD_STAGE_2
+       && result.milestone == 200,
+          "higher milestones re-check missing Stage 2 evolutions");
+    TcgSave_AddCard(TEST_REWARD_VENUSAUR, 1);
+    TcgSave_AddCard(TEST_REWARD_IVYSAUR, 1);
+    TcgSave_AddCard(TEST_REWARD_EXEGGUTOR, 1);
+    cards[0].previousWins = 149;
+    cards[0].newWins = 150;
+    Check(TcgEvoRewards_SelectForBattleWithRoll(cards, 1, 0, &result)
+       && result.cardId == TEST_REWARD_VENUSAUR
+       && result.stage == TCG_EVO_REWARD_STAGE_2
+       && result.usedDuplicateFallback,
+          "Stage 2 base milestone allows a duplicate fallback when all eligible evolutions are owned");
+    cards[0].previousWins = 199;
+    cards[0].newWins = 200;
+    Check(!TcgEvoRewards_SelectForBattleWithRoll(cards, 1, 0, &result),
+          "higher Stage 2 milestone grants no reward once all eligible evolutions are already owned");
+
+    // At most one reward card per battle; Stage 2 wins when a battle crosses
+    // both a Stage 1 and a Stage 2 threshold.
+    ResetRewardTestSave();
+    RegisterRewardTestSpecies(SPECIES_BULBASAUR);
+    RegisterRewardTestSpecies(SPECIES_EXEGGCUTE);
+    memset(cards, 0, sizeof(cards));
+    cards[0].cardId = TEST_REWARD_BULBASAUR;
+    cards[0].previousWins = 19;
+    cards[0].newWins = 20;
+    cards[1].cardId = TEST_REWARD_IVYSAUR;
+    cards[1].previousWins = 149;
+    cards[1].newWins = 150;
+    Check(TcgEvoRewards_SelectForBattleWithRoll(cards, 2, 0, &result)
+       && result.cardId == TEST_REWARD_VENUSAUR
+       && result.stage == TCG_EVO_REWARD_STAGE_2
+       && result.milestone == 150,
+          "a battle crossing multiple milestones grants at most one card, preferring the higher stage");
+
+    // No reward below 20 wins.
+    ResetRewardTestSave();
+    RegisterRewardTestSpecies(SPECIES_BULBASAUR);
+    cards[0].cardId = TEST_REWARD_BULBASAUR;
+    cards[0].previousWins = 14;
+    cards[0].newWins = 15;
+    Check(!TcgEvoRewards_SelectForBattleWithRoll(cards, 1, 0, &result),
+          "milestones below the 20-win Stage 1 threshold grant no evolution reward");
+
+    // Deterministic shiny profile: shiny candidates carry a lower weight.
+    ResetRewardTestSave();
+    TcgSave_Get()->shinySeed = 0x2468ACE1u;
+    TcgShiny_SetRatioMode(TCG_SHINY_RATIO_512);
+    {
+        u16 shinyId = 0, normalId = 0;
+
+        for (i = 0; i < ARRAY_COUNT(sRewardTestPokemonIds); i++)
+        {
+            u16 id = sRewardTestPokemonIds[i];
+            const struct TcgCardInfo *info = GetTcgCardInfo(id);
+
+            if (info == NULL || info->encounterWeight == 0)
+                continue;
+            if (TcgShiny_IsCardShiny(id))
+            {
+                if (shinyId == 0)
+                    shinyId = id;
+            }
+            else if (normalId == 0)
+            {
+                normalId = id;
+            }
+        }
+        Check(shinyId != 0 && normalId != 0,
+              "deterministic shiny profile marks some reward candidates shiny and others normal");
+        if (shinyId != 0 && normalId != 0)
+            Check(TcgShiny_IsCardShiny(shinyId)
+               && !TcgShiny_IsCardShiny(normalId)
+               && TcgEvoRewards_GetCandidateWeight(shinyId, FALSE)
+                  < TcgEvoRewards_GetCandidateWeight(normalId, FALSE),
+                  "shiny reward candidates have strictly lower probability weight than normal candidates");
+    }
+
+    // Source-level integration checks for battle-end selection, deferred
+    // evolution animation and post-animation card granting.
+    {
+        char *tcgSrc = ReadSourceFile("src/tcg.c");
+        char *battleSrc = ReadSourceFile("src/battle_main.c");
+        char *evoSceneSrc = ReadSourceFile("src/evolution_scene.c");
+
+        Check(tcgSrc != NULL && battleSrc != NULL && evoSceneSrc != NULL,
+              "evolution-reward integration sources are readable by the host harness");
+        if (tcgSrc != NULL)
+        {
+            Check(strstr(tcgSrc, "#include \"tcg_evolution_rewards.h\"") != NULL
+               && strstr(tcgSrc, "TcgEvoRewards_SelectForBattle(progress, seenCount, &reward)") != NULL
+               && strstr(tcgSrc, "sPendingEvolutionRewardCardId = reward.cardId;") != NULL
+               && strstr(tcgSrc, "bool8 TcgEvolutionReward_HasPending(void)") != NULL
+               && strstr(tcgSrc, "bool8 TcgEvolutionReward_PrepareScene(u16 *outPostEvoSpecies, u8 *outPartyId)") != NULL
+               && strstr(tcgSrc, "void TcgEvolutionReward_Complete(void)") != NULL
+               && strstr(tcgSrc, "AddCardToBag(cardId, 1);") != NULL
+               && strstr(tcgSrc, "sPendingEvolutionRewardCardId = 0;") != NULL
+               && strstr(tcgSrc, "SE_EXP") == NULL,
+                  "TCG battle end selects one reward card, prepares a pre-evolution mon and grants the card only after the scene");
+        }
+        if (battleSrc != NULL)
+        {
+            Check(strstr(battleSrc, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgEvolutionReward_HasPending())") != NULL
+               && strstr(battleSrc, "gBattleMainFunc = StartTcgEvolutionReward;") != NULL
+               && strstr(battleSrc, "EvolutionRewardScene(&gPlayerParty[partyId], postEvoSpecies, partyId);") != NULL
+               && strstr(battleSrc, "TcgEvolutionReward_Complete();") != NULL
+               && strstr(battleSrc, "gBattleMainFunc = TryEvolvePokemon;") != NULL
+               && strstr(battleSrc, "SE_EXP") == NULL,
+                  "post-battle TCG reward plays EvolutionRewardScene before TryEvolvePokemon while preserving the non-TCG flow");
+        }
+        if (evoSceneSrc != NULL)
+        {
+            Check(strstr(evoSceneSrc, "void EvolutionRewardScene(struct Pokemon *mon, u16 postEvoSpecies, u8 partyId)") != NULL
+               && strstr(evoSceneSrc, "if (!sEvoRewardMode)\n                PlaySE(SE_EXP);") != NULL
+               && strstr(evoSceneSrc, "if (sEvoRewardMode || IsSEPlaying())") != NULL
+               && strstr(evoSceneSrc, "if (sEvoRewardMode)\n            {\n                // Reward cards are not real party Pokemon: skip move prompts.") != NULL
+               && strstr(evoSceneSrc, "if (!sEvoRewardMode && !gTasks[taskId].tEvoWasStopped)\n                CreateShedinja") != NULL,
+                  "reward evolution mode skips move prompts, Shedinja and SE_EXP while reusing the evolution animation");
+        }
+        free(tcgSrc);
+        free(battleSrc);
+        free(evoSceneSrc);
+    }
+
+    EndRewardTestCards();
+    memset(sHostDexSeen, 0, sizeof(sHostDexSeen));
+    memset(sHostDexCaught, 0, sizeof(sHostDexCaught));
+    sSaveBlock3 = saved;
+}
+
 static void TestTcgChallengeIntegrationIsolationInHost(void)
 {
     char *tcgSrc = ReadSourceFile("src/tcg.c");
@@ -8314,6 +8896,7 @@ int main(void)
     RUN_TEST(TestTcgChallengeRulesInHost);
     RUN_TEST(TestTcgDeterministicShinySystemInHost);
     RUN_TEST(TestTcgWinMilestonesInHost);
+    RUN_TEST(TestTcgEvolutionRewardsInHost);
     RUN_TEST(TestTcgChallengeIntegrationIsolationInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;

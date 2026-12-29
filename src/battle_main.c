@@ -133,6 +133,8 @@ static void FreeResetData_ReturnToOvOrDoEvolutions(void);
 static void ReturnFromBattleToOverworld(void);
 static void TryEvolvePokemon(void);
 static void WaitForEvoSceneToFinish(void);
+static void StartTcgEvolutionReward(void);
+static void WaitForTcgEvolutionReward(void);
 static void HandleEndTurn_ContinueBattle(void);
 static void HandleEndTurn_BattleWon(void);
 static void HandleEndTurn_BattleLost(void);
@@ -6445,7 +6447,13 @@ static void FreeResetData_ReturnToOvOrDoEvolutions(void)
         if (gBattleTypeFlags & BATTLE_TYPE_TCG)
             TcgBattle_ResetAllRuntimeState();
         ResetSpriteData();
-        if (!(gBattleTypeFlags & (BATTLE_TYPE_LINK
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgEvolutionReward_HasPending())
+        {
+            // TCG milestone reward: play the evolution animation into the
+            // obtained card, then continue directly to battle cleanup.
+            gBattleMainFunc = StartTcgEvolutionReward;
+        }
+        else if (!(gBattleTypeFlags & (BATTLE_TYPE_LINK
                                   | BATTLE_TYPE_RECORDED_LINK
                                   | BATTLE_TYPE_FIRST_BATTLE
                                   | BATTLE_TYPE_SAFARI
@@ -6522,6 +6530,30 @@ static void WaitForEvoSceneToFinish(void)
 {
     if (gMain.callback2 == BattleMainCB2)
         gBattleMainFunc = TryEvolvePokemon;
+}
+
+static void StartTcgEvolutionReward(void)
+{
+    u16 postEvoSpecies = SPECIES_NONE;
+    u8 partyId = 0;
+
+    if (!TcgEvolutionReward_PrepareScene(&postEvoSpecies, &partyId))
+    {
+        gBattleMainFunc = ReturnFromBattleToOverworld;
+        return;
+    }
+    FreeAllWindowBuffers();
+    gBattleMainFunc = WaitForTcgEvolutionReward;
+    EvolutionRewardScene(&gPlayerParty[partyId], postEvoSpecies, partyId);
+}
+
+static void WaitForTcgEvolutionReward(void)
+{
+    if (gMain.callback2 == BattleMainCB2)
+    {
+        TcgEvolutionReward_Complete();
+        gBattleMainFunc = ReturnFromBattleToOverworld;
+    }
 }
 
 static void ReturnFromBattleToOverworld(void)

@@ -11,6 +11,7 @@
 #include "tcg_visual.h"
 #include "tcg_attack_rules.h"
 #include "tcg_challenges.h"
+#include "tcg_evolution_rewards.h"
 #include "challenge_menu.h"
 #include "randomizer.h"
 #include "tcg_bench_ui.h"
@@ -71,6 +72,9 @@ static EWRAM_DATA u8 sTcgDefeatedWildName[POKEMON_NAME_LENGTH + 1];
 static EWRAM_DATA bool8 sTcgWildVictoryShown;
 static EWRAM_DATA u8 sTcgWinMilestoneMessage[TCG_WIN_MILESTONE_MSG_LEN];
 static EWRAM_DATA u8 sTcgWinMilestoneEndState;
+// One evolution-card reward selected at battle end.  It is granted only after
+// the post-battle evolution animation completes (or cleared on reset).
+static EWRAM_DATA u16 sPendingEvolutionRewardCardId;
 
 static bool8 TcgBuildRandomPoolDeck(u32 salt, struct TcgDeck *dest, bool8 applyRandomizerFilters);
 static u16 GetFallbackWildCardId(u16 species);
@@ -590,12 +594,14 @@ void TcgSave_RecordBattleStats(bool8 won)
     u16 seen[DECK_SIZE];
     struct TcgWinMilestoneCard progress[DECK_SIZE];
     struct TcgWinMilestoneResult result;
+    struct TcgEvolutionRewardResult reward;
     const u8 *deckName = NULL;
     u8 seenCount = 0;
     u8 deckIndex;
     u8 i;
 
     sTcgWinMilestoneMessage[0] = EOS;
+    sPendingEvolutionRewardCardId = 0;
     if (save == NULL || save->magic != TCG_SAVE_MAGIC)
         return;
     deckIndex = save->currentDeckIndex;
@@ -626,6 +632,8 @@ void TcgSave_RecordBattleStats(bool8 won)
     }
     if (!won || seenCount == 0)
         return;
+    if (TcgEvoRewards_SelectForBattle(progress, seenCount, &reward))
+        sPendingEvolutionRewardCardId = reward.cardId;
     if (!TcgWins_Evaluate(progress, seenCount, &result))
         return;
 
@@ -647,6 +655,64 @@ void TcgWinMilestone_ResetBattle(void)
 {
     sTcgWinMilestoneMessage[0] = EOS;
     sTcgWinMilestoneEndState = 0;
+    sPendingEvolutionRewardCardId = 0;
+}
+
+bool8 TcgEvolutionReward_HasPending(void)
+{
+    return (sPendingEvolutionRewardCardId != 0) ? TRUE : FALSE;
+}
+
+// Build the temporary pre-evolution Pokemon in the last party slot (TCG
+// fields use at most four slots) and report the target species for the
+// evolution animation.  The reward card itself is not added yet.
+bool8 TcgEvolutionReward_PrepareScene(u16 *outPostEvoSpecies, u8 *outPartyId)
+{
+    const struct TcgCardInfo *info = GetTcgCardInfo(sPendingEvolutionRewardCardId);
+    struct Pokemon *mon;
+    u8 nickname[POKEMON_NAME_LENGTH + 1];
+    bool32 isShiny;
+    u8 partyId = PARTY_SIZE - 1;
+
+    if (sPendingEvolutionRewardCardId == 0)
+        return FALSE;
+    if (info == NULL
+     || info->species == SPECIES_NONE
+     || info->preEvoSpecies == SPECIES_NONE
+     || info->preEvoSpecies >= NUM_SPECIES)
+    {
+        sPendingEvolutionRewardCardId = 0;
+        return FALSE;
+    }
+
+    mon = &gParties[B_TRAINER_PLAYER][partyId];
+    ZeroMonData(mon);
+    CreateMon(mon, info->preEvoSpecies, 1, 0, (struct OriginalTrainerId){0});
+    StringCopyN(nickname, GetSpeciesName(info->preEvoSpecies), POKEMON_NAME_LENGTH);
+    nickname[POKEMON_NAME_LENGTH] = EOS;
+    SetMonData(mon, MON_DATA_NICKNAME, nickname);
+
+    // The reward card keeps its deterministic shiny identity when obtained;
+    // show that identity in the evolution animation as well.
+    isShiny = TcgShiny_IsCardShiny(sPendingEvolutionRewardCardId) ? TRUE : FALSE;
+    SetMonData(mon, MON_DATA_IS_SHINY, &isShiny);
+
+    if (outPostEvoSpecies != NULL)
+        *outPostEvoSpecies = info->species;
+    if (outPartyId != NULL)
+        *outPartyId = partyId;
+    return TRUE;
+}
+
+// Called once the evolution animation has returned to BattleMainCB2.
+void TcgEvolutionReward_Complete(void)
+{
+    u16 cardId = sPendingEvolutionRewardCardId;
+
+    if (cardId != 0)
+        AddCardToBag(cardId, 1);
+    ZeroMonData(&gParties[B_TRAINER_PLAYER][PARTY_SIZE - 1]);
+    sPendingEvolutionRewardCardId = 0;
 }
 
 // Called once when the TCG battle is finishing. Returns TRUE while the

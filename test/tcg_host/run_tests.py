@@ -38,10 +38,11 @@ HOST_SOURCES = [
     "src/tcg_world.c",
     "src/tcg_challenges.c",
     "src/tcg_wins.c",
+    "src/tcg_evolution_rewards.c",
     "src/tcg_text.c",
 ]
 
-MIN_CHECKS = 2384
+MIN_CHECKS = 2600
 
 
 def find_compiler():

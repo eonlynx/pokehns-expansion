@@ -50,6 +50,7 @@ struct EvoInfo
 
 static EWRAM_DATA struct EvoInfo *sEvoStructPtr = NULL;
 static EWRAM_DATA u16 *sBgAnimPal = NULL;
+static EWRAM_DATA bool8 sEvoRewardMode = FALSE;
 
 COMMON_DATA void (*gCB2_AfterEvolution)(void) = NULL;
 
@@ -209,7 +210,8 @@ void BeginEvolutionScene(struct Pokemon *mon, u16 postEvoSpecies, bool8 canStopE
     SetMainCallback2(CB2_BeginEvolutionScene);
 }
 
-void EvolutionScene(struct Pokemon *mon, u16 postEvoSpecies, bool8 canStopEvo, u8 partyId)
+static void EvolutionSceneInternal(struct Pokemon *mon, u16 postEvoSpecies,
+                                   bool8 canStopEvo, u8 partyId, bool8 rewardMode)
 {
     u8 name[POKEMON_NAME_BUFFER_SIZE];
     u16 currSpecies;
@@ -217,6 +219,7 @@ void EvolutionScene(struct Pokemon *mon, u16 postEvoSpecies, bool8 canStopEvo, u
     bool32 isShiny;
     u8 id;
 
+    sEvoRewardMode = rewardMode;
     SetHBlankCallback(NULL);
     SetVBlankCallback(NULL);
     CpuFill32(0, (void *)(VRAM), VRAM_SIZE);
@@ -309,6 +312,16 @@ void EvolutionScene(struct Pokemon *mon, u16 postEvoSpecies, bool8 canStopEvo, u
     SetVBlankCallback(VBlankCB_EvolutionScene);
     m4aMPlayAllStop();
     SetMainCallback2(CB2_EvolutionSceneUpdate);
+}
+
+void EvolutionScene(struct Pokemon *mon, u16 postEvoSpecies, bool8 canStopEvo, u8 partyId)
+{
+    EvolutionSceneInternal(mon, postEvoSpecies, canStopEvo, partyId, FALSE);
+}
+
+void EvolutionRewardScene(struct Pokemon *mon, u16 postEvoSpecies, u8 partyId)
+{
+    EvolutionSceneInternal(mon, postEvoSpecies, FALSE, partyId, TRUE);
 }
 
 static void CB2_EvolutionSceneLoadGraphics(void)
@@ -755,12 +768,14 @@ static void Task_EvolutionScene(u8 taskId)
     case EVOSTATE_EVO_SOUND:
         if (!gTasks[sEvoGraphicsTaskId].isActive)
         {
-            PlaySE(SE_EXP);
+            // Reward evolutions never play the exp-bar sound.
+            if (!sEvoRewardMode)
+                PlaySE(SE_EXP);
             gTasks[taskId].tState++;
         }
         break;
     case EVOSTATE_RESTORE_SCREEN: // stop music, return screen to pre-fade state
-        if (IsSEPlaying())
+        if (sEvoRewardMode || IsSEPlaying())
         {
             m4aMPlayAllStop();
             memcpy(&gPlttBufferUnfaded[BG_PLTT_ID(2)], sEvoStructPtr->savedPalette, sizeof(sEvoStructPtr->savedPalette));
@@ -805,14 +820,24 @@ static void Task_EvolutionScene(u8 taskId)
             CalculateMonStats(mon);
 
             EvolutionRenameMon(mon, gTasks[taskId].tPreEvoSpecies, gTasks[taskId].tPostEvoSpecies);
-            GetSetPokedexFlag(SpeciesToNationalPokedexNum(gTasks[taskId].tPostEvoSpecies), FLAG_SET_SEEN);
-            GetSetPokedexFlag(SpeciesToNationalPokedexNum(gTasks[taskId].tPostEvoSpecies), FLAG_SET_CAUGHT);
-            IncrementGameStat(GAME_STAT_EVOLVED_POKEMON);
+            if (!sEvoRewardMode)
+            {
+                GetSetPokedexFlag(SpeciesToNationalPokedexNum(gTasks[taskId].tPostEvoSpecies), FLAG_SET_SEEN);
+                GetSetPokedexFlag(SpeciesToNationalPokedexNum(gTasks[taskId].tPostEvoSpecies), FLAG_SET_CAUGHT);
+                IncrementGameStat(GAME_STAT_EVOLVED_POKEMON);
+            }
         }
         break;
     case EVOSTATE_TRY_LEARN_MOVE:
         if (!IsTextPrinterActiveOnWindow(0))
         {
+            if (sEvoRewardMode)
+            {
+                // Reward cards are not real party Pokemon: skip move prompts.
+                BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
+                gTasks[taskId].tState++;
+                break;
+            }
             var = MonTryLearningNewMoveEvolution(mon, gTasks[taskId].tLearnsFirstMove);
             if (var != MOVE_NONE && !gTasks[taskId].tEvoWasStopped)
             {
@@ -853,9 +878,10 @@ static void Task_EvolutionScene(u8 taskId)
 
             }
 
-            if (!gTasks[taskId].tEvoWasStopped)
+            if (!sEvoRewardMode && !gTasks[taskId].tEvoWasStopped)
                 CreateShedinja(gTasks[taskId].tPreEvoSpecies, gTasks[taskId].tPostEvoSpecies, mon);
 
+            sEvoRewardMode = FALSE;
             DestroyTask(taskId);
             FreeMonSpritesGfx();
             FREE_AND_SET_NULL(sEvoStructPtr);
