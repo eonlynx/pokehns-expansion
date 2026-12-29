@@ -116,7 +116,7 @@ TRAINER_CARD_META = {
         'Ask foe to accept.\nIf declined, draw\n2 cards.'
     ),
     'MoonStone': (
-        'Moonlight', 'ITEM_TWISTED_SPOON', 'CARD_TYPE_TRAINER_ITEM',
+        'Moonlight', 'ITEM_STAR_SWEET', 'CARD_TYPE_TRAINER_ITEM',
         'Search your deck\nfor 1 Colorless\nEvolution card.'
     ),
     'Defender': (
