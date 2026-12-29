@@ -2956,6 +2956,57 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
               "TCG items that used to report There is no POKeMON now show ELM's advice without affecting distinct item messages like Repel");
     }
 
+    {
+        char *scriptCmd = ReadSourceFile("src/scrcmd.c");
+        char *obtainScript = ReadSourceFile("data/scripts/obtain_item.inc");
+        char *scriptMenuConst = ReadSourceFile("include/constants/script_menu.h");
+        char *scriptMenuData = ReadSourceFile("src/data/script_menu.h");
+        char *goldenrodStore = ReadSourceFile("data/maps/GoldenrodCity_DepartmentStore_2F_hns/scripts.inc");
+        char *lilycoveStore = ReadSourceFile("data/maps/LilycoveCity_DepartmentStoreRooftop/scripts.inc");
+
+        Check(itemSrc != NULL
+           && strstr(itemSrc, "u16 Tcg_GetCardIdForItemDisplay(enum Item itemId)") != NULL
+           && strstr(itemSrc, "return GetCardIdFromItemId(itemId);") != NULL
+           && strstr(itemSrc, "u8 *Tcg_CopyItemDisplayName(enum Item itemId, u8 *dst, u16 quantity)") != NULL
+           && strstr(itemSrc, "u8 *end = TcgFormatCardCodeName(cardId, dst);") != NULL
+           && strstr(itemSrc,
+              "    if (Tcg_IsModeEnabled())\n"
+              "    {\n"
+              "        u16 cardId = Tcg_GetCardIdForItemDisplay(itemId);\n"
+              "\n"
+              "        if (cardId != 0)\n"
+              "            return BagPocket_GetFreeSpaceForItem(&gBagPockets[GetTcgCardBagPocket(cardId)], (enum Item)cardId);\n"
+              "    }") != NULL,
+              "TCG obtained/found item names use the converted card code+name and bag space checks use its binder pocket");
+        Check(scriptCmd != NULL
+           && strstr(scriptCmd, "Tcg_CopyItemDisplayName(itemId, sScriptStringVars[stringVarIndex], 1);") != NULL
+           && strstr(scriptCmd, "Tcg_CopyItemDisplayName(itemId, sScriptStringVars[stringVarIndex], quantity);") != NULL
+           && strstr(scriptCmd,
+              "    cardId = Tcg_GetCardIdForItemDisplay(itemId);\n"
+              "    if (cardId != 0)\n"
+              "        gSpecialVar_Result = GetTcgCardBagPocket(cardId);\n"
+              "    else\n"
+              "        gSpecialVar_Result = GetItemPocket(itemId);") != NULL,
+              "bufferitemname/bufferitemnameplural/checkitemtype resolve the converted TCG card name and pocket");
+        Check(obtainScript != NULL
+           && CountSubstring(obtainScript, "case POCKET_BINDER_TRAINER") == 2
+           && strstr(obtainScript,
+              "EventScript_BufferBinderTrainerPocket::\n"
+              "\tbufferstdstring STR_VAR_3, STDSTRING_BINDER_TRAINER") != NULL
+           && strstr(obtainScript,
+              "EventScript_BufferPutAwayPocketBinderTrainer::\n"
+              "\tbufferstdstring STR_VAR_3, STDSTRING_BINDER_TRAINER") != NULL,
+              "obtain/found/put-away scripts handle TRAINER and all binder pocket names");
+        Check(scriptMenuConst != NULL && scriptMenuData != NULL
+           && strstr(scriptMenuConst, "#define STDSTRING_BINDER_TRAINER   49") != NULL
+           && strstr(scriptMenuData, "[STDSTRING_BINDER_TRAINER]   = COMPOUND_STRING(\"TRAINER\"),") != NULL,
+              "binder pocket names are exposed as script strings");
+        Check(goldenrodStore != NULL && lilycoveStore != NULL
+           && strstr(goldenrodStore, "\tcheckitemtype VAR_TEMP_0\n\tcall EventScript_BufferPutAwayPocketName") != NULL
+           && strstr(lilycoveStore, "\tcheckitemtype VAR_TEMP_0\n\tcall EventScript_BufferPutAwayPocketName") != NULL,
+              "HnS vending scripts derive the resulting pocket dynamically instead of hardcoding MEDICINE");
+    }
+
     if (itemMenuIcons != NULL && itemIcon != NULL)
     {
         Check(strstr(itemMenuIcons, "sBagIconTemplates") == NULL

@@ -77,6 +77,18 @@ static bool8 TcgPocketStoresRealItems(enum Pocket pocket)
         || pocket == POCKET_TM_HM;
 }
 
+// Returns the TCG card that a legacy item is converted into when added to the
+// Bag in TCG mode. Real-item pockets and unmapped items return 0 so callers can
+// keep their vanilla name/pocket/description behavior.
+u16 Tcg_GetCardIdForItemDisplay(enum Item itemId)
+{
+    if (!Tcg_IsModeEnabled() || itemId == ITEM_NONE || (u32)itemId >= ITEMS_COUNT)
+        return 0;
+    if (TcgPocketStoresRealItems(GetItemPocket(itemId)))
+        return 0;
+    return GetCardIdFromItemId(itemId);
+}
+
 static enum Pocket TcgEnergyTypeToBinderPocket(u8 energyType)
 {
     switch (energyType)
@@ -658,6 +670,26 @@ u8 *CopyItemNameHandlePlural(enum Item itemId, u8 *dst, u32 quantity)
     }
 }
 
+// Script-visible name for an item after any TCG conversion. Converted legacy
+// items show the full card identity ("BE53 POTION", "BE?? PLUSPOWER", ...)
+// instead of the pre-conversion item name, while real items keep vanilla names.
+u8 *Tcg_CopyItemDisplayName(enum Item itemId, u8 *dst, u16 quantity)
+{
+    u16 cardId = Tcg_GetCardIdForItemDisplay(itemId);
+
+    if (cardId != 0)
+    {
+        u8 *end = TcgFormatCardCodeName(cardId, dst);
+
+        if (quantity != 1)
+            end = StringCopy(end, sText_s);
+        return end;
+    }
+    if (quantity == 1)
+        return CopyItemName(itemId, dst);
+    return CopyItemNameHandlePlural(itemId, dst, quantity);
+}
+
 bool32 IsBagPocketNonEmpty(enum Pocket pocketId)
 {
     u8 i;
@@ -754,6 +786,13 @@ u32 GetFreeSpaceForItemInBag(enum Item itemId)
     if (GetItemPocket(itemId) >= POCKETS_COUNT)
         return 0;
 
+    if (Tcg_IsModeEnabled())
+    {
+        u16 cardId = Tcg_GetCardIdForItemDisplay(itemId);
+
+        if (cardId != 0)
+            return BagPocket_GetFreeSpaceForItem(&gBagPockets[GetTcgCardBagPocket(cardId)], (enum Item)cardId);
+    }
     return BagPocket_GetFreeSpaceForItem(&gBagPockets[GetItemPocket(itemId)], itemId);
 }
 

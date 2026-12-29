@@ -187,7 +187,7 @@ bool8 HasAnotherPlayerGivenFavorLadyItem(void)
 
 static void BufferItemName(u8 *dest, enum Item itemId)
 {
-    StringCopy(dest, GetItemName(itemId));
+    Tcg_CopyItemDisplayName(itemId, dest, 1);
 }
 
 void BufferFavorLadyItemName(void)

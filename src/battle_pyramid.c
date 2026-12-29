@@ -960,7 +960,7 @@ static void GiveBattlePyramidPrize(void)
 {
     if (AddBagItem(gSaveBlock2Ptr->frontier.pyramidPrize, 1) == TRUE)
     {
-        CopyItemName(gSaveBlock2Ptr->frontier.pyramidPrize, gStringVar1);
+        Tcg_CopyItemDisplayName(gSaveBlock2Ptr->frontier.pyramidPrize, gStringVar1, 1);
         gSaveBlock2Ptr->frontier.pyramidPrize = 0;
         gSpecialVar_Result = TRUE;
     }

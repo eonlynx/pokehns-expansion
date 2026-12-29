@@ -740,7 +740,7 @@ static void GiveChallengePrize(void)
     }
     else if (AddBagItem(itemId, 1) == TRUE)
     {
-        CopyItemName(itemId, gStringVar2);
+        Tcg_CopyItemDisplayName(itemId, gStringVar2, 1);
         TRAINER_TOWER.receivedPrize = TRUE;
         gSpecialVar_Result = 0;
     }

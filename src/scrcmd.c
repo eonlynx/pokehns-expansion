@@ -677,10 +677,15 @@ bool8 ScrCmd_checkitem(struct ScriptContext *ctx)
 bool8 ScrCmd_checkitemtype(struct ScriptContext *ctx)
 {
     enum Item itemId = VarGet(ScriptReadHalfword(ctx));
+    u16 cardId;
 
     Script_RequestEffects(SCREFF_V1);
 
-    gSpecialVar_Result = GetItemPocket(itemId);
+    cardId = Tcg_GetCardIdForItemDisplay(itemId);
+    if (cardId != 0)
+        gSpecialVar_Result = GetTcgCardBagPocket(cardId);
+    else
+        gSpecialVar_Result = GetItemPocket(itemId);
     return FALSE;
 }
 
@@ -2936,7 +2941,7 @@ bool8 ScrCmd_bufferitemname(struct ScriptContext *ctx)
 
     Script_RequestEffects(SCREFF_V1);
 
-    CopyItemName(itemId, sScriptStringVars[stringVarIndex]);
+    Tcg_CopyItemDisplayName(itemId, sScriptStringVars[stringVarIndex], 1);
     return FALSE;
 }
 
@@ -2948,7 +2953,7 @@ bool8 ScrCmd_bufferitemnameplural(struct ScriptContext *ctx)
 
     Script_RequestEffects(SCREFF_V1);
 
-    CopyItemNameHandlePlural(itemId, sScriptStringVars[stringVarIndex], quantity);
+    Tcg_CopyItemDisplayName(itemId, sScriptStringVars[stringVarIndex], quantity);
     return FALSE;
 }
 

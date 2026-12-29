@@ -346,6 +346,8 @@ void TcgHpAnim_Reset(void);
 u16 GetCardIdFromSpecies(u16 species);
 u16 GetRandomCardIdFromSpecies(u16 species);
 u16 GetCardIdFromItemId(u16 itemId);
+u16 Tcg_GetCardIdForItemDisplay(enum Item itemId);
+u8 *Tcg_CopyItemDisplayName(enum Item itemId, u8 *dst, u16 quantity);
 u8 *TcgFormatCardNumber(u16 cardId, u8 *dest);
 u8 *TcgFormatCardCode(u16 cardId, u8 *dest);
 u8 *TcgFormatCardCodeName(u16 cardId, u8 *dest);

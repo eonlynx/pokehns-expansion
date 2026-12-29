@@ -31,6 +31,14 @@ EventScript_BufferPocketNameAndTryFanfare::
     case POCKET_TREASURES EventScript_BufferTreasuresPocket,
     case POCKET_BATTLE_ITEMS EventScript_BufferBattleItemsPocket,
 #endif
+    case POCKET_BINDER_GRASS EventScript_BufferBinderGrassPocket,
+    case POCKET_BINDER_FIRE EventScript_BufferBinderFirePocket,
+    case POCKET_BINDER_WATER EventScript_BufferBinderWaterPocket,
+    case POCKET_BINDER_LIGHTNING EventScript_BufferBinderLightningPocket,
+    case POCKET_BINDER_FIGHTING EventScript_BufferBinderFightingPocket,
+    case POCKET_BINDER_PSYCHIC EventScript_BufferBinderPsychicPocket,
+    case POCKET_BINDER_COLORLESS EventScript_BufferBinderColorlessPocket,
+    case POCKET_BINDER_TRAINER EventScript_BufferBinderTrainerPocket,
 	end
 
 EventScript_BufferItemsPocket::
@@ -70,6 +78,46 @@ EventScript_BufferBattleItemsPocket::
 
 EventScript_BufferTreasuresPocket::
 	bufferstdstring STR_VAR_3, STDSTRING_TREASURES
+	call_if_eq VAR_0x8007, TRUE, EventScript_PlayFanfareObtainedItem
+	return
+
+EventScript_BufferBinderGrassPocket::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_GRASS
+	call_if_eq VAR_0x8007, TRUE, EventScript_PlayFanfareObtainedItem
+	return
+
+EventScript_BufferBinderFirePocket::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_FIRE
+	call_if_eq VAR_0x8007, TRUE, EventScript_PlayFanfareObtainedItem
+	return
+
+EventScript_BufferBinderWaterPocket::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_WATER
+	call_if_eq VAR_0x8007, TRUE, EventScript_PlayFanfareObtainedItem
+	return
+
+EventScript_BufferBinderLightningPocket::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_LIGHTNING
+	call_if_eq VAR_0x8007, TRUE, EventScript_PlayFanfareObtainedItem
+	return
+
+EventScript_BufferBinderFightingPocket::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_FIGHTING
+	call_if_eq VAR_0x8007, TRUE, EventScript_PlayFanfareObtainedItem
+	return
+
+EventScript_BufferBinderPsychicPocket::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_PSYCHIC
+	call_if_eq VAR_0x8007, TRUE, EventScript_PlayFanfareObtainedItem
+	return
+
+EventScript_BufferBinderColorlessPocket::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_COLORLESS
+	call_if_eq VAR_0x8007, TRUE, EventScript_PlayFanfareObtainedItem
+	return
+
+EventScript_BufferBinderTrainerPocket::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_TRAINER
 	call_if_eq VAR_0x8007, TRUE, EventScript_PlayFanfareObtainedItem
 	return
 
@@ -311,6 +359,14 @@ EventScript_BufferPutAwayPocketName::
 	case POCKET_TREASURES, 	  EventScript_BufferPutAwayPocketTreasuresPouch
 	case POCKET_BATTLE_ITEMS, EventScript_BufferPutAwayPocketBattleItemsPouch
 #endif
+	case POCKET_BINDER_GRASS, EventScript_BufferPutAwayPocketBinderGrass
+	case POCKET_BINDER_FIRE, EventScript_BufferPutAwayPocketBinderFire
+	case POCKET_BINDER_WATER, EventScript_BufferPutAwayPocketBinderWater
+	case POCKET_BINDER_LIGHTNING, EventScript_BufferPutAwayPocketBinderLightning
+	case POCKET_BINDER_FIGHTING, EventScript_BufferPutAwayPocketBinderFighting
+	case POCKET_BINDER_PSYCHIC, EventScript_BufferPutAwayPocketBinderPsychic
+	case POCKET_BINDER_COLORLESS, EventScript_BufferPutAwayPocketBinderColorless
+	case POCKET_BINDER_TRAINER, EventScript_BufferPutAwayPocketBinderTrainer
 	end
 
 EventScript_BufferPutAwayPocketItems::
@@ -343,6 +399,38 @@ EventScript_BufferPutAwayPocketBattleItemsPouch::
 
 EventScript_BufferPutAwayPocketTreasuresPouch::
 	bufferstdstring STR_VAR_3, STDSTRING_TREASURES
+	return
+
+EventScript_BufferPutAwayPocketBinderGrass::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_GRASS
+	return
+
+EventScript_BufferPutAwayPocketBinderFire::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_FIRE
+	return
+
+EventScript_BufferPutAwayPocketBinderWater::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_WATER
+	return
+
+EventScript_BufferPutAwayPocketBinderLightning::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_LIGHTNING
+	return
+
+EventScript_BufferPutAwayPocketBinderFighting::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_FIGHTING
+	return
+
+EventScript_BufferPutAwayPocketBinderPsychic::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_PSYCHIC
+	return
+
+EventScript_BufferPutAwayPocketBinderColorless::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_COLORLESS
+	return
+
+EventScript_BufferPutAwayPocketBinderTrainer::
+	bufferstdstring STR_VAR_3, STDSTRING_BINDER_TRAINER
 	return
 
 EventScript_TryPickUpHiddenCoins::

@@ -238,6 +238,8 @@ u16 CountTotalItemQuantityInBag(enum Item itemId);
 bool32 AddPyramidBagItem(enum Item itemId, u16 count);
 bool32 RemovePyramidBagItem(enum Item itemId, u16 count);
 const u8 *GetItemName(enum Item itemId);
+u16 Tcg_GetCardIdForItemDisplay(enum Item itemId);
+u8 *Tcg_CopyItemDisplayName(enum Item itemId, u8 *dst, u16 quantity);
 u32 GetItemPrice(enum Item itemId);
 const u8 *GetItemEffect(enum Item itemId);
 enum HoldEffect GetItemHoldEffect(enum Item itemId);

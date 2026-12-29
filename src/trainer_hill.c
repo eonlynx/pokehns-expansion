@@ -586,7 +586,7 @@ static void GiveChallengePrize(void)
     }
     else if (AddBagItem(itemId, 1) == TRUE)
     {
-        CopyItemName(itemId, gStringVar2);
+        Tcg_CopyItemDisplayName(itemId, gStringVar2, 1);
         gSaveBlock1Ptr->trainerHill.receivedPrize = TRUE;
         gSaveBlock2Ptr->frontier.unk_EF9 = 0;
         gSpecialVar_Result = 0;
