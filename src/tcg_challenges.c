@@ -186,7 +186,13 @@ bool8 TcgChallenges_IsEvolutionMatch(const struct TcgCardInfo *currentInfo,
     if (cs->tx_Random_EvolutionMethods)
         return TRUE;
     if (cs->tx_Random_Evolutions)
+    {
+        // Keep printed lines legal so prebuilt/starter decks are not bricked,
+        // while adding the seeded per-card-ID cross-evolution link.
+        if (currentInfo->species == evoInfo->preEvoSpecies)
+            return TRUE;
         return currentInfo->species == TcgChallenges_GetEffectivePreEvoSpecies(evoInfo);
+    }
     return currentInfo->species == evoInfo->preEvoSpecies;
 }
 

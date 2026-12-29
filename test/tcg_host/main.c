@@ -6990,6 +6990,12 @@ static void TestTcgChallengeRulesInHost(void)
            && TcgChallenges_CanBreederEvolve(&basic, &stage2),
               "EVO LINES lets any Basic evolve into any Stage 1 and any Stage 2");
         cs->tx_Random_EvolutionMethods = 0;
+        stage1.preEvoSpecies = SPECIES_BULBASAUR;
+        cs->tx_Random_Evolutions = 1;
+        Check(TcgChallenges_IsEvolutionMatch(&basic, &stage1),
+              "randomized EVOLUTIONS keeps printed evolution lines legal for prebuilt decks");
+        cs->tx_Random_Evolutions = 0;
+        stage1.preEvoSpecies = SPECIES_CHARMANDER;
 
         cs->tx_Random_Type = 1;
         {
