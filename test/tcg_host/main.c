@@ -8135,10 +8135,11 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
            && strstr(menuSrc, "return itemIndex == ITEM_CHALLENGES_BST_EQUALIZER;") != NULL
            && strstr(menuSrc, "return itemIndex == ITEM_FEATURES_SHINY_CHANCE;") == NULL
            && strstr(menuSrc, ".tcgDescriptions = sDescTcg_ShinyChance,") != NULL
-           && strstr(menuSrc, ".tcgDescriptions = sDescTcg_LessEscapes,") != NULL
+           && strstr(menuSrc, ".tcgDescriptions = sDescTcg_LessEscapes,") == NULL
+           && strstr(menuSrc, ".tcgDescriptions = sDescTcg_Expensive,") == NULL
            && strstr(menuSrc, "sDescTcg_SurvivePoison") == NULL
            && strstr(menuSrc, ".tcgDescriptions = sDescTcg_OneType,") == NULL,
-              "TCG mode hides the MODE tab and other unsupported rows, keeps SHINY CHANCE, LESS ESCAPES and vanilla ONE TYPE wording");
+              "TCG mode hides the MODE tab and other unsupported rows, keeps SHINY CHANCE with TCG wording, and reuses vanilla wording for LESS ESCAPES, ULTRA EXPENSIVE and ONE TYPE");
         Check(strstr(menuSrc,
                "static bool8 IsChallengeTabHiddenInTcg(u8 tab)\n"
                "{\n"
@@ -8164,8 +8165,13 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
               "TCG mode provides mode-specific names and choices, distinct KO penalties, and keeps the ABILITIES label");
         Check(strstr(menuSrc, "sDescTcg_ItemPlayer[] = {\n    COMPOUND_STRING(\"The player can use battle items.\"),") != NULL
            && strstr(menuSrc, "You can play Item cards.") == NULL
-           && strstr(menuSrc, "sDescTcg_RandomAbilities[] = {\n    COMPOUND_STRING(\"Card Abilities stay as printed.\"),\n    COMPOUND_STRING(\"Randomize Abilities on cards that\\nhave one.\"),") != NULL,
-              "TCG challenge wording stays close to the non-TCG text and ABILITIES explains that only Ability cards are randomized");
+           && strstr(menuSrc, "Card attacks stay as printed.") == NULL
+           && strstr(menuSrc, "Cards and packs") == NULL
+           && strstr(menuSrc, "sDescTcg_RandomMoves[] = {\n    COMPOUND_STRING(\"Card attacks stay the same as in\\nthe base game.\"),\n    COMPOUND_STRING(\"Randomize all card attacks.\"),") != NULL
+           && strstr(menuSrc, "sDescTcg_RandomAbilities[] = {\n    COMPOUND_STRING(\"Card Abilities stay the same as\\nin the base game.\"),\n    COMPOUND_STRING(\"Randomize only the Abilities\\ncards already have.\"),") != NULL
+           && strstr(menuSrc, "sDescTcg_ShinyClause[] = {\n    COMPOUND_STRING(\"The player can always catch shiny\\ncards. RECOMMENDED!\"),") != NULL
+           && strstr(menuSrc, "sDescTcg_EvoLimit[] = {\n    COMPOUND_STRING(\"Cards evolve as expected.\"),\n    COMPOUND_STRING(\"Cards can only evolve into their\\nfirst evolution.\"),\n    COMPOUND_STRING(\"Cards can NOT evolve at all!\"),") != NULL,
+              "TCG challenge wording mirrors the non-TCG text (battle items, base-game phrasing, evolutions and shiny clause) while ABILITIES explains that only Ability cards are randomized");
         Check(strstr(menuSrc, "void ChallengeMenu_SanitizeForTcg(void)") != NULL
            && strstr(menuSrc, "if (Tcg_IsModeEnabled())\n        ChallengeMenu_SanitizeForTcg();") != NULL
            && strstr(menuSrc, "    // SURVIVE POISON is an RPG-only rule and must never affect TCG poison KO.\n    cs->tx_Mode_PoisonSurvive = 0;") != NULL,

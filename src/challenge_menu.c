@@ -435,55 +435,55 @@ static const u8 *const sDesc_Next[] = {
 // Tcg_IsModeEnabled() is true; the original no-TCG strings stay untouched.
 // -----------------------------------------------------------------------------
 static const u8 *const sDescTcg_ShinyChance[] = {
-    COMPOUND_STRING("Classic: about 1.4% of the card\npool is SHINY this save. Default."),
-    COMPOUND_STRING("About 2.6% of the card pool\nis SHINY this save."),
-    COMPOUND_STRING("About 4.8% of the card pool\nis SHINY this save."),
-    COMPOUND_STRING("About 10% of the card pool\nis SHINY this save."),
-    COMPOUND_STRING("About 18.5% of the card pool\nis SHINY this save."),
+    COMPOUND_STRING("Very low chance of SHINY cards.\nAbout 1.4% of the pool. Default."),
+    COMPOUND_STRING("Low chance of SHINY cards.\nAbout 2.6% of the pool."),
+    COMPOUND_STRING("Decent chance of SHINY cards.\nAbout 4.8% of the pool."),
+    COMPOUND_STRING("High chance of SHINY cards.\nAbout 10% of the pool."),
+    COMPOUND_STRING("Very high chance of SHINY cards.\nAbout 18.5% of the pool."),
 };
 static const u8 *const sDescTcg_ShinyClause[] = {
-    COMPOUND_STRING("The player can always catch wild\nSHINY cards. RECOMMENDED!"),
-    COMPOUND_STRING("The player can only catch a wild\nSHINY card as the first encounter."),
+    COMPOUND_STRING("The player can always catch shiny\ncards. RECOMMENDED!"),
+    COMPOUND_STRING("The player can only catch a shiny\ncard if it's the first encounter."),
 };
 static const u8 *const sDescTcg_ItemDrop[] = {
     COMPOUND_STRING("Wild card items will be only\nobtainable via capture."),
-    COMPOUND_STRING("Wild cards will drop their held\nitem after defeating them."),
+    COMPOUND_STRING("Wild cards will drop their hold\nitem after defeating them."),
 };
 static const u8 *const sDescTcg_FrontierBans[] = {
     COMPOUND_STRING("Powerful legendary cards are banned\nin TCG deck recipes. Default."),
-    COMPOUND_STRING("All legendary cards are allowed to\nappear in TCG deck recipes."),
+    COMPOUND_STRING("All legendaries are allowed to\nbe used in TCG deck recipes."),
 };
 static const u8 *const sDescTcg_RandomStarter[] = {
     COMPOUND_STRING("Standard starter deck."),
     COMPOUND_STRING("Randomize starter deck."),
 };
 static const u8 *const sDescTcg_RandomTrainer[] = {
-    COMPOUND_STRING("Enemy trainers use their expected\ndecks."),
+    COMPOUND_STRING("Trainer will have their expected\ndeck."),
     COMPOUND_STRING("Randomize enemy trainer decks."),
 };
 static const u8 *const sDescTcg_RandomType[] = {
-    COMPOUND_STRING("Card energy types stay as printed."),
+    COMPOUND_STRING("Card energy types stay the same\nas in the base game."),
     COMPOUND_STRING("Randomize all card energy types."),
 };
 static const u8 *const sDescTcg_RandomMoves[] = {
-    COMPOUND_STRING("Card attacks stay as printed."),
+    COMPOUND_STRING("Card attacks stay the same as in\nthe base game."),
     COMPOUND_STRING("Randomize all card attacks."),
 };
 static const u8 *const sDescTcg_RandomAbilities[] = {
-    COMPOUND_STRING("Card Abilities stay as printed."),
-    COMPOUND_STRING("Randomize Abilities on cards that\nhave one."),
+    COMPOUND_STRING("Card Abilities stay the same as\nin the base game."),
+    COMPOUND_STRING("Randomize only the Abilities\ncards already have."),
 };
 static const u8 *const sDescTcg_RandomEvolutions[] = {
-    COMPOUND_STRING("Card evolution links stay as printed."),
-    COMPOUND_STRING("Randomize all card evolution links."),
+    COMPOUND_STRING("Card evolutions stay the same as\nin the base game."),
+    COMPOUND_STRING("Randomize all card evolutions."),
 };
 static const u8 *const sDescTcg_RandomEvoLines[] = {
-    COMPOUND_STRING("Card evolution stages stay as printed."),
+    COMPOUND_STRING("The cards that can potentially\nevolve are unchanged."),
     COMPOUND_STRING("Randomize evolution lines. Allows\nnew evolution lines to occur!"),
 };
 static const u8 *const sDescTcg_RandomEffectiveness[] = {
-    COMPOUND_STRING("Card weaknesses stay as printed."),
-    COMPOUND_STRING("Randomize all card weaknesses."),
+    COMPOUND_STRING("Card weakness chart will remain the\nsame as in the base game."),
+    COMPOUND_STRING("Randomize card weaknesses."),
 };
 static const u8 *const sDescTcg_NuzlockeFainting[] = {
     COMPOUND_STRING("Each KO'd card loses one copy\nfrom the collection after battle."),
@@ -506,24 +506,14 @@ static const u8 *const sDescTcg_ItemTrainer[] = {
     COMPOUND_STRING("Enemy trainers can use battle items."),
     COMPOUND_STRING("Enemy trainers can NOT use battle\nitems. Supporter cards are allowed!"),
 };
-static const u8 *const sDescTcg_LessEscapes[] = {
-    COMPOUND_STRING("The player can easily run away from\nwild battles, as usual."),
-    COMPOUND_STRING("The player can't easily run away\nfrom wild battles."),
-};
 static const u8 *const sDescTcg_Pokecenter[] = {
     COMPOUND_STRING("The player can visit {PKMN}centers\nand use the TCG nurse."),
     COMPOUND_STRING("The player CAN'T visit {PKMN}centers\nor use the TCG nurse."),
 };
-static const u8 *const sDescTcg_Expensive[] = {
-    COMPOUND_STRING("Cards and packs have the usual cost."),
-    COMPOUND_STRING("Cards and packs are 5 times more\nexpensive!"),
-    COMPOUND_STRING("Cards and packs are 10 times more\nexpensive!"),
-    COMPOUND_STRING("Cards and packs are 50 times more\nexpensive!"),
-};
 static const u8 *const sDescTcg_EvoLimit[] = {
-    COMPOUND_STRING("Cards evolve as usual."),
-    COMPOUND_STRING("Cards can only evolve once;\nPokemon Breeder is blocked."),
-    COMPOUND_STRING("Cards can NOT evolve at all!\nPokemon Breeder is blocked."),
+    COMPOUND_STRING("Cards evolve as expected."),
+    COMPOUND_STRING("Cards can only evolve into their\nfirst evolution."),
+    COMPOUND_STRING("Cards can NOT evolve at all!"),
 };
 static const u8 *const sDescTcg_Mirror[] = {
     COMPOUND_STRING("The player uses their own deck."),
@@ -531,7 +521,7 @@ static const u8 *const sDescTcg_Mirror[] = {
 };
 static const u8 *const sDescTcg_MirrorThief[] = {
     COMPOUND_STRING("The player gets their own deck\nback after battles."),
-    COMPOUND_STRING("The player keeps the enemy's deck\nafter winning Trainer battles!"),
+    COMPOUND_STRING("The player keeps the enemy's deck\nafter battle!"),
 };
 
 static const struct ChallengeMenuItem sTabItems_Mode[] = {
@@ -1213,7 +1203,6 @@ static const struct ChallengeMenuItem sTabItems_Difficulty[] = {
         .descriptions = sDesc_LessEscapes,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
-        .tcgDescriptions = sDescTcg_LessEscapes,
     },
     [ITEM_DIFFICULTY_ESCAPE_ROPE_DIG] = {
         .name         = COMPOUND_STRING("ESC. ROPE / DIG"),
@@ -1288,7 +1277,6 @@ static const struct ChallengeMenuItem sTabItems_Challenges[] = {
         .descriptions = sDesc_Expensive,
         .numChoices   = 4,
         .choiceNames  = sChoices_Expensive,
-        .tcgDescriptions = sDescTcg_Expensive,
     },
     [ITEM_CHALLENGES_EVO_LIMIT] = {
         .name         = COMPOUND_STRING("EVO LIMIT"),
