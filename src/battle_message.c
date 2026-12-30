@@ -3994,7 +3994,13 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
     printerTemplate.lineSpacing = textInfo[windowId].lineSpacing;
     printerTemplate.color = textInfo[windowId].color;
     if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && windowId == B_WIN_MSG)
+    {
+        // The HnS font fills each glyph cell with color.accent (value 3), so
+        // both the background and accent slots must be transparent (0) for
+        // the darkened backdrop behind the text to show through.
         printerTemplate.color.background = 0;
+        printerTemplate.color.accent = 0;
+    }
 
     if (B_WIN_MOVE_NAME_1 <= windowId && windowId <= B_WIN_MOVE_NAME_4)
     {

@@ -2317,6 +2317,13 @@ void VBlankCB_Battle(void)
     {
         s16 boxLeft, boxTop, boxRight, boxBottom;
 
+        // TCG uses WIN1 to keep the arena band bright while the message box
+        // (WIN0) and the bench bands (WINOUT) are darkened. Vanilla battle
+        // setup only enables WIN0 and some animations turn WIN1 back off, so
+        // re-enable both window layers whenever the TCG mask owns the windows.
+        SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT)
+            | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);
+
         if (TcgBattleUi_GetMessageBoxRect(&boxLeft, &boxTop, &boxRight, &boxBottom))
         {
             // WIN0 is the message box (darkens BG3 only through the brightness

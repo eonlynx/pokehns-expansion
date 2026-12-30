@@ -1929,6 +1929,7 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
     u8 side;
     u8 slot;
 
+    TcgBattleUi_FlushCardDraw();
     if (TcgMessage_IsBusy())
         return;
     if (!TcgBattleUi_IsCardOpen())
@@ -4867,6 +4868,7 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
 {
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
 
+    TcgBattleUi_FlushCardDraw();
     if (TcgUi_IsSuspended() || TcgMessage_IsBusy())
         return;
 
@@ -7751,6 +7753,8 @@ static void PlayerHandleYesNoBox(enum BattlerId battler)
 
 void HandleChooseMoveAfterDma3(enum BattlerId battler)
 {
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgBattleUi_FlushCardDraw();
     if (!IsDma3ManagerBusyWithBgCopy())
     {
         if (gBattleTypeFlags & BATTLE_TYPE_TCG)

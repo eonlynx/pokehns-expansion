@@ -9,6 +9,7 @@
 #include "main.h"
 #include "scanline_effect.h"
 #include "task.h"
+#include "tcg_battle_ui.h"
 #include "test_runner.h"
 #include "trig.h"
 #include "constants/battle_partner.h"
@@ -134,6 +135,23 @@ static void BattleIntroSlideEnd(u8 taskId)
     SetGpuReg(REG_OFFSET_BLDY, 0);
     SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG_ALL | WININ_WIN1_OBJ | WININ_WIN1_CLR);
     SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR | WINOUT_WINOBJ_BG_ALL | WINOUT_WINOBJ_OBJ | WINOUT_WINOBJ_CLR);
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        // The intro slide owned the hardware windows while it ran. Hand them
+        // back to the TCG VBlank mask (arena visible, bench bands darkened)
+        // by clearing the battle window ranges instead of leaving the intro's
+        // final values behind. Without this the VBlank TCG block never runs
+        // until the first move animation ends, so BLDCNT darkens the arena
+        // and leaves the bench bands brighter than the battlefield.
+        gBattle_WIN0H = 0;
+        gBattle_WIN0V = 0;
+        gBattle_WIN1H = 0;
+        gBattle_WIN1V = 0;
+        // Re-arm the arena/bench brightness split for the first battle frame;
+        // the intro cleared BLDCNT above and nothing else redraws it until a
+        // message or animation restores the palette.
+        TcgBattleUi_UpdateBlend();
+    }
 }
 
 static void BattleIntroNoSlide(u8 taskId)

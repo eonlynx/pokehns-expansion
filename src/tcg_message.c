@@ -328,6 +328,24 @@ static void TcgMessage_PrintInternal(u8 windowId, const u8 *text, bool8 appendPr
         windowId, len, gBattle_BG0_X, gBattle_BG0_Y);
     if (windowId == B_WIN_MSG && !sTcgBattleEnding)
         TcgBattleUi_ConfigureMessageWindow(printedText);
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && windowId == B_WIN_MSG && len <= 249)
+    {
+        u32 i;
+
+        // Force transparent glyph background/accent at render time. The HnS
+        // font paints each glyph's fill with the accent colour, so both
+        // slots must be 0 to keep the message box's dark backdrop visible
+        // instead of opaque textbox-coloured rectangles around the letters.
+        for (i = len + 1; i > 0; i--)
+            printedText[(i - 1) + 6] = printedText[i - 1];
+        printedText[0] = EXT_CTRL_CODE_BEGIN;
+        printedText[1] = EXT_CTRL_CODE_BACKGROUND;
+        printedText[2] = 0;
+        printedText[3] = EXT_CTRL_CODE_BEGIN;
+        printedText[4] = EXT_CTRL_CODE_ACCENT;
+        printedText[5] = 0;
+        len += 6;
+    }
     TcgMessage_PrepareWindow(windowId);
     // PrepareWindow already filled, placed and copied the window. Tell the
     // battle printer not to fill/tilemap/copy it a second time; glyph updates
@@ -426,7 +444,10 @@ void TcgUi_RestoreBattlePalettes(void)
         LoadPalette(gBattleWindowTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
     TcgCursor_LoadPalette();
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
         TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
+        TcgBattleUi_RestoreCardViewerPalettes();
+    }
 }
 
 void TcgUi_ClearWindowWithBattleFill(u8 windowId)
@@ -465,16 +486,12 @@ static void TcgUi_Begin(u8 windowId)
 
 static void TcgUi_End(void)
 {
-    if (!sTcgUiSuspended)
-        return;
-
-    // Keep the last message in B_WIN_MSG until the next print overwrites it.
-    // Clearing here left the TCG textbox blank between messages (and made
-    // short automatic lines such as the rival's Energy announcement vanish
-    // the instant they finished printing).
-    gBattle_BG0_X = sTcgUiSavedBg0X;
-    gBattle_BG0_Y = sTcgUiSavedBg0Y;
-    sTcgUiSuspended = FALSE;
+    if (sTcgUiSuspended)
+    {
+        gBattle_BG0_X = sTcgUiSavedBg0X;
+        gBattle_BG0_Y = sTcgUiSavedBg0Y;
+        sTcgUiSuspended = FALSE;
+    }
     TcgUi_RestoreBattlePalettes();
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
         TcgBattleUi_ClearMessageWindow();

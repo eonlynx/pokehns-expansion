@@ -6158,12 +6158,14 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(tcgMessage, "bool8 waitForInput, bool8 forceManual)") != NULL
            && strstr(tcgMessage, "sTcgCurrentMessage.waitForInput, sTcgCurrentMessage.waitForInput);") != NULL
            && strstr(tcgMessage, "printedText[len++] = CHAR_PROMPT_CLEAR;") != NULL
-           && strstr(tcgMessage, "static void TcgUi_End(void)\n{\n    if (!sTcgUiSuspended)\n        return;\n\n    // Keep the last message in B_WIN_MSG until the next print overwrites it.") != NULL
+           && strstr(tcgMessage, "static void TcgUi_End(void)\n{\n    if (sTcgUiSuspended)\n    {\n        gBattle_BG0_X = sTcgUiSavedBg0X;\n        gBattle_BG0_Y = sTcgUiSavedBg0Y;\n        sTcgUiSuspended = FALSE;\n    }\n    TcgUi_RestoreBattlePalettes();\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleUi_ClearMessageWindow();\n}") != NULL
+           && strstr(tcgMessage, "printedText[0] = EXT_CTRL_CODE_BEGIN;\n        printedText[1] = EXT_CTRL_CODE_BACKGROUND;\n        printedText[2] = 0;\n        printedText[3] = EXT_CTRL_CODE_BEGIN;\n        printedText[4] = EXT_CTRL_CODE_ACCENT;\n        printedText[5] = 0;") != NULL
+           && strstr(tcgMessage, "TcgBattleUi_RestoreCardViewerPalettes();") != NULL
            && strstr(tcgMessage, "static bool32 TcgMessage_IsFallbackPrinting(void)") != NULL
            && strstr(tcgMessage, "#define TCG_MSG_MIN_AUTO_HOLD_FRAMES 30") != NULL
            && strstr(tcgMessage, "bool32 TcgMessage_AutoPrintStillHolding(void)") != NULL
            && strstr(tcgMessage, "if (TcgMessage_IsPrinting(sTcgCurrentMessage.windowId))") != NULL,
-              "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts only for manual messages while rival turns and automatic categories advance on their own; finished messages persist until the next print");
+              "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts only for manual messages while rival turns and automatic categories advance on their own; finished messages clear the textbox and restore card palettes");
 
         Check(strstr(battleMessage, "if (windowId == B_WIN_ACTION_MENU\n     && ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n      || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))))\n        printerTemplate.fontId = FONT_NARROW;") != NULL,
               "TCG action menu uses FONT_NARROW without changing vanilla or Safari window fonts");
@@ -9324,19 +9326,23 @@ static void TestTcgBattleUiV2InHost(void)
     char *battleMessage = ReadSourceFile("src/battle_message.c");
     char *battleScript = ReadSourceFile("src/battle_script_commands.c");
     char *tcgCardIcons = ReadSourceFile("src/tcg_card_icons.c");
+    char *battleIntro = ReadSourceFile("src/battle_intro.c");
+    char *battleControllers = ReadSourceFile("src/battle_controllers.c");
 
     Check(uiHeader != NULL && ui != NULL && battleInterface != NULL
        && battleAnimMons != NULL && player != NULL && battleBg != NULL
        && battleMain != NULL && battleAnim != NULL && tcgVisual != NULL
        && summary != NULL && tcgMessage != NULL && tcgBenchUi != NULL
-       && battleGfxSfx != NULL && battleMessage != NULL && battleScript != NULL && tcgCardIcons != NULL,
+       && battleGfxSfx != NULL && battleMessage != NULL && battleScript != NULL && tcgCardIcons != NULL
+       && battleIntro != NULL && battleControllers != NULL,
           "TCG battle UI v2 sources are readable by the host harness");
 
     if (uiHeader == NULL || ui == NULL || battleInterface == NULL
      || battleAnimMons == NULL || player == NULL || battleBg == NULL
      || battleMain == NULL || battleAnim == NULL || tcgVisual == NULL
      || summary == NULL || tcgMessage == NULL || tcgBenchUi == NULL
-     || battleGfxSfx == NULL || battleMessage == NULL || battleScript == NULL || tcgCardIcons == NULL)
+     || battleGfxSfx == NULL || battleMessage == NULL || battleScript == NULL || tcgCardIcons == NULL
+     || battleIntro == NULL || battleControllers == NULL)
         return;
 
     Check(strstr(uiHeader, "#define TCG_BATTLE_UI_SHIFT_Y       18") != NULL
@@ -9392,7 +9398,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].tilemapTop = 8;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].width = 23;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].height = 4;") != NULL
-       && strstr(battleMessage, "printerTemplate.color.background = 0;") != NULL
+       && strstr(battleMessage, "printerTemplate.color.background = 0;\n        printerTemplate.color.accent = 0;") != NULL
        && strstr(tcgMessage, "TcgBattleUi_ConfigureMessageWindow(printedText);") != NULL
        && strstr(tcgMessage, "TcgBattleUi_ClearMessageWindow();") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0HOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_X);") != NULL
@@ -9482,7 +9488,38 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(tcgMessage, "#include \"tcg_battle_ui.h\"") != NULL
        && strstr(tcgMessage, "TcgBattleUi_LoadCardPalette();\n        TcgBattleUi_UpdateBlend();") != NULL
        && strstr(tcgVisual, "TcgUi_RestoreBattlePalettes();\n    TcgBattleUi_UpdateBlend();") != NULL,
-          "TCG palette and blend restore paths reapply the card palette and translucent overlay after messages and animations");
+          "TCG palette and blend restore paths reapply the card palette, card viewer palettes and translucent overlay after messages and animations");
+
+    Check(strstr(battleIntro, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // The intro slide owned the hardware windows while it ran.") != NULL
+       && strstr(battleIntro, "gBattle_WIN0H = 0;\n        gBattle_WIN0V = 0;\n        gBattle_WIN1H = 0;\n        gBattle_WIN1V = 0;\n        // Re-arm the arena/bench brightness split") != NULL
+       && strstr(battleIntro, "TcgBattleUi_UpdateBlend();") != NULL
+       && strstr(battleMain, "gBattle_WIN0H == 0 && gBattle_WIN0V == 0\n     && gBattle_WIN1H == 0 && gBattle_WIN1V == 0") != NULL
+       && strstr(battleMain, "SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT)\n            | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);") != NULL
+       && strstr(battleBg, "| ((gBattleTypeFlags & BATTLE_TYPE_TCG) ? DISPCNT_WIN1_ON : 0));") != NULL,
+          "TCG window ownership returns to the VBlank arena/bench mask when the intro slide ends, re-arms BLDCNT and enables WIN1 so ONLY the bench bands and message box darken while the arena stays bright");
+
+    Check(strstr(ui, "static void TcgUi_HideCardWindow(u32 windowId)\n{\n    // Only mark the window pixels as absent") != NULL
+       && strstr(ui, "static void TcgUi_ResetCardCostWidths(void)") != NULL
+       && strstr(ui, "PutWindowTilemap(panel);\n    CopyWindowToVram(panel, COPYWIN_GFX);") != NULL
+       && strstr(ui, "            PutWindowTilemap(winId);\n            CopyWindowToVram(winId, COPYWIN_GFX);") != NULL
+       && strstr(ui, "    CopyBgTilemapBufferToVram(0);\n}\n\nvoid TcgBattleUi_OpenCard(u8 side, u8 slot)") != NULL
+       && strstr(ui, "TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);\n    }\n    TcgUi_DrawYesNoWindow();") != NULL
+       && strstr(ui, "    ClearWindowTilemap(B_WIN_YESNO);\n    CopyWindowToVram(B_WIN_YESNO, COPYWIN_GFX);\n    if (sTcgUi.cardOpen)\n        TcgUi_DrawCard();") != NULL
+       && strstr(ui, "    ClearWindowTilemap(B_WIN_MSG);\n    TcgBattleUi_UpdateBlend();\n    if (sTcgUi.cardOpen)\n        TcgUi_DrawCard();\n    else\n        CopyBgTilemapBufferToVram(0);") != NULL,
+          "TCG card viewer batches tile graphics with a single BG0 tilemap upload per draw so the first frame is complete and does not flicker");
+
+    Check(strstr(battleControllers, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n            yPos += TCG_BATTLE_UI_SHIFT_Y;") != NULL
+       && strstr(battleControllers, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n            slideY += TCG_BATTLE_UI_SHIFT_Y;") != NULL,
+          "TCG player trainer sprites stay shifted down with the arena board after an active is chosen");
+
+    Check(strstr(ui, "void TcgBattleUi_FlushCardDraw(void)") != NULL
+       && strstr(ui, "static void TcgUi_MarkCardDirty(void)") != NULL
+       && strstr(ui, "TcgUi_MarkCardDirty();\n    // Dim the battle board behind the card") != NULL
+       && strstr(ui, "    sTcgUi.cardOpen = FALSE;\n    sTcgUi.cardDirty = FALSE;\n    sTcgUi.cardMoveMode = FALSE;") != NULL
+       && strstr(player, "TcgBattleUi_FlushCardDraw();\n    if (TcgMessage_IsBusy())\n        return;\n    if (!TcgBattleUi_IsCardOpen())") != NULL
+       && strstr(player, "TcgBattleUi_FlushCardDraw();\n    if (TcgUi_IsSuspended() || TcgMessage_IsBusy())") != NULL
+       && strstr(player, "TcgBattleUi_FlushCardDraw();\n    if (!IsDma3ManagerBusyWithBgCopy())") != NULL,
+          "TCG card state changes coalesce into one dirty-flagged draw per frame, preventing back-to-back tile+DMA bursts from splitting the card across frames");
 }
 
 int main(void)
