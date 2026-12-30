@@ -1280,20 +1280,22 @@ void TextPrinterDrawDownArrow(struct TextPrinter *textPrinter)
             u8 bgFill = (textPrinter->printerTemplate.color.background << 4)
                       | textPrinter->printerTemplate.color.background;
 
-            FillWindowPixelRect(
-                textPrinter->printerTemplate.windowId,
-                bgFill,
-                textPrinter->printerTemplate.currentX,
-                textPrinter->printerTemplate.currentY,
-                8,
-                16);
-
             if (IsTcgCompactMessagePrinter(textPrinter))
             {
-                // Small centered arrow inside the 8 px text line: down-bounce
-                // only so it never intrudes into the line above.
+                // Only clear the compact arrow strip (rows +4..+11 inside the
+                // last line). Clearing 16 px from currentY erased the bottom
+                // rows of glyphs from the line above at this x (e.g. the "n"
+                // of "Pokémon").
                 u16 arrowY = textPrinter->printerTemplate.currentY + 4
                     + sDownArrowYCoords[textPrinter->downArrowYPosIdx & 3];
+
+                FillWindowPixelRect(
+                    textPrinter->printerTemplate.windowId,
+                    bgFill,
+                    textPrinter->printerTemplate.currentX,
+                    textPrinter->printerTemplate.currentY + 4,
+                    8,
+                    8);
 
                 BlitBitmapRectToWindow(
                     textPrinter->printerTemplate.windowId,
@@ -1309,6 +1311,14 @@ void TextPrinterDrawDownArrow(struct TextPrinter *textPrinter)
             }
             else
             {
+                FillWindowPixelRect(
+                    textPrinter->printerTemplate.windowId,
+                    bgFill,
+                    textPrinter->printerTemplate.currentX,
+                    textPrinter->printerTemplate.currentY,
+                    8,
+                    16);
+
                 switch (gTextFlags.useAlternateDownArrow)
                 {
                 case FALSE:
@@ -1342,13 +1352,26 @@ void TextPrinterDrawDownArrow(struct TextPrinter *textPrinter)
 
 void TextPrinterClearDownArrow(struct TextPrinter *textPrinter)
 {
-    FillWindowPixelRect(
-        textPrinter->printerTemplate.windowId,
-        textPrinter->printerTemplate.color.background << 4 | textPrinter->printerTemplate.color.background,
-        textPrinter->printerTemplate.currentX,
-        textPrinter->printerTemplate.currentY,
-        8,
-        16);
+    if (IsTcgCompactMessagePrinter(textPrinter))
+    {
+        FillWindowPixelRect(
+            textPrinter->printerTemplate.windowId,
+            textPrinter->printerTemplate.color.background << 4 | textPrinter->printerTemplate.color.background,
+            textPrinter->printerTemplate.currentX,
+            textPrinter->printerTemplate.currentY + 4,
+            8,
+            8);
+    }
+    else
+    {
+        FillWindowPixelRect(
+            textPrinter->printerTemplate.windowId,
+            textPrinter->printerTemplate.color.background << 4 | textPrinter->printerTemplate.color.background,
+            textPrinter->printerTemplate.currentX,
+            textPrinter->printerTemplate.currentY,
+            8,
+            16);
+    }
     CopyWindowToVram(textPrinter->printerTemplate.windowId, COPYWIN_GFX);
 }
 

@@ -9463,6 +9463,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(textSrc, "static const u8 sTcgCompactDownArrowTiles[32] =") != NULL
        && strstr(textSrc, "if (IsTcgCompactMessagePrinter(textPrinter))") != NULL
        && strstr(textSrc, "u16 arrowY = textPrinter->printerTemplate.currentY + 4\n                    + sDownArrowYCoords[textPrinter->downArrowYPosIdx & 3];") != NULL
+       && strstr(textSrc, "textPrinter->printerTemplate.currentY + 4,\n                    8,\n                    8);") != NULL
        && strstr(battleInterface, "*ptr++ = CHAR_SLASH;\n                    ConvertIntToDecimalStringN(ptr, GetMonData(mon, MON_DATA_MAX_HP), STR_CONV_MODE_LEFT_ALIGN, 3);") != NULL
        && strstr(battleInterface, "gSprites[spriteId].x = TcgBattleUi_GetBenchSlotCenterX(B_SIDE_OPPONENT, i + 1) - 13;") != NULL
        && strstr(battleInterface, "gSprites[spriteId].y = TcgBattleUi_GetBenchSlotCenterY(B_SIDE_OPPONENT) + 4;") != NULL,
