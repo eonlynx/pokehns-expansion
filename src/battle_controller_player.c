@@ -4639,6 +4639,12 @@ static void TcgHandleInputChooseAction(enum BattlerId battler)
         struct TcgBattleUiTarget target;
 
         TcgBattleUi_Refresh();
+        if (JOY_NEW(START_BUTTON))
+        {
+            if (TcgBattleUi_MoveFocusToEndTurn())
+                PlaySE(SE_SELECT);
+            return;
+        }
         if (JOY_NEW(DPAD_ANY))
         {
             u8 direction = JOY_NEW(DPAD_UP) ? DPAD_UP

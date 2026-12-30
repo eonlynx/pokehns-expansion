@@ -52,6 +52,7 @@ void TcgBattleUi_CloseBoard(void);
 bool32 TcgBattleUi_IsBoardActive(void);
 void TcgBattleUi_Refresh(void);
 void TcgBattleUi_MoveFocus(u8 direction);
+bool32 TcgBattleUi_MoveFocusToEndTurn(void);
 struct TcgBattleUiTarget TcgBattleUi_GetFocus(void);
 void TcgBattleUi_SetFocus(u8 kind, u8 side, u8 slot);
 s16 TcgBattleUi_GetBenchSlotCenterX(u8 side, u8 slot);

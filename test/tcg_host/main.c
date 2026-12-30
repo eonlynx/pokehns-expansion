@@ -9547,6 +9547,16 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "*y = TCG_UI_TOP_SLOT_Y + 5;") != NULL
        && strstr(ui, "static void TcgUi_FieldSlotPosition(u8 side, u8 slot, s16 *x, s16 *y)") != NULL
        && strstr(ui, "TcgUi_FieldSlotPosition(side, slot, x, y);") != NULL
+       && strstr(ui, "static bool8 TcgUi_TryMoveFocus(u8 kind, u8 side, u8 slot)") != NULL
+       && strstr(ui, "u8 oppBench = Tcg_IsWildBattle() ? 2 : 3;") != NULL
+       && strstr(ui, "if (direction == DPAD_UP)\n            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, oppBench);") != NULL
+       && strstr(ui, "if (slot == oppBench && !Tcg_IsWildBattle())\n            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 0);\n        else\n            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 0);") != NULL
+       && strstr(ui, "else if (direction == DPAD_LEFT)\n            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, oppBench);") != NULL
+       && strstr(ui, "// The last player bench slot does not wrap to END TURN.") != NULL
+       && strstr(ui, "// The first rival slot does not wrap to HAND.") != NULL
+       && strstr(ui, "bool32 TcgBattleUi_MoveFocusToEndTurn(void)") != NULL
+       && strstr(uiHeader, "bool32 TcgBattleUi_MoveFocusToEndTurn(void);") != NULL
+       && strstr(player, "if (JOY_NEW(START_BUTTON))\n        {\n            if (TcgBattleUi_MoveFocusToEndTurn())\n                PlaySE(SE_SELECT);\n            return;\n        }") != NULL
        && strstr(ui, "sprite->vFlip = (y <= TCG_UI_TOP_SLOT_Y + 5) ? TRUE : FALSE;") != NULL,
           "TCG board cursor uses fixed active anchors (same height for opening trainer and active sprites), reference bench anchors and flips vertically on the top strip");
 
@@ -9565,7 +9575,10 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(player, "if (TcgBattleUi_IsCardOpen() && TcgBattleUi_GetCardFocusKind() == 0)") != NULL
        && strstr(player, "// B on the attack list returns the pointer to the right-side\n            // action menu; only B there cancels/closes the card.") != NULL
        && strstr(player, "TcgBattleUi_SetCardMoveMode(FALSE);\n            return;\n        }\n        if (!JOY_NEW(A_BUTTON))") != NULL
-       && strstr(ui, "TcgUi_SetDefaultFocus();\n        // Glide to the board focus instead of snapping") != NULL,
+       && strstr(ui, "TcgUi_SetDefaultFocus();\n        // Glide to the board focus instead of snapping") != NULL
+       && strstr(ui, "else if (direction == DPAD_LEFT && moves > 0)\n        {\n            sTcgUi.cardFocusKind = 1;\n            sTcgUi.cardMove = 0;\n        }") != NULL
+       && strstr(ui, "else if (direction == DPAD_RIGHT)\n            sTcgUi.cardFocusKind = 0;") != NULL
+       && strstr(ui, "if (direction == DPAD_RIGHT && sTcgUi.cardAction == TCG_CARD_ACTION_PLAY") == NULL,
           "B on the attack list returns the pointer to the right-side action menu while B there closes the card, and closing glides the pointer back to the board focus");
 
     Check(strstr(ui, "static void TcgUi_SetMessageWindowBottom(bool8 bottom)") != NULL

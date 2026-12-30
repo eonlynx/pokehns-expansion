@@ -878,80 +878,125 @@ struct TcgBattleUiTarget TcgBattleUi_GetFocus(void)
     return target;
 }
 
+static bool8 TcgUi_TryMoveFocus(u8 kind, u8 side, u8 slot)
+{
+    if (!TcgUi_IsTargetFocusable(kind, side, slot))
+        return FALSE;
+    sTcgUi.focusKind = kind;
+    sTcgUi.focusSide = side;
+    sTcgUi.focusSlot = slot;
+    TcgUi_UpdateFocusFinger(FALSE);
+    return TRUE;
+}
+
+bool32 TcgBattleUi_MoveFocusToEndTurn(void)
+{
+    if (!sTcgUi.boardActive
+     || sTcgUi.fingerSprite >= MAX_SPRITES
+     || !gSprites[sTcgUi.fingerSprite].inUse
+     || gSprites[sTcgUi.fingerSprite].invisible)
+        return FALSE;
+    sTcgUi.focusKind = TCG_UI_TARGET_END_TURN;
+    sTcgUi.focusSide = 0;
+    sTcgUi.focusSlot = 0;
+    TcgUi_UpdateFocusFinger(FALSE);
+    return TRUE;
+}
+
 void TcgBattleUi_MoveFocus(u8 direction)
 {
-    s16 curX, curY, bestX = 0, bestY = 0;
-    s32 bestScore = 0x7FFFFFFF;
-    u8 bestKind = sTcgUi.focusKind;
-    u8 bestSide = sTcgUi.focusSide;
-    u8 bestSlot = sTcgUi.focusSlot;
-    u8 side, slot, kind;
+    u8 kind = sTcgUi.focusKind;
+    u8 side = sTcgUi.focusSide;
+    u8 slot = sTcgUi.focusSlot;
+    u8 oppBench = Tcg_IsWildBattle() ? 2 : 3;
 
     if (!sTcgUi.boardActive)
         return;
-    TcgUi_TargetPosition(sTcgUi.focusKind, sTcgUi.focusSide, sTcgUi.focusSlot, &curX, &curY);
 
-    for (kind = TCG_UI_TARGET_FIELD; kind <= TCG_UI_TARGET_END_TURN; kind++)
+    if (kind == TCG_UI_TARGET_HAND)
     {
-        u8 maxSide = (kind == TCG_UI_TARGET_FIELD) ? NUM_BATTLE_SIDES : 1;
-        for (side = 0; side < maxSide; side++)
-        {
-            u8 maxSlot = (kind == TCG_UI_TARGET_FIELD) ? 3 : 0;
-            for (slot = 0; slot <= maxSlot; slot++)
-            {
-                s16 tx, ty;
-                s32 dx, dy, primary, perp, score;
+        if (direction == DPAD_UP)
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 0);
+        else if (direction == DPAD_RIGHT)
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 1);
+        return;
+    }
 
-                if (side == sTcgUi.focusSide && slot == sTcgUi.focusSlot && kind == sTcgUi.focusKind)
-                    continue;
-                if (!TcgUi_IsTargetFocusable(kind, side, slot))
-                    continue;
-                TcgUi_TargetPosition(kind, side, slot, &tx, &ty);
-                dx = tx - curX;
-                dy = ty - curY;
-                if (direction == DPAD_LEFT)
-                {
-                    if (dx >= -6) continue;
-                    primary = -dx; perp = (dy < 0) ? -dy : dy;
-                }
-                else if (direction == DPAD_RIGHT)
-                {
-                    if (dx <= 6) continue;
-                    primary = dx; perp = (dy < 0) ? -dy : dy;
-                }
-                else if (direction == DPAD_UP)
-                {
-                    if (dy >= -6) continue;
-                    primary = -dy; perp = (dx < 0) ? -dx : dx;
-                }
-                else if (direction == DPAD_DOWN)
-                {
-                    if (dy <= 6) continue;
-                    primary = dy; perp = (dx < 0) ? -dx : dx;
-                }
-                else
-                {
-                    continue;
-                }
-                score = primary + perp * 2;
-                if (score < bestScore)
-                {
-                    bestScore = score;
-                    bestKind = kind;
-                    bestSide = side;
-                    bestSlot = slot;
-                    bestX = tx;
-                    bestY = ty;
-                }
-            }
+    if (kind == TCG_UI_TARGET_END_TURN)
+    {
+        if (direction == DPAD_DOWN)
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 0);
+        else if (direction == DPAD_LEFT)
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, oppBench);
+        return;
+    }
+
+    if (kind != TCG_UI_TARGET_FIELD)
+        return;
+
+    if (side == B_SIDE_PLAYER)
+    {
+        if (slot == 0)
+        {
+            if (direction == DPAD_UP)
+                TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 1);
+            else if (direction == DPAD_DOWN)
+                TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 1);
+            else if (direction == DPAD_LEFT)
+                TcgUi_TryMoveFocus(TCG_UI_TARGET_HAND, 0, 0);
+            else if (direction == DPAD_RIGHT)
+                TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 0);
+        }
+        else if (direction == DPAD_UP)
+        {
+            if (slot == 1)
+                TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 0);
+            else
+                TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 0);
+        }
+        else if (direction == DPAD_LEFT)
+        {
+            if (slot == 1)
+                TcgUi_TryMoveFocus(TCG_UI_TARGET_HAND, 0, 0);
+            else
+                TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, slot - 1);
+        }
+        else if (direction == DPAD_RIGHT && slot < 3)
+        {
+            // The last player bench slot does not wrap to END TURN.
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, slot + 1);
         }
     }
-    if (bestScore != 0x7FFFFFFF)
+    else if (slot == 0)
     {
-        sTcgUi.focusKind = bestKind;
-        sTcgUi.focusSide = bestSide;
-        sTcgUi.focusSlot = bestSlot;
-        TcgUi_SetFingerTarget(bestX, bestY, FALSE);
+        if (direction == DPAD_UP)
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, oppBench);
+        else if (direction == DPAD_DOWN)
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 3);
+        else if (direction == DPAD_LEFT)
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 0);
+        else if (direction == DPAD_RIGHT)
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_END_TURN, 0, 0);
+    }
+    else if (direction == DPAD_DOWN)
+    {
+        if (slot == oppBench && !Tcg_IsWildBattle())
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 0);
+        else
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 0);
+    }
+    else if (direction == DPAD_LEFT)
+    {
+        // The first rival slot does not wrap to HAND.
+        if (slot > 1)
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, slot - 1);
+    }
+    else if (direction == DPAD_RIGHT)
+    {
+        if (slot < oppBench)
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, slot + 1);
+        else
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_END_TURN, 0, 0);
     }
 }
 
@@ -2385,7 +2430,7 @@ void TcgBattleUi_MoveCardFocus(u8 direction)
             sTcgUi.cardAction++;
         else if (direction == DPAD_UP && sTcgUi.cardAction > 0)
             sTcgUi.cardAction--;
-        else if (direction == DPAD_RIGHT && sTcgUi.cardAction == TCG_CARD_ACTION_PLAY && moves > 0)
+        else if (direction == DPAD_LEFT && moves > 0)
         {
             sTcgUi.cardFocusKind = 1;
             sTcgUi.cardMove = 0;
@@ -2397,7 +2442,7 @@ void TcgBattleUi_MoveCardFocus(u8 direction)
             sTcgUi.cardMove++;
         else if (direction == DPAD_UP && sTcgUi.cardMove > 0)
             sTcgUi.cardMove--;
-        else if (direction == DPAD_LEFT)
+        else if (direction == DPAD_RIGHT)
             sTcgUi.cardFocusKind = 0;
     }
     if (sTcgUi.cardOpen)
