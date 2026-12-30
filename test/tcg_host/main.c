@@ -9426,7 +9426,7 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(player, "TcgBattleUi_SetCardActions(3, TRUE);") != NULL
        && strstr(player, "TcgBattleUi_SetCardActions(2, FALSE);") != NULL
        && strstr(player, "TcgBattleUi_SetCardActions(2, FALSE);\n            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TRUE);\n            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, canAttach);") != NULL
-       && strstr(player, "// Bench Play stays available on every card. A usable Power\n                // still opens the move list so Bench-only Abilities can be\n                // activated; otherwise explain that attacks cannot be used\n                // from the Bench, like the Not Enough Energy notice.\n                if (info != NULL && TcgChallenges_GetCardPowerId(info) != 0)\n                {\n                    PlaySE(SE_SELECT);\n                    sTcgBenchMoveSlot = slot;\n                    TcgBattleUi_SetCardMoveMode(TRUE);\n                    return;\n                }\n                PlaySE(SE_FAILURE);\n                TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_BENCH_CANNOT_ATTACK);\n                return;") != NULL
+       && strstr(player, "// Bench Play always moves the pointer into the move list. The\n                // first row is the Ability when present; confirming an attack\n                // there is what shows the \"can't be used from the Bench\" notice.\n                PlaySE(SE_SELECT);\n                sTcgBenchMoveSlot = slot;\n                TcgBattleUi_SetCardMoveMode(TRUE);\n                return;") != NULL
        && strstr(player, "static bool8 TcgPlayer_ActiveAttackAllowed(void)\n{\n    // TCG Pocket rule: only the player going first cannot attack on turn 1.\n    // A usable Active Power still keeps the Play action available.\n    return !(gBattleTurnCounter == 0\n          && gTcgBattleState.firstTurnFirstPlayer\n          && !TcgPlayer_PowerUsableAtSlot(0));\n}") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TcgPlayer_ActiveAttackAllowed());") != NULL
        && strstr(player, "if (!TcgPlayer_ActiveAttackAllowed())\n            {\n                PlaySE(SE_FAILURE);\n                // Keep the card viewer open and show the notice in the bottom") != NULL
@@ -9601,7 +9601,7 @@ static void TestTcgBattleUiV2InHost(void)
           "TCG move-selection finger points at the attack row just left of the damage number and glides on per-frame ComfyAnim springs like the reference cursor");
 
     Check(strstr(ui, "static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)") != NULL
-       && strstr(ui, "    if (side == B_SIDE_PLAYER)\n    {\n        *x = 72;\n        *y = 74;\n    }\n    else\n    {\n        *x = 176;\n        *y = 26;\n    }\n    return TRUE;") != NULL
+       && strstr(ui, "    if (side == B_SIDE_PLAYER)\n    {\n        *x = 72;\n        *y = 74;\n    }\n    else\n    {\n        *x = 176;\n        *y = 50;\n    }\n    return TRUE;") != NULL
        && strstr(ui, "*y = TcgUi_SideIsPlayer(side)\n            ? TCG_UI_BOTTOM_SLOT_Y - 16\n            : TCG_UI_TOP_SLOT_Y + 5;") != NULL
        && strstr(ui, "*y = TCG_UI_TOP_SLOT_Y + 5;") != NULL
        && strstr(ui, "static void TcgUi_FieldSlotPosition(u8 side, u8 slot, s16 *x, s16 *y)") != NULL

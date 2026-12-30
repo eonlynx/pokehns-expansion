@@ -709,7 +709,7 @@ static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)
     else
     {
         *x = 176;
-        *y = 26;
+        *y = 50;
     }
     return TRUE;
 }

@@ -2044,21 +2044,12 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
         {
             if (slot != 0)
             {
-                const struct TcgCardInfo *info = GetTcgCardInfo(GetMonCardId(&gParties[B_TRAINER_PLAYER][slot]));
-
-                // Bench Play stays available on every card. A usable Power
-                // still opens the move list so Bench-only Abilities can be
-                // activated; otherwise explain that attacks cannot be used
-                // from the Bench, like the Not Enough Energy notice.
-                if (info != NULL && TcgChallenges_GetCardPowerId(info) != 0)
-                {
-                    PlaySE(SE_SELECT);
-                    sTcgBenchMoveSlot = slot;
-                    TcgBattleUi_SetCardMoveMode(TRUE);
-                    return;
-                }
-                PlaySE(SE_FAILURE);
-                TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_BENCH_CANNOT_ATTACK);
+                // Bench Play always moves the pointer into the move list. The
+                // first row is the Ability when present; confirming an attack
+                // there is what shows the "can't be used from the Bench" notice.
+                PlaySE(SE_SELECT);
+                sTcgBenchMoveSlot = slot;
+                TcgBattleUi_SetCardMoveMode(TRUE);
                 return;
             }
 
