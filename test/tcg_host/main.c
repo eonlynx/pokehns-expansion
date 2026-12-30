@@ -9809,6 +9809,8 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "s32 startX = (side == B_SIDE_PLAYER) ? (DISPLAY_WIDTH + 8) : -8;") != NULL
        && strstr(ui, "bool8 revealed = available && (sTcgUi.energyRevealMask & (1u << side)) != 0;") != NULL
        && strstr(ui, "TcgUi_TickEnergyIcons();") != NULL
+       && strstr(ui, "if (gBattleSpritesDataPtr->healthBoxesData[playerBattler].healthboxIsBouncing\n         && healthboxId < MAX_SPRITES && gSprites[healthboxId].inUse)\n            gSprites[spriteId].y2 = gSprites[healthboxId].y2;") != NULL
+       && strstr(ui, "else if (gBattleSpritesDataPtr->healthBoxesData[playerBattler].battlerIsBouncing\n              && battlerId < MAX_SPRITES && gSprites[battlerId].inUse)\n            gSprites[spriteId].y2 = gSprites[battlerId].y2;") != NULL
        && strstr(tcgMessage, "void TcgMessage_BuildEnergyGenerated(u8 side, u8 energyType, u8 *line)") != NULL
        && strstr(player, "TcgBattleUi_RevealGeneratedEnergy(B_SIDE_PLAYER);") != NULL
        && strstr(battleOpponent, "TcgBattleUi_RevealGeneratedEnergy(B_SIDE_OPPONENT);") != NULL

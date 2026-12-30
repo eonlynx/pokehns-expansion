@@ -1209,6 +1209,7 @@ static void TcgUi_ShowEnergyIcon(u8 side)
     if (!revealed)
     {
         gSprites[spriteId].invisible = TRUE;
+        gSprites[spriteId].y2 = 0;
         sTcgUi.energyType[side] = 0xFF;
         return;
     }
@@ -1230,6 +1231,30 @@ static void TcgUi_ShowEnergyIcon(u8 side)
         TcgUi_EnergyIconPosition(side, &x, &y);
         gSprites[spriteId].x = x;
         gSprites[spriteId].y = y;
+    }
+    gSprites[spriteId].x2 = 0;
+    // Mirror the active's turn bounce on the player's generated Energy icon
+    // (the right-side Energy Zone badge). Reading the healthbox/battler bounce
+    // offset keeps the Energy icon perfectly in phase with the Active and its
+    // healthbox and makes it stop as soon as their bounce ends.
+    if (side == B_SIDE_PLAYER && gBattleSpritesDataPtr != NULL)
+    {
+        enum BattlerId playerBattler = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+        u8 healthboxId = gHealthboxSpriteIds[playerBattler];
+        u8 battlerId = gBattlerSpriteIds[playerBattler];
+
+        if (gBattleSpritesDataPtr->healthBoxesData[playerBattler].healthboxIsBouncing
+         && healthboxId < MAX_SPRITES && gSprites[healthboxId].inUse)
+            gSprites[spriteId].y2 = gSprites[healthboxId].y2;
+        else if (gBattleSpritesDataPtr->healthBoxesData[playerBattler].battlerIsBouncing
+              && battlerId < MAX_SPRITES && gSprites[battlerId].inUse)
+            gSprites[spriteId].y2 = gSprites[battlerId].y2;
+        else
+            gSprites[spriteId].y2 = 0;
+    }
+    else
+    {
+        gSprites[spriteId].y2 = 0;
     }
     gSprites[spriteId].oam.priority = 1;
     gSprites[spriteId].subpriority = 0;
