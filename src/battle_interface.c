@@ -1493,7 +1493,9 @@ static void DrawTcgBenchHp(u8 side, u8 slot, const u8 *text, s16 x, s16 y, bool3
     // its remaining pixels into sprite 0's tiles (an Active battler).
     gSprites[spriteId].data[1] = SPRITE_NONE;
     gSprites[spriteId].data[2] = SPRITE_NONE;
-    AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL_NARROW, 0, 1, 0, 0, sHealthBoxTextColor, 0, text);
+    // FONT_SMALL_NARROWER keeps "100/100" (28 px) fully inside the 32 px HP
+    // sprite; FONT_SMALL_NARROW needs 35 px and clipped the last digit.
+    AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL_NARROWER, 0, 1, 0, 0, sHealthBoxTextColor, 0, text);
     cache->valid = TRUE;
     cache->spriteId = spriteId;
     cache->tileNum = tileNum;
@@ -2360,6 +2362,12 @@ void UpdateOamPriorityInAllHealthboxes(u8 priority, bool32 hideHPBoxes)
 {
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
     {
+        // Dialogue windows (and the TCG message backdrop) live on BG0 at
+        // priority 0. Animations call this with priority 0 to lift/possibly
+        // hide healthboxes, but a preserved TCG healthbox must stay at OAM
+        // priority 1 so it can never paint over the message box's top pixels.
+        u8 oamPriority = 1;
+
         for (enum BattlerId i = 0; i < gBattlersCount; i++)
         {
             u8 healthboxLeftSpriteId = gHealthboxSpriteIds[i];
@@ -2371,13 +2379,13 @@ void UpdateOamPriorityInAllHealthboxes(u8 priority, bool32 hideHPBoxes)
             healthboxRightSpriteId = gSprites[healthboxLeftSpriteId].oam.affineParam;
             healthbarSpriteId = gSprites[healthboxLeftSpriteId].hMain_HealthBarSpriteId;
 
-            gSprites[healthboxLeftSpriteId].oam.priority = priority;
+            gSprites[healthboxLeftSpriteId].oam.priority = oamPriority;
             if (healthboxRightSpriteId < MAX_SPRITES && gSprites[healthboxRightSpriteId].inUse)
-                gSprites[healthboxRightSpriteId].oam.priority = priority;
+                gSprites[healthboxRightSpriteId].oam.priority = oamPriority;
             if (healthbarSpriteId < MAX_SPRITES && gSprites[healthbarSpriteId].inUse)
-                gSprites[healthbarSpriteId].oam.priority = priority;
+                gSprites[healthbarSpriteId].oam.priority = oamPriority;
 
-            UpdateIndicatorOamPriority(healthboxLeftSpriteId, priority);
+            UpdateIndicatorOamPriority(healthboxLeftSpriteId, oamPriority);
 
             if (B_HIDE_HEALTHBOX_IN_ANIMS == TRUE && hideHPBoxes && IsBattlerAlive(i))
                 TryToggleHealboxVisibility(priority, healthboxLeftSpriteId, healthboxRightSpriteId, healthbarSpriteId);
@@ -2391,17 +2399,17 @@ void UpdateOamPriorityInAllHealthboxes(u8 priority, bool32 hideHPBoxes)
                 if (bLeft < MAX_SPRITES && gSprites[bLeft].inUse)
                 {
                     u8 bRight = gSprites[bLeft].oam.affineParam;
-                    gSprites[bLeft].oam.priority = priority;
+                    gSprites[bLeft].oam.priority = oamPriority;
                     gSprites[bLeft].subpriority = TCG_BENCH_SUBPRIO_FRAME;
                     if (bRight < MAX_SPRITES && gSprites[bRight].inUse)
                     {
-                        gSprites[bRight].oam.priority = priority;
+                        gSprites[bRight].oam.priority = oamPriority;
                         gSprites[bRight].subpriority = TCG_BENCH_SUBPRIO_FRAME;
                     }
                 }
             }
             if (!sTcgBenchPriorityOverrideActive)
-                sTcgBenchGroupPriority = priority;
+                sTcgBenchGroupPriority = oamPriority;
             TcgBench_InvalidateVisualCaches();
             UpdateTcgBenchHealthboxes();
         }

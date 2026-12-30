@@ -6877,8 +6877,11 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
 
     if (battleInterface != NULL && tcgVisual != NULL)
     {
-        Check(strstr(battleInterface, "gSprites[spriteId].data[1] = SPRITE_NONE;\n    gSprites[spriteId].data[2] = SPRITE_NONE;\n    AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL_NARROW, 0, 1, 0, 0, sHealthBoxTextColor, 0, text);") != NULL,
-              "TCG Bench HP labels terminate the sprite text chain so clipped digits cannot overwrite battler tiles");
+        Check(strstr(battleInterface, "gSprites[spriteId].data[1] = SPRITE_NONE;\n    gSprites[spriteId].data[2] = SPRITE_NONE;\n    // FONT_SMALL_NARROWER keeps \"100/100\" (28 px) fully inside the 32 px HP\n    // sprite; FONT_SMALL_NARROW needs 35 px and clipped the last digit.\n    AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL_NARROWER, 0, 1, 0, 0, sHealthBoxTextColor, 0, text);") != NULL
+           && strstr(battleInterface, "void TcgBattle_EnsureHealthboxPriority(void)") != NULL
+           && strstr(battleInterface, "u8 oamPriority = 1;") != NULL
+           && strstr(battleInterface, "TryToggleHealboxVisibility(priority, healthboxLeftSpriteId, healthboxRightSpriteId, healthbarSpriteId);") != NULL,
+              "TCG Bench HP labels terminate the sprite text chain, use the narrower font so 100/100 fits, and healthboxes keep OAM priority 1 over BG0 dialogue during animations");
         Check(strstr(tcgVisual, "if (gAnimScriptActive || TcgAnim_IsBusy() || TcgSpecialAnimationActive()\n     || !IsBattleAnimScriptIdle() || gBattleControllerExecFlags != 0)\n        return;") != NULL,
               "deferred TCG visual settle waits for active move/table/special animations to finish");
         Check(strstr(tcgVisual, "if (TcgBattlerSpriteIsValid(battler))\n    {\n        spriteId = gBattlerSpriteIds[battler];\n        BattleLoadMonSpriteGfx(mon, battler);") != NULL
@@ -9331,13 +9334,14 @@ static void TestTcgBattleUiV2InHost(void)
     char *tcgCardIcons = ReadSourceFile("src/tcg_card_icons.c");
     char *battleIntro = ReadSourceFile("src/battle_intro.c");
     char *battleControllers = ReadSourceFile("src/battle_controllers.c");
+    char *textSrc = ReadSourceFile("src/text.c");
 
     Check(uiHeader != NULL && ui != NULL && battleInterface != NULL
        && battleAnimMons != NULL && player != NULL && battleBg != NULL
        && battleMain != NULL && battleAnim != NULL && tcgVisual != NULL
        && summary != NULL && tcgMessage != NULL && tcgBenchUi != NULL
        && battleGfxSfx != NULL && battleMessage != NULL && battleScript != NULL && tcgCardIcons != NULL
-       && battleIntro != NULL && battleControllers != NULL,
+       && battleIntro != NULL && battleControllers != NULL && textSrc != NULL,
           "TCG battle UI v2 sources are readable by the host harness");
 
     if (uiHeader == NULL || ui == NULL || battleInterface == NULL
@@ -9345,7 +9349,7 @@ static void TestTcgBattleUiV2InHost(void)
      || battleMain == NULL || battleAnim == NULL || tcgVisual == NULL
      || summary == NULL || tcgMessage == NULL || tcgBenchUi == NULL
      || battleGfxSfx == NULL || battleMessage == NULL || battleScript == NULL || tcgCardIcons == NULL
-     || battleIntro == NULL || battleControllers == NULL)
+     || battleIntro == NULL || battleControllers == NULL || textSrc == NULL)
         return;
 
     Check(strstr(uiHeader, "#define TCG_BATTLE_UI_SHIFT_Y       18") != NULL
@@ -9452,8 +9456,13 @@ static void TestTcgBattleUiV2InHost(void)
 
     Check(strstr(ui, "TcgUi_LoadSheet(TAG_TCG_UI_FINGER, sTcgUiFingerGfx, sizeof(sTcgUiFingerGfx))") != NULL
        && strstr(tcgBenchUi, "layout->iconX = centerX - 17;") != NULL
+       && strstr(tcgBenchUi, "layout->iconY = centerY - 4;") != NULL
        && strstr(tcgBenchUi, "layout->hpX = centerX + 16;") != NULL
-       && strstr(tcgBenchUi, "layout->hpY = centerY - 3;") != NULL
+       && strstr(tcgBenchUi, "layout->hpY = centerY - 6;") != NULL
+       && strstr(tcgBenchUi, "layout->hpY = centerY - 3;") == NULL
+       && strstr(textSrc, "static const u8 sTcgCompactDownArrowTiles[32] =") != NULL
+       && strstr(textSrc, "if (IsTcgCompactMessagePrinter(textPrinter))") != NULL
+       && strstr(textSrc, "u16 arrowY = textPrinter->printerTemplate.currentY + 4\n                    + sDownArrowYCoords[textPrinter->downArrowYPosIdx & 3];") != NULL
        && strstr(battleInterface, "*ptr++ = CHAR_SLASH;\n                    ConvertIntToDecimalStringN(ptr, GetMonData(mon, MON_DATA_MAX_HP), STR_CONV_MODE_LEFT_ALIGN, 3);") != NULL
        && strstr(battleInterface, "gSprites[spriteId].x = TcgBattleUi_GetBenchSlotCenterX(B_SIDE_OPPONENT, i + 1) - 13;") != NULL
        && strstr(battleInterface, "gSprites[spriteId].y = TcgBattleUi_GetBenchSlotCenterY(B_SIDE_OPPONENT) + 4;") != NULL,

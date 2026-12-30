@@ -155,9 +155,13 @@ void TcgBenchUi_GetSlotLayout(u8 side, u8 slot, s16 boxX, s16 boxY, struct TcgBe
     layout->originX = centerX - 32;
     layout->originY = centerY - 16;
     layout->iconX = centerX - 17;
-    layout->iconY = centerY;
+    // Compact mon icons are 32x32 cells whose visible 24 px art sits in the
+    // bottom 24 rows, so lift the anchor to keep the art inside the white
+    // icon panel instead of spilling past the card's bottom border.
+    layout->iconY = centerY - 4;
     layout->hpX = centerX + 16;
-    layout->hpY = centerY - 3;
+    // Keep the HP row high inside the card, matching the reference mockup.
+    layout->hpY = centerY - 6;
 }
 
 void TcgBenchUi_SetPriority(u8 priority)

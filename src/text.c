@@ -16,6 +16,7 @@
 #include "text.h"
 #include "tcg.h"
 #include "window.h"
+#include "constants/battle.h"
 #include "constants/songs.h"
 #include "constants/speaker_names.h"
 
@@ -76,6 +77,28 @@ static const u8 sDarkDownArrowTiles[] = INCBIN_U8("graphics/fonts/down_arrow_alt
 static const u8 sUnusedFRLGBlankedDownArrow[] = INCBIN_U8("graphics/fonts/unused_frlg_blanked_down_arrow.4bpp");
 static const u8 sUnusedFRLGDownArrow[] = INCBIN_U8("graphics/fonts/unused_frlg_down_arrow.4bpp");
 static const u8 sDownArrowYCoords[] = { 0, 1, 2, 1 };
+
+// Compact 5x5 prompt arrow for the 8 px-tall TCG battle message font. The
+// vanilla 8x16 arrow bounces up into the previous line and covers its glyphs
+// at 8 px line spacing.
+static const u8 sTcgCompactDownArrowTiles[32] =
+{
+    0x11, 0x11, 0x01, 0x00,
+    0x21, 0x22, 0x01, 0x00,
+    0x21, 0x22, 0x01, 0x00,
+    0x10, 0x12, 0x00, 0x00,
+    0x00, 0x01, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00,
+};
+
+static bool8 IsTcgCompactMessagePrinter(const struct TextPrinter *textPrinter)
+{
+    return (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        && textPrinter->printerTemplate.type == WINDOW_TEXT_PRINTER
+        && textPrinter->printerTemplate.windowId == B_WIN_MSG;
+}
 
 static const struct GlyphWidthFunc sGlyphWidthFuncs[] =
 {
@@ -1254,36 +1277,61 @@ void TextPrinterDrawDownArrow(struct TextPrinter *textPrinter)
         }
         else
         {
+            u8 bgFill = (textPrinter->printerTemplate.color.background << 4)
+                      | textPrinter->printerTemplate.color.background;
+
             FillWindowPixelRect(
                 textPrinter->printerTemplate.windowId,
-                textPrinter->printerTemplate.color.background << 4 | textPrinter->printerTemplate.color.background,
+                bgFill,
                 textPrinter->printerTemplate.currentX,
                 textPrinter->printerTemplate.currentY,
                 8,
                 16);
 
-            switch (gTextFlags.useAlternateDownArrow)
+            if (IsTcgCompactMessagePrinter(textPrinter))
             {
-            case FALSE:
-            default:
-                arrowTiles = sDownArrowTiles;
-                break;
-            case TRUE:
-                arrowTiles = sDarkDownArrowTiles;
-                break;
-            }
+                // Small centered arrow inside the 8 px text line: down-bounce
+                // only so it never intrudes into the line above.
+                u16 arrowY = textPrinter->printerTemplate.currentY + 4
+                    + sDownArrowYCoords[textPrinter->downArrowYPosIdx & 3];
 
-            BlitBitmapRectToWindow(
-                textPrinter->printerTemplate.windowId,
-                arrowTiles,
-                0,
-                sDownArrowYCoords[textPrinter->downArrowYPosIdx],
-                8,
-                16,
-                textPrinter->printerTemplate.currentX,
-                textPrinter->printerTemplate.currentY,
-                8,
-                16);
+                BlitBitmapRectToWindow(
+                    textPrinter->printerTemplate.windowId,
+                    sTcgCompactDownArrowTiles,
+                    0,
+                    0,
+                    8,
+                    8,
+                    textPrinter->printerTemplate.currentX + 1,
+                    arrowY,
+                    5,
+                    5);
+            }
+            else
+            {
+                switch (gTextFlags.useAlternateDownArrow)
+                {
+                case FALSE:
+                default:
+                    arrowTiles = sDownArrowTiles;
+                    break;
+                case TRUE:
+                    arrowTiles = sDarkDownArrowTiles;
+                    break;
+                }
+
+                BlitBitmapRectToWindow(
+                    textPrinter->printerTemplate.windowId,
+                    arrowTiles,
+                    0,
+                    sDownArrowYCoords[textPrinter->downArrowYPosIdx],
+                    8,
+                    16,
+                    textPrinter->printerTemplate.currentX,
+                    textPrinter->printerTemplate.currentY,
+                    8,
+                    16);
+            }
             CopyWindowToVram(textPrinter->printerTemplate.windowId, COPYWIN_GFX);
 
             textPrinter->utilityCounter = 8 * GetPlayerTextSpeedModifier();
