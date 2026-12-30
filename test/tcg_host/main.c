@@ -9644,9 +9644,10 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(player, "TcgBattleUi_SetCardMoveMode(FALSE);\n            return;\n        }\n        if (!JOY_NEW(A_BUTTON))") != NULL
        && strstr(ui, "TcgUi_SetDefaultFocus();\n        // Glide to the board focus instead of snapping") != NULL
        && strstr(ui, "else if (direction == DPAD_LEFT && moves > 0)\n        {\n            sTcgUi.cardFocusKind = 1;\n            sTcgUi.cardMove = 0;\n        }") != NULL
+       && strstr(ui, "if (sTcgUi.cardFocusKind == 1 && sTcgUi.cardMove == i)\n            colors = sTcgCardTextSelected;") != NULL
        && strstr(ui, "else if (direction == DPAD_RIGHT)\n            sTcgUi.cardFocusKind = 0;") != NULL
        && strstr(ui, "if (direction == DPAD_RIGHT && sTcgUi.cardAction == TCG_CARD_ACTION_PLAY") == NULL,
-          "B on the attack list returns the pointer to the right-side action menu while B there closes the card, and closing glides the pointer back to the board focus");
+          "B on the attack list returns the pointer to the right-side action menu while B there closes the card, and Left/A Play/View highlight the focused move in yellow on active, rival and Bench cards");
 
     Check(strstr(ui, "static void TcgUi_SetMessageWindowBottom(bool8 bottom)") != NULL
        && strstr(ui, "win->window.tilemapTop = bottom ? 18 : 7;") != NULL

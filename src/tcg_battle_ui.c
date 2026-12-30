@@ -2563,7 +2563,7 @@ static void TcgUi_DrawCard(void)
         }
         nameX = nameScreen - 64;
 
-        if (sTcgUi.cardMoveMode && sTcgUi.cardFocusKind == 1 && sTcgUi.cardMove == i)
+        if (sTcgUi.cardFocusKind == 1 && sTcgUi.cardMove == i)
             colors = sTcgCardTextSelected;
         maxNameWidth = 158 - nameScreen;
         if (maxNameWidth < 24)
