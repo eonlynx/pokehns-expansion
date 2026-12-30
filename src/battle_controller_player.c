@@ -4518,8 +4518,14 @@ static void Task_TcgTurnStartMessage(u8 taskId)
         // so that first generated Energy is visible too.
         if (showGeneratedEnergy)
         {
+            enum BattlerId playerBattler = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+
+            // The generated-Energy presentation must stay still: clear any
+            // leftover turn bounce so neither the Active, its healthbox nor
+            // the right-side Energy icon moves during the message/animation.
+            EndBounceEffect(playerBattler, BOUNCE_HEALTHBOX);
+            EndBounceEffect(playerBattler, BOUNCE_MON);
             PlaySE(SE_M_STAT_INCREASE);
-            DoBounceEffect(0, BOUNCE_MON, 7, 1);
             TcgBattleUi_RevealGeneratedEnergy(B_SIDE_PLAYER);
             TcgEnergy_PlayGenerateAnimation(B_SIDE_PLAYER,
                 gTcgBattleState.lastGeneratedEnergyType[B_SIDE_PLAYER]);

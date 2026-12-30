@@ -6452,6 +6452,10 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
        && energyIcons != NULL && energyIconsHeader != NULL && energyIconPal != NULL,
           "battle text/presentation fix sources are readable");
 
+    Check(strstr(playerController, "// The generated-Energy presentation must stay still: clear any\n            // leftover turn bounce so neither the Active, its healthbox nor\n            // the right-side Energy icon moves during the message/animation.\n            EndBounceEffect(playerBattler, BOUNCE_HEALTHBOX);\n            EndBounceEffect(playerBattler, BOUNCE_MON);") != NULL
+       && strstr(playerController, "PlaySE(SE_M_STAT_INCREASE);\n            DoBounceEffect(0, BOUNCE_MON, 7, 1);\n            TcgBattleUi_RevealGeneratedEnergy(B_SIDE_PLAYER);") == NULL,
+          "the generated-Energy message/animation ends any leftover turn bounce and does not bounce the Active or Energy icon");
+
     Check(strstr(tcgMessageH, "extern const u8 TCG_TEXT_FOE_MOVES[];") != NULL
        && strstr(tcgText, "const u8 TCG_TEXT_FOE_MOVES[] = _(\"You can't use the\\nopposing side's moves!\");") != NULL
        && strstr(tcgText, "const u8 TCG_TEXT_BENCH_CANNOT_ATTACK[] = _(\"This move can't be used\\nfrom the Bench!\");") != NULL,
