@@ -205,9 +205,10 @@ static EWRAM_DATA struct
     u8 selectionCursorSlot;
     bool8 msgUnderlayActive;
     bool8 msgUnderlayBottom;
-    u8 msgBoxLeft;
-    u8 msgBoxTop;
-    u8 msgBoxWidth;
+    u8 msgRectLeft;
+    u8 msgRectTop;
+    u8 msgRectRight;
+    u8 msgRectBottom;
     u8 yesNoCursor;
     bool8 yesNoActive;
 } sTcgUi;
@@ -691,7 +692,10 @@ void TcgBattleUi_Reset(void)
     sTcgUi.cardDirty = FALSE;
     sTcgUi.msgUnderlayActive = FALSE;
     sTcgUi.msgUnderlayBottom = FALSE;
-    sTcgUi.msgBoxWidth = 0;
+    sTcgUi.msgRectLeft = 0;
+    sTcgUi.msgRectTop = 0;
+    sTcgUi.msgRectRight = 0;
+    sTcgUi.msgRectBottom = 0;
     sTcgUi.yesNoActive = FALSE;
     sTcgUi.yesNoCursor = 0;
 }
@@ -1025,26 +1029,36 @@ bool32 TcgBattleUi_MessageUnderlayNeedsBottomClip(void)
     return sTcgUi.msgUnderlayActive && sTcgUi.msgUnderlayBottom;
 }
 
+// The compact font's first ink row lands 5 px below the text window top
+// (printer y=1 plus the glyph cell's top padding). The dark BG3 backdrop hugs
+// the text with a 2 px margin above, below and to the right instead of
+// inheriting the old FONT_NORMAL textbox padding.
+#define TCG_UI_MSG_INK_TOP 5
+#define TCG_UI_MSG_UNDERLAY_PAD 2
+
 bool32 TcgBattleUi_GetMessageBoxRect(s16 *left, s16 *top, s16 *right, s16 *bottom)
 {
     if (!sTcgUi.msgUnderlayActive)
         return FALSE;
     if (left != NULL)
-        *left = sTcgUi.msgBoxLeft * 8;
+        *left = sTcgUi.msgRectLeft;
     if (top != NULL)
-        *top = sTcgUi.msgBoxTop * 8;
+        *top = sTcgUi.msgRectTop;
     if (right != NULL)
-        *right = sTcgUi.msgBoxLeft * 8 + sTcgUi.msgBoxWidth * 8;
+        *right = sTcgUi.msgRectRight;
     if (bottom != NULL)
-        *bottom = sTcgUi.msgBoxTop * 8 + (sTcgUi.msgUnderlayBottom ? 16 : 32);
+        *bottom = sTcgUi.msgRectBottom;
     return TRUE;
 }
 
-static u8 TcgUi_MessageWidthTiles(const u8 *text, u8 fontId, u8 maxTiles)
+static u8 TcgUi_MessageWidthTiles(const u8 *text, u8 fontId, u8 maxTiles,
+                                  s32 *outTextWidth, u8 *outLines, bool8 *outHasPrompt)
 {
     u8 clean[256];
     u32 i, len = 0;
+    u8 lines = 1;
     bool8 hasPrompt = FALSE;
+    s32 textWidth;
     s32 width;
     u32 tiles;
 
@@ -1059,11 +1073,20 @@ static u8 TcgUi_MessageWidthTiles(const u8 *text, u8 fontId, u8 maxTiles)
                 hasPrompt = TRUE;
                 continue;
             }
+            if (c == CHAR_NEWLINE)
+                lines++;
             clean[len++] = c;
         }
     }
     clean[len] = EOS;
-    width = GetStringWidth(fontId, clean, 0);
+    textWidth = GetStringWidth(fontId, clean, 0);
+    if (outTextWidth != NULL)
+        *outTextWidth = textWidth;
+    if (outLines != NULL)
+        *outLines = lines;
+    if (outHasPrompt != NULL)
+        *outHasPrompt = hasPrompt;
+    width = textWidth;
     if (hasPrompt)
         width += 8;
     width += 12;
@@ -1079,6 +1102,11 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
 {
     struct Window *win;
     u8 width;
+    u8 tileLeft, tileTop;
+    s32 textWidth;
+    u8 lines;
+    bool8 hasPrompt;
+    s16 rectLeft, rectTop, rectRight, rectBottom;
 
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || B_WIN_MSG >= WINDOWS_MAX)
         return;
@@ -1090,16 +1118,42 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
     // TcgMessage_PrintInternal) and may span up to 29 tiles.
     width = TcgUi_MessageWidthTiles(text,
         FONT_SMALL_NARROW,
-        sTcgUi.msgUnderlayBottom ? 29 : 23);
-    sTcgUi.msgBoxLeft = 1;
-    sTcgUi.msgBoxTop = sTcgUi.msgUnderlayBottom ? 18 : 8;
-    sTcgUi.msgBoxWidth = width;
+        sTcgUi.msgUnderlayBottom ? 29 : 23,
+        &textWidth, &lines, &hasPrompt);
+    tileLeft = 1;
+    tileTop = sTcgUi.msgUnderlayBottom ? 18 : 8;
 
     ClearWindowTilemap(B_WIN_MSG);
-    win->window.tilemapLeft = sTcgUi.msgBoxLeft;
-    win->window.tilemapTop = sTcgUi.msgBoxTop;
+    win->window.tilemapLeft = tileLeft;
+    win->window.tilemapTop = tileTop;
     win->window.width = width;
     win->window.height = sTcgUi.msgUnderlayBottom ? 2 : 4;
+
+    // The text window keeps its original geometry (so text and the prompt
+    // arrow stay put); only the darkened backdrop rectangle is tightened
+    // around the rendered text.
+    rectLeft = tileLeft * 8;
+    rectRight = rectLeft + textWidth + (hasPrompt ? 8 : 0) + TCG_UI_MSG_UNDERLAY_PAD;
+    if (rectRight > tileLeft * 8 + width * 8)
+        rectRight = tileLeft * 8 + width * 8;
+    if (sTcgUi.msgUnderlayBottom)
+    {
+        // The under-card notice fills the 16 px strip below the card, but its
+        // right edge still hugs the single wide line.
+        rectTop = tileTop * 8;
+        rectBottom = rectTop + 16;
+    }
+    else
+    {
+        rectTop = tileTop * 8 + TCG_UI_MSG_INK_TOP - TCG_UI_MSG_UNDERLAY_PAD;
+        rectBottom = tileTop * 8 + TCG_UI_MSG_INK_TOP + lines * 8 + TCG_UI_MSG_UNDERLAY_PAD;
+        if (rectBottom > tileTop * 8 + 32)
+            rectBottom = tileTop * 8 + 32;
+    }
+    sTcgUi.msgRectLeft = rectLeft;
+    sTcgUi.msgRectTop = rectTop;
+    sTcgUi.msgRectRight = rectRight;
+    sTcgUi.msgRectBottom = rectBottom;
     sTcgUi.msgUnderlayActive = TRUE;
     TcgBattleUi_UpdateBlend();
 }

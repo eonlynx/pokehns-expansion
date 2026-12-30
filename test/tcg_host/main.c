@@ -9404,11 +9404,15 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].height = 4;") != NULL
        && strstr(battleMessage, "printerTemplate.color.background = 0;\n        printerTemplate.color.accent = 0;\n        // TCG battle messages use the compact small font everywhere") != NULL
        && strstr(battleMessage, "printerTemplate.fontId = FONT_SMALL_NARROW;") != NULL
-       && strstr(ui, "width = TcgUi_MessageWidthTiles(text,\n        FONT_SMALL_NARROW,\n        sTcgUi.msgUnderlayBottom ? 29 : 23);") != NULL
+       && strstr(ui, "width = TcgUi_MessageWidthTiles(text,\n        FONT_SMALL_NARROW,\n        sTcgUi.msgUnderlayBottom ? 29 : 23,\n        &textWidth, &lines, &hasPrompt);") != NULL
        && strstr(tcgMessage, "if (bottomCardMsg && c == CHAR_NEWLINE)\n                c = CHAR_SPACE;") != NULL
        && strstr(player, "TcgBattleUi_CloseCard();\n            task = CreateTask(Task_TcgPlayerAttachEnergyThenFight, 1);") != NULL
        && strstr(ui, "win->window.height = sTcgUi.msgUnderlayBottom ? 2 : 4;") != NULL
-       && strstr(ui, "*bottom = sTcgUi.msgBoxTop * 8 + (sTcgUi.msgUnderlayBottom ? 16 : 32);") != NULL
+       && strstr(ui, "#define TCG_UI_MSG_INK_TOP 5\n#define TCG_UI_MSG_UNDERLAY_PAD 2") != NULL
+       && strstr(ui, "rectRight = rectLeft + textWidth + (hasPrompt ? 8 : 0) + TCG_UI_MSG_UNDERLAY_PAD;") != NULL
+       && strstr(ui, "rectTop = tileTop * 8 + TCG_UI_MSG_INK_TOP - TCG_UI_MSG_UNDERLAY_PAD;") != NULL
+       && strstr(ui, "rectBottom = tileTop * 8 + TCG_UI_MSG_INK_TOP + lines * 8 + TCG_UI_MSG_UNDERLAY_PAD;") != NULL
+       && strstr(ui, "*bottom = sTcgUi.msgRectBottom;") != NULL
        && strstr(player, "TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_TURN1_NO_ATTACK);\n                return;") != NULL
        && strstr(tcgMessage, "TcgBattleUi_ConfigureMessageWindow(printedText);") != NULL
        && strstr(tcgMessage, "TcgBattleUi_ClearMessageWindow();") != NULL
