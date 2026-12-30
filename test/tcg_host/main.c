@@ -9679,7 +9679,8 @@ static void TestTcgBattleUiV2InHost(void)
 
     Check(strstr(battleMain, "SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y));") != NULL
        && strstr(battleMain, "if (TcgBattleUi_GetMessageBoxRect(&boxLeft, &boxTop, &boxRight, &boxBottom))") != NULL
-       && strstr(battleMain, "(WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR)\n                | (WININ_WIN1_BG_ALL | WININ_WIN1_OBJ)") != NULL
+       && strstr(battleMain, "u32 win0Layers = WININ_WIN0_BG_ALL | WININ_WIN0_CLR;\n\n            if (TcgBattleUi_MessageUnderlayNeedsBottomClip())\n                win0Layers |= WININ_WIN0_OBJ;") != NULL
+       && strstr(battleMain, "SetGpuReg(REG_OFFSET_WININ,\n                win0Layers\n                | (WININ_WIN1_BG_ALL | WININ_WIN1_OBJ));") != NULL
        && strstr(ui, "BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_DARKEN") != NULL
        && strstr(ui, "void TcgBattleUi_DrawYesNoChoice(void)") != NULL
        && strstr(ui, "void TcgBattleUi_SetYesNoCursor(u8 cursorPosition)") != NULL
