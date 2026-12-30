@@ -1927,6 +1927,15 @@ static bool8 TcgPlayer_TryRetreatAction(enum BattlerId battler)
     return TRUE;
 }
 
+static bool8 TcgPlayer_ActiveAttackAllowed(void)
+{
+    // TCG Pocket rule: only the player going first cannot attack on turn 1.
+    // A usable Active Power still keeps the Play action available.
+    return !(gBattleTurnCounter == 0
+          && gTcgBattleState.firstTurnFirstPlayer
+          && !TcgPlayer_PowerUsableAtSlot(0));
+}
+
 static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
 {
     u8 side;
@@ -2024,8 +2033,7 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
                 return;
             }
 
-            if (gBattleTurnCounter == 0 && gTcgBattleState.firstTurnFirstPlayer
-             && !TcgPlayer_PowerUsableAtSlot(0))
+            if (!TcgPlayer_ActiveAttackAllowed())
             {
                 PlaySE(SE_FAILURE);
                 // Keep the card viewer open and show the notice in the bottom
@@ -2086,7 +2094,7 @@ static void InitPokemonActionSubMenu(enum BattlerId battler)
         if (slot == 0)
         {
             TcgBattleUi_SetCardActions(3, TRUE);
-            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TRUE);
+            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TcgPlayer_ActiveAttackAllowed());
             TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, canAttach);
             TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);
         }
@@ -7911,7 +7919,7 @@ void PlayerHandleChooseMove(enum BattlerId battler)
             if (!TcgBattleUi_IsCardOpen())
                 TcgBattleUi_OpenCard(B_SIDE_PLAYER, 0);
             TcgBattleUi_SetCardActions(3, TRUE);
-            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TRUE);
+            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TcgPlayer_ActiveAttackAllowed());
             // Keep the Attach button state consistent with the action menu:
             // once Energy is already attached this turn (or the turn-1 rule
             // blocks it), entering move selection must not re-enable it.

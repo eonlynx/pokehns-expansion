@@ -9390,6 +9390,9 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(player, "TcgBattleUi_SetCardActions(2, FALSE);") != NULL
        && strstr(player, "bool8 playEnabled = info != NULL\n                && TcgChallenges_GetCardPowerId(info) != 0\n                && TcgPlayer_PowerUsableAtSlot(slot);") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, playEnabled);") != NULL
+       && strstr(player, "static bool8 TcgPlayer_ActiveAttackAllowed(void)\n{\n    // TCG Pocket rule: only the player going first cannot attack on turn 1.\n    // A usable Active Power still keeps the Play action available.\n    return !(gBattleTurnCounter == 0\n          && gTcgBattleState.firstTurnFirstPlayer\n          && !TcgPlayer_PowerUsableAtSlot(0));\n}") != NULL
+       && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TcgPlayer_ActiveAttackAllowed());") != NULL
+       && strstr(player, "if (!TcgPlayer_ActiveAttackAllowed())\n            {\n                PlaySE(SE_FAILURE);\n                // Keep the card viewer open and show the notice in the bottom") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, TcgPlayer_CanAttachEnergyNow());\n            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);\n            TcgBattleUi_SetCardMoveMode(TRUE);") != NULL
        && strstr(ui, "sTcgUi.cardActionCount = allowRetreat ? TCG_CARD_ACTION_COUNT : TCG_CARD_ACTION_ATTACH;") != NULL
