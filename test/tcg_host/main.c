@@ -9402,6 +9402,11 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].width = 23;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].height = 4;") != NULL
        && strstr(battleMessage, "printerTemplate.color.background = 0;\n        printerTemplate.color.accent = 0;") != NULL
+       && strstr(battleMessage, "if (TcgBattleUi_MessageUnderlayNeedsBottomClip())\n        {\n            // Bottom card-view strip is only two tiles tall: use the compact") != NULL
+       && strstr(battleMessage, "printerTemplate.fontId = FONT_SMALL_NARROW;\n            printerTemplate.y = 0;\n            printerTemplate.currentY = 0;") != NULL
+       && strstr(ui, "win->window.height = sTcgUi.msgUnderlayBottom ? 2 : 4;") != NULL
+       && strstr(ui, "*bottom = sTcgUi.msgBoxTop * 8 + (sTcgUi.msgUnderlayBottom ? 16 : 32);") != NULL
+       && strstr(player, "TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_TURN1_NO_ATTACK);\n                return;") != NULL
        && strstr(tcgMessage, "TcgBattleUi_ConfigureMessageWindow(printedText);") != NULL
        && strstr(tcgMessage, "TcgBattleUi_ClearMessageWindow();") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0HOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_X);") != NULL
@@ -9459,6 +9464,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(tcgCardIcons, "picBuffer = Alloc(0x1000);") != NULL
        && strstr(ui, "TcgUi_DrawCardCostWindow") != NULL
        && strstr(ui, "106 - GetStringWidth(FONT_SMALL_NARROW, hpBuf, 0), 7, 0, 0,") != NULL
+       && strstr(ui, "s16 textY = (slot == 0) ? 74 : (slot == 1) ? 90 : 106;") != NULL
        && strstr(ui, "AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 15, 0, 0, 0,\n            sTcgCardCostTextColors, TEXT_SKIP_DRAW, COMPOUND_STRING(\"+20\"));") != NULL
        && strstr(ui, "(retreat >= 2) ? 4 : 12, FALSE);") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapLeft = 8;") != NULL
@@ -9468,10 +9474,11 @@ static void TestTcgBattleUiV2InHost(void)
           "TCG card viewer draws the blue card mockup with cost icons, scaled art, right-side action buttons and dims the board while open");
 
     Check(strstr(ui, "static void TcgUi_SetMessageWindowBottom(bool8 bottom)") != NULL
-       && strstr(ui, "win->window.tilemapTop = bottom ? 16 : 8;") != NULL
+       && strstr(ui, "win->window.tilemapTop = bottom ? 18 : 8;") != NULL
+       && strstr(ui, "win->window.height = bottom ? 2 : 4;") != NULL
        && strstr(ui, "TcgUi_SetMessageWindowBottom(TRUE);") != NULL
        && strstr(ui, "TcgUi_SetMessageWindowBottom(FALSE);") != NULL,
-          "TCG messages shown while the card viewer is open move to the bottom strip");
+          "TCG messages shown while the card viewer is open move to the two-tile strip below the card (y=144..159) without cutting the card");
 
     Check(strstr(battleMain, "SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y + 1));") != NULL
        && strstr(battleMain, "if (TcgBattleUi_GetMessageBoxRect(&boxLeft, &boxTop, &boxRight, &boxBottom))") != NULL

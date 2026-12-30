@@ -930,11 +930,11 @@ bool32 TcgBattleUi_GetMessageBoxRect(s16 *left, s16 *top, s16 *right, s16 *botto
     if (right != NULL)
         *right = sTcgUi.msgBoxLeft * 8 + sTcgUi.msgBoxWidth * 8;
     if (bottom != NULL)
-        *bottom = sTcgUi.msgBoxTop * 8 + 32;
+        *bottom = sTcgUi.msgBoxTop * 8 + (sTcgUi.msgUnderlayBottom ? 16 : 32);
     return TRUE;
 }
 
-static u8 TcgUi_MessageWidthTiles(const u8 *text)
+static u8 TcgUi_MessageWidthTiles(const u8 *text, u8 fontId)
 {
     u8 clean[256];
     u32 i, len = 0;
@@ -957,7 +957,7 @@ static u8 TcgUi_MessageWidthTiles(const u8 *text)
         }
     }
     clean[len] = EOS;
-    width = GetStringWidth(FONT_NORMAL, clean, 0);
+    width = GetStringWidth(fontId, clean, 0);
     if (hasPrompt)
         width += 8;
     width += 12;
@@ -977,17 +977,21 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || B_WIN_MSG >= WINDOWS_MAX)
         return;
     win = &gWindows[B_WIN_MSG];
-    width = TcgUi_MessageWidthTiles(text);
     sTcgUi.msgUnderlayBottom = sTcgUi.cardOpen ? TRUE : FALSE;
+    // With the card viewer open the message moves to the 16 px strip below
+    // the card (y=144..159) so it never cuts the card's bottom row off. It
+    // uses the compact small font (8 px line height) so two lines fit there.
+    width = TcgUi_MessageWidthTiles(text,
+        sTcgUi.msgUnderlayBottom ? FONT_SMALL_NARROW : FONT_NORMAL);
     sTcgUi.msgBoxLeft = 1;
-    sTcgUi.msgBoxTop = sTcgUi.msgUnderlayBottom ? 16 : 8;
+    sTcgUi.msgBoxTop = sTcgUi.msgUnderlayBottom ? 18 : 8;
     sTcgUi.msgBoxWidth = width;
 
     ClearWindowTilemap(B_WIN_MSG);
     win->window.tilemapLeft = sTcgUi.msgBoxLeft;
     win->window.tilemapTop = sTcgUi.msgBoxTop;
     win->window.width = width;
-    win->window.height = 4;
+    win->window.height = sTcgUi.msgUnderlayBottom ? 2 : 4;
     sTcgUi.msgUnderlayActive = TRUE;
     TcgBattleUi_UpdateBlend();
 }
@@ -1206,15 +1210,15 @@ static void TcgUi_SetMessageWindowBottom(bool8 bottom)
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || B_WIN_MSG >= WINDOWS_MAX)
         return;
     win = &gWindows[B_WIN_MSG];
-    if (bottom && win->window.tilemapTop == 16)
+    if (bottom && win->window.tilemapTop == 18)
         return;
     if (!bottom && win->window.tilemapTop == 8)
         return;
     ClearWindowTilemap(B_WIN_MSG);
     win->window.tilemapLeft = 1;
-    win->window.tilemapTop = bottom ? 16 : 8;
+    win->window.tilemapTop = bottom ? 18 : 8;
     win->window.width = 23;
-    win->window.height = 4;
+    win->window.height = bottom ? 2 : 4;
     CopyWindowToVram(B_WIN_MSG, COPYWIN_MAP);
 }
 
@@ -1541,7 +1545,10 @@ static void TcgUi_DrawCard(void)
         u8 nameBuf[32];
         u8 *end;
         u8 slot = (rowCount == 1) ? 1 : (rowCount == 2 ? i + 1 : i);
-        s16 textY = (slot == 0) ? 75 : (slot == 1) ? 91 : 107;
+        // Glyph pixels start 2 px below the row origin; raising the row by
+        // 1 px aligns the 10 px caps with the 11 px cost icons (ref: text
+        // rows 101..110, icons 100..110 in the single-move slot).
+        s16 textY = (slot == 0) ? 74 : (slot == 1) ? 90 : 106;
         struct TcgEnergyCostLayout costLayout;
         s16 nameScreen = 82;
         s16 nameX;

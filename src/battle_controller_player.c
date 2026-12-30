@@ -2025,7 +2025,9 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
              && !TcgPlayer_PowerUsableAtSlot(0))
             {
                 PlaySE(SE_FAILURE);
-                TcgPlayer_ShowFullScreenMessage(battler, TCG_TEXT_TURN1_NO_ATTACK);
+                // Keep the card viewer open and show the notice in the bottom
+                // strip, matching the move-selection turn-1 block message.
+                TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_TURN1_NO_ATTACK);
                 return;
             }
             if (gTcgBattleState.energyAvailable[B_SIDE_PLAYER]
