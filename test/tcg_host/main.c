@@ -9378,6 +9378,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(player, "bool8 playEnabled = info != NULL\n                && TcgChallenges_GetCardPowerId(info) != 0\n                && TcgPlayer_PowerUsableAtSlot(slot);") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, playEnabled);") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);") != NULL
+       && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, TcgPlayer_CanAttachEnergyNow());\n            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);\n            TcgBattleUi_SetCardMoveMode(TRUE);") != NULL
        && strstr(ui, "sTcgUi.cardActionCount = allowRetreat ? TCG_CARD_ACTION_COUNT : TCG_CARD_ACTION_ATTACH;") != NULL
        && strstr(ui, "if (action == TCG_CARD_ACTION_PLAY) { *out = sText_ActionPlay; return 1; }") != NULL
        && strstr(ui, "if (action == TCG_CARD_ACTION_ATTACH) { *out = sText_ActionAttach; return 1; }") != NULL
@@ -9402,8 +9403,11 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].width = 23;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].height = 4;") != NULL
        && strstr(battleMessage, "printerTemplate.color.background = 0;\n        printerTemplate.color.accent = 0;") != NULL
-       && strstr(battleMessage, "if (TcgBattleUi_MessageUnderlayNeedsBottomClip())\n        {\n            // Bottom card-view strip is only two tiles tall: use the compact") != NULL
-       && strstr(battleMessage, "printerTemplate.fontId = FONT_SMALL_NARROW;\n            printerTemplate.y = 0;\n            printerTemplate.currentY = 0;") != NULL
+       && strstr(battleMessage, "if (TcgBattleUi_MessageUnderlayNeedsBottomClip())\n        {\n            // Bottom card-view strip is only two tiles tall: the notice is") != NULL
+       && strstr(battleMessage, "printerTemplate.fontId = FONT_SMALL_NARROW;\n            printerTemplate.y = 1;\n            printerTemplate.currentY = 1;") != NULL
+       && strstr(ui, "sTcgUi.msgUnderlayBottom ? FONT_SMALL_NARROW : FONT_NORMAL,\n        sTcgUi.msgUnderlayBottom ? 29 : 23);") != NULL
+       && strstr(tcgMessage, "if (bottomCardMsg && c == CHAR_NEWLINE)\n                c = CHAR_SPACE;") != NULL
+       && strstr(player, "TcgBattleUi_CloseCard();\n            task = CreateTask(Task_TcgPlayerAttachEnergyThenFight, 1);") != NULL
        && strstr(ui, "win->window.height = sTcgUi.msgUnderlayBottom ? 2 : 4;") != NULL
        && strstr(ui, "*bottom = sTcgUi.msgBoxTop * 8 + (sTcgUi.msgUnderlayBottom ? 16 : 32);") != NULL
        && strstr(player, "TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_TURN1_NO_ATTACK);\n                return;") != NULL
@@ -9472,6 +9476,15 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].height = 17;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_1].tilemapLeft = 23;") != NULL,
           "TCG card viewer draws the blue card mockup with cost icons, scaled art, right-side action buttons and dims the board while open");
+
+    Check(strstr(ui, "static void TcgUi_UpdateCardFinger(bool8 snap)") != NULL
+       && strstr(ui, "        x = 153;\n        y = 92 + 16 * slot;") != NULL
+       && strstr(ui, "if (moves <= 1)\n            slot = 1;\n        else if (moves == 2)\n            slot = sTcgUi.cardMove + 1;") != NULL
+       && strstr(ui, "static void TcgUi_InitFingerComfyAnims(u8 spriteId)") != NULL
+       && strstr(ui, "sprite->data[0] = CreateComfyAnim_Spring(&cfg);\n\n    InitComfyAnimConfig_Spring(&cfg);") != NULL
+       && strstr(ui, "sprite->x = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[0]]);\n    if (sprite->data[1] < NUM_COMFY_ANIMS)\n        sprite->y = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[1]]);") != NULL
+       && strstr(battleMain, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        AdvanceComfyAnimations();") != NULL,
+          "TCG move-selection finger points at the attack row just left of the damage number and glides on per-frame ComfyAnim springs like the reference cursor");
 
     Check(strstr(ui, "static void TcgUi_SetMessageWindowBottom(bool8 bottom)") != NULL
        && strstr(ui, "win->window.tilemapTop = bottom ? 18 : 8;") != NULL

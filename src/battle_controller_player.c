@@ -3828,7 +3828,13 @@ static void TcgPlayer_EnergyFightPromptInput(enum BattlerId battler)
 
         if (choice == 0)
         {
-            u8 task = CreateTask(Task_TcgPlayerAttachEnergyThenFight, 1);
+            u8 task;
+
+            // Hide the card viewer while the Energy-attach message/animation
+            // plays; the move-selection card reopens automatically once the
+            // animation and message finish (PlayerHandleChooseMove).
+            TcgBattleUi_CloseCard();
+            task = CreateTask(Task_TcgPlayerAttachEnergyThenFight, 1);
 
             if (task < NUM_TASKS && gTasks[task].isActive
              && gTasks[task].func == Task_TcgPlayerAttachEnergyThenFight)
@@ -7805,7 +7811,10 @@ void PlayerHandleChooseMove(enum BattlerId battler)
                 TcgBattleUi_OpenCard(B_SIDE_PLAYER, 0);
             TcgBattleUi_SetCardActions(3, TRUE);
             TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TRUE);
-            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, TRUE);
+            // Keep the Attach button state consistent with the action menu:
+            // once Energy is already attached this turn (or the turn-1 rule
+            // blocks it), entering move selection must not re-enable it.
+            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, TcgPlayer_CanAttachEnergyNow());
             TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);
             TcgBattleUi_SetCardMoveMode(TRUE);
             gBattlerControllerFuncs[battler] = HandleChooseMoveAfterDma3;

@@ -22,6 +22,8 @@
 #include "tcg_message.h"
 #include "tcg_card_icons.h"
 #include "tcg_challenges.h"
+#include "comfy_anim.h"
+#include "fpmath.h"
 #include "pokemon_icon.h"
 #include "text.h"
 #include "menu.h"
@@ -292,10 +294,36 @@ static void TcgUi_DestroySprite(u8 *spriteId)
     *spriteId = MAX_SPRITES;
 }
 
+static void TcgUi_InitFingerComfyAnims(u8 spriteId)
+{
+    struct Sprite *sprite = &gSprites[spriteId];
+    struct ComfyAnimSpringConfig cfg;
+
+    // Same spring tuning as the reference TCG cursor: X uses the raw
+    // mass/tension/friction values with the first-overshoot clamp, while Y
+    // keeps the default Q_24_8 spring preset and settles softly.
+    InitComfyAnimConfig_Spring(&cfg);
+    cfg.from = Q_24_8(sprite->x);
+    cfg.to = Q_24_8(sprite->x);
+    cfg.mass = 100;
+    cfg.tension = 80;
+    cfg.friction = 1000;
+    cfg.clampAfter = 1;
+    sprite->data[0] = CreateComfyAnim_Spring(&cfg);
+
+    InitComfyAnimConfig_Spring(&cfg);
+    cfg.from = Q_24_8(sprite->y);
+    cfg.to = Q_24_8(sprite->y);
+    sprite->data[1] = CreateComfyAnim_Spring(&cfg);
+}
+
 static void TcgUi_FreeResources(void)
 {
     u8 i;
 
+    // Release both cursor springs even if ResetSpriteData already cleared the
+    // sprite records (same teardown policy as the reference cursor).
+    ReleaseComfyAnims();
     for (i = 0; i < 6; i++)
         TcgUi_DestroySprite(&sTcgUi.slotSprites[i]);
     TcgUi_DestroySprite(&sTcgUi.handSprite);
@@ -392,9 +420,33 @@ static void TcgUi_EnsureSprites(void)
             gSprites[sTcgUi.fingerSprite].invisible = TRUE;
             StartSpriteAnim(&gSprites[sTcgUi.fingerSprite], 0);
             gSprites[sTcgUi.fingerSprite].oam.priority = 0;
+            TcgUi_InitFingerComfyAnims(sTcgUi.fingerSprite);
         }
     }
     sTcgUi.initialized = TRUE;
+}
+
+static void TcgUi_SetFingerSpring(struct Sprite *sprite, u8 axis, s16 value, bool8 snap)
+{
+    u32 animId = sprite->data[axis];
+    struct ComfyAnim *anim;
+
+    if (animId >= NUM_COMFY_ANIMS)
+        return;
+    anim = &gComfyAnims[animId];
+    if (snap)
+    {
+        anim->config.data.spring.from = Q_24_8(value);
+        anim->config.data.spring.to = Q_24_8(value);
+        anim->position = Q_24_8(value);
+        anim->velocity = 0;
+        anim->completed = FALSE;
+        anim->state.springState.overshootCount = 0;
+    }
+    else
+    {
+        anim->config.data.spring.to = Q_24_8(value);
+    }
 }
 
 static void TcgUi_SetFingerTarget(s16 x, s16 y, bool8 snap)
@@ -408,25 +460,30 @@ static void TcgUi_SetFingerTarget(s16 x, s16 y, bool8 snap)
     }
     if (sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse)
     {
-        gSprites[sTcgUi.fingerSprite].x = sTcgUi.fingerX;
-        gSprites[sTcgUi.fingerSprite].y = sTcgUi.fingerY;
-        gSprites[sTcgUi.fingerSprite].invisible = !sTcgUi.boardActive && !sTcgUi.cardOpen
+        struct Sprite *sprite = &gSprites[sTcgUi.fingerSprite];
+
+        TcgUi_SetFingerSpring(sprite, 0, x, snap);
+        TcgUi_SetFingerSpring(sprite, 1, y, snap);
+        if (snap || sprite->data[0] >= NUM_COMFY_ANIMS
+         || sprite->data[1] >= NUM_COMFY_ANIMS)
+        {
+            sprite->x = x;
+            sprite->y = y;
+        }
+        sprite->invisible = !sTcgUi.boardActive && !sTcgUi.cardOpen
             && !sTcgUi.yesNoActive;
     }
 }
 
 static void SpriteCB_TcgUiFinger(struct Sprite *sprite)
 {
-    if (sTcgUi.fingerX < sTcgUi.fingerTargetX)
-        sTcgUi.fingerX = (sTcgUi.fingerX + sTcgUi.fingerTargetX + 2) / 2;
-    else if (sTcgUi.fingerX > sTcgUi.fingerTargetX)
-        sTcgUi.fingerX = (sTcgUi.fingerX + sTcgUi.fingerTargetX) / 2;
-    if (sTcgUi.fingerY < sTcgUi.fingerTargetY)
-        sTcgUi.fingerY = (sTcgUi.fingerY + sTcgUi.fingerTargetY + 2) / 2;
-    else if (sTcgUi.fingerY > sTcgUi.fingerTargetY)
-        sTcgUi.fingerY = (sTcgUi.fingerY + sTcgUi.fingerTargetY) / 2;
-    sprite->x = sTcgUi.fingerX;
-    sprite->y = sTcgUi.fingerY;
+    // The reference cursor is driven by two ComfyAnim springs advanced once
+    // per frame by BattleMainCB1; ReadComfyAnimValueSmooth rounds the Q_24_8
+    // position to the nearest pixel so long moves glide smoothly.
+    if (sprite->data[0] < NUM_COMFY_ANIMS)
+        sprite->x = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[0]]);
+    if (sprite->data[1] < NUM_COMFY_ANIMS)
+        sprite->y = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[1]]);
 }
 
 bool32 TcgBattleUi_IsShiftedBattle(void)
@@ -934,7 +991,7 @@ bool32 TcgBattleUi_GetMessageBoxRect(s16 *left, s16 *top, s16 *right, s16 *botto
     return TRUE;
 }
 
-static u8 TcgUi_MessageWidthTiles(const u8 *text, u8 fontId)
+static u8 TcgUi_MessageWidthTiles(const u8 *text, u8 fontId, u8 maxTiles)
 {
     u8 clean[256];
     u32 i, len = 0;
@@ -964,8 +1021,8 @@ static u8 TcgUi_MessageWidthTiles(const u8 *text, u8 fontId)
     tiles = (width + 7) / 8;
     if (tiles < 6)
         tiles = 6;
-    if (tiles > 23)
-        tiles = 23;
+    if (tiles > maxTiles)
+        tiles = maxTiles;
     return tiles;
 }
 
@@ -979,10 +1036,12 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
     win = &gWindows[B_WIN_MSG];
     sTcgUi.msgUnderlayBottom = sTcgUi.cardOpen ? TRUE : FALSE;
     // With the card viewer open the message moves to the 16 px strip below
-    // the card (y=144..159) so it never cuts the card's bottom row off. It
-    // uses the compact small font (8 px line height) so two lines fit there.
+    // the card (y=144..159) so it never cuts the card's bottom row off. The
+    // card-view notice is rendered as a single wide line in the compact 8 px
+    // font and may span up to the full 29-tile screen width.
     width = TcgUi_MessageWidthTiles(text,
-        sTcgUi.msgUnderlayBottom ? FONT_SMALL_NARROW : FONT_NORMAL);
+        sTcgUi.msgUnderlayBottom ? FONT_SMALL_NARROW : FONT_NORMAL,
+        sTcgUi.msgUnderlayBottom ? 29 : 23);
     sTcgUi.msgBoxLeft = 1;
     sTcgUi.msgBoxTop = sTcgUi.msgUnderlayBottom ? 18 : 8;
     sTcgUi.msgBoxWidth = width;
@@ -1258,12 +1317,28 @@ static void TcgUi_UpdateCardFinger(bool8 snap)
     else
     {
         u8 moves = TcgBattleUi_GetCardMoveCount();
+        u8 slot;
+
         if (moves == 0)
             sTcgUi.cardMove = 0;
         else if (sTcgUi.cardMove >= moves)
             sTcgUi.cardMove = moves - 1;
-        x = 100;
-        y = 82 + 16 * sTcgUi.cardMove;
+        // Same row slots as TcgUi_DrawCard: one move sits in the lower row,
+        // two moves use rows 1..2 and three moves use rows 0..2.
+        if (moves <= 1)
+            slot = 1;
+        else if (moves == 2)
+            slot = sTcgUi.cardMove + 1;
+        else
+            slot = sTcgUi.cardMove;
+        // The 32x32 hand occupies local rows 4..23, i.e. screen y =
+        // target-12..target+7 (palm centre target-2.5). Aim that palm centre
+        // at the attack row's glyph centre (row origins are screen
+        // y=82/98/114, centres +7) so the hand rests on the row instead of
+        // hanging below it, with its right edge just left of the damage
+        // number (target x=153 -> palm x=144..157, digits start at x=158).
+        x = 153;
+        y = 92 + 16 * slot;
         show = TRUE;
     }
     if (show)

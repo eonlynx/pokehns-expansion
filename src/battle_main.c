@@ -92,6 +92,7 @@
 #include "constants/trainers.h"
 #include "constants/weather.h"
 #include "cable_club.h"
+#include "comfy_anim.h"
 #include "test/test_runner_battle.h"
 
 extern const struct BgTemplate gBattleBgTemplates[];
@@ -3292,6 +3293,10 @@ void BeginBattleIntro(void)
 
 static void BattleMainCB1(void)
 {
+    // Advance the TCG cursor's ComfyAnim springs once per frame so every
+    // D-pad move glides through intermediate positions like the reference.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        AdvanceComfyAnimations();
     gBattleMainFunc();
     for (enum BattlerId battler = 0; battler < gBattlersCount; battler++)
         gBattlerControllerFuncs[battler](battler);

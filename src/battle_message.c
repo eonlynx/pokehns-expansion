@@ -4002,12 +4002,13 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
         printerTemplate.color.accent = 0;
         if (TcgBattleUi_MessageUnderlayNeedsBottomClip())
         {
-            // Bottom card-view strip is only two tiles tall: use the compact
-            // 8 px font so both text lines stay inside it without touching
-            // the card body above.
+            // Bottom card-view strip is only two tiles tall: the notice is
+            // flattened to one wide line (newlines become spaces in
+            // TcgMessage_PrintInternal) and drawn with the compact 8 px font,
+            // vertically centred in the strip with y=1.
             printerTemplate.fontId = FONT_SMALL_NARROW;
-            printerTemplate.y = 0;
-            printerTemplate.currentY = 0;
+            printerTemplate.y = 1;
+            printerTemplate.currentY = 1;
         }
     }
 

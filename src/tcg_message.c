@@ -287,6 +287,8 @@ static void TcgMessage_PrintInternal(u8 windowId, const u8 *text, bool8 appendPr
     u8 *printedText = BattleGetTextCopyBuffer(windowId);
     u32 len = 0;
     u32 srcPos = 0;
+    bool8 bottomCardMsg = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        && windowId == B_WIN_MSG && TcgBattleUi_IsCardOpen();
 
     // Any new print supersedes a pending automatic-message hold. Engine auto
     // prints re-arm it immediately after printing below.
@@ -306,6 +308,12 @@ static void TcgMessage_PrintInternal(u8 windowId, const u8 *text, bool8 appendPr
 
             if (!honorPrompts && (c == CHAR_PROMPT_CLEAR || c == CHAR_PROMPT_SCROLL))
                 continue;
+            // Notices under the card viewer live in a single 16 px strip:
+            // flatten their explicit line breaks into spaces so the whole
+            // sentence stays on one line instead of clipping at the screen
+            // bottom.
+            if (bottomCardMsg && c == CHAR_NEWLINE)
+                c = CHAR_SPACE;
             printedText[len++] = c;
         }
     }
