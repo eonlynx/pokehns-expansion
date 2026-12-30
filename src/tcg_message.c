@@ -486,12 +486,16 @@ static void TcgUi_Begin(u8 windowId)
 
 static void TcgUi_End(void)
 {
-    if (sTcgUiSuspended)
-    {
-        gBattle_BG0_X = sTcgUiSavedBg0X;
-        gBattle_BG0_Y = sTcgUiSavedBg0Y;
-        sTcgUiSuspended = FALSE;
-    }
+    // Only a queue/fallback owner that opened the UI overlay may close it.
+    // Persistent prompt messages (Show + Yes/No, e.g. the wild encounter
+    // confirm) keep sTcgUiSuspended FALSE so the prompt stays on screen until
+    // the caller answers it and calls TcgMessage_Reset(), which clears the
+    // window explicitly in TcgMessage_ResetInternal.
+    if (!sTcgUiSuspended)
+        return;
+    gBattle_BG0_X = sTcgUiSavedBg0X;
+    gBattle_BG0_Y = sTcgUiSavedBg0Y;
+    sTcgUiSuspended = FALSE;
     TcgUi_RestoreBattlePalettes();
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
         TcgBattleUi_ClearMessageWindow();
@@ -525,10 +529,17 @@ static void TcgMessage_ResetInternal(bool8 restoreBattleUi)
 
     if (restoreBattleUi)
     {
+        bool8 wasSuspended = sTcgUiSuspended;
+
         TcgStatus_FlushPendingIcons();
         TcgUi_End();
         DeactivateAllTextPrinters();
         TcgUi_RestoreBattlePalettes();
+        // Explicit resets (prompt answered/cancelled) must always clear the
+        // textbox, including persistent Show prompts that never suspended
+        // the UI overlay. Queue-owned messages were already cleared by end.
+        if (!wasSuspended && (gBattleTypeFlags & BATTLE_TYPE_TCG))
+            TcgBattleUi_ClearMessageWindow();
     }
     else
     {

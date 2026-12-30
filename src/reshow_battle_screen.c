@@ -20,6 +20,7 @@
 #include "battle_util2.h"
 #include "data.h"
 #include "tcg.h"
+#include "tcg_battle_ui.h"
 
 // this file's functions
 static void CB2_ReshowBattleScreenAfterMenu(void);
@@ -364,7 +365,8 @@ static void CreateTcgOpeningPlayerTrainerSprite(enum BattlerId battler)
                              gTrainerBacksprites[trainerPicId].palette.tag);
     SetMultiuseSpriteTemplateToTrainerBack(trainerPicId, position);
     spriteId = CreateSprite(&gMultiuseSpriteTemplate, 0x50,
-                            (8 - gTrainerBacksprites[trainerPicId].coordinates.size) * 4 + 80,
+                            (8 - gTrainerBacksprites[trainerPicId].coordinates.size) * 4 + 80
+                            + TCG_BATTLE_UI_SHIFT_Y,
                             30);
 
     gBattlerSpriteIds[battler] = MAX_SPRITES;

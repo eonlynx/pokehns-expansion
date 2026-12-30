@@ -6104,8 +6104,9 @@ static void TestTcgBattleIntegrationParityInHost(void)
         Check(strstr(reshow, "static void CreateTcgOpeningPlayerTrainerSprite(enum BattlerId battler)") != NULL
            && strstr(reshow, "static void CreateTcgOpeningOpponentTrainerSprite(enum BattlerId battler)") != NULL
            && strstr(reshow, "CreateTcgOpeningPlayerTrainerSprite(battler);") != NULL
-           && strstr(reshow, "CreateTcgOpeningOpponentTrainerSprite(battler);") != NULL,
-              "reshow rebuilds the TCG opening trainer sprites instead of the hidden Active");
+           && strstr(reshow, "CreateTcgOpeningOpponentTrainerSprite(battler);") != NULL
+           && strstr(reshow, "(8 - gTrainerBacksprites[trainerPicId].coordinates.size) * 4 + 80\n                            + TCG_BATTLE_UI_SHIFT_Y,\n                            30);") != NULL,
+              "reshow rebuilds the TCG opening trainer sprites instead of the hidden Active and keeps the player trainer shifted with the arena");
 
         Check(strstr(reshow, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // The hand/party menu frees these to make room for item-icon sprites.") != NULL
            && strstr(reshow, "for (u8 b = 0; b < gBattlersCount; b++)\n            SyncBattlerStructFromPartyMon(b);") != NULL
@@ -6158,14 +6159,16 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(tcgMessage, "bool8 waitForInput, bool8 forceManual)") != NULL
            && strstr(tcgMessage, "sTcgCurrentMessage.waitForInput, sTcgCurrentMessage.waitForInput);") != NULL
            && strstr(tcgMessage, "printedText[len++] = CHAR_PROMPT_CLEAR;") != NULL
-           && strstr(tcgMessage, "static void TcgUi_End(void)\n{\n    if (sTcgUiSuspended)\n    {\n        gBattle_BG0_X = sTcgUiSavedBg0X;\n        gBattle_BG0_Y = sTcgUiSavedBg0Y;\n        sTcgUiSuspended = FALSE;\n    }\n    TcgUi_RestoreBattlePalettes();\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleUi_ClearMessageWindow();\n}") != NULL
+           && strstr(tcgMessage, "static void TcgUi_End(void)\n{\n    // Only a queue/fallback owner that opened the UI overlay may close it.") != NULL
+           && strstr(tcgMessage, "if (!sTcgUiSuspended)\n        return;\n    gBattle_BG0_X = sTcgUiSavedBg0X;") != NULL
+           && strstr(tcgMessage, "if (!wasSuspended && (gBattleTypeFlags & BATTLE_TYPE_TCG))\n            TcgBattleUi_ClearMessageWindow();") != NULL
            && strstr(tcgMessage, "printedText[0] = EXT_CTRL_CODE_BEGIN;\n        printedText[1] = EXT_CTRL_CODE_BACKGROUND;\n        printedText[2] = 0;\n        printedText[3] = EXT_CTRL_CODE_BEGIN;\n        printedText[4] = EXT_CTRL_CODE_ACCENT;\n        printedText[5] = 0;") != NULL
            && strstr(tcgMessage, "TcgBattleUi_RestoreCardViewerPalettes();") != NULL
            && strstr(tcgMessage, "static bool32 TcgMessage_IsFallbackPrinting(void)") != NULL
            && strstr(tcgMessage, "#define TCG_MSG_MIN_AUTO_HOLD_FRAMES 30") != NULL
            && strstr(tcgMessage, "bool32 TcgMessage_AutoPrintStillHolding(void)") != NULL
            && strstr(tcgMessage, "if (TcgMessage_IsPrinting(sTcgCurrentMessage.windowId))") != NULL,
-              "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts only for manual messages while rival turns and automatic categories advance on their own; finished messages clear the textbox and restore card palettes");
+              "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts only for manual messages while rival turns and automatic categories advance on their own; queue messages clear the textbox on finish while persistent prompts stay until TcgMessage_Reset clears them");
 
         Check(strstr(battleMessage, "if (windowId == B_WIN_ACTION_MENU\n     && ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n      || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))))\n        printerTemplate.fontId = FONT_NARROW;") != NULL,
               "TCG action menu uses FONT_NARROW without changing vanilla or Safari window fonts");
