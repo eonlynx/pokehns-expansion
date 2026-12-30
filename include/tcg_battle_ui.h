@@ -18,11 +18,12 @@
 #define TCG_UI_SLOT_H               32
 #define TCG_UI_TOP_SLOT_Y           15
 #define TCG_UI_BOTTOM_SLOT_Y        145
-// Wild battle last-used ball menu sits in the top band left of BAG. Its
-// visible 24 px window is centred at TCG_UI_BALL_MENU_X; the 32 px sprite
-// anchor (visible window is shifted 4 px left inside its cell) is 4 px right.
-#define TCG_UI_BALL_MENU_X          16
-#define TCG_UI_BALL_MENU_SPRITE_X   20
+// Wild battle quick-ball menu sits flush at the far left of the top band,
+// aligned vertically with the rival's BAG/RUN slots. Its 64x32 sprite is
+// anchored at TCG_UI_BALL_MENU_SPRITE_X (the card occupies x=0..50) and the
+// finger target sits at the card centre.
+#define TCG_UI_BALL_MENU_X          25
+#define TCG_UI_BALL_MENU_SPRITE_X   32
 
 enum TcgBattleUiTargetKind
 {

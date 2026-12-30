@@ -47,6 +47,7 @@
 #define TAG_TCG_UI_BALL_ICON     0xD8B3
 #define TAG_TCG_UI_ACTION_SNAP(i) (0xD8B4 + (i))
 #define TAG_TCG_UI_ACTION_SNAP_PAL 0xD8B7
+#define TAG_TCG_UI_BALL_LABEL    0xD8B8
 
 // Backdrop darkening (BLDY) reaches full strength over a few frames so the
 // benches and message box fade from light to dark instead of popping in.
@@ -73,6 +74,14 @@
 #define TCG_UI_CARD_HINT_HEIGHT  3
 #define TCG_UI_CARD_HINT_RIGHT_X 62
 
+// Wild quick-ball card (64x32 sprite anchored at x=32,y=15; card occupies
+// x=0..50 inside the cell). The BALL label and ball icon are separate OAM
+// sprites layered over the static card art.
+#define TCG_UI_BALL_LABEL_X      20
+#define TCG_UI_BALL_LABEL_Y      9
+#define TCG_UI_BALL_ICON_X       40
+#define TCG_UI_BALL_ICON_Y       19
+
 static const u8 sTcgUiSlotGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_slot_top.4bpp");
 static const u8 sTcgUiSlotBottomGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_slot_bottom.4bpp");
 static const u8 sTcgUiHandGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_hand.4bpp");
@@ -80,10 +89,10 @@ static const u8 sTcgUiEndTurnGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tc
 static const u8 sTcgUiPillGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_action_pill.4bpp");
 static const u8 sTcgUiFingerGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_finger.4bpp");
 static const u16 sTcgUiFingerPal[] = INCBIN_U16("graphics/battle_interface/tcg/tcg_finger.gbapal");
-// The HnS wild last-used-ball panel (32x64 cell with a centred 24x32 window,
-// R keycap and cycle arrows). Its palette indices 8..15 are appended to the
-// shared TCG UI palette below so it doesn't consume an extra OBJ palette.
-static const u8 sTcgBallWindowGfx[] = INCBIN_U8("graphics/battle_interface/hns/last_used_ball_r_cycle.4bpp");
+// TCG wild quick-ball card (64x32 cell, 51x28 visible card flush left of the
+// top band, aligned with the rival BAG/RUN slots). Uses the shared TCG UI
+// palette: border 2, slot fill 4, white 1, R key 12, arrows 10/11.
+static const u8 sTcgBallWindowGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_ball_menu.4bpp");
 
 // Shared palette for the generated UI assets (must match the PNG palette order).
 // Entries 8..15 mirror the HnS ability pop-up / last-ball palette: the ball
@@ -200,8 +209,8 @@ static const struct SpriteTemplate sTcgUiEndTurnTemplate =
 
 static const struct OamData sTcgUiBallWindowOam =
 {
-    .shape = SPRITE_SHAPE(32x64),
-    .size = SPRITE_SIZE(32x64),
+    .shape = SPRITE_SHAPE(64x32),
+    .size = SPRITE_SIZE(64x32),
     .priority = 1,
 };
 
@@ -210,6 +219,34 @@ static const struct SpriteTemplate sTcgUiBallWindowTemplate =
     .tileTag = TAG_TCG_UI_BALL_WINDOW,
     .paletteTag = TAG_TCG_UI_PAL,
     .oam = &sTcgUiBallWindowOam,
+    .anims = NULL,
+    .images = NULL,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy,
+};
+
+// Dynamic "BALL" label rendered like the wild BAG/RUN labels (same font,
+// healthbox palette and text colors) instead of being baked into the card.
+static const u8 sText_BallLabel[] = _("BALL");
+static const union TextColor sTcgBallLabelColor =
+{
+    .background = 0,
+    .foreground = 1,
+    .shadow = 3,
+    .accent = 0,
+};
+static const u8 sTcgUiBallLabelBlankGfx[8 * 32] = {0};
+static const struct OamData sTcgUiBallLabelOam =
+{
+    .shape = SPRITE_SHAPE(32x16),
+    .size = SPRITE_SIZE(32x16),
+    .priority = 1,
+};
+static const struct SpriteTemplate sTcgUiBallLabelTemplate =
+{
+    .tileTag = TAG_TCG_UI_BALL_LABEL,
+    .paletteTag = TAG_HEALTHBOX_PAL,
+    .oam = &sTcgUiBallLabelOam,
     .anims = NULL,
     .images = NULL,
     .affineAnims = gDummySpriteAffineAnimTable,
@@ -249,6 +286,7 @@ static EWRAM_DATA struct
     u8 endTurnSprite;
     u8 ballWindowSprite;
     u8 ballIconSprite;
+    u8 ballLabelSprite;
     u16 ballIconItem;
     u8 ballBounce;
     u8 fingerSprite;
@@ -372,6 +410,7 @@ static void TcgUi_EnsureState(void)
     sTcgUi.endTurnSprite = MAX_SPRITES;
     sTcgUi.ballWindowSprite = MAX_SPRITES;
     sTcgUi.ballIconSprite = MAX_SPRITES;
+    sTcgUi.ballLabelSprite = MAX_SPRITES;
     sTcgUi.ballIconItem = ITEM_NONE;
     sTcgUi.ballBounce = 0;
     sTcgUi.fingerSprite = MAX_SPRITES;
@@ -444,6 +483,9 @@ static bool32 TcgUi_LoadSharedResources(void)
     if (Tcg_IsWildBattle()
      && !TcgUi_LoadSheet(TAG_TCG_UI_BALL_WINDOW, sTcgBallWindowGfx, sizeof(sTcgBallWindowGfx)))
         return FALSE;
+    if (Tcg_IsWildBattle()
+     && !TcgUi_LoadSheet(TAG_TCG_UI_BALL_LABEL, sTcgUiBallLabelBlankGfx, sizeof(sTcgUiBallLabelBlankGfx)))
+        return FALSE;
     if (!TcgUi_LoadSheet(TAG_TCG_UI_FINGER, sTcgUiFingerGfx, sizeof(sTcgUiFingerGfx)))
         return FALSE;
     if (IndexOfSpritePaletteTag(TAG_TCG_UI_FINGER_PAL) == 0xFF)
@@ -506,6 +548,7 @@ static void TcgUi_FreeResources(void)
     TcgUi_DestroySprite(&sTcgUi.endTurnSprite);
     TcgUi_DestroySprite(&sTcgUi.ballWindowSprite);
     TcgUi_DestroySprite(&sTcgUi.ballIconSprite);
+    TcgUi_DestroySprite(&sTcgUi.ballLabelSprite);
     TcgUi_DestroySprite(&sTcgUi.fingerSprite);
     if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
     {
@@ -523,6 +566,7 @@ static void TcgUi_FreeResources(void)
     FreeSpriteTilesByTag(TAG_TCG_UI_HAND);
     FreeSpriteTilesByTag(TAG_TCG_UI_END_TURN);
     FreeSpriteTilesByTag(TAG_TCG_UI_BALL_WINDOW);
+    FreeSpriteTilesByTag(TAG_TCG_UI_BALL_LABEL);
     FreeSpriteTilesByTag(TAG_TCG_UI_BALL_ICON);
     FreeSpritePaletteByTag(TAG_TCG_UI_BALL_ICON);
     sTcgUi.ballIconItem = ITEM_NONE;
@@ -587,6 +631,30 @@ static void TcgUi_EnsureSprites(void)
             gSprites[sTcgUi.ballWindowSprite].x2 = 0;
             gSprites[sTcgUi.ballWindowSprite].y2 = 0;
             TcgBattleUi_SetBallMenuArrows(FALSE);
+        }
+    }
+    if (Tcg_IsWildBattle()
+     && GetSpriteTileStartByTag(TAG_TCG_UI_BALL_LABEL) != TAG_NONE
+     && (sTcgUi.ballLabelSprite >= MAX_SPRITES || !gSprites[sTcgUi.ballLabelSprite].inUse))
+    {
+        sTcgUi.ballLabelSprite = CreateSprite(&sTcgUiBallLabelTemplate,
+            TCG_UI_BALL_LABEL_X, TCG_UI_BALL_LABEL_Y, 1);
+        if (sTcgUi.ballLabelSprite < MAX_SPRITES)
+        {
+            struct Sprite *label = &gSprites[sTcgUi.ballLabelSprite];
+
+            label->invisible = TRUE;
+            label->oam.priority = 1;
+            label->subpriority = 1;
+            label->x2 = 0;
+            label->y2 = 0;
+            CpuFill32(0, (void *)(OBJ_VRAM0 + label->oam.tileNum * TILE_SIZE_4BPP),
+                8 * TILE_SIZE_4BPP);
+            label->data[1] = SPRITE_NONE;
+            label->data[2] = SPRITE_NONE;
+            AddSpriteTextPrinterParameterized6(sTcgUi.ballLabelSprite,
+                FONT_SMALL_NARROWER, 0, 1, 0, 0, sTcgBallLabelColor, 0,
+                sText_BallLabel);
         }
     }
     for (i = 0; i < 2; i++)
@@ -1458,8 +1526,10 @@ void TcgBattleUi_SetBallMenuArrows(bool8 show)
 {
     u8 paletteNum;
     u32 base;
-    u16 arrow = show ? sTcgUiPalette[10] : sTcgUiPalette[13];
-    u16 outline = show ? sTcgUiPalette[11] : sTcgUiPalette[13];
+    // Hidden arrows blend into the new quick-ball panel fill (palette index 4,
+    // the same background colour used by the rival BAG/RUN slots).
+    u16 arrow = show ? sTcgUiPalette[10] : sTcgUiPalette[4];
+    u16 outline = show ? sTcgUiPalette[11] : sTcgUiPalette[4];
 
     if (sTcgUi.ballWindowSprite >= MAX_SPRITES
      || !gSprites[sTcgUi.ballWindowSprite].inUse)
@@ -1472,6 +1542,31 @@ void TcgBattleUi_SetBallMenuArrows(bool8 show)
     gPlttBufferFaded[base + 10] = arrow;
     gPlttBufferUnfaded[base + 11] = outline;
     gPlttBufferFaded[base + 11] = outline;
+}
+
+static void TcgUi_SyncBallLabel(bool32 show, s16 entranceOffset)
+{
+    struct Sprite *label;
+    u8 healthPal;
+
+    if (sTcgUi.ballLabelSprite >= MAX_SPRITES
+     || !gSprites[sTcgUi.ballLabelSprite].inUse)
+        return;
+    label = &gSprites[sTcgUi.ballLabelSprite];
+    healthPal = IndexOfSpritePaletteTag(TAG_HEALTHBOX_PAL);
+    if (!show || healthPal == 0xFF)
+    {
+        label->invisible = TRUE;
+        return;
+    }
+    label->x = TCG_UI_BALL_LABEL_X;
+    label->y = TCG_UI_BALL_LABEL_Y + entranceOffset;
+    label->x2 = 0;
+    label->y2 = 0;
+    label->oam.priority = 1;
+    label->subpriority = 1;
+    label->oam.paletteNum = healthPal;
+    label->invisible = FALSE;
 }
 
 void TcgBattleUi_BounceBallMenuIcon(void)
@@ -1493,6 +1588,7 @@ static void TcgUi_SyncBallMenu(bool8 visible, s16 entranceOffset)
             gSprites[sTcgUi.ballWindowSprite].invisible = TRUE;
         if (sTcgUi.ballIconSprite < MAX_SPRITES && gSprites[sTcgUi.ballIconSprite].inUse)
             gSprites[sTcgUi.ballIconSprite].invisible = TRUE;
+        TcgUi_SyncBallLabel(FALSE, entranceOffset);
         return;
     }
 
@@ -1519,14 +1615,15 @@ static void TcgUi_SyncBallMenu(bool8 visible, s16 entranceOffset)
     }
     if (sTcgUi.ballIconSprite < MAX_SPRITES && gSprites[sTcgUi.ballIconSprite].inUse)
     {
-        gSprites[sTcgUi.ballIconSprite].x = TCG_UI_BALL_MENU_SPRITE_X;
-        gSprites[sTcgUi.ballIconSprite].y = TCG_UI_TOP_SLOT_Y + 8 + entranceOffset + bounce;
+        gSprites[sTcgUi.ballIconSprite].x = TCG_UI_BALL_ICON_X;
+        gSprites[sTcgUi.ballIconSprite].y = TCG_UI_BALL_ICON_Y + entranceOffset + bounce;
         gSprites[sTcgUi.ballIconSprite].x2 = 0;
         gSprites[sTcgUi.ballIconSprite].y2 = 0;
         gSprites[sTcgUi.ballIconSprite].oam.priority = 1;
         gSprites[sTcgUi.ballIconSprite].subpriority = 2;
         gSprites[sTcgUi.ballIconSprite].invisible = FALSE;
     }
+    TcgUi_SyncBallLabel(TRUE, entranceOffset);
 }
 
 static void TcgUi_TickBallMenu(void)
@@ -1548,7 +1645,8 @@ static void TcgUi_TickBallMenu(void)
     if (sTcgUi.ballIconSprite < MAX_SPRITES
      && gSprites[sTcgUi.ballIconSprite].inUse
      && !gSprites[sTcgUi.ballIconSprite].invisible)
-        gSprites[sTcgUi.ballIconSprite].y = TCG_UI_TOP_SLOT_Y + 8 + entrance + bounce;
+        gSprites[sTcgUi.ballIconSprite].y = TCG_UI_BALL_ICON_Y + entrance + bounce;
+    TcgUi_SyncBallLabel(TRUE, entrance);
 }
 
 void TcgBattleUi_Refresh(void)
