@@ -9338,6 +9338,7 @@ static void TestTcgBattleUiV2InHost(void)
     char *tcgCardIcons = ReadSourceFile("src/tcg_card_icons.c");
     char *battleIntro = ReadSourceFile("src/battle_intro.c");
     char *battleControllers = ReadSourceFile("src/battle_controllers.c");
+    char *battleOpponent = ReadSourceFile("src/battle_controller_opponent.c");
     char *textSrc = ReadSourceFile("src/text.c");
     char *reshow = ReadSourceFile("src/reshow_battle_screen.c");
 
@@ -9346,7 +9347,8 @@ static void TestTcgBattleUiV2InHost(void)
        && battleMain != NULL && battleAnim != NULL && tcgVisual != NULL
        && summary != NULL && tcgMessage != NULL && tcgBenchUi != NULL
        && battleGfxSfx != NULL && battleMessage != NULL && battleScript != NULL && tcgCardIcons != NULL
-       && battleIntro != NULL && battleControllers != NULL && textSrc != NULL && reshow != NULL,
+       && battleIntro != NULL && battleControllers != NULL && battleOpponent != NULL
+       && textSrc != NULL && reshow != NULL,
           "TCG battle UI v2 sources are readable by the host harness");
 
     if (uiHeader == NULL || ui == NULL || battleInterface == NULL
@@ -9354,7 +9356,8 @@ static void TestTcgBattleUiV2InHost(void)
      || battleMain == NULL || battleAnim == NULL || tcgVisual == NULL
      || summary == NULL || tcgMessage == NULL || tcgBenchUi == NULL
      || battleGfxSfx == NULL || battleMessage == NULL || battleScript == NULL || tcgCardIcons == NULL
-     || battleIntro == NULL || battleControllers == NULL || textSrc == NULL || reshow == NULL)
+     || battleIntro == NULL || battleControllers == NULL || battleOpponent == NULL
+     || textSrc == NULL || reshow == NULL)
         return;
 
     Check(strstr(uiHeader, "#define TCG_BATTLE_UI_SHIFT_Y       18") != NULL
@@ -9615,8 +9618,24 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "resumeFocus = sTcgUi.resumeBoardFocus;") != NULL
        && strstr(ui, "TcgUi_UpdateFocusFinger(TRUE);") != NULL
        && strstr(ui, "sTcgUi.backdropActive = FALSE;\n    sTcgUi.backdropFade = 0;") != NULL
-       && strstr(ui, "// Keep backdropActive/backdropFade, focus and the finger anchors across") != NULL,
-          "TCG owns the VBlank arena/bench/message mask and darkening for the whole battle (including animations), re-arms BLDCNT and enables WIN1 so ONLY the bench bands and message box darken while the arena stays bright; menu reshow preserves the backdrop fade and finger focus instead of replaying them");
+       && strstr(ui, "// Keep backdropActive/backdropFade, focus and the finger anchors across") != NULL
+       && strstr(reshow, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n         && gTcgBattleState.phase == TCG_PHASE_BATTLE)\n        {\n            // Return from Hand/Deck/Bag/Summary: rebuild the bench and board\n            // UI before fading in so the cursor and slot cards are already on\n            // screen during the transition instead of popping after ~0.5 s.\n            UpdateTcgBenchHealthboxes();\n            TcgBattleUi_OpenBoard();\n        }") != NULL
+       && strstr(reshow, "BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);") != NULL
+       && strstr(reshow, "BeginHardwarePaletteFade(0xFF, 0, 0x10, 0, 1);") != NULL
+       && strstr(reshow, "ReshowTcgStateIsNoop") != NULL
+       && strstr(ui, "if (sTcgUi.boardActive)\n    {\n        // The board was already restored during the reshow") != NULL,
+          "TCG owns the VBlank arena/bench/message mask and darkening for the whole battle (including animations), re-arms BLDCNT and enables WIN1 so ONLY the bench bands and message box darken while the arena stays bright; menu reshow preserves the backdrop fade and finger focus, restores the board before a software fade-in and skips empty TCG reshow states");
+
+    Check(strstr(ui, "void TcgBattleUi_RevealGeneratedEnergy(u8 side)") != NULL
+       && strstr(ui, "sTcgUi.energySlideFrame[side] = 0;") != NULL
+       && strstr(ui, "s32 startX = (side == B_SIDE_PLAYER) ? (DISPLAY_WIDTH + 8) : -8;") != NULL
+       && strstr(ui, "bool8 revealed = available && (sTcgUi.energyRevealMask & (1u << side)) != 0;") != NULL
+       && strstr(ui, "TcgUi_TickEnergyIcons();") != NULL
+       && strstr(tcgMessage, "void TcgMessage_BuildEnergyGenerated(u8 side, u8 energyType, u8 *line)") != NULL
+       && strstr(player, "TcgBattleUi_RevealGeneratedEnergy(B_SIDE_PLAYER);") != NULL
+       && strstr(battleOpponent, "TcgBattleUi_RevealGeneratedEnergy(B_SIDE_OPPONENT);") != NULL
+       && strstr(battleOpponent, "case STEP_DRAW:\n            data[2]++;\n            // Announce the rival's Energy Zone roll after the draw line, with") != NULL,
+          "generated Energy icons stay hidden during the draw line, appear when the generated-Energy message starts and slide in from the right (player) / left (rival) edge");
 
     Check(strstr(ui, "static void TcgUi_HideCardWindow(u32 windowId)\n{\n    // Only mark the window pixels as absent") != NULL
        && strstr(ui, "static void TcgUi_ResetCardCostWidths(void)") != NULL

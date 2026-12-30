@@ -50,6 +50,7 @@
 #include "tcg_hand.h"
 #include "tcg_turn.h"
 #include "tcg_message.h"
+#include "tcg_battle_ui.h"
 #include "tcg_trainer_rules.h"
 #include "tcg_visual.h"
 #include "battle_bg.h"
@@ -2214,6 +2215,19 @@ static void Task_TcgOpponentTurn(u8 taskId)
         {
         case STEP_DRAW:
             data[2]++;
+            // Announce the rival's Energy Zone roll after the draw line, with
+            // the same generated-Energy message/reveal timing as the player.
+            if (gTcgBattleState.energyAvailable[B_SIDE_OPPONENT]
+             && gTcgBattleState.lastGeneratedEnergyType[B_SIDE_OPPONENT] < NUM_ENERGY_TYPES)
+            {
+                u8 line[64];
+
+                TcgMessage_BuildEnergyGenerated(B_SIDE_OPPONENT,
+                    gTcgBattleState.lastGeneratedEnergyType[B_SIDE_OPPONENT], line);
+                TcgBattleUi_RevealGeneratedEnergy(B_SIDE_OPPONENT);
+                TcgUi_ShowMessageAuto(B_WIN_MSG, line);
+                return;
+            }
             break;
         case STEP_EVOLVE:
             if (TcgOpponent_FindEvolution(&cardId, &slot)

@@ -14,6 +14,7 @@
 #include "link.h"
 #include "sprite.h"
 #include "constants/trainers.h"
+#include "constants/rgb.h"
 #include "battle_interface.h"
 #include "battle_anim.h"
 #include "battle_gfx_sfx_util.h"
@@ -64,6 +65,22 @@ void ReshowBattleScreenDummy(void)
 
 }
 
+static bool8 ReshowTcgStateIsNoop(u16 state)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return FALSE;
+    switch (state)
+    {
+    case 9:  return gBattlersCount <= 2;
+    case 10: return gBattlersCount <= 3;
+    case 13: return gBattlersCount <= 2;
+    case 14: return gBattlersCount <= 3;
+    case 17: return gBattlersCount <= 2;
+    case 18: return gBattlersCount <= 3;
+    default: return FALSE;
+    }
+}
+
 void ReshowBattleScreenAfterMenu(void)
 {
     ReshowBattleScreen_ResetBattlerSpriteMarks();
@@ -92,6 +109,12 @@ void ReshowBattleScreenAfterMenu(void)
 
 static void CB2_ReshowBattleScreenAfterMenu(void)
 {
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        while (ReshowTcgStateIsNoop(gBattleScripting.reshowMainState))
+            gBattleScripting.reshowMainState++;
+    }
+
     switch (gBattleScripting.reshowMainState)
     {
     case 0:
@@ -144,6 +167,14 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
         else
         {
             gBattleScripting.reshowHelperState++;
+            if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+            {
+                // TCG singles has no extra halves in healthbox states 4/5;
+                // skip them without burning two empty frames.
+                while (gBattleScripting.reshowHelperState == 4
+                    || gBattleScripting.reshowHelperState == 5)
+                    gBattleScripting.reshowHelperState++;
+            }
             gBattleScripting.reshowMainState--;
         }
         break;
@@ -215,9 +246,28 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
         }
         break;
     default:
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+         && gTcgBattleState.phase == TCG_PHASE_BATTLE)
+        {
+            // Return from Hand/Deck/Bag/Summary: rebuild the bench and board
+            // UI before fading in so the cursor and slot cards are already on
+            // screen during the transition instead of popping after ~0.5 s.
+            UpdateTcgBenchHealthboxes();
+            TcgBattleUi_OpenBoard();
+        }
         SetVBlankCallback(VBlankCB_Battle);
         ClearBattleBgCntBaseBlocks();
-        BeginHardwarePaletteFade(0xFF, 0, 0x10, 0, 1);
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        {
+            // The hardware fade drives BLDCNT/BLDY, which belong to the TCG
+            // backdrop; a software fade keeps the bench shadows active with no
+            // one-frame blink when the fade finishes.
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);
+        }
+        else
+        {
+            BeginHardwarePaletteFade(0xFF, 0, 0x10, 0, 1);
+        }
         gPaletteFade.bufferTransferDisabled = 0;
         SetMainCallback2(BattleMainCB2);
         FillAroundBattleWindows();
@@ -306,7 +356,10 @@ static void CB2_ReshowBlankBattleScreenAfterMenu(void)
     default:
         SetVBlankCallback(VBlankCB_Battle);
         ClearBattleBgCntBaseBlocks();
-        BeginHardwarePaletteFade(0xFF, 0, 0x10, 0, 1);
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);
+        else
+            BeginHardwarePaletteFade(0xFF, 0, 0x10, 0, 1);
         gPaletteFade.bufferTransferDisabled = 0;
         SetMainCallback2(BattleMainCB2);
         FillAroundBattleWindows();

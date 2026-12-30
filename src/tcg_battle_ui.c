@@ -54,6 +54,7 @@
 #define TCG_UI_ENERGY_OPP_Y      51
 #define TCG_UI_ENERGY_PLAYER_X   235
 #define TCG_UI_ENERGY_PLAYER_Y   110
+#define TCG_UI_ENERGY_SLIDE_FRAMES 16
 
 static const u8 sTcgUiSlotGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_slot_top.4bpp");
 static const u8 sTcgUiSlotBottomGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_slot_bottom.4bpp");
@@ -182,6 +183,8 @@ static EWRAM_DATA struct
     u8 fingerSprite;
     u8 energySprites[2];
     u8 energyType[2];
+    u8 energyRevealMask;
+    u8 energySlideFrame[2];
     u8 focusKind;
     u8 focusSide;
     u8 focusSlot;
@@ -240,6 +243,9 @@ static void TcgUi_EnsureState(void)
     sTcgUi.energySprites[1] = MAX_SPRITES;
     sTcgUi.energyType[0] = 0xFF;
     sTcgUi.energyType[1] = 0xFF;
+    sTcgUi.energyRevealMask = 0;
+    sTcgUi.energySlideFrame[0] = TCG_UI_ENERGY_SLIDE_FRAMES;
+    sTcgUi.energySlideFrame[1] = TCG_UI_ENERGY_SLIDE_FRAMES;
     sTcgUi.artSprite = MAX_SPRITES;
     sTcgUi.artCardId = 0;
     sTcgUi.artFrontPic = FALSE;
@@ -715,6 +721,9 @@ void TcgBattleUi_Reset(void)
     sTcgUi.msgClearDelay = 0;
     sTcgUi.backdropActive = FALSE;
     sTcgUi.backdropFade = 0;
+    sTcgUi.energyRevealMask = 0;
+    sTcgUi.energySlideFrame[0] = TCG_UI_ENERGY_SLIDE_FRAMES;
+    sTcgUi.energySlideFrame[1] = TCG_UI_ENERGY_SLIDE_FRAMES;
     sTcgUi.yesNoActive = FALSE;
     sTcgUi.yesNoCursor = 0;
 }
@@ -760,6 +769,13 @@ void TcgBattleUi_OpenBoard(void)
     // so stale prompt text never sits over the fresh cursor.
     TcgBattleUi_FlushPendingMessageClear();
     TcgUi_EnsureSprites();
+    if (sTcgUi.boardActive)
+    {
+        // The board was already restored during the reshow (so the cursor is
+        // visible through the fade-in); keep its preserved focus untouched.
+        TcgBattleUi_Refresh();
+        return;
+    }
     sTcgUi.boardActive = TRUE;
     sTcgUi.selectionCursorActive = FALSE;
     resumeFocus = sTcgUi.resumeBoardFocus;
@@ -892,18 +908,52 @@ void TcgBattleUi_MoveFocus(u8 direction)
     }
 }
 
-static void TcgUi_ShowEnergyIcon(u8 side)
+static bool8 TcgUi_EnergyIconAvailable(u8 side, u8 *outType)
 {
-    u8 spriteId = sTcgUi.energySprites[side];
     u8 type = gTcgBattleState.lastGeneratedEnergyType[side];
-    bool8 show = TcgBattleUi_IsShiftedBattle()
+
+    if (outType != NULL)
+        *outType = type;
+    return TcgBattleUi_IsShiftedBattle()
         && gTcgBattleState.energyAvailable[side]
         && type < NUM_ENERGY_TYPES
         && gTcgBattleState.phase == TCG_PHASE_BATTLE;
+}
 
+static void TcgUi_EnergyIconPosition(u8 side, s16 *x, s16 *y)
+{
+    s16 targetX = (side == B_SIDE_PLAYER) ? TCG_UI_ENERGY_PLAYER_X : TCG_UI_ENERGY_OPP_X;
+    u8 frame = sTcgUi.energySlideFrame[side];
+
+    if (frame < TCG_UI_ENERGY_SLIDE_FRAMES)
+    {
+        // Slide in from the screen edge on the card's side: the player icon
+        // enters from the right edge, the rival icon from the left edge.
+        s32 startX = (side == B_SIDE_PLAYER) ? (DISPLAY_WIDTH + 8) : -8;
+        s32 dist = startX - targetX;
+        s32 remaining = TCG_UI_ENERGY_SLIDE_FRAMES - frame;
+        targetX += (s16)(dist * remaining * remaining
+            / (TCG_UI_ENERGY_SLIDE_FRAMES * TCG_UI_ENERGY_SLIDE_FRAMES));
+    }
+    *x = targetX;
+    *y = (side == B_SIDE_PLAYER) ? TCG_UI_ENERGY_PLAYER_Y : TCG_UI_ENERGY_OPP_Y;
+}
+
+static void TcgUi_ShowEnergyIcon(u8 side)
+{
+    u8 spriteId = sTcgUi.energySprites[side];
+    u8 type;
+    bool8 available = TcgUi_EnergyIconAvailable(side, &type);
+    bool8 revealed = available && (sTcgUi.energyRevealMask & (1u << side)) != 0;
+
+    if (!available)
+    {
+        sTcgUi.energyRevealMask &= ~(1u << side);
+        sTcgUi.energySlideFrame[side] = TCG_UI_ENERGY_SLIDE_FRAMES;
+    }
     if (spriteId >= MAX_SPRITES || !gSprites[spriteId].inUse)
         return;
-    if (!show)
+    if (!revealed)
     {
         gSprites[spriteId].invisible = TRUE;
         sTcgUi.energyType[side] = 0xFF;
@@ -921,11 +971,55 @@ static void TcgUi_ShowEnergyIcon(u8 side)
                   (void *)(OBJ_VRAM0 + tileStart * TILE_SIZE_4BPP), 0x80);
         sTcgUi.energyType[side] = type;
     }
-    gSprites[spriteId].x = (side == B_SIDE_PLAYER) ? TCG_UI_ENERGY_PLAYER_X : TCG_UI_ENERGY_OPP_X;
-    gSprites[spriteId].y = (side == B_SIDE_PLAYER) ? TCG_UI_ENERGY_PLAYER_Y : TCG_UI_ENERGY_OPP_Y;
+    {
+        s16 x, y;
+
+        TcgUi_EnergyIconPosition(side, &x, &y);
+        gSprites[spriteId].x = x;
+        gSprites[spriteId].y = y;
+    }
     gSprites[spriteId].oam.priority = 1;
     gSprites[spriteId].subpriority = 0;
     gSprites[spriteId].invisible = FALSE;
+}
+
+void TcgBattleUi_RevealGeneratedEnergy(u8 side)
+{
+    if (side >= NUM_BATTLE_SIDES || !(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+    TcgUi_EnsureState();
+    TcgUi_EnsureSprites();
+    sTcgUi.energyRevealMask |= (1u << side);
+    sTcgUi.energySlideFrame[side] = 0;
+    TcgUi_ShowEnergyIcon(side);
+}
+
+void TcgBattleUi_ResetGeneratedEnergyIcon(u8 side)
+{
+    if (side >= NUM_BATTLE_SIDES)
+        return;
+    TcgUi_EnsureState();
+    sTcgUi.energyRevealMask &= ~(1u << side);
+    sTcgUi.energySlideFrame[side] = TCG_UI_ENERGY_SLIDE_FRAMES;
+    if (sTcgUi.energySprites[side] < MAX_SPRITES
+     && gSprites[sTcgUi.energySprites[side]].inUse)
+        gSprites[sTcgUi.energySprites[side]].invisible = TRUE;
+    sTcgUi.energyType[side] = 0xFF;
+}
+
+static void TcgUi_TickEnergyIcons(void)
+{
+    u8 side;
+
+    for (side = 0; side < NUM_BATTLE_SIDES; side++)
+    {
+        if (sTcgUi.energyRevealMask & (1u << side))
+        {
+            if (sTcgUi.energySlideFrame[side] < TCG_UI_ENERGY_SLIDE_FRAMES)
+                sTcgUi.energySlideFrame[side]++;
+        }
+        TcgUi_ShowEnergyIcon(side);
+    }
 }
 
 static void TcgUi_UpdateCardFinger(bool8 snap);
@@ -1299,6 +1393,7 @@ void TcgBattleUi_TickMessageWindow(void)
 {
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
         return;
+    TcgUi_TickEnergyIcons();
     if (sTcgUi.backdropActive && sTcgUi.backdropFade < TCG_UI_BACKDROP_DARK_MAX)
         sTcgUi.backdropFade++;
     if (!sTcgUi.msgClearPending)

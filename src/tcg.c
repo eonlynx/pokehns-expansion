@@ -24,6 +24,7 @@
 #include "battle_main.h"
 #include "battle_gfx_sfx_util.h"
 #include "battle_interface.h"
+#include "tcg_battle_ui.h"
 #include "party_menu.h"
 #include "sprite.h"
 #include "battle_message.h"
@@ -2719,6 +2720,7 @@ void GenerateTurnEnergy(u8 side)
      && ((side == B_SIDE_PLAYER) == (gTcgBattleState.firstTurnFirstPlayer != 0)))
         return;
 
+    TcgBattleUi_ResetGeneratedEnergyIcon(side);
     if (side == B_SIDE_PLAYER)
     {
         if (gTcgBattleState.numPlayerDeckEnergyTypes == 0)
@@ -2766,6 +2768,7 @@ void AttachTurnEnergyToSlot(u8 side, u8 slot)
 
     gTcgBattleState.energyAvailable[side] = FALSE;
     gTcgBattleState.energyAttachedSide = side;
+    TcgBattleUi_ResetGeneratedEnergyIcon(side);
     gTcgBattleState.lastAttachedEnergyType[side] = energyType;
 
     gTcgBattleState.slotEnergyCount[side][slot]++;

@@ -4437,9 +4437,8 @@ static void Task_TcgTurnStartMessage(u8 taskId)
         }
         else if (gTcgBattleState.lastGeneratedEnergyType[B_SIDE_PLAYER] < NUM_ENERGY_TYPES)
         {
-            u8 *ptr = StringCopy(line, TCG_TEXT_ENERGY_GENERATED);
-            ptr = StringCopy(ptr, sTcgEnergyNames[gTcgBattleState.lastGeneratedEnergyType[B_SIDE_PLAYER]]);
-            ptr = StringCopy(ptr, TCG_TEXT_ENERGY_GENERATED_SUFFIX);
+            TcgMessage_BuildEnergyGenerated(B_SIDE_PLAYER,
+                gTcgBattleState.lastGeneratedEnergyType[B_SIDE_PLAYER], line);
             showGeneratedEnergy = TRUE;
         }
         else
@@ -4455,6 +4454,7 @@ static void Task_TcgTurnStartMessage(u8 taskId)
         {
             PlaySE(SE_M_STAT_INCREASE);
             DoBounceEffect(0, BOUNCE_MON, 7, 1);
+            TcgBattleUi_RevealGeneratedEnergy(B_SIDE_PLAYER);
             TcgEnergy_PlayGenerateAnimation(B_SIDE_PLAYER,
                 gTcgBattleState.lastGeneratedEnergyType[B_SIDE_PLAYER]);
         }

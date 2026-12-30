@@ -1732,6 +1732,38 @@ void TcgMessage_BuildPlayerPlay(u16 cardId, u8 *line)
     *ptr = EOS;
 }
 
+void TcgMessage_BuildEnergyGenerated(u8 side, u8 energyType, u8 *line)
+{
+    static const u8 sEnergyNames[NUM_ENERGY_TYPES][12] = {
+        [ENERGY_GRASS]     = _("Grass"),
+        [ENERGY_FIRE]      = _("Fire"),
+        [ENERGY_WATER]     = _("Water"),
+        [ENERGY_LIGHTNING] = _("Lightning"),
+        [ENERGY_PSYCHIC]   = _("Psychic"),
+        [ENERGY_FIGHTING]  = _("Fighting"),
+        [ENERGY_DARKNESS]  = _("Darkness"),
+        [ENERGY_METAL]     = _("Metal"),
+        [ENERGY_COLORLESS] = _("Colorless"),
+    };
+    u8 *ptr;
+
+    if (energyType >= NUM_ENERGY_TYPES)
+        energyType = ENERGY_COLORLESS;
+    if (side == B_SIDE_PLAYER)
+    {
+        ptr = StringCopy(line, TCG_TEXT_ENERGY_GENERATED);
+    }
+    else
+    {
+        TcgMessage_GetSideName(B_SIDE_OPPONENT, line);
+        ptr = line + StringLength(line);
+        ptr = StringCopy(ptr, COMPOUND_STRING(" generated a\n"));
+    }
+    ptr = StringCopy(ptr, sEnergyNames[energyType]);
+    ptr = StringCopy(ptr, TCG_TEXT_ENERGY_GENERATED_SUFFIX);
+    *ptr = EOS;
+}
+
 void TcgMessage_BuildPlayerPlace(u16 cardId, u8 slot, u8 *line)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
