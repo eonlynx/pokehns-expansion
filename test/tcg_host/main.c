@@ -9719,16 +9719,20 @@ static void TestTcgBattleUiV2InHost(void)
         Check(strstr(uiHeader, "void TcgBattleUi_MarkBagMenuOpened(void);") != NULL
            && strstr(uiHeader, "bool32 TcgBattleUi_ShouldShowBoardAfterMenu(void);") != NULL
            && strstr(ui, "void TcgBattleUi_MarkBagMenuOpened(void)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        sTcgBagMenuPending = TRUE;\n}") != NULL
-           && strstr(ui, "if (gSpecialVar_ItemId != ITEM_NONE\n     && GetItemBattleUsage(gSpecialVar_ItemId) == EFFECT_ITEM_THROW_BALL)\n        return FALSE;") != NULL
+           && strstr(ui, "if (gTcgBattleState.pendingTrainerCard != 0)\n        return FALSE;\n    if (!sTcgBagMenuPending)\n        return TRUE;\n    sTcgBagMenuPending = FALSE;\n    // Any battle item selected from the Bag hides the finger while it is used\n    // (balls, potions, etc.). Cancelling the Bag leaves ItemId as ITEM_NONE and\n    // restores the board normally.\n    if (gSpecialVar_ItemId != ITEM_NONE\n     && GetItemBattleUsage(gSpecialVar_ItemId) != 0)\n        return FALSE;\n    return TRUE;") != NULL
            && strstr(ui, "sTcgClassicCaptureEpilogue = FALSE;\n    sTcgBagMenuPending = FALSE;") != NULL
            && strstr(player, "TcgBattleUi_MarkBagMenuOpened();\n            CloseMainBattleScreen();") != NULL
            && strstr(reshow, "if (TcgBattleUi_ShouldShowBoardAfterMenu())\n                TcgBattleUi_OpenBoard();") != NULL
        && strstr(reshow, "TcgMessage_SuspendForFullScreenView();\n        // The hand/party menu frees these to make room for item-icon sprites.\n        if (!AllocateMonSpritesGfx())") != NULL
        && strstr(reshow, "ReshowBattleScreen_ResetBattlerSpriteMarks();\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgMessage_SuspendForFullScreenView();") != NULL
            && battleUtil != NULL
-           && strstr(battleUtil, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && GetItemBattleUsage(gLastUsedItem) == EFFECT_ITEM_THROW_BALL)\n        TcgBattleUi_CloseBoard();") != NULL
+           && strstr(battleUtil, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleUi_CloseBoard();\n    if (X_ITEM_FRIENDSHIP_INCREASE > 0") != NULL
            && strstr(battleUtil, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleUi_CloseBoard();\n    gLastUsedItem = gBallToDisplay;") != NULL,
-              "selecting a Poké Ball from the Bag keeps the TCG board/finger hidden through the throw and restores it after menu returns when no Ball is pending");
+              "selecting a battle item from the Bag keeps the TCG board/finger hidden through its use and restores it after the menu returns");
+        Check(strstr(player, "TcgBattleUi_CloseBoard();\n\n    if (Tcg_TrainerNeedsTarget(cardId))") != NULL
+           && strstr(player, "TcgPlayerFlow_EndWatch();\n    PlayerHandleChooseAction(battler);") != NULL
+           && strstr(ui, "if (gTcgBattleState.pendingTrainerCard != 0)\n        return FALSE;") != NULL,
+              "playing a Trainer item card hides the finger while its message/effect resolves and restores it when the main menu reopens the board");
         Check(pokedexPlus != NULL
            && strstr(pokedexPlus, "if (TcgBattleUi_IsClassicCaptureEpilogue())\n            PaletteFade_SetSynchronizedHalves(TRUE);\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);") != NULL,
               "the TCG caught-Pokedex fade blends BG and OBJ halves together so type badges cannot flash bright on the black transition frame");
@@ -9761,7 +9765,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "TcgUi_UpdateFocusFinger(TRUE);") != NULL
        && strstr(ui, "sTcgUi.backdropActive = FALSE;\n    sTcgUi.backdropFade = 0;") != NULL
        && strstr(ui, "// Keep backdropActive/backdropFade, focus and the finger anchors across") != NULL
-       && strstr(reshow, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n         && gTcgBattleState.phase == TCG_PHASE_BATTLE)\n        {\n            // Return from Hand/Deck/Bag/Summary: rebuild the bench and board\n            // UI before fading in so the cursor and slot cards are already on\n            // screen during the transition instead of popping after ~0.5 s.\n            // A Poké Ball picked from the Bag keeps the board/finger hidden\n            // through the throw/capture; cancelling or another item restores it.\n            UpdateTcgBenchHealthboxes();\n            if (TcgBattleUi_ShouldShowBoardAfterMenu())\n                TcgBattleUi_OpenBoard();\n        }") != NULL
+       && strstr(reshow, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n         && gTcgBattleState.phase == TCG_PHASE_BATTLE)\n        {\n            // Return from Hand/Deck/Bag/Summary: rebuild the bench and board\n            // UI before fading in so the cursor and slot cards are already on\n            // screen during the transition instead of popping after ~0.5 s.\n            // An item picked from the Bag or a Trainer card being played keeps\n            // the board/finger hidden while it resolves; cancelling restores it.\n            UpdateTcgBenchHealthboxes();\n            if (TcgBattleUi_ShouldShowBoardAfterMenu())\n                TcgBattleUi_OpenBoard();\n        }") != NULL
        && strstr(reshow, "BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);") != NULL
        && strstr(reshow, "PaletteFade_SetSynchronizedHalves(TRUE);\n            BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);") != NULL
        && strstr(reshow, "AnimateSprites();\n            BuildOamBuffer();\n            LoadOam();") != NULL

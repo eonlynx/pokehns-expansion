@@ -1360,6 +1360,10 @@ static void Tcg_StartTrainerCardFlow(enum BattlerId battler)
     memset(gTcgBattleState.pendingTrainerSelections, 0,
            sizeof(gTcgBattleState.pendingTrainerSelections));
     gTcgBattleState.pendingTrainerSelectionCount = 0;
+    // The item is now being used: hide the board finger until the play
+    // message, animation, optional picker and result finish and the main menu
+    // reopens the board.
+    TcgBattleUi_CloseBoard();
 
     if (Tcg_TrainerNeedsTarget(cardId))
     {

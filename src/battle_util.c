@@ -615,8 +615,7 @@ void HandleAction_UseItem(void)
     ClearVariousBattlerFlags(gBattlerAttacker);
 
     gLastUsedItem = gBattleResources->bufferB[gBattlerAttacker][1] | (gBattleResources->bufferB[gBattlerAttacker][2] << 8);
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
-     && GetItemBattleUsage(gLastUsedItem) == EFFECT_ITEM_THROW_BALL)
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
         TcgBattleUi_CloseBoard();
     if (X_ITEM_FRIENDSHIP_INCREASE > 0
         && GetItemEffectType(gLastUsedItem) == ITEM_EFFECT_X_ITEM

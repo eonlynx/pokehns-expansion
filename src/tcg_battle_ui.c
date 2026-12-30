@@ -892,11 +892,19 @@ void TcgBattleUi_MarkBagMenuOpened(void)
 
 bool32 TcgBattleUi_ShouldShowBoardAfterMenu(void)
 {
+    // A Trainer card being played from Hand keeps the board/finger hidden
+    // through its play message, animation and effect; TcgFlow_ReturnToMainMenu
+    // reopens the board once the card has resolved.
+    if (gTcgBattleState.pendingTrainerCard != 0)
+        return FALSE;
     if (!sTcgBagMenuPending)
         return TRUE;
     sTcgBagMenuPending = FALSE;
+    // Any battle item selected from the Bag hides the finger while it is used
+    // (balls, potions, etc.). Cancelling the Bag leaves ItemId as ITEM_NONE and
+    // restores the board normally.
     if (gSpecialVar_ItemId != ITEM_NONE
-     && GetItemBattleUsage(gSpecialVar_ItemId) == EFFECT_ITEM_THROW_BALL)
+     && GetItemBattleUsage(gSpecialVar_ItemId) != 0)
         return FALSE;
     return TRUE;
 }

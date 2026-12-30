@@ -259,8 +259,8 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
             // Return from Hand/Deck/Bag/Summary: rebuild the bench and board
             // UI before fading in so the cursor and slot cards are already on
             // screen during the transition instead of popping after ~0.5 s.
-            // A Poké Ball picked from the Bag keeps the board/finger hidden
-            // through the throw/capture; cancelling or another item restores it.
+            // An item picked from the Bag or a Trainer card being played keeps
+            // the board/finger hidden while it resolves; cancelling restores it.
             UpdateTcgBenchHealthboxes();
             if (TcgBattleUi_ShouldShowBoardAfterMenu())
                 TcgBattleUi_OpenBoard();
