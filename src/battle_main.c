@@ -2308,13 +2308,13 @@ void VBlankCB_Battle(void)
     SetGpuReg(REG_OFFSET_WIN0V, gBattle_WIN0V);
     SetGpuReg(REG_OFFSET_WIN1H, gBattle_WIN1H);
     SetGpuReg(REG_OFFSET_WIN1V, gBattle_WIN1V);
-    // TCG effect layers BG1/BG2 are only allowed inside the arena band
-    // (y=30..129); the bench bands keep BG0/BG3 and all sprites. Animations
-    // that configure their own windows keep control while their win vars are
-    // set; once they return to zero the arena clip is restored automatically.
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
-     && gBattle_WIN0H == 0 && gBattle_WIN0V == 0
-     && gBattle_WIN1H == 0 && gBattle_WIN1V == 0)
+    // TCG owns the arena/bench/message windows and the BG3 darkening blend for
+    // the whole battle, including during animations. Re-apply them every
+    // VBlank after the animation code had its chance to touch the window and
+    // blend registers, so the bench shadows and the translucent message box
+    // never disappear mid-animation. Vanilla battles keep their own window and
+    // blend handling untouched.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
     {
         s16 boxLeft, boxTop, boxRight, boxBottom;
 
@@ -2350,6 +2350,7 @@ void VBlankCB_Battle(void)
         }
         SetGpuReg(REG_OFFSET_WINOUT,
             WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);
+        TcgBattleUi_UpdateBlend();
     }
     LoadOam();
     ProcessSpriteCopyRequests();

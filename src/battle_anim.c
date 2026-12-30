@@ -25,6 +25,7 @@
 #include "sprite.h"
 #include "task.h"
 #include "tcg.h"
+#include "tcg_battle_ui.h"
 #include "test_runner.h"
 #include "test/battle.h"
 #include "constants/battle_anim.h"
@@ -1676,6 +1677,15 @@ static void Cmd_setalpha(void)
     sBattleAnimScriptPtr++;
     half1 = *(sBattleAnimScriptPtr++);
     half2 = *(sBattleAnimScriptPtr++) << 8;
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        // Keep the TCG backdrop brightness effect instead of switching the
+        // blend unit to alpha mode, which would drop the bench/message shadow.
+        (void)half1;
+        (void)half2;
+        TcgBattleUi_UpdateBlend();
+        return;
+    }
     SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
     SetGpuReg(REG_OFFSET_BLDALPHA, half1 | half2);
 }
@@ -1687,12 +1697,24 @@ static void Cmd_setbldcnt(void)
     sBattleAnimScriptPtr++;
     half1 = *(sBattleAnimScriptPtr++);
     half2 = *(sBattleAnimScriptPtr++) << 8;
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        (void)half1;
+        (void)half2;
+        TcgBattleUi_UpdateBlend();
+        return;
+    }
     SetGpuReg(REG_OFFSET_BLDCNT, half1 | half2);
 }
 
 static void Cmd_blendoff(void)
 {
     sBattleAnimScriptPtr++;
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        TcgBattleUi_UpdateBlend();
+        return;
+    }
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
     SetGpuReg(REG_OFFSET_BLDALPHA, 0);
 }
