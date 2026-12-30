@@ -94,6 +94,7 @@ int GetAnimBgAttribute(u8 bgId, u8 attributeId)
 void HandleIntroSlide(u8 environment)
 {
     u8 taskId;
+    TaskFunc taskFunc = NULL;
 
     if ((gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER) && gPartnerTrainerId < TRAINER_PARTNER(PARTNER_NONE))
     {
@@ -106,13 +107,33 @@ void HandleIntroSlide(u8 environment)
     else if (gBattleTypeFlags & BATTLE_TYPE_FRONTIER)
     {
         taskId = CreateTask(BattleIntroSlide3, 0);
+        taskFunc = BattleIntroSlide3;
     }
     else
     {
         if (environment >= NELEMS(gBattleEnvironmentInfo)
          || gBattleEnvironmentInfo[environment].battleIntroSlide == NULL)
             environment = BATTLE_ENVIRONMENT_PLAIN;
-        taskId = CreateTask(gBattleEnvironmentInfo[environment].battleIntroSlide, 0);
+        taskFunc = gBattleEnvironmentInfo[environment].battleIntroSlide;
+        taskId = CreateTask(taskFunc, 0);
+    }
+
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && taskFunc != NULL)
+    {
+        // Slide1 and the no-slide opening do not use BLDCNT alpha blending,
+        // so the TCG bench-shadow windows can run during the reveal without
+        // taking over the slide's blend registers. Slide2/Slide3 use the
+        // blend unit for their entry-background fade and arm the backdrop
+        // when they finish, as before.
+        bool8 fastSlide = B_FAST_INTRO_NO_SLIDE == FALSE
+                       && !gTestRunnerHeadless
+                       && gSaveBlock3Ptr->challengeSettings.fastIntro;
+        if (!(fastSlide
+           && (taskFunc == BattleIntroSlide2 || taskFunc == BattleIntroSlide3)))
+        {
+            gTcgBattleState.introSlideActive = TRUE;
+            TcgBattleUi_ActivateBattleBackdropForIntro();
+        }
     }
 
     gTasks[taskId].tState = 0;
@@ -149,10 +170,10 @@ static void BattleIntroSlideEnd(u8 taskId)
         gBattle_WIN0V = 0;
         gBattle_WIN1H = 0;
         gBattle_WIN1V = 0;
+        gTcgBattleState.introSlideActive = FALSE;
         // Re-arm the arena/bench brightness split for the first battle frame;
-        // the intro cleared BLDCNT above and nothing else redraws it until a
-        // message or animation restores the palette. Only now does the TCG
-        // backdrop own the window/blend registers (never during the slide).
+        // the intro cleared BLDCNT above and the VBlank TCG mask takes over the
+        // window registers again now that the slide's viewport is done.
         TcgBattleUi_ActivateBattleBackdrop();
         TcgBattleUi_UpdateBlend();
     }

@@ -2325,7 +2325,42 @@ void VBlankCB_Battle(void)
         SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT)
             | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);
 
-        if (TcgBattleUi_GetMessageBoxRect(&boxLeft, &boxTop, &boxRight, &boxBottom))
+        if (gTcgBattleState.introSlideActive)
+        {
+            // Opening slide reveal: the slide owns gBattle_WIN0V as the
+            // expanding viewport. Use WIN1 for that viewport (layers visible,
+            // brightness effect enabled outside the arena) and WIN0 for the
+            // intersecting arena strip (visible, no effect). Outside WIN1 is
+            // black, preserving the gradual opening while the bench shadow is
+            // already active from the first revealed frame.
+            u8 slideTop = (u8)(gBattle_WIN0V >> 8);
+            u8 slideBottom = (u8)(gBattle_WIN0V & 0xFF);
+            u8 arenaTop, arenaBottom;
+
+            if (slideBottom > DISPLAY_HEIGHT)
+                slideBottom = DISPLAY_HEIGHT;
+            arenaTop = (slideTop > TCG_BATTLE_SCENE_TOP) ? slideTop : TCG_BATTLE_SCENE_TOP;
+            arenaBottom = (slideBottom < TCG_BATTLE_SCENE_BOTTOM) ? slideBottom : TCG_BATTLE_SCENE_BOTTOM;
+
+            SetGpuReg(REG_OFFSET_WIN0H, DISPLAY_WIDTH);
+            if (arenaBottom > arenaTop)
+                SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(arenaTop, arenaBottom));
+            else
+                SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(DISPLAY_HEIGHT, DISPLAY_HEIGHT));
+            SetGpuReg(REG_OFFSET_WIN1H, DISPLAY_WIDTH);
+            if (slideBottom > slideTop)
+                SetGpuReg(REG_OFFSET_WIN1V, WIN_RANGE(slideTop, slideBottom));
+            else
+                SetGpuReg(REG_OFFSET_WIN1V, WIN_RANGE(DISPLAY_HEIGHT, DISPLAY_HEIGHT));
+            SetGpuReg(REG_OFFSET_WININ,
+                (WININ_WIN0_BG_ALL | WININ_WIN0_OBJ)
+                | (WININ_WIN1_BG_ALL | WININ_WIN1_OBJ | WININ_WIN1_CLR));
+            SetGpuReg(REG_OFFSET_WINOUT, 0);
+            TcgBattleUi_UpdateBlend();
+            SetGpuReg(REG_OFFSET_BLDCNT,
+                BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_DARKEN);
+        }
+        else if (TcgBattleUi_GetMessageBoxRect(&boxLeft, &boxTop, &boxRight, &boxBottom))
         {
             // WIN0 is the message box (darkens BG3 only through the brightness
             // effect); WIN1 keeps the arena visible for BG1/BG2 without the
@@ -2348,9 +2383,12 @@ void VBlankCB_Battle(void)
                 (WININ_WIN0_BG_ALL | WININ_WIN0_OBJ)
                 | (WININ_WIN1_BG0 | WININ_WIN1_BG3 | WININ_WIN1_OBJ));
         }
-        SetGpuReg(REG_OFFSET_WINOUT,
-            WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);
-        TcgBattleUi_UpdateBlend();
+        if (!gTcgBattleState.introSlideActive)
+        {
+            SetGpuReg(REG_OFFSET_WINOUT,
+                WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);
+            TcgBattleUi_UpdateBlend();
+        }
     }
     LoadOam();
     ProcessSpriteCopyRequests();

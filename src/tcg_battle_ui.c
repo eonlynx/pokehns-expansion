@@ -1201,6 +1201,17 @@ void TcgBattleUi_ActivateBattleBackdrop(void)
     }
 }
 
+void TcgBattleUi_ActivateBattleBackdropForIntro(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+    // Start the normal 2->6 BLDY ramp as soon as the opening slide begins so
+    // the bench bands are already at full shadow by the time the expanding
+    // viewport reaches them (it starts inside the arena strip). Nothing is
+    // baked into the background tilemap; the VBlank mask does the darkening.
+    TcgBattleUi_ActivateBattleBackdrop();
+}
+
 bool32 TcgBattleUi_IsBattleBackdropActive(void)
 {
     return (gBattleTypeFlags & BATTLE_TYPE_TCG) && sTcgUi.backdropActive;
@@ -1214,9 +1225,8 @@ void TcgBattleUi_UpdateBlend(void)
     // the bench shadows and message backdrop must fade together with the
     // palette fade instead of dropping out while the final text is still on
     // screen. Teardown clears the hardware blend registers once black.
-    // The intro slide owns the windows/blend registers until it finishes;
-    // arming the bench/message darkening earlier makes the whole screen fade
-    // in dark and fight the slide's scanline effect.
+    // VBlankCB_Battle owns the window layout, including the opening slide's
+    // expanding viewport split between the bright arena and dark bench bands.
     if (!sTcgUi.backdropActive)
         return;
     // Hardware brightness decrease darkens only BG3 (the battle artwork).

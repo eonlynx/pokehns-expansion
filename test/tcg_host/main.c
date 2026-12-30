@@ -9581,7 +9581,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleBg_SetAnimBackdrop(TRUE);") != NULL
        && strstr(tcgVisual, "DrawMainBattleBackground();\n    TcgBattleBg_ApplyLayout();") != NULL
        && strstr(tcgVisual, "LoadBattleTextboxAndBackground();\n    TcgBattleBg_ApplyLayout();") != NULL
-       && strstr(battleMain, "WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);\n        TcgBattleUi_UpdateBlend();\n    }") != NULL
+       && strstr(battleMain, "WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);\n            TcgBattleUi_UpdateBlend();\n        }") != NULL
        && strstr(battleMain, "gBattle_WIN0H == 0 && gBattle_WIN0V == 0\n     && gBattle_WIN1H == 0 && gBattle_WIN1V == 0") == NULL
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // Keep the TCG backdrop brightness effect instead") != NULL
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        TcgBattleUi_UpdateBlend();\n        return;\n    }\n    SetGpuReg(REG_OFFSET_BLDCNT, 0);") != NULL
@@ -9602,14 +9602,17 @@ static void TestTcgBattleUiV2InHost(void)
 
     Check(strstr(battleIntro, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        gTcgBattleState.introSlideDone = TRUE;\n        // The intro slide owned the hardware windows while it ran.") != NULL
        && strstr(battleIntro, "TcgBattleUi_ActivateBattleBackdrop();\n        TcgBattleUi_UpdateBlend();") != NULL
-       && strstr(battleIntro, "gBattle_WIN0H = 0;\n        gBattle_WIN0V = 0;\n        gBattle_WIN1H = 0;\n        gBattle_WIN1V = 0;\n        // Re-arm the arena/bench brightness split") != NULL
+       && strstr(battleIntro, "gBattle_WIN0H = 0;\n        gBattle_WIN0V = 0;\n        gBattle_WIN1H = 0;\n        gBattle_WIN1V = 0;\n        gTcgBattleState.introSlideActive = FALSE;\n        // Re-arm the arena/bench brightness split") != NULL
        && strstr(battleIntro, "TcgBattleUi_UpdateBlend();") != NULL
        && strstr(battleMain, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgBattleUi_IsBattleBackdropActive())\n    {\n        s16 boxLeft, boxTop, boxRight, boxBottom;") != NULL
        && strstr(ui, "if (!sTcgUi.backdropActive)\n        return;") != NULL
        && strstr(ui, "TcgBattleUi_ActivateBattleBackdrop();\n    // A new message replaces the held one directly; never let the deferred\n    // clear erase it afterwards.") != NULL
        && strstr(battleIntro, "TcgBattleUi_ActivateBattleBackdrop();\n        TcgBattleUi_UpdateBlend();") != NULL
        && strstr(reshow, "TcgBattle_ResetSpriteRuntimeState();\n        // Returning from a menu rebuilds the TCG sprites while preserving the\n        // backdrop fade and board focus; re-arm the window/blend registers.\n        TcgBattleUi_ActivateBattleBackdrop();") != NULL
-       && strstr(battleMain, "TcgBattleUi_UpdateBlend();\n    }\n    LoadOam();") != NULL
+       && strstr(battleMain, "TcgBattleUi_UpdateBlend();\n        }\n    }\n    LoadOam();") != NULL
+       && strstr(battleMain, "if (gTcgBattleState.introSlideActive)\n        {\n            // Opening slide reveal") != NULL
+       && strstr(battleIntro, "gTcgBattleState.introSlideActive = TRUE;\n            TcgBattleUi_ActivateBattleBackdropForIntro();") != NULL
+       && strstr(battleIntro, "gTcgBattleState.introSlideActive = FALSE;") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT)\n            | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);") != NULL
        && strstr(battleBg, "| ((gBattleTypeFlags & BATTLE_TYPE_TCG) ? DISPCNT_WIN1_ON : 0));") != NULL
        && strstr(battleInterface, "TcgBattleUi_ResetForMenu();") != NULL

@@ -78,6 +78,7 @@ u8 TcgBattleUi_GetCardViewSide(void);
 u8 TcgBattleUi_GetCardViewSlot(void);
 void TcgBattleUi_LoadCardPalette(void);
 void TcgBattleUi_RestoreCardViewerPalettes(void);
+void TcgBattleUi_ActivateBattleBackdropForIntro(void);
 void TcgBattleUi_RevealGeneratedEnergy(u8 side);
 void TcgBattleUi_ResetGeneratedEnergyIcon(u8 side);
 void TcgBattleUi_UpdateBlend(void);
