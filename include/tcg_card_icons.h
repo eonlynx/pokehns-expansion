@@ -29,6 +29,8 @@ u8 TcgCardIcon_GetItemAtlasPalette(u8 atlas);
 const u16 *TcgCardIcon_GetItemAtlasPaletteColors(u8 atlas);
 void TcgCardIcon_RemapItemIconToAtlasPalette(enum Item itemId, u8 *tiles, u8 atlas);
 u8 TcgCardIcon_CreateSprite(u16 cardId, s16 x, s16 y, u8 priority);
+u8 TcgCardIcon_CreateCardArtSprite(u16 cardId, s16 x, s16 y, u8 priority);
+void TcgCardIcon_DestroyCardArtSprite(u8 spriteId, bool8 isFrontPic);
 u8 TcgCardIcon_CreateHandSprite(u16 cardId, s16 x, s16 y, u8 priority);
 void TcgCardIcon_FreeHandItemPalettes(void);
 void TcgCardIcon_DestroySprite(u8 spriteId);

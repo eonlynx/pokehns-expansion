@@ -2315,9 +2315,31 @@ void VBlankCB_Battle(void)
      && gBattle_WIN0H == 0 && gBattle_WIN0V == 0
      && gBattle_WIN1H == 0 && gBattle_WIN1V == 0)
     {
-        SetGpuReg(REG_OFFSET_WIN0H, DISPLAY_WIDTH);
-        SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(TCG_BATTLE_SCENE_TOP, TCG_BATTLE_SCENE_BOTTOM));
-        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_ALL);
+        s16 boxLeft, boxTop, boxRight, boxBottom;
+
+        if (TcgBattleUi_GetMessageBoxRect(&boxLeft, &boxTop, &boxRight, &boxBottom))
+        {
+            // WIN0 is the message box (darkens BG3 only through the brightness
+            // effect); WIN1 keeps the arena visible for BG1/BG2 without the
+            // effect; WINOUT darkens the two Bench bands at the top/bottom.
+            SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(boxLeft, boxRight));
+            SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(boxTop, boxBottom));
+            SetGpuReg(REG_OFFSET_WIN1H, DISPLAY_WIDTH);
+            SetGpuReg(REG_OFFSET_WIN1V, WIN_RANGE(TCG_BATTLE_SCENE_TOP, TCG_BATTLE_SCENE_BOTTOM));
+            SetGpuReg(REG_OFFSET_WININ,
+                (WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR)
+                | (WININ_WIN1_BG_ALL | WININ_WIN1_OBJ));
+        }
+        else
+        {
+            SetGpuReg(REG_OFFSET_WIN0H, DISPLAY_WIDTH);
+            SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(TCG_BATTLE_SCENE_TOP, TCG_BATTLE_SCENE_BOTTOM));
+            SetGpuReg(REG_OFFSET_WIN1H, DISPLAY_WIDTH);
+            SetGpuReg(REG_OFFSET_WIN1V, WIN_RANGE(DISPLAY_HEIGHT, DISPLAY_HEIGHT));
+            SetGpuReg(REG_OFFSET_WININ,
+                (WININ_WIN0_BG_ALL | WININ_WIN0_OBJ)
+                | (WININ_WIN1_BG0 | WININ_WIN1_BG3 | WININ_WIN1_OBJ));
+        }
         SetGpuReg(REG_OFFSET_WINOUT,
             WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);
     }

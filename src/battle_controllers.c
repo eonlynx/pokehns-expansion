@@ -29,6 +29,7 @@
 #include "tcg.h"
 #include "tcg_message.h"
 #include "tcg_visual.h"
+#include "tcg_battle_ui.h"
 #include "test_runner.h"
 #include "text.h"
 #include "util.h"
@@ -2547,6 +2548,8 @@ void BtlController_HandleDrawTrainerPic(enum BattlerId battler, enum TrainerPicI
     {
         DecompressTrainerFrontPic(trainerPicId, battler);
         SetMultiuseSpriteTemplateToTrainerFront(trainerPicId, GetBattlerPosition(battler));
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+            yPos += TCG_BATTLE_UI_SHIFT_Y;
         if (subpriority == -1)
             subpriority = GetBattlerSpriteSubpriority(battler);
         gBattleStruct->trainerSlideSpriteIds[battler] = CreateSprite(&gMultiuseSpriteTemplate,
@@ -2561,6 +2564,8 @@ void BtlController_HandleDrawTrainerPic(enum BattlerId battler, enum TrainerPicI
     }
     else // Player's side
     {
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+            yPos += TCG_BATTLE_UI_SHIFT_Y;
         if (isFrontPic)
         {
             DecompressTrainerFrontPic(trainerPicId, battler);
@@ -2609,11 +2614,15 @@ void BtlController_HandleTrainerSlide(enum BattlerId battler, enum TrainerPicID 
 {
     if (IsOnPlayerSide(battler))
     {
+        s16 slideY = (8 - gTrainerBacksprites[trainerPicId].coordinates.size) * 4 + 80;
+
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+            slideY += TCG_BATTLE_UI_SHIFT_Y;
         DecompressTrainerBackPic(trainerPicId, battler);
         SetMultiuseSpriteTemplateToTrainerBack(trainerPicId, GetBattlerPosition(battler));
         gBattleStruct->trainerSlideSpriteIds[battler] = CreateSprite(&gMultiuseSpriteTemplate,
                                                          80,
-                                                         (8 - gTrainerBacksprites[trainerPicId].coordinates.size) * 4 + 80,
+                                                         slideY,
                                                          30);
         if ((gBattleTypeFlags & BATTLE_TYPE_SAFARI) && GetBattlerPosition(battler) == B_POSITION_PLAYER_LEFT)
             gBattlerSpriteIds[battler] = gBattleStruct->trainerSlideSpriteIds[battler];
@@ -2627,11 +2636,16 @@ void BtlController_HandleTrainerSlide(enum BattlerId battler, enum TrainerPicID 
     {
         DecompressTrainerFrontPic(trainerPicId, battler);
         SetMultiuseSpriteTemplateToTrainerFront(trainerPicId, GetBattlerPosition(battler));
-        gBattleStruct->trainerSlideSpriteIds[battler] = CreateSprite(&gMultiuseSpriteTemplate, 176, 40, 0);
+        {
+            s16 slideY = (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 40 + TCG_BATTLE_UI_SHIFT_Y : 40;
+
+            gBattleStruct->trainerSlideSpriteIds[battler] = CreateSprite(&gMultiuseSpriteTemplate, 176, slideY, 0);
+        }
         gSprites[gBattleStruct->trainerSlideSpriteIds[battler]].oam.affineParam = trainerPicId;
         gSprites[gBattleStruct->trainerSlideSpriteIds[battler]].oam.paletteNum = IndexOfSpritePaletteTag(gTrainerSprites[trainerPicId].palette.tag);
         gSprites[gBattleStruct->trainerSlideSpriteIds[battler]].x2 = 96;
-        gSprites[gBattleStruct->trainerSlideSpriteIds[battler]].x += 32;
+        if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+            gSprites[gBattleStruct->trainerSlideSpriteIds[battler]].x += 32;
         gSprites[gBattleStruct->trainerSlideSpriteIds[battler]].sSpeedX = -2;
     }
     gSprites[gBattleStruct->trainerSlideSpriteIds[battler]].callback = SpriteCB_TrainerSlideIn;

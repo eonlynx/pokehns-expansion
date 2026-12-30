@@ -266,7 +266,8 @@ void TcgMessage_PrepareWindow(u8 windowId)
 {
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
         return;
-
+    if (windowId == B_WIN_YESNO)
+        return;
     TcgUi_ClearWindowWithBattleFill(windowId);
 }
 
@@ -325,6 +326,8 @@ static void TcgMessage_PrintInternal(u8 windowId, const u8 *text, bool8 appendPr
     TCG_LOG(
         "[TCG-MSG] print win=%d len=%u bg0=%d/%d",
         windowId, len, gBattle_BG0_X, gBattle_BG0_Y);
+    if (windowId == B_WIN_MSG && !sTcgBattleEnding)
+        TcgBattleUi_ConfigureMessageWindow(printedText);
     TcgMessage_PrepareWindow(windowId);
     // PrepareWindow already filled, placed and copied the window. Tell the
     // battle printer not to fill/tilemap/copy it a second time; glyph updates
@@ -441,7 +444,8 @@ void TcgUi_ClearWindowWithBattleFill(u8 windowId)
     // VBlank, so the first visible frame already has the correct colors.
     TcgUi_RestoreBattlePalettes();
 
-    FillWindowPixelBuffer(windowId, BattleGetWindowFillValue(windowId));
+    FillWindowPixelBuffer(windowId, (gBattleTypeFlags & BATTLE_TYPE_TCG && windowId == B_WIN_MSG)
+        ? PIXEL_FILL(0) : BattleGetWindowFillValue(windowId));
     PutWindowTilemap(windowId);
     CopyWindowToVram(windowId, COPYWIN_FULL);
 }
@@ -472,6 +476,8 @@ static void TcgUi_End(void)
     gBattle_BG0_Y = sTcgUiSavedBg0Y;
     sTcgUiSuspended = FALSE;
     TcgUi_RestoreBattlePalettes();
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgBattleUi_ClearMessageWindow();
 }
 
 static void TcgMessage_ResetInternal(bool8 restoreBattleUi)

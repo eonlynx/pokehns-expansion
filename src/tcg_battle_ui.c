@@ -8,10 +8,12 @@
 #include "palette.h"
 #include "window.h"
 #include "text.h"
+#include "bg.h"
 #include "task.h"
 #include "string_util.h"
 #include "pokemon.h"
 #include "constants/battle.h"
+#include "constants/characters.h"
 #include "constants/rgb.h"
 #include "gpu_regs.h"
 #include "gba/io_reg.h"
@@ -41,10 +43,10 @@
 #define TCG_UI_END_TURN_X        224
 #define TCG_UI_END_TURN_Y        15
 
-#define TCG_UI_ENERGY_OPP_X      12
-#define TCG_UI_ENERGY_OPP_Y      74
-#define TCG_UI_ENERGY_PLAYER_X   228
-#define TCG_UI_ENERGY_PLAYER_Y   124
+#define TCG_UI_ENERGY_OPP_X      10
+#define TCG_UI_ENERGY_OPP_Y      51
+#define TCG_UI_ENERGY_PLAYER_X   235
+#define TCG_UI_ENERGY_PLAYER_Y   110
 
 static const u8 sTcgUiSlotGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_slot_top.4bpp");
 static const u8 sTcgUiSlotBottomGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_slot_bottom.4bpp");
@@ -193,10 +195,18 @@ static EWRAM_DATA struct
     s16 fingerTargetY;
     u8 artSprite;
     u16 artCardId;
+    bool8 artFrontPic;
     u8 cardActionEnabledMask;
     u8 selectionCursorActive;
     u8 selectionCursorSide;
     u8 selectionCursorSlot;
+    bool8 msgUnderlayActive;
+    bool8 msgUnderlayBottom;
+    u8 msgBoxLeft;
+    u8 msgBoxTop;
+    u8 msgBoxWidth;
+    u8 yesNoCursor;
+    bool8 yesNoActive;
 } sTcgUi;
 
 static EWRAM_DATA bool8 sTcgUiStateReady;
@@ -218,6 +228,7 @@ static void TcgUi_EnsureState(void)
     sTcgUi.energyType[1] = 0xFF;
     sTcgUi.artSprite = MAX_SPRITES;
     sTcgUi.artCardId = 0;
+    sTcgUi.artFrontPic = FALSE;
     sTcgUiStateReady = TRUE;
 }
 
@@ -292,10 +303,11 @@ static void TcgUi_FreeResources(void)
     {
         if (gSprites[sTcgUi.artSprite].oam.affineMode & ST_OAM_AFFINE_ON_MASK)
             FreeOamMatrix(gSprites[sTcgUi.artSprite].oam.matrixNum);
-        TcgCardIcon_DestroySprite(sTcgUi.artSprite);
+        TcgCardIcon_DestroyCardArtSprite(sTcgUi.artSprite, sTcgUi.artFrontPic);
     }
     sTcgUi.artSprite = MAX_SPRITES;
     sTcgUi.artCardId = 0;
+    sTcgUi.artFrontPic = FALSE;
     for (i = 0; i < 2; i++)
         TcgUi_DestroySprite(&sTcgUi.energySprites[i]);
     FreeSpriteTilesByTag(TAG_TCG_UI_SLOT);
@@ -396,7 +408,8 @@ static void TcgUi_SetFingerTarget(s16 x, s16 y, bool8 snap)
     {
         gSprites[sTcgUi.fingerSprite].x = sTcgUi.fingerX;
         gSprites[sTcgUi.fingerSprite].y = sTcgUi.fingerY;
-        gSprites[sTcgUi.fingerSprite].invisible = !sTcgUi.boardActive && !sTcgUi.cardOpen;
+        gSprites[sTcgUi.fingerSprite].invisible = !sTcgUi.boardActive && !sTcgUi.cardOpen
+            && !sTcgUi.yesNoActive;
     }
 }
 
@@ -573,6 +586,11 @@ void TcgBattleUi_Reset(void)
     sTcgUi.focusSlot = 0;
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardMoveMode = FALSE;
+    sTcgUi.msgUnderlayActive = FALSE;
+    sTcgUi.msgUnderlayBottom = FALSE;
+    sTcgUi.msgBoxWidth = 0;
+    sTcgUi.yesNoActive = FALSE;
+    sTcgUi.yesNoCursor = 0;
 }
 
 void TcgBattleUi_OpenBoard(void)
@@ -779,7 +797,12 @@ void TcgBattleUi_Refresh(void)
 
     if (sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse)
     {
-        if (sTcgUi.cardOpen)
+        if (sTcgUi.yesNoActive)
+        {
+            gSprites[sTcgUi.fingerSprite].invisible = FALSE;
+            TcgUi_SetFingerTarget(218, sTcgUi.yesNoCursor ? 88 : 68, FALSE);
+        }
+        else if (sTcgUi.cardOpen)
             TcgUi_UpdateCardFinger(FALSE);
         else if (sTcgUi.boardActive)
         {
@@ -810,8 +833,8 @@ static const u16 sTcgCardBgPalette[16] =
     [1] = RGB(31, 31, 31),
     [2] = RGB(6, 7, 6),
     [3] = RGB(22, 22, 22),
-    [4] = RGB(28, 29, 29),
-    [5] = RGB(26, 26, 26),
+    [4] = RGB(27, 28, 28),
+    [5] = RGB(25, 25, 25),
     [6] = RGB(7, 7, 7),
     [7] = RGB(31, 31, 31),
     [8] = RGB(6, 7, 11),
@@ -824,19 +847,19 @@ static const u16 sTcgCardBodyColors[NUM_ENERGY_TYPES] =
 {
     [ENERGY_GRASS]     = RGB(12, 22, 13),
     [ENERGY_FIRE]      = RGB(24, 13, 10),
-    [ENERGY_WATER]     = RGB(10, 11, 27),
+    [ENERGY_WATER]     = RGB(10, 11, 26),
     [ENERGY_LIGHTNING] = RGB(25, 21, 7),
     [ENERGY_PSYCHIC]   = RGB(18, 10, 25),
     [ENERGY_FIGHTING]  = RGB(22, 13, 7),
     [ENERGY_DARKNESS]  = RGB(9, 9, 15),
     [ENERGY_METAL]     = RGB(15, 17, 20),
-    [ENERGY_COLORLESS] = RGB(22, 22, 22),
+    [ENERGY_COLORLESS] = RGB(21, 21, 21),
 };
 
 static const u8 sTcgCardTextColors[3] = {3, 1, 2};
 static const u8 sTcgCardTextSelected[3] = {3, 10, 2};
-static const u8 sTcgCardButtonText[3] = {5, 6, 5};
-static const u8 sTcgCardButtonSelected[3] = {7, 6, 7};
+static const u8 sTcgCardButtonText[3] = {7, 6, 5};
+static const u8 sTcgCardButtonSelected[3] = {7, 6, 5};
 static const u8 sTcgCardButtonDisabled[3] = {5, 9, 5};
 static const u8 sTcgCardCostTextColors[3] = {1, 3, 4};
 
@@ -854,17 +877,112 @@ void TcgBattleUi_UpdateBlend(void)
 {
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
         return;
-    if (TcgMessage_BattleIsEnding() || sTcgUi.cardOpen)
+    if (TcgMessage_BattleIsEnding())
     {
         SetGpuReg(REG_OFFSET_BLDCNT, 0);
         SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+        SetGpuReg(REG_OFFSET_BLDY, 0);
         return;
     }
-    // BG0 carries the translucent battle message overlay; target 1 must be
-    // the top layer (BG0) and target 2 the background layers below it.
-    SetGpuReg(REG_OFFSET_BLDCNT,
-        BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG0 | BLDCNT_TGT2_BG1 | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3);
-    SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(6, 10));
+    // Hardware brightness decrease darkens only BG3 (the battle artwork).
+    // VBlank enables the effect outside the arena (the two Bench bands) and,
+    // while a message box is open, inside the message box rectangle. BG0 text
+    // and all sprites are never part of the effect, so they stay opaque.
+    SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_DARKEN);
+    SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+    SetGpuReg(REG_OFFSET_BLDY, 6);
+}
+
+bool32 TcgBattleUi_MessageUnderlayNeedsBottomClip(void)
+{
+    return sTcgUi.msgUnderlayActive && sTcgUi.msgUnderlayBottom;
+}
+
+bool32 TcgBattleUi_GetMessageBoxRect(s16 *left, s16 *top, s16 *right, s16 *bottom)
+{
+    if (!sTcgUi.msgUnderlayActive)
+        return FALSE;
+    if (left != NULL)
+        *left = sTcgUi.msgBoxLeft * 8;
+    if (top != NULL)
+        *top = sTcgUi.msgBoxTop * 8;
+    if (right != NULL)
+        *right = sTcgUi.msgBoxLeft * 8 + sTcgUi.msgBoxWidth * 8;
+    if (bottom != NULL)
+        *bottom = sTcgUi.msgBoxTop * 8 + 32;
+    return TRUE;
+}
+
+static u8 TcgUi_MessageWidthTiles(const u8 *text)
+{
+    u8 clean[256];
+    u32 i, len = 0;
+    bool8 hasPrompt = FALSE;
+    s32 width;
+    u32 tiles;
+
+    if (text != NULL)
+    {
+        for (i = 0; i < sizeof(clean) - 1 && text[i] != EOS; i++)
+        {
+            u8 c = text[i];
+
+            if (c == CHAR_PROMPT_CLEAR || c == CHAR_PROMPT_SCROLL)
+            {
+                hasPrompt = TRUE;
+                continue;
+            }
+            clean[len++] = c;
+        }
+    }
+    clean[len] = EOS;
+    width = GetStringWidth(FONT_NORMAL, clean, 0);
+    if (hasPrompt)
+        width += 8;
+    width += 12;
+    tiles = (width + 7) / 8;
+    if (tiles < 6)
+        tiles = 6;
+    if (tiles > 23)
+        tiles = 23;
+    return tiles;
+}
+
+void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
+{
+    struct Window *win;
+    u8 width;
+
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || B_WIN_MSG >= WINDOWS_MAX)
+        return;
+    win = &gWindows[B_WIN_MSG];
+    width = TcgUi_MessageWidthTiles(text);
+    sTcgUi.msgUnderlayBottom = sTcgUi.cardOpen ? TRUE : FALSE;
+    sTcgUi.msgBoxLeft = 1;
+    sTcgUi.msgBoxTop = sTcgUi.msgUnderlayBottom ? 16 : 8;
+    sTcgUi.msgBoxWidth = width;
+
+    ClearWindowTilemap(B_WIN_MSG);
+    win->window.tilemapLeft = sTcgUi.msgBoxLeft;
+    win->window.tilemapTop = sTcgUi.msgBoxTop;
+    win->window.width = width;
+    win->window.height = 4;
+    sTcgUi.msgUnderlayActive = TRUE;
+    TcgBattleUi_UpdateBlend();
+}
+
+void TcgBattleUi_ClearMessageWindow(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || B_WIN_MSG >= WINDOWS_MAX)
+        return;
+    DeactivateTextPrinterOnWindow(B_WIN_MSG);
+    sTcgUi.msgUnderlayActive = FALSE;
+    FillWindowPixelBuffer(B_WIN_MSG, PIXEL_FILL(0));
+    ClearWindowTilemap(B_WIN_MSG);
+    CopyWindowToVram(B_WIN_MSG, COPYWIN_FULL);
+    TcgBattleUi_UpdateBlend();
+    if (sTcgUi.cardOpen)
+        TcgUi_DrawCard();
 }
 
 static struct Pokemon *TcgUi_CardMon(u8 side, u8 slot)
@@ -967,13 +1085,14 @@ static void TcgUi_DestroyArtSprite(void)
     {
         if (gSprites[sTcgUi.artSprite].oam.affineMode & ST_OAM_AFFINE_ON_MASK)
             FreeOamMatrix(gSprites[sTcgUi.artSprite].oam.matrixNum);
-        TcgCardIcon_DestroySprite(sTcgUi.artSprite);
+        TcgCardIcon_DestroyCardArtSprite(sTcgUi.artSprite, sTcgUi.artFrontPic);
     }
     sTcgUi.artSprite = MAX_SPRITES;
     sTcgUi.artCardId = 0;
+    sTcgUi.artFrontPic = FALSE;
 }
 
-static void TcgUi_ScaleArtSprite(u8 spriteId)
+static void TcgUi_ScaleArtSprite(u8 spriteId, u16 scale)
 {
     struct Sprite *sprite = &gSprites[spriteId];
     s16 matrixNum = AllocOamMatrix();
@@ -984,8 +1103,8 @@ static void TcgUi_ScaleArtSprite(u8 spriteId)
         struct ObjAffineSrcData srcData;
         struct OamMatrix matrix;
 
-        srcData.xScale = 0x150;
-        srcData.yScale = 0x150;
+        srcData.xScale = scale;
+        srcData.yScale = scale;
         srcData.rotation = 0;
         ObjAffineSet(&srcData, &matrix, 1, 2);
         gOamMatrices[matrixNum].a = matrix.a;
@@ -1037,7 +1156,7 @@ static void TcgUi_HideCardWindow(u32 windowId)
 {
     FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
     ClearWindowTilemap(windowId);
-    CopyWindowToVram(windowId, COPYWIN_GFX);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
 }
 
 static void TcgUi_SetMessageWindowBottom(bool8 bottom)
@@ -1114,24 +1233,53 @@ static u8 TcgUi_CardActionString(u8 action, const u8 **out)
     return 0;
 }
 
+static u8 TcgUi_CardCostWindowTiles(const struct TcgEnergyCostLayout *layout)
+{
+    u16 px = 6 + layout->width;
+    u8 tiles = (px + 7) / 8;
+
+    if (tiles < 2)
+        tiles = 2;
+    if (tiles > 5)
+        tiles = 5;
+    return tiles;
+}
+
 static void TcgUi_DrawCardCostWindow(u32 winId, const struct TcgCardRow *row)
 {
-    FillWindowPixelBuffer(winId, PIXEL_FILL(1));
+    struct TcgEnergyCostLayout layout;
+    bool8 hasLayout = FALSE;
+
+    ClearWindowTilemap(winId);
     if (row->isPower)
     {
-        TcgAbilityIcon_DrawToWindow(winId, 0, 2);
+        gWindows[winId].window.width = 5;
+        FillWindowPixelBuffer(winId, PIXEL_FILL(1));
+        TcgAbilityIcon_DrawToWindow(winId, 6, 2);
     }
-    else if (row->cost != NULL)
+    else if (row->cost != NULL
+          && TcgEnergyCost_BuildLayoutWithSize(row->cost, FONT_SMALL, 32, FALSE, &layout))
     {
-        struct TcgEnergyCostLayout layout;
-        if (TcgEnergyCost_BuildLayoutWithSize(row->cost, FONT_SMALL, 32, FALSE, &layout))
-            TcgEnergyCost_DrawToWindow(winId, &layout, 0, 1, sTcgCardCostTextColors);
+        hasLayout = TRUE;
+        gWindows[winId].window.width = TcgUi_CardCostWindowTiles(&layout);
+        FillWindowPixelBuffer(winId, PIXEL_FILL(1));
+        TcgEnergyCost_DrawToWindow(winId, &layout, 6, 2, sTcgCardCostTextColors);
     }
+    else
+    {
+        TcgUi_HideCardWindow(winId);
+        return;
+    }
+    // Restore the card's left border columns (the window starts at x=64,
+    // where the panel has its white outer edge at x=0 and dark ring at x=1).
+    FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 0, 1, 16);
+    FillWindowPixelRect(winId, PIXEL_FILL(4), 1, 0, 1, 16);
+    (void)hasLayout;
     PutWindowTilemap(winId);
     CopyWindowToVram(winId, COPYWIN_FULL);
 }
 
-static void TcgUi_DrawCardSmallCostWindow(u32 winId, u8 energyType, u8 count)
+static void TcgUi_DrawCardSmallCostWindow(u32 winId, u8 energyType, u8 count, s16 x, bool8 showPlus20)
 {
     struct TcgAttackCost cost;
     struct TcgEnergyCostLayout layout;
@@ -1146,10 +1294,128 @@ static void TcgUi_DrawCardSmallCostWindow(u32 winId, u8 energyType, u8 count)
         cost.energyCount[i] = 0;
     cost.energyCount[energyType] = count;
     FillWindowPixelBuffer(winId, PIXEL_FILL(1));
-    if (TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL, 32, TRUE, &layout))
-        TcgEnergyCost_DrawToWindow(winId, &layout, 0, -4, sTcgCardCostTextColors);
+    if (winId == TCG_WIN_CARD_RETREAT)
+    {
+        // Normal right border for rows 0..12, then the rounded bottom-right
+        // corner of the card on rows 13..15.
+        FillWindowPixelRect(winId, PIXEL_FILL(3), 23, 0, 1, 13);
+        FillWindowPixelRect(winId, PIXEL_FILL(4), 22, 0, 1, 13);
+        FillWindowPixelRect(winId, PIXEL_FILL(4), 21, 13, 2, 1);
+        FillWindowPixelRect(winId, PIXEL_FILL(3), 23, 13, 1, 1);
+        FillWindowPixelRect(winId, PIXEL_FILL(4), 0, 14, 22, 1);
+        FillWindowPixelRect(winId, PIXEL_FILL(3), 22, 14, 2, 1);
+        FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 15, 23, 1);
+        FillWindowPixelRect(winId, PIXEL_FILL(0), 23, 15, 1, 1);
+    }
+    else
+    {
+        // Normal left border for rows 0..12, then the rounded bottom-left
+        // corner of the card on rows 13..15.
+        FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 0, 1, 13);
+        FillWindowPixelRect(winId, PIXEL_FILL(4), 1, 0, 1, 13);
+        FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 13, 1, 1);
+        FillWindowPixelRect(winId, PIXEL_FILL(4), 1, 13, 2, 1);
+        FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 14, 2, 1);
+        FillWindowPixelRect(winId, PIXEL_FILL(4), 2, 14, 30, 1);
+        FillWindowPixelRect(winId, PIXEL_FILL(0), 0, 15, 1, 1);
+        FillWindowPixelRect(winId, PIXEL_FILL(3), 1, 15, 31, 1);
+    }
+    if (count == 2)
+    {
+        // Reference retreat row shows both 8x8 symbols touching (no gap).
+        cost.energyCount[energyType] = 1;
+        if (TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL, 32, TRUE, &layout))
+        {
+            TcgEnergyCost_DrawToWindow(winId, &layout, x, 0, sTcgCardCostTextColors);
+            TcgEnergyCost_DrawToWindow(winId, &layout, x + 8, 0, sTcgCardCostTextColors);
+        }
+    }
+    else if (TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL, 32, TRUE, &layout))
+        TcgEnergyCost_DrawToWindow(winId, &layout, x, 0, sTcgCardCostTextColors);
+    if (showPlus20)
+        AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 15, 1, 0, 0,
+            sTcgCardCostTextColors, TEXT_SKIP_DRAW, COMPOUND_STRING("+20"));
     PutWindowTilemap(winId);
     CopyWindowToVram(winId, COPYWIN_FULL);
+}
+
+static void TcgUi_DrawCardArtWindow(u32 panel)
+{
+    // Rounded art window matching the reference card: 104x60 rounded frame
+    // at panel (4,19), 102x56 pale interior, rounded corners and the white
+    // bevel line at the bottom edge. (The card panel starts at screen y=8;
+    // the +8 card origin offset puts the frame at screen y=27..86.)
+    FillWindowPixelRect(panel, PIXEL_FILL(2), 5, 19, 102, 1);
+    FillWindowPixelRect(panel, PIXEL_FILL(2), 4, 20, 104, 58);
+    FillWindowPixelRect(panel, PIXEL_FILL(2), 5, 78, 102, 1);
+
+    FillWindowPixelRect(panel, PIXEL_FILL(4), 6, 20, 100, 1);
+    FillWindowPixelRect(panel, PIXEL_FILL(4), 5, 21, 102, 54);
+    FillWindowPixelRect(panel, PIXEL_FILL(4), 6, 75, 100, 1);
+
+    // Bevel: white corner pixels on the dark seam row and a white line below.
+    FillWindowPixelRect(panel, PIXEL_FILL(1), 5, 76, 1, 1);
+    FillWindowPixelRect(panel, PIXEL_FILL(1), 106, 76, 1, 1);
+    FillWindowPixelRect(panel, PIXEL_FILL(1), 6, 77, 100, 1);
+}
+
+static const u8 sText_TcgYes[] = _("Yes");
+static const u8 sText_TcgNo[] = _("No");
+
+static void TcgUi_DrawYesNoWindow(void)
+{
+    if (!sTcgUi.yesNoActive)
+        return;
+    FillWindowPixelBuffer(B_WIN_YESNO, PIXEL_FILL(0));
+    for (u8 i = 0; i < 2; i++)
+    {
+        s16 y = (i == 0) ? 4 : 24;
+        const u8 *label = (i == 0) ? sText_TcgYes : sText_TcgNo;
+        u8 selected = (sTcgUi.yesNoCursor == i);
+        const u8 *colors = sTcgCardButtonText;
+
+        (void)selected;
+        TcgUi_FillRoundedWindow(B_WIN_YESNO, 6, 0, y, 48, 16, 2);
+        TcgUi_FillRoundedWindow(B_WIN_YESNO, 7, 1, y + 1, 46, 14, 1);
+        AddTextPrinterParameterized4(B_WIN_YESNO, FONT_SMALL_NARROW,
+            (48 - GetStringWidth(FONT_SMALL_NARROW, label, 0)) / 2, y + 4, 0, 0,
+            colors, TEXT_SKIP_DRAW, label);
+    }
+    PutWindowTilemap(B_WIN_YESNO);
+    CopyWindowToVram(B_WIN_YESNO, COPYWIN_FULL);
+    if (TcgBattleUi_IsShiftedBattle())
+    {
+        if (sTcgUi.fingerSprite >= MAX_SPRITES || !gSprites[sTcgUi.fingerSprite].inUse)
+            TcgUi_EnsureSprites();
+        if (sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse)
+        {
+            TcgUi_SetFingerTarget(218, sTcgUi.yesNoCursor ? 88 : 68, TRUE);
+            gSprites[sTcgUi.fingerSprite].invisible = FALSE;
+        }
+    }
+}
+
+void TcgBattleUi_DrawYesNoChoice(void)
+{
+    sTcgUi.yesNoActive = TRUE;
+    TcgUi_DrawYesNoWindow();
+}
+
+void TcgBattleUi_SetYesNoCursor(u8 cursorPosition)
+{
+    sTcgUi.yesNoCursor = cursorPosition ? 1 : 0;
+    if (sTcgUi.yesNoActive)
+        TcgUi_DrawYesNoWindow();
+}
+
+void TcgBattleUi_ClearYesNoWindow(void)
+{
+    sTcgUi.yesNoActive = FALSE;
+    if (sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse)
+        gSprites[sTcgUi.fingerSprite].invisible = TRUE;
+    FillWindowPixelBuffer(B_WIN_YESNO, PIXEL_FILL(0));
+    ClearWindowTilemap(B_WIN_YESNO);
+    CopyWindowToVram(B_WIN_YESNO, COPYWIN_FULL);
 }
 
 static void TcgUi_DrawCard(void)
@@ -1166,26 +1432,27 @@ static void TcgUi_DrawCard(void)
     TcgUi_LoadCardViewerPalettes(info);
 
     // Card body: outer white rounded border, 1px dark ring, card body fill.
+    // The panel window starts at screen y=8; y=8 here places the card at
+    // screen y=16..143. Radius 1 on the outer shape gives the 1px rounded
+    // corners of the reference card.
     FillWindowPixelBuffer(panel, PIXEL_FILL(0));
-    TcgUi_FillRoundedWindow(panel, 1, 0, 0, 112, 128, 2);
-    TcgUi_FillRoundedWindow(panel, 2, 1, 1, 110, 126, 1);
-    TcgUi_FillRoundedWindow(panel, 3, 2, 2, 108, 124, 1);
+    TcgUi_FillRoundedWindow(panel, 1, 0, 8, 112, 128, 1);
+    TcgUi_FillRoundedWindow(panel, 2, 1, 9, 110, 126, 1);
+    TcgUi_FillRoundedWindow(panel, 3, 2, 10, 108, 124, 1);
 
-    // Art window: 46px pale grey interior inside a 1px dark frame with the
-    // white/dark bevel along the bottom edge.
-    TcgUi_FillRoundedWindow(panel, 2, 4, 11, 103, 50, 1);
-    FillWindowPixelRect(panel, PIXEL_FILL(4), 5, 12, 101, 46);
-    FillWindowPixelRect(panel, PIXEL_FILL(1), 5, 58, 101, 1);
-    FillWindowPixelRect(panel, PIXEL_FILL(2), 5, 59, 101, 1);
+    // Art window: rounded dark frame, pale interior and the white/dark
+    // bevel along the bottom edge (matches the reference card mockup).
+    TcgUi_DrawCardArtWindow(panel);
 
-    // Header: card name at the left, "HP <max>" at the right.
+    // Header: card name at the left, "HP <max>" right-aligned to x=168.
+    // y=7 (screen line 15) puts the glyph top at screen y=19 like the mockup.
     if (info != NULL && TcgCard_GetName(info) != NULL)
     {
         u8 nameBuf[32];
         u8 *end = StringCopy(nameBuf, TcgCard_GetName(info));
         *end = EOS;
         WrapFontIdToFit(nameBuf, end, FONT_SMALL_NARROW, 60);
-        AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW, 5, 2, 0, 0,
+        AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW, 5, 7, 0, 0,
             sTcgCardTextColors, TEXT_SKIP_DRAW, nameBuf);
     }
     {
@@ -1197,44 +1464,64 @@ static void TcgUi_DrawCard(void)
             ptr = StringCopy(ptr, COMPOUND_STRING("--"));
         *ptr = EOS;
         AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW,
-            107 - GetStringWidth(FONT_SMALL_NARROW, hpBuf, 0), 2, 0, 0,
+            104 - GetStringWidth(FONT_SMALL_NARROW, hpBuf, 0), 7, 0, 0,
             sTcgCardTextColors, TEXT_SKIP_DRAW, hpBuf);
     }
 
-    // Move / Ability rows: cost icons on the left, name in the middle and
-    // damage right-aligned, matching the card mockup.
+    // Move / Ability rows: a single move sits in the lower (reference) row;
+    // two or three rows use the slots above/below it. Cost icons are drawn in
+    // the palette-8 windows, names directly after the costs and damage
+    // right-aligned at x=171.
     for (i = 0; i < rowCount && i < 3; i++)
     {
         const u8 *colors = sTcgCardTextColors;
         u8 nameBuf[32];
         u8 *end;
-        s16 textY = 68 + 16 * i;
-        s16 nameX = 42;
+        u8 slot = (rowCount == 1) ? 1 : (rowCount == 2 ? i + 1 : i);
+        s16 textY = (slot == 0) ? 75 : (slot == 1) ? 91 : 107;
+        struct TcgEnergyCostLayout costLayout;
+        s16 nameScreen = 82;
+        s16 nameX;
+        s16 maxNameWidth;
+
+        if (rows[i].isPower)
+        {
+            nameScreen = 70 + 32 + 3;
+        }
+        else if (rows[i].cost != NULL
+              && TcgEnergyCost_BuildLayoutWithSize(rows[i].cost, FONT_SMALL, 32, FALSE, &costLayout))
+        {
+            s16 winEnd = 64 + TcgUi_CardCostWindowTiles(&costLayout) * 8;
+
+            nameScreen = 70 + costLayout.width + 3;
+            if (nameScreen < winEnd)
+                nameScreen = winEnd;
+        }
+        nameX = nameScreen - 64;
 
         if (sTcgUi.cardMoveMode && sTcgUi.cardFocusKind == 1 && sTcgUi.cardMove == i)
             colors = sTcgCardTextSelected;
+        maxNameWidth = 158 - nameScreen;
+        if (maxNameWidth < 24)
+            maxNameWidth = 24;
         end = StringCopy(nameBuf, rows[i].name != NULL ? rows[i].name : gText_OneDash);
         *end = EOS;
-        WrapFontIdToFit(nameBuf, end, FONT_SMALL_NARROW, 52);
-        AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW, nameX, textY, 0, 0,
+        WrapFontIdToFit(nameBuf, end, FONT_NORMAL, maxNameWidth);
+        AddTextPrinterParameterized4(panel, FONT_NORMAL, nameX, textY, 0, 0,
             colors, TEXT_SKIP_DRAW, nameBuf);
         if (rows[i].damage > 0)
         {
             u8 damageBuf[8];
             u8 *dend = ConvertIntToDecimalStringN(damageBuf, rows[i].damage, STR_CONV_MODE_LEFT_ALIGN, 3);
             *dend = EOS;
-            AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW,
-                108 - GetStringWidth(FONT_SMALL_NARROW, damageBuf, 0), textY, 0, 0,
+            AddTextPrinterParameterized4(panel, FONT_NORMAL,
+                107 - GetStringWidth(FONT_NORMAL, damageBuf, 0), textY, 0, 0,
                 colors, TEXT_SKIP_DRAW, damageBuf);
         }
     }
 
-    // Bottom row: weakness icon + "+20" on the left, retreat cost on the right.
-    if (info != NULL && !TcgCard_IsTrainerLike(info) && info->weaknessType < NUM_ENERGY_TYPES)
-    {
-        AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW, 20, 114, 0, 0,
-            sTcgCardTextColors, TEXT_SKIP_DRAW, COMPOUND_STRING("+20"));
-    }
+    // With no move rows the reference-style bottom strip is empty; weakness
+    // and retreat are drawn by their palette-8 windows below.
 
     // Place the card panel before the overlapping cost/button windows so their
     // tilemap entries are written on top of the panel tiles.
@@ -1243,20 +1530,28 @@ static void TcgUi_DrawCard(void)
 
     for (i = 0; i < 3; i++)
     {
-        if (i < rowCount)
-            TcgUi_DrawCardCostWindow(TCG_WIN_CARD_COST_1 + i, &rows[i]);
+        u8 rowIndex = 0xFF;
+
+        if (rowCount == 1 && i == 1)
+            rowIndex = 0;
+        else if (rowCount == 2 && i >= 1)
+            rowIndex = i - 1;
+        else if (rowCount >= 3 && i < rowCount)
+            rowIndex = i;
+        if (rowIndex != 0xFF)
+            TcgUi_DrawCardCostWindow(TCG_WIN_CARD_COST_1 + i, &rows[rowIndex]);
         else
             TcgUi_HideCardWindow(TCG_WIN_CARD_COST_1 + i);
     }
     if (info != NULL && !TcgCard_IsTrainerLike(info)
      && info->weaknessType < NUM_ENERGY_TYPES)
-        TcgUi_DrawCardSmallCostWindow(TCG_WIN_CARD_WEAK, info->weaknessType, 1);
+        TcgUi_DrawCardSmallCostWindow(TCG_WIN_CARD_WEAK, info->weaknessType, 1, 6, TRUE);
     else
         TcgUi_HideCardWindow(TCG_WIN_CARD_WEAK);
     if (info != NULL && !TcgCard_IsTrainerLike(info) && info->retreatCost > 0)
     {
         u8 retreat = info->retreatCost > 2 ? 2 : info->retreatCost;
-        TcgUi_DrawCardSmallCostWindow(TCG_WIN_CARD_RETREAT, ENERGY_COLORLESS, retreat);
+        TcgUi_DrawCardSmallCostWindow(TCG_WIN_CARD_RETREAT, ENERGY_COLORLESS, retreat, 4, FALSE);
     }
     else
         TcgUi_HideCardWindow(TCG_WIN_CARD_RETREAT);
@@ -1283,7 +1578,7 @@ static void TcgUi_DrawCard(void)
                 colors = sTcgCardButtonSelected;
             FillWindowPixelBuffer(winId, PIXEL_FILL(0));
             TcgUi_FillRoundedWindow(winId, 6, 0, 0, 48, 16, 2);
-            TcgUi_FillRoundedWindow(winId, selected && enabled ? 7 : 5, 1, 1, 46, 14, 1);
+            TcgUi_FillRoundedWindow(winId, enabled ? 7 : 5, 1, 1, 46, 14, 1);
             AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW,
                 (48 - GetStringWidth(FONT_SMALL_NARROW, label, 0)) / 2, 4, 0, 0,
                 colors, TEXT_SKIP_DRAW, label);
@@ -1298,15 +1593,18 @@ static void TcgUi_DrawCard(void)
         if (sTcgUi.artCardId != info->cardId || sTcgUi.artSprite >= MAX_SPRITES
          || !gSprites[sTcgUi.artSprite].inUse)
         {
+            bool8 isFront = !TcgCard_IsTrainerLike(info);
+
             TcgUi_DestroyArtSprite();
-            sTcgUi.artSprite = TcgCardIcon_CreateSprite(info->cardId, 119, 51, 0);
+            sTcgUi.artFrontPic = isFront;
+            sTcgUi.artSprite = TcgCardIcon_CreateCardArtSprite(info->cardId, 120, 56, 0);
             sTcgUi.artCardId = info->cardId;
             if (sTcgUi.artSprite < MAX_SPRITES)
             {
                 gSprites[sTcgUi.artSprite].oam.priority = 0;
-                TcgUi_ScaleArtSprite(sTcgUi.artSprite);
-                gSprites[sTcgUi.artSprite].x = 119;
-                gSprites[sTcgUi.artSprite].y = 51;
+                TcgUi_ScaleArtSprite(sTcgUi.artSprite, isFront ? 0xE0 : 0x200);
+                gSprites[sTcgUi.artSprite].x = 120;
+                gSprites[sTcgUi.artSprite].y = 56;
             }
         }
     }

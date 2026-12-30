@@ -55,6 +55,7 @@
 #include "data.h"
 #include "generational_changes.h"
 #include "move.h"
+#include "tcg_battle_ui.h"
 #include "constants/abilities.h"
 #include "constants/battle_anim.h"
 #include "constants/battle_move_effects.h"
@@ -11595,6 +11596,16 @@ void HandleBattleWindow(u8 xStart, u8 yStart, u8 xEnd, u8 yEnd, u8 flags)
     s32 destY, destX, bgId;
     u16 var = 0;
 
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !(flags & WINDOW_BG1)
+     && xStart == 24 && yStart == 8 && xEnd == 29 && yEnd == 13)
+    {
+        if (flags & WINDOW_CLEAR)
+            TcgBattleUi_ClearYesNoWindow();
+        else
+            TcgBattleUi_DrawYesNoChoice();
+        return;
+    }
+
     for (destY = yStart; destY <= yEnd; destY++)
     {
         for (destX = xStart; destX <= xEnd; destX++)
@@ -11639,6 +11650,11 @@ void HandleBattleWindow(u8 xStart, u8 yStart, u8 xEnd, u8 yEnd, u8 flags)
 void BattleCreateYesNoCursorAt(u8 cursorPosition)
 {
     u16 src[2];
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        TcgBattleUi_SetYesNoCursor(cursorPosition);
+        return;
+    }
     src[0] = 1;
     src[1] = 2;
 
@@ -11649,6 +11665,8 @@ void BattleCreateYesNoCursorAt(u8 cursorPosition)
 void BattleDestroyYesNoCursorAt(u8 cursorPosition)
 {
     u16 src[2];
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        return;
     src[0] = 0x1016;
     src[1] = 0x1016;
 

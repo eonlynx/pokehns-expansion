@@ -9321,19 +9321,22 @@ static void TestTcgBattleUiV2InHost(void)
     char *tcgMessage = ReadSourceFile("src/tcg_message.c");
     char *tcgBenchUi = ReadSourceFile("src/tcg_bench_ui.c");
     char *battleGfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
+    char *battleMessage = ReadSourceFile("src/battle_message.c");
+    char *battleScript = ReadSourceFile("src/battle_script_commands.c");
+    char *tcgCardIcons = ReadSourceFile("src/tcg_card_icons.c");
 
     Check(uiHeader != NULL && ui != NULL && battleInterface != NULL
        && battleAnimMons != NULL && player != NULL && battleBg != NULL
        && battleMain != NULL && battleAnim != NULL && tcgVisual != NULL
        && summary != NULL && tcgMessage != NULL && tcgBenchUi != NULL
-       && battleGfxSfx != NULL,
+       && battleGfxSfx != NULL && battleMessage != NULL && battleScript != NULL && tcgCardIcons != NULL,
           "TCG battle UI v2 sources are readable by the host harness");
 
     if (uiHeader == NULL || ui == NULL || battleInterface == NULL
      || battleAnimMons == NULL || player == NULL || battleBg == NULL
      || battleMain == NULL || battleAnim == NULL || tcgVisual == NULL
      || summary == NULL || tcgMessage == NULL || tcgBenchUi == NULL
-     || battleGfxSfx == NULL)
+     || battleGfxSfx == NULL || battleMessage == NULL || battleScript == NULL || tcgCardIcons == NULL)
         return;
 
     Check(strstr(uiHeader, "#define TCG_BATTLE_UI_SHIFT_Y       18") != NULL
@@ -9378,15 +9381,23 @@ static void TestTcgBattleUiV2InHost(void)
           "rival cards are inspect-only and close back to the board");
 
     Check(strstr(ui, "void TcgBattleUi_UpdateBlend(void)") != NULL
-       && strstr(ui, "BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG0 | BLDCNT_TGT2_BG1 | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3") != NULL
-       && strstr(ui, "BLDALPHA_BLEND(6, 10)") != NULL
+       && strstr(ui, "BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_DARKEN") != NULL
+       && strstr(ui, "SetGpuReg(REG_OFFSET_BLDY, 6);") != NULL
+       && strstr(ui, "void TcgBattleUi_ConfigureMessageWindow(const u8 *text)") != NULL
+       && strstr(ui, "void TcgBattleUi_ClearMessageWindow(void)") != NULL
+       && strstr(ui, "win->window.width = width;") != NULL
+       && strstr(ui, "bool32 TcgBattleUi_GetMessageBoxRect(s16 *left, s16 *top, s16 *right, s16 *bottom)") != NULL
+       && strstr(ui, "TcgUi_MessageWidthTiles") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].tilemapLeft = 1;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].tilemapTop = 8;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].width = 23;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].height = 4;") != NULL
+       && strstr(battleMessage, "printerTemplate.color.background = 0;") != NULL
+       && strstr(tcgMessage, "TcgBattleUi_ConfigureMessageWindow(printedText);") != NULL
+       && strstr(tcgMessage, "TcgBattleUi_ClearMessageWindow();") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0HOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_X);") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0VOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_Y);") != NULL,
-          "TCG message overlay is a translucent 23x4 tile box at the left under the rival healthbox with no BG0 vertical paging");
+          "TCG message overlay uses a BG3 brightness-darkened backdrop, transparent BG0 glyph background, dynamic width and clears cleanly");
 
     Check(strstr(battleBg, "#define TCG_BG_DARK_PAL_BANK 11") != NULL
        && strstr(battleBg, "TcgBattleBg_DarkenColor") != NULL
@@ -9394,10 +9405,10 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleBg, "LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 2 * PLTT_SIZE_4BPP);") != NULL
        && strstr(battleBg, "for (row = 29; row < 32; row++)") != NULL
        && strstr(battleBg, "TCG_BG_BOTTOM_BAND_FIRST_ROW 14") != NULL
-       && strstr(battleBg, "TCG_BG_BOTTOM_BAND_LAST_ROW 17") != NULL
-       && strstr(battleBg, "void TcgBattleBg_ApplyLayout(void)\n{\n    const void *tileset, *tilemap, *palette;") != NULL
+       && strstr(battleBg, "TCG_BG_BOTTOM_BAND_LAST_ROW 18") != NULL
+        && strstr(battleBg, "void TcgBattleBg_ApplyLayout(void)\n{\n    const void *tileset, *tilemap, *palette;") != NULL
        && strstr(battleBg, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))\n        return;\n    sTcgAnimBackdropActive = FALSE;") != NULL,
-          "TCG background expands 18 px above and 30 px below with darkened band palettes for legacy, modern and HNS environments");
+          "TCG background keeps the original 18 px vertical alignment with restored top/bottom band layout");
 
     Check(strstr(battleBg, "// TCG does not use the classic full-screen battle textbox on BG0.") != NULL
        && strstr(battleBg, "FillBgTilemapBufferRect(0, 0, 0, 0, 32, 32, 0);") != NULL
@@ -9432,10 +9443,15 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "sTcgCardBodyColors[NUM_ENERGY_TYPES]") != NULL
        && strstr(ui, "TcgUi_DrawCardCostWindow") != NULL
        && strstr(ui, "TcgUi_DrawCardSmallCostWindow") != NULL
-       && strstr(ui, "TcgUi_ScaleArtSprite(sTcgUi.artSprite);") != NULL
+       && strstr(ui, "TcgUi_ScaleArtSprite(sTcgUi.artSprite, isFront ? 0xE0 : 0x200);") != NULL
+       && strstr(ui, "static void TcgUi_DrawCardArtWindow(u32 panel)") != NULL
+       && strstr(ui, "TcgCardIcon_CreateCardArtSprite(info->cardId, 120, 56, 0)") != NULL
+       && strstr(tcgCardIcons, "u8 TcgCardIcon_CreateCardArtSprite(u16 cardId, s16 x, s16 y, u8 priority)") != NULL
+       && strstr(tcgCardIcons, "picBuffer = Alloc(0x1000);") != NULL
+       && strstr(ui, "TcgUi_DrawCardCostWindow") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapLeft = 8;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].width = 14;") != NULL
-       && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].height = 16;") != NULL
+       && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].height = 17;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_1].tilemapLeft = 23;") != NULL,
           "TCG card viewer draws the blue card mockup with cost icons, scaled art, right-side action buttons and dims the board while open");
 
@@ -9446,6 +9462,15 @@ static void TestTcgBattleUiV2InHost(void)
           "TCG messages shown while the card viewer is open move to the bottom strip");
 
     Check(strstr(battleMain, "SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y + 1));") != NULL
+       && strstr(battleMain, "if (TcgBattleUi_GetMessageBoxRect(&boxLeft, &boxTop, &boxRight, &boxBottom))") != NULL
+       && strstr(battleMain, "(WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR)\n                | (WININ_WIN1_BG_ALL | WININ_WIN1_OBJ)") != NULL
+       && strstr(ui, "BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_DARKEN") != NULL
+       && strstr(ui, "void TcgBattleUi_DrawYesNoChoice(void)") != NULL
+       && strstr(ui, "void TcgBattleUi_SetYesNoCursor(u8 cursorPosition)") != NULL
+       && strstr(ui, "void TcgBattleUi_ClearYesNoWindow(void)") != NULL
+       && strstr(battleScript, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !(flags & WINDOW_BG1)") != NULL
+       && strstr(battleScript, "TcgBattleUi_SetYesNoCursor(cursorPosition);") != NULL
+       && strstr(battleMessage, "TcgBattleUi_DrawYesNoChoice();") != NULL
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleBg_SetAnimBackdrop(TRUE);") != NULL
        && strstr(tcgVisual, "DrawMainBattleBackground();\n    TcgBattleBg_ApplyLayout();") != NULL
        && strstr(tcgVisual, "LoadBattleTextboxAndBackground();\n    TcgBattleBg_ApplyLayout();") != NULL

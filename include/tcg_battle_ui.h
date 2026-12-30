@@ -75,6 +75,13 @@ u8 TcgBattleUi_GetCardViewSide(void);
 u8 TcgBattleUi_GetCardViewSlot(void);
 void TcgBattleUi_LoadCardPalette(void);
 void TcgBattleUi_UpdateBlend(void);
+void TcgBattleUi_ConfigureMessageWindow(const u8 *text);
+void TcgBattleUi_ClearMessageWindow(void);
+bool32 TcgBattleUi_MessageUnderlayNeedsBottomClip(void);
+bool32 TcgBattleUi_GetMessageBoxRect(s16 *left, s16 *top, s16 *right, s16 *bottom);
+void TcgBattleUi_DrawYesNoChoice(void);
+void TcgBattleUi_SetYesNoCursor(u8 cursorPosition);
+void TcgBattleUi_ClearYesNoWindow(void);
 void TcgBattleUi_ShowSelectionCursor(u8 side, u8 slot);
 void TcgBattleUi_HideSelectionCursor(void);
 

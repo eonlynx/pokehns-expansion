@@ -15,6 +15,7 @@
 #include "item.h"
 #include "link.h"
 #include "tcg_message.h"
+#include "tcg_battle_ui.h"
 #include "tcg.h"
 #include "load_save.h"
 #include "menu.h"
@@ -3933,6 +3934,8 @@ u8 BattleGetWindowFillValue(u8 windowId)
 
     if (windowId > B_WIN_OAK_OLD_MAN)
         return PIXEL_FILL(0);
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && windowId == B_WIN_MSG)
+        return PIXEL_FILL(0);
     return textInfo[windowId].fillValue;
 }
 
@@ -3950,8 +3953,15 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
     }
     else
     {
-        FillWindowPixelBuffer(windowId, textInfo[windowId].fillValue);
+        FillWindowPixelBuffer(windowId, (gBattleTypeFlags & BATTLE_TYPE_TCG && windowId == B_WIN_MSG)
+            ? PIXEL_FILL(0) : textInfo[windowId].fillValue);
         copyToVram = TRUE;
+    }
+
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && windowId == B_WIN_YESNO)
+    {
+        TcgBattleUi_DrawYesNoChoice();
+        return;
     }
 
     if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
@@ -3983,6 +3993,8 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
     printerTemplate.letterSpacing = textInfo[windowId].letterSpacing;
     printerTemplate.lineSpacing = textInfo[windowId].lineSpacing;
     printerTemplate.color = textInfo[windowId].color;
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && windowId == B_WIN_MSG)
+        printerTemplate.color.background = 0;
 
     if (B_WIN_MOVE_NAME_1 <= windowId && windowId <= B_WIN_MOVE_NAME_4)
     {

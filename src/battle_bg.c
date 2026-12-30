@@ -1025,7 +1025,7 @@ static u8 GetBattleEnvironmentOverride(void)
 #define TCG_BG_PAL_BACKUP_BASE 2
 #define TCG_BG_TOP_BAND_ROWS_LAST 1
 #define TCG_BG_BOTTOM_BAND_FIRST_ROW 14
-#define TCG_BG_BOTTOM_BAND_LAST_ROW 17
+#define TCG_BG_BOTTOM_BAND_LAST_ROW 18
 
 static EWRAM_DATA bool8 sTcgAnimBackdropActive;
 
@@ -1145,24 +1145,12 @@ void TcgBattleBg_ApplyLayout(void)
                 for (col = 0; col < 32; col++)
                     base[row * 32 + col] = base[firstRow * 32 + col];
 
-        // +18 px top extension: the VBlank scroll pulls BG3VOFS back by 18 px,
-        // so the last map rows hold a copy of the top art row.
+        // Top extension: the VBlank scroll wraps the top rows into view, so
+        // copy the first art row into rows 29..31. The bench bands themselves
+        // are darkened at runtime by the brightness effect in VBlank.
         for (row = 29; row < 32; row++)
             for (col = 0; col < 32; col++)
                 base[row * 32 + col] = base[firstRow * 32 + col];
-
-        // Darkened full-width strips: top rows pulled into view (29..31) plus
-        // rows 0..1 that cover the rest of the 30 px top band, and the bottom
-        // band rows 14..17 (screen y=130..159).
-        for (row = 29; row < 32; row++)
-            for (col = 0; col < 32; col++)
-                TcgBattleBg_DarkenCell(&base[row * 32 + col]);
-        for (row = 0; row <= TCG_BG_TOP_BAND_ROWS_LAST; row++)
-            for (col = 0; col < 32; col++)
-                TcgBattleBg_DarkenCell(&base[row * 32 + col]);
-        for (row = TCG_BG_BOTTOM_BAND_FIRST_ROW; row <= TCG_BG_BOTTOM_BAND_LAST_ROW; row++)
-            for (col = 0; col < 32; col++)
-                TcgBattleBg_DarkenCell(&base[row * 32 + col]);
     }
 }
 
@@ -1230,57 +1218,65 @@ void BattleInitBgsAndWindows(void)
 
         tcgTemplates[B_WIN_ACTION_PROMPT].baseBlock = 0x0300;
         tcgTemplates[B_WIN_ACTION_MENU].baseBlock = 0x0340;
+        tcgTemplates[B_WIN_YESNO].bg = 0;
+        tcgTemplates[B_WIN_YESNO].tilemapLeft = 23;
+        tcgTemplates[B_WIN_YESNO].tilemapTop = 8;
+        tcgTemplates[B_WIN_YESNO].width = 6;
+        tcgTemplates[B_WIN_YESNO].height = 6;
+        tcgTemplates[B_WIN_YESNO].paletteNum = 10;
         tcgTemplates[B_WIN_YESNO].baseBlock = 0x0380;
 
         // Card viewer panel: 112x128 px card at (64, 16), matching the
         // reference card mockup layout.
         tcgTemplates[B_WIN_LEVEL_UP_BOX].bg = 0;
         tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapLeft = 8;
-        tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapTop = 2;
+        tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapTop = 1;
         tcgTemplates[B_WIN_LEVEL_UP_BOX].width = 14;
-        tcgTemplates[B_WIN_LEVEL_UP_BOX].height = 16;
+        tcgTemplates[B_WIN_LEVEL_UP_BOX].height = 17;
         tcgTemplates[B_WIN_LEVEL_UP_BOX].paletteNum = 10;
         tcgTemplates[B_WIN_LEVEL_UP_BOX].baseBlock = 0x0100;
 
         // Row cost windows (energy palette bank 8, tile-aligned on the card).
+        // Their 5-tile width starts at x=64 so cost icons can be placed at
+        // screen x=70 inside the left edge of the card.
         tcgTemplates[B_WIN_PP].bg = 0;
-        tcgTemplates[B_WIN_PP].tilemapLeft = 9;
+        tcgTemplates[B_WIN_PP].tilemapLeft = 8;
         tcgTemplates[B_WIN_PP].tilemapTop = 10;
-        tcgTemplates[B_WIN_PP].width = 4;
+        tcgTemplates[B_WIN_PP].width = 5;
         tcgTemplates[B_WIN_PP].height = 2;
         tcgTemplates[B_WIN_PP].paletteNum = TCG_ENERGY_ICON_PALETTE_BATTLE;
         tcgTemplates[B_WIN_PP].baseBlock = 0x0260;
 
         tcgTemplates[B_WIN_DUMMY].bg = 0;
-        tcgTemplates[B_WIN_DUMMY].tilemapLeft = 9;
+        tcgTemplates[B_WIN_DUMMY].tilemapLeft = 8;
         tcgTemplates[B_WIN_DUMMY].tilemapTop = 12;
-        tcgTemplates[B_WIN_DUMMY].width = 4;
+        tcgTemplates[B_WIN_DUMMY].width = 5;
         tcgTemplates[B_WIN_DUMMY].height = 2;
         tcgTemplates[B_WIN_DUMMY].paletteNum = TCG_ENERGY_ICON_PALETTE_BATTLE;
         tcgTemplates[B_WIN_DUMMY].baseBlock = 0x0270;
 
         tcgTemplates[B_WIN_PP_REMAINING].bg = 0;
-        tcgTemplates[B_WIN_PP_REMAINING].tilemapLeft = 9;
+        tcgTemplates[B_WIN_PP_REMAINING].tilemapLeft = 8;
         tcgTemplates[B_WIN_PP_REMAINING].tilemapTop = 14;
-        tcgTemplates[B_WIN_PP_REMAINING].width = 4;
+        tcgTemplates[B_WIN_PP_REMAINING].width = 5;
         tcgTemplates[B_WIN_PP_REMAINING].height = 2;
         tcgTemplates[B_WIN_PP_REMAINING].paletteNum = TCG_ENERGY_ICON_PALETTE_BATTLE;
         tcgTemplates[B_WIN_PP_REMAINING].baseBlock = 0x0280;
 
         // Weakness and Retreat small-icon windows on the bottom row.
         tcgTemplates[B_WIN_MOVE_TYPE].bg = 0;
-        tcgTemplates[B_WIN_MOVE_TYPE].tilemapLeft = 9;
+        tcgTemplates[B_WIN_MOVE_TYPE].tilemapLeft = 8;
         tcgTemplates[B_WIN_MOVE_TYPE].tilemapTop = 16;
-        tcgTemplates[B_WIN_MOVE_TYPE].width = 3;
-        tcgTemplates[B_WIN_MOVE_TYPE].height = 1;
+        tcgTemplates[B_WIN_MOVE_TYPE].width = 4;
+        tcgTemplates[B_WIN_MOVE_TYPE].height = 2;
         tcgTemplates[B_WIN_MOVE_TYPE].paletteNum = TCG_ENERGY_ICON_PALETTE_BATTLE;
         tcgTemplates[B_WIN_MOVE_TYPE].baseBlock = 0x0290;
 
         tcgTemplates[B_WIN_VS_OPPONENT].bg = 0;
-        tcgTemplates[B_WIN_VS_OPPONENT].tilemapLeft = 17;
+        tcgTemplates[B_WIN_VS_OPPONENT].tilemapLeft = 19;
         tcgTemplates[B_WIN_VS_OPPONENT].tilemapTop = 16;
-        tcgTemplates[B_WIN_VS_OPPONENT].width = 4;
-        tcgTemplates[B_WIN_VS_OPPONENT].height = 1;
+        tcgTemplates[B_WIN_VS_OPPONENT].width = 3;
+        tcgTemplates[B_WIN_VS_OPPONENT].height = 2;
         tcgTemplates[B_WIN_VS_OPPONENT].paletteNum = TCG_ENERGY_ICON_PALETTE_BATTLE;
         tcgTemplates[B_WIN_VS_OPPONENT].baseBlock = 0x02a0;
 
@@ -1377,6 +1373,8 @@ void LoadBattleTextboxAndBackground(void)
         DrawTerrainTypeBattleBackground();
     else
         DrawMainBattleBackground();
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgBattleUi_UpdateBlend();
 }
 
 static void DrawLinkBattleParticipantPokeballs(u8 taskId, u8 multiplayerId, u8 bgId, u8 destX, u8 destY)

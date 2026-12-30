@@ -58,6 +58,35 @@ static const struct SpriteTemplate sTcgItemIconSpriteTemplate =
     .callback = SpriteCallbackDummy,
 };
 
+#define TAG_TCG_CARD_ART_PAL 55380
+
+static const struct OamData sTcgCardArtOamData =
+{
+    .y = 0,
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(64x64),
+    .x = 0,
+    .size = SPRITE_SIZE(64x64),
+    .tileNum = 0,
+    .priority = 0,
+    .paletteNum = 0,
+};
+
+static const struct SpriteFrameImage sTcgCardArtFrame = { NULL, 0x800 };
+
+static const struct SpriteTemplate sTcgCardArtSpriteTemplate =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_NONE,
+    .oam = &sTcgCardArtOamData,
+    .anims = gDummySpriteAnimTable,
+    .images = &sTcgCardArtFrame,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy,
+};
+
 struct TcgPaletteBox
 {
     u16 start;
@@ -989,6 +1018,67 @@ u8 TcgCardIcon_CreateSprite(u16 cardId, s16 x, s16 y, u8 priority)
         }
         gSprites[spriteId].oam.priority = priority;
         return spriteId;
+    }
+}
+
+u8 TcgCardIcon_CreateCardArtSprite(u16 cardId, s16 x, s16 y, u8 priority)
+{
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    u16 species;
+    u8 spriteId, palNum;
+    struct SpritePalette pal;
+    u8 *picBuffer;
+
+    if (info == NULL)
+        return MAX_SPRITES;
+    if (TcgCard_IsTrainerLike(info))
+        return TcgCardIcon_CreateSprite(cardId, x, y, priority);
+
+    species = SanitizeSpeciesId(info->species);
+    FreeSpritePaletteByTag(TAG_TCG_CARD_ART_PAL);
+    pal.data = gSpeciesInfo[species].palette;
+    pal.tag = TAG_TCG_CARD_ART_PAL;
+    if (pal.data == NULL || LoadSpritePalette(&pal) == 0xFF)
+        return MAX_SPRITES;
+    palNum = IndexOfSpritePaletteTag(TAG_TCG_CARD_ART_PAL);
+    if (palNum == 0xFF)
+        return MAX_SPRITES;
+
+    spriteId = CreateSpriteUnchecked(&sTcgCardArtSpriteTemplate, x, y, priority);
+    if (spriteId >= MAX_SPRITES)
+    {
+        FreeSpritePaletteByTag(TAG_TCG_CARD_ART_PAL);
+        return MAX_SPRITES;
+    }
+    gSprites[spriteId].oam.paletteNum = palNum;
+    gSprites[spriteId].oam.priority = priority;
+
+    // Animated front pics decompress to two 64x64 frames (0x1000 bytes);
+    // the first 0x800 bytes are the frame we display on the card.
+    picBuffer = Alloc(0x1000);
+    if (picBuffer == NULL)
+    {
+        DestroySprite(&gSprites[spriteId]);
+        FreeSpritePaletteByTag(TAG_TCG_CARD_ART_PAL);
+        return MAX_SPRITES;
+    }
+    HandleLoadSpecialPokePic(TRUE, picBuffer, species, 0);
+    CpuCopy32(picBuffer, (void *)OBJ_VRAM0 + gSprites[spriteId].oam.tileNum * TILE_SIZE_4BPP, 0x800);
+    Free(picBuffer);
+    return spriteId;
+}
+
+void TcgCardIcon_DestroyCardArtSprite(u8 spriteId, bool8 isFrontPic)
+{
+    if (isFrontPic)
+    {
+        if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse)
+            DestroySprite(&gSprites[spriteId]);
+        FreeSpritePaletteByTag(TAG_TCG_CARD_ART_PAL);
+    }
+    else
+    {
+        TcgCardIcon_DestroySprite(spriteId);
     }
 }
 
