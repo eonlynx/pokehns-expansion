@@ -9487,11 +9487,12 @@ static void TestTcgBattleUiV2InHost(void)
           "TCG move-selection finger points at the attack row just left of the damage number and glides on per-frame ComfyAnim springs like the reference cursor");
 
     Check(strstr(ui, "static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)") != NULL
-       && strstr(ui, "*x = gSprites[spriteId].x;\n            *y = gSprites[spriteId].y - 8;") != NULL
+       && strstr(ui, "*x = gSprites[spriteId].x;\n            *y = gSprites[spriteId].y - 20;") != NULL
        && strstr(ui, "*y = TcgUi_SideIsPlayer(side)\n            ? TCG_UI_BOTTOM_SLOT_Y - 16\n            : TCG_UI_TOP_SLOT_Y - 5;") != NULL
        && strstr(ui, "*y = TCG_UI_BOTTOM_SLOT_Y - 16;") != NULL
-       && strstr(ui, "if (!TcgUi_ActiveSpriteTarget(side, &x, &y))") != NULL,
-          "TCG board cursor anchors hover above bench/HAND/END TURN slots like the reference and target the active Pokemon battle sprites instead of their healthboxes");
+       && strstr(ui, "if (!TcgUi_ActiveSpriteTarget(side, &x, &y))") != NULL
+       && strstr(ui, "sprite->vFlip = (y < TCG_UI_TOP_SLOT_Y) ? TRUE : FALSE;") != NULL,
+          "TCG board cursor anchors hover above bench/HAND/END TURN slots like the reference, flip vertically on the top strip and target the active Pokemon battle sprites instead of their healthboxes");
 
     Check(strstr(player, "if (TcgBattleUi_IsCardOpen() && TcgBattleUi_GetCardFocusKind() == 0)") != NULL
        && strstr(player, "// B on the attack list returns the pointer to the right-side\n            // action menu; only B there cancels/closes the card.") != NULL

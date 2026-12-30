@@ -464,6 +464,10 @@ static void TcgUi_SetFingerTarget(s16 x, s16 y, bool8 snap)
 
         TcgUi_SetFingerSpring(sprite, 0, x, snap);
         TcgUi_SetFingerSpring(sprite, 1, y, snap);
+        // Top-strip targets (rival Bench slots and END TURN) use the same
+        // reversed pose as the storage system's top buttons: the hand flips
+        // vertically so it points down at the option from above.
+        sprite->vFlip = (y < TCG_UI_TOP_SLOT_Y) ? TRUE : FALSE;
         if (snap || sprite->data[0] >= NUM_COMFY_ANIMS
          || sprite->data[1] >= NUM_COMFY_ANIMS)
         {
@@ -578,10 +582,11 @@ static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)
          && !gSprites[spriteId].invisible)
         {
             // Battle mon sprites store their centre in x/y. Anchor the hand
-            // 8 px above the centre so it rests on the command's upper half
-            // (same hover offset as the reference cursor over the actives).
+            // 20 px above the centre so it hovers over the active Pok�mon
+            // instead of covering its sprite (reference: player main y=92,
+            // opponent main y=45 relative to their sprite centres).
             *x = gSprites[spriteId].x;
-            *y = gSprites[spriteId].y - 8;
+            *y = gSprites[spriteId].y - 20;
             return TRUE;
         }
     }
