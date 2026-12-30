@@ -6159,9 +6159,8 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(tcgMessage, "bool8 waitForInput, bool8 forceManual)") != NULL
            && strstr(tcgMessage, "sTcgCurrentMessage.waitForInput, sTcgCurrentMessage.waitForInput);") != NULL
            && strstr(tcgMessage, "printedText[len++] = CHAR_PROMPT_CLEAR;") != NULL
-           && strstr(tcgMessage, "static void TcgUi_End(void)\n{\n    // Only a queue/fallback owner that opened the UI overlay may close it.") != NULL
-           && strstr(tcgMessage, "if (!sTcgUiSuspended)\n        return;\n    gBattle_BG0_X = sTcgUiSavedBg0X;") != NULL
-           && strstr(tcgMessage, "if (!wasSuspended && (gBattleTypeFlags & BATTLE_TYPE_TCG))\n            TcgBattleUi_ClearMessageWindow();") != NULL
+           && strstr(tcgMessage, "static void TcgUi_EndInternal(bool8 keepMessage)\n{\n    // Only a queue/fallback owner that opened the UI overlay may close it.") != NULL
+           && strstr(tcgMessage, "if (!wasSuspended && (gBattleTypeFlags & BATTLE_TYPE_TCG))\n            TcgBattleUi_HoldMessageWindow();") != NULL
            && strstr(tcgMessage, "printedText[0] = EXT_CTRL_CODE_BEGIN;\n        printedText[1] = EXT_CTRL_CODE_BACKGROUND;\n        printedText[2] = 0;\n        printedText[3] = EXT_CTRL_CODE_BEGIN;\n        printedText[4] = EXT_CTRL_CODE_ACCENT;\n        printedText[5] = 0;") != NULL
            && strstr(tcgMessage, "TcgBattleUi_RestoreCardViewerPalettes();") != NULL
            && strstr(tcgMessage, "static bool32 TcgMessage_IsFallbackPrinting(void)") != NULL
@@ -9488,7 +9487,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "static void TcgUi_InitFingerComfyAnims(u8 spriteId)") != NULL
        && strstr(ui, "sprite->data[0] = CreateComfyAnim_Spring(&cfg);\n\n    InitComfyAnimConfig_Spring(&cfg);") != NULL
        && strstr(ui, "sprite->x = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[0]]);\n    if (sprite->data[1] < NUM_COMFY_ANIMS)\n        sprite->y = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[1]]);") != NULL
-       && strstr(battleMain, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        AdvanceComfyAnimations();") != NULL,
+       && strstr(battleMain, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        TcgBattleUi_TickMessageWindow();\n        AdvanceComfyAnimations();\n    }") != NULL,
           "TCG move-selection finger points at the attack row just left of the damage number and glides on per-frame ComfyAnim springs like the reference cursor");
 
     Check(strstr(ui, "static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)") != NULL
@@ -9519,11 +9518,24 @@ static void TestTcgBattleUiV2InHost(void)
           "B on the attack list returns the pointer to the right-side action menu while B there closes the card, and closing glides the pointer back to the board focus");
 
     Check(strstr(ui, "static void TcgUi_SetMessageWindowBottom(bool8 bottom)") != NULL
-       && strstr(ui, "win->window.tilemapTop = bottom ? 18 : 8;") != NULL
+       && strstr(ui, "win->window.tilemapTop = bottom ? 18 : 7;") != NULL
        && strstr(ui, "win->window.height = bottom ? 2 : 4;") != NULL
        && strstr(ui, "TcgUi_SetMessageWindowBottom(TRUE);") != NULL
        && strstr(ui, "TcgUi_SetMessageWindowBottom(FALSE);") != NULL,
           "TCG messages shown while the card viewer is open move to the two-tile strip below the card (y=144..159) without cutting the card");
+
+    Check(strstr(ui, "void TcgBattleUi_HoldMessageWindow(void)") != NULL
+       && strstr(ui, "void TcgBattleUi_TickMessageWindow(void)") != NULL
+       && strstr(ui, "sTcgUi.msgClearPending = TRUE;") != NULL
+       && strstr(ui, "#define TCG_UI_MSG_CLEAR_GRACE_FRAMES 12") != NULL
+       && strstr(tcgMessage, "TcgUi_EndInternal(TRUE);") != NULL
+       && strstr(tcgMessage, "TcgBattleUi_HoldMessageWindow();") != NULL
+       && strstr(battleMain, "TcgBattleUi_TickMessageWindow();\n        AdvanceComfyAnimations();") != NULL
+       && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    TcgUi_EnsureSprites();") != NULL
+       && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    sTcgUi.cardOpen = TRUE;") != NULL
+       && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    sTcgUi.selectionCursorActive = TRUE;") != NULL
+       && strstr(ui, "sTcgUi.msgClearPending = FALSE;\n    sTcgUi.msgClearDelay = 0;\n    win = &gWindows[B_WIN_MSG];") != NULL,
+          "TCG message resets hold the current textbox/backdrop until the next message replaces it, while interactive returns flush it immediately and the per-frame tick clears it if nothing replaces it");
 
     Check(strstr(battleMain, "SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y + 1));") != NULL
        && strstr(battleMain, "if (TcgBattleUi_GetMessageBoxRect(&boxLeft, &boxTop, &boxRight, &boxBottom))") != NULL

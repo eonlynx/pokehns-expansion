@@ -3296,7 +3296,10 @@ static void BattleMainCB1(void)
     // Advance the TCG cursor's ComfyAnim springs once per frame so every
     // D-pad move glides through intermediate positions like the reference.
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        TcgBattleUi_TickMessageWindow();
         AdvanceComfyAnimations();
+    }
     gBattleMainFunc();
     for (enum BattlerId battler = 0; battler < gBattlersCount; battler++)
         gBattlerControllerFuncs[battler](battler);

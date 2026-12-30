@@ -244,6 +244,7 @@ void TcgMessage_LogState(u32 tag)
 #endif
 static void TcgUi_Begin(u8 windowId);
 static void TcgUi_End(void);
+static void TcgUi_EndInternal(bool8 keepMessage);
 static void TcgMessage_TouchProgress(void);
 
 static void TcgMessage_Copy(u8 *dest, const u8 *src)
@@ -492,13 +493,12 @@ static void TcgUi_Begin(u8 windowId)
     gBattle_BG0_Y = 0;
 }
 
-static void TcgUi_End(void)
+static void TcgUi_EndInternal(bool8 keepMessage)
 {
     // Only a queue/fallback owner that opened the UI overlay may close it.
     // Persistent prompt messages (Show + Yes/No, e.g. the wild encounter
     // confirm) keep sTcgUiSuspended FALSE so the prompt stays on screen until
-    // the caller answers it and calls TcgMessage_Reset(), which clears the
-    // window explicitly in TcgMessage_ResetInternal.
+    // the caller answers it and calls TcgMessage_Reset().
     if (!sTcgUiSuspended)
         return;
     gBattle_BG0_X = sTcgUiSavedBg0X;
@@ -506,7 +506,17 @@ static void TcgUi_End(void)
     sTcgUiSuspended = FALSE;
     TcgUi_RestoreBattlePalettes();
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
-        TcgBattleUi_ClearMessageWindow();
+    {
+        if (keepMessage)
+            TcgBattleUi_HoldMessageWindow();
+        else
+            TcgBattleUi_ClearMessageWindow();
+    }
+}
+
+static void TcgUi_End(void)
+{
+    TcgUi_EndInternal(FALSE);
 }
 
 static void TcgMessage_ResetInternal(bool8 restoreBattleUi)
@@ -540,14 +550,17 @@ static void TcgMessage_ResetInternal(bool8 restoreBattleUi)
         bool8 wasSuspended = sTcgUiSuspended;
 
         TcgStatus_FlushPendingIcons();
-        TcgUi_End();
+        TcgUi_EndInternal(TRUE);
         DeactivateAllTextPrinters();
         TcgUi_RestoreBattlePalettes();
-        // Explicit resets (prompt answered/cancelled) must always clear the
-        // textbox, including persistent Show prompts that never suspended
-        // the UI overlay. Queue-owned messages were already cleared by end.
+        // A reset usually hands over to a follow-up message (wild escape,
+        // End Turn narration, promotion, ...). Keep the current textbox and
+        // darkened backdrop on screen until that message replaces them
+        // instead of flashing an empty frame; interactive returns flush it
+        // immediately (OpenBoard/OpenCard/selection) and the frame tick clears
+        // it if nothing replaces it.
         if (!wasSuspended && (gBattleTypeFlags & BATTLE_TYPE_TCG))
-            TcgBattleUi_ClearMessageWindow();
+            TcgBattleUi_HoldMessageWindow();
     }
     else
     {

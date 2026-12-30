@@ -209,6 +209,8 @@ static EWRAM_DATA struct
     u8 msgRectTop;
     u8 msgRectRight;
     u8 msgRectBottom;
+    bool8 msgClearPending;
+    u8 msgClearDelay;
     u8 yesNoCursor;
     bool8 yesNoActive;
 } sTcgUi;
@@ -696,6 +698,8 @@ void TcgBattleUi_Reset(void)
     sTcgUi.msgRectTop = 0;
     sTcgUi.msgRectRight = 0;
     sTcgUi.msgRectBottom = 0;
+    sTcgUi.msgClearPending = FALSE;
+    sTcgUi.msgClearDelay = 0;
     sTcgUi.yesNoActive = FALSE;
     sTcgUi.yesNoCursor = 0;
 }
@@ -704,6 +708,9 @@ void TcgBattleUi_OpenBoard(void)
 {
     if (!TcgBattleUi_IsShiftedBattle())
         return;
+    // Returning to the interactive board retires any held message immediately
+    // so stale prompt text never sits over the fresh cursor.
+    TcgBattleUi_FlushPendingMessageClear();
     TcgUi_EnsureSprites();
     sTcgUi.boardActive = TRUE;
     sTcgUi.selectionCursorActive = FALSE;
@@ -1035,6 +1042,9 @@ bool32 TcgBattleUi_MessageUnderlayNeedsBottomClip(void)
 // inheriting the old FONT_NORMAL textbox padding.
 #define TCG_UI_MSG_INK_TOP 5
 #define TCG_UI_MSG_UNDERLAY_PAD 2
+// Keep a reset message box on screen briefly so the next message can replace
+// it in the same frame instead of flashing an empty backdrop.
+#define TCG_UI_MSG_CLEAR_GRACE_FRAMES 12
 
 bool32 TcgBattleUi_GetMessageBoxRect(s16 *left, s16 *top, s16 *right, s16 *bottom)
 {
@@ -1110,6 +1120,10 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
 
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || B_WIN_MSG >= WINDOWS_MAX)
         return;
+    // A new message replaces the held one directly; never let the deferred
+    // clear erase it afterwards.
+    sTcgUi.msgClearPending = FALSE;
+    sTcgUi.msgClearDelay = 0;
     win = &gWindows[B_WIN_MSG];
     sTcgUi.msgUnderlayBottom = sTcgUi.cardOpen ? TRUE : FALSE;
     // TCG battle messages all use the compact small font, both the centered
@@ -1163,6 +1177,8 @@ void TcgBattleUi_ClearMessageWindow(void)
 {
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || B_WIN_MSG >= WINDOWS_MAX)
         return;
+    sTcgUi.msgClearPending = FALSE;
+    sTcgUi.msgClearDelay = 0;
     DeactivateTextPrinterOnWindow(B_WIN_MSG);
     sTcgUi.msgUnderlayActive = FALSE;
     ClearWindowTilemap(B_WIN_MSG);
@@ -1171,6 +1187,35 @@ void TcgBattleUi_ClearMessageWindow(void)
         TcgUi_DrawCard();
     else
         CopyBgTilemapBufferToVram(0);
+}
+
+void TcgBattleUi_HoldMessageWindow(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+    if (!sTcgUi.msgUnderlayActive)
+        return;
+    // Latch the pending clear while leaving the window and darkened backdrop
+    // untouched, so a message queued/printed by the next state replaces it
+    // without any blank frame in between.
+    sTcgUi.msgClearPending = TRUE;
+    sTcgUi.msgClearDelay = TCG_UI_MSG_CLEAR_GRACE_FRAMES;
+}
+
+void TcgBattleUi_FlushPendingMessageClear(void)
+{
+    if (sTcgUi.msgClearPending)
+        TcgBattleUi_ClearMessageWindow();
+}
+
+void TcgBattleUi_TickMessageWindow(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || !sTcgUi.msgClearPending)
+        return;
+    if (sTcgUi.msgClearDelay > 0)
+        sTcgUi.msgClearDelay--;
+    if (sTcgUi.msgClearDelay == 0)
+        TcgBattleUi_ClearMessageWindow();
 }
 
 static struct Pokemon *TcgUi_CardMon(u8 side, u8 slot)
@@ -1375,11 +1420,11 @@ static void TcgUi_SetMessageWindowBottom(bool8 bottom)
     win = &gWindows[B_WIN_MSG];
     if (bottom && win->window.tilemapTop == 18)
         return;
-    if (!bottom && win->window.tilemapTop == 8)
+    if (!bottom && win->window.tilemapTop == 7)
         return;
     ClearWindowTilemap(B_WIN_MSG);
     win->window.tilemapLeft = 1;
-    win->window.tilemapTop = bottom ? 18 : 8;
+    win->window.tilemapTop = bottom ? 18 : 7;
     win->window.width = 23;
     win->window.height = bottom ? 2 : 4;
     CopyWindowToVram(B_WIN_MSG, COPYWIN_MAP);
@@ -1890,6 +1935,9 @@ static void TcgUi_DrawCard(void)
 
 void TcgBattleUi_OpenCard(u8 side, u8 slot)
 {
+    // Opening a card is an interactive return too: drop any message still
+    // being held for a next-message replacement.
+    TcgBattleUi_FlushPendingMessageClear();
     sTcgUi.cardOpen = TRUE;
     sTcgUi.cardSide = side;
     sTcgUi.cardSlot = slot;
@@ -2055,6 +2103,7 @@ u8 TcgBattleUi_GetCardViewSlot(void)
 
 void TcgBattleUi_ShowSelectionCursor(u8 side, u8 slot)
 {
+    TcgBattleUi_FlushPendingMessageClear();
     sTcgUi.selectionCursorActive = TRUE;
     sTcgUi.selectionCursorSide = side;
     sTcgUi.selectionCursorSlot = slot;
