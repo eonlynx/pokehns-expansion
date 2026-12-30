@@ -4101,6 +4101,14 @@ static void DoBattleIntro(void)
         if (!IsBattlerMarkedForControllerExec(GetBattlerAtPosition(B_POSITION_PLAYER_LEFT)))
         {
             if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+             && !gTcgBattleState.firstTurnAnnounced)
+            {
+                // Reveal both Bench rows right after "takes the first turn!"
+                // in wild and trainer battles alike.
+                gTcgBattleState.firstTurnAnnounced = TRUE;
+                UpdateTcgBenchHealthboxes();
+            }
+            if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
              && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
              && gTcgBattleState.firstTurnFirstPlayer)
             {

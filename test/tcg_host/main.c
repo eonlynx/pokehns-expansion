@@ -2538,7 +2538,7 @@ static void TestTcgPlayerController3DInHost(void)
         Check(strstr(battleInterface, "void TcgBench_SetGroupPriority(u8 priority)") != NULL
            && strstr(battleInterface, "void TcgBench_RestoreGroupPriority(void)") != NULL
            && strstr(battleInterface, "bool32 TcgBench_IsVisible(u8 side)") != NULL
-           && strstr(battleInterface, "return (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0;") != NULL
+           && strstr(battleInterface, "return gTcgBattleState.firstTurnAnnounced;") != NULL
            && strstr(battleInterface, "void UpdateTcgBenchHealthboxes(void)") != NULL,
               "battle interface implements the bench priority, visibility and healthbox hooks");
     }
@@ -9547,6 +9547,8 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(tcgMessage, "TcgUi_EndInternal(TRUE);") != NULL
        && strstr(tcgMessage, "TcgBattleUi_HoldMessageWindow();") != NULL
        && strstr(battleMain, "TcgBattleUi_TickMessageWindow();\n        AdvanceComfyAnimations();") != NULL
+       && strstr(battleMain, "gTcgBattleState.firstTurnAnnounced = TRUE;\n                UpdateTcgBenchHealthboxes();") != NULL
+       && strstr(battleInterface, "return gTcgBattleState.firstTurnAnnounced;") != NULL
        && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    TcgUi_EnsureSprites();") != NULL
        && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    sTcgUi.cardOpen = TRUE;") != NULL
        && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    sTcgUi.selectionCursorActive = TRUE;") != NULL

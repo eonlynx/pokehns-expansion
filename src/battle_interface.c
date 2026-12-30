@@ -1725,11 +1725,12 @@ bool32 TcgBench_IsVisible(u8 side)
 {
     (void)side;
 
-    // TCG benches are part of the board and must be visible from the very
-    // first battle frame (wild and trainer battles alike). The vanilla party
-    // tray is not drawn in TCG, and the active/opponent reveal is tracked
-    // independently from the bench containers.
-    return (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0;
+    // Both wild and trainer TCG battles reveal the top/bottom Bench slots
+    // only after the "takes the first turn!" intro line has finished, keeping
+    // the intro screen clean and the timing identical for both battle types.
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return FALSE;
+    return gTcgBattleState.firstTurnAnnounced;
 }
 
 void UpdateTcgBenchHealthboxes(void)

@@ -905,8 +905,7 @@ void TcgBattleUi_Refresh(void)
     TcgUi_EnsureState();
     TcgBattleUi_FlushCardDraw();
 
-    visible = TcgBench_IsVisible(B_SIDE_PLAYER) || TcgBench_IsVisible(B_SIDE_OPPONENT)
-        || gTcgBattleState.phase == TCG_PHASE_BATTLE;
+    visible = TcgBench_IsVisible(B_SIDE_PLAYER);
     if (!sTcgUi.initialized || sTcgUi.slotSprites[0] >= MAX_SPRITES
      || !gSprites[sTcgUi.slotSprites[0]].inUse
      || sTcgUi.handSprite >= MAX_SPRITES || !gSprites[sTcgUi.handSprite].inUse
