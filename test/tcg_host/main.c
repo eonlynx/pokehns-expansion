@@ -9555,7 +9555,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "if (!sTcgUi.msgClearPending)\n        TcgUi_SetMessageWindowBottom(FALSE);") != NULL,
           "TCG message resets hold the current textbox/backdrop until the next message replaces it, while interactive returns flush it immediately and the per-frame tick clears it if nothing replaces it");
 
-    Check(strstr(battleMain, "SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y + 1));") != NULL
+    Check(strstr(battleMain, "SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y));") != NULL
        && strstr(battleMain, "if (TcgBattleUi_GetMessageBoxRect(&boxLeft, &boxTop, &boxRight, &boxBottom))") != NULL
        && strstr(battleMain, "(WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR)\n                | (WININ_WIN1_BG_ALL | WININ_WIN1_OBJ)") != NULL
        && strstr(ui, "BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_DARKEN") != NULL

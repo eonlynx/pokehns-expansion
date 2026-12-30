@@ -2301,7 +2301,7 @@ void VBlankCB_Battle(void)
     // TCG shifts the background down with the arena scene while the expanded
     // environment map is active. Temporary move backgrounds keep the raw offset.
     if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleBg_IsAnimBackdropActive())
-        SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y + 1));
+        SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y));
     else
         SetGpuReg(REG_OFFSET_BG3VOFS, gBattle_BG3_Y);
     SetGpuReg(REG_OFFSET_WIN0H, gBattle_WIN0H);
