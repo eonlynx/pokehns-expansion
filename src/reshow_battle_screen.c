@@ -259,6 +259,13 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
         ClearBattleBgCntBaseBlocks();
         if (gBattleTypeFlags & BATTLE_TYPE_TCG)
         {
+            // Flush the freshly created/rebuilt sprites to OAM before the
+            // software fade copies its palettes to PLTT. The old menu OAM
+            // would otherwise be visible for one frame under the battle
+            // palette (the garbled tiles when returning from Deck).
+            AnimateSprites();
+            BuildOamBuffer();
+            LoadOam();
             // The hardware fade drives BLDCNT/BLDY, which belong to the TCG
             // backdrop; a software fade keeps the bench shadows active with no
             // one-frame blink when the fade finishes.
@@ -357,7 +364,12 @@ static void CB2_ReshowBlankBattleScreenAfterMenu(void)
         SetVBlankCallback(VBlankCB_Battle);
         ClearBattleBgCntBaseBlocks();
         if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        {
+            AnimateSprites();
+            BuildOamBuffer();
+            LoadOam();
             BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);
+        }
         else
             BeginHardwarePaletteFade(0xFF, 0, 0x10, 0, 1);
         gPaletteFade.bufferTransferDisabled = 0;

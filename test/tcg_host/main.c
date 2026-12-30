@@ -9623,6 +9623,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "// Keep backdropActive/backdropFade, focus and the finger anchors across") != NULL
        && strstr(reshow, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n         && gTcgBattleState.phase == TCG_PHASE_BATTLE)\n        {\n            // Return from Hand/Deck/Bag/Summary: rebuild the bench and board\n            // UI before fading in so the cursor and slot cards are already on\n            // screen during the transition instead of popping after ~0.5 s.\n            UpdateTcgBenchHealthboxes();\n            TcgBattleUi_OpenBoard();\n        }") != NULL
        && strstr(reshow, "BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);") != NULL
+       && strstr(reshow, "AnimateSprites();\n            BuildOamBuffer();\n            LoadOam();") != NULL
        && strstr(reshow, "BeginHardwarePaletteFade(0xFF, 0, 0x10, 0, 1);") != NULL
        && strstr(reshow, "ReshowTcgStateIsNoop") != NULL
        && strstr(ui, "if (sTcgUi.boardActive)\n    {\n        // The board was already restored during the reshow") != NULL,
