@@ -9403,9 +9403,8 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].width = 23;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].height = 4;") != NULL
        && strstr(battleMessage, "printerTemplate.color.background = 0;\n        printerTemplate.color.accent = 0;") != NULL
-       && strstr(battleMessage, "if (TcgBattleUi_MessageUnderlayNeedsBottomClip())\n        {\n            // Bottom card-view strip is only two tiles tall: the notice is") != NULL
-       && strstr(battleMessage, "printerTemplate.fontId = FONT_SMALL_NARROW;\n            printerTemplate.y = 1;\n            printerTemplate.currentY = 1;") != NULL
-       && strstr(ui, "sTcgUi.msgUnderlayBottom ? FONT_SMALL_NARROW : FONT_NORMAL,\n        sTcgUi.msgUnderlayBottom ? 29 : 23);") != NULL
+       && strstr(battleMessage, "printerTemplate.fontId = FONT_SMALL_NARROW;") == NULL
+       && strstr(ui, "width = TcgUi_MessageWidthTiles(text,\n        FONT_NORMAL,\n        sTcgUi.msgUnderlayBottom ? 29 : 23);") != NULL
        && strstr(tcgMessage, "if (bottomCardMsg && c == CHAR_NEWLINE)\n                c = CHAR_SPACE;") != NULL
        && strstr(player, "TcgBattleUi_CloseCard();\n            task = CreateTask(Task_TcgPlayerAttachEnergyThenFight, 1);") != NULL
        && strstr(ui, "win->window.height = sTcgUi.msgUnderlayBottom ? 2 : 4;") != NULL
@@ -9487,12 +9486,26 @@ static void TestTcgBattleUiV2InHost(void)
           "TCG move-selection finger points at the attack row just left of the damage number and glides on per-frame ComfyAnim springs like the reference cursor");
 
     Check(strstr(ui, "static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)") != NULL
-       && strstr(ui, "*x = gSprites[spriteId].x;\n            *y = gSprites[spriteId].y - 20;") != NULL
-       && strstr(ui, "*y = TcgUi_SideIsPlayer(side)\n            ? TCG_UI_BOTTOM_SLOT_Y - 16\n            : TCG_UI_TOP_SLOT_Y - 5;") != NULL
+       && strstr(ui, "*x = gSprites[spriteId].x;\n            *y = gSprites[spriteId].y - 40;") != NULL
+       && strstr(ui, "*y = TcgUi_SideIsPlayer(side)\n            ? TCG_UI_BOTTOM_SLOT_Y - 16\n            : TCG_UI_TOP_SLOT_Y - 1;") != NULL
        && strstr(ui, "*y = TCG_UI_BOTTOM_SLOT_Y - 16;") != NULL
-       && strstr(ui, "if (!TcgUi_ActiveSpriteTarget(side, &x, &y))") != NULL
+       && strstr(ui, "static void TcgUi_FieldSlotPosition(u8 side, u8 slot, s16 *x, s16 *y)") != NULL
+       && strstr(ui, "TcgUi_FieldSlotPosition(side, slot, &x, &y);") != NULL
        && strstr(ui, "sprite->vFlip = (y < TCG_UI_TOP_SLOT_Y) ? TRUE : FALSE;") != NULL,
-          "TCG board cursor anchors hover above bench/HAND/END TURN slots like the reference, flip vertically on the top strip and target the active Pokemon battle sprites instead of their healthboxes");
+          "TCG board cursor anchors hover above bench/HAND/END TURN slots like the reference, flip vertically on the top strip and target the active Pokemon battle sprites high above the 64x64 battler box instead of their healthboxes");
+
+    Check(strstr(ui, "slots are focusable too so the finger can visit them; confirming an") != NULL
+       && strstr(ui, "return TRUE;\n    }\n    if (slot == 0)\n        return TcgUi_SlotHasPokemon(side, 0);\n    if (Tcg_IsWildBattle())\n        return slot <= 2;\n    return gTcgBattleState.opponentActiveRevealed;") != NULL
+       && strstr(player, "// Empty/knocked-out bench slots stay focusable for the finger\n                // cursor, but confirming them only plays the error beep.") != NULL
+       && strstr(player, "GetMonData(mon, MON_DATA_SPECIES) == SPECIES_NONE\n                 || GetMonData(mon, MON_DATA_HP) == 0)\n                {\n                    PlaySE(SE_FAILURE);\n                    return;\n                }") != NULL,
+          "TCG empty bench slots stay selectable by the finger cursor and confirming them only plays the failure beep");
+
+    Check(strstr(player, "TcgBenchUi_HideSelection();\n    TcgBenchUi_HideActionCursor();\n\n    if (slot == 0)\n    {\n        u8 battler = (side == B_SIDE_PLAYER) ? B_BATTLER_0 : B_BATTLER_1;") != NULL
+       && strstr(player, "// Selection indicator is the finger cursor only; never blink the Active\n    // sprite or bench icons.\n    gTcgBattleState.fieldTargetBlinkState = 0;\n    sTcgFieldBlinkTimer = 0;\n    TcgBattleUi_Refresh();") != NULL
+       && strstr(ui, "else if (sTcgUi.selectionCursorActive)\n        {\n            s16 x, y;\n\n            TcgUi_FieldSlotPosition(sTcgUi.selectionCursorSide,\n                sTcgUi.selectionCursorSlot, &x, &y);") != NULL
+       && strstr(ui, "spriteId = gBattleStruct->trainerSlideSpriteIds[battler];") != NULL
+       && strstr(ui, "&& !sTcgUi.yesNoActive && !sTcgUi.selectionCursorActive;") != NULL,
+          "TCG field selection uses the finger cursor (including the opening trainer backsprite) instead of blinking sprites or bench icons");
 
     Check(strstr(player, "if (TcgBattleUi_IsCardOpen() && TcgBattleUi_GetCardFocusKind() == 0)") != NULL
        && strstr(player, "// B on the attack list returns the pointer to the right-side\n            // action menu; only B there cancels/closes the card.") != NULL

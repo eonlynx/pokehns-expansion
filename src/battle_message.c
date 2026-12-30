@@ -4000,16 +4000,6 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
         // the darkened backdrop behind the text to show through.
         printerTemplate.color.background = 0;
         printerTemplate.color.accent = 0;
-        if (TcgBattleUi_MessageUnderlayNeedsBottomClip())
-        {
-            // Bottom card-view strip is only two tiles tall: the notice is
-            // flattened to one wide line (newlines become spaces in
-            // TcgMessage_PrintInternal) and drawn with the compact 8 px font,
-            // vertically centred in the strip with y=1.
-            printerTemplate.fontId = FONT_SMALL_NARROW;
-            printerTemplate.y = 1;
-            printerTemplate.currentY = 1;
-        }
     }
 
     if (B_WIN_MOVE_NAME_1 <= windowId && windowId <= B_WIN_MOVE_NAME_4)

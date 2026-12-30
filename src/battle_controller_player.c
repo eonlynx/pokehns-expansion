@@ -1797,6 +1797,8 @@ static bool8 TcgPlayer_StartPowerTargetSelection(enum BattlerId battler, u8 slot
 
     TryToHideMoveInfoWindow();
     PlaySE(SE_SELECT);
+    TcgBattleUi_CloseCard();
+    TcgBattleUi_CloseBoard();
     sTcgFieldSelectAction = TCG_FIELD_ACTION_POWER_TARGET;
     sTcgFieldSelectCard = GetMonCardId(&gParties[B_TRAINER_PLAYER][slot]);
     sTcgMainActionMenu = FALSE;
@@ -2292,22 +2294,16 @@ static void TcgFieldSelection_ShowEvolveError(u8 slot, u16 cardId)
 
 static void TcgFieldSelection_RefreshCursor(u8 side, u8 slot)
 {
-    if (slot >= 1 && slot <= 3)
-    {
-        TcgBenchUi_HideActionCursor();
-        TcgBenchUi_SetSelection(side, slot);
-        TcgBattleUi_ShowSelectionCursor(side, slot);
-        return;
-    }
-
+    // Field selection uses the same finger cursor as the main board: no
+    // bench arrow, no blinking sprites. The hand hovers over the focused
+    // Active sprite (or bench slot) and glides between options.
     TcgBenchUi_HideSelection();
+    TcgBenchUi_HideActionCursor();
+
     if (slot == 0)
     {
-        TcgBattleUi_ShowSelectionCursor(side, slot);
         u8 battler = (side == B_SIDE_PLAYER) ? B_BATTLER_0 : B_BATTLER_1;
 
-        // Active slots never use the bench arrow. Their indicator is the
-        // blink handled by Task_HandleFieldSelection().
         if (sTcgFieldSelectAction == TCG_FIELD_ACTION_SETUP_ACTIVE
          && side == B_SIDE_PLAYER
          && !gTcgBattleState.activeMonPlaced)
@@ -2316,11 +2312,13 @@ static void TcgFieldSelection_RefreshCursor(u8 side, u8 slot)
 
             if (trainerId < MAX_SPRITES && gSprites[trainerId].inUse)
                 gSprites[trainerId].invisible = FALSE;
-            return;
         }
-
-        Tcg_SetBattlerSpriteInvisible(battler, FALSE);
+        else
+        {
+            Tcg_SetBattlerSpriteInvisible(battler, FALSE);
+        }
     }
+    TcgBattleUi_ShowSelectionCursor(side, slot);
 }
 
 static bool8 TcgPlayer_BenchSlotAlive(u8 slot)
@@ -2420,6 +2418,8 @@ bool8 TcgPlayer_StartRetreatSelection(enum BattlerId battler)
 
     TryToHideMoveInfoWindow();
     PlaySE(SE_SELECT);
+    TcgBattleUi_CloseCard();
+    TcgBattleUi_CloseBoard();
     sTcgFieldSelectAction = TCG_FIELD_ACTION_RETREAT;
     sTcgFieldSelectCard = 0;
     sTcgMainActionMenu = FALSE;
@@ -2463,6 +2463,8 @@ bool8 TcgPlayer_StartFaintPromotionSelection(void)
     if (slot == 0xFF)
         return FALSE;
 
+    TcgBattleUi_CloseCard();
+    TcgBattleUi_CloseBoard();
     sTcgFieldSelectAction = TCG_FIELD_ACTION_PROMOTE_ACTIVE;
     sTcgFieldSelectCard = 0;
     sTcgMainActionMenu = FALSE;
@@ -2503,6 +2505,8 @@ bool8 TcgPlayer_StartBenchSniperSelection(void)
     if (slot == 0xFF)
         return FALSE;
 
+    TcgBattleUi_CloseCard();
+    TcgBattleUi_CloseBoard();
     sTcgFieldSelectAction = TCG_FIELD_ACTION_BENCH_SNIPER;
     sTcgFieldSelectCard = 0;
     sTcgMainActionMenu = FALSE;
@@ -2539,6 +2543,8 @@ static void TcgFieldSelection_StartPending(enum BattlerId battler)
     if (action == TCG_FIELD_ACTION_NONE || cardId == 0)
         return;
 
+    TcgBattleUi_CloseCard();
+    TcgBattleUi_CloseBoard();
     sTcgFieldSelectAction = action;
     sTcgFieldSelectCard = cardId;
     info = GetTcgCardInfo(cardId);
@@ -2803,6 +2809,12 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
     u8 side = gTcgBattleState.selectedFieldSide;
     u8 slot = gTcgBattleState.selectedFieldSlot;
 
+    // Selection indicator is the finger cursor only; never blink the Active
+    // sprite or bench icons.
+    gTcgBattleState.fieldTargetBlinkState = 0;
+    sTcgFieldBlinkTimer = 0;
+    TcgBattleUi_Refresh();
+
     if (TcgMessage_IsBusy())
         return;
 
@@ -2822,28 +2834,6 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
 
     if (sTcgFieldPromptNeedsRefresh)
         TcgFieldSelection_ShowStaticPrompt();
-
-    if (++sTcgFieldBlinkTimer >= 16)
-    {
-        sTcgFieldBlinkTimer = 0;
-        gTcgBattleState.fieldTargetBlinkState ^= 1;
-        if (slot == 0)
-        {
-            if (sTcgFieldSelectAction == TCG_FIELD_ACTION_SETUP_ACTIVE
-             && side == B_SIDE_PLAYER
-             && !gTcgBattleState.activeMonPlaced)
-                Tcg_SetTrainerSpriteInvisible(B_BATTLER_0, gTcgBattleState.fieldTargetBlinkState);
-            else
-            {
-                u8 bId = (side == B_SIDE_PLAYER) ? B_BATTLER_0 : B_BATTLER_1;
-                Tcg_SetBattlerSpriteInvisible(bId, gTcgBattleState.fieldTargetBlinkState);
-            }
-        }
-        else
-        {
-            UpdateTcgBenchHealthboxes();
-        }
-    }
 
     if (JOY_NEW(B_BUTTON))
     {
@@ -3567,6 +3557,8 @@ static void InitFieldSelection(enum BattlerId battler)
 
     PlaySE(SE_SELECT);
     ActionSelectionDestroyCursorAt(gActionSelectionCursor[battler]);
+    TcgBattleUi_CloseCard();
+    TcgBattleUi_CloseBoard();
 
     gTcgBattleState.selectedFieldSide = B_SIDE_PLAYER;
     gTcgBattleState.selectedFieldSlot = 0;
@@ -3577,6 +3569,7 @@ static void InitFieldSelection(enum BattlerId battler)
     sTcgMainActionMenu = FALSE;
     StringCopy(sTcgFieldPrompt, TCG_TEXT_SELECT_PKMN);
     TcgFieldSelection_ShowStaticPrompt();
+    TcgFieldSelection_RefreshCursor(B_SIDE_PLAYER, 0);
     gBattlerControllerFuncs[battler] = Task_HandleFieldSelection;
 }
 
@@ -4673,6 +4666,22 @@ static void TcgHandleInputChooseAction(enum BattlerId battler)
                 TcgBattleUi_CloseBoard();
                 TcgPlayer_UseWildShortcut(battler, target.slot);
                 return;
+            }
+            {
+                enum BattleTrainer trainer = (target.side == B_SIDE_PLAYER)
+                    ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A;
+                struct Pokemon *mon = (target.slot < PARTY_SIZE)
+                    ? &gParties[trainer][target.slot] : NULL;
+
+                // Empty/knocked-out bench slots stay focusable for the finger
+                // cursor, but confirming them only plays the error beep.
+                if (mon == NULL
+                 || GetMonData(mon, MON_DATA_SPECIES) == SPECIES_NONE
+                 || GetMonData(mon, MON_DATA_HP) == 0)
+                {
+                    PlaySE(SE_FAILURE);
+                    return;
+                }
             }
             PlaySE(SE_SELECT);
             gTcgBattleState.selectedFieldSide = target.side;

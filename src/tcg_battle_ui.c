@@ -475,7 +475,7 @@ static void TcgUi_SetFingerTarget(s16 x, s16 y, bool8 snap)
             sprite->y = y;
         }
         sprite->invisible = !sTcgUi.boardActive && !sTcgUi.cardOpen
-            && !sTcgUi.yesNoActive;
+            && !sTcgUi.yesNoActive && !sTcgUi.selectionCursorActive;
     }
 }
 
@@ -555,18 +555,20 @@ static bool8 TcgUi_IsTargetFocusable(u8 kind, u8 side, u8 slot)
     if (side == B_SIDE_PLAYER)
     {
         // The active slot is always focusable even when empty/not placed yet so
-        // the player can receive the existing "No Active" message.
+        // the player can receive the existing "No Active" message. Empty bench
+        // slots are focusable too so the finger can visit them; confirming an
+        // empty slot just plays the failure beep.
         if (slot == 0)
             return (gTcgBattleState.phase != TCG_PHASE_INTRO)
                 || gTcgBattleState.opponentActiveRevealed
                 || gTcgBattleState.opponentOpeningTurnActive;
-        return TcgUi_SlotHasPokemon(side, slot);
+        return TRUE;
     }
     if (slot == 0)
         return TcgUi_SlotHasPokemon(side, 0);
     if (Tcg_IsWildBattle())
-        return slot <= 2 && TcgUi_SlotHasPokemon(side, slot);
-    return TcgUi_SlotHasPokemon(side, slot);
+        return slot <= 2;
+    return gTcgBattleState.opponentActiveRevealed;
 }
 
 static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)
@@ -578,6 +580,14 @@ static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)
     {
         u8 spriteId = gBattlerSpriteIds[battler];
 
+        // Before the opening Active is placed the player has no battler mon
+        // sprite; the trainer backsprite stands in for it. Use that sprite as
+        // the active anchor so the finger points at it instead of blinking.
+        if ((spriteId >= MAX_SPRITES || !gSprites[spriteId].inUse
+          || gSprites[spriteId].invisible)
+         && side == B_SIDE_PLAYER && gBattleStruct != NULL)
+            spriteId = gBattleStruct->trainerSlideSpriteIds[battler];
+
         if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse
          && !gSprites[spriteId].invisible)
         {
@@ -586,11 +596,44 @@ static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)
             // instead of covering its sprite (reference: player main y=92,
             // opponent main y=45 relative to their sprite centres).
             *x = gSprites[spriteId].x;
-            *y = gSprites[spriteId].y - 20;
+            *y = gSprites[spriteId].y - 40;
             return TRUE;
         }
     }
     return FALSE;
+}
+
+static void TcgUi_FieldSlotPosition(u8 side, u8 slot, s16 *x, s16 *y)
+{
+    if (slot == 0)
+    {
+        // Active Pokemon focus targets the battle sprite itself (or the
+        // opening trainer backsprite) rather than the healthbox; fall back to
+        // the old anchor only while both sprites are hidden.
+        if (TcgUi_ActiveSpriteTarget(side, x, y))
+            return;
+        if (side == B_SIDE_PLAYER)
+        {
+            *x = 176;
+            *y = 110;
+        }
+        else
+        {
+            *x = 64;
+            *y = 52;
+        }
+    }
+    else
+    {
+        // Board slots use the reference hover anchors: top strip targets sit
+        // just above the card centre, bottom strip targets sit at the card's
+        // top edge, so the hand hovers above the target instead of hanging
+        // inside its lower half.
+        *x = TcgBattleUi_GetBenchSlotCenterX(side, slot);
+        *y = TcgUi_SideIsPlayer(side)
+            ? TCG_UI_BOTTOM_SLOT_Y - 16
+            : TCG_UI_TOP_SLOT_Y - 1;
+    }
 }
 
 static void TcgUi_TargetPosition(u8 kind, u8 side, u8 slot, s16 *x, s16 *y)
@@ -603,7 +646,7 @@ static void TcgUi_TargetPosition(u8 kind, u8 side, u8 slot, s16 *x, s16 *y)
     else if (kind == TCG_UI_TARGET_END_TURN)
     {
         *x = TCG_UI_END_TURN_X;
-        *y = TCG_UI_TOP_SLOT_Y - 5;
+        *y = TCG_UI_TOP_SLOT_Y - 1;
     }
     else if (slot == 0)
     {
@@ -632,7 +675,7 @@ static void TcgUi_TargetPosition(u8 kind, u8 side, u8 slot, s16 *x, s16 *y)
         *x = TcgBattleUi_GetBenchSlotCenterX(side, slot);
         *y = TcgUi_SideIsPlayer(side)
             ? TCG_UI_BOTTOM_SLOT_Y - 16
-            : TCG_UI_TOP_SLOT_Y - 5;
+            : TCG_UI_TOP_SLOT_Y - 1;
     }
 }
 
@@ -931,10 +974,12 @@ void TcgBattleUi_Refresh(void)
         }
         else if (sTcgUi.selectionCursorActive)
         {
+            s16 x, y;
+
+            TcgUi_FieldSlotPosition(sTcgUi.selectionCursorSide,
+                sTcgUi.selectionCursorSlot, &x, &y);
             gSprites[sTcgUi.fingerSprite].invisible = FALSE;
-            TcgUi_SetFingerTarget(
-                TcgBattleUi_GetBenchSlotCenterX(sTcgUi.selectionCursorSide, sTcgUi.selectionCursorSlot),
-                TcgBattleUi_GetBenchSlotCenterY(sTcgUi.selectionCursorSide), FALSE);
+            TcgUi_SetFingerTarget(x, y, FALSE);
         }
         else
         {
@@ -1079,10 +1124,11 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
     sTcgUi.msgUnderlayBottom = sTcgUi.cardOpen ? TRUE : FALSE;
     // With the card viewer open the message moves to the 16 px strip below
     // the card (y=144..159) so it never cuts the card's bottom row off. The
-    // card-view notice is rendered as a single wide line in the compact 8 px
-    // font and may span up to the full 29-tile screen width.
+    // card-view notice is flattened to a single wide line (see
+    // TcgMessage_PrintInternal) and keeps the same FONT_NORMAL size as the
+    // central-left messages, spanning up to the full 29-tile screen width.
     width = TcgUi_MessageWidthTiles(text,
-        sTcgUi.msgUnderlayBottom ? FONT_SMALL_NARROW : FONT_NORMAL,
+        FONT_NORMAL,
         sTcgUi.msgUnderlayBottom ? 29 : 23);
     sTcgUi.msgBoxLeft = 1;
     sTcgUi.msgBoxTop = sTcgUi.msgUnderlayBottom ? 18 : 8;
@@ -1970,25 +2016,13 @@ void TcgBattleUi_ShowSelectionCursor(u8 side, u8 slot)
     sTcgUi.selectionCursorActive = TRUE;
     sTcgUi.selectionCursorSide = side;
     sTcgUi.selectionCursorSlot = slot;
+    if (sTcgUi.fingerSprite >= MAX_SPRITES || !gSprites[sTcgUi.fingerSprite].inUse)
+        TcgUi_EnsureSprites();
     if (sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse && !sTcgUi.cardOpen && !sTcgUi.boardActive)
     {
         s16 x, y;
 
-        if (slot == 0)
-        {
-            if (!TcgUi_ActiveSpriteTarget(side, &x, &y))
-            {
-                x = (side == B_SIDE_PLAYER) ? 176 : 64;
-                y = (side == B_SIDE_PLAYER) ? 110 : 52;
-            }
-        }
-        else
-        {
-            x = TcgBattleUi_GetBenchSlotCenterX(side, slot);
-            y = TcgUi_SideIsPlayer(side)
-                ? TCG_UI_BOTTOM_SLOT_Y - 16
-                : TCG_UI_TOP_SLOT_Y - 5;
-        }
+        TcgUi_FieldSlotPosition(side, slot, &x, &y);
         gSprites[sTcgUi.fingerSprite].invisible = FALSE;
         TcgUi_SetFingerTarget(x, y, FALSE);
     }
