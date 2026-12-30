@@ -467,7 +467,7 @@ static void TcgUi_SetFingerTarget(s16 x, s16 y, bool8 snap)
         // Top-strip targets (rival Bench slots and END TURN) use the same
         // reversed pose as the storage system's top buttons: the hand flips
         // vertically so it points down at the option from above.
-        sprite->vFlip = (y < TCG_UI_TOP_SLOT_Y) ? TRUE : FALSE;
+        sprite->vFlip = (y <= TCG_UI_TOP_SLOT_Y + 5) ? TRUE : FALSE;
         if (snap || sprite->data[0] >= NUM_COMFY_ANIMS
          || sprite->data[1] >= NUM_COMFY_ANIMS)
         {
@@ -573,43 +573,27 @@ static bool8 TcgUi_IsTargetFocusable(u8 kind, u8 side, u8 slot)
 
 static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)
 {
-    enum BattlerId battler = GetBattlerAtPosition(
-        (side == B_SIDE_PLAYER) ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT);
-
-    if (battler < gBattlersCount && battler < MAX_BATTLERS_COUNT)
+    // Fixed anchors over the two active battle-sprite positions. Using the
+    // slot anchors (not the species-specific sprite centre) keeps the cursor
+    // at the same height for the opening trainer backsprite, small sprites
+    // and the largest 64x64 battler sprites.
+    if (side == B_SIDE_PLAYER)
     {
-        u8 spriteId = gBattlerSpriteIds[battler];
-
-        // Before the opening Active is placed the player has no battler mon
-        // sprite; the trainer backsprite stands in for it. Use that sprite as
-        // the active anchor so the finger points at it instead of blinking.
-        if ((spriteId >= MAX_SPRITES || !gSprites[spriteId].inUse
-          || gSprites[spriteId].invisible)
-         && side == B_SIDE_PLAYER && gBattleStruct != NULL)
-            spriteId = gBattleStruct->trainerSlideSpriteIds[battler];
-
-        if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse
-         && !gSprites[spriteId].invisible)
-        {
-            // Battle mon sprites store their centre in x/y. Anchor the hand
-            // 20 px above the centre so it hovers over the active Pok�mon
-            // instead of covering its sprite (reference: player main y=92,
-            // opponent main y=45 relative to their sprite centres).
-            *x = gSprites[spriteId].x;
-            *y = gSprites[spriteId].y - 40;
-            return TRUE;
-        }
+        *x = 72;
+        *y = 74;
     }
-    return FALSE;
+    else
+    {
+        *x = 176;
+        *y = 26;
+    }
+    return TRUE;
 }
 
 static void TcgUi_FieldSlotPosition(u8 side, u8 slot, s16 *x, s16 *y)
 {
     if (slot == 0)
     {
-        // Active Pokemon focus targets the battle sprite itself (or the
-        // opening trainer backsprite) rather than the healthbox; fall back to
-        // the old anchor only while both sprites are hidden.
         if (TcgUi_ActiveSpriteTarget(side, x, y))
             return;
         if (side == B_SIDE_PLAYER)
@@ -626,13 +610,12 @@ static void TcgUi_FieldSlotPosition(u8 side, u8 slot, s16 *x, s16 *y)
     else
     {
         // Board slots use the reference hover anchors: top strip targets sit
-        // just above the card centre, bottom strip targets sit at the card's
-        // top edge, so the hand hovers above the target instead of hanging
-        // inside its lower half.
+        // lower inside the card (flipped hand) and bottom strip targets sit
+        // at the card's top edge.
         *x = TcgBattleUi_GetBenchSlotCenterX(side, slot);
         *y = TcgUi_SideIsPlayer(side)
             ? TCG_UI_BOTTOM_SLOT_Y - 16
-            : TCG_UI_TOP_SLOT_Y - 1;
+            : TCG_UI_TOP_SLOT_Y + 5;
     }
 }
 
@@ -646,36 +629,11 @@ static void TcgUi_TargetPosition(u8 kind, u8 side, u8 slot, s16 *x, s16 *y)
     else if (kind == TCG_UI_TARGET_END_TURN)
     {
         *x = TCG_UI_END_TURN_X;
-        *y = TCG_UI_TOP_SLOT_Y - 1;
-    }
-    else if (slot == 0)
-    {
-        // Active Pokémon focus targets the battle sprite itself (not the
-        // healthbox); fall back to the old anchor only while the sprite is
-        // hidden.
-        if (TcgUi_ActiveSpriteTarget(side, x, y))
-            return;
-        if (side == B_SIDE_PLAYER)
-        {
-            *x = 176;
-            *y = 110;
-        }
-        else
-        {
-            *x = 64;
-            *y = 52;
-        }
+        *y = TCG_UI_TOP_SLOT_Y + 5;
     }
     else
     {
-        // Board slots use the reference hover anchors: top strip targets sit
-        // just above the card centre, bottom strip targets sit at the card's
-        // top edge, so the hand hovers above the target instead of hanging
-        // inside its lower half.
-        *x = TcgBattleUi_GetBenchSlotCenterX(side, slot);
-        *y = TcgUi_SideIsPlayer(side)
-            ? TCG_UI_BOTTOM_SLOT_Y - 16
-            : TCG_UI_TOP_SLOT_Y - 1;
+        TcgUi_FieldSlotPosition(side, slot, x, y);
     }
 }
 
@@ -1122,13 +1080,12 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
         return;
     win = &gWindows[B_WIN_MSG];
     sTcgUi.msgUnderlayBottom = sTcgUi.cardOpen ? TRUE : FALSE;
-    // With the card viewer open the message moves to the 16 px strip below
-    // the card (y=144..159) so it never cuts the card's bottom row off. The
-    // card-view notice is flattened to a single wide line (see
-    // TcgMessage_PrintInternal) and keeps the same FONT_NORMAL size as the
-    // central-left messages, spanning up to the full 29-tile screen width.
+    // TCG battle messages all use the compact small font, both the centered
+    // message window and the single-line notice under the card viewer. The
+    // card-view notice is flattened to one wide line (see
+    // TcgMessage_PrintInternal) and may span up to 29 tiles.
     width = TcgUi_MessageWidthTiles(text,
-        FONT_NORMAL,
+        FONT_SMALL_NARROW,
         sTcgUi.msgUnderlayBottom ? 29 : 23);
     sTcgUi.msgBoxLeft = 1;
     sTcgUi.msgBoxTop = sTcgUi.msgUnderlayBottom ? 18 : 8;
