@@ -45,6 +45,8 @@
 #define TAG_TCG_UI_ENERGY_PAL    0xD8B2
 #define TAG_TCG_UI_BALL_WINDOW   0xD8A7
 #define TAG_TCG_UI_BALL_ICON     0xD8B3
+#define TAG_TCG_UI_ACTION_SNAP(i) (0xD8B4 + (i))
+#define TAG_TCG_UI_ACTION_SNAP_PAL 0xD8B7
 
 // Backdrop darkening (BLDY) reaches full strength over a few frames so the
 // benches and message box fade from light to dark instead of popping in.
@@ -65,9 +67,11 @@
 // by 8 px (one tile) so the two-line description fits in the bottom strip.
 // The Play/Attach/Retreat action buttons stay at their fixed right-side rows.
 #define TCG_UI_CARD_RAISE_PX     8
+#define TCG_UI_CARD_RAISE_FRAMES 8
 #define TCG_UI_CARD_HINT_TOP     15
 #define TCG_UI_CARD_HINT_WIDTH   8
 #define TCG_UI_CARD_HINT_HEIGHT  3
+#define TCG_UI_CARD_HINT_RIGHT_X 62
 
 static const u8 sTcgUiSlotGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_slot_top.4bpp");
 static const u8 sTcgUiSlotBottomGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_slot_bottom.4bpp");
@@ -131,6 +135,24 @@ static const struct OamData sTcgUiEnergyOam =
     .size = SPRITE_SIZE(16x16),
     .priority = 1,
 };
+
+static const struct OamData sTcgUiActionSnapLeftOam =
+{
+    .shape = SPRITE_SHAPE(32x16),
+    .size = SPRITE_SIZE(32x16),
+    .priority = 0,
+};
+
+static const struct OamData sTcgUiActionSnapRightOam =
+{
+    .shape = SPRITE_SHAPE(16x16),
+    .size = SPRITE_SIZE(16x16),
+    .priority = 0,
+};
+
+// Scratch buffer used while snapshotting one 48x16 action button to OBJ VRAM
+// during the Move Info slide. Kept in IWRAM so EWRAM stays untouched.
+static u8 sTcgActionSnapTiles[12 * 32];
 
 static const struct SpriteTemplate sTcgUiSlotTemplate =
 {
@@ -265,6 +287,15 @@ static EWRAM_DATA struct
     u16 artCardId;
     bool8 artFrontPic;
     u8 cardActionEnabledMask;
+    bool8 cardRaiseUp;
+    bool8 cardRaiseAnimating;
+    s16 cardRaiseAnim;
+    s16 cardRaiseFrom;
+    s16 cardRaiseTo;
+    u8 cardRaiseFrame;
+    u8 cardSnapSprites[6];
+    u8 cardSnapshotCount;
+    u8 cardSnapshotSheets;
     u8 selectionCursorActive;
     u8 selectionCursorSide;
     u8 selectionCursorSlot;
@@ -290,13 +321,19 @@ static EWRAM_DATA bool8 sTcgUiStateReady;
 
 static s16 TcgUi_CardRaisePx(void)
 {
-    return sTcgUi.cardMoveInfoOpen ? TCG_UI_CARD_RAISE_PX : 0;
+    return sTcgUi.cardRaiseAnim;
 }
 
 static u8 TcgUi_CardRaiseTiles(void)
 {
-    return sTcgUi.cardMoveInfoOpen ? (TCG_UI_CARD_RAISE_PX / 8) : 0;
+    return sTcgUi.cardRaiseUp ? (TCG_UI_CARD_RAISE_PX / 8) : 0;
 }
+
+static void TcgUi_DestroyActionSnapshots(void);
+static void TcgUi_CancelCardRaiseState(void);
+static void TcgUi_FinishCardRaiseAnimation(void);
+static void TcgUi_TickCardRaise(void);
+static void TcgUi_ClearMoveInfoWindow(void);
 
 static void TcgUi_ResetMessageWindowBottomGeometry(void)
 {
@@ -349,6 +386,16 @@ static void TcgUi_EnsureState(void)
     sTcgUi.artCardId = 0;
     sTcgUi.artFrontPic = FALSE;
     sTcgUi.cardMoveInfoOpen = FALSE;
+    sTcgUi.cardRaiseUp = FALSE;
+    sTcgUi.cardRaiseAnimating = FALSE;
+    sTcgUi.cardRaiseAnim = 0;
+    sTcgUi.cardRaiseFrom = 0;
+    sTcgUi.cardRaiseTo = 0;
+    sTcgUi.cardRaiseFrame = 0;
+    for (i = 0; i < 6; i++)
+        sTcgUi.cardSnapSprites[i] = MAX_SPRITES;
+    sTcgUi.cardSnapshotCount = 0;
+    sTcgUi.cardSnapshotSheets = 0;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
@@ -838,6 +885,7 @@ static void TcgUi_SetDefaultFocus(void)
 void TcgBattleUi_Reset(void)
 {
     TcgUi_EnsureState();
+    TcgUi_CancelCardRaiseState();
     sTcgClassicCaptureEpilogue = FALSE;
     sTcgBagMenuPending = FALSE;
     if (sTcgUi.initialized || sTcgUi.fingerSprite != MAX_SPRITES
@@ -857,6 +905,14 @@ void TcgBattleUi_Reset(void)
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardMoveMode = FALSE;
     sTcgUi.cardMoveInfoOpen = FALSE;
+    sTcgUi.cardRaiseUp = FALSE;
+    sTcgUi.cardRaiseAnimating = FALSE;
+    sTcgUi.cardRaiseAnim = 0;
+    sTcgUi.cardRaiseFrom = 0;
+    sTcgUi.cardRaiseTo = 0;
+    sTcgUi.cardRaiseFrame = 0;
+    sTcgUi.cardSnapshotCount = 0;
+    sTcgUi.cardSnapshotSheets = 0;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
@@ -895,6 +951,7 @@ void TcgBattleUi_Reset(void)
 void TcgBattleUi_ResetForMenu(void)
 {
     TcgUi_EnsureState();
+    TcgUi_CancelCardRaiseState();
     if (sTcgUi.initialized || sTcgUi.fingerSprite != MAX_SPRITES
      || sTcgUi.handSprite != MAX_SPRITES || sTcgUi.slotSprites[0] != MAX_SPRITES)
         TcgUi_FreeResources();
@@ -905,6 +962,14 @@ void TcgBattleUi_ResetForMenu(void)
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardMoveMode = FALSE;
     sTcgUi.cardMoveInfoOpen = FALSE;
+    sTcgUi.cardRaiseUp = FALSE;
+    sTcgUi.cardRaiseAnimating = FALSE;
+    sTcgUi.cardRaiseAnim = 0;
+    sTcgUi.cardRaiseFrom = 0;
+    sTcgUi.cardRaiseTo = 0;
+    sTcgUi.cardRaiseFrame = 0;
+    sTcgUi.cardSnapshotCount = 0;
+    sTcgUi.cardSnapshotSheets = 0;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
@@ -1610,8 +1675,8 @@ static const u8 sText_ActionPlay[] = _("Play");
 static const u8 sText_ActionAttach[] = _("Attach");
 static const u8 sText_ActionRetreat[] = _("Retreat");
 static const u8 sText_ActionView[] = _("View");
-static const u8 sText_CardHintInfoA[] = _("INFO {A_BUTTON}");
-static const u8 sText_CardHintMoveInfoStart[] = _("MOVE INFO{START_BUTTON}");
+static const u8 sText_CardHintInfoA[] = _("USE {A_BUTTON}");
+static const u8 sText_CardHintMoveInfoStart[] = _("INFO {START_BUTTON}");
 // Palette 0 keeps the TCG battle textbox colors (white glyph, dark shadow)
 // and the keypad icon indices 1/2 loaded for {A_BUTTON}/{START_BUTTON}.
 static const u8 sTcgMoveInfoTextColors[3] = {0, 1, 6};
@@ -1719,7 +1784,11 @@ u8 TcgBattleUi_GetMessageTextX(void)
 
 s16 TcgBattleUi_GetCardSlideVOFS(void)
 {
-    return sTcgUi.cardSlideVOFS;
+    s16 vofs = sTcgUi.cardSlideVOFS;
+
+    if (sTcgUi.cardRaiseUp)
+        vofs += sTcgUi.cardRaiseAnim - TCG_UI_CARD_RAISE_PX;
+    return vofs;
 }
 
 static void TcgUi_FinishCardSlide(void)
@@ -1925,8 +1994,8 @@ void TcgBattleUi_ClearMessageWindow(void)
         return;
     if (sTcgUi.msgUnderlayMoveInfo)
     {
+        TcgUi_CancelCardRaiseState();
         sTcgUi.msgUnderlayMoveInfo = FALSE;
-        sTcgUi.cardMoveInfoOpen = FALSE;
     }
     sTcgUi.msgClearPending = FALSE;
     sTcgUi.msgClearDelay = 0;
@@ -1968,6 +2037,7 @@ void TcgBattleUi_TickMessageWindow(void)
     TcgUi_TickEnergyIcons();
     TcgUi_TickBallMenu();
     TcgUi_TickCardSlide();
+    TcgUi_TickCardRaise();
     TcgUi_TickCardDim();
     if (sTcgUi.backdropActive && sTcgUi.backdropFade < TCG_UI_BACKDROP_DARK_MAX)
         sTcgUi.backdropFade++;
@@ -2208,8 +2278,8 @@ static void TcgUi_DrawCardHints(void)
     gWindows[TCG_WIN_CARD_HINT].window.tilemapTop =
         TCG_UI_CARD_HINT_TOP - TcgUi_CardRaiseTiles();
     FillWindowPixelBuffer(TCG_WIN_CARD_HINT, PIXEL_FILL(0));
-    infoX = 63 - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintInfoA, 0);
-    moveInfoX = 63 - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintMoveInfoStart, 0);
+    infoX = TCG_UI_CARD_HINT_RIGHT_X - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintInfoA, 0);
+    moveInfoX = TCG_UI_CARD_HINT_RIGHT_X - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintMoveInfoStart, 0);
     if (infoX < 0)
         infoX = 0;
     if (moveInfoX < 0)
@@ -2259,6 +2329,150 @@ void TcgBattleUi_RestoreCardViewerPalettes(void)
         TcgUi_LoadCardViewerPalettes(TcgUi_CardInfo());
 }
 
+static void TcgUi_DestroyActionSnapshots(void)
+{
+    u8 i;
+
+    for (i = 0; i < sTcgUi.cardSnapshotCount && i < 6; i++)
+    {
+        u8 id = sTcgUi.cardSnapSprites[i];
+
+        if (id < MAX_SPRITES && gSprites[id].inUse)
+            DestroySprite(&gSprites[id]);
+        sTcgUi.cardSnapSprites[i] = MAX_SPRITES;
+    }
+    for (i = 0; i < sTcgUi.cardSnapshotSheets && i < 3; i++)
+        FreeSpriteTilesByTag(TAG_TCG_UI_ACTION_SNAP(i));
+    if (sTcgUi.cardSnapshotSheets != 0)
+        FreeSpritePaletteByTag(TAG_TCG_UI_ACTION_SNAP_PAL);
+    sTcgUi.cardSnapshotCount = 0;
+    sTcgUi.cardSnapshotSheets = 0;
+}
+
+static bool8 TcgUi_CreateActionSnapshots(void)
+{
+    const struct TcgCardInfo *info = TcgUi_CardInfo();
+    u16 pal[16];
+    u8 i, t;
+
+    for (i = 0; i < 6; i++)
+        sTcgUi.cardSnapSprites[i] = MAX_SPRITES;
+    sTcgUi.cardSnapshotCount = 0;
+    sTcgUi.cardSnapshotSheets = 0;
+    if (sTcgUi.cardActionCount == 0)
+        return TRUE;
+
+    for (i = 0; i < 16; i++)
+        pal[i] = sTcgCardBgPalette[i];
+    pal[3] = TcgUi_CardBodyColor(info);
+    if (LoadSpritePaletteWithTag(pal, TAG_TCG_UI_ACTION_SNAP_PAL) == 0xFF)
+        return FALSE;
+
+    for (i = 0; i < sTcgUi.cardActionCount && i < 3; i++)
+    {
+        u32 winId = TCG_WIN_CARD_ACTION_1 + i;
+        const u8 *src = gWindows[winId].tileData;
+        u8 *dst = sTcgActionSnapTiles;
+        struct SpriteSheet sheet;
+        struct SpriteTemplate tpl;
+        u8 leftId, rightId;
+
+        // Window tileData is already tiled in row-major order (6x2 tiles for
+        // the 48x16 button). Reorder it for a 32x16 sprite (4x2 tiles) plus a
+        // 16x16 sprite (2x2 tiles).
+        for (t = 0; t < 4; t++)
+            CpuCopy32(src + t * 32, dst + t * 32, 32);
+        for (t = 0; t < 4; t++)
+            CpuCopy32(src + (6 + t) * 32, dst + (4 + t) * 32, 32);
+        for (t = 0; t < 2; t++)
+            CpuCopy32(src + (4 + t) * 32, dst + (8 + t) * 32, 32);
+        for (t = 0; t < 2; t++)
+            CpuCopy32(src + (10 + t) * 32, dst + (10 + t) * 32, 32);
+
+        sheet.data = sTcgActionSnapTiles;
+        sheet.size = sizeof(sTcgActionSnapTiles);
+        sheet.tag = TAG_TCG_UI_ACTION_SNAP(i);
+        if (LoadSpriteSheet(&sheet) == TAG_NONE)
+            break;
+        sTcgUi.cardSnapshotSheets++;
+
+        tpl.tileTag = sheet.tag;
+        tpl.paletteTag = TAG_TCG_UI_ACTION_SNAP_PAL;
+        tpl.oam = &sTcgUiActionSnapLeftOam;
+        tpl.anims = NULL;
+        tpl.images = NULL;
+        tpl.affineAnims = gDummySpriteAffineAnimTable;
+        tpl.callback = SpriteCallbackDummy;
+        leftId = CreateSprite(&tpl, 184, 56 + 16 * i, 1);
+        if (leftId >= MAX_SPRITES)
+            break;
+        gSprites[leftId].oam.priority = 0;
+        sTcgUi.cardSnapSprites[sTcgUi.cardSnapshotCount++] = leftId;
+
+        tpl.oam = &sTcgUiActionSnapRightOam;
+        rightId = CreateSprite(&tpl, 216, 56 + 16 * i, 1);
+        if (rightId >= MAX_SPRITES)
+            break;
+        gSprites[rightId].oam.priority = 0;
+        gSprites[rightId].oam.tileNum += 8;
+        sTcgUi.cardSnapSprites[sTcgUi.cardSnapshotCount++] = rightId;
+    }
+    if (i < sTcgUi.cardActionCount)
+    {
+        TcgUi_DestroyActionSnapshots();
+        FreeSpritePaletteByTag(TAG_TCG_UI_ACTION_SNAP_PAL);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+static void TcgUi_CancelCardRaiseState(void)
+{
+    TcgUi_DestroyActionSnapshots();
+    sTcgUi.cardRaiseAnimating = FALSE;
+    sTcgUi.cardRaiseUp = FALSE;
+    sTcgUi.cardRaiseAnim = 0;
+    sTcgUi.cardRaiseFrom = 0;
+    sTcgUi.cardRaiseTo = 0;
+    sTcgUi.cardRaiseFrame = 0;
+    sTcgUi.cardMoveInfoOpen = FALSE;
+}
+
+static void TcgUi_FinishCardRaiseAnimation(void)
+{
+    bool8 up = (sTcgUi.cardRaiseTo > 0);
+
+    TcgUi_DestroyActionSnapshots();
+    sTcgUi.cardRaiseAnimating = FALSE;
+    sTcgUi.cardRaiseAnim = up ? TCG_UI_CARD_RAISE_PX : 0;
+    sTcgUi.cardRaiseUp = up;
+    sTcgUi.cardRaiseFrame = 0;
+    if (sTcgUi.cardOpen)
+    {
+        sTcgUi.cardDirty = FALSE;
+        TcgUi_DrawCard();
+        TcgUi_UpdateCardFinger(TRUE);
+    }
+}
+
+static void TcgUi_TickCardRaise(void)
+{
+    if (!sTcgUi.cardRaiseAnimating)
+        return;
+    sTcgUi.cardRaiseFrame++;
+    if (sTcgUi.cardRaiseFrame >= TCG_UI_CARD_RAISE_FRAMES)
+    {
+        TcgUi_FinishCardRaiseAnimation();
+        return;
+    }
+    sTcgUi.cardRaiseAnim = sTcgUi.cardRaiseFrom
+        + ((sTcgUi.cardRaiseTo - sTcgUi.cardRaiseFrom) * sTcgUi.cardRaiseFrame)
+          / TCG_UI_CARD_RAISE_FRAMES;
+    if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
+        gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
+    TcgUi_UpdateCardFinger(TRUE);
+}
+
 static void TcgUi_DestroyArtSprite(void)
 {
     if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
@@ -2281,6 +2495,10 @@ static u32 TcgUi_CardDimMask(void)
 
     mask &= ~(1u << TCG_ENERGY_ICON_PALETTE_BATTLE);
     mask &= ~(1u << 10);
+    // BG palette 0 holds the textbox text palette (white message / Move Info
+    // description text). Keep it un-dimmed so overlays over the dimmed board
+    // stay crisp white instead of turning grey.
+    mask &= ~(1u << 0);
     if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
         artSlot = gSprites[sTcgUi.artSprite].oam.paletteNum;
     for (i = 0; i < 16; i++)
@@ -2855,34 +3073,39 @@ static void TcgUi_DrawCard(void)
             (retreat >= 2) ? 4 : 12, FALSE);
     }
 
-    // Action buttons on the right of the card.
-    for (i = 0; i < 3; i++)
+    // Action buttons on the right of the card. During the Move Info slide
+    // they are hidden from BG0 and shown as fixed-position snapshots instead
+    // so only the card and hints slide.
+    if (!sTcgUi.cardRaiseAnimating)
     {
-        u32 winId = TCG_WIN_CARD_ACTION_1 + i;
-        if (i >= sTcgUi.cardActionCount)
-            continue;
+        for (i = 0; i < 3; i++)
         {
-            const u8 *label;
-            const u8 *colors = sTcgCardButtonText;
-            u8 selected = (sTcgUi.cardFocusKind == 0 && sTcgUi.cardAction == i);
-            u8 enabled = (sTcgUi.cardActionEnabledMask & (1u << i)) != 0;
+            u32 winId = TCG_WIN_CARD_ACTION_1 + i;
+            if (i >= sTcgUi.cardActionCount)
+                continue;
+            {
+                const u8 *label;
+                const u8 *colors = sTcgCardButtonText;
+                u8 selected = (sTcgUi.cardFocusKind == 0 && sTcgUi.cardAction == i);
+                u8 enabled = (sTcgUi.cardActionEnabledMask & (1u << i)) != 0;
 
-            // The action buttons stay pinned on the right when Move Info
-            // raises the card.
-            gWindows[winId].window.tilemapTop = 7 + 2 * i;
-            TcgUi_CardActionString(i, &label);
-            if (!enabled)
-                colors = sTcgCardButtonDisabled;
-            else if (selected)
-                colors = sTcgCardButtonSelected;
-            FillWindowPixelBuffer(winId, PIXEL_FILL(0));
-            TcgUi_FillRoundedWindow(winId, 6, 0, 0, 48, 16, 2);
-            TcgUi_FillRoundedWindow(winId, enabled ? 7 : 5, 1, 1, 46, 14, 1);
-            AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW,
-                (48 - GetStringWidth(FONT_SMALL_NARROW, label, 0)) / 2, 1, 0, 0,
-                colors, TEXT_SKIP_DRAW, label);
-            PutWindowTilemap(winId);
-            CopyWindowToVram(winId, COPYWIN_GFX);
+                // The action buttons stay pinned on the right when Move Info
+                // raises the card.
+                gWindows[winId].window.tilemapTop = 7 + 2 * i;
+                TcgUi_CardActionString(i, &label);
+                if (!enabled)
+                    colors = sTcgCardButtonDisabled;
+                else if (selected)
+                    colors = sTcgCardButtonSelected;
+                FillWindowPixelBuffer(winId, PIXEL_FILL(0));
+                TcgUi_FillRoundedWindow(winId, 6, 0, 0, 48, 16, 2);
+                TcgUi_FillRoundedWindow(winId, enabled ? 7 : 5, 1, 1, 46, 14, 1);
+                AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW,
+                    (48 - GetStringWidth(FONT_SMALL_NARROW, label, 0)) / 2, 1, 0, 0,
+                    colors, TEXT_SKIP_DRAW, label);
+                PutWindowTilemap(winId);
+                CopyWindowToVram(winId, COPYWIN_GFX);
+            }
         }
     }
 
@@ -2922,7 +3145,7 @@ static void TcgUi_DrawCard(void)
     // the card when Move Info raises it. The two-line description uses the
     // same bottom strip as the under-card notice.
     TcgUi_DrawCardHints();
-    if (sTcgUi.cardMoveInfoOpen)
+    if (sTcgUi.cardMoveInfoOpen && !sTcgUi.cardRaiseAnimating)
         TcgUi_DrawCardMoveInfoWindow();
 
     // One tilemap upload per draw, queued after every window's tile graphics,
@@ -2939,6 +3162,7 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot)
     // Opening a card is an interactive return too: drop any message still
     // being held for a next-message replacement.
     TcgBattleUi_FlushPendingMessageClear();
+    TcgUi_CancelCardRaiseState();
     TcgUi_ClearMoveInfoWindow();
     sTcgUi.cardOpen = TRUE;
     sTcgUi.cardSide = side;
@@ -2987,7 +3211,7 @@ void TcgBattleUi_CloseCard(void)
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardMoveMode = FALSE;
-    sTcgUi.cardMoveInfoOpen = FALSE;
+    TcgUi_CancelCardRaiseState();
     TcgUi_ClearMoveInfoWindow();
     sTcgUi.cardActionCount = 0;
     TcgUi_DestroyArtSprite();
@@ -3019,13 +3243,17 @@ void TcgBattleUi_CloseCardAnimated(void)
 
     if (!sTcgUi.cardOpen)
         return;
+    if (sTcgUi.cardMoveInfoOpen || sTcgUi.cardRaiseUp || sTcgUi.cardRaiseAnimating)
+    {
+        TcgUi_CancelCardRaiseState();
+        TcgUi_ClearMoveInfoWindow();
+        TcgUi_DrawCard();
+    }
     from = sTcgUi.cardSlideVOFS;
     TcgUi_FinishCardSlide();
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardMoveMode = FALSE;
-    sTcgUi.cardMoveInfoOpen = FALSE;
-    TcgUi_ClearMoveInfoWindow();
     sTcgUi.cardActionCount = 0;
     sTcgUi.cardClosing = TRUE;
     // B on the card viewer returns the finger/focus to the field Pokémon whose
@@ -3136,10 +3364,7 @@ void TcgBattleUi_MoveCardFocus(u8 direction)
             sTcgUi.cardFocusKind = 0;
             sTcgUi.cardMoveMode = FALSE;
             if (sTcgUi.cardMoveInfoOpen)
-            {
-                sTcgUi.cardMoveInfoOpen = FALSE;
-                TcgUi_ClearMoveInfoWindow();
-            }
+                TcgBattleUi_CloseCardMoveInfo();
         }
     }
     if (sTcgUi.cardOpen)
@@ -3194,22 +3419,71 @@ bool32 TcgBattleUi_IsCardMoveInfoOpen(void)
     return sTcgUi.cardOpen && sTcgUi.cardMoveInfoOpen;
 }
 
-void TcgBattleUi_CloseCardMoveInfo(void)
+bool32 TcgBattleUi_IsCardRaiseAnimating(void)
 {
-    if (!sTcgUi.cardMoveInfoOpen)
+    return sTcgUi.cardOpen && sTcgUi.cardRaiseAnimating;
+}
+
+void TcgBattleUi_CloseCardMoveInfoImmediate(void)
+{
+    if (!sTcgUi.cardMoveInfoOpen && !sTcgUi.cardRaiseUp && !sTcgUi.cardRaiseAnimating)
         return;
     sTcgUi.cardMoveInfoOpen = FALSE;
     TcgUi_ClearMoveInfoWindow();
-    if (sTcgUi.cardOpen)
+    if (!sTcgUi.cardOpen || sTcgUi.cardClosing)
     {
+        TcgUi_CancelCardRaiseState();
+        return;
+    }
+    TcgUi_CancelCardRaiseState();
+    TcgUi_MarkCardDirty();
+    TcgBattleUi_FlushCardDraw();
+}
+
+void TcgBattleUi_CloseCardMoveInfo(void)
+{
+    if (!sTcgUi.cardMoveInfoOpen && !sTcgUi.cardRaiseUp && !sTcgUi.cardRaiseAnimating)
+        return;
+    if (!sTcgUi.cardOpen || sTcgUi.cardClosing)
+    {
+        TcgBattleUi_CloseCardMoveInfoImmediate();
+        return;
+    }
+    if (!sTcgUi.cardMoveInfoOpen && sTcgUi.cardRaiseAnimating && sTcgUi.cardRaiseTo == 0)
+        return;
+    sTcgUi.cardMoveInfoOpen = FALSE;
+    TcgUi_ClearMoveInfoWindow();
+    if (sTcgUi.cardRaiseAnim <= 0 && !sTcgUi.cardRaiseAnimating)
+    {
+        TcgUi_CancelCardRaiseState();
         TcgUi_MarkCardDirty();
         TcgBattleUi_FlushCardDraw();
+        return;
     }
+    if (!sTcgUi.cardRaiseAnimating)
+    {
+        if (!TcgUi_CreateActionSnapshots())
+        {
+            TcgUi_CancelCardRaiseState();
+            TcgUi_MarkCardDirty();
+            TcgBattleUi_FlushCardDraw();
+            return;
+        }
+        sTcgUi.cardRaiseAnimating = TRUE;
+    }
+    sTcgUi.cardRaiseUp = TRUE;
+    sTcgUi.cardRaiseFrom = sTcgUi.cardRaiseAnim;
+    sTcgUi.cardRaiseTo = 0;
+    sTcgUi.cardRaiseFrame = 0;
+    TcgUi_MarkCardDirty();
+    TcgBattleUi_FlushCardDraw();
 }
 
 void TcgBattleUi_ToggleCardMoveInfo(void)
 {
     if (!sTcgUi.cardOpen || sTcgUi.cardClosing
+     || sTcgUi.cardSlideVOFS != 0
+     || sTcgUi.cardRaiseAnimating
      || sTcgUi.cardFocusKind != 1 || TcgBattleUi_GetCardMoveCount() == 0)
         return;
     if (sTcgUi.cardMoveInfoOpen)
@@ -3219,6 +3493,19 @@ void TcgBattleUi_ToggleCardMoveInfo(void)
     }
     TcgUi_PrepareMoveInfoWindow();
     sTcgUi.cardMoveInfoOpen = TRUE;
+    sTcgUi.cardRaiseUp = TRUE;
+    sTcgUi.cardRaiseFrom = sTcgUi.cardRaiseAnim;
+    sTcgUi.cardRaiseTo = TCG_UI_CARD_RAISE_PX;
+    sTcgUi.cardRaiseFrame = 0;
+    if (!TcgUi_CreateActionSnapshots())
+    {
+        sTcgUi.cardRaiseAnim = TCG_UI_CARD_RAISE_PX;
+        sTcgUi.cardRaiseAnimating = FALSE;
+        TcgUi_MarkCardDirty();
+        TcgBattleUi_FlushCardDraw();
+        return;
+    }
+    sTcgUi.cardRaiseAnimating = TRUE;
     TcgUi_MarkCardDirty();
     TcgBattleUi_FlushCardDraw();
 }

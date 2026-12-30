@@ -1952,6 +1952,8 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
         return;
     if (!TcgBattleUi_IsCardOpen())
         return;
+    if (TcgBattleUi_IsCardRaiseAnimating())
+        return;
 
     side = TcgBattleUi_GetCardViewSide();
     slot = TcgBattleUi_GetCardViewSlot();
@@ -5074,6 +5076,8 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
 
     TcgBattleUi_FlushCardDraw();
     if (TcgUi_IsSuspended() || TcgMessage_IsBusy())
+        return;
+    if (TcgBattleUi_IsCardRaiseAnimating())
         return;
 
     // The action-menu A press can still be held/repeated on the first frame

@@ -9485,7 +9485,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "sTcgUi.cardSlideAnim = CreateComfyAnim_Easing(&config);") != NULL
        && strstr(ui, "static void TcgUi_TickCardSlide(void)") != NULL
        && strstr(ui, "sTcgUi.cardSlideVOFS = ReadComfyAnimValueSmooth(&gComfyAnims[sTcgUi.cardSlideAnim]);") != NULL
-       && strstr(ui, "s16 TcgBattleUi_GetCardSlideVOFS(void)\n{\n    return sTcgUi.cardSlideVOFS;\n}") != NULL
+       && strstr(ui, "s16 TcgBattleUi_GetCardSlideVOFS(void)\n{\n    s16 vofs = sTcgUi.cardSlideVOFS;\n\n    if (sTcgUi.cardRaiseUp)\n        vofs += sTcgUi.cardRaiseAnim - TCG_UI_CARD_RAISE_PX;\n    return vofs;\n}") != NULL
        && strstr(ui, "gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();") != NULL
        && strstr(ui, "if (sTcgUi.cardOpen)\n        sprite->y -= sTcgUi.cardSlideVOFS;") == NULL
        && strstr(ui, "sprite->y = y - ((sTcgUi.cardOpen) ? sTcgUi.cardSlideVOFS : 0);") == NULL
@@ -9671,7 +9671,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleIntro, "gTcgBattleState.introSlideDone = TRUE;") != NULL
        && strstr(battleInterface, "return gTcgBattleState.firstTurnAnnounced;") != NULL
        && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    TcgUi_EnsureSprites();") != NULL
-       && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    TcgUi_ClearMoveInfoWindow();\n    sTcgUi.cardOpen = TRUE;") != NULL
+       && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    TcgUi_CancelCardRaiseState();\n    TcgUi_ClearMoveInfoWindow();\n    sTcgUi.cardOpen = TRUE;") != NULL
        && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    sTcgUi.selectionCursorActive = TRUE;") != NULL
        && strstr(ui, "sTcgUi.msgClearPending = FALSE;\n    sTcgUi.msgClearDelay = 0;\n    win = &gWindows[B_WIN_MSG];") != NULL
        && strstr(player, "TcgBattleUi_CloseCard();\n            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);\n            task = CreateTask(Task_TcgPlayerAttachEnergyThenFight, 1);") != NULL
@@ -9826,7 +9826,7 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(ui, "static void TcgUi_HideCardWindow(u32 windowId)\n{\n    // Only mark the window pixels as absent") != NULL
        && strstr(ui, "static void TcgUi_ResetCardCostWidths(void)") != NULL
        && strstr(ui, "PutWindowTilemap(panel);\n    CopyWindowToVram(panel, COPYWIN_GFX);") != NULL
-       && strstr(ui, "            PutWindowTilemap(winId);\n            CopyWindowToVram(winId, COPYWIN_GFX);") != NULL
+       && strstr(ui, "                PutWindowTilemap(winId);\n                CopyWindowToVram(winId, COPYWIN_GFX);") != NULL
        && strstr(ui, "    CopyBgTilemapBufferToVram(0);\n}\n\nvoid TcgBattleUi_OpenCard(u8 side, u8 slot)") != NULL
        && strstr(ui, "for (u8 i = 0; i < 3; i++)\n            TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);") != NULL
        && strstr(ui, "    ClearWindowTilemap(B_WIN_YESNO);\n    CopyWindowToVram(B_WIN_YESNO, COPYWIN_GFX);\n    if (sTcgUi.cardOpen)\n        TcgUi_DrawCard();") != NULL
@@ -9857,8 +9857,10 @@ static void TestTcgBattleUiV2InHost(void)
           "TCG Yes/No prompts with no prior on-screen cursor slide the finger in from the right (wild confirm), while prompts opened from an existing cursor (Play/Attach/Retreat, END TURN, field selection) glide from its current position to Yes; moving Yes/No and hiding finished field selections stay intact");
 
     Check(strstr(uiHeader, "bool32 TcgBattleUi_IsCardMoveInfoOpen(void);") != NULL
+       && strstr(uiHeader, "bool32 TcgBattleUi_IsCardRaiseAnimating(void);") != NULL
        && strstr(uiHeader, "void TcgBattleUi_ToggleCardMoveInfo(void);") != NULL
        && strstr(uiHeader, "void TcgBattleUi_CloseCardMoveInfo(void);") != NULL
+       && strstr(uiHeader, "void TcgBattleUi_CloseCardMoveInfoImmediate(void);") != NULL
        && strstr(uiHeader, "#define TCG_WIN_CARD_HINT     B_WIN_VS_MULTI_PLAYER_4") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].bg = 0;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].tilemapLeft = 0;") != NULL
@@ -9867,17 +9869,18 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].height = 3;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].paletteNum = 10;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].baseBlock = 0x03b0;") != NULL
-       && strstr(ui, "static const u8 sText_CardHintInfoA[] = _(\"INFO {A_BUTTON}\");") != NULL
-       && strstr(ui, "static const u8 sText_CardHintMoveInfoStart[] = _(\"MOVE INFO{START_BUTTON}\");") != NULL
+       && strstr(ui, "static const u8 sText_CardHintInfoA[] = _(\"USE {A_BUTTON}\");") != NULL
+       && strstr(ui, "static const u8 sText_CardHintMoveInfoStart[] = _(\"INFO {START_BUTTON}\");") != NULL
+       && strstr(ui, "#define TCG_UI_CARD_HINT_RIGHT_X 62") != NULL
        && strstr(ui, "if (sTcgUi.cardFocusKind != 1 || TcgBattleUi_GetCardMoveCount() == 0)\n        return;") != NULL
        && strstr(ui, "gWindows[TCG_WIN_CARD_HINT].window.tilemapTop =\n        TCG_UI_CARD_HINT_TOP - TcgUi_CardRaiseTiles();") != NULL
-       && strstr(ui, "infoX = 63 - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintInfoA, 0);") != NULL
-       && strstr(ui, "moveInfoX = 63 - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintMoveInfoStart, 0);") != NULL
+       && strstr(ui, "infoX = TCG_UI_CARD_HINT_RIGHT_X - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintInfoA, 0);") != NULL
+       && strstr(ui, "moveInfoX = TCG_UI_CARD_HINT_RIGHT_X - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintMoveInfoStart, 0);") != NULL
        && strstr(ui, "AddTextPrinterParameterized4(TCG_WIN_CARD_HINT, FONT_SMALL_NARROW,\n        infoX, 0, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintInfoA);") != NULL
        && strstr(ui, "AddTextPrinterParameterized4(TCG_WIN_CARD_HINT, FONT_SMALL_NARROW,\n        moveInfoX, 12, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintMoveInfoStart);") != NULL
        && strstr(ui, "static void TcgUi_DrawCardHints(void)") != NULL
        && strstr(ui, "PutWindowTilemap(TCG_WIN_CARD_HINT);\n    CopyWindowToVram(TCG_WIN_CARD_HINT, COPYWIN_GFX);") != NULL
-       && strstr(ui, "TcgUi_DrawCardHints();\n    if (sTcgUi.cardMoveInfoOpen)\n        TcgUi_DrawCardMoveInfoWindow();") != NULL
+       && strstr(ui, "TcgUi_DrawCardHints();\n    if (sTcgUi.cardMoveInfoOpen && !sTcgUi.cardRaiseAnimating)\n        TcgUi_DrawCardMoveInfoWindow();") != NULL
        && strstr(ui, "static void TcgUi_DrawCardMoveInfoWindow(void)") != NULL
        && strstr(ui, "desc = TcgChallenges_GetAttackDescription(info, slot);") != NULL
        && strstr(ui, "desc = (info != NULL) ? TcgChallenges_GetCardPowerDescription(info) : NULL;") != NULL
@@ -9891,15 +9894,32 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "sTcgUi.msgUnderlayMoveInfo = TRUE;\n    sTcgUi.msgUnderlayActive = TRUE;") != NULL
        && strstr(ui, "static const u8 sTcgMoveInfoTextColors[3] = {0, 1, 6};") != NULL
        && strstr(ui, "void TcgBattleUi_CloseCardMoveInfo(void)") != NULL
+       && strstr(ui, "void TcgBattleUi_CloseCardMoveInfoImmediate(void)") != NULL
        && strstr(ui, "void TcgBattleUi_ToggleCardMoveInfo(void)") != NULL
-       && strstr(ui, "TcgUi_PrepareMoveInfoWindow();\n    sTcgUi.cardMoveInfoOpen = TRUE;") != NULL
+       && strstr(ui, "TcgUi_PrepareMoveInfoWindow();\n    sTcgUi.cardMoveInfoOpen = TRUE;\n    sTcgUi.cardRaiseUp = TRUE;") != NULL
        && strstr(ui, "static void TcgUi_ResetMessageWindowBottomGeometry(void)") != NULL
        && strstr(ui, "TcgUi_ResetMessageWindowBottomGeometry();\n    sTcgUi.msgUnderlayMoveInfo = FALSE;") != NULL
-       && strstr(tcgMessage, "if (TcgBattleUi_IsCardMoveInfoOpen())\n        TcgBattleUi_CloseCardMoveInfo();") != NULL
+       && strstr(tcgMessage, "if (TcgBattleUi_IsCardMoveInfoOpen())\n        TcgBattleUi_CloseCardMoveInfoImmediate();") != NULL
        && strstr(player, "if (JOY_NEW(START_BUTTON) && TcgBattleUi_GetCardFocusKind() == 1)\n    {\n        PlaySE(SE_SELECT);\n        TcgBattleUi_ToggleCardMoveInfo();\n        return;\n    }") != NULL
        && strstr(player, "if (JOY_NEW(START_BUTTON))\n        {\n            PlaySE(SE_SELECT);\n            TcgBattleUi_ToggleCardMoveInfo();\n            return;\n        }") != NULL
        && strstr(player, "if (TcgBattleUi_IsCardMoveInfoOpen())\n        {\n            TcgBattleUi_CloseCardMoveInfo();\n            return;\n        }") != NULL
-       && strstr(ui, "static s16 TcgUi_CardRaisePx(void)\n{\n    return sTcgUi.cardMoveInfoOpen ? TCG_UI_CARD_RAISE_PX : 0;\n}") != NULL
+       && strstr(ui, "static s16 TcgUi_CardRaisePx(void)\n{\n    return sTcgUi.cardRaiseAnim;\n}") != NULL
+       && strstr(ui, "static u8 TcgUi_CardRaiseTiles(void)\n{\n    return sTcgUi.cardRaiseUp ? (TCG_UI_CARD_RAISE_PX / 8) : 0;\n}") != NULL
+       && strstr(ui, "#define TCG_UI_CARD_RAISE_FRAMES 8") != NULL
+       && strstr(ui, "static bool8 TcgUi_CreateActionSnapshots(void)") != NULL
+       && strstr(ui, "LoadSpriteSheet(&sheet) == TAG_NONE") != NULL
+       && strstr(ui, "gSprites[rightId].oam.tileNum += 8;") != NULL
+       && strstr(ui, "static void TcgUi_TickCardRaise(void)\n{\n    if (!sTcgUi.cardRaiseAnimating)\n        return;") != NULL
+       && strstr(ui, "TcgUi_TickCardRaise();\n    TcgUi_TickCardDim();") != NULL
+       && strstr(ui, "static void TcgUi_FinishCardRaiseAnimation(void)") != NULL
+       && strstr(ui, "static void TcgUi_CancelCardRaiseState(void)") != NULL
+       && strstr(ui, "sTcgUi.cardRaiseAnim = sTcgUi.cardRaiseFrom\n        + ((sTcgUi.cardRaiseTo - sTcgUi.cardRaiseFrom) * sTcgUi.cardRaiseFrame)\n          / TCG_UI_CARD_RAISE_FRAMES;") != NULL
+       && strstr(ui, "if (!sTcgUi.cardRaiseAnimating)\n    {\n        for (i = 0; i < 3; i++)") != NULL
+       && strstr(ui, "if (sTcgUi.cardRaiseUp)\n        vofs += sTcgUi.cardRaiseAnim - TCG_UI_CARD_RAISE_PX;") != NULL
+       && strstr(ui, "bool32 TcgBattleUi_IsCardRaiseAnimating(void)\n{\n    return sTcgUi.cardOpen && sTcgUi.cardRaiseAnimating;\n}") != NULL
+       && strstr(player, "if (TcgBattleUi_IsCardRaiseAnimating())\n        return;") != NULL
+       && strstr(ui, "mask &= ~(1u << 0);") != NULL
+       && strstr(battleGfxSfx, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG)\n     || (!TcgBattleUi_IsCardOpen() && !TcgBattleUi_IsCardClosing()))\n        LoadPalette(paletteData, BG_PLTT_ID(8) + BG_PLTT_ID(battler), PLTT_SIZE_4BPP);") != NULL
        && strstr(ui, "gWindows[TCG_WIN_CARD_PANEL].window.tilemapTop = 1 - TcgUi_CardRaiseTiles();") != NULL
        && strstr(ui, "gWindows[TCG_WIN_CARD_WEAK].window.tilemapTop = 16 - TcgUi_CardRaiseTiles();") != NULL
        && strstr(ui, "gWindows[TCG_WIN_CARD_RETREAT].window.tilemapTop = 16 - TcgUi_CardRaiseTiles();") != NULL
@@ -9907,10 +9927,9 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "gWindows[winId].window.tilemapTop = 7 + 2 * i -") == NULL
        && strstr(ui, "s16 raise = TcgUi_CardRaisePx();") != NULL
        && strstr(ui, "y = 56 + 16 * sTcgUi.cardAction - raise;") != NULL
-       && strstr(ui, "            if (sTcgUi.cardMoveInfoOpen)\n            {\n                sTcgUi.cardMoveInfoOpen = FALSE;\n                TcgUi_ClearMoveInfoWindow();\n            }") != NULL
-       && strstr(ui, "sTcgUi.cardFocusKind = 1;\n            sTcgUi.cardMove = 0;\n            sTcgUi.cardMoveMode = TRUE;") != NULL
-       && strstr(ui, "sTcgUi.cardFocusKind = 0;\n            sTcgUi.cardMoveMode = FALSE;") != NULL,
-          "Move Info raises the card, art, bottom-left INFO A / MOVE INFO START hints and pointer by 8 px while the action buttons stay fixed, shows a two-line description in the bottom strip and restores the card on B/Start/selection changes");
+       && strstr(ui, "sTcgUi.cardFocusKind = 0;\n            sTcgUi.cardMoveMode = FALSE;\n            if (sTcgUi.cardMoveInfoOpen)\n                TcgBattleUi_CloseCardMoveInfo();") != NULL
+       && strstr(ui, "sTcgUi.cardFocusKind = 1;\n            sTcgUi.cardMove = 0;\n            sTcgUi.cardMoveMode = TRUE;") != NULL,
+          "Move Info slides the card, art, bottom-left USE A / INFO START hints and pointer by 8 px with fixed action-button snapshots, shows a two-line description in the bottom strip and restores the card on B/Start/selection changes");
 }
 
 int main(void)

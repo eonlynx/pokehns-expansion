@@ -28,6 +28,7 @@
 #include "contest.h"
 #include "trainer_pokemon_sprites.h"
 #include "constants/songs.h"
+#include "tcg_battle_ui.h"
 #include "constants/rgb.h"
 #include "constants/battle_palace.h"
 #include "constants/battle_move_effects.h"
@@ -784,7 +785,12 @@ void BattleLoadMonSpriteGfx(struct Pokemon *mon, enum BattlerId battler)
         return;
     }
     LoadPalette(paletteData, paletteOffset, PLTT_SIZE_4BPP);
-    LoadPalette(paletteData, BG_PLTT_ID(8) + BG_PLTT_ID(battler), PLTT_SIZE_4BPP);
+    // TCG reuses BG palette bank 8 for the card cost/energy palette; never
+    // let a battler-settle reload overwrite it while the card viewer (or its
+    // closing slide) is still on screen.
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG)
+     || (!TcgBattleUi_IsCardOpen() && !TcgBattleUi_IsCardClosing()))
+        LoadPalette(paletteData, BG_PLTT_ID(8) + BG_PLTT_ID(battler), PLTT_SIZE_4BPP);
 
     // transform's pink color
     if (gBattleMons[battler].volatiles.transformed)
@@ -1720,5 +1726,7 @@ void DecompressGhostFrontPic(u32 battler)
     DecompressDataWithHeaderWram(gGhostFrontPic, gMonSpritesGfxPtr->spritesGfx[position]);
     palOffset = OBJ_PLTT_ID(battler);
     LoadPalette(gGhostPalette, palOffset, PLTT_SIZE_4BPP);
-    LoadPalette(gGhostPalette, BG_PLTT_ID(8) + BG_PLTT_ID(battler), PLTT_SIZE_4BPP);
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG)
+     || (!TcgBattleUi_IsCardOpen() && !TcgBattleUi_IsCardClosing()))
+        LoadPalette(gGhostPalette, BG_PLTT_ID(8) + BG_PLTT_ID(battler), PLTT_SIZE_4BPP);
 }
