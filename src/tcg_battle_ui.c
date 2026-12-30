@@ -1028,7 +1028,16 @@ void TcgBattleUi_MoveFocus(u8 direction)
     }
     else if (direction == DPAD_DOWN)
     {
-        if (slot == oppBench && !Tcg_IsWildBattle())
+        if (Tcg_IsWildBattle())
+        {
+            // Wild shortcut cards: BAG (slot 1) drops to the player's Active,
+            // RUN (slot 2) drops to the wild Pokémon's Active slot.
+            if (slot == 2)
+                TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 0);
+            else
+                TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 0);
+        }
+        else if (slot == oppBench)
             TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 0);
         else
             TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 0);

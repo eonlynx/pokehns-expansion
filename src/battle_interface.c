@@ -832,6 +832,8 @@ static EWRAM_DATA u8 sTcgBenchPriorityOverrideValue;
 
 #define TAG_TCG_WILD_BERRY_ICON   55250
 #define TAG_TCG_WILD_ESCAPE_ICON  55251
+static const u8 sTcgWildShortcutBagText[] = _("BAG");
+static const u8 sTcgWildShortcutRunText[] = _("RUN");
 static EWRAM_DATA u8 sTcgWildShortcutSpriteIds[2] = {0, 0};
 static EWRAM_DATA bool8 sTcgWildShortcutInitialized = FALSE;
 static EWRAM_DATA u8 sTcgBenchGroupPriority;
@@ -1988,7 +1990,22 @@ void UpdateTcgBenchHealthboxes(void)
             for (u8 slot = 1; slot <= 3; slot++)
             {
                 UpdateTcgBenchIcon(side, slot, &gParties[trainer][slot], leftId, TRUE);
-                HideTcgBenchHp(side, slot);
+                if (slot <= 2)
+                {
+                    // The wild shortcut cards use the bench HP text slot for
+                    // their labels instead of an HP value.
+                    struct TcgBenchSlotLayout layout;
+
+                    TcgBenchUi_GetSlotLayout(side, slot, 0, 0, &layout);
+                    DrawTcgBenchHp(side, slot,
+                        (slot == 1) ? sTcgWildShortcutBagText : sTcgWildShortcutRunText,
+                        layout.hpX, layout.hpY + TcgBench_GetEntranceOffset(side),
+                        !gSprites[leftId].invisible);
+                }
+                else
+                {
+                    HideTcgBenchHp(side, slot);
+                }
             }
             continue;
         }

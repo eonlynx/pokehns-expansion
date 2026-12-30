@@ -9389,8 +9389,11 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleInterface, "if (TcgBattleUi_IsShiftedBattle())\n    {\n        for (u8 side = 0; side < NUM_BATTLE_SIDES; side++)") != NULL
        && strstr(ui, "(side == B_SIDE_OPPONENT && Tcg_IsWildBattle() && slot > 2)") != NULL
        && strstr(ui, "if (Tcg_IsWildBattle())\n    {\n        static const s16 sWild[2] = {70, 140};") != NULL
-       && strstr(battleInterface, "for (u8 i = 0; i < 2; i++)\n        UpdateTcgWildShortcutIcons") == NULL,
-          "TCG bench keeps three trainer slots and only two centred wild shortcut slots while vanilla doubles stay untouched");
+       && strstr(battleInterface, "for (u8 i = 0; i < 2; i++)\n        UpdateTcgWildShortcutIcons") == NULL
+       && strstr(battleInterface, "static const u8 sTcgWildShortcutBagText[] = _(\"BAG\");") != NULL
+       && strstr(battleInterface, "static const u8 sTcgWildShortcutRunText[] = _(\"RUN\");") != NULL
+       && strstr(battleInterface, "DrawTcgBenchHp(side, slot,\n                        (slot == 1) ? sTcgWildShortcutBagText : sTcgWildShortcutRunText,") != NULL,
+          "TCG bench keeps three trainer slots and only two centred wild shortcut slots with BAG/RUN labels while vanilla doubles stay untouched");
 
     Check(strstr(ui, "enum Move move = TcgChallenges_GetAttackMove(info, i);\n        if (move == MOVE_NONE || move == MOVE_RETREAT)\n            continue;") != NULL
        && strstr(player, "if (move == MOVE_RETREAT)\n            {\n                PlaySE(SE_FAILURE);\n                return;\n            }") == NULL
@@ -9577,7 +9580,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "static bool8 TcgUi_TryMoveFocus(u8 kind, u8 side, u8 slot)") != NULL
        && strstr(ui, "u8 oppBench = Tcg_IsWildBattle() ? 2 : 3;") != NULL
        && strstr(ui, "if (direction == DPAD_UP)\n            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, oppBench);") != NULL
-       && strstr(ui, "if (slot == oppBench && !Tcg_IsWildBattle())\n            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 0);\n        else\n            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 0);") != NULL
+       && strstr(ui, "if (Tcg_IsWildBattle())\n        {\n            // Wild shortcut cards: BAG (slot 1) drops to the player's Active,\n            // RUN (slot 2) drops to the wild Pokémon's Active slot.\n            if (slot == 2)\n                TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 0);\n            else\n                TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 0);\n        }\n        else if (slot == oppBench)\n            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 0);\n        else\n            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 0);") != NULL
        && strstr(ui, "else if (direction == DPAD_LEFT)\n            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, oppBench);") != NULL
        && strstr(ui, "// The last player bench slot does not wrap to END TURN.") != NULL
        && strstr(ui, "// The first rival slot does not wrap to HAND.") != NULL
