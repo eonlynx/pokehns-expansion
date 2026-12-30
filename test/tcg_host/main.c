@@ -9578,12 +9578,14 @@ static void TestTcgBattleUiV2InHost(void)
           "TCG card state changes coalesce into one dirty-flagged draw per frame, preventing back-to-back tile+DMA bursts from splitting the card across frames");
 
     Check(strstr(ui, "bool8 firstShow = !sTcgUi.yesNoActive;") != NULL
+       && strstr(ui, "bool8 fingerWasVisible = sTcgUi.fingerSprite < MAX_SPRITES") != NULL
+       && strstr(ui, "if (!fingerWasVisible)\n            {\n                // A prompt with no on-screen cursor") != NULL
        && strstr(ui, "TcgUi_SetFingerTarget(DISPLAY_WIDTH + 8, 68, TRUE);") != NULL
        && strstr(ui, "TcgUi_SetFingerTarget(218, sTcgUi.yesNoCursor ? 88 : 68, FALSE);") != NULL
        && strstr(ui, "sTcgUi.selectionCursorActive = FALSE;\n    sTcgUi.selectionCursorSide = 0;\n    sTcgUi.selectionCursorSlot = 0;") != NULL
        && strstr(ui, "sTcgUi.boardActive = TRUE;\n    sTcgUi.selectionCursorActive = FALSE;\n    TcgUi_SetDefaultFocus();") != NULL
        && strstr(player, "TcgBattleUi_HideSelectionCursor();\n    sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;") != NULL,
-          "TCG Yes/No prompts slide the finger in from the right and glide between Yes and No, and completed field selections hide the selection cursor so it cannot linger over plain messages");
+          "TCG Yes/No prompts with no prior on-screen cursor slide the finger in from the right (wild confirm), while prompts opened from an existing cursor (Play/Attach/Retreat, END TURN, field selection) glide from its current position to Yes; moving Yes/No and hiding finished field selections stay intact");
 }
 
 int main(void)

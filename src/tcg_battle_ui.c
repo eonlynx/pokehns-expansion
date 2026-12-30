@@ -1623,6 +1623,9 @@ static void TcgUi_DrawYesNoWindow(void)
 void TcgBattleUi_DrawYesNoChoice(void)
 {
     bool8 firstShow = !sTcgUi.yesNoActive;
+    bool8 fingerWasVisible = sTcgUi.fingerSprite < MAX_SPRITES
+        && gSprites[sTcgUi.fingerSprite].inUse
+        && !gSprites[sTcgUi.fingerSprite].invisible;
 
     sTcgUi.yesNoActive = TRUE;
     if (sTcgUi.cardOpen)
@@ -1636,9 +1639,17 @@ void TcgBattleUi_DrawYesNoChoice(void)
             TcgUi_EnsureSprites();
         if (sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse)
         {
-            // Start a brand-new Yes/No prompt just off the right edge so the
-            // finger slides on screen and lands on Yes instead of popping in.
-            TcgUi_SetFingerTarget(DISPLAY_WIDTH + 8, 68, TRUE);
+            if (!fingerWasVisible)
+            {
+                // A prompt with no on-screen cursor (the wild encounter
+                // confirm) starts just off the right edge so the finger
+                // slides in and lands on Yes instead of popping in.
+                TcgUi_SetFingerTarget(DISPLAY_WIDTH + 8, 68, TRUE);
+            }
+            // When the finger was already on screen (Play/Attach/Retreat,
+            // END TURN, field selection) leave it where it is: DrawYesNoWindow
+            // retargets it to Yes so the spring glides from its current
+            // position instead of vanishing and re-entering from the right.
         }
     }
     TcgUi_DrawYesNoWindow();
