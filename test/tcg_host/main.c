@@ -9627,6 +9627,15 @@ static void TestTcgBattleUiV2InHost(void)
           "TCG owns the VBlank arena/bench/message mask and darkening for the whole battle (including animations), re-arms BLDCNT and enables WIN1 so ONLY the bench bands and message box darken while the arena stays bright; menu reshow preserves the backdrop fade and finger focus, restores the board before a software fade-in and skips empty TCG reshow states");
 
     Check(strstr(ui, "void TcgBattleUi_RevealGeneratedEnergy(u8 side)") != NULL
+       && strstr(battleMain, "TcgBattleUi_PreloadBattleStart();") != NULL
+       && strstr(ui, "void TcgBattleUi_PreloadBattleStart(void)") != NULL
+       && strstr(battleInterface, "void TcgBench_PreloadBattleStart(void)") != NULL
+       && strstr(ui, "if (TcgMessage_BattleIsEnding())\n    {\n        SetGpuReg(REG_OFFSET_BLDCNT, 0);") == NULL
+       && strstr(ui, "Keep the backdrop darkening active during the end-of-battle fade too") != NULL
+       && strstr(ui, "Battle teardown runs after the fading screen is black. Release the\n        // backdrop blend now so no bench shadow lingers into the overworld.") != NULL,
+          "TCG board, bench frames and finger are preloaded before the opening intro animation, and the bench/message backdrop stays active through the end-of-battle fade until hardware teardown");
+
+    Check(strstr(ui, "void TcgBattleUi_RevealGeneratedEnergy(u8 side)") != NULL
        && strstr(ui, "sTcgUi.energySlideFrame[side] = 0;") != NULL
        && strstr(ui, "s32 startX = (side == B_SIDE_PLAYER) ? (DISPLAY_WIDTH + 8) : -8;") != NULL
        && strstr(ui, "bool8 revealed = available && (sTcgUi.energyRevealMask & (1u << side)) != 0;") != NULL

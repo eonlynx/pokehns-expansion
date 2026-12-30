@@ -3286,7 +3286,12 @@ void BeginBattleIntro(void)
 {
     BattleStartClearSetData();
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
         ReshowBattleScreen_ResetBattlerSpriteMarks();
+        // Build the TCG board/bench/finger sprites hidden before the opening
+        // animation so their later reveal never allocates mid-transition.
+        TcgBattleUi_PreloadBattleStart();
+    }
     gBattleCommunication[1] = 0;
     gBattleStruct->eventState.battleIntro = 0;
     gBattleMainFunc = DoBattleIntro;

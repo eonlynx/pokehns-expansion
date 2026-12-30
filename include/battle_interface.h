@@ -154,5 +154,6 @@ void TcgBattle_EnsureHealthboxPriority(void);
 // Bench icon/HP labels live in dynamic OBJ tiles; after an animation boundary
 // their tile data and cached digit text are reloaded from the party state.
 void TcgBench_InvalidateVisualCaches(void);
+void TcgBench_PreloadBattleStart(void);
 
 #endif // GUARD_BATTLE_INTERFACE_H

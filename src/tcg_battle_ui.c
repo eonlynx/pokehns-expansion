@@ -726,6 +726,14 @@ void TcgBattleUi_Reset(void)
     sTcgUi.energySlideFrame[1] = TCG_UI_ENERGY_SLIDE_FRAMES;
     sTcgUi.yesNoActive = FALSE;
     sTcgUi.yesNoCursor = 0;
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        // Battle teardown runs after the fading screen is black. Release the
+        // backdrop blend now so no bench shadow lingers into the overworld.
+        SetGpuReg(REG_OFFSET_BLDCNT, 0);
+        SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+        SetGpuReg(REG_OFFSET_BLDY, 0);
+    }
 }
 
 void TcgBattleUi_ResetForMenu(void)
@@ -757,6 +765,20 @@ void TcgBattleUi_ResetForMenu(void)
     // and OpenBoard must restore the finger on the same target without sliding
     // in from the freshly-created sprite anchor.
     sTcgUi.resumeBoardFocus = (sTcgUi.focusKind != TCG_UI_TARGET_NONE);
+}
+
+void TcgBattleUi_PreloadBattleStart(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+    TcgUi_EnsureState();
+    // Build the complete board overlay (slot cards, HAND/END TURN buttons,
+    // finger and energy slots) and bench frames before the opening intro
+    // animation starts, so the first reveal only toggles visibility and plays
+    // the entrance animation instead of allocating sprites mid-reveal.
+    TcgUi_EnsureSprites();
+    TcgBench_PreloadBattleStart();
+    TcgBattleUi_Refresh();
 }
 
 void TcgBattleUi_OpenBoard(void)
@@ -1188,13 +1210,10 @@ void TcgBattleUi_UpdateBlend(void)
 {
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
         return;
-    if (TcgMessage_BattleIsEnding())
-    {
-        SetGpuReg(REG_OFFSET_BLDCNT, 0);
-        SetGpuReg(REG_OFFSET_BLDALPHA, 0);
-        SetGpuReg(REG_OFFSET_BLDY, 0);
-        return;
-    }
+    // Keep the backdrop darkening active during the end-of-battle fade too:
+    // the bench shadows and message backdrop must fade together with the
+    // palette fade instead of dropping out while the final text is still on
+    // screen. Teardown clears the hardware blend registers once black.
     // The intro slide owns the windows/blend registers until it finishes;
     // arming the bench/message darkening earlier makes the whole screen fade
     // in dark and fight the slide's scanline effect.

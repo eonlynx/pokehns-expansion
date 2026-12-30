@@ -46,6 +46,7 @@ enum
 bool32 TcgBattleUi_IsShiftedBattle(void);
 void TcgBattleUi_Reset(void);
 void TcgBattleUi_ResetForMenu(void);
+void TcgBattleUi_PreloadBattleStart(void);
 void TcgBattleUi_OpenBoard(void);
 void TcgBattleUi_CloseBoard(void);
 bool32 TcgBattleUi_IsBoardActive(void);

@@ -1784,6 +1784,25 @@ bool32 TcgBench_IsVisible(u8 side)
     return gTcgBattleState.firstTurnAnnounced;
 }
 
+void TcgBench_PreloadBattleStart(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG)
+     || !sTcgBenchIconsInitialized
+     || IsDoubleBattle()
+     || (gBattleTypeFlags & BATTLE_TYPE_SAFARI))
+        return;
+
+    // Create the hidden Bench frame pairs now (BattleInitAllSprites has
+    // already loaded the healthbox sheets) so the first-turn reveal only
+    // makes them visible instead of allocating frames mid-transition.
+    if (gHealthboxSpriteIds[2] >= MAX_SPRITES || !gSprites[gHealthboxSpriteIds[2]].inUse)
+        CreateTcgBenchHealthboxPair(2, TRUE);
+    if (gHealthboxSpriteIds[3] >= MAX_SPRITES || !gSprites[gHealthboxSpriteIds[3]].inUse)
+        CreateTcgBenchHealthboxPair(3, FALSE);
+    if (Tcg_IsWildBattle())
+        UpdateTcgWildShortcutIcons(FALSE, 0, 0);
+}
+
 void UpdateTcgBenchHealthboxes(void)
 {
     // ResetTcgBenchIcons() runs before the battle screen/sprite pool is ready.
