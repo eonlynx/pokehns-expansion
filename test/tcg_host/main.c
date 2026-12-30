@@ -9555,7 +9555,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "PutWindowTilemap(panel);\n    CopyWindowToVram(panel, COPYWIN_GFX);") != NULL
        && strstr(ui, "            PutWindowTilemap(winId);\n            CopyWindowToVram(winId, COPYWIN_GFX);") != NULL
        && strstr(ui, "    CopyBgTilemapBufferToVram(0);\n}\n\nvoid TcgBattleUi_OpenCard(u8 side, u8 slot)") != NULL
-       && strstr(ui, "TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);\n    }\n    TcgUi_DrawYesNoWindow();") != NULL
+       && strstr(ui, "for (u8 i = 0; i < 3; i++)\n            TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);") != NULL
        && strstr(ui, "    ClearWindowTilemap(B_WIN_YESNO);\n    CopyWindowToVram(B_WIN_YESNO, COPYWIN_GFX);\n    if (sTcgUi.cardOpen)\n        TcgUi_DrawCard();") != NULL
        && strstr(ui, "    ClearWindowTilemap(B_WIN_MSG);\n    TcgBattleUi_UpdateBlend();\n    if (sTcgUi.cardOpen)\n        TcgUi_DrawCard();\n    else\n        CopyBgTilemapBufferToVram(0);") != NULL,
           "TCG card viewer batches tile graphics with a single BG0 tilemap upload per draw so the first frame is complete and does not flicker");
@@ -9572,6 +9572,14 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(player, "TcgBattleUi_FlushCardDraw();\n    if (TcgUi_IsSuspended() || TcgMessage_IsBusy())") != NULL
        && strstr(player, "TcgBattleUi_FlushCardDraw();\n    if (!IsDma3ManagerBusyWithBgCopy())") != NULL,
           "TCG card state changes coalesce into one dirty-flagged draw per frame, preventing back-to-back tile+DMA bursts from splitting the card across frames");
+
+    Check(strstr(ui, "bool8 firstShow = !sTcgUi.yesNoActive;") != NULL
+       && strstr(ui, "TcgUi_SetFingerTarget(DISPLAY_WIDTH + 8, 68, TRUE);") != NULL
+       && strstr(ui, "TcgUi_SetFingerTarget(218, sTcgUi.yesNoCursor ? 88 : 68, FALSE);") != NULL
+       && strstr(ui, "sTcgUi.selectionCursorActive = FALSE;\n    sTcgUi.selectionCursorSide = 0;\n    sTcgUi.selectionCursorSlot = 0;") != NULL
+       && strstr(ui, "sTcgUi.boardActive = TRUE;\n    sTcgUi.selectionCursorActive = FALSE;\n    TcgUi_SetDefaultFocus();") != NULL
+       && strstr(player, "TcgBattleUi_HideSelectionCursor();\n    sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;") != NULL,
+          "TCG Yes/No prompts slide the finger in from the right and glide between Yes and No, and completed field selections hide the selection cursor so it cannot linger over plain messages");
 }
 
 int main(void)

@@ -683,6 +683,9 @@ void TcgBattleUi_Reset(void)
     sTcgUi.focusKind = TCG_UI_TARGET_NONE;
     sTcgUi.focusSide = 0;
     sTcgUi.focusSlot = 0;
+    sTcgUi.selectionCursorActive = FALSE;
+    sTcgUi.selectionCursorSide = 0;
+    sTcgUi.selectionCursorSlot = 0;
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardMoveMode = FALSE;
     sTcgUi.cardDirty = FALSE;
@@ -699,6 +702,7 @@ void TcgBattleUi_OpenBoard(void)
         return;
     TcgUi_EnsureSprites();
     sTcgUi.boardActive = TRUE;
+    sTcgUi.selectionCursorActive = FALSE;
     TcgUi_SetDefaultFocus();
     // Glide to the board focus instead of snapping: when the card viewer just
     // closed, the finger must travel smoothly from the card button back to
@@ -1554,7 +1558,9 @@ static void TcgUi_DrawYesNoWindow(void)
             TcgUi_EnsureSprites();
         if (sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse)
         {
-            TcgUi_SetFingerTarget(218, sTcgUi.yesNoCursor ? 88 : 68, TRUE);
+            // No snap: the spring glides the hand between Yes and No (and
+            // from the right edge on first open, set by DrawYesNoChoice).
+            TcgUi_SetFingerTarget(218, sTcgUi.yesNoCursor ? 88 : 68, FALSE);
             gSprites[sTcgUi.fingerSprite].invisible = FALSE;
         }
     }
@@ -1562,11 +1568,24 @@ static void TcgUi_DrawYesNoWindow(void)
 
 void TcgBattleUi_DrawYesNoChoice(void)
 {
+    bool8 firstShow = !sTcgUi.yesNoActive;
+
     sTcgUi.yesNoActive = TRUE;
     if (sTcgUi.cardOpen)
     {
         for (u8 i = 0; i < 3; i++)
             TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);
+    }
+    if (firstShow)
+    {
+        if (sTcgUi.fingerSprite >= MAX_SPRITES || !gSprites[sTcgUi.fingerSprite].inUse)
+            TcgUi_EnsureSprites();
+        if (sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse)
+        {
+            // Start a brand-new Yes/No prompt just off the right edge so the
+            // finger slides on screen and lands on Yes instead of popping in.
+            TcgUi_SetFingerTarget(DISPLAY_WIDTH + 8, 68, TRUE);
+        }
     }
     TcgUi_DrawYesNoWindow();
 }

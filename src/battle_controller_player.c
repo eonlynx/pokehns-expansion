@@ -714,6 +714,7 @@ static void TcgPlayerFlow_Recover(enum BattlerId battler)
     gTcgBattleState.pendingPowerSelectionCount = 0;
     TcgBenchSniper_Clear();
 
+    TcgBattleUi_HideSelectionCursor();
     sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
     sTcgFieldSelectCard = 0;
     sPlayerInitialFieldSelectionActive = FALSE;
@@ -2625,6 +2626,7 @@ static void TcgPlayer_UseWildShortcut(enum BattlerId battler, u8 slot)
     TcgBenchUi_HideActionCursor();
     TcgMessage_Reset();
 
+    TcgBattleUi_HideSelectionCursor();
     sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
     sTcgFieldSelectCard = 0;
     sPlayerInitialFieldSelectionActive = FALSE;
@@ -2784,6 +2786,7 @@ static void TcgPlayer_CommitPromotion(enum BattlerId battler)
     }
 
     PlaySE(SE_SELECT);
+    TcgBattleUi_HideSelectionCursor();
     sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
     sTcgFieldSelectCard = 0;
     sPlayerInitialFieldSelectionActive = FALSE;
@@ -2853,6 +2856,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
             // the turn are not spent.
             PlaySE(SE_SELECT);
             TcgBenchSniper_Clear();
+            TcgBattleUi_HideSelectionCursor();
             sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectCard = 0;
             sTcgMainActionMenu = FALSE;
@@ -2909,6 +2913,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
         gTcgBattleState.pendingFieldCard = 0;
         gTcgBattleState.pendingHandCardIndex = 0xFF;
         gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
+        TcgBattleUi_HideSelectionCursor();
         sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
         sTcgFieldSelectCard = 0;
         sPlayerInitialFieldSelectionActive = FALSE;
@@ -3187,6 +3192,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
             // damage to this exact slot.
             PlaySE(SE_SELECT);
             TcgBenchSniper_SetTarget(slot);
+            TcgBattleUi_HideSelectionCursor();
             sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectCard = 0;
             sTcgMainActionMenu = FALSE;
@@ -3224,6 +3230,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
 
             PlaySE(SE_SELECT);
             gTcgBattleState.pendingPowerTargetSlot = slot;
+            TcgBattleUi_HideSelectionCursor();
             sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectCard = 0;
             sTcgMainActionMenu = FALSE;
@@ -3302,6 +3309,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
 
             gTcgBattleState.retreatedThisTurn = TRUE;
             PlaySE(SE_SELECT);
+            TcgBattleUi_HideSelectionCursor();
             sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectCard = 0;
             sPlayerInitialFieldSelectionActive = FALSE;
@@ -3377,6 +3385,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
             gTcgBattleState.pendingFieldCard = 0;
             gTcgBattleState.pendingHandCardIndex = 0xFF;
             gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
+            TcgBattleUi_HideSelectionCursor();
             sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectCard = 0;
             TcgBenchUi_HideSelection();
@@ -3440,6 +3449,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
             gTcgBattleState.pendingFieldCard = 0;
             gTcgBattleState.pendingHandCardIndex = 0xFF;
             gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
+            TcgBattleUi_HideSelectionCursor();
             sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectCard = 0;
             TcgBenchUi_HideSelection();
@@ -3467,6 +3477,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
             gTcgBattleState.pendingFieldCard = 0;
             gTcgBattleState.pendingHandCardIndex = 0xFF;
             gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
+            TcgBattleUi_HideSelectionCursor();
             sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectCard = 0;
             sPlayerInitialFieldSelectionActive = FALSE;
@@ -3495,6 +3506,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
             gTcgBattleState.pendingTrainerTarget = slot;
             gTcgBattleState.pendingFieldCard = 0;
             gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
+            TcgBattleUi_HideSelectionCursor();
             sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
             sTcgFieldSelectCard = 0;
             TcgBenchUi_HideSelection();
@@ -3564,6 +3576,7 @@ static void InitFieldSelection(enum BattlerId battler)
     gTcgBattleState.selectedFieldSlot = 0;
     gTcgBattleState.fieldTargetBlinkState = 0;
     TcgBenchUi_HideSelection();
+    TcgBattleUi_HideSelectionCursor();
     sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
     sTcgFieldSelectCard = 0;
     sTcgMainActionMenu = FALSE;
