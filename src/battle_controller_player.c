@@ -2362,21 +2362,40 @@ static bool32 TcgOpponentFieldIsSelectable(void)
         && GetMonData(active, MON_DATA_HP) > 0;
 }
 
-static u8 TcgPlayer_FindPowerTargetAway(u8 current, s8 direction, u16 powerId)
+static bool8 TcgFieldSelection_OwnBenchSlotAllowed(u8 action, u8 slot, u16 powerId)
 {
-    u8 slot = current;
+    if (slot < 1 || slot >= MAX_FIELD_POKEMON)
+        return FALSE;
+    if (action == TCG_FIELD_ACTION_PROMOTE_ACTIVE
+     || action == TCG_FIELD_ACTION_RETREAT)
+        return TcgPlayer_BenchSlotAlive(slot);
+    if (action == TCG_FIELD_ACTION_POWER_TARGET)
+        return TcgPower_IsValidTarget(B_SIDE_PLAYER, slot, powerId);
+    return TRUE;
+}
 
-    for (u8 i = 0; i < MAX_FIELD_POKEMON; i++)
-    {
-        if (direction > 0)
-            slot = (slot + 1 >= MAX_FIELD_POKEMON) ? 0 : slot + 1;
-        else
-            slot = (slot == 0) ? MAX_FIELD_POKEMON - 1 : slot - 1;
+static bool8 TcgFieldSelection_OwnActiveAllowed(u8 action, u16 powerId)
+{
+    if (action == TCG_FIELD_ACTION_POWER_TARGET)
+        return TcgPower_IsValidTarget(B_SIDE_PLAYER, 0, powerId);
+    return TRUE;
+}
 
-        if (TcgPower_IsValidTarget(B_SIDE_PLAYER, slot, powerId))
+static u8 TcgFieldSelection_FindOwnBenchFromActive(u8 action, u16 powerId)
+{
+    for (u8 slot = 1; slot < MAX_FIELD_POKEMON; slot++)
+        if (TcgFieldSelection_OwnBenchSlotAllowed(action, slot, powerId))
             return slot;
-    }
+    return 0xFF;
+}
 
+static u8 TcgFieldSelection_FindOwnBenchAway(u8 current, s8 direction, u8 action, u16 powerId)
+{
+    s8 slot = (s8)current + direction;
+
+    for (; slot >= 1 && slot < MAX_FIELD_POKEMON; slot += direction)
+        if (TcgFieldSelection_OwnBenchSlotAllowed(action, (u8)slot, powerId))
+            return (u8)slot;
     return current;
 }
 
@@ -2392,24 +2411,6 @@ static u8 TcgPlayer_FindBenchSniperAway(u8 current, s8 direction, u8 side)
             slot = (slot <= 1) ? MAX_FIELD_POKEMON - 1 : slot - 1;
 
         if (TcgBenchSniper_IsValidTarget(side, slot))
-            return slot;
-    }
-
-    return current;
-}
-
-static u8 TcgPlayer_FindLivingBenchAway(u8 current, s8 direction)
-{
-    u8 slot = current;
-
-    for (u8 i = 0; i < MAX_FIELD_POKEMON - 1; i++)
-    {
-        if (direction > 0)
-            slot = (slot >= MAX_FIELD_POKEMON - 1) ? 1 : slot + 1;
-        else
-            slot = (slot <= 1) ? MAX_FIELD_POKEMON - 1 : slot - 1;
-
-        if (TcgPlayer_BenchSlotAlive(slot))
             return slot;
     }
 
@@ -2944,38 +2945,39 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
      && JOY_NEW(DPAD_LEFT | DPAD_RIGHT | DPAD_UP | DPAD_DOWN))
     {
         // Own-side placement/evolution/setup/retreat never leaves the
-        // player's field. Left/Right walks the player's Bench.
+        // player's field: Active and Bench are one vertical pair, and
+        // Left/Right only walks the Bench.
         u8 newSlot = slot;
+        u16 powerId = gTcgBattleState.pendingPowerId;
 
-        if (sTcgFieldSelectAction == TCG_FIELD_ACTION_POWER_TARGET)
+        if (JOY_NEW(DPAD_UP))
         {
-            s8 direction = JOY_NEW(DPAD_LEFT) ? -1 : 1;
+            if (slot > 0
+             && TcgFieldSelection_OwnActiveAllowed(sTcgFieldSelectAction, powerId))
+                newSlot = 0;
+        }
+        else if (JOY_NEW(DPAD_DOWN))
+        {
+            if (slot == 0)
+            {
+                u8 benchSlot = TcgFieldSelection_FindOwnBenchFromActive(
+                    sTcgFieldSelectAction, powerId);
 
-            newSlot = TcgPlayer_FindPowerTargetAway(slot, direction,
-                gTcgBattleState.pendingPowerId);
+                if (benchSlot != 0xFF)
+                    newSlot = benchSlot;
+            }
         }
-        else if (sTcgFieldSelectAction == TCG_FIELD_ACTION_PROMOTE_ACTIVE
-         || sTcgFieldSelectAction == TCG_FIELD_ACTION_RETREAT)
+        else if (JOY_NEW(DPAD_RIGHT))
         {
-            // Promotion is restricted to living Bench slots 1..3.
-            if (JOY_NEW(DPAD_RIGHT))
-                newSlot = TcgPlayer_FindLivingBenchAway(slot, 1);
-            else if (JOY_NEW(DPAD_LEFT))
-                newSlot = TcgPlayer_FindLivingBenchAway(slot, -1);
+            if (slot > 0)
+                newSlot = TcgFieldSelection_FindOwnBenchAway(
+                    slot, 1, sTcgFieldSelectAction, powerId);
         }
-        else if (sTcgFieldSelectAction == TCG_FIELD_ACTION_PLACE_BASIC)
+        else if (JOY_NEW(DPAD_LEFT))
         {
-            if (JOY_NEW(DPAD_RIGHT) && slot < 3)
-                newSlot = slot + 1;
-            else if (JOY_NEW(DPAD_LEFT) && slot > 1)
-                newSlot = slot - 1;
-        }
-        else
-        {
-            if (JOY_NEW(DPAD_RIGHT) && slot < 3)
-                newSlot = slot + 1;
-            else if (JOY_NEW(DPAD_LEFT) && slot > 0)
-                newSlot = slot - 1;
+            if (slot > 0)
+                newSlot = TcgFieldSelection_FindOwnBenchAway(
+                    slot, -1, sTcgFieldSelectAction, powerId);
         }
 
         if (newSlot != slot)
@@ -2994,24 +2996,51 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
     else if (sTcgFieldSelectAction == TCG_FIELD_ACTION_TRAINER_TARGET
           && JOY_NEW(DPAD_LEFT | DPAD_RIGHT | DPAD_UP | DPAD_DOWN))
     {
-        // Trainer targets keep the cursor on the card's target side and use
-        // the same bench traversal as PLAY: Left/Right walks the Bench,
-        // Up/Down toggles between the Active and the Bench.
+        // Trainer targets keep the cursor on the card's target side. Own
+        // Active drops to Bench (Down) and Bench rises to Active (Up); the
+        // rival field mirrors that vertically (Up to Bench, Down to Active)
+        // and Left/Right only walks Bench slots 1..3.
         u8 newSlot = slot;
 
-        if (slot == 0)
+        if (side == B_SIDE_OPPONENT)
         {
-            if (JOY_NEW(DPAD_RIGHT | DPAD_DOWN))
-                newSlot = 1;
+            if (slot == 0)
+            {
+                if (JOY_NEW(DPAD_UP))
+                    newSlot = 3;
+            }
+            else if (JOY_NEW(DPAD_DOWN))
+            {
+                newSlot = 0;
+            }
+            else if (JOY_NEW(DPAD_RIGHT) && slot < 3)
+            {
+                newSlot = slot + 1;
+            }
+            else if (JOY_NEW(DPAD_LEFT) && slot > 1)
+            {
+                newSlot = slot - 1;
+            }
         }
         else
         {
-            if (JOY_NEW(DPAD_RIGHT) && slot < 3)
-                newSlot = slot + 1;
-            else if (JOY_NEW(DPAD_LEFT) && slot > 1)
-                newSlot = slot - 1;
+            if (slot == 0)
+            {
+                if (JOY_NEW(DPAD_DOWN))
+                    newSlot = 1;
+            }
             else if (JOY_NEW(DPAD_UP))
+            {
                 newSlot = 0;
+            }
+            else if (JOY_NEW(DPAD_RIGHT) && slot < 3)
+            {
+                newSlot = slot + 1;
+            }
+            else if (JOY_NEW(DPAD_LEFT) && slot > 1)
+            {
+                newSlot = slot - 1;
+            }
         }
 
         if (newSlot != slot)

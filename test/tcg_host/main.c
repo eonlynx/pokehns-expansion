@@ -9392,8 +9392,9 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleInterface, "for (u8 i = 0; i < 2; i++)\n        UpdateTcgWildShortcutIcons") == NULL
        && strstr(battleInterface, "static const u8 sTcgWildShortcutBagText[] = _(\"BAG\");") != NULL
        && strstr(battleInterface, "static const u8 sTcgWildShortcutRunText[] = _(\"RUN\");") != NULL
-       && strstr(battleInterface, "DrawTcgBenchHp(side, slot,\n                        (slot == 1) ? sTcgWildShortcutBagText : sTcgWildShortcutRunText,") != NULL,
-          "TCG bench keeps three trainer slots and only two centred wild shortcut slots with BAG/RUN labels while vanilla doubles stay untouched");
+       && strstr(battleInterface, "DrawTcgBenchHp(side, slot,\n                        (slot == 1) ? sTcgWildShortcutBagText : sTcgWildShortcutRunText,") != NULL
+       && strstr(battleInterface, "DrawTcgBenchHp(side, slot,\n                            (slot == 1) ? sTcgWildShortcutBagText : sTcgWildShortcutRunText,\n                            layout.hpX, layout.hpY + TcgBench_GetEntranceOffset(side),\n                            showBench);") != NULL,
+          "TCG bench keeps three trainer slots and only two centred wild shortcut slots with BAG/RUN labels in both shifted and classic layouts while vanilla doubles stay untouched");
 
     Check(strstr(ui, "enum Move move = TcgChallenges_GetAttackMove(info, i);\n        if (move == MOVE_NONE || move == MOVE_RETREAT)\n            continue;") != NULL
        && strstr(player, "if (move == MOVE_RETREAT)\n            {\n                PlaySE(SE_FAILURE);\n                return;\n            }") == NULL
@@ -9603,6 +9604,12 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(player, "TcgMessage_Reset();\n        gTcgBattleState.pendingFieldCard = 0;\n        gTcgBattleState.pendingHandCardIndex = 0xFF;\n        gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;\n        TcgBattleUi_HideSelectionCursor();\n        sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;\n        sTcgFieldSelectCard = 0;\n        sPlayerInitialFieldSelectionActive = FALSE;\n        TcgFlow_ReturnToMainMenu(battler);") != NULL
        && strstr(player, "TcgAnim_RestoreBattleVisuals();\n            TcgMessage_Reset();\n            TcgPlayerFlow_EndWatch();") != NULL,
           "TCG field selection uses the finger cursor (including the opening trainer backsprite) instead of blinking sprites or bench icons");
+
+    Check(strstr(player, "static bool8 TcgFieldSelection_OwnBenchSlotAllowed(u8 action, u8 slot, u16 powerId)") != NULL
+       && strstr(player, "if (JOY_NEW(DPAD_UP))\n        {\n            if (slot > 0\n             && TcgFieldSelection_OwnActiveAllowed(sTcgFieldSelectAction, powerId))\n                newSlot = 0;\n        }\n        else if (JOY_NEW(DPAD_DOWN))\n        {\n            if (slot == 0)\n            {\n                u8 benchSlot = TcgFieldSelection_FindOwnBenchFromActive(\n                    sTcgFieldSelectAction, powerId);") != NULL
+       && strstr(player, "if (side == B_SIDE_OPPONENT)\n        {\n            if (slot == 0)\n            {\n                if (JOY_NEW(DPAD_UP))\n                    newSlot = 3;\n            }\n            else if (JOY_NEW(DPAD_DOWN))\n            {\n                newSlot = 0;\n            }\n            else if (JOY_NEW(DPAD_RIGHT) && slot < 3)\n            {\n                newSlot = slot + 1;\n            }\n            else if (JOY_NEW(DPAD_LEFT) && slot > 1)\n            {\n                newSlot = slot - 1;\n            }\n        }") != NULL
+       && strstr(player, "if (slot == 0)\n            {\n                if (JOY_NEW(DPAD_DOWN))\n                    newSlot = 1;\n            }\n            else if (JOY_NEW(DPAD_UP))\n            {\n                newSlot = 0;\n            }") != NULL,
+          "TCG field selection moves Active<->Bench with Up/Down (own Down-to-Bench, rival Up-to-Bench), keeps Left/Right on Bench slots only and ignores Active Left/Right");
 
     Check(strstr(player, "if (TcgBattleUi_IsCardOpen() && TcgBattleUi_GetCardFocusKind() == 0)") != NULL
        && strstr(player, "// B on the attack list returns the pointer to the right-side\n            // action menu; only B there cancels/closes the card.") != NULL

@@ -1851,7 +1851,20 @@ void UpdateTcgBenchHealthboxes(void)
                 if (side == B_SIDE_OPPONENT && Tcg_IsWildBattle())
                 {
                     UpdateTcgBenchIcon(side, slot, mon, MAX_SPRITES, FALSE);
-                    HideTcgBenchHp(side, slot);
+                    if (slot <= 2)
+                    {
+                        struct TcgBenchSlotLayout layout;
+
+                        TcgBenchUi_GetSlotLayout(side, slot, 0, 0, &layout);
+                        DrawTcgBenchHp(side, slot,
+                            (slot == 1) ? sTcgWildShortcutBagText : sTcgWildShortcutRunText,
+                            layout.hpX, layout.hpY + TcgBench_GetEntranceOffset(side),
+                            showBench);
+                    }
+                    else
+                    {
+                        HideTcgBenchHp(side, slot);
+                    }
                     continue;
                 }
                 if (species == SPECIES_NONE || hp == 0)
