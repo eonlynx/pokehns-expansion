@@ -211,6 +211,7 @@ static EWRAM_DATA struct
     u8 msgRectBottom;
     bool8 msgClearPending;
     u8 msgClearDelay;
+    bool8 backdropActive;
     u8 yesNoCursor;
     bool8 yesNoActive;
 } sTcgUi;
@@ -700,6 +701,7 @@ void TcgBattleUi_Reset(void)
     sTcgUi.msgRectBottom = 0;
     sTcgUi.msgClearPending = FALSE;
     sTcgUi.msgClearDelay = 0;
+    sTcgUi.backdropActive = FALSE;
     sTcgUi.yesNoActive = FALSE;
     sTcgUi.yesNoCursor = 0;
 }
@@ -1011,6 +1013,18 @@ void TcgBattleUi_LoadCardPalette(void)
         LoadPalette(sTcgCardBgPalette, BG_PLTT_ID(10), PLTT_SIZE_4BPP);
 }
 
+void TcgBattleUi_ActivateBattleBackdrop(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+    sTcgUi.backdropActive = TRUE;
+}
+
+bool32 TcgBattleUi_IsBattleBackdropActive(void)
+{
+    return (gBattleTypeFlags & BATTLE_TYPE_TCG) && sTcgUi.backdropActive;
+}
+
 void TcgBattleUi_UpdateBlend(void)
 {
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
@@ -1022,6 +1036,11 @@ void TcgBattleUi_UpdateBlend(void)
         SetGpuReg(REG_OFFSET_BLDY, 0);
         return;
     }
+    // The intro slide owns the windows/blend registers until it finishes;
+    // arming the bench/message darkening earlier makes the whole screen fade
+    // in dark and fight the slide's scanline effect.
+    if (!sTcgUi.backdropActive)
+        return;
     // Hardware brightness decrease darkens only BG3 (the battle artwork).
     // VBlank enables the effect outside the arena (the two Bench bands) and,
     // while a message box is open, inside the message box rectangle. BG0 text

@@ -2314,7 +2314,7 @@ void VBlankCB_Battle(void)
     // blend registers, so the bench shadows and the translucent message box
     // never disappear mid-animation. Vanilla battles keep their own window and
     // blend handling untouched.
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgBattleUi_IsBattleBackdropActive())
     {
         s16 boxLeft, boxTop, boxRight, boxBottom;
 

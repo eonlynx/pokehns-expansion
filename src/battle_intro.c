@@ -149,7 +149,9 @@ static void BattleIntroSlideEnd(u8 taskId)
         gBattle_WIN1V = 0;
         // Re-arm the arena/bench brightness split for the first battle frame;
         // the intro cleared BLDCNT above and nothing else redraws it until a
-        // message or animation restores the palette.
+        // message or animation restores the palette. Only now does the TCG
+        // backdrop own the window/blend registers (never during the slide).
+        TcgBattleUi_ActivateBattleBackdrop();
         TcgBattleUi_UpdateBlend();
     }
 }

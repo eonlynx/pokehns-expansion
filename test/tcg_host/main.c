@@ -9335,13 +9335,14 @@ static void TestTcgBattleUiV2InHost(void)
     char *battleIntro = ReadSourceFile("src/battle_intro.c");
     char *battleControllers = ReadSourceFile("src/battle_controllers.c");
     char *textSrc = ReadSourceFile("src/text.c");
+    char *reshow = ReadSourceFile("src/reshow_battle_screen.c");
 
     Check(uiHeader != NULL && ui != NULL && battleInterface != NULL
        && battleAnimMons != NULL && player != NULL && battleBg != NULL
        && battleMain != NULL && battleAnim != NULL && tcgVisual != NULL
        && summary != NULL && tcgMessage != NULL && tcgBenchUi != NULL
        && battleGfxSfx != NULL && battleMessage != NULL && battleScript != NULL && tcgCardIcons != NULL
-       && battleIntro != NULL && battleControllers != NULL && textSrc != NULL,
+       && battleIntro != NULL && battleControllers != NULL && textSrc != NULL && reshow != NULL,
           "TCG battle UI v2 sources are readable by the host harness");
 
     if (uiHeader == NULL || ui == NULL || battleInterface == NULL
@@ -9349,7 +9350,7 @@ static void TestTcgBattleUiV2InHost(void)
      || battleMain == NULL || battleAnim == NULL || tcgVisual == NULL
      || summary == NULL || tcgMessage == NULL || tcgBenchUi == NULL
      || battleGfxSfx == NULL || battleMessage == NULL || battleScript == NULL || tcgCardIcons == NULL
-     || battleIntro == NULL || battleControllers == NULL || textSrc == NULL)
+     || battleIntro == NULL || battleControllers == NULL || textSrc == NULL || reshow == NULL)
         return;
 
     Check(strstr(uiHeader, "#define TCG_BATTLE_UI_SHIFT_Y       18") != NULL
@@ -9577,9 +9578,13 @@ static void TestTcgBattleUiV2InHost(void)
           "TCG palette and blend restore paths reapply the card palette, card viewer palettes and translucent overlay after messages and animations");
 
     Check(strstr(battleIntro, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // The intro slide owned the hardware windows while it ran.") != NULL
+       && strstr(battleIntro, "TcgBattleUi_ActivateBattleBackdrop();\n        TcgBattleUi_UpdateBlend();") != NULL
        && strstr(battleIntro, "gBattle_WIN0H = 0;\n        gBattle_WIN0V = 0;\n        gBattle_WIN1H = 0;\n        gBattle_WIN1V = 0;\n        // Re-arm the arena/bench brightness split") != NULL
        && strstr(battleIntro, "TcgBattleUi_UpdateBlend();") != NULL
-       && strstr(battleMain, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        s16 boxLeft, boxTop, boxRight, boxBottom;") != NULL
+       && strstr(battleMain, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgBattleUi_IsBattleBackdropActive())\n    {\n        s16 boxLeft, boxTop, boxRight, boxBottom;") != NULL
+       && strstr(ui, "if (!sTcgUi.backdropActive)\n        return;") != NULL
+       && strstr(battleIntro, "TcgBattleUi_ActivateBattleBackdrop();\n        TcgBattleUi_UpdateBlend();") != NULL
+       && strstr(reshow, "TcgBattle_ResetSpriteRuntimeState();\n        // Returning from a menu resets the TCG UI state; the battle backdrop\n        // is already active and must take the window/blend registers again.\n        TcgBattleUi_ActivateBattleBackdrop();") != NULL
        && strstr(battleMain, "TcgBattleUi_UpdateBlend();\n    }\n    LoadOam();") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT)\n            | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);") != NULL
        && strstr(battleBg, "| ((gBattleTypeFlags & BATTLE_TYPE_TCG) ? DISPCNT_WIN1_ON : 0));") != NULL,

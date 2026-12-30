@@ -124,6 +124,9 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
         ResetSpriteData();
         if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
             TcgBattle_ResetSpriteRuntimeState();
+        // Returning from a menu resets the TCG UI state; the battle backdrop
+        // is already active and must take the window/blend registers again.
+        TcgBattleUi_ActivateBattleBackdrop();
         break;
     case 4:
         FreeAllSpritePalettes();
@@ -269,6 +272,9 @@ static void CB2_ReshowBlankBattleScreenAfterMenu(void)
         ResetSpriteData();
         if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
             TcgBattle_ResetSpriteRuntimeState();
+        // Returning from a menu resets the TCG UI state; the battle backdrop
+        // is already active and must take the window/blend registers again.
+        TcgBattleUi_ActivateBattleBackdrop();
         break;
     case 4:
         FreeAllSpritePalettes();

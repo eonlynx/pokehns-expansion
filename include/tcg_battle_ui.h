@@ -77,6 +77,8 @@ u8 TcgBattleUi_GetCardViewSlot(void);
 void TcgBattleUi_LoadCardPalette(void);
 void TcgBattleUi_RestoreCardViewerPalettes(void);
 void TcgBattleUi_UpdateBlend(void);
+void TcgBattleUi_ActivateBattleBackdrop(void);
+bool32 TcgBattleUi_IsBattleBackdropActive(void);
 void TcgBattleUi_ConfigureMessageWindow(const u8 *text);
 void TcgBattleUi_ClearMessageWindow(void);
 void TcgBattleUi_HoldMessageWindow(void);
