@@ -1970,7 +1970,7 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
             TcgBattleUi_SetCardMoveMode(FALSE);
             return;
         }
-        TcgBattleUi_CloseCard();
+        TcgBattleUi_CloseCardAnimated();
         TcgFlow_ReturnToMainMenu(battler);
         return;
     }
@@ -1981,7 +1981,7 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
     if (side == B_SIDE_OPPONENT || TcgBattleUi_GetCardActionCount() == 0)
     {
         PlaySE(SE_SELECT);
-        TcgBattleUi_CloseCard();
+        TcgBattleUi_CloseCardAnimated();
         TcgFlow_ReturnToMainMenu(battler);
         return;
     }
@@ -4641,6 +4641,8 @@ static void TcgHandleInputChooseAction(enum BattlerId battler)
         struct TcgBattleUiTarget target;
 
         TcgBattleUi_Refresh();
+        if (TcgBattleUi_IsCardClosing())
+            return;
         if (JOY_NEW(START_BUTTON))
         {
             if (TcgBattleUi_MoveFocusToEndTurn())
@@ -4948,7 +4950,7 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
             // cancels the pending move-selection request.
             PlaySE(SE_SELECT);
             TcgBattleUi_SetCardMoveMode(FALSE);
-            TcgBattleUi_CloseCard();
+            TcgBattleUi_CloseCardAnimated();
             BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT, 0xFFFF);
             BtlController_Complete(battler);
             return;

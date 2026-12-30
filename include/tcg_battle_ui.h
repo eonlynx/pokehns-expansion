@@ -62,7 +62,9 @@ s16 TcgBattleUi_GetBenchSlotCenterY(u8 side);
 // and cursor navigation; the battle controller owns the game rules.
 void TcgBattleUi_OpenCard(u8 side, u8 slot);
 void TcgBattleUi_CloseCard(void);
+void TcgBattleUi_CloseCardAnimated(void);
 bool32 TcgBattleUi_IsCardOpen(void);
+bool32 TcgBattleUi_IsCardClosing(void);
 void TcgBattleUi_FlushCardDraw(void);
 void TcgBattleUi_SetCardActions(u8 count, bool8 allowRetreat);
 void TcgBattleUi_SetCardActionEnabled(u8 action, bool8 enabled);

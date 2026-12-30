@@ -9403,7 +9403,7 @@ static void TestTcgBattleUiV2InHost(void)
 
     Check(strstr(ui, "sTcgUi.cardActionCount = 0;") != NULL
        && strstr(player, "TcgBattleUi_SetCardActions(0, FALSE);") != NULL
-       && strstr(player, "if (side == B_SIDE_OPPONENT || TcgBattleUi_GetCardActionCount() == 0)\n    {\n        PlaySE(SE_SELECT);\n        TcgBattleUi_CloseCard();\n        TcgFlow_ReturnToMainMenu(battler);\n        return;\n    }") != NULL,
+       && strstr(player, "if (side == B_SIDE_OPPONENT || TcgBattleUi_GetCardActionCount() == 0)\n    {\n        PlaySE(SE_SELECT);\n        TcgBattleUi_CloseCardAnimated();\n        TcgFlow_ReturnToMainMenu(battler);\n        return;\n    }") != NULL,
           "rival cards are inspect-only and close back to the board");
 
     Check(strstr(ui, "void TcgBattleUi_UpdateBlend(void)") != NULL
@@ -9447,7 +9447,16 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "sprite->y = y - ((sTcgUi.cardOpen) ? sTcgUi.cardSlideVOFS : 0);") == NULL
        && strstr(ui, "if (side != B_SIDE_PLAYER)\n        TcgUi_UpdateCardFinger(TRUE);") != NULL
        && strstr(ui, "TcgBattleUi_ConfigureMessageWindow(const u8 *text)") != NULL
-       && strstr(ui, "// The message window shares BG0 with the card viewer; never let a notice\n    // print while the card is still scrolling in from the bottom edge.\n    TcgUi_FinishCardSlide();") != NULL
+       && strstr(ui, "// The message window shares BG0 with the card viewer; never let a notice\n    // print while the card is still sliding in/out.\n    if (sTcgUi.cardClosing)\n        TcgUi_FinishCardCloseAnimation();\n    else\n        TcgUi_FinishCardSlide();") != NULL
+       && strstr(uiHeader, "void TcgBattleUi_CloseCardAnimated(void);") != NULL
+       && strstr(uiHeader, "bool32 TcgBattleUi_IsCardClosing(void);") != NULL
+       && strstr(ui, "void TcgBattleUi_CloseCardAnimated(void)") != NULL
+       && strstr(ui, "sTcgUi.cardClosing = TRUE;") != NULL
+       && strstr(ui, "config.from = Q_24_8(from);\n        config.to = Q_24_8(-160);\n        config.durationFrames = 60;\n        config.easingFunc = ComfyAnimEasing_EaseInOutQuad;") != NULL
+       && strstr(ui, "static void TcgUi_FinishCardCloseAnimation(void)") != NULL
+       && strstr(ui, "if (sTcgUi.cardClosing)\n            TcgUi_FinishCardCloseAnimation();\n        else\n            TcgUi_FinishCardSlide();") != NULL
+       && strstr(player, "TcgBattleUi_CloseCardAnimated();\n        TcgFlow_ReturnToMainMenu(battler);") != NULL
+       && strstr(player, "if (TcgBattleUi_IsCardClosing())\n            return;") != NULL
        && strstr(ui, "rectTop = tileTop * 8 + TCG_UI_MSG_INK_TOP - TCG_UI_MSG_UNDERLAY_PAD;") != NULL
        && strstr(ui, "rectBottom = tileTop * 8 + TCG_UI_MSG_INK_TOP + lines * 8 + TCG_UI_MSG_UNDERLAY_PAD;") != NULL
        && strstr(ui, "*bottom = sTcgUi.msgRectBottom;") != NULL

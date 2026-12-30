@@ -196,6 +196,7 @@ static EWRAM_DATA struct
     bool8 cardDirty;
     u8 cardSlideAnim;
     s16 cardSlideVOFS;
+    bool8 cardClosing;
     u8 cardDim;
     u8 cardDimTarget;
     u8 cardDimTimer;
@@ -259,6 +260,7 @@ static void TcgUi_EnsureState(void)
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
+    sTcgUi.cardClosing = FALSE;
     sTcgUi.cardDim = 0;
     sTcgUi.cardDimTarget = 0;
     sTcgUi.cardDimTimer = 0;
@@ -726,6 +728,7 @@ void TcgBattleUi_Reset(void)
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
+    sTcgUi.cardClosing = FALSE;
     sTcgUi.cardDim = 0;
     sTcgUi.cardDimTarget = 0;
     sTcgUi.cardDimTimer = 0;
@@ -770,6 +773,7 @@ void TcgBattleUi_ResetForMenu(void)
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
+    sTcgUi.cardClosing = FALSE;
     sTcgUi.cardDim = 0;
     sTcgUi.cardDimTarget = 0;
     sTcgUi.cardDimTimer = 0;
@@ -1116,6 +1120,7 @@ static void TcgUi_TickEnergyIcons(void)
 
 static void TcgUi_UpdateCardFinger(bool8 snap);
 static void TcgUi_TickCardDim(void);
+static void TcgUi_FinishCardCloseAnimation(void);
 static void TcgUi_DrawCard(void);
 static void TcgUi_UpdateCardFinger(bool8 snap);
 
@@ -1331,6 +1336,7 @@ static void TcgUi_FinishCardSlide(void)
         ReleaseComfyAnim(sTcgUi.cardSlideAnim);
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
+    sTcgUi.cardClosing = FALSE;
     if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
         gSprites[sTcgUi.artSprite].y = 56;
 }
@@ -1342,7 +1348,12 @@ static void TcgUi_TickCardSlide(void)
      && !gComfyAnims[sTcgUi.cardSlideAnim].completed)
         sTcgUi.cardSlideVOFS = ReadComfyAnimValueSmooth(&gComfyAnims[sTcgUi.cardSlideAnim]);
     else if (sTcgUi.cardSlideAnim < NUM_COMFY_ANIMS)
-        TcgUi_FinishCardSlide();
+    {
+        if (sTcgUi.cardClosing)
+            TcgUi_FinishCardCloseAnimation();
+        else
+            TcgUi_FinishCardSlide();
+    }
 
     if (sTcgUi.cardSlideAnim < NUM_COMFY_ANIMS
      && sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
@@ -1441,8 +1452,11 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || B_WIN_MSG >= WINDOWS_MAX)
         return;
     // The message window shares BG0 with the card viewer; never let a notice
-    // print while the card is still scrolling in from the bottom edge.
-    TcgUi_FinishCardSlide();
+    // print while the card is still sliding in/out.
+    if (sTcgUi.cardClosing)
+        TcgUi_FinishCardCloseAnimation();
+    else
+        TcgUi_FinishCardSlide();
     // The message window needs its darkened backdrop from the first printed
     // glyph, even if the intro slide is still finishing its reveal.
     TcgBattleUi_ActivateBattleBackdrop();
@@ -1820,6 +1834,26 @@ static void TcgUi_ClearCardWindows(void)
         TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);
     }
     CopyBgTilemapBufferToVram(0);
+}
+
+static void TcgUi_FinishCardCloseAnimation(void)
+{
+    if (sTcgUi.cardSlideAnim < NUM_COMFY_ANIMS
+     && gComfyAnims[sTcgUi.cardSlideAnim].inUse)
+        ReleaseComfyAnim(sTcgUi.cardSlideAnim);
+    sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
+    sTcgUi.cardSlideVOFS = 0;
+    sTcgUi.cardClosing = FALSE;
+    TcgUi_DestroyArtSprite();
+    TcgUi_ClearCardWindows();
+    if (!sTcgUi.msgClearPending)
+        TcgUi_SetMessageWindowBottom(FALSE);
+    sTcgUi.cardDim = 0;
+    TcgUi_SetCardDimTarget(0);
+    CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);
+    TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
+    TcgBattleUi_LoadCardPalette();
+    TcgBattleUi_UpdateBlend();
 }
 
 static void TcgUi_UpdateCardFinger(bool8 snap)
@@ -2311,7 +2345,10 @@ static void TcgUi_DrawCard(void)
 
 void TcgBattleUi_OpenCard(u8 side, u8 slot)
 {
-    TcgUi_FinishCardSlide();
+    if (sTcgUi.cardClosing)
+        TcgUi_FinishCardCloseAnimation();
+    else
+        TcgUi_FinishCardSlide();
     // Opening a card is an interactive return too: drop any message still
     // being held for a next-message replacement.
     TcgBattleUi_FlushPendingMessageClear();
@@ -2385,9 +2422,50 @@ void TcgBattleUi_CloseCard(void)
         gSprites[sTcgUi.fingerSprite].invisible = TRUE;
 }
 
+void TcgBattleUi_CloseCardAnimated(void)
+{
+    s16 from;
+
+    if (!sTcgUi.cardOpen)
+        return;
+    from = sTcgUi.cardSlideVOFS;
+    TcgUi_FinishCardSlide();
+    sTcgUi.cardOpen = FALSE;
+    sTcgUi.cardDirty = FALSE;
+    sTcgUi.cardMoveMode = FALSE;
+    sTcgUi.cardActionCount = 0;
+    sTcgUi.cardClosing = TRUE;
+    // Slide the card viewer back down off the bottom edge, reversing the
+    // opening tween. Windows/art/palettes stay as they are until it ends.
+    {
+        struct ComfyAnimEasingConfig config;
+        InitComfyAnimConfig_Easing(&config);
+        config.from = Q_24_8(from);
+        config.to = Q_24_8(-160);
+        config.durationFrames = 60;
+        config.easingFunc = ComfyAnimEasing_EaseInOutQuad;
+        sTcgUi.cardSlideAnim = CreateComfyAnim_Easing(&config);
+        sTcgUi.cardSlideVOFS = (sTcgUi.cardSlideAnim < NUM_COMFY_ANIMS)
+            ? ReadComfyAnimValueSmooth(&gComfyAnims[sTcgUi.cardSlideAnim]) : from;
+    }
+    if (sTcgUi.cardSlideAnim >= NUM_COMFY_ANIMS)
+    {
+        TcgUi_FinishCardCloseAnimation();
+        return;
+    }
+    // Let the board dim fade out while the card leaves; the card palettes,
+    // art and finger are excluded from the dim mask.
+    TcgUi_SetCardDimTarget(0);
+}
+
 bool32 TcgBattleUi_IsCardOpen(void)
 {
     return sTcgUi.cardOpen;
+}
+
+bool32 TcgBattleUi_IsCardClosing(void)
+{
+    return sTcgUi.cardClosing;
 }
 
 void TcgBattleUi_SetCardActions(u8 count, bool8 allowRetreat)
