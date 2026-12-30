@@ -154,7 +154,7 @@ void TcgBenchUi_GetSlotLayout(u8 side, u8 slot, s16 boxX, s16 boxY, struct TcgBe
     // (screen x centerX-29..centerX-4); the HP label starts at centerX.
     layout->originX = centerX - 32;
     layout->originY = centerY - 16;
-    layout->iconX = centerX - 16;
+    layout->iconX = centerX - 17;
     layout->iconY = centerY;
     layout->hpX = centerX + 16;
     layout->hpY = centerY - 3;

@@ -901,9 +901,10 @@ static void UpdateTcgWildShortcutIcons(bool8 visible, s16 boxX, s16 boxY)
         }
 
         TcgBenchUi_GetSlotLayout(B_SIDE_OPPONENT, i + 1, boxX, boxY, &layout);
-        // Centre the wild shortcut art in the new top-band slots (left icon panel).
-        gSprites[spriteId].x = TcgBattleUi_GetBenchSlotCenterX(B_SIDE_OPPONENT, i + 1) - 16;
-        gSprites[spriteId].y = TcgBattleUi_GetBenchSlotCenterY(B_SIDE_OPPONENT);
+        // Centre the 24x24 wild item art (top-left aligned inside its 32x32
+        // sprite) in the white icon panel of the top-band slot.
+        gSprites[spriteId].x = TcgBattleUi_GetBenchSlotCenterX(B_SIDE_OPPONENT, i + 1) - 13;
+        gSprites[spriteId].y = TcgBattleUi_GetBenchSlotCenterY(B_SIDE_OPPONENT) + 4;
         gSprites[spriteId].x2 = 0;
         gSprites[spriteId].y2 = 0;
         gSprites[spriteId].oam.priority = TcgBench_GetEffectivePriority();

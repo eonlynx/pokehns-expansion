@@ -6220,10 +6220,11 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(gfxSfx, "else if (!IsDoubleBattle()\n              && !tcgBattle)") != NULL
            && strstr(gfxSfx, "if (!IsDoubleBattle()\n     && !tcgBattle)") != NULL
            && strstr(gfxSfx, "else if (!IsDoubleBattle()\n              && tcgBattle)") != NULL
-           && strstr(gfxSfx, "// TCG uses the doubles sheet layout for its two battlers, but\n            // unlike a doubles battle it has no battlers 2/3.") != NULL
-           && strstr(gfxSfx, "else if (state == 6)\n            {\n                LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_0)]);\n            }\n            else if (state == 7)\n            {\n                LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_1)]);\n            }\n            else\n            {\n                retVal = TRUE;\n            }\n        }\n        else\n        {\n            if (state == 2)") != NULL
-           && strstr(gfxSfx, "GetDoublesPlayerHealthbox(doublesSheets);\n                        LoadCompressedSpriteSheet(&doublesSheets[0]);") != NULL,
-              "TCG healthboxes load doubles sheets while vanilla singles keep the singles sheets, and never index absent battlers 2/3");
+           && strstr(gfxSfx, "// TCG is strictly 1v1 and uses the singles healthbox sheets; the\n        // status/Card labels are laid out for the singles tile sheet.\n        sheet = GetSinglesPlayerHealthbox();\n        LoadCompressedSpriteSheet(&sheet);\n        sheet = GetSinglesOpponentHealthbox();\n        LoadCompressedSpriteSheet(&sheet);") != NULL
+           && strstr(gfxSfx, "// TCG uses the singles healthbox sheets (1v1): player sheet in\n            // state 2, opponent sheet in state 3, then the two real health\n            // bars in states 6..7 and finish at state 8 without touching\n            // B_POSITION_ABSENT.") != NULL
+           && strstr(gfxSfx, "else if (state == 4 || state == 5)") != NULL
+           && strstr(gfxSfx, "// Singles has one sheet per side; no extra halves to load.") != NULL,
+               "TCG healthboxes load the singles player/opponent sheets while vanilla doubles keep the doubles sheets, and never index absent battlers 2/3");
         Check(strstr(gfxSfx, "bool32 AllocateMonSpritesGfx(void)") != NULL
            && strstr(gfxSfx, "if (gMonSpritesGfxPtr != NULL)\n        return TRUE;") != NULL
            && strstr(gfxSfx, "if (gMonSpritesGfxPtr == NULL)\n        return FALSE;") != NULL
@@ -9377,8 +9378,8 @@ static void TestTcgBattleUiV2InHost(void)
           "rival cards are inspect-only and close back to the board");
 
     Check(strstr(ui, "void TcgBattleUi_UpdateBlend(void)") != NULL
-       && strstr(ui, "BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT2_BG0") != NULL
-       && strstr(ui, "BLDALPHA_BLEND(8, 8)") != NULL
+       && strstr(ui, "BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG0 | BLDCNT_TGT2_BG1 | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3") != NULL
+       && strstr(ui, "BLDALPHA_BLEND(6, 10)") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].tilemapLeft = 1;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].tilemapTop = 8;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_MSG].width = 23;") != NULL
@@ -9415,14 +9416,36 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "#define TCG_UI_END_TURN_X        224") != NULL,
           "TCG bench slots use the mockup white/lavender cards, 32x32 buttons and measured slot centers");
 
-    Check(strstr(tcgBenchUi, "layout->iconX = centerX - 16;") != NULL
+    Check(strstr(ui, "TcgUi_LoadSheet(TAG_TCG_UI_FINGER, sTcgUiFingerGfx, sizeof(sTcgUiFingerGfx))") != NULL
+       && strstr(tcgBenchUi, "layout->iconX = centerX - 17;") != NULL
        && strstr(tcgBenchUi, "layout->hpX = centerX + 16;") != NULL
        && strstr(tcgBenchUi, "layout->hpY = centerY - 3;") != NULL
        && strstr(battleInterface, "*ptr++ = CHAR_SLASH;\n                    ConvertIntToDecimalStringN(ptr, GetMonData(mon, MON_DATA_MAX_HP), STR_CONV_MODE_LEFT_ALIGN, 3);") != NULL
-       && strstr(battleInterface, "gSprites[spriteId].x = TcgBattleUi_GetBenchSlotCenterX(B_SIDE_OPPONENT, i + 1) - 16;") != NULL,
-          "TCG bench labels show hp/maxHp inside the card HP area and wild shortcuts share the icon panel anchor");
+       && strstr(battleInterface, "gSprites[spriteId].x = TcgBattleUi_GetBenchSlotCenterX(B_SIDE_OPPONENT, i + 1) - 13;") != NULL
+       && strstr(battleInterface, "gSprites[spriteId].y = TcgBattleUi_GetBenchSlotCenterY(B_SIDE_OPPONENT) + 4;") != NULL,
+          "TCG finger cursor sheet is loaded, bench labels show hp/maxHp inside the card HP area and wild item art is centered in the icon panel");
 
-    Check(strstr(battleMain, "SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y));") != NULL
+    Check(strstr(ui, "static u32 TcgUi_CardDimMask(void)") != NULL
+       && strstr(ui, "BlendPalettes(TcgUi_CardDimMask(), 8, RGB_BLACK);") != NULL
+       && strstr(ui, "CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);") != NULL
+       && strstr(ui, "static void TcgUi_FillRoundedWindow(u32 winId, u8 color") != NULL
+       && strstr(ui, "sTcgCardBodyColors[NUM_ENERGY_TYPES]") != NULL
+       && strstr(ui, "TcgUi_DrawCardCostWindow") != NULL
+       && strstr(ui, "TcgUi_DrawCardSmallCostWindow") != NULL
+       && strstr(ui, "TcgUi_ScaleArtSprite(sTcgUi.artSprite);") != NULL
+       && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapLeft = 8;") != NULL
+       && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].width = 14;") != NULL
+       && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].height = 16;") != NULL
+       && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_1].tilemapLeft = 23;") != NULL,
+          "TCG card viewer draws the blue card mockup with cost icons, scaled art, right-side action buttons and dims the board while open");
+
+    Check(strstr(ui, "static void TcgUi_SetMessageWindowBottom(bool8 bottom)") != NULL
+       && strstr(ui, "win->window.tilemapTop = bottom ? 16 : 8;") != NULL
+       && strstr(ui, "TcgUi_SetMessageWindowBottom(TRUE);") != NULL
+       && strstr(ui, "TcgUi_SetMessageWindowBottom(FALSE);") != NULL,
+          "TCG messages shown while the card viewer is open move to the bottom strip");
+
+    Check(strstr(battleMain, "SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y + 1));") != NULL
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleBg_SetAnimBackdrop(TRUE);") != NULL
        && strstr(tcgVisual, "DrawMainBattleBackground();\n    TcgBattleBg_ApplyLayout();") != NULL
        && strstr(tcgVisual, "LoadBattleTextboxAndBackground();\n    TcgBattleBg_ApplyLayout();") != NULL

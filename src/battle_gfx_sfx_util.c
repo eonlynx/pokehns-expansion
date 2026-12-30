@@ -861,17 +861,12 @@ void BattleLoadAllHealthBoxesGfxAtOnce(void)
     else if (!IsDoubleBattle()
           && tcgBattle)
     {
-        // TCG normalizes to two battlers but uses the doubles sheet layout.
-        // Only load health bars for the two battlers that actually exist;
-        // B_BATTLER_2/3 have B_POSITION_ABSENT and indexing the sheet table
-        // with 0xFF reads out of bounds and corrupts the battle setup.
-        struct CompressedSpriteSheet doublesSheets[2];
-        GetDoublesPlayerHealthbox(doublesSheets);
-        LoadCompressedSpriteSheet(&doublesSheets[0]);
-        LoadCompressedSpriteSheet(&doublesSheets[1]);
-        GetDoublesOpponentHealthbox(doublesSheets);
-        LoadCompressedSpriteSheet(&doublesSheets[0]);
-        LoadCompressedSpriteSheet(&doublesSheets[1]);
+        // TCG is strictly 1v1 and uses the singles healthbox sheets; the
+        // status/Card labels are laid out for the singles tile sheet.
+        sheet = GetSinglesPlayerHealthbox();
+        LoadCompressedSpriteSheet(&sheet);
+        sheet = GetSinglesOpponentHealthbox();
+        LoadCompressedSpriteSheet(&sheet);
         numberOfBattlers = 2;
     }
     else
@@ -943,10 +938,10 @@ bool8 BattleLoadAllHealthBoxesGfx(u8 state)
         else if (!IsDoubleBattle()
               && tcgBattle)
         {
-            // TCG uses the doubles sheet layout for its two battlers, but
-            // unlike a doubles battle it has no battlers 2/3. Load the four
-            // box sheets (states 2..5), only the two real health bars (states
-            // 6..7), and finish at state 8 without touching B_POSITION_ABSENT.
+            // TCG uses the singles healthbox sheets (1v1): player sheet in
+            // state 2, opponent sheet in state 3, then the two real health
+            // bars in states 6..7 and finish at state 8 without touching
+            // B_POSITION_ABSENT.
             if (state == 2)
             {
                 if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
@@ -956,24 +951,18 @@ bool8 BattleLoadAllHealthBoxesGfx(u8 state)
                 }
                 else
                 {
-                    GetDoublesPlayerHealthbox(doublesSheets);
-                    LoadCompressedSpriteSheet(&doublesSheets[0]);
+                    sheet = GetSinglesPlayerHealthbox();
+                    LoadCompressedSpriteSheet(&sheet);
                 }
             }
             else if (state == 3)
             {
-                GetDoublesPlayerHealthbox(doublesSheets);
-                LoadCompressedSpriteSheet(&doublesSheets[1]);
+                sheet = GetSinglesOpponentHealthbox();
+                LoadCompressedSpriteSheet(&sheet);
             }
-            else if (state == 4)
+            else if (state == 4 || state == 5)
             {
-                GetDoublesOpponentHealthbox(doublesSheets);
-                LoadCompressedSpriteSheet(&doublesSheets[0]);
-            }
-            else if (state == 5)
-            {
-                GetDoublesOpponentHealthbox(doublesSheets);
-                LoadCompressedSpriteSheet(&doublesSheets[1]);
+                // Singles has one sheet per side; no extra halves to load.
             }
             else if (state == 6)
             {
