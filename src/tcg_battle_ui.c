@@ -926,7 +926,8 @@ void TcgBattleUi_Refresh(void)
             continue;
         }
         gSprites[spriteId].x = TcgBattleUi_GetBenchSlotCenterX(side, slot);
-        gSprites[spriteId].y = TcgBattleUi_GetBenchSlotCenterY(side);
+        gSprites[spriteId].y = TcgBattleUi_GetBenchSlotCenterY(side)
+                             + TcgBench_GetEntranceOffset(side);
         gSprites[spriteId].x2 = 0;
         gSprites[spriteId].y2 = 0;
         gSprites[spriteId].invisible = FALSE;

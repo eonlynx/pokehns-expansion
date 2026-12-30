@@ -141,6 +141,9 @@ void TryAddPokeballIconToHealthbox(u8 healthboxSpriteId, bool8 noStatus);
 void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon);
 
 bool32 TcgBench_IsVisible(u8 side);
+s16 TcgBench_GetEntranceOffset(u8 side);
+void TcgBench_StartEntranceAnimation(void);
+void TcgBench_TickEntranceAnimation(void);
 void TcgBattle_ResetAllRuntimeState(void);
 // Invalidate only the TCG sprite/bench runtime ids after ReshowBattleScreen's
 // ResetSpriteData(). The menu close already destroyed the old bench icons/HP

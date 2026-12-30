@@ -904,7 +904,8 @@ static void UpdateTcgWildShortcutIcons(bool8 visible, s16 boxX, s16 boxY)
         // Centre the 24x24 wild item art (top-left aligned inside its 32x32
         // sprite) in the white icon panel of the top-band slot.
         gSprites[spriteId].x = TcgBattleUi_GetBenchSlotCenterX(B_SIDE_OPPONENT, i + 1) - 13;
-        gSprites[spriteId].y = TcgBattleUi_GetBenchSlotCenterY(B_SIDE_OPPONENT) + 4;
+        gSprites[spriteId].y = TcgBattleUi_GetBenchSlotCenterY(B_SIDE_OPPONENT) + 4
+                             + TcgBench_GetEntranceOffset(B_SIDE_OPPONENT);
         gSprites[spriteId].x2 = 0;
         gSprites[spriteId].y2 = 0;
         gSprites[spriteId].oam.priority = TcgBench_GetEffectivePriority();
@@ -1518,6 +1519,12 @@ static void DestroyTcgBenchHpSprite(u8 side, u8 slot)
     }
 }
 
+#define TCG_BENCH_ENTRANCE_FRAMES   16
+#define TCG_BENCH_ENTRANCE_DISTANCE 36
+
+static EWRAM_DATA u8 sTcgBenchEntranceFrame;
+static EWRAM_DATA bool8 sTcgBenchEntranceActive;
+
 void ResetTcgBenchIcons(void)
 {
     // Stop any bench-slot feedback before tearing the icon sprites down; the
@@ -1529,6 +1536,8 @@ void ResetTcgBenchIcons(void)
     sTcgBenchFeedbackTaskId = TASK_NONE;
     sTcgBenchFeedbackMask = 0;
     sTcgBenchFeedbackFrame = 0;
+    sTcgBenchEntranceActive = FALSE;
+    sTcgBenchEntranceFrame = 0;
 
     // Restore the normal OAM priority before tearing the group down. A Yes/No
     // prompt may have pushed it behind BG0 and the battle may end without the
@@ -1608,9 +1617,11 @@ static void UpdateTcgBenchIcon(u8 side, u8 slot, struct Pokemon *mon, u8 healthb
     u32 personality = GetMonData(mon, MON_DATA_PERSONALITY);
     u8 iconId = sTcgBenchIconSpriteIds[side][slot - 1];
     struct TcgBenchSlotLayout layout;
+    s16 iconY;
 
     (void)healthboxId;
     TcgBenchUi_GetSlotLayout(side, slot, 0, 0, &layout);
+    iconY = layout.iconY + TcgBench_GetEntranceOffset(side);
 
     if (species == SPECIES_NONE || hp == 0)
     {
@@ -1652,7 +1663,7 @@ static void UpdateTcgBenchIcon(u8 side, u8 slot, struct Pokemon *mon, u8 healthb
 
         // The slot anchor is fixed, so a species change can never move the
         // icon or the independent HP label.
-        TcgBenchUi_PlaceIcon(&gSprites[iconId], layout.iconX, layout.iconY);
+        TcgBenchUi_PlaceIcon(&gSprites[iconId], layout.iconX, iconY);
         if (palNum == 0xFF)
         {
             // Fail closed: keep the previous binding untouched and hide until
@@ -1676,14 +1687,14 @@ static void UpdateTcgBenchIcon(u8 side, u8 slot, struct Pokemon *mon, u8 healthb
         sTcgBenchIconPersonality[side][slot - 1] = 0;
         return;
     }
-    iconId = CreateMonIcon(species, SpriteCallbackDummy, layout.iconX, layout.iconY, 1, personality);
+    iconId = CreateMonIcon(species, SpriteCallbackDummy, layout.iconX, iconY, 1, personality);
     sTcgBenchIconSpriteIds[side][slot - 1] = iconId;
     sTcgBenchIconSpecies[side][slot - 1] = species;
     sTcgBenchIconPersonality[side][slot - 1] = personality;
     sTcgBenchIconDirtyMask &= ~TCG_BENCH_ICON_DIRTY_BIT(side, slot);
     if (iconId < MAX_SPRITES)
     {
-        TcgBenchUi_PlaceIcon(&gSprites[iconId], layout.iconX, layout.iconY);
+        TcgBenchUi_PlaceIcon(&gSprites[iconId], layout.iconX, iconY);
         gSprites[iconId].invisible = !visible;
     }
 }
@@ -1719,6 +1730,43 @@ bool32 PartyStatusSummary_IsActive(void)
             return TRUE;
     }
     return FALSE;
+}
+
+void TcgBench_StartEntranceAnimation(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+    sTcgBenchEntranceActive = TRUE;
+    sTcgBenchEntranceFrame = 0;
+}
+
+bool32 TcgBench_IsEntranceAnimating(void)
+{
+    return sTcgBenchEntranceActive;
+}
+
+s16 TcgBench_GetEntranceOffset(u8 side)
+{
+    u16 remaining;
+    s32 dist;
+
+    if (!sTcgBenchEntranceActive || sTcgBenchEntranceFrame >= TCG_BENCH_ENTRANCE_FRAMES)
+        return 0;
+    remaining = TCG_BENCH_ENTRANCE_FRAMES - sTcgBenchEntranceFrame;
+    dist = (TCG_BENCH_ENTRANCE_DISTANCE * remaining * remaining)
+         / (TCG_BENCH_ENTRANCE_FRAMES * TCG_BENCH_ENTRANCE_FRAMES);
+    return (side == B_SIDE_OPPONENT) ? -dist : dist;
+}
+
+void TcgBench_TickEntranceAnimation(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || !sTcgBenchEntranceActive)
+        return;
+    if (sTcgBenchEntranceFrame < TCG_BENCH_ENTRANCE_FRAMES)
+        sTcgBenchEntranceFrame++;
+    if (sTcgBenchEntranceFrame >= TCG_BENCH_ENTRANCE_FRAMES)
+        sTcgBenchEntranceActive = FALSE;
+    UpdateTcgBenchHealthboxes();
 }
 
 bool32 TcgBench_IsVisible(u8 side)
@@ -1806,7 +1854,8 @@ void UpdateTcgBenchHealthboxes(void)
                     struct TcgBenchSlotLayout layout;
 
                     TcgBenchUi_GetSlotLayout(side, slot, 0, 0, &layout);
-                    DrawTcgBenchHp(side, slot, lineBuf, layout.hpX, layout.hpY, TRUE);
+                    DrawTcgBenchHp(side, slot, lineBuf, layout.hpX,
+                        layout.hpY + TcgBench_GetEntranceOffset(side), TRUE);
                 }
             }
         }
@@ -1955,7 +2004,8 @@ void UpdateTcgBenchHealthboxes(void)
                 struct TcgBenchSlotLayout layout;
 
                 TcgBenchUi_GetSlotLayout(side, slot, 0, 0, &layout);
-                DrawTcgBenchHp(side, slot, lineBuf, layout.hpX, layout.hpY, !gSprites[leftId].invisible);
+                DrawTcgBenchHp(side, slot, lineBuf, layout.hpX,
+                    layout.hpY + TcgBench_GetEntranceOffset(side), !gSprites[leftId].invisible);
             }
     }
 

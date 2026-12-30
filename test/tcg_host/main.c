@@ -9470,7 +9470,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(textSrc, "textPrinter->printerTemplate.currentY + 4,\n                    8,\n                    8);") != NULL
        && strstr(battleInterface, "*ptr++ = CHAR_SLASH;\n                    ConvertIntToDecimalStringN(ptr, GetMonData(mon, MON_DATA_MAX_HP), STR_CONV_MODE_LEFT_ALIGN, 3);") != NULL
        && strstr(battleInterface, "gSprites[spriteId].x = TcgBattleUi_GetBenchSlotCenterX(B_SIDE_OPPONENT, i + 1) - 13;") != NULL
-       && strstr(battleInterface, "gSprites[spriteId].y = TcgBattleUi_GetBenchSlotCenterY(B_SIDE_OPPONENT) + 4;") != NULL,
+       && strstr(battleInterface, "gSprites[spriteId].y = TcgBattleUi_GetBenchSlotCenterY(B_SIDE_OPPONENT) + 4\n                             + TcgBench_GetEntranceOffset(B_SIDE_OPPONENT);") != NULL,
           "TCG finger cursor sheet is loaded, bench labels show hp/maxHp inside the card HP area and wild item art is centered in the icon panel");
 
     Check(strstr(ui, "static u32 TcgUi_CardDimMask(void)") != NULL
@@ -9503,7 +9503,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "static void TcgUi_InitFingerComfyAnims(u8 spriteId)") != NULL
        && strstr(ui, "sprite->data[0] = CreateComfyAnim_Spring(&cfg);\n\n    InitComfyAnimConfig_Spring(&cfg);") != NULL
        && strstr(ui, "sprite->x = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[0]]);\n    if (sprite->data[1] < NUM_COMFY_ANIMS)\n        sprite->y = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[1]]);") != NULL
-       && strstr(battleMain, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        TcgBattleUi_TickMessageWindow();\n        AdvanceComfyAnimations();\n    }") != NULL,
+       && strstr(battleMain, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        TcgBattleUi_TickMessageWindow();\n        TcgBench_TickEntranceAnimation();\n        AdvanceComfyAnimations();\n    }") != NULL,
           "TCG move-selection finger points at the attack row just left of the damage number and glides on per-frame ComfyAnim springs like the reference cursor");
 
     Check(strstr(ui, "static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)") != NULL
@@ -9546,8 +9546,11 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "#define TCG_UI_MSG_CLEAR_GRACE_FRAMES 12") != NULL
        && strstr(tcgMessage, "TcgUi_EndInternal(TRUE);") != NULL
        && strstr(tcgMessage, "TcgBattleUi_HoldMessageWindow();") != NULL
-       && strstr(battleMain, "TcgBattleUi_TickMessageWindow();\n        AdvanceComfyAnimations();") != NULL
-       && strstr(battleMain, "gTcgBattleState.firstTurnAnnounced = TRUE;\n                UpdateTcgBenchHealthboxes();") != NULL
+       && strstr(battleMain, "TcgBattleUi_TickMessageWindow();\n        TcgBench_TickEntranceAnimation();\n        AdvanceComfyAnimations();") != NULL
+       && strstr(battleMain, "gTcgBattleState.firstTurnAnnounced = TRUE;\n                TcgBench_StartEntranceAnimation();\n                UpdateTcgBenchHealthboxes();") != NULL
+       && strstr(battleInterface, "#define TCG_BENCH_ENTRANCE_FRAMES   16") != NULL
+       && strstr(battleInterface, "return (side == B_SIDE_OPPONENT) ? -dist : dist;") != NULL
+       && strstr(ui, "+ TcgBench_GetEntranceOffset(side);") != NULL
        && strstr(battleMain, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !gTcgBattleState.introSlideDone)\n                break;") != NULL
        && strstr(battleIntro, "gTcgBattleState.introSlideDone = TRUE;") != NULL
        && strstr(battleInterface, "return gTcgBattleState.firstTurnAnnounced;") != NULL

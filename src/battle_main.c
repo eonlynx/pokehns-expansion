@@ -3299,6 +3299,7 @@ static void BattleMainCB1(void)
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
     {
         TcgBattleUi_TickMessageWindow();
+        TcgBench_TickEntranceAnimation();
         AdvanceComfyAnimations();
     }
     gBattleMainFunc();
@@ -4108,8 +4109,10 @@ static void DoBattleIntro(void)
              && !gTcgBattleState.firstTurnAnnounced)
             {
                 // Reveal both Bench rows right after "takes the first turn!"
-                // in wild and trainer battles alike.
+                // in wild and trainer battles alike, sliding the top row down
+                // from the top edge and the bottom row up from the bottom.
                 gTcgBattleState.firstTurnAnnounced = TRUE;
+                TcgBench_StartEntranceAnimation();
                 UpdateTcgBenchHealthboxes();
             }
             if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
