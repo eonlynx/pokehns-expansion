@@ -9918,6 +9918,8 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "#define TCG_UI_CARD_RAISE_FRAMES 8") != NULL
        && strstr(ui, "static bool8 TcgUi_CreateActionSnapshots(void)") != NULL
        && strstr(ui, "LoadSpriteSheet(&sheet) == TAG_NONE") != NULL
+       && strstr(ui, "leftId = CreateSprite(&tpl, 200, 64 + 16 * i, 1);") != NULL
+       && strstr(ui, "rightId = CreateSprite(&tpl, 224, 64 + 16 * i, 1);") != NULL
        && strstr(ui, "gSprites[rightId].oam.tileNum += 8;") != NULL
        && strstr(ui, "static void TcgUi_TickCardRaise(void)\n{\n    if (!sTcgUi.cardRaiseAnimating)\n        return;") != NULL
        && strstr(ui, "TcgUi_TickCardRaise();\n    TcgUi_TickCardDim();") != NULL

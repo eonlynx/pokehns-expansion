@@ -2501,14 +2501,14 @@ static bool8 TcgUi_CreateActionSnapshots(void)
         tpl.images = NULL;
         tpl.affineAnims = gDummySpriteAffineAnimTable;
         tpl.callback = SpriteCallbackDummy;
-        leftId = CreateSprite(&tpl, 184, 56 + 16 * i, 1);
+        leftId = CreateSprite(&tpl, 200, 64 + 16 * i, 1);
         if (leftId >= MAX_SPRITES)
             break;
         gSprites[leftId].oam.priority = 0;
         sTcgUi.cardSnapSprites[sTcgUi.cardSnapshotCount++] = leftId;
 
         tpl.oam = &sTcgUiActionSnapRightOam;
-        rightId = CreateSprite(&tpl, 216, 56 + 16 * i, 1);
+        rightId = CreateSprite(&tpl, 224, 64 + 16 * i, 1);
         if (rightId >= MAX_SPRITES)
             break;
         gSprites[rightId].oam.priority = 0;
