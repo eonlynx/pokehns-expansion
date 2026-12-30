@@ -61,6 +61,13 @@
 #define TCG_UI_ENERGY_PLAYER_X   235
 #define TCG_UI_ENERGY_PLAYER_Y   110
 #define TCG_UI_ENERGY_SLIDE_FRAMES 16
+// Move Info raises the card, its art, the card viewer hints and the pointer
+// by 8 px (one tile) so the two-line description fits in the bottom strip.
+// The Play/Attach/Retreat action buttons stay at their fixed right-side rows.
+#define TCG_UI_CARD_RAISE_PX     8
+#define TCG_UI_CARD_HINT_TOP     15
+#define TCG_UI_CARD_HINT_WIDTH   8
+#define TCG_UI_CARD_HINT_HEIGHT  3
 
 static const u8 sTcgUiSlotGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_slot_top.4bpp");
 static const u8 sTcgUiSlotBottomGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_slot_bottom.4bpp");
@@ -235,6 +242,7 @@ static EWRAM_DATA struct
     bool8 visible;
     bool8 cardOpen;
     bool8 cardMoveMode;
+    bool8 cardMoveInfoOpen;
     bool8 cardDirty;
     u8 cardSlideAnim;
     s16 cardSlideVOFS;
@@ -262,6 +270,7 @@ static EWRAM_DATA struct
     u8 selectionCursorSlot;
     bool8 msgUnderlayActive;
     bool8 msgUnderlayBottom;
+    bool8 msgUnderlayMoveInfo;
     u8 msgTextX; // centered under-card notice x offset inside B_WIN_MSG
     u8 msgRectLeft;
     u8 msgRectTop;
@@ -278,6 +287,29 @@ static EWRAM_DATA struct
 } sTcgUi;
 
 static EWRAM_DATA bool8 sTcgUiStateReady;
+
+static s16 TcgUi_CardRaisePx(void)
+{
+    return sTcgUi.cardMoveInfoOpen ? TCG_UI_CARD_RAISE_PX : 0;
+}
+
+static u8 TcgUi_CardRaiseTiles(void)
+{
+    return sTcgUi.cardMoveInfoOpen ? (TCG_UI_CARD_RAISE_PX / 8) : 0;
+}
+
+static void TcgUi_ResetMessageWindowBottomGeometry(void)
+{
+    struct Window *win;
+
+    if (B_WIN_MSG >= WINDOWS_MAX)
+        return;
+    win = &gWindows[B_WIN_MSG];
+    win->window.tilemapLeft = 1;
+    win->window.tilemapTop = 18;
+    win->window.width = 23;
+    win->window.height = 2;
+}
 
 static bool32 TcgUi_CanUseBallMenu(void);
 static void TcgUi_SyncBallMenu(bool8 visible, s16 entranceOffset);
@@ -316,6 +348,7 @@ static void TcgUi_EnsureState(void)
     sTcgUi.artSprite = MAX_SPRITES;
     sTcgUi.artCardId = 0;
     sTcgUi.artFrontPic = FALSE;
+    sTcgUi.cardMoveInfoOpen = FALSE;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
@@ -823,6 +856,7 @@ void TcgBattleUi_Reset(void)
     sTcgUi.selectionCursorSlot = 0;
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardMoveMode = FALSE;
+    sTcgUi.cardMoveInfoOpen = FALSE;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
@@ -833,6 +867,7 @@ void TcgBattleUi_Reset(void)
     sTcgUi.cardDimActive = FALSE;
     sTcgUi.msgUnderlayActive = FALSE;
     sTcgUi.msgUnderlayBottom = FALSE;
+    sTcgUi.msgUnderlayMoveInfo = FALSE;
     sTcgUi.msgRectLeft = 0;
     sTcgUi.msgRectTop = 0;
     sTcgUi.msgRectRight = 0;
@@ -869,6 +904,7 @@ void TcgBattleUi_ResetForMenu(void)
     sTcgUi.selectionCursorSlot = 0;
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardMoveMode = FALSE;
+    sTcgUi.cardMoveInfoOpen = FALSE;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
@@ -879,6 +915,7 @@ void TcgBattleUi_ResetForMenu(void)
     sTcgUi.cardDimActive = FALSE;
     sTcgUi.msgUnderlayActive = FALSE;
     sTcgUi.msgUnderlayBottom = FALSE;
+    sTcgUi.msgUnderlayMoveInfo = FALSE;
     sTcgUi.msgRectLeft = 0;
     sTcgUi.msgRectTop = 0;
     sTcgUi.msgRectRight = 0;
@@ -1305,6 +1342,9 @@ static void TcgUi_TickCardDim(void);
 static void TcgUi_FinishCardCloseAnimation(void);
 static void TcgUi_DrawCard(void);
 static void TcgUi_UpdateCardFinger(bool8 snap);
+static void TcgUi_ClearMoveInfoWindow(void);
+static void TcgUi_PrepareMoveInfoWindow(void);
+static void TcgUi_DrawCardMoveInfoWindow(void);
 
 static void TcgUi_MarkCardDirty(void)
 {
@@ -1570,6 +1610,11 @@ static const u8 sText_ActionPlay[] = _("Play");
 static const u8 sText_ActionAttach[] = _("Attach");
 static const u8 sText_ActionRetreat[] = _("Retreat");
 static const u8 sText_ActionView[] = _("View");
+static const u8 sText_CardHintInfoA[] = _("INFO {A_BUTTON}");
+static const u8 sText_CardHintMoveInfoStart[] = _("MOVE INFO{START_BUTTON}");
+// Palette 0 keeps the TCG battle textbox colors (white glyph, dark shadow)
+// and the keypad icon indices 1/2 loaded for {A_BUTTON}/{START_BUTTON}.
+static const u8 sTcgMoveInfoTextColors[3] = {0, 1, 6};
 
 void TcgBattleUi_LoadCardPalette(void)
 {
@@ -1686,7 +1731,7 @@ static void TcgUi_FinishCardSlide(void)
     sTcgUi.cardSlideVOFS = 0;
     sTcgUi.cardClosing = FALSE;
     if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
-        gSprites[sTcgUi.artSprite].y = 56;
+        gSprites[sTcgUi.artSprite].y = 56 - TcgUi_CardRaisePx();
 }
 
 static void TcgUi_TickCardSlide(void)
@@ -1705,7 +1750,7 @@ static void TcgUi_TickCardSlide(void)
 
     if (sTcgUi.cardSlideAnim < NUM_COMFY_ANIMS
      && sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
-        gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS;
+        gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
 }
 
 static void TcgUi_SetCardDimTarget(u8 target)
@@ -1878,11 +1923,18 @@ void TcgBattleUi_ClearMessageWindow(void)
 {
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || B_WIN_MSG >= WINDOWS_MAX)
         return;
+    if (sTcgUi.msgUnderlayMoveInfo)
+    {
+        sTcgUi.msgUnderlayMoveInfo = FALSE;
+        sTcgUi.cardMoveInfoOpen = FALSE;
+    }
     sTcgUi.msgClearPending = FALSE;
     sTcgUi.msgClearDelay = 0;
     DeactivateTextPrinterOnWindow(B_WIN_MSG);
     sTcgUi.msgUnderlayActive = FALSE;
     ClearWindowTilemap(B_WIN_MSG);
+    if (sTcgUi.cardOpen)
+        TcgUi_ResetMessageWindowBottomGeometry();
     TcgBattleUi_UpdateBlend();
     if (sTcgUi.cardOpen)
         TcgUi_DrawCard();
@@ -1992,6 +2044,182 @@ u8 TcgBattleUi_GetCardMoveCount(void)
 {
     struct TcgCardRow rows[3];
     return TcgUi_BuildCardRows(TcgUi_CardInfo(), rows);
+}
+
+static void TcgUi_ClearMoveInfoWindow(void)
+{
+    if (!sTcgUi.msgUnderlayMoveInfo)
+        return;
+    DeactivateTextPrinterOnWindow(B_WIN_MSG);
+    ClearWindowTilemap(B_WIN_MSG);
+    TcgUi_ResetMessageWindowBottomGeometry();
+    sTcgUi.msgUnderlayMoveInfo = FALSE;
+    sTcgUi.msgUnderlayActive = FALSE;
+    sTcgUi.msgUnderlayBottom = FALSE;
+    sTcgUi.msgRectLeft = 0;
+    sTcgUi.msgRectTop = 0;
+    sTcgUi.msgRectRight = 0;
+    sTcgUi.msgRectBottom = 0;
+    TcgBattleUi_UpdateBlend();
+}
+
+static void TcgUi_PrepareMoveInfoWindow(void)
+{
+    DeactivateTextPrinterOnWindow(B_WIN_MSG);
+    ClearWindowTilemap(B_WIN_MSG);
+    TcgUi_ResetMessageWindowBottomGeometry();
+    sTcgUi.msgUnderlayMoveInfo = FALSE;
+    sTcgUi.msgUnderlayActive = FALSE;
+    sTcgUi.msgUnderlayBottom = FALSE;
+    sTcgUi.msgRectLeft = 0;
+    sTcgUi.msgRectTop = 0;
+    sTcgUi.msgRectRight = 0;
+    sTcgUi.msgRectBottom = 0;
+    sTcgUi.msgClearPending = FALSE;
+    sTcgUi.msgClearDelay = 0;
+}
+
+static void TcgUi_DrawCardMoveInfoWindow(void)
+{
+    const struct TcgCardInfo *info = TcgUi_CardInfo();
+    struct TcgCardRow rows[3];
+    u8 rowCount = TcgUi_BuildCardRows(info, rows);
+    const struct TcgCardRow *row;
+    const u8 *desc = NULL;
+    u8 formatted[TCG_CARD_DESC_BUFFER_SIZE];
+    u8 lines[2][TCG_CARD_DESC_BUFFER_SIZE];
+    u32 linePos[2] = {0, 0};
+    s32 widths[2];
+    s32 maxWidth;
+    s16 rectLeft, rectRight;
+    u8 rowIndex;
+    u8 lineCount = 0;
+    u32 i;
+    struct Window *win;
+
+    if (!sTcgUi.cardMoveInfoOpen || rowCount == 0)
+        return;
+    rowIndex = sTcgUi.cardMove;
+    if (rowIndex >= rowCount)
+        rowIndex = rowCount - 1;
+    row = &rows[rowIndex];
+
+    if (row->isPower
+     || (row->move == MOVE_HELPING_HAND && info != NULL
+         && TcgChallenges_GetCardPowerId(info) != 0))
+        desc = (info != NULL) ? TcgChallenges_GetCardPowerDescription(info) : NULL;
+    else if (row->move == MOVE_RETREAT)
+        desc = TCG_TEXT_RETREAT_DESCRIPTION;
+    else if (info != NULL)
+    {
+        u8 slot = rowIndex;
+
+        if (TcgChallenges_GetCardPowerId(info) != 0 && slot > 0)
+            slot--;
+        desc = TcgChallenges_GetAttackDescription(info, slot);
+    }
+    if (desc == NULL || desc[0] == EOS)
+        desc = GetMoveDescription(row->move);
+    if (desc == NULL)
+        desc = COMPOUND_STRING("");
+
+    TcgFormatCardText(desc, formatted, sizeof(formatted), FONT_SMALL_NARROW, 232);
+
+    lines[0][0] = EOS;
+    lines[1][0] = EOS;
+    for (i = 0; formatted[i] != EOS; i++)
+    {
+        u8 c = formatted[i];
+
+        if (c == CHAR_NEWLINE)
+        {
+            if (lineCount == 0)
+            {
+                lineCount = 1;
+                continue;
+            }
+            c = CHAR_SPACE;
+        }
+        if (linePos[lineCount] + 1 < sizeof(lines[0]))
+        {
+            lines[lineCount][linePos[lineCount]++] = c;
+            lines[lineCount][linePos[lineCount]] = EOS;
+        }
+    }
+    widths[0] = GetStringWidth(FONT_SMALL_NARROW, lines[0], 0);
+    widths[1] = (lines[1][0] != EOS)
+        ? GetStringWidth(FONT_SMALL_NARROW, lines[1], 0) : 0;
+    maxWidth = (widths[0] > widths[1]) ? widths[0] : widths[1];
+    if (maxWidth < 1)
+        maxWidth = 1;
+
+    win = &gWindows[B_WIN_MSG];
+    DeactivateTextPrinterOnWindow(B_WIN_MSG);
+    ClearWindowTilemap(B_WIN_MSG);
+    win->window.tilemapLeft = 0;
+    win->window.tilemapTop = 17;
+    win->window.width = 30;
+    win->window.height = 3;
+    FillWindowPixelBuffer(B_WIN_MSG, PIXEL_FILL(0));
+    if (lines[1][0] != EOS)
+    {
+        AddTextPrinterParameterized4(B_WIN_MSG, FONT_SMALL_NARROW,
+            (DISPLAY_WIDTH - widths[0]) / 2, 1, 0, 0,
+            sTcgMoveInfoTextColors, TEXT_SKIP_DRAW, lines[0]);
+        AddTextPrinterParameterized4(B_WIN_MSG, FONT_SMALL_NARROW,
+            (DISPLAY_WIDTH - widths[1]) / 2, 9, 0, 0,
+            sTcgMoveInfoTextColors, TEXT_SKIP_DRAW, lines[1]);
+    }
+    else
+    {
+        AddTextPrinterParameterized4(B_WIN_MSG, FONT_SMALL_NARROW,
+            (DISPLAY_WIDTH - widths[0]) / 2, 5, 0, 0,
+            sTcgMoveInfoTextColors, TEXT_SKIP_DRAW, lines[0]);
+    }
+    PutWindowTilemap(B_WIN_MSG);
+    CopyWindowToVram(B_WIN_MSG, COPYWIN_GFX);
+
+    rectLeft = (DISPLAY_WIDTH - maxWidth) / 2 - TCG_UI_MSG_UNDERLAY_PAD;
+    if (rectLeft < 0)
+        rectLeft = 0;
+    rectRight = (DISPLAY_WIDTH + maxWidth) / 2 + TCG_UI_MSG_UNDERLAY_PAD;
+    if (rectRight > DISPLAY_WIDTH)
+        rectRight = DISPLAY_WIDTH;
+    sTcgUi.msgRectLeft = rectLeft;
+    sTcgUi.msgRectRight = rectRight;
+    sTcgUi.msgRectTop = 17 * 8;
+    sTcgUi.msgRectBottom = 17 * 8 + 24;
+    sTcgUi.msgTextX = 0;
+    sTcgUi.msgUnderlayBottom = TRUE;
+    sTcgUi.msgUnderlayMoveInfo = TRUE;
+    sTcgUi.msgUnderlayActive = TRUE;
+    TcgBattleUi_ActivateBattleBackdrop();
+    TcgBattleUi_UpdateBlend();
+}
+
+static void TcgUi_DrawCardHints(void)
+{
+    s32 infoX, moveInfoX;
+
+    if (!sTcgUi.cardOpen || sTcgUi.cardClosing)
+        return;
+    if (sTcgUi.cardFocusKind != 1 || TcgBattleUi_GetCardMoveCount() == 0)
+        return;
+    gWindows[TCG_WIN_CARD_HINT].window.tilemapTop =
+        TCG_UI_CARD_HINT_TOP - TcgUi_CardRaiseTiles();
+    FillWindowPixelBuffer(TCG_WIN_CARD_HINT, PIXEL_FILL(0));
+    infoX = 63 - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintInfoA, 0);
+    moveInfoX = 63 - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintMoveInfoStart, 0);
+    if (infoX < 0)
+        infoX = 0;
+    if (moveInfoX < 0)
+        moveInfoX = 0;
+    AddTextPrinterParameterized4(TCG_WIN_CARD_HINT, FONT_SMALL_NARROW,
+        infoX, 0, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintInfoA);
+    AddTextPrinterParameterized4(TCG_WIN_CARD_HINT, FONT_SMALL_NARROW,
+        moveInfoX, 12, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintMoveInfoStart);
+    PutWindowTilemap(TCG_WIN_CARD_HINT);
+    CopyWindowToVram(TCG_WIN_CARD_HINT, COPYWIN_GFX);
 }
 
 static u16 TcgUi_CardBodyColor(const struct TcgCardInfo *info)
@@ -2124,10 +2352,11 @@ static void TcgUi_SetCardCostRows(u8 rowCount)
     // top shifted from 10/12 to 11/13, between the three-row layout and the
     // single-move middle row.
     u8 offset = (rowCount == 2) ? 1 : 0;
+    u8 raise = TcgUi_CardRaiseTiles();
 
-    gWindows[TCG_WIN_CARD_COST_1].window.tilemapTop = 10 + offset;
-    gWindows[TCG_WIN_CARD_COST_2].window.tilemapTop = 12 + offset;
-    gWindows[TCG_WIN_CARD_COST_3].window.tilemapTop = 14;
+    gWindows[TCG_WIN_CARD_COST_1].window.tilemapTop = 10 + offset - raise;
+    gWindows[TCG_WIN_CARD_COST_2].window.tilemapTop = 12 + offset - raise;
+    gWindows[TCG_WIN_CARD_COST_3].window.tilemapTop = 14 - raise;
 }
 
 static void TcgUi_SetMessageWindowBottom(bool8 bottom)
@@ -2156,6 +2385,7 @@ static void TcgUi_ClearCardWindows(void)
     TcgUi_HideCardWindow(TCG_WIN_CARD_PANEL);
     TcgUi_HideCardWindow(TCG_WIN_CARD_WEAK);
     TcgUi_HideCardWindow(TCG_WIN_CARD_RETREAT);
+    TcgUi_HideCardWindow(TCG_WIN_CARD_HINT);
     for (i = 0; i < 3; i++)
     {
         TcgUi_HideCardWindow(TCG_WIN_CARD_COST_1 + i);
@@ -2187,6 +2417,7 @@ static void TcgUi_FinishCardCloseAnimation(void)
 static void TcgUi_UpdateCardFinger(bool8 snap)
 {
     s16 x = 0, y = 0;
+    s16 raise = TcgUi_CardRaisePx();
     bool8 show = FALSE;
 
     if (sTcgUi.fingerSprite >= MAX_SPRITES || !gSprites[sTcgUi.fingerSprite].inUse)
@@ -2199,7 +2430,7 @@ static void TcgUi_UpdateCardFinger(bool8 snap)
     if (sTcgUi.cardFocusKind == 0)
     {
         x = 218;
-        y = 56 + 16 * sTcgUi.cardAction;
+        y = 56 + 16 * sTcgUi.cardAction - raise;
         show = TRUE;
     }
     else
@@ -2224,7 +2455,7 @@ static void TcgUi_UpdateCardFinger(bool8 snap)
         // same top edges; its right edge stays just left of the damage
         // number (target x=153 -> palm x=144..157, digits start at x=158).
         x = 153;
-        y = 80 + 16 * slot;
+        y = 80 + 16 * slot - raise;
         if (moves == 2)
             y += 8;
         show = TRUE;
@@ -2478,16 +2709,24 @@ static void TcgUi_DrawCard(void)
 
     TcgUi_LoadCardViewerPalettes(info);
 
-    // Reset cost widths and clear only the action windows (which sit outside
-    // the card panel) before placing the panel. Cost/weakness/retreat windows
-    // lie inside the panel footprint, so PutWindowTilemap(panel) overwrites
-    // any stale entries and present windows are re-placed on top afterwards.
-    // That keeps the card body underneath when a window is unused and avoids
-    // transparent holes if the tilemap is sampled mid-draw.
+    // Reset cost widths and clear the previous card footprint before moving
+    // any window (Move Info raises every card element except the action
+    // buttons). All clears only touch the shared BG0 tilemap buffer; the whole
+    // tilemap is uploaded once at the end of this draw.
     TcgUi_ResetCardCostWidths();
-    TcgUi_SetCardCostRows(rowCount);
+    TcgUi_HideCardWindow(TCG_WIN_CARD_PANEL);
+    TcgUi_HideCardWindow(TCG_WIN_CARD_WEAK);
+    TcgUi_HideCardWindow(TCG_WIN_CARD_RETREAT);
+    TcgUi_HideCardWindow(TCG_WIN_CARD_HINT);
     for (i = 0; i < 3; i++)
+    {
+        TcgUi_HideCardWindow(TCG_WIN_CARD_COST_1 + i);
         TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);
+    }
+    gWindows[TCG_WIN_CARD_PANEL].window.tilemapTop = 1 - TcgUi_CardRaiseTiles();
+    gWindows[TCG_WIN_CARD_WEAK].window.tilemapTop = 16 - TcgUi_CardRaiseTiles();
+    gWindows[TCG_WIN_CARD_RETREAT].window.tilemapTop = 16 - TcgUi_CardRaiseTiles();
+    TcgUi_SetCardCostRows(rowCount);
 
     // Card body: outer white rounded border, 1px dark ring, card body fill.
     // The panel window starts at screen y=8; y=8 here places the card at
@@ -2628,6 +2867,9 @@ static void TcgUi_DrawCard(void)
             u8 selected = (sTcgUi.cardFocusKind == 0 && sTcgUi.cardAction == i);
             u8 enabled = (sTcgUi.cardActionEnabledMask & (1u << i)) != 0;
 
+            // The action buttons stay pinned on the right when Move Info
+            // raises the card.
+            gWindows[winId].window.tilemapTop = 7 + 2 * i;
             TcgUi_CardActionString(i, &label);
             if (!enabled)
                 colors = sTcgCardButtonDisabled;
@@ -2665,14 +2907,23 @@ static void TcgUi_DrawCard(void)
                 // Pokémon, centered 32x32 item icon for Trainer cards.
                 gSprites[sTcgUi.artSprite].oam.priority = 0;
                 gSprites[sTcgUi.artSprite].x = 120;
-                gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS;
+                gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
             }
         }
+        if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
+            gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
     }
     else
     {
         TcgUi_DestroyArtSprite();
     }
+
+    // Key hints sit outside the card in the bottom-left corner and move with
+    // the card when Move Info raises it. The two-line description uses the
+    // same bottom strip as the under-card notice.
+    TcgUi_DrawCardHints();
+    if (sTcgUi.cardMoveInfoOpen)
+        TcgUi_DrawCardMoveInfoWindow();
 
     // One tilemap upload per draw, queued after every window's tile graphics,
     // so all of the card's tiles and its tilemap land in the same VBlank.
@@ -2688,6 +2939,7 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot)
     // Opening a card is an interactive return too: drop any message still
     // being held for a next-message replacement.
     TcgBattleUi_FlushPendingMessageClear();
+    TcgUi_ClearMoveInfoWindow();
     sTcgUi.cardOpen = TRUE;
     sTcgUi.cardSide = side;
     sTcgUi.cardSlot = slot;
@@ -2697,6 +2949,7 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot)
     sTcgUi.cardAction = 0;
     sTcgUi.cardMove = 0;
     sTcgUi.cardMoveMode = FALSE;
+    sTcgUi.cardMoveInfoOpen = FALSE;
     // Slide the card viewer up from the bottom edge like the reference card
     // screen (160 px over 60 frames with ease-in-out).
     {
@@ -2734,6 +2987,8 @@ void TcgBattleUi_CloseCard(void)
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardMoveMode = FALSE;
+    sTcgUi.cardMoveInfoOpen = FALSE;
+    TcgUi_ClearMoveInfoWindow();
     sTcgUi.cardActionCount = 0;
     TcgUi_DestroyArtSprite();
     TcgUi_ClearCardWindows();
@@ -2769,6 +3024,8 @@ void TcgBattleUi_CloseCardAnimated(void)
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardMoveMode = FALSE;
+    sTcgUi.cardMoveInfoOpen = FALSE;
+    TcgUi_ClearMoveInfoWindow();
     sTcgUi.cardActionCount = 0;
     sTcgUi.cardClosing = TRUE;
     // B on the card viewer returns the finger/focus to the field Pokémon whose
@@ -2865,6 +3122,7 @@ void TcgBattleUi_MoveCardFocus(u8 direction)
         {
             sTcgUi.cardFocusKind = 1;
             sTcgUi.cardMove = 0;
+            sTcgUi.cardMoveMode = TRUE;
         }
     }
     else
@@ -2874,7 +3132,15 @@ void TcgBattleUi_MoveCardFocus(u8 direction)
         else if (direction == DPAD_UP && sTcgUi.cardMove > 0)
             sTcgUi.cardMove--;
         else if (direction == DPAD_RIGHT)
+        {
             sTcgUi.cardFocusKind = 0;
+            sTcgUi.cardMoveMode = FALSE;
+            if (sTcgUi.cardMoveInfoOpen)
+            {
+                sTcgUi.cardMoveInfoOpen = FALSE;
+                TcgUi_ClearMoveInfoWindow();
+            }
+        }
     }
     if (sTcgUi.cardOpen)
     {
@@ -2909,6 +3175,8 @@ void TcgBattleUi_SetCardMoveMode(bool8 moveMode)
     sTcgUi.cardFocusKind = moveMode ? 1 : 0;
     if (moveMode)
         sTcgUi.cardMove = 0;
+    if (!moveMode && sTcgUi.cardMoveInfoOpen)
+        TcgBattleUi_CloseCardMoveInfo();
     if (sTcgUi.cardOpen)
     {
         TcgUi_MarkCardDirty();
@@ -2919,6 +3187,40 @@ void TcgBattleUi_SetCardMoveMode(bool8 moveMode)
 bool32 TcgBattleUi_IsCardMoveMode(void)
 {
     return sTcgUi.cardMoveMode;
+}
+
+bool32 TcgBattleUi_IsCardMoveInfoOpen(void)
+{
+    return sTcgUi.cardOpen && sTcgUi.cardMoveInfoOpen;
+}
+
+void TcgBattleUi_CloseCardMoveInfo(void)
+{
+    if (!sTcgUi.cardMoveInfoOpen)
+        return;
+    sTcgUi.cardMoveInfoOpen = FALSE;
+    TcgUi_ClearMoveInfoWindow();
+    if (sTcgUi.cardOpen)
+    {
+        TcgUi_MarkCardDirty();
+        TcgBattleUi_FlushCardDraw();
+    }
+}
+
+void TcgBattleUi_ToggleCardMoveInfo(void)
+{
+    if (!sTcgUi.cardOpen || sTcgUi.cardClosing
+     || sTcgUi.cardFocusKind != 1 || TcgBattleUi_GetCardMoveCount() == 0)
+        return;
+    if (sTcgUi.cardMoveInfoOpen)
+    {
+        TcgBattleUi_CloseCardMoveInfo();
+        return;
+    }
+    TcgUi_PrepareMoveInfoWindow();
+    sTcgUi.cardMoveInfoOpen = TRUE;
+    TcgUi_MarkCardDirty();
+    TcgBattleUi_FlushCardDraw();
 }
 
 u8 TcgBattleUi_GetCardViewSide(void)

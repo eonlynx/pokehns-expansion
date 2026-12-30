@@ -280,6 +280,8 @@ static bool8 TcgMessage_ForceAutoAdvance(void)
 
 static void TcgMessage_PrintInternal(u8 windowId, const u8 *text, bool8 appendPrompt, bool8 honorPrompts)
 {
+    if (TcgBattleUi_IsCardMoveInfoOpen())
+        TcgBattleUi_CloseCardMoveInfo();
     if (sTcgBattleEnding)
     {
         TCG_LOG("[TCG-MSG] printSuppressed win=%d text=%s", windowId, text != NULL ? text : (const u8 *)"");

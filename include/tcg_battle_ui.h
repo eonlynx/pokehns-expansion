@@ -88,6 +88,9 @@ u8 TcgBattleUi_GetCardMove(void);
 u8 TcgBattleUi_GetCardMoveCount(void);
 void TcgBattleUi_SetCardMoveMode(bool8 moveMode);
 bool32 TcgBattleUi_IsCardMoveMode(void);
+bool32 TcgBattleUi_IsCardMoveInfoOpen(void);
+void TcgBattleUi_ToggleCardMoveInfo(void);
+void TcgBattleUi_CloseCardMoveInfo(void);
 u8 TcgBattleUi_GetCardViewSide(void);
 u8 TcgBattleUi_GetCardViewSlot(void);
 void TcgBattleUi_LoadCardPalette(void);
@@ -125,5 +128,6 @@ void TcgBattleUi_HideSelectionCursor(void);
 #define TCG_WIN_CARD_ACTION_1 B_WIN_VS_MULTI_PLAYER_1
 #define TCG_WIN_CARD_ACTION_2 B_WIN_VS_MULTI_PLAYER_2
 #define TCG_WIN_CARD_ACTION_3 B_WIN_VS_MULTI_PLAYER_3
+#define TCG_WIN_CARD_HINT     B_WIN_VS_MULTI_PLAYER_4
 
 #endif // GUARD_TCG_BATTLE_UI_H

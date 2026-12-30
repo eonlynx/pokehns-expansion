@@ -1966,9 +1966,21 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
         return;
     }
 
+    if (JOY_NEW(START_BUTTON) && TcgBattleUi_GetCardFocusKind() == 1)
+    {
+        PlaySE(SE_SELECT);
+        TcgBattleUi_ToggleCardMoveInfo();
+        return;
+    }
+
     if (JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_SELECT);
+        if (TcgBattleUi_IsCardMoveInfoOpen())
+        {
+            TcgBattleUi_CloseCardMoveInfo();
+            return;
+        }
         if (TcgBattleUi_IsCardMoveMode()
          || (side == B_SIDE_OPPONENT && TcgBattleUi_GetCardFocusKind() == 1))
         {
@@ -5155,6 +5167,12 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
     }
     else if (TcgBattleUi_IsCardOpen() && TcgBattleUi_IsCardMoveMode())
     {
+        if (JOY_NEW(START_BUTTON))
+        {
+            PlaySE(SE_SELECT);
+            TcgBattleUi_ToggleCardMoveInfo();
+            return;
+        }
         if (JOY_NEW(DPAD_ANY))
         {
             u8 direction = JOY_NEW(DPAD_UP) ? DPAD_UP
@@ -5166,10 +5184,14 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
         }
         if (JOY_NEW(B_BUTTON))
         {
-            // B on the attack list returns the pointer to the right-side
-            // action menu; only B there cancels/closes the card.
+            // B closes the Move Info description first; otherwise it returns
+            // the pointer from the attack list to the right-side action menu
+            // (only B there cancels/closes the card).
             PlaySE(SE_SELECT);
-            TcgBattleUi_SetCardMoveMode(FALSE);
+            if (TcgBattleUi_IsCardMoveInfoOpen())
+                TcgBattleUi_CloseCardMoveInfo();
+            else
+                TcgBattleUi_SetCardMoveMode(FALSE);
             return;
         }
         if (!JOY_NEW(A_BUTTON))
