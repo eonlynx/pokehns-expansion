@@ -9504,8 +9504,8 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(ui, "static u32 TcgUi_CardDimMask(void)") != NULL
        && strstr(ui, "static void TcgUi_TickCardDim(void)\n{\n    if (!sTcgUi.cardDimActive)\n        return;\n    if (++sTcgUi.cardDimTimer <= 4)\n        return;\n    sTcgUi.cardDimTimer = 0;\n    BlendPalettes(TcgUi_CardDimMask(), sTcgUi.cardDim, RGB_BLACK);") != NULL
        && strstr(ui, "TcgUi_SetCardDimTarget(8);") != NULL
-       && strstr(ui, "TcgUi_SetCardDimTarget(0);") != NULL
-       && strstr(ui, "CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);") == NULL
+       && strstr(ui, "sTcgUi.cardDim = 0;\n    TcgUi_SetCardDimTarget(0);\n    CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);") != NULL
+       && strstr(player, "TcgBattleUi_CloseCard();\n    AttachTurnEnergyToSlot(B_SIDE_PLAYER, slot);\n    TcgEnergy_PlayAttachAnimation(B_SIDE_PLAYER, slot,") != NULL
        && strstr(ui, "static void TcgUi_FillRoundedWindow(u32 winId, u8 color") != NULL
        && strstr(ui, "sTcgCardBodyColors[NUM_ENERGY_TYPES]") != NULL
        && strstr(ui, "TcgUi_DrawCardCostWindow") != NULL

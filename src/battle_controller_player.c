@@ -1844,6 +1844,9 @@ static void TcgPlayer_AttachEnergyAction(enum BattlerId battler, u8 slot)
         TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_NO_ENERGY_AVAILABLE);
         return;
     }
+    // Close the card and clear its shadow before starting the attach
+    // animation/message so the animation never runs under a dimmed board.
+    TcgBattleUi_CloseCard();
     AttachTurnEnergyToSlot(B_SIDE_PLAYER, slot);
     TcgEnergy_PlayAttachAnimation(B_SIDE_PLAYER, slot,
         gTcgBattleState.lastAttachedEnergyType[B_SIDE_PLAYER]);
@@ -1867,7 +1870,6 @@ static void TcgPlayer_AttachEnergyAction(enum BattlerId battler, u8 slot)
         ptr = StringCopy(ptr, nick);
         *ptr++ = CHAR_EXCL_MARK;
         *ptr = EOS;
-        TcgBattleUi_CloseCard();
         TcgUi_ShowMessageEx(B_WIN_MSG, lineBuf, 70);
     }
     TcgPlayerFlow_BeginWatch(TCG_FLOW_WAIT_ACTION_MENU, battler, TCG_FLOW_STAGE_MESSAGE);

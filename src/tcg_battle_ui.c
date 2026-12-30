@@ -2369,9 +2369,13 @@ void TcgBattleUi_CloseCard(void)
     // next ConfigureMessageWindow() will clear and re-seat it in one batch.
     if (!sTcgUi.msgClearPending)
         TcgUi_SetMessageWindowBottom(FALSE);
-    // Restore the dimmed board palettes gradually, then reload the shared
-    // palettes that the card viewer temporarily changes.
+    // Cancel the dim tween immediately with the card and restore the board
+    // palettes in this same frame. Battle messages and attach/attack animations
+    // start immediately after CloseCard, so a lingering shadow tween would be
+    // applied on top of those palette changes and corrupt the animation.
+    sTcgUi.cardDim = 0;
     TcgUi_SetCardDimTarget(0);
+    CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);
     TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
     TcgBattleUi_LoadCardPalette();
     TcgBattleUi_UpdateBlend();
