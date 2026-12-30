@@ -2878,6 +2878,7 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
             TcgBenchUi_HideActionCursor();
             UpdateTcgBenchHealthboxes();
             TcgAnim_RestoreBattleVisuals();
+            TcgMessage_Reset();
             TcgPlayerFlow_EndWatch();
             PlayerHandleChooseMove(battler);
             return;
@@ -2917,9 +2918,12 @@ static void Task_HandleFieldSelection(enum BattlerId battler)
         else if (sTcgFieldSelectAction == TCG_FIELD_ACTION_POWER_TARGET)
         {
             TcgPower_CancelPendingUse(B_SIDE_PLAYER);
-            TcgMessage_Reset();
         }
 
+        // B cancels the location selection: clear the "Where should ... go?"
+        // / target prompt before returning to the main menu, otherwise the
+        // static field prompt stays on screen with no owner.
+        TcgMessage_Reset();
         gTcgBattleState.pendingFieldCard = 0;
         gTcgBattleState.pendingHandCardIndex = 0xFF;
         gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;

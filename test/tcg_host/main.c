@@ -9578,7 +9578,9 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(player, "TcgBenchUi_HideSelection();\n    TcgBenchUi_HideActionCursor();\n\n    if (slot == 0)\n    {\n        u8 battler = (side == B_SIDE_PLAYER) ? B_BATTLER_0 : B_BATTLER_1;") != NULL
        && strstr(player, "// Selection indicator is the finger cursor only; never blink the Active\n    // sprite or bench icons.\n    gTcgBattleState.fieldTargetBlinkState = 0;\n    sTcgFieldBlinkTimer = 0;\n    TcgBattleUi_Refresh();") != NULL
        && strstr(ui, "else if (sTcgUi.selectionCursorActive)\n        {\n            s16 x, y;\n\n            TcgUi_FieldSlotPosition(sTcgUi.selectionCursorSide,\n                sTcgUi.selectionCursorSlot, &x, &y);") != NULL
-       && strstr(ui, "&& !sTcgUi.yesNoActive && !sTcgUi.selectionCursorActive;") != NULL,
+       && strstr(ui, "&& !sTcgUi.yesNoActive && !sTcgUi.selectionCursorActive;") != NULL
+       && strstr(player, "TcgMessage_Reset();\n        gTcgBattleState.pendingFieldCard = 0;\n        gTcgBattleState.pendingHandCardIndex = 0xFF;\n        gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;\n        TcgBattleUi_HideSelectionCursor();\n        sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;\n        sTcgFieldSelectCard = 0;\n        sPlayerInitialFieldSelectionActive = FALSE;\n        TcgFlow_ReturnToMainMenu(battler);") != NULL
+       && strstr(player, "TcgAnim_RestoreBattleVisuals();\n            TcgMessage_Reset();\n            TcgPlayerFlow_EndWatch();") != NULL,
           "TCG field selection uses the finger cursor (including the opening trainer backsprite) instead of blinking sprites or bench icons");
 
     Check(strstr(player, "if (TcgBattleUi_IsCardOpen() && TcgBattleUi_GetCardFocusKind() == 0)") != NULL
