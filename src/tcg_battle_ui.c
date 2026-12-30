@@ -1139,6 +1139,9 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
 
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || B_WIN_MSG >= WINDOWS_MAX)
         return;
+    // The message window needs its darkened backdrop from the first printed
+    // glyph, even if the intro slide is still finishing its reveal.
+    TcgBattleUi_ActivateBattleBackdrop();
     // A new message replaces the held one directly; never let the deferred
     // clear erase it afterwards.
     sTcgUi.msgClearPending = FALSE;

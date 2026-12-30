@@ -9430,7 +9430,9 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(battleBg, "#define TCG_BG_DARK_PAL_BANK 11") != NULL
        && strstr(battleBg, "TcgBattleBg_DarkenColor") != NULL
        && strstr(battleBg, "TcgBattleBg_NormalizeCell") != NULL
-       && strstr(battleBg, "LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 2 * PLTT_SIZE_4BPP);") != NULL
+       && strstr(battleBg, "LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 3 * PLTT_SIZE_4BPP);") != NULL
+       && strstr(battleBg, "for (row = 29; row < 32; row++)\n            for (col = 0; col < 32; col++)\n                TcgBattleBg_DarkenCell(&base[row * 32 + col]);") != NULL
+       && strstr(battleBg, "for (row = TCG_BG_BOTTOM_BAND_FIRST_ROW; row <= TCG_BG_BOTTOM_BAND_LAST_ROW; row++)\n            for (col = 0; col < 32; col++)\n                TcgBattleBg_DarkenCell(&base[row * 32 + col]);") != NULL
        && strstr(battleBg, "for (row = 29; row < 32; row++)") != NULL
        && strstr(battleBg, "TCG_BG_BOTTOM_BAND_FIRST_ROW 14") != NULL
        && strstr(battleBg, "TCG_BG_BOTTOM_BAND_LAST_ROW 18") != NULL
@@ -9565,7 +9567,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleBg_SetAnimBackdrop(TRUE);") != NULL
        && strstr(tcgVisual, "DrawMainBattleBackground();\n    TcgBattleBg_ApplyLayout();") != NULL
        && strstr(tcgVisual, "LoadBattleTextboxAndBackground();\n    TcgBattleBg_ApplyLayout();") != NULL
-       && strstr(battleMain, "WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);\n        TcgBattleUi_UpdateBlend();\n    }") != NULL
+       && strstr(battleMain, "WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ\n            | (TcgBattleBg_IsAnimBackdropActive() ? WINOUT_WIN01_CLR : 0));\n        TcgBattleUi_UpdateBlend();\n    }") != NULL
        && strstr(battleMain, "gBattle_WIN0H == 0 && gBattle_WIN0V == 0\n     && gBattle_WIN1H == 0 && gBattle_WIN1V == 0") == NULL
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // Keep the TCG backdrop brightness effect instead") != NULL
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        TcgBattleUi_UpdateBlend();\n        return;\n    }\n    SetGpuReg(REG_OFFSET_BLDCNT, 0);") != NULL
@@ -9583,6 +9585,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleIntro, "TcgBattleUi_UpdateBlend();") != NULL
        && strstr(battleMain, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgBattleUi_IsBattleBackdropActive())\n    {\n        s16 boxLeft, boxTop, boxRight, boxBottom;") != NULL
        && strstr(ui, "if (!sTcgUi.backdropActive)\n        return;") != NULL
+       && strstr(ui, "TcgBattleUi_ActivateBattleBackdrop();\n    // A new message replaces the held one directly; never let the deferred\n    // clear erase it afterwards.") != NULL
        && strstr(battleIntro, "TcgBattleUi_ActivateBattleBackdrop();\n        TcgBattleUi_UpdateBlend();") != NULL
        && strstr(reshow, "TcgBattle_ResetSpriteRuntimeState();\n        // Returning from a menu resets the TCG UI state; the battle backdrop\n        // is already active and must take the window/blend registers again.\n        TcgBattleUi_ActivateBattleBackdrop();") != NULL
        && strstr(battleMain, "TcgBattleUi_UpdateBlend();\n    }\n    LoadOam();") != NULL
