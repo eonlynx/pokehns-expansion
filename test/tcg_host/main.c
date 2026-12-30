@@ -9478,7 +9478,7 @@ static void TestTcgBattleUiV2InHost(void)
           "TCG card viewer draws the blue card mockup with cost icons, scaled art, right-side action buttons and dims the board while open");
 
     Check(strstr(ui, "static void TcgUi_UpdateCardFinger(bool8 snap)") != NULL
-       && strstr(ui, "        x = 153;\n        y = 92 + 16 * slot;") != NULL
+       && strstr(ui, "        x = 153;\n        y = 80 + 16 * slot;") != NULL
        && strstr(ui, "if (moves <= 1)\n            slot = 1;\n        else if (moves == 2)\n            slot = sTcgUi.cardMove + 1;") != NULL
        && strstr(ui, "static void TcgUi_InitFingerComfyAnims(u8 spriteId)") != NULL
        && strstr(ui, "sprite->data[0] = CreateComfyAnim_Spring(&cfg);\n\n    InitComfyAnimConfig_Spring(&cfg);") != NULL

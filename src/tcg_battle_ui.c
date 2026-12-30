@@ -1331,14 +1331,14 @@ static void TcgUi_UpdateCardFinger(bool8 snap)
             slot = sTcgUi.cardMove + 1;
         else
             slot = sTcgUi.cardMove;
-        // The 32x32 hand occupies local rows 4..23, i.e. screen y =
-        // target-12..target+7 (palm centre target-2.5). Aim that palm centre
-        // at the attack row's glyph centre (row origins are screen
-        // y=82/98/114, centres +7) so the hand rests on the row instead of
-        // hanging below it, with its right edge just left of the damage
+        // Match the action buttons' cursor anchor: there the target y is the
+        // top edge of the 16 px row (56) and the 32x32 hand occupies screen
+        // y=44..63, hovering slightly above the row. Move rows sit at cost
+        // window tops 80/96/112 (slots 0/1/2), so anchor the hand at those
+        // same top edges; its right edge stays just left of the damage
         // number (target x=153 -> palm x=144..157, digits start at x=158).
         x = 153;
-        y = 92 + 16 * slot;
+        y = 80 + 16 * slot;
         show = TRUE;
     }
     if (show)
