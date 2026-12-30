@@ -9472,6 +9472,11 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0VOFS, tcgBattleUi ? (u16)TcgBattleUi_GetCardSlideVOFS() : gBattle_BG0_Y);") != NULL,
           "TCG message overlay uses a BG3 brightness-darkened backdrop, transparent BG0 glyph background, dynamic width and clears cleanly");
 
+    Check(strstr(ui, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && (sTcgUi.cardOpen || sTcgUi.cardClosing))\n        TcgUi_LoadCardViewerPalettes(TcgUi_CardInfo());") != NULL
+       && strstr(ui, "if (TcgUi_IsTargetFocusable(TCG_UI_TARGET_FIELD, sTcgUi.cardSide, sTcgUi.cardSlot))\n    {\n        sTcgUi.focusKind = TCG_UI_TARGET_FIELD;\n        sTcgUi.focusSide = sTcgUi.cardSide;\n        sTcgUi.focusSlot = sTcgUi.cardSlot;\n        sTcgUi.restoreCardFocusPending = TRUE;\n    }") != NULL
+       && strstr(ui, "if (sTcgUi.restoreCardFocusPending)\n    {\n        sTcgUi.restoreCardFocusPending = FALSE;\n        if (!TcgUi_IsTargetFocusable(sTcgUi.focusKind, sTcgUi.focusSide, sTcgUi.focusSlot))\n            TcgUi_SetDefaultFocus();") != NULL,
+          "the closing card keeps its viewer palettes until fully hidden and B returns the finger to the field Pokemon whose card was inspected");
+
     Check(strstr(battleBg, "#define TCG_BG_DARK_PAL_BANK 11") != NULL
        && strstr(battleBg, "TcgBattleBg_DarkenColor") != NULL
        && strstr(battleBg, "TcgBattleBg_NormalizeCell") != NULL

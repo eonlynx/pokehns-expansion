@@ -235,6 +235,7 @@ static EWRAM_DATA struct
     u8 yesNoCursor;
     bool8 yesNoActive;
     bool8 resumeBoardFocus;
+    bool8 restoreCardFocusPending;
 } sTcgUi;
 
 static EWRAM_DATA bool8 sTcgUiStateReady;
@@ -277,6 +278,7 @@ static void TcgUi_EnsureState(void)
     sTcgUi.cardDimTimer = 0;
     sTcgUi.cardDimActive = FALSE;
     sTcgUi.resumeBoardFocus = FALSE;
+    sTcgUi.restoreCardFocusPending = FALSE;
     sTcgUiStateReady = TRUE;
 }
 
@@ -756,6 +758,7 @@ void TcgBattleUi_Reset(void)
     sTcgUi.msgClearDelay = 0;
     sTcgUi.backdropActive = FALSE;
     sTcgUi.backdropFade = 0;
+    sTcgUi.restoreCardFocusPending = FALSE;
     sTcgUi.energyRevealMask = 0;
     sTcgUi.energySlideFrame[0] = TCG_UI_ENERGY_SLIDE_FRAMES;
     sTcgUi.energySlideFrame[1] = TCG_UI_ENERGY_SLIDE_FRAMES;
@@ -801,6 +804,7 @@ void TcgBattleUi_ResetForMenu(void)
     sTcgUi.msgClearDelay = 0;
     sTcgUi.yesNoActive = FALSE;
     sTcgUi.yesNoCursor = 0;
+    sTcgUi.restoreCardFocusPending = FALSE;
     // Keep backdropActive/backdropFade, focus and the finger anchors across
     // the Hand/Deck/Bag reshow. The battle screen is rebuilt from scratch, but
     // the bench darkening must stay at its current strength (no fade replay)
@@ -844,7 +848,17 @@ void TcgBattleUi_OpenBoard(void)
     sTcgUi.selectionCursorActive = FALSE;
     resumeFocus = sTcgUi.resumeBoardFocus;
     sTcgUi.resumeBoardFocus = FALSE;
-    if (resumeFocus)
+    if (sTcgUi.restoreCardFocusPending)
+    {
+        sTcgUi.restoreCardFocusPending = FALSE;
+        if (!TcgUi_IsTargetFocusable(sTcgUi.focusKind, sTcgUi.focusSide, sTcgUi.focusSlot))
+            TcgUi_SetDefaultFocus();
+        // Returning from the card viewer: glide from the card action button
+        // back to the field slot that opened the card instead of snapping or
+        // resetting to the Active.
+        TcgUi_UpdateFocusFinger(FALSE);
+    }
+    else if (resumeFocus)
     {
         if (!TcgUi_IsTargetFocusable(sTcgUi.focusKind, sTcgUi.focusSide, sTcgUi.focusSlot))
             TcgUi_SetDefaultFocus();
@@ -1739,7 +1753,11 @@ static void TcgUi_LoadCardViewerPalettes(const struct TcgCardInfo *info)
 
 void TcgBattleUi_RestoreCardViewerPalettes(void)
 {
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && sTcgUi.cardOpen)
+    // The card stays visible during the closing slide, so its body/energy
+    // palettes must be restored while cardClosing is still set as well. Other
+    // palette restores (message cleanup, animation teardown) reload the default
+    // battle card palette; without this the closing card flashed grey/white.
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && (sTcgUi.cardOpen || sTcgUi.cardClosing))
         TcgUi_LoadCardViewerPalettes(TcgUi_CardInfo());
 }
 
@@ -2479,6 +2497,15 @@ void TcgBattleUi_CloseCardAnimated(void)
     sTcgUi.cardMoveMode = FALSE;
     sTcgUi.cardActionCount = 0;
     sTcgUi.cardClosing = TRUE;
+    // B on the card viewer returns the finger/focus to the field Pokémon whose
+    // card was being inspected (not the Active) once the board reopens.
+    if (TcgUi_IsTargetFocusable(TCG_UI_TARGET_FIELD, sTcgUi.cardSide, sTcgUi.cardSlot))
+    {
+        sTcgUi.focusKind = TCG_UI_TARGET_FIELD;
+        sTcgUi.focusSide = sTcgUi.cardSide;
+        sTcgUi.focusSlot = sTcgUi.cardSlot;
+        sTcgUi.restoreCardFocusPending = TRUE;
+    }
     // Slide the card viewer back down off the bottom edge, reversing the
     // opening tween. Windows/art/palettes stay as they are until it ends.
     {
