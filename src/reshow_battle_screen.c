@@ -22,6 +22,7 @@
 #include "data.h"
 #include "tcg.h"
 #include "tcg_battle_ui.h"
+#include "tcg_message.h"
 
 // this file's functions
 static void CB2_ReshowBattleScreenAfterMenu(void);
@@ -87,6 +88,12 @@ void ReshowBattleScreenAfterMenu(void)
 
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
     {
+        // Release the ~7 KiB TCG message queue while the battle screen is
+        // rebuilt. The environment tileset decompressor needs a temporary heap
+        // buffer after the menu has been freed; keeping the message queue
+        // allocated can starve that allocation and trip the malloc assert.
+        // The queue is reallocated lazily on the next TCG message.
+        TcgMessage_SuspendForFullScreenView();
         // The hand/party menu frees these to make room for item-icon sprites.
         if (!AllocateMonSpritesGfx())
         {
@@ -293,6 +300,8 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
 void ReshowBlankBattleScreenAfterMenu(void)
 {
     ReshowBattleScreen_ResetBattlerSpriteMarks();
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgMessage_SuspendForFullScreenView();
     gPaletteFade.bufferTransferDisabled = 1;
     SetHBlankCallback(NULL);
     SetVBlankCallback(NULL);

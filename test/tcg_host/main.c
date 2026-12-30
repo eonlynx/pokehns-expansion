@@ -6113,7 +6113,8 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(reshow, "CreateSprite(&gMultiuseSpriteTemplate, 176,\n                            40 + TCG_BATTLE_UI_SHIFT_Y,\n                            GetBattlerSpriteSubpriority(battler));") != NULL,
               "reshow rebuilds the TCG opening trainer sprites instead of the hidden Active and shifts both the player and rival opening trainers with the arena");
 
-        Check(strstr(reshow, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // The hand/party menu frees these to make room for item-icon sprites.") != NULL
+        Check(strstr(reshow, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // Release the ~7 KiB TCG message queue while the battle screen is") != NULL
+           && strstr(reshow, "TcgMessage_SuspendForFullScreenView();\n        // The hand/party menu frees these to make room for item-icon sprites.") != NULL
            && strstr(reshow, "for (u8 b = 0; b < gBattlersCount; b++)\n            SyncBattlerStructFromPartyMon(b);") != NULL
            && strstr(reshow, "case 0:\n        ScanlineEffect_Clear();\n        BattleInitBgsAndWindows();\n        AllocateBattleGfxResources();") != NULL
            && strstr(reshow, "ReshowBattleScreen_MarkBattlerSprite(battler, gBattlerSpriteIds[battler]);") != NULL
@@ -7313,6 +7314,12 @@ static void TestNonTcgIsolationRegressionsInHost(void)
         reshowSync = strstr(reshow,
             "    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
             "    {\n"
+            "        // Release the ~7 KiB TCG message queue while the battle screen is\n"
+            "        // rebuilt. The environment tileset decompressor needs a temporary heap\n"
+            "        // buffer after the menu has been freed; keeping the message queue\n"
+            "        // allocated can starve that allocation and trip the malloc assert.\n"
+            "        // The queue is reallocated lazily on the next TCG message.\n"
+            "        TcgMessage_SuspendForFullScreenView();\n"
             "        // The hand/party menu frees these to make room for item-icon sprites.\n"
             "        if (!AllocateMonSpritesGfx())\n"
             "        {\n"
@@ -9692,6 +9699,8 @@ static void TestTcgBattleUiV2InHost(void)
            && strstr(ui, "sTcgClassicCaptureEpilogue = FALSE;\n    sTcgBagMenuPending = FALSE;") != NULL
            && strstr(player, "TcgBattleUi_MarkBagMenuOpened();\n            CloseMainBattleScreen();") != NULL
            && strstr(reshow, "if (TcgBattleUi_ShouldShowBoardAfterMenu())\n                TcgBattleUi_OpenBoard();") != NULL
+       && strstr(reshow, "TcgMessage_SuspendForFullScreenView();\n        // The hand/party menu frees these to make room for item-icon sprites.\n        if (!AllocateMonSpritesGfx())") != NULL
+       && strstr(reshow, "ReshowBattleScreen_ResetBattlerSpriteMarks();\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgMessage_SuspendForFullScreenView();") != NULL
            && battleUtil != NULL
            && strstr(battleUtil, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && GetItemBattleUsage(gLastUsedItem) == EFFECT_ITEM_THROW_BALL)\n        TcgBattleUi_CloseBoard();") != NULL
            && strstr(battleUtil, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleUi_CloseBoard();\n    gLastUsedItem = gBallToDisplay;") != NULL,
