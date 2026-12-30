@@ -1691,31 +1691,6 @@ static void TcgUi_DestroyArtSprite(void)
     sTcgUi.artFrontPic = FALSE;
 }
 
-static void TcgUi_ScaleArtSprite(u8 spriteId, u16 scale)
-{
-    struct Sprite *sprite = &gSprites[spriteId];
-    s16 matrixNum = AllocOamMatrix();
-
-    if (matrixNum < 0)
-        return;
-    {
-        struct ObjAffineSrcData srcData;
-        struct OamMatrix matrix;
-
-        srcData.xScale = scale;
-        srcData.yScale = scale;
-        srcData.rotation = 0;
-        ObjAffineSet(&srcData, &matrix, 1, 2);
-        gOamMatrices[matrixNum].a = matrix.a;
-        gOamMatrices[matrixNum].b = matrix.b;
-        gOamMatrices[matrixNum].c = matrix.c;
-        gOamMatrices[matrixNum].d = matrix.d;
-    }
-    sprite->oam.matrixNum = matrixNum;
-    sprite->oam.affineMode = ST_OAM_AFFINE_DOUBLE;
-    CalcCenterToCornerVec(sprite, sprite->oam.shape, sprite->oam.size, sprite->oam.affineMode);
-}
-
 static u32 TcgUi_CardDimMask(void)
 {
     u32 mask = 0xFFFF;
@@ -2326,8 +2301,12 @@ static void TcgUi_DrawCard(void)
             sTcgUi.artCardId = info->cardId;
             if (sTcgUi.artSprite < MAX_SPRITES)
             {
+                // Show the card artwork at 1:1 like the deck viewer's CARD DATA
+                // panel. Fractional affine scaling (e.g. 0xE0 for the 64x64
+                // front pic) resamples the sprite unevenly and makes it look
+                // deformed, so keep the native size: 64x64 front pic for
+                // Pokémon, centered 32x32 item icon for Trainer cards.
                 gSprites[sTcgUi.artSprite].oam.priority = 0;
-                TcgUi_ScaleArtSprite(sTcgUi.artSprite, isFront ? 0xE0 : 0x200);
                 gSprites[sTcgUi.artSprite].x = 120;
                 gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS;
             }

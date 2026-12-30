@@ -9519,7 +9519,8 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "sTcgCardBodyColors[NUM_ENERGY_TYPES]") != NULL
        && strstr(ui, "TcgUi_DrawCardCostWindow") != NULL
        && strstr(ui, "TcgUi_DrawCardSmallCostWindow") != NULL
-       && strstr(ui, "TcgUi_ScaleArtSprite(sTcgUi.artSprite, isFront ? 0xE0 : 0x200);") != NULL
+       && strstr(ui, "TcgUi_ScaleArtSprite") == NULL
+       && strstr(ui, "gSprites[sTcgUi.artSprite].x = 120;\n                gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS;") != NULL
        && strstr(ui, "static void TcgUi_DrawCardArtWindow(u32 panel)") != NULL
        && strstr(ui, "TcgCardIcon_CreateCardArtSprite(info->cardId, 120, 56, 0)") != NULL
        && strstr(tcgCardIcons, "u8 TcgCardIcon_CreateCardArtSprite(u16 cardId, s16 x, s16 y, u8 priority)") != NULL
