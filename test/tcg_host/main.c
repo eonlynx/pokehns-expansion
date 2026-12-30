@@ -9705,9 +9705,9 @@ static void TestTcgBattleUiV2InHost(void)
         Check(CountSubstring(battleScript, "bool32 isTcgCard = TcgMon_IsCardMon(GetBattlerMon(wildMonBattler));") == 2
            && strstr(battleScript, "// TCG cards are stored as level 1 Pokemon, so level-based ball modifiers\n    // must not treat every wild card as an early-route level 1 encounter.") != NULL
            && strstr(battleScript, "if (!isTcgCard\n         && ((B_NEST_BALL_MODIFIER == GEN_5 && battleMon->level < 31)") != NULL
-           && strstr(battleScript, "if (!isTcgCard)\n    {\n        if (GetConfig(B_MISSING_BADGE_CATCH_MALUS) == GEN_8") != NULL
+           && strstr(battleScript, "if (GetConfig(B_MISSING_BADGE_CATCH_MALUS) == GEN_9 && badgeCount < NUM_BADGES_CAPPED)\n    {\n        for (u32 i = badgeCount; i < ARRAY_COUNT(sBadgeLevel) && battleMon->level > sBadgeLevel[i]; i++)\n            odds = odds * 4 / 5;\n    }\n\n    // TCG cards always carry level 1, so skip only the early-route low-level\n    // bonus for them; the missing-badge penalty above stays active in both\n    // modes (all card Pokemon are level 1, below the first badge threshold).\n    if (!isTcgCard)\n    {\n        if (GetConfig(B_LOW_LEVEL_CATCH_BONUS) == GEN_8") != NULL
            && strstr(battleScript, "else if (GetConfig(B_LOW_LEVEL_CATCH_BONUS) >= GEN_9 && battleMon->level <= 13)\n            odds = odds * (36 - (battleMon->level * 2)) / 10;\n    }") != NULL,
-              "TCG wild captures ignore level-based ball/catch modifiers so level-1 card Pokemon do not get the early-route bonus");
+              "TCG wild captures ignore the early-route low-level bonus for level-1 card Pokemon while the missing-badge penalty stays active");
 
         Check(strstr(uiHeader, "void TcgBattleUi_MarkBagMenuOpened(void);") != NULL
            && strstr(uiHeader, "bool32 TcgBattleUi_ShouldShowBoardAfterMenu(void);") != NULL

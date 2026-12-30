@@ -11083,9 +11083,8 @@ static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
     if (ball.guaranteedCapture)
         return CAPTURE_GUARANTEED;
     struct BattlePokemon *battleMon = &gBattleMons[wildMonBattler];
-    // TCG cards always carry level 1, so ignore Gen 8/9 level-based catch
-    // modifiers for them: every wild card would otherwise get the low-level
-    // bonus (3.4x odds at level 1) and skip the missing-badge malus.
+    // TCG cards always carry level 1, so skip only the early-route low-level
+    // bonus for them; the missing-badge penalty stays active in both modes.
     bool32 isTcgCard = TcgMon_IsCardMon(GetBattlerMon(wildMonBattler));
     u32 odds = (battleMon->maxHP * 3 -  battleMon->hp * 2);
     s32 catchRate;
@@ -11114,16 +11113,19 @@ static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
     }
     if (badgeCount > NUM_BADGES_CAPPED)
         badgeCount = NUM_BADGES_CAPPED;
+    if (GetConfig(B_MISSING_BADGE_CATCH_MALUS) == GEN_8 && badgeCount < NUM_BADGES_CAPPED && gBattleMons[playerBattler].level < battleMon->level)
+        odds = odds * 410 / 4096;
+    if (GetConfig(B_MISSING_BADGE_CATCH_MALUS) == GEN_9 && badgeCount < NUM_BADGES_CAPPED)
+    {
+        for (u32 i = badgeCount; i < ARRAY_COUNT(sBadgeLevel) && battleMon->level > sBadgeLevel[i]; i++)
+            odds = odds * 4 / 5;
+    }
+
+    // TCG cards always carry level 1, so skip only the early-route low-level
+    // bonus for them; the missing-badge penalty above stays active in both
+    // modes (all card Pokemon are level 1, below the first badge threshold).
     if (!isTcgCard)
     {
-        if (GetConfig(B_MISSING_BADGE_CATCH_MALUS) == GEN_8 && badgeCount < NUM_BADGES_CAPPED && gBattleMons[playerBattler].level < battleMon->level)
-            odds = odds * 410 / 4096;
-        if (GetConfig(B_MISSING_BADGE_CATCH_MALUS) == GEN_9 && badgeCount < NUM_BADGES_CAPPED)
-        {
-            for (u32 i = badgeCount; i < ARRAY_COUNT(sBadgeLevel) && battleMon->level > sBadgeLevel[i]; i++)
-                odds = odds * 4 / 5;
-        }
-
         if (GetConfig(B_LOW_LEVEL_CATCH_BONUS) == GEN_8 && battleMon->level <= 20)
              odds = odds * (30 - battleMon->level) / 10;
         else if (GetConfig(B_LOW_LEVEL_CATCH_BONUS) >= GEN_9 && battleMon->level <= 13)
