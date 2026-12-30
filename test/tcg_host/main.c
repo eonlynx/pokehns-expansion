@@ -2293,9 +2293,9 @@ static void TestTcgOpponentControllersInHost(void)
               "send-out cleans only the marked reshow stand-in");
         Check(strstr(controllers, "SetBattlerSpriteAffineMode(ST_OAM_AFFINE_NORMAL);\n            BattleAnim_AbortAll();") != NULL,
               "move timeout restores the battler affine binding before aborting the animation");
-        Check(strstr(controllers, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // The TCG faint resolver uses this bit") != NULL
+        Check(strstr(controllers, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue())\n    {\n        // The TCG faint resolver uses this bit") != NULL
            && strstr(controllers, "TcgMessage_PrintManual(B_WIN_MSG, gDisplayedStringBattle);\n        }\n        else\n        {\n            TcgMessage_Print(B_WIN_MSG, gDisplayedStringBattle);\n            TcgMessage_ArmAutoPrintHold(gDisplayedStringBattle);\n        }\n    }\n    else\n        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);") != NULL,
-              "battle print string keeps vanilla text output outside TCG");
+              "battle print string keeps vanilla text output outside TCG and in the capture Pokedex epilogue");
         Check(strstr(controllers, "void BtlController_HideAllPartyStatusSummaries(void)") != NULL
            && strstr(controllers, "void BtlController_HidePartyStatusSummarySprite(enum BattlerId battler)") != NULL,
               "party status summary cleanup helpers are present for the rival opening turn");
@@ -2822,7 +2822,7 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
            && strstr(battleBg, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL
            && strstr(battleBg, "tcgTemplates[B_WIN_PP].width = 8;") != NULL
            && strstr(battleBg, "tcgTemplates[B_WIN_PP].paletteNum = TCG_ENERGY_ICON_PALETTE_BATTLE;") != NULL
-           && strstr(battleBg, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);") != NULL
+           && strstr(battleBg, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue())\n        TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);") != NULL
            && strstr(battleBg, "tcgTemplates[B_WIN_DUMMY].baseBlock = 0x02a0;") != NULL
            && strstr(battleBg, "tcgTemplates[B_WIN_PP_REMAINING].baseBlock = 0x02a0;") != NULL
            && strstr(battleBg, "tcgTemplates[B_WIN_PP_REMAINING].width = 0;") != NULL
@@ -6147,7 +6147,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
         Check(strstr(battleMessage, "#define BATTLE_TEXT_COPY_WINDOWS 3") != NULL
            && strstr(battleMessage, "static EWRAM_DATA u8 sBattleTextCopy[BATTLE_TEXT_COPY_WINDOWS][BATTLE_TEXT_COPY_LENGTH];") != NULL
            && strstr(battleMessage, "u8 *BattleGetTextCopyBuffer(u8 windowId)") != NULL
-           && strstr(battleMessage, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && windowId < BATTLE_TEXT_COPY_WINDOWS\n     && text != sBattleTextCopy[windowId])") != NULL
+           && strstr(battleMessage, "if (tcgBattleUi\n     && windowId < BATTLE_TEXT_COPY_WINDOWS\n     && text != sBattleTextCopy[windowId])") != NULL
            && strstr(battleMessageHeader, "u8 *BattleGetTextCopyBuffer(u8 windowId);") != NULL,
               "BattlePutTextOnWindow copies dynamic text into persistent per-window buffers only in TCG battles");
 
@@ -6174,7 +6174,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(tcgMessage, "if (TcgMessage_IsPrinting(sTcgCurrentMessage.windowId))") != NULL,
               "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts only for manual messages while rival turns and automatic categories advance on their own; queue messages clear the textbox on finish while persistent prompts stay until TcgMessage_Reset clears them");
 
-        Check(strstr(battleMessage, "if (windowId == B_WIN_ACTION_MENU\n     && ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n      || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))))\n        printerTemplate.fontId = FONT_NARROW;") != NULL,
+        Check(strstr(battleMessage, "if (windowId == B_WIN_ACTION_MENU\n     && (tcgBattleUi\n      || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))))\n        printerTemplate.fontId = FONT_NARROW;") != NULL,
               "TCG action menu uses FONT_NARROW without changing vanilla or Safari window fonts");
     }
 
@@ -7461,7 +7461,7 @@ static void TestTcgSafariAndWildFleeInHost(void)
     {
         Check(strstr(battleMessage,
             "    if (windowId == B_WIN_ACTION_MENU\n"
-            "     && ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
+            "     && (tcgBattleUi\n"
             "      || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))))\n"
             "        printerTemplate.fontId = FONT_NARROW;") != NULL,
               "Safari keeps the non-TCG battle font while TCG mode is enabled");
@@ -7537,6 +7537,11 @@ static void TestTcgSafariAndWildFleeInHost(void)
            && strstr(commandsSrc,
             "            if (Tcg_IsModeEnabled())\n"
             "                TcgMessage_SuspendForFullScreenView();\n"
+            "            // The capture Pokedex page and the short post-Pokedex capture\n"
+            "            // message use the classic presentation: stop the TCG VBlank\n"
+            "            // masks/blend so the Pokedex renders uncorrupted, then rebuild the\n"
+            "            // battle return screen below as the vanilla textbox.\n"
+            "            TcgBattleUi_BeginClassicCaptureEpilogue();\n"
             "            FreeAllWindowBuffers();\n"
             "            gBattleCommunication[TASK_ID] = DisplayCaughtMonDexPage(species,") != NULL
            && strstr(commandsSrc,
@@ -9463,8 +9468,8 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(player, "TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_TURN1_NO_ATTACK);\n                return;") != NULL
        && strstr(tcgMessage, "TcgBattleUi_ConfigureMessageWindow(printedText);") != NULL
        && strstr(tcgMessage, "TcgBattleUi_ClearMessageWindow();") != NULL
-       && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0HOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_X);") != NULL
-       && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0VOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? (u16)TcgBattleUi_GetCardSlideVOFS() : gBattle_BG0_Y);") != NULL,
+       && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0HOFS, tcgBattleUi ? 0 : gBattle_BG0_X);") != NULL
+       && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0VOFS, tcgBattleUi ? (u16)TcgBattleUi_GetCardSlideVOFS() : gBattle_BG0_Y);") != NULL,
           "TCG message overlay uses a BG3 brightness-darkened backdrop, transparent BG0 glyph background, dynamic width and clears cleanly");
 
     Check(strstr(battleBg, "#define TCG_BG_DARK_PAL_BANK 11") != NULL
@@ -9548,7 +9553,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "static void TcgUi_InitFingerComfyAnims(u8 spriteId)") != NULL
        && strstr(ui, "sprite->data[0] = CreateComfyAnim_Spring(&cfg);\n\n    InitComfyAnimConfig_Spring(&cfg);") != NULL
        && strstr(ui, "sprite->x = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[0]]);\n    if (sprite->data[1] < NUM_COMFY_ANIMS)\n        sprite->y = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[1]]);") != NULL
-       && strstr(battleMain, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        TcgBattleUi_TickMessageWindow();\n        TcgBench_TickEntranceAnimation();\n        AdvanceComfyAnimations();\n    }") != NULL,
+       && strstr(battleMain, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue())\n    {\n        TcgBattleUi_TickMessageWindow();\n        TcgBench_TickEntranceAnimation();\n        AdvanceComfyAnimations();\n    }") != NULL,
           "TCG move-selection finger points at the attack row just left of the damage number and glides on per-frame ComfyAnim springs like the reference cursor");
 
     Check(strstr(ui, "static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)") != NULL
@@ -9654,11 +9659,46 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleAnimMons, "void DestroyAnimVisualTaskAndDisableBlend(u8 taskId)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL,
           "TCG animation cleanup keeps the bench backdrop blend instead of clearing BLDCNT, avoiding a one-frame shadow loss at the end of generated Energy animations");
 
+    {
+        char *battleAnimThrow = ReadSourceFile("src/battle_anim_throw.c");
+        char *battleUtil = ReadSourceFile("src/battle_util.c");
+
+        Check(strstr(uiHeader, "bool32 TcgBattleUi_IsClassicCaptureEpilogue(void);") != NULL
+           && strstr(uiHeader, "void TcgBattleUi_BeginClassicCaptureEpilogue(void);") != NULL
+           && strstr(ui, "bool32 TcgBattleUi_IsClassicCaptureEpilogue(void)\n{\n    return (gBattleTypeFlags & BATTLE_TYPE_TCG) && sTcgClassicCaptureEpilogue;\n}") != NULL
+           && strstr(ui, "void TcgBattleUi_BeginClassicCaptureEpilogue(void)\n{\n    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))\n        return;\n\n    sTcgClassicCaptureEpilogue = TRUE;") != NULL
+           && strstr(ui, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || sTcgClassicCaptureEpilogue)\n        return;") != NULL
+           && strstr(battleMain, "bool32 tcgBattleUi = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        && !TcgBattleUi_IsClassicCaptureEpilogue();") != NULL
+           && strstr(battleMain, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue())\n    {\n        TcgBattleUi_TickMessageWindow();") != NULL
+           && strstr(battleBg, "bool32 tcgBattleUi = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        && !TcgBattleUi_IsClassicCaptureEpilogue();") != NULL
+           && strstr(battleMessage, "bool32 tcgBattleUi = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        && !TcgBattleUi_IsClassicCaptureEpilogue();") != NULL
+           && strstr(battleControllers, "bool32 tcgBattleUi = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        && !TcgBattleUi_IsClassicCaptureEpilogue();") != NULL
+           && strstr(battleScript, "TcgBattleUi_BeginClassicCaptureEpilogue();\n            FreeAllWindowBuffers();") != NULL
+           && battleAnimThrow != NULL
+           && strstr(battleAnimThrow, "// TCG keeps the BG3 brightness effect (bench/message backdrop)\n            // active; the ball's palette fade already hides it, so never\n            // replace the blend mode or clear BLDCNT/BLDALPHA here.") != NULL
+           && strstr(battleAnimThrow, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))\n        {\n            sprite->oam.objMode = ST_OAM_OBJ_BLEND;") != NULL,
+              "capture Pokedex and post-capture message use the classic presentation while the ball fade keeps the TCG backdrop blend active");
+
+        Check(strstr(uiHeader, "void TcgBattleUi_MarkBagMenuOpened(void);") != NULL
+           && strstr(uiHeader, "bool32 TcgBattleUi_ShouldShowBoardAfterMenu(void);") != NULL
+           && strstr(ui, "void TcgBattleUi_MarkBagMenuOpened(void)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        sTcgBagMenuPending = TRUE;\n}") != NULL
+           && strstr(ui, "if (gSpecialVar_ItemId != ITEM_NONE\n     && GetItemBattleUsage(gSpecialVar_ItemId) == EFFECT_ITEM_THROW_BALL)\n        return FALSE;") != NULL
+           && strstr(ui, "sTcgClassicCaptureEpilogue = FALSE;\n    sTcgBagMenuPending = FALSE;") != NULL
+           && strstr(player, "TcgBattleUi_MarkBagMenuOpened();\n            CloseMainBattleScreen();") != NULL
+           && strstr(reshow, "if (TcgBattleUi_ShouldShowBoardAfterMenu())\n                TcgBattleUi_OpenBoard();") != NULL
+           && battleUtil != NULL
+           && strstr(battleUtil, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && GetItemBattleUsage(gLastUsedItem) == EFFECT_ITEM_THROW_BALL)\n        TcgBattleUi_CloseBoard();") != NULL
+           && strstr(battleUtil, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleUi_CloseBoard();\n    gLastUsedItem = gBallToDisplay;") != NULL,
+              "selecting a Poké Ball from the Bag keeps the TCG board/finger hidden through the throw and restores it after menu returns when no Ball is pending");
+        free(battleAnimThrow);
+        free(battleUtil);
+    }
+
     Check(strstr(battleIntro, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        gTcgBattleState.introSlideDone = TRUE;\n        // The intro slide owned the hardware windows while it ran.") != NULL
        && strstr(battleIntro, "TcgBattleUi_ActivateBattleBackdrop();\n        TcgBattleUi_UpdateBlend();") != NULL
        && strstr(battleIntro, "gBattle_WIN0H = 0;\n        gBattle_WIN0V = 0;\n        gBattle_WIN1H = 0;\n        gBattle_WIN1V = 0;\n        gTcgBattleState.introSlideActive = FALSE;\n        // Re-arm the arena/bench brightness split") != NULL
        && strstr(battleIntro, "TcgBattleUi_UpdateBlend();") != NULL
-       && strstr(battleMain, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgBattleUi_IsBattleBackdropActive())\n    {\n        s16 boxLeft, boxTop, boxRight, boxBottom;") != NULL
+       && strstr(battleMain, "if (tcgBattleUi && TcgBattleUi_IsBattleBackdropActive())\n    {\n        s16 boxLeft, boxTop, boxRight, boxBottom;") != NULL
        && strstr(ui, "if (!sTcgUi.backdropActive)\n        return;") != NULL
        && strstr(ui, "TcgBattleUi_ActivateBattleBackdrop();\n    // A new message replaces the held one directly; never let the deferred\n    // clear erase it afterwards.") != NULL
        && strstr(battleIntro, "TcgBattleUi_ActivateBattleBackdrop();\n        TcgBattleUi_UpdateBlend();") != NULL
@@ -9670,7 +9710,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleIntro, "gTcgBattleState.introSlideActive = TRUE;\n            TcgBattleUi_ActivateBattleBackdropForIntro();") != NULL
        && strstr(battleIntro, "gTcgBattleState.introSlideActive = FALSE;") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT)\n            | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);") != NULL
-       && strstr(battleBg, "| ((gBattleTypeFlags & BATTLE_TYPE_TCG) ? DISPCNT_WIN1_ON : 0));") != NULL
+       && strstr(battleBg, "| (((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue()) ? DISPCNT_WIN1_ON : 0));") != NULL
        && strstr(battleInterface, "TcgBattleUi_ResetForMenu();") != NULL
        && strstr(ui, "void TcgBattleUi_ResetForMenu(void)") != NULL
        && strstr(ui, "sTcgUi.resumeBoardFocus = (sTcgUi.focusKind != TCG_UI_TARGET_NONE);") != NULL
@@ -9678,7 +9718,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "TcgUi_UpdateFocusFinger(TRUE);") != NULL
        && strstr(ui, "sTcgUi.backdropActive = FALSE;\n    sTcgUi.backdropFade = 0;") != NULL
        && strstr(ui, "// Keep backdropActive/backdropFade, focus and the finger anchors across") != NULL
-       && strstr(reshow, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n         && gTcgBattleState.phase == TCG_PHASE_BATTLE)\n        {\n            // Return from Hand/Deck/Bag/Summary: rebuild the bench and board\n            // UI before fading in so the cursor and slot cards are already on\n            // screen during the transition instead of popping after ~0.5 s.\n            UpdateTcgBenchHealthboxes();\n            TcgBattleUi_OpenBoard();\n        }") != NULL
+       && strstr(reshow, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n         && gTcgBattleState.phase == TCG_PHASE_BATTLE)\n        {\n            // Return from Hand/Deck/Bag/Summary: rebuild the bench and board\n            // UI before fading in so the cursor and slot cards are already on\n            // screen during the transition instead of popping after ~0.5 s.\n            // A Poké Ball picked from the Bag keeps the board/finger hidden\n            // through the throw/capture; cancelling or another item restores it.\n            UpdateTcgBenchHealthboxes();\n            if (TcgBattleUi_ShouldShowBoardAfterMenu())\n                TcgBattleUi_OpenBoard();\n        }") != NULL
        && strstr(reshow, "BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);") != NULL
        && strstr(reshow, "PaletteFade_SetSynchronizedHalves(TRUE);\n            BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);") != NULL
        && strstr(reshow, "AnimateSprites();\n            BuildOamBuffer();\n            LoadOam();") != NULL

@@ -1,6 +1,8 @@
 #include "global.h"
 #include "tcg_battle_ui.h"
 #include "tcg.h"
+#include "item.h"
+#include "item_menu.h"
 #include "tcg_energy_icons.h"
 #include "battle.h"
 #include "battle_interface.h"
@@ -14,6 +16,7 @@
 #include "pokemon.h"
 #include "constants/battle.h"
 #include "constants/characters.h"
+#include "constants/items.h"
 #include "constants/rgb.h"
 #include "gpu_regs.h"
 #include "gba/io_reg.h"
@@ -235,6 +238,14 @@ static EWRAM_DATA struct
 } sTcgUi;
 
 static EWRAM_DATA bool8 sTcgUiStateReady;
+// Full-screen capture Pokedex detour and the short epilogue after it use the
+// classic non-TCG battle presentation. While set, VBlank and the battle text
+// helpers must stop applying the TCG window/blend/shift overrides.
+static EWRAM_DATA bool8 sTcgClassicCaptureEpilogue = FALSE;
+// Set when the battle Bag is opened from a TCG battle. On return, a selected
+// Poké Ball keeps the board/finger hidden during the throw/capture animation;
+// cancelling the Bag or choosing another item restores the normal board.
+static EWRAM_DATA bool8 sTcgBagMenuPending = FALSE;
 
 static void TcgUi_EnsureState(void)
 {
@@ -709,6 +720,8 @@ static void TcgUi_SetDefaultFocus(void)
 void TcgBattleUi_Reset(void)
 {
     TcgUi_EnsureState();
+    sTcgClassicCaptureEpilogue = FALSE;
+    sTcgBagMenuPending = FALSE;
     if (sTcgUi.initialized || sTcgUi.fingerSprite != MAX_SPRITES
      || sTcgUi.handSprite != MAX_SPRITES || sTcgUi.slotSprites[0] != MAX_SPRITES)
         TcgUi_FreeResources();
@@ -855,6 +868,23 @@ void TcgBattleUi_CloseBoard(void)
     sTcgUi.boardActive = FALSE;
     if (sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse)
         gSprites[sTcgUi.fingerSprite].invisible = TRUE;
+}
+
+void TcgBattleUi_MarkBagMenuOpened(void)
+{
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        sTcgBagMenuPending = TRUE;
+}
+
+bool32 TcgBattleUi_ShouldShowBoardAfterMenu(void)
+{
+    if (!sTcgBagMenuPending)
+        return TRUE;
+    sTcgBagMenuPending = FALSE;
+    if (gSpecialVar_ItemId != ITEM_NONE
+     && GetItemBattleUsage(gSpecialVar_ItemId) == EFFECT_ITEM_THROW_BALL)
+        return FALSE;
+    return TRUE;
 }
 
 bool32 TcgBattleUi_IsBoardActive(void)
@@ -1290,12 +1320,47 @@ void TcgBattleUi_ActivateBattleBackdropForIntro(void)
 
 bool32 TcgBattleUi_IsBattleBackdropActive(void)
 {
-    return (gBattleTypeFlags & BATTLE_TYPE_TCG) && sTcgUi.backdropActive;
+    return (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        && !sTcgClassicCaptureEpilogue
+        && sTcgUi.backdropActive;
+}
+
+bool32 TcgBattleUi_IsClassicCaptureEpilogue(void)
+{
+    return (gBattleTypeFlags & BATTLE_TYPE_TCG) && sTcgClassicCaptureEpilogue;
+}
+
+void TcgBattleUi_BeginClassicCaptureEpilogue(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+
+    sTcgClassicCaptureEpilogue = TRUE;
+    sTcgUi.backdropActive = FALSE;
+    sTcgUi.msgUnderlayActive = FALSE;
+    sTcgUi.msgClearPending = FALSE;
+    sTcgUi.msgClearDelay = 0;
+    // Hand the hardware registers back to the classic presentation: no TCG
+    // brightness/window mask over the Pokedex page, and neutral windows so
+    // the classic textbox/backdrop can be shown once the battle returns.
+    SetGpuReg(REG_OFFSET_BLDCNT, 0);
+    SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+    SetGpuReg(REG_OFFSET_BLDY, 0);
+    SetGpuReg(REG_OFFSET_WININ,
+        WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR
+        | WININ_WIN1_BG_ALL | WININ_WIN1_OBJ | WININ_WIN1_CLR);
+    SetGpuReg(REG_OFFSET_WINOUT,
+        WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR
+        | WINOUT_WINOBJ_BG_ALL | WINOUT_WINOBJ_OBJ | WINOUT_WINOBJ_CLR);
+    gBattle_WIN0H = 0;
+    gBattle_WIN0V = 0;
+    gBattle_WIN1H = 0;
+    gBattle_WIN1V = 0;
 }
 
 void TcgBattleUi_UpdateBlend(void)
 {
-    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || sTcgClassicCaptureEpilogue)
         return;
     // Keep the backdrop darkening active during the end-of-battle fade too:
     // the bench shadows and message backdrop must fade together with the

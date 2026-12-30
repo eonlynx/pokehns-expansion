@@ -3943,6 +3943,8 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
 {
     const struct BattleWindowText *textInfo = sBattleTextOnWindowsInfo[gBattleScripting.windowsType];
     bool32 copyToVram;
+    bool32 tcgBattleUi = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        && !TcgBattleUi_IsClassicCaptureEpilogue();
     struct TextPrinterTemplate printerTemplate;
     u8 speed;
 
@@ -3953,18 +3955,18 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
     }
     else
     {
-        FillWindowPixelBuffer(windowId, (gBattleTypeFlags & BATTLE_TYPE_TCG && windowId == B_WIN_MSG)
+        FillWindowPixelBuffer(windowId, (tcgBattleUi && windowId == B_WIN_MSG)
             ? PIXEL_FILL(0) : textInfo[windowId].fillValue);
         copyToVram = TRUE;
     }
 
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && windowId == B_WIN_YESNO)
+    if (tcgBattleUi && windowId == B_WIN_YESNO)
     {
         TcgBattleUi_DrawYesNoChoice();
         return;
     }
 
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if (tcgBattleUi
      && windowId < BATTLE_TEXT_COPY_WINDOWS
      && text != sBattleTextCopy[windowId])
     {
@@ -3983,12 +3985,12 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
     // The reference TCG action menu uses FONT_NARROW so PLAY/DECK/HAND/END TURN
     // fit the seven-tile columns. Keep FONT_NORMAL in vanilla/HnS mode.
     if (windowId == B_WIN_ACTION_MENU
-     && ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && (tcgBattleUi
       || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))))
         printerTemplate.fontId = FONT_NARROW;
     printerTemplate.x = textInfo[windowId].x;
     printerTemplate.y = textInfo[windowId].y;
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && windowId == B_WIN_MSG
+    if (tcgBattleUi && windowId == B_WIN_MSG
      && TcgBattleUi_MessageUnderlayNeedsBottomClip())
         printerTemplate.x = TcgBattleUi_GetMessageTextX();
     printerTemplate.currentX = printerTemplate.x;
@@ -3996,7 +3998,7 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
     printerTemplate.letterSpacing = textInfo[windowId].letterSpacing;
     printerTemplate.lineSpacing = textInfo[windowId].lineSpacing;
     printerTemplate.color = textInfo[windowId].color;
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && windowId == B_WIN_MSG)
+    if (tcgBattleUi && windowId == B_WIN_MSG)
     {
         // The HnS font fills each glyph cell with color.accent (value 3), so
         // both the background and accent slots must be transparent (0) for

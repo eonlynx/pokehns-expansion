@@ -2314,16 +2314,19 @@ static void Controller_WaitForTrainerPic(enum BattlerId battler)
 
 void Controller_WaitForString(enum BattlerId battler)
 {
+    bool32 tcgBattleUi = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        && !TcgBattleUi_IsClassicCaptureEpilogue();
+
     if (!IsTextPrinterActiveOnWindow(B_WIN_MSG))
     {
-        if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+        if (tcgBattleUi
          && TcgMessage_AutoPrintStillHolding())
             return;
         sTcgStringWaitFrames[battler] = 0;
         BtlController_Complete(battler);
         return;
     }
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if (tcgBattleUi)
     {
         if (IsTextPrinterWaitingForInputOnWindow(B_WIN_MSG))
             sTcgStringWaitFrames[battler] = 0;
@@ -2792,7 +2795,7 @@ void BtlController_HandlePrintString(enum BattlerId battler)
     // if (BattleStringShouldBeColored(*stringId))
     //     BattlePutTextOnWindow(gDisplayedStringBattle, (B_WIN_MSG | B_TEXT_FLAG_NPC_CONTEXT_FONT));
     // else
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue())
     {
         // The TCG faint resolver uses this bit to avoid repeating the KO line
         // after the engine already printed the vanilla "<name> fainted!".

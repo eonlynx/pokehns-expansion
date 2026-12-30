@@ -33,6 +33,7 @@
 #include "tcg_field.h"
 #include "tcg_mon.h"
 #include "tcg_message.h"
+#include "tcg_battle_ui.h"
 #include "trig.h"
 #include "trainer_slide.h"
 #include "window.h"
@@ -614,6 +615,9 @@ void HandleAction_UseItem(void)
     ClearVariousBattlerFlags(gBattlerAttacker);
 
     gLastUsedItem = gBattleResources->bufferB[gBattlerAttacker][1] | (gBattleResources->bufferB[gBattlerAttacker][2] << 8);
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && GetItemBattleUsage(gLastUsedItem) == EFFECT_ITEM_THROW_BALL)
+        TcgBattleUi_CloseBoard();
     if (X_ITEM_FRIENDSHIP_INCREASE > 0
         && GetItemEffectType(gLastUsedItem) == ITEM_EFFECT_X_ITEM
         && !ShouldSkipFriendshipChange())
@@ -852,6 +856,8 @@ void HandleAction_ThrowBall(void)
     gBattlerAttacker = gBattlerByTurnOrder[gCurrentTurnActionNumber];
     gBattle_BG0_X = 0;
     gBattle_BG0_Y = 0;
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgBattleUi_CloseBoard();
     gLastUsedItem = gBallToDisplay;
     if (!GetItemImportance(gLastUsedItem))
         RemoveBagItem(gLastUsedItem, 1);

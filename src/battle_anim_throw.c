@@ -1407,9 +1407,12 @@ static void SpriteCB_Ball_FadeOut(struct Sprite *sprite)
     case 0:
         sprite->data[1] = 0;
         sprite->data[2] = 0;
-        sprite->oam.objMode = ST_OAM_OBJ_BLEND;
-        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
-        SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(16, 0));
+        if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        {
+            sprite->oam.objMode = ST_OAM_OBJ_BLEND;
+            SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
+            SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(16, 0));
+        }
         paletteIndex = IndexOfSpritePaletteTag(sprite->template->paletteTag);
         BeginNormalPaletteFade(1 << (paletteIndex + 0x10), 0, 0, 16, RGB_WHITE);
         sprite->sState++;
@@ -1419,7 +1422,8 @@ static void SpriteCB_Ball_FadeOut(struct Sprite *sprite)
         {
             sprite->data[1] = 0;
             sprite->data[2]++;
-            SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(16 - sprite->data[2], sprite->data[2]));
+            if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+                SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(16 - sprite->data[2], sprite->data[2]));
             if (sprite->data[2] == 16)
                 sprite->sState++;
         }
@@ -1431,8 +1435,14 @@ static void SpriteCB_Ball_FadeOut(struct Sprite *sprite)
     default:
         if (!gPaletteFade.active)
         {
-            SetGpuReg(REG_OFFSET_BLDCNT, 0);
-            SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+            // TCG keeps the BG3 brightness effect (bench/message backdrop)
+            // active; the ball's palette fade already hides it, so never
+            // replace the blend mode or clear BLDCNT/BLDALPHA here.
+            if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+            {
+                SetGpuReg(REG_OFFSET_BLDCNT, 0);
+                SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+            }
 
             sprite->sFrame = 0;
             sprite->callback = DestroySpriteAfterOneFrame;

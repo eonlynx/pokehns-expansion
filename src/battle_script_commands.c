@@ -11551,6 +11551,11 @@ static void Cmd_displaydexinfo(void)
             // TCG message queue occupies; release it for the full-screen view.
             if (Tcg_IsModeEnabled())
                 TcgMessage_SuspendForFullScreenView();
+            // The capture Pokedex page and the short post-Pokedex capture
+            // message use the classic presentation: stop the TCG VBlank
+            // masks/blend so the Pokedex renders uncorrupted, then rebuild the
+            // battle return screen below as the vanilla textbox.
+            TcgBattleUi_BeginClassicCaptureEpilogue();
             FreeAllWindowBuffers();
             gBattleCommunication[TASK_ID] = DisplayCaughtMonDexPage(species,
                                                                     GetMonData(mon, MON_DATA_IS_SHINY),

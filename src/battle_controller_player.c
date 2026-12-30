@@ -7372,7 +7372,10 @@ static void OpenBagAndChooseItem(enum BattlerId battler)
         gBattlerControllerFuncs[battler] = CompleteWhenChoseItem;
         ReshowBattleScreenDummy();
         if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        {
+            TcgBattleUi_MarkBagMenuOpened();
             CloseMainBattleScreen();
+        }
         else
             FreeAllWindowBuffers();
         CB2_BagMenuFromBattle();

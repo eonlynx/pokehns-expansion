@@ -938,7 +938,7 @@ static void LoadBattleEnvironmentGfx(u16 environment)
     DecompressDataWithHeaderVram(tileset, (void *)(BG_CHAR_ADDR(2)));
     DecompressDataWithHeaderVram(tilemap, (void *)(BG_SCREEN_ADDR(26)));
     LoadPalette(palette, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue())
         TcgBattleBg_ApplyLayout();
 }
 
@@ -1179,7 +1179,7 @@ void BattleInitBgsAndWindows(void)
     }
 
     windowTemplates = gBattleWindowTemplates[gBattleScripting.windowsType];
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue())
     {
         // TCG uses the PP window as a wider card-info panel. Patch a private
         // copy at runtime so the vanilla/HnS window templates stay untouched.
@@ -1321,7 +1321,7 @@ void InitBattleBgsVideo(void)
     SetGpuReg(REG_OFFSET_BLDALPHA, 0);
     SetGpuReg(REG_OFFSET_BLDY, 0);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJWIN_ON | DISPCNT_WIN0_ON | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP
-        | ((gBattleTypeFlags & BATTLE_TYPE_TCG) ? DISPCNT_WIN1_ON : 0));
+        | (((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue()) ? DISPCNT_WIN1_ON : 0));
 }
 
 void LoadBattleMenuWindowGfx(void)
@@ -1329,12 +1329,12 @@ void LoadBattleMenuWindowGfx(void)
     LoadUserWindowBorderGfx(2, 0x12, BG_PLTT_ID(1));
     LoadUserWindowBorderGfx(2, 0x22, BG_PLTT_ID(1));
     LoadPalette(gBattleWindowTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue())
     {
         TcgUi_LoadBattleTextPalette();
         TcgBattleUi_LoadCardPalette();
     }
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue())
         TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
 
     if ((gBattleTypeFlags & (BATTLE_TYPE_ARENA | BATTLE_TYPE_POKEDUDE))
@@ -1355,7 +1355,10 @@ void DrawMainBattleBackground(void)
 
 void LoadBattleTextboxAndBackground(void)
 {
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    bool32 tcgBattleUi = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        && !TcgBattleUi_IsClassicCaptureEpilogue();
+
+    if (tcgBattleUi)
     {
         // TCG does not use the classic full-screen battle textbox on BG0.
         // Clear the whole map so only TCG's own overlay/card windows draw on it.
@@ -1374,7 +1377,7 @@ void LoadBattleTextboxAndBackground(void)
         DrawTerrainTypeBattleBackground();
     else
         DrawMainBattleBackground();
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if (tcgBattleUi)
         TcgBattleUi_UpdateBlend();
 }
 

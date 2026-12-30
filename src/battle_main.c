@@ -2287,12 +2287,15 @@ void CreateTrainerPartyForPlayer(void)
 
 void VBlankCB_Battle(void)
 {
+    bool32 tcgBattleUi = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        && !TcgBattleUi_IsClassicCaptureEpilogue();
+
     // Change gRngSeed every vblank unless the battle could be recorded.
     if (!(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_RECORDED)))
         AdvanceRandom();
 
-    SetGpuReg(REG_OFFSET_BG0HOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_X);
-    SetGpuReg(REG_OFFSET_BG0VOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? (u16)TcgBattleUi_GetCardSlideVOFS() : gBattle_BG0_Y);
+    SetGpuReg(REG_OFFSET_BG0HOFS, tcgBattleUi ? 0 : gBattle_BG0_X);
+    SetGpuReg(REG_OFFSET_BG0VOFS, tcgBattleUi ? (u16)TcgBattleUi_GetCardSlideVOFS() : gBattle_BG0_Y);
     SetGpuReg(REG_OFFSET_BG1HOFS, gBattle_BG1_X);
     SetGpuReg(REG_OFFSET_BG1VOFS, gBattle_BG1_Y);
     SetGpuReg(REG_OFFSET_BG2HOFS, gBattle_BG2_X);
@@ -2300,7 +2303,7 @@ void VBlankCB_Battle(void)
     SetGpuReg(REG_OFFSET_BG3HOFS, gBattle_BG3_X);
     // TCG shifts the background down with the arena scene while the expanded
     // environment map is active. Temporary move backgrounds keep the raw offset.
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleBg_IsAnimBackdropActive())
+    if (tcgBattleUi && !TcgBattleBg_IsAnimBackdropActive())
         SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y));
     else
         SetGpuReg(REG_OFFSET_BG3VOFS, gBattle_BG3_Y);
@@ -2314,7 +2317,7 @@ void VBlankCB_Battle(void)
     // blend registers, so the bench shadows and the translucent message box
     // never disappear mid-animation. Vanilla battles keep their own window and
     // blend handling untouched.
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgBattleUi_IsBattleBackdropActive())
+    if (tcgBattleUi && TcgBattleUi_IsBattleBackdropActive())
     {
         s16 boxLeft, boxTop, boxRight, boxBottom;
 
@@ -3339,7 +3342,7 @@ static void BattleMainCB1(void)
 {
     // Advance the TCG cursor's ComfyAnim springs once per frame so every
     // D-pad move glides through intermediate positions like the reference.
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue())
     {
         TcgBattleUi_TickMessageWindow();
         TcgBench_TickEntranceAnimation();
