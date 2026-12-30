@@ -1121,7 +1121,7 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
         sTcgUi.msgUnderlayBottom ? 29 : 23,
         &textWidth, &lines, &hasPrompt);
     tileLeft = 1;
-    tileTop = sTcgUi.msgUnderlayBottom ? 18 : 8;
+    tileTop = sTcgUi.msgUnderlayBottom ? 18 : 7;
 
     ClearWindowTilemap(B_WIN_MSG);
     win->window.tilemapLeft = tileLeft;
@@ -1129,11 +1129,12 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
     win->window.width = width;
     win->window.height = sTcgUi.msgUnderlayBottom ? 2 : 4;
 
-    // The text window keeps its original geometry (so text and the prompt
-    // arrow stay put); only the darkened backdrop rectangle is tightened
-    // around the rendered text.
-    rectLeft = tileLeft * 8;
-    rectRight = rectLeft + textWidth + (hasPrompt ? 8 : 0) + TCG_UI_MSG_UNDERLAY_PAD;
+    // The text window stays at x=8 (text and prompt arrow keep their spot);
+    // the darkened backdrop gets an 8 px margin to the left of the text,
+    // covering all the way to the screen's left edge, while top/bottom/right
+    // stay tightly padded around the rendered text.
+    rectLeft = 0;
+    rectRight = tileLeft * 8 + textWidth + (hasPrompt ? 8 : 0) + TCG_UI_MSG_UNDERLAY_PAD;
     if (rectRight > tileLeft * 8 + width * 8)
         rectRight = tileLeft * 8 + width * 8;
     if (sTcgUi.msgUnderlayBottom)

@@ -1210,7 +1210,7 @@ void BattleInitBgsAndWindows(void)
         // textbox; width 23 tiles fits full single-line battle messages such
         // as the wild encounter intro without clipping on the right.
         tcgTemplates[B_WIN_MSG].tilemapLeft = 1;
-        tcgTemplates[B_WIN_MSG].tilemapTop = 8;
+        tcgTemplates[B_WIN_MSG].tilemapTop = 7;
         tcgTemplates[B_WIN_MSG].width = 23;
         tcgTemplates[B_WIN_MSG].height = 4;
         tcgTemplates[B_WIN_MSG].paletteNum = 0;
