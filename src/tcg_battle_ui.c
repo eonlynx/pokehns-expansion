@@ -1731,6 +1731,18 @@ static void TcgUi_ResetCardCostWidths(void)
     gWindows[TCG_WIN_CARD_COST_3].window.width = 5;
 }
 
+static void TcgUi_SetCardCostRows(u8 rowCount)
+{
+    // Two-move cards are raised half a row (8 px): slots 0..1 with the window
+    // top shifted from 10/12 to 11/13, between the three-row layout and the
+    // single-move middle row.
+    u8 offset = (rowCount == 2) ? 1 : 0;
+
+    gWindows[TCG_WIN_CARD_COST_1].window.tilemapTop = 10 + offset;
+    gWindows[TCG_WIN_CARD_COST_2].window.tilemapTop = 12 + offset;
+    gWindows[TCG_WIN_CARD_COST_3].window.tilemapTop = 14;
+}
+
 static void TcgUi_SetMessageWindowBottom(bool8 bottom)
 {
     struct Window *win;
@@ -1806,6 +1818,8 @@ static void TcgUi_UpdateCardFinger(bool8 snap)
         // number (target x=153 -> palm x=144..157, digits start at x=158).
         x = 153;
         y = 80 + 16 * slot;
+        if (moves == 2)
+            y += 8;
         show = TRUE;
     }
     if (show)
@@ -2060,6 +2074,7 @@ static void TcgUi_DrawCard(void)
     // That keeps the card body underneath when a window is unused and avoids
     // transparent holes if the tilemap is sampled mid-draw.
     TcgUi_ResetCardCostWidths();
+    TcgUi_SetCardCostRows(rowCount);
     for (i = 0; i < 3; i++)
         TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);
 
@@ -2114,6 +2129,9 @@ static void TcgUi_DrawCard(void)
         // 1 px aligns the 10 px caps with the 11 px cost icons (ref: text
         // rows 101..110, icons 100..110 in the single-move slot).
         s16 textY = (slot == 0) ? 74 : (slot == 1) ? 90 : 106;
+
+        if (rowCount == 2)
+            textY += 8;
         struct TcgEnergyCostLayout costLayout;
         s16 nameScreen = 82;
         s16 nameX;

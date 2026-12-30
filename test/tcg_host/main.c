@@ -9530,6 +9530,9 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(ui, "static void TcgUi_UpdateCardFinger(bool8 snap)") != NULL
        && strstr(ui, "        x = 153;\n        y = 80 + 16 * slot;") != NULL
        && strstr(ui, "if (moves <= 1)\n            slot = 1;\n        else\n            slot = sTcgUi.cardMove;") != NULL
+       && strstr(ui, "static void TcgUi_SetCardCostRows(u8 rowCount)\n{\n    // Two-move cards are raised half a row (8 px): slots 0..1 with the window\n    // top shifted from 10/12 to 11/13, between the three-row layout and the\n    // single-move middle row.\n    u8 offset = (rowCount == 2) ? 1 : 0;\n\n    gWindows[TCG_WIN_CARD_COST_1].window.tilemapTop = 10 + offset;\n    gWindows[TCG_WIN_CARD_COST_2].window.tilemapTop = 12 + offset;") != NULL
+       && strstr(ui, "if (rowCount == 2)\n            textY += 8;") != NULL
+       && strstr(ui, "if (moves == 2)\n            y += 8;") != NULL
        && strstr(ui, "u8 slot = (rowCount == 1) ? 1 : i;") != NULL
        && strstr(ui, "else if (rowCount >= 2 && i < rowCount)\n            rowIndex = i;") != NULL
        && strstr(ui, "static void TcgUi_InitFingerComfyAnims(u8 spriteId)") != NULL
