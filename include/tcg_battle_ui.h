@@ -18,6 +18,11 @@
 #define TCG_UI_SLOT_H               32
 #define TCG_UI_TOP_SLOT_Y           15
 #define TCG_UI_BOTTOM_SLOT_Y        145
+// Wild battle last-used ball menu sits in the top band left of BAG. Its
+// visible 24 px window is centred at TCG_UI_BALL_MENU_X; the 32 px sprite
+// anchor (visible window is shifted 4 px left inside its cell) is 4 px right.
+#define TCG_UI_BALL_MENU_X          16
+#define TCG_UI_BALL_MENU_SPRITE_X   20
 
 enum TcgBattleUiTargetKind
 {
@@ -25,6 +30,7 @@ enum TcgBattleUiTargetKind
     TCG_UI_TARGET_FIELD,
     TCG_UI_TARGET_HAND,
     TCG_UI_TARGET_END_TURN,
+    TCG_UI_TARGET_BALL_MENU,
 };
 
 struct TcgBattleUiTarget
@@ -55,6 +61,9 @@ bool32 TcgBattleUi_ShouldShowBoardAfterMenu(void);
 void TcgBattleUi_Refresh(void);
 void TcgBattleUi_MoveFocus(u8 direction);
 bool32 TcgBattleUi_MoveFocusToEndTurn(void);
+bool32 TcgBattleUi_IsBallMenuAvailable(void);
+void TcgBattleUi_SetBallMenuArrows(bool8 show);
+void TcgBattleUi_BounceBallMenuIcon(void);
 struct TcgBattleUiTarget TcgBattleUi_GetFocus(void);
 void TcgBattleUi_SetFocus(u8 kind, u8 side, u8 slot);
 s16 TcgBattleUi_GetBenchSlotCenterX(u8 side, u8 slot);

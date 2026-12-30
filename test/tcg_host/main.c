@@ -9393,13 +9393,25 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(battleInterface, "if (IsDoubleBattle() || (gBattleTypeFlags & BATTLE_TYPE_SAFARI))\n        return;") != NULL
        && strstr(battleInterface, "if (TcgBattleUi_IsShiftedBattle())\n    {\n        for (u8 side = 0; side < NUM_BATTLE_SIDES; side++)") != NULL
        && strstr(ui, "(side == B_SIDE_OPPONENT && Tcg_IsWildBattle() && slot > 2)") != NULL
-       && strstr(ui, "if (Tcg_IsWildBattle())\n    {\n        static const s16 sWild[2] = {70, 140};") != NULL
+       && strstr(ui, "if (Tcg_IsWildBattle())\n    {\n        static const s16 sWild[2] = {78, 160};") != NULL
        && strstr(battleInterface, "for (u8 i = 0; i < 2; i++)\n        UpdateTcgWildShortcutIcons") == NULL
        && strstr(battleInterface, "static const u8 sTcgWildShortcutBagText[] = _(\"BAG\");") != NULL
        && strstr(battleInterface, "static const u8 sTcgWildShortcutRunText[] = _(\"RUN\");") != NULL
        && strstr(battleInterface, "DrawTcgBenchHp(side, slot,\n                        (slot == 1) ? sTcgWildShortcutBagText : sTcgWildShortcutRunText,") != NULL
        && strstr(battleInterface, "DrawTcgBenchHp(side, slot,\n                            (slot == 1) ? sTcgWildShortcutBagText : sTcgWildShortcutRunText,\n                            layout.hpX, layout.hpY + TcgBench_GetEntranceOffset(side),\n                            showBench);") != NULL,
           "TCG bench keeps three trainer slots and only two centred wild shortcut slots with BAG/RUN labels in both shifted and classic layouts while vanilla doubles stay untouched");
+
+    Check(strstr(uiHeader, "TCG_UI_TARGET_BALL_MENU") != NULL
+       && strstr(uiHeader, "#define TCG_UI_BALL_MENU_X          16") != NULL
+       && strstr(ui, "static const u8 sTcgBallWindowGfx[] = INCBIN_U8(\"graphics/battle_interface/hns/last_used_ball_r_cycle.4bpp\");") != NULL
+       && strstr(ui, "TcgUi_SyncBallMenu(visible && Tcg_IsWildBattle(),\n        TcgBench_GetEntranceOffset(B_SIDE_OPPONENT));") != NULL
+       && strstr(ui, "if (kind == TCG_UI_TARGET_BALL_MENU)\n    {\n        *x = TCG_UI_BALL_MENU_X;\n        *y = TCG_UI_TOP_SLOT_Y + 5;\n    }") != NULL
+       && strstr(ui, "if (slot == 1 && Tcg_IsWildBattle())\n            TcgUi_TryMoveFocus(TCG_UI_TARGET_BALL_MENU, 0, 0);") != NULL
+       && strstr(player, "if (JOY_HELD(B_LAST_USED_BALL_BUTTON)\n                 && (JOY_NEW(DPAD_DOWN) || JOY_NEW(DPAD_RIGHT)))") != NULL
+       && strstr(player, "TcgBattleUi_BounceBallMenuIcon();\n                        TcgBattleUi_Refresh();") != NULL
+       && strstr(player, "else if (!JOY_HELD(B_LAST_USED_BALL_BUTTON) && CanThrowLastUsedBall())\n                {\n                    PlaySE(SE_SELECT);\n                    TcgPlayer_ThrowBallFromMenu(battler);\n                }") != NULL
+       && strstr(player, "case TCG_UI_TARGET_BALL_MENU:\n            if (CanThrowLastUsedBall())\n            {\n                PlaySE(SE_SELECT);\n                TcgPlayer_ThrowBallFromMenu(battler);\n            }") != NULL,
+          "wild TCG battles show a fixed last-used ball menu left of BAG (sliding in with the top band), R cycles and throws while finger A throws only the displayed ball");
 
     Check(strstr(ui, "enum Move move = TcgChallenges_GetAttackMove(info, i);\n        if (move == MOVE_NONE || move == MOVE_RETREAT)\n            continue;") != NULL
        && strstr(player, "if (move == MOVE_RETREAT)\n            {\n                PlaySE(SE_FAILURE);\n                return;\n            }") == NULL

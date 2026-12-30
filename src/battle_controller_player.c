@@ -4672,6 +4672,16 @@ static void TcgFlow_ReturnToMainMenu(enum BattlerId battler)
     PlayerHandleChooseAction(battler);
 }
 
+static void TcgPlayer_ThrowBallFromMenu(enum BattlerId battler)
+{
+    gBattleStruct->ackBallUseBtn = FALSE;
+    gBattleStruct->ballSwapped = FALSE;
+    TcgBattleUi_SetBallMenuArrows(FALSE);
+    TcgBattleUi_CloseBoard();
+    BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_THROW_BALL, 0);
+    BtlController_Complete(battler);
+}
+
 static void TcgHandleInputChooseAction(enum BattlerId battler)
 {
     if (TcgMessage_IsBusy())
@@ -4699,6 +4709,75 @@ static void TcgHandleInputChooseAction(enum BattlerId battler)
         TcgBattleUi_Refresh();
         if (TcgBattleUi_IsCardClosing())
             return;
+
+        if (B_LAST_USED_BALL == TRUE && B_LAST_USED_BALL_CYCLE == TRUE
+        && !(B_LAST_USED_BALL_BUTTON == L_BUTTON && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A))
+        {
+            if (!CanThrowLastUsedBall())
+            {
+                gBattleStruct->ackBallUseBtn = FALSE;
+            }
+            else if (JOY_NEW(B_LAST_USED_BALL_BUTTON))
+            {
+                gBattleStruct->ackBallUseBtn = TRUE;
+                gBattleStruct->ballSwapped = FALSE;
+                TcgBattleUi_SetBallMenuArrows(TRUE);
+            }
+
+            if (gBattleStruct->ackBallUseBtn)
+            {
+                if (JOY_HELD(B_LAST_USED_BALL_BUTTON)
+                 && (JOY_NEW(DPAD_DOWN) || JOY_NEW(DPAD_RIGHT)))
+                {
+                    bool32 sameBall = FALSE;
+                    u32 nextBall = GetNextBall(gBallToDisplay);
+
+                    gBattleStruct->ballSwapped = TRUE;
+                    if (gBallToDisplay == nextBall)
+                        sameBall = TRUE;
+                    else
+                        gBallToDisplay = nextBall;
+                    if (!sameBall)
+                    {
+                        TcgBattleUi_BounceBallMenuIcon();
+                        TcgBattleUi_Refresh();
+                    }
+                    PlaySE(SE_SELECT);
+                }
+                else if (JOY_HELD(B_LAST_USED_BALL_BUTTON)
+                      && (JOY_NEW(DPAD_UP) || JOY_NEW(DPAD_LEFT)))
+                {
+                    bool32 sameBall = FALSE;
+                    u32 prevBall = GetPrevBall(gBallToDisplay);
+
+                    gBattleStruct->ballSwapped = TRUE;
+                    if (gBallToDisplay == prevBall)
+                        sameBall = TRUE;
+                    else
+                        gBallToDisplay = prevBall;
+                    if (!sameBall)
+                    {
+                        TcgBattleUi_BounceBallMenuIcon();
+                        TcgBattleUi_Refresh();
+                    }
+                    PlaySE(SE_SELECT);
+                }
+                else if (JOY_NEW(B_BUTTON)
+                      || (!JOY_HELD(B_LAST_USED_BALL_BUTTON) && gBattleStruct->ballSwapped))
+                {
+                    gBattleStruct->ackBallUseBtn = FALSE;
+                    gBattleStruct->ballSwapped = FALSE;
+                    TcgBattleUi_SetBallMenuArrows(FALSE);
+                }
+                else if (!JOY_HELD(B_LAST_USED_BALL_BUTTON) && CanThrowLastUsedBall())
+                {
+                    PlaySE(SE_SELECT);
+                    TcgPlayer_ThrowBallFromMenu(battler);
+                }
+                return;
+            }
+        }
+
         if (JOY_NEW(START_BUTTON))
         {
             if (TcgBattleUi_MoveFocusToEndTurn())
@@ -4727,6 +4806,17 @@ static void TcgHandleInputChooseAction(enum BattlerId battler)
         target = TcgBattleUi_GetFocus();
         switch (target.kind)
         {
+        case TCG_UI_TARGET_BALL_MENU:
+            if (CanThrowLastUsedBall())
+            {
+                PlaySE(SE_SELECT);
+                TcgPlayer_ThrowBallFromMenu(battler);
+            }
+            else
+            {
+                PlaySE(SE_FAILURE);
+            }
+            return;
         case TCG_UI_TARGET_HAND:
             PlaySE(SE_SELECT);
             TcgBattleUi_CloseBoard();

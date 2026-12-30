@@ -3,6 +3,7 @@
 #include "tcg.h"
 #include "item.h"
 #include "item_menu.h"
+#include "item_icon.h"
 #include "tcg_energy_icons.h"
 #include "battle.h"
 #include "battle_interface.h"
@@ -42,6 +43,8 @@
 #define TAG_TCG_UI_SLOT_BOTTOM   0xD8A6
 #define TAG_TCG_UI_ENERGY_TILE(side) (0xD8B0 + (side))
 #define TAG_TCG_UI_ENERGY_PAL    0xD8B2
+#define TAG_TCG_UI_BALL_WINDOW   0xD8A7
+#define TAG_TCG_UI_BALL_ICON     0xD8B3
 
 // Backdrop darkening (BLDY) reaches full strength over a few frames so the
 // benches and message box fade from light to dark instead of popping in.
@@ -66,8 +69,14 @@ static const u8 sTcgUiEndTurnGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tc
 static const u8 sTcgUiPillGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_action_pill.4bpp");
 static const u8 sTcgUiFingerGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_finger.4bpp");
 static const u16 sTcgUiFingerPal[] = INCBIN_U16("graphics/battle_interface/tcg/tcg_finger.gbapal");
+// The HnS wild last-used-ball panel (32x64 cell with a centred 24x32 window,
+// R keycap and cycle arrows). Its palette indices 8..15 are appended to the
+// shared TCG UI palette below so it doesn't consume an extra OBJ palette.
+static const u8 sTcgBallWindowGfx[] = INCBIN_U8("graphics/battle_interface/hns/last_used_ball_r_cycle.4bpp");
 
 // Shared palette for the generated UI assets (must match the PNG palette order).
+// Entries 8..15 mirror the HnS ability pop-up / last-ball palette: the ball
+// menu body is 13, border 15, R key 7, arrow colours 10/11 and backing 12/14.
 static const u16 sTcgUiPalette[16] =
 {
     [0] = RGB(0, 0, 0),
@@ -78,6 +87,14 @@ static const u16 sTcgUiPalette[16] =
     [5] = RGB(28, 27, 31),
     [6] = RGB(26, 26, 26),
     [7] = RGB(31, 31, 31),
+    [8] = RGB(13, 14, 14),
+    [9] = RGB(9, 8, 10),
+    [10] = RGB(13, 14, 14),
+    [11] = RGB(9, 8, 10),
+    [12] = RGB(13, 14, 14),
+    [13] = RGB(26, 26, 25),
+    [14] = RGB(16, 17, 17),
+    [15] = RGB(9, 8, 10),
 };
 
 static const struct OamData sTcgUiSlotOam =
@@ -152,6 +169,24 @@ static const struct SpriteTemplate sTcgUiEndTurnTemplate =
     .callback = SpriteCallbackDummy,
 };
 
+static const struct OamData sTcgUiBallWindowOam =
+{
+    .shape = SPRITE_SHAPE(32x64),
+    .size = SPRITE_SIZE(32x64),
+    .priority = 1,
+};
+
+static const struct SpriteTemplate sTcgUiBallWindowTemplate =
+{
+    .tileTag = TAG_TCG_UI_BALL_WINDOW,
+    .paletteTag = TAG_TCG_UI_PAL,
+    .oam = &sTcgUiBallWindowOam,
+    .anims = NULL,
+    .images = NULL,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy,
+};
+
 static const union AnimCmd sTcgUiFingerAnim[] =
 {
     ANIMCMD_FRAME(0, 30, FALSE, FALSE),
@@ -183,6 +218,10 @@ static EWRAM_DATA struct
     u8 slotSprites[6];
     u8 handSprite;
     u8 endTurnSprite;
+    u8 ballWindowSprite;
+    u8 ballIconSprite;
+    u16 ballIconItem;
+    u8 ballBounce;
     u8 fingerSprite;
     u8 energySprites[2];
     u8 energyType[2];
@@ -239,6 +278,10 @@ static EWRAM_DATA struct
 } sTcgUi;
 
 static EWRAM_DATA bool8 sTcgUiStateReady;
+
+static bool32 TcgUi_CanUseBallMenu(void);
+static void TcgUi_SyncBallMenu(bool8 visible, s16 entranceOffset);
+static void TcgUi_TickBallMenu(void);
 // Full-screen capture Pokedex detour and the short epilogue after it use the
 // classic non-TCG battle presentation. While set, VBlank and the battle text
 // helpers must stop applying the TCG window/blend/shift overrides.
@@ -258,6 +301,10 @@ static void TcgUi_EnsureState(void)
         sTcgUi.slotSprites[i] = MAX_SPRITES;
     sTcgUi.handSprite = MAX_SPRITES;
     sTcgUi.endTurnSprite = MAX_SPRITES;
+    sTcgUi.ballWindowSprite = MAX_SPRITES;
+    sTcgUi.ballIconSprite = MAX_SPRITES;
+    sTcgUi.ballIconItem = ITEM_NONE;
+    sTcgUi.ballBounce = 0;
     sTcgUi.fingerSprite = MAX_SPRITES;
     sTcgUi.energySprites[0] = MAX_SPRITES;
     sTcgUi.energySprites[1] = MAX_SPRITES;
@@ -313,6 +360,9 @@ static bool32 TcgUi_LoadSharedResources(void)
     if (!TcgUi_LoadSheet(TAG_TCG_UI_HAND, sTcgUiHandGfx, sizeof(sTcgUiHandGfx)))
         return FALSE;
     if (!TcgUi_LoadSheet(TAG_TCG_UI_END_TURN, sTcgUiEndTurnGfx, sizeof(sTcgUiEndTurnGfx)))
+        return FALSE;
+    if (Tcg_IsWildBattle()
+     && !TcgUi_LoadSheet(TAG_TCG_UI_BALL_WINDOW, sTcgBallWindowGfx, sizeof(sTcgBallWindowGfx)))
         return FALSE;
     if (!TcgUi_LoadSheet(TAG_TCG_UI_FINGER, sTcgUiFingerGfx, sizeof(sTcgUiFingerGfx)))
         return FALSE;
@@ -374,6 +424,8 @@ static void TcgUi_FreeResources(void)
         TcgUi_DestroySprite(&sTcgUi.slotSprites[i]);
     TcgUi_DestroySprite(&sTcgUi.handSprite);
     TcgUi_DestroySprite(&sTcgUi.endTurnSprite);
+    TcgUi_DestroySprite(&sTcgUi.ballWindowSprite);
+    TcgUi_DestroySprite(&sTcgUi.ballIconSprite);
     TcgUi_DestroySprite(&sTcgUi.fingerSprite);
     if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
     {
@@ -390,6 +442,11 @@ static void TcgUi_FreeResources(void)
     FreeSpriteTilesByTag(TAG_TCG_UI_SLOT_BOTTOM);
     FreeSpriteTilesByTag(TAG_TCG_UI_HAND);
     FreeSpriteTilesByTag(TAG_TCG_UI_END_TURN);
+    FreeSpriteTilesByTag(TAG_TCG_UI_BALL_WINDOW);
+    FreeSpriteTilesByTag(TAG_TCG_UI_BALL_ICON);
+    FreeSpritePaletteByTag(TAG_TCG_UI_BALL_ICON);
+    sTcgUi.ballIconItem = ITEM_NONE;
+    sTcgUi.ballBounce = 0;
     FreeSpriteTilesByTag(TAG_TCG_UI_FINGER);
     FreeSpriteTilesByTag(TAG_TCG_UI_ENERGY_TILE(0));
     FreeSpriteTilesByTag(TAG_TCG_UI_ENERGY_TILE(1));
@@ -435,6 +492,22 @@ static void TcgUi_EnsureSprites(void)
         sTcgUi.endTurnSprite = CreateSprite(&sTcgUiEndTurnTemplate, TCG_UI_END_TURN_X, TCG_UI_END_TURN_Y, 1);
         if (sTcgUi.endTurnSprite < MAX_SPRITES)
             gSprites[sTcgUi.endTurnSprite].invisible = TRUE;
+    }
+    if (Tcg_IsWildBattle()
+     && GetSpriteTileStartByTag(TAG_TCG_UI_BALL_WINDOW) != TAG_NONE
+     && (sTcgUi.ballWindowSprite >= MAX_SPRITES || !gSprites[sTcgUi.ballWindowSprite].inUse))
+    {
+        sTcgUi.ballWindowSprite = CreateSprite(&sTcgUiBallWindowTemplate,
+            TCG_UI_BALL_MENU_SPRITE_X, TCG_UI_TOP_SLOT_Y, 1);
+        if (sTcgUi.ballWindowSprite < MAX_SPRITES)
+        {
+            gSprites[sTcgUi.ballWindowSprite].invisible = TRUE;
+            gSprites[sTcgUi.ballWindowSprite].oam.priority = 1;
+            gSprites[sTcgUi.ballWindowSprite].subpriority = 3;
+            gSprites[sTcgUi.ballWindowSprite].x2 = 0;
+            gSprites[sTcgUi.ballWindowSprite].y2 = 0;
+            TcgBattleUi_SetBallMenuArrows(FALSE);
+        }
     }
     for (i = 0; i < 2; i++)
     {
@@ -562,7 +635,7 @@ s16 TcgBattleUi_GetBenchSlotCenterX(u8 side, u8 slot)
     }
     if (Tcg_IsWildBattle())
     {
-        static const s16 sWild[2] = {70, 140};
+        static const s16 sWild[2] = {78, 160};
         if (slot <= 2)
             return sWild[slot - 1];
         return 205;
@@ -594,6 +667,8 @@ static bool8 TcgUi_IsTargetFocusable(u8 kind, u8 side, u8 slot)
 {
     if (kind == TCG_UI_TARGET_HAND || kind == TCG_UI_TARGET_END_TURN)
         return TRUE;
+    if (kind == TCG_UI_TARGET_BALL_MENU)
+        return TcgUi_CanUseBallMenu();
     if (kind != TCG_UI_TARGET_FIELD)
         return FALSE;
     if (side >= NUM_BATTLE_SIDES || slot > 3)
@@ -675,6 +750,11 @@ static void TcgUi_TargetPosition(u8 kind, u8 side, u8 slot, s16 *x, s16 *y)
     else if (kind == TCG_UI_TARGET_END_TURN)
     {
         *x = TCG_UI_END_TURN_X;
+        *y = TCG_UI_TOP_SLOT_Y + 5;
+    }
+    else if (kind == TCG_UI_TARGET_BALL_MENU)
+    {
+        *x = TCG_UI_BALL_MENU_X;
         *y = TCG_UI_TOP_SLOT_Y + 5;
     }
     else
@@ -880,6 +960,7 @@ void TcgBattleUi_OpenBoard(void)
 void TcgBattleUi_CloseBoard(void)
 {
     sTcgUi.boardActive = FALSE;
+    TcgBattleUi_SetBallMenuArrows(FALSE);
     if (sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse)
         gSprites[sTcgUi.fingerSprite].invisible = TRUE;
 }
@@ -969,6 +1050,15 @@ void TcgBattleUi_MoveFocus(u8 direction)
     if (!sTcgUi.boardActive)
         return;
 
+    if (kind == TCG_UI_TARGET_BALL_MENU)
+    {
+        if (direction == DPAD_RIGHT)
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 1);
+        else if (direction == DPAD_DOWN)
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_PLAYER, 0);
+        return;
+    }
+
     if (kind == TCG_UI_TARGET_HAND)
     {
         if (direction == DPAD_UP)
@@ -1053,7 +1143,10 @@ void TcgBattleUi_MoveFocus(u8 direction)
     else if (direction == DPAD_LEFT)
     {
         // The first rival slot does not wrap to HAND.
-        if (slot > 1)
+        // In a wild battle it sits left of BAG, where the ball menu is.
+        if (slot == 1 && Tcg_IsWildBattle())
+            TcgUi_TryMoveFocus(TCG_UI_TARGET_BALL_MENU, 0, 0);
+        else if (slot > 1)
             TcgUi_TryMoveFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, slot - 1);
     }
     else if (direction == DPAD_RIGHT)
@@ -1200,6 +1293,131 @@ void TcgBattleUi_FlushCardDraw(void)
     }
 }
 
+bool32 TcgBattleUi_IsBallMenuAvailable(void)
+{
+    return TcgUi_CanUseBallMenu();
+}
+
+static bool32 TcgUi_CanUseBallMenu(void)
+{
+    u16 firstBall;
+
+    if (!Tcg_IsWildBattle())
+        return FALSE;
+    if (gBallToDisplay != ITEM_NONE && CheckBagHasItem(gBallToDisplay, 1))
+        return CanThrowLastUsedBall();
+    // The last thrown ball ran out: fall back to the first ball in the bag
+    // exactly like the vanilla last-used-ball menu does.
+    firstBall = GetBagItemId(POCKET_POKE_BALLS, 0);
+    if (firstBall == ITEM_NONE)
+    {
+        gBallToDisplay = ITEM_NONE;
+        return FALSE;
+    }
+    CompactItemsInBagPocket(POCKET_POKE_BALLS);
+    firstBall = GetBagItemId(POCKET_POKE_BALLS, 0);
+    if (firstBall != ITEM_NONE)
+        gBallToDisplay = firstBall;
+    return gBallToDisplay != ITEM_NONE && CanThrowLastUsedBall();
+}
+
+void TcgBattleUi_SetBallMenuArrows(bool8 show)
+{
+    u8 paletteNum;
+    u32 base;
+    u16 arrow = show ? sTcgUiPalette[10] : sTcgUiPalette[13];
+    u16 outline = show ? sTcgUiPalette[11] : sTcgUiPalette[13];
+
+    if (sTcgUi.ballWindowSprite >= MAX_SPRITES
+     || !gSprites[sTcgUi.ballWindowSprite].inUse)
+        return;
+    paletteNum = gSprites[sTcgUi.ballWindowSprite].oam.paletteNum;
+    if (paletteNum >= 16)
+        return;
+    base = (16 + paletteNum) * 16;
+    gPlttBufferUnfaded[base + 10] = arrow;
+    gPlttBufferFaded[base + 10] = arrow;
+    gPlttBufferUnfaded[base + 11] = outline;
+    gPlttBufferFaded[base + 11] = outline;
+}
+
+void TcgBattleUi_BounceBallMenuIcon(void)
+{
+    sTcgUi.ballBounce = 8;
+}
+
+static void TcgUi_SyncBallMenu(bool8 visible, s16 entranceOffset)
+{
+    bool32 show = visible && TcgUi_CanUseBallMenu();
+    s16 bounce = (sTcgUi.ballBounce > 0) ? -2 : 0;
+
+    if (sTcgUi.ballWindowSprite >= MAX_SPRITES
+     || !gSprites[sTcgUi.ballWindowSprite].inUse)
+        show = FALSE;
+    if (!show)
+    {
+        if (sTcgUi.ballWindowSprite < MAX_SPRITES && gSprites[sTcgUi.ballWindowSprite].inUse)
+            gSprites[sTcgUi.ballWindowSprite].invisible = TRUE;
+        if (sTcgUi.ballIconSprite < MAX_SPRITES && gSprites[sTcgUi.ballIconSprite].inUse)
+            gSprites[sTcgUi.ballIconSprite].invisible = TRUE;
+        return;
+    }
+
+    gSprites[sTcgUi.ballWindowSprite].x = TCG_UI_BALL_MENU_SPRITE_X;
+    gSprites[sTcgUi.ballWindowSprite].y = TCG_UI_TOP_SLOT_Y + entranceOffset;
+    gSprites[sTcgUi.ballWindowSprite].x2 = 0;
+    gSprites[sTcgUi.ballWindowSprite].y2 = 0;
+    gSprites[sTcgUi.ballWindowSprite].oam.priority = 1;
+    gSprites[sTcgUi.ballWindowSprite].subpriority = 3;
+    gSprites[sTcgUi.ballWindowSprite].invisible = FALSE;
+
+    if (sTcgUi.ballIconItem != gBallToDisplay
+     || sTcgUi.ballIconSprite >= MAX_SPRITES
+     || !gSprites[sTcgUi.ballIconSprite].inUse)
+    {
+        if (sTcgUi.ballIconSprite < MAX_SPRITES && gSprites[sTcgUi.ballIconSprite].inUse)
+            DestroySprite(&gSprites[sTcgUi.ballIconSprite]);
+        FreeSpriteTilesByTag(TAG_TCG_UI_BALL_ICON);
+        FreeSpritePaletteByTag(TAG_TCG_UI_BALL_ICON);
+        sTcgUi.ballIconSprite = AddItemIconSprite(TAG_TCG_UI_BALL_ICON,
+            TAG_TCG_UI_BALL_ICON, gBallToDisplay);
+        sTcgUi.ballIconItem = (sTcgUi.ballIconSprite < MAX_SPRITES)
+            ? gBallToDisplay : ITEM_NONE;
+    }
+    if (sTcgUi.ballIconSprite < MAX_SPRITES && gSprites[sTcgUi.ballIconSprite].inUse)
+    {
+        gSprites[sTcgUi.ballIconSprite].x = TCG_UI_BALL_MENU_SPRITE_X;
+        gSprites[sTcgUi.ballIconSprite].y = TCG_UI_TOP_SLOT_Y + 8 + entranceOffset + bounce;
+        gSprites[sTcgUi.ballIconSprite].x2 = 0;
+        gSprites[sTcgUi.ballIconSprite].y2 = 0;
+        gSprites[sTcgUi.ballIconSprite].oam.priority = 1;
+        gSprites[sTcgUi.ballIconSprite].subpriority = 2;
+        gSprites[sTcgUi.ballIconSprite].invisible = FALSE;
+    }
+}
+
+static void TcgUi_TickBallMenu(void)
+{
+    s16 entrance;
+    s16 bounce;
+
+    if (sTcgUi.ballBounce > 0)
+        sTcgUi.ballBounce--;
+    if (!TcgBench_IsVisible(B_SIDE_PLAYER) || !Tcg_IsWildBattle())
+        return;
+    if (sTcgUi.ballWindowSprite >= MAX_SPRITES
+     || !gSprites[sTcgUi.ballWindowSprite].inUse
+     || gSprites[sTcgUi.ballWindowSprite].invisible)
+        return;
+    entrance = TcgBench_GetEntranceOffset(B_SIDE_OPPONENT);
+    bounce = (sTcgUi.ballBounce > 0) ? -2 : 0;
+    gSprites[sTcgUi.ballWindowSprite].y = TCG_UI_TOP_SLOT_Y + entrance;
+    if (sTcgUi.ballIconSprite < MAX_SPRITES
+     && gSprites[sTcgUi.ballIconSprite].inUse
+     && !gSprites[sTcgUi.ballIconSprite].invisible)
+        gSprites[sTcgUi.ballIconSprite].y = TCG_UI_TOP_SLOT_Y + 8 + entrance + bounce;
+}
+
 void TcgBattleUi_Refresh(void)
 {
     u8 side, slot, i;
@@ -1214,6 +1432,8 @@ void TcgBattleUi_Refresh(void)
     if (!sTcgUi.initialized || sTcgUi.slotSprites[0] >= MAX_SPRITES
      || !gSprites[sTcgUi.slotSprites[0]].inUse
      || sTcgUi.handSprite >= MAX_SPRITES || !gSprites[sTcgUi.handSprite].inUse
+     || (Tcg_IsWildBattle() && (sTcgUi.ballWindowSprite >= MAX_SPRITES
+         || !gSprites[sTcgUi.ballWindowSprite].inUse))
      || sTcgUi.fingerSprite >= MAX_SPRITES || !gSprites[sTcgUi.fingerSprite].inUse)
         TcgUi_EnsureSprites();
     sTcgUi.visible = visible;
@@ -1241,6 +1461,9 @@ void TcgBattleUi_Refresh(void)
         gSprites[sTcgUi.handSprite].invisible = !visible;
     if (sTcgUi.endTurnSprite < MAX_SPRITES && gSprites[sTcgUi.endTurnSprite].inUse)
         gSprites[sTcgUi.endTurnSprite].invisible = !visible;
+
+    TcgUi_SyncBallMenu(visible && Tcg_IsWildBattle(),
+        TcgBench_GetEntranceOffset(B_SIDE_OPPONENT));
 
     for (side = 0; side < NUM_BATTLE_SIDES; side++)
         TcgUi_ShowEnergyIcon(side);
@@ -1663,6 +1886,7 @@ void TcgBattleUi_TickMessageWindow(void)
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
         return;
     TcgUi_TickEnergyIcons();
+    TcgUi_TickBallMenu();
     TcgUi_TickCardSlide();
     TcgUi_TickCardDim();
     if (sTcgUi.backdropActive && sTcgUi.backdropFade < TCG_UI_BACKDROP_DARK_MAX)
