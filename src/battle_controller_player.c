@@ -1965,7 +1965,8 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
     if (JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_SELECT);
-        if (TcgBattleUi_IsCardMoveMode())
+        if (TcgBattleUi_IsCardMoveMode()
+         || (side == B_SIDE_OPPONENT && TcgBattleUi_GetCardFocusKind() == 1))
         {
             TcgBattleUi_SetCardMoveMode(FALSE);
             return;
@@ -1978,11 +1979,23 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
     if (!JOY_NEW(A_BUTTON))
         return;
 
-    if (side == B_SIDE_OPPONENT || TcgBattleUi_GetCardActionCount() == 0)
+    if (TcgBattleUi_GetCardActionCount() == 0)
     {
         PlaySE(SE_SELECT);
         TcgBattleUi_CloseCardAnimated();
         TcgFlow_ReturnToMainMenu(battler);
+        return;
+    }
+
+    if (side == B_SIDE_OPPONENT)
+    {
+        // Rival cards only expose View: entering their attack rows is a
+        // read-only inspection, so confirming a move must never execute it.
+        if (TcgBattleUi_IsCardMoveMode() || TcgBattleUi_GetCardFocusKind() == 1
+         || TcgBattleUi_GetCardMoveCount() == 0)
+            return;
+        PlaySE(SE_SELECT);
+        TcgBattleUi_SetCardMoveMode(TRUE);
         return;
     }
 
@@ -2113,7 +2126,9 @@ static void InitPokemonActionSubMenu(enum BattlerId battler)
     }
     else
     {
-        TcgBattleUi_SetCardActions(0, FALSE);
+        // Rival cards cannot be played, attached or retreated; expose a single
+        // View action that opens their attack list as read-only.
+        TcgBattleUi_SetCardActions(1, FALSE);
     }
     TcgBattleUi_SetCardMoveMode(FALSE);
     sTcgMainActionMenu = FALSE;

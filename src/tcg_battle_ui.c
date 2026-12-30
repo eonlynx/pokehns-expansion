@@ -1310,6 +1310,7 @@ static const u8 sTcgCardCostTextColors[3] = {1, 3, 4};
 static const u8 sText_ActionPlay[] = _("Play");
 static const u8 sText_ActionAttach[] = _("Attach");
 static const u8 sText_ActionRetreat[] = _("Retreat");
+static const u8 sText_ActionView[] = _("View");
 
 void TcgBattleUi_LoadCardPalette(void)
 {
@@ -1974,7 +1975,11 @@ static void TcgUi_UpdateCardFinger(bool8 snap)
 
 static u8 TcgUi_CardActionString(u8 action, const u8 **out)
 {
-    if (action == TCG_CARD_ACTION_PLAY) { *out = sText_ActionPlay; return 1; }
+    if (action == TCG_CARD_ACTION_PLAY)
+    {
+        *out = (sTcgUi.cardSide == B_SIDE_PLAYER) ? sText_ActionPlay : sText_ActionView;
+        return 1;
+    }
     if (action == TCG_CARD_ACTION_ATTACH) { *out = sText_ActionAttach; return 1; }
     if (action == TCG_CARD_ACTION_RETREAT) { *out = sText_ActionRetreat; return 1; }
     *out = sText_ActionPlay;
@@ -2455,8 +2460,8 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot)
     TcgUi_SetCardDimTarget(8);
     TcgBattleUi_UpdateBlend();
     // The player's board finger stays on screen and glides from its current
-    // target to the final Play button position; only inspect-only rival cards
-    // hide it because they have no action buttons.
+    // target to the first action button position (Play for the player, View
+    // for inspect-only rival cards).
     if (side != B_SIDE_PLAYER)
         TcgUi_UpdateCardFinger(TRUE);
 }
@@ -2550,10 +2555,14 @@ bool32 TcgBattleUi_IsCardClosing(void)
 
 void TcgBattleUi_SetCardActions(u8 count, bool8 allowRetreat)
 {
-    if (count == 0)
-        sTcgUi.cardActionCount = 0;
-    else
-        sTcgUi.cardActionCount = allowRetreat ? TCG_CARD_ACTION_COUNT : TCG_CARD_ACTION_ATTACH;
+    // count is the exact number of visible action buttons: 3 for the player's
+    // Active (Play/Attach/Retreat), 2 for Bench (Play/Attach), 1 for the
+    // inspect-only rival View action and 0 for none. allowRetreat is kept for
+    // API compatibility.
+    (void)allowRetreat;
+    if (count > TCG_CARD_ACTION_COUNT)
+        count = TCG_CARD_ACTION_COUNT;
+    sTcgUi.cardActionCount = count;
     sTcgUi.cardActionEnabledMask = (1u << sTcgUi.cardActionCount) - 1;
     if (sTcgUi.cardAction >= sTcgUi.cardActionCount)
         sTcgUi.cardAction = 0;

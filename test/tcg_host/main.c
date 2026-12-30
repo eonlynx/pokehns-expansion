@@ -9411,16 +9411,23 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(player, "if (!TcgPlayer_ActiveAttackAllowed())\n            {\n                PlaySE(SE_FAILURE);\n                // Keep the card viewer open and show the notice in the bottom") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, TcgPlayer_CanAttachEnergyNow());\n            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);\n            TcgBattleUi_SetCardMoveMode(TRUE);") != NULL
-       && strstr(ui, "sTcgUi.cardActionCount = allowRetreat ? TCG_CARD_ACTION_COUNT : TCG_CARD_ACTION_ATTACH;") != NULL
-       && strstr(ui, "if (action == TCG_CARD_ACTION_PLAY) { *out = sText_ActionPlay; return 1; }") != NULL
+       && strstr(ui, "// count is the exact number of visible action buttons: 3 for the player's\n    // Active (Play/Attach/Retreat), 2 for Bench (Play/Attach), 1 for the\n    // inspect-only rival View action and 0 for none. allowRetreat is kept for\n    // API compatibility.\n    (void)allowRetreat;\n    if (count > TCG_CARD_ACTION_COUNT)\n        count = TCG_CARD_ACTION_COUNT;\n    sTcgUi.cardActionCount = count;") != NULL
+       && strstr(ui, "if (action == TCG_CARD_ACTION_PLAY)\n    {\n        *out = (sTcgUi.cardSide == B_SIDE_PLAYER) ? sText_ActionPlay : sText_ActionView;\n        return 1;\n    }") != NULL
        && strstr(ui, "if (action == TCG_CARD_ACTION_ATTACH) { *out = sText_ActionAttach; return 1; }") != NULL
-       && strstr(ui, "if (action == TCG_CARD_ACTION_RETREAT) { *out = sText_ActionRetreat; return 1; }") != NULL,
-          "TCG card actions map Active to Play/Attach/Retreat and Bench to Play/Attach with Play disabled without an activatable Power");
+       && strstr(ui, "if (action == TCG_CARD_ACTION_RETREAT) { *out = sText_ActionRetreat; return 1; }") != NULL
+       && strstr(ui, "static const u8 sText_ActionView[] = _(\"View\");") != NULL,
+          "TCG card actions map Active to Play/Attach/Retreat, Bench to Play/Attach and rival cards to a single View action");
+
+    Check(strstr(player, "TcgBattleUi_SetCardActions(2, FALSE);") != NULL
+       && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, canAttach);") != NULL
+       && strstr(ui, "sTcgUi.cardActionEnabledMask = (1u << sTcgUi.cardActionCount) - 1;") != NULL,
+          "player Bench cards expose two action slots so Attach Energy is available on Bench Pokemon");
 
     Check(strstr(ui, "sTcgUi.cardActionCount = 0;") != NULL
-       && strstr(player, "TcgBattleUi_SetCardActions(0, FALSE);") != NULL
-       && strstr(player, "if (side == B_SIDE_OPPONENT || TcgBattleUi_GetCardActionCount() == 0)\n    {\n        PlaySE(SE_SELECT);\n        TcgBattleUi_CloseCardAnimated();\n        TcgFlow_ReturnToMainMenu(battler);\n        return;\n    }") != NULL,
-          "rival cards are inspect-only and close back to the board");
+       && strstr(player, "// Rival cards cannot be played, attached or retreated; expose a single\n        // View action that opens their attack list as read-only.\n        TcgBattleUi_SetCardActions(1, FALSE);") != NULL
+       && strstr(player, "if (side == B_SIDE_OPPONENT)\n    {\n        // Rival cards only expose View: entering their attack rows is a\n        // read-only inspection, so confirming a move must never execute it.\n        if (TcgBattleUi_IsCardMoveMode() || TcgBattleUi_GetCardFocusKind() == 1\n         || TcgBattleUi_GetCardMoveCount() == 0)\n            return;\n        PlaySE(SE_SELECT);\n        TcgBattleUi_SetCardMoveMode(TRUE);\n        return;\n    }") != NULL
+       && strstr(player, "if (TcgBattleUi_GetCardActionCount() == 0)\n    {\n        PlaySE(SE_SELECT);\n        TcgBattleUi_CloseCardAnimated();\n        TcgFlow_ReturnToMainMenu(battler);\n        return;\n    }") != NULL,
+          "rival cards show only a View action that opens a read-only move list whose moves do nothing");
 
     Check(strstr(ui, "void TcgBattleUi_UpdateBlend(void)") != NULL
        && strstr(ui, "BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_DARKEN") != NULL
