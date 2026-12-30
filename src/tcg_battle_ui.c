@@ -334,6 +334,9 @@ static EWRAM_DATA struct
     u8 cardSnapSprites[6];
     u8 cardSnapshotCount;
     u8 cardSnapshotSheets;
+    bool8 cardScrollRaised;
+    bool8 cardScrollCommit;
+    s16 cardScrollAnim;
     u8 selectionCursorActive;
     u8 selectionCursorSide;
     u8 selectionCursorSlot;
@@ -435,6 +438,9 @@ static void TcgUi_EnsureState(void)
         sTcgUi.cardSnapSprites[i] = MAX_SPRITES;
     sTcgUi.cardSnapshotCount = 0;
     sTcgUi.cardSnapshotSheets = 0;
+    sTcgUi.cardScrollRaised = FALSE;
+    sTcgUi.cardScrollCommit = FALSE;
+    sTcgUi.cardScrollAnim = 0;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
@@ -982,6 +988,9 @@ void TcgBattleUi_Reset(void)
     sTcgUi.cardRaiseFrame = 0;
     sTcgUi.cardSnapshotCount = 0;
     sTcgUi.cardSnapshotSheets = 0;
+    sTcgUi.cardScrollRaised = FALSE;
+    sTcgUi.cardScrollCommit = FALSE;
+    sTcgUi.cardScrollAnim = 0;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
@@ -1039,6 +1048,9 @@ void TcgBattleUi_ResetForMenu(void)
     sTcgUi.cardRaiseFrame = 0;
     sTcgUi.cardSnapshotCount = 0;
     sTcgUi.cardSnapshotSheets = 0;
+    sTcgUi.cardScrollRaised = FALSE;
+    sTcgUi.cardScrollCommit = FALSE;
+    sTcgUi.cardScrollAnim = 0;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
@@ -1885,8 +1897,24 @@ s16 TcgBattleUi_GetCardSlideVOFS(void)
 {
     s16 vofs = sTcgUi.cardSlideVOFS;
 
-    if (sTcgUi.cardRaiseUp)
-        vofs += sTcgUi.cardRaiseAnim - TCG_UI_CARD_RAISE_PX;
+    // Commit a freshly queued BG0 layout in the same VBlank that applies its
+    // tilemap DMA. DrawCard can overrun into VBlank; until its tilemap upload
+    // is queued, keep using the previously committed raise state so the old
+    // map is never shifted with the new layout's offset (which made the card
+    // dip 8 px before rising and displaced the action buttons).
+    if (sTcgUi.cardScrollCommit)
+    {
+        sTcgUi.cardScrollCommit = FALSE;
+        sTcgUi.cardScrollRaised = sTcgUi.cardRaiseUp;
+        sTcgUi.cardScrollAnim = sTcgUi.cardRaiseAnim;
+    }
+    else if (sTcgUi.cardScrollRaised && sTcgUi.cardRaiseUp
+          && sTcgUi.cardRaiseAnimating)
+    {
+        sTcgUi.cardScrollAnim = sTcgUi.cardRaiseAnim;
+    }
+    if (sTcgUi.cardScrollRaised)
+        vofs += sTcgUi.cardScrollAnim - TCG_UI_CARD_RAISE_PX;
     return vofs;
 }
 
@@ -2653,6 +2681,19 @@ static void TcgUi_HideCardWindow(u32 windowId)
     ClearWindowTilemap(windowId);
 }
 
+static void TcgUi_QueueCardTilemapCommit(void)
+{
+    u16 ime = REG_IME;
+
+    // Queue the BG0 tilemap and arm the matching raise-offset commit as one
+    // atomic step so a VBlank cannot observe the new scroll offset with the
+    // old map (or the new map with the old offset) while DrawCard is running.
+    REG_IME = 0;
+    CopyBgTilemapBufferToVram(0);
+    sTcgUi.cardScrollCommit = TRUE;
+    REG_IME = ime;
+}
+
 static void TcgUi_ResetCardCostWidths(void)
 {
     // Cost windows shrink to their actual cost width each draw. Restore the
@@ -2708,7 +2749,7 @@ static void TcgUi_ClearCardWindows(void)
         TcgUi_HideCardWindow(TCG_WIN_CARD_COST_1 + i);
         TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);
     }
-    CopyBgTilemapBufferToVram(0);
+    TcgUi_QueueCardTilemapCommit();
 }
 
 static void TcgUi_FinishCardCloseAnimation(void)
@@ -3249,7 +3290,7 @@ static void TcgUi_DrawCard(void)
 
     // One tilemap upload per draw, queued after every window's tile graphics,
     // so all of the card's tiles and its tilemap land in the same VBlank.
-    CopyBgTilemapBufferToVram(0);
+    TcgUi_QueueCardTilemapCommit();
 }
 
 void TcgBattleUi_OpenCard(u8 side, u8 slot)

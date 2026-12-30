@@ -9495,7 +9495,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "sTcgUi.cardSlideAnim = CreateComfyAnim_Easing(&config);") != NULL
        && strstr(ui, "static void TcgUi_TickCardSlide(void)") != NULL
        && strstr(ui, "sTcgUi.cardSlideVOFS = ReadComfyAnimValueSmooth(&gComfyAnims[sTcgUi.cardSlideAnim]);") != NULL
-       && strstr(ui, "s16 TcgBattleUi_GetCardSlideVOFS(void)\n{\n    s16 vofs = sTcgUi.cardSlideVOFS;\n\n    if (sTcgUi.cardRaiseUp)\n        vofs += sTcgUi.cardRaiseAnim - TCG_UI_CARD_RAISE_PX;\n    return vofs;\n}") != NULL
+       && strstr(ui, "s16 TcgBattleUi_GetCardSlideVOFS(void)\n{\n    s16 vofs = sTcgUi.cardSlideVOFS;\n\n    // Commit a freshly queued BG0 layout in the same VBlank that applies its\n    // tilemap DMA. DrawCard can overrun into VBlank; until its tilemap upload\n    // is queued, keep using the previously committed raise state so the old\n    // map is never shifted with the new layout's offset (which made the card\n    // dip 8 px before rising and displaced the action buttons).\n    if (sTcgUi.cardScrollCommit)\n    {\n        sTcgUi.cardScrollCommit = FALSE;\n        sTcgUi.cardScrollRaised = sTcgUi.cardRaiseUp;\n        sTcgUi.cardScrollAnim = sTcgUi.cardRaiseAnim;\n    }\n    else if (sTcgUi.cardScrollRaised && sTcgUi.cardRaiseUp\n          && sTcgUi.cardRaiseAnimating)\n    {\n        sTcgUi.cardScrollAnim = sTcgUi.cardRaiseAnim;\n    }\n    if (sTcgUi.cardScrollRaised)\n        vofs += sTcgUi.cardScrollAnim - TCG_UI_CARD_RAISE_PX;\n    return vofs;\n}") != NULL
        && strstr(ui, "gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();") != NULL
        && strstr(ui, "if (sTcgUi.cardOpen)\n        sprite->y -= sTcgUi.cardSlideVOFS;") == NULL
        && strstr(ui, "sprite->y = y - ((sTcgUi.cardOpen) ? sTcgUi.cardSlideVOFS : 0);") == NULL
@@ -9837,7 +9837,10 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "static void TcgUi_ResetCardCostWidths(void)") != NULL
        && strstr(ui, "PutWindowTilemap(panel);\n    CopyWindowToVram(panel, COPYWIN_GFX);") != NULL
        && strstr(ui, "                PutWindowTilemap(winId);\n                CopyWindowToVram(winId, COPYWIN_GFX);") != NULL
-       && strstr(ui, "    CopyBgTilemapBufferToVram(0);\n}\n\nvoid TcgBattleUi_OpenCard(u8 side, u8 slot)") != NULL
+       && strstr(ui, "static void TcgUi_QueueCardTilemapCommit(void)\n{\n    u16 ime = REG_IME;") != NULL
+       && strstr(ui, "REG_IME = 0;\n    CopyBgTilemapBufferToVram(0);\n    sTcgUi.cardScrollCommit = TRUE;\n    REG_IME = ime;") != NULL
+       && strstr(ui, "    TcgUi_QueueCardTilemapCommit();\n}\n\nvoid TcgBattleUi_OpenCard(u8 side, u8 slot)") != NULL
+       && strstr(ui, "    TcgUi_QueueCardTilemapCommit();\n}\n\nstatic void TcgUi_FinishCardCloseAnimation(void)") != NULL
        && strstr(ui, "for (u8 i = 0; i < 3; i++)\n            TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);") != NULL
        && strstr(ui, "    ClearWindowTilemap(B_WIN_YESNO);\n    CopyWindowToVram(B_WIN_YESNO, COPYWIN_GFX);\n    if (sTcgUi.cardOpen)\n        TcgUi_DrawCard();") != NULL
        && strstr(ui, "    ClearWindowTilemap(B_WIN_MSG);\n    if (sTcgUi.cardOpen)\n        TcgUi_ResetMessageWindowBottomGeometry();\n    TcgBattleUi_UpdateBlend();\n    if (sTcgUi.cardOpen)\n        TcgUi_DrawCard();\n    else\n        CopyBgTilemapBufferToVram(0);") != NULL,
@@ -9927,7 +9930,9 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "static void TcgUi_CancelCardRaiseState(void)") != NULL
        && strstr(ui, "sTcgUi.cardRaiseAnim = sTcgUi.cardRaiseFrom\n        + ((sTcgUi.cardRaiseTo - sTcgUi.cardRaiseFrom) * sTcgUi.cardRaiseFrame)\n          / TCG_UI_CARD_RAISE_FRAMES;") != NULL
        && strstr(ui, "if (!sTcgUi.cardRaiseAnimating)\n    {\n        for (i = 0; i < 3; i++)") != NULL
-       && strstr(ui, "if (sTcgUi.cardRaiseUp)\n        vofs += sTcgUi.cardRaiseAnim - TCG_UI_CARD_RAISE_PX;") != NULL
+       && strstr(ui, "if (sTcgUi.cardScrollCommit)\n    {\n        sTcgUi.cardScrollCommit = FALSE;\n        sTcgUi.cardScrollRaised = sTcgUi.cardRaiseUp;\n        sTcgUi.cardScrollAnim = sTcgUi.cardRaiseAnim;\n    }") != NULL
+       && strstr(ui, "else if (sTcgUi.cardScrollRaised && sTcgUi.cardRaiseUp\n          && sTcgUi.cardRaiseAnimating)\n    {\n        sTcgUi.cardScrollAnim = sTcgUi.cardRaiseAnim;\n    }\n    if (sTcgUi.cardScrollRaised)\n        vofs += sTcgUi.cardScrollAnim - TCG_UI_CARD_RAISE_PX;") != NULL
+       && strstr(ui, "    TcgUi_QueueCardTilemapCommit();\n}\n\nvoid TcgBattleUi_OpenCard(u8 side, u8 slot)") != NULL
        && strstr(ui, "bool32 TcgBattleUi_IsCardRaiseAnimating(void)\n{\n    return sTcgUi.cardOpen && sTcgUi.cardRaiseAnimating;\n}") != NULL
        && strstr(player, "if (TcgBattleUi_IsCardRaiseAnimating())\n        return;") != NULL
        && strstr(ui, "mask &= ~(1u << 0);") != NULL
@@ -9941,7 +9946,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "y = 56 + 16 * sTcgUi.cardAction - raise;") != NULL
        && strstr(ui, "sTcgUi.cardFocusKind = 0;\n            sTcgUi.cardMoveMode = FALSE;\n            if (sTcgUi.cardMoveInfoOpen)\n                TcgBattleUi_CloseCardMoveInfo();") != NULL
        && strstr(ui, "sTcgUi.cardFocusKind = 1;\n            sTcgUi.cardMove = 0;\n            sTcgUi.cardMoveMode = TRUE;") != NULL,
-          "Move Info slides the card, art, bottom-left USE A / INFO START hints and pointer by 8 px with fixed action-button snapshots, shows a two-line description in the bottom strip and restores the card on B/Start/selection changes");
+          "Move Info slides the card, art, bottom-left USE A / INFO START hints and pointer by 8 px with fixed action-button snapshots, shows a two-line description in the bottom strip, commits the raise offset atomically with the BG0 tilemap upload so a VBlank-during-draw cannot dip the card/buttons, and restores the card on B/Start/selection changes");
 }
 
 int main(void)
