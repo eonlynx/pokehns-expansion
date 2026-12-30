@@ -9601,7 +9601,7 @@ static void TestTcgBattleUiV2InHost(void)
           "TCG move-selection finger points at the attack row just left of the damage number and glides on per-frame ComfyAnim springs like the reference cursor");
 
     Check(strstr(ui, "static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)") != NULL
-       && strstr(ui, "    if (side == B_SIDE_PLAYER)\n    {\n        *x = 72;\n        *y = 74;\n    }\n    else\n    {\n        *x = 176;\n        *y = 50;\n    }\n    return TRUE;") != NULL
+       && strstr(ui, "    if (side == B_SIDE_PLAYER)\n    {\n        *x = 72;\n        *y = 74;\n    }\n    else\n    {\n        *x = 176;\n        *y = 38;\n    }\n    return TRUE;") != NULL
        && strstr(ui, "*y = TcgUi_SideIsPlayer(side)\n            ? TCG_UI_BOTTOM_SLOT_Y - 16\n            : TCG_UI_TOP_SLOT_Y + 5;") != NULL
        && strstr(ui, "*y = TCG_UI_TOP_SLOT_Y + 5;") != NULL
        && strstr(ui, "static void TcgUi_FieldSlotPosition(u8 side, u8 slot, s16 *x, s16 *y)") != NULL
