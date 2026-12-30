@@ -784,9 +784,10 @@ s16 TcgBattleUi_GetBenchSlotCenterX(u8 side, u8 slot)
     if (Tcg_IsWildBattle())
     {
         // BAG and RUN stay 70 px apart (the original 6 px gap between their
-        // 64 px slots); shifting both right leaves equal 24 px gaps from the
-        // ball menu to BAG and from RUN to END TURN.
-        static const s16 sWild[2] = {84, 154};
+        // 64 px slots). Centring them between the 51 px quick-ball card
+        // (x=0..50) and the END TURN card (x=211..235) leaves equal 13 px
+        // gaps on both outer sides: quick-ball -> BAG and RUN -> END TURN.
+        static const s16 sWild[2] = {96, 166};
         if (slot <= 2)
             return sWild[slot - 1];
         return 205;
