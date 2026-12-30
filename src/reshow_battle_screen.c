@@ -389,7 +389,11 @@ static void CreateTcgOpeningOpponentTrainerSprite(enum BattlerId battler)
 
     DecompressTrainerFrontPic(trainerPicId, battler);
     SetMultiuseSpriteTemplateToTrainerFront(trainerPicId, position);
-    spriteId = CreateSprite(&gMultiuseSpriteTemplate, 176, 40, GetBattlerSpriteSubpriority(battler));
+    // Match the in-battle rival trainer slide anchor: the TCG arena is shifted
+    // down by TCG_BATTLE_UI_SHIFT_Y, so the opening rival trainer must be too.
+    spriteId = CreateSprite(&gMultiuseSpriteTemplate, 176,
+                            40 + TCG_BATTLE_UI_SHIFT_Y,
+                            GetBattlerSpriteSubpriority(battler));
 
     gBattlerSpriteIds[battler] = MAX_SPRITES;
     gBattleStruct->trainerSlideSpriteIds[battler] = MAX_SPRITES;

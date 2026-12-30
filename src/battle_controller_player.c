@@ -3828,7 +3828,6 @@ static void TcgPlayer_EnergyFightPromptInput(enum BattlerId battler)
         u8 choice = gMultiUsePlayerCursor;
 
         TcgBench_RestoreGroupPriority();
-        HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
         PlaySE(SE_SELECT);
         TcgMessage_Reset();
 
@@ -3836,10 +3835,11 @@ static void TcgPlayer_EnergyFightPromptInput(enum BattlerId battler)
         {
             u8 task;
 
-            // Hide the card viewer while the Energy-attach message/animation
-            // plays; the move-selection card reopens automatically once the
-            // animation and message finish (PlayerHandleChooseMove).
+            // Close the card before clearing the Yes/No window: clearing the
+            // prompt while the card is still open redraws the whole card only
+            // to tear it down immediately afterwards.
             TcgBattleUi_CloseCard();
+            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
             task = CreateTask(Task_TcgPlayerAttachEnergyThenFight, 1);
 
             if (task < NUM_TASKS && gTasks[task].isActive
@@ -3864,6 +3864,7 @@ static void TcgPlayer_EnergyFightPromptInput(enum BattlerId battler)
         }
         else
         {
+            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
             TcgPlayer_OpenFightMenu(battler);
         }
         return;

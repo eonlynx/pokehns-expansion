@@ -6105,8 +6105,9 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(reshow, "static void CreateTcgOpeningOpponentTrainerSprite(enum BattlerId battler)") != NULL
            && strstr(reshow, "CreateTcgOpeningPlayerTrainerSprite(battler);") != NULL
            && strstr(reshow, "CreateTcgOpeningOpponentTrainerSprite(battler);") != NULL
-           && strstr(reshow, "(8 - gTrainerBacksprites[trainerPicId].coordinates.size) * 4 + 80\n                            + TCG_BATTLE_UI_SHIFT_Y,\n                            30);") != NULL,
-              "reshow rebuilds the TCG opening trainer sprites instead of the hidden Active and keeps the player trainer shifted with the arena");
+           && strstr(reshow, "(8 - gTrainerBacksprites[trainerPicId].coordinates.size) * 4 + 80\n                            + TCG_BATTLE_UI_SHIFT_Y,\n                            30);") != NULL
+           && strstr(reshow, "CreateSprite(&gMultiuseSpriteTemplate, 176,\n                            40 + TCG_BATTLE_UI_SHIFT_Y,\n                            GetBattlerSpriteSubpriority(battler));") != NULL,
+              "reshow rebuilds the TCG opening trainer sprites instead of the hidden Active and shifts both the player and rival opening trainers with the arena");
 
         Check(strstr(reshow, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // The hand/party menu frees these to make room for item-icon sprites.") != NULL
            && strstr(reshow, "for (u8 b = 0; b < gBattlersCount; b++)\n            SyncBattlerStructFromPartyMon(b);") != NULL
@@ -9405,7 +9406,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleMessage, "printerTemplate.fontId = FONT_SMALL_NARROW;") != NULL
        && strstr(ui, "width = TcgUi_MessageWidthTiles(text,\n        FONT_SMALL_NARROW,\n        sTcgUi.msgUnderlayBottom ? 29 : 23,\n        &textWidth, &lines, &hasPrompt);") != NULL
        && strstr(tcgMessage, "if (bottomCardMsg && c == CHAR_NEWLINE)\n                c = CHAR_SPACE;") != NULL
-       && strstr(player, "TcgBattleUi_CloseCard();\n            task = CreateTask(Task_TcgPlayerAttachEnergyThenFight, 1);") != NULL
+       && strstr(player, "HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);\n            task = CreateTask(Task_TcgPlayerAttachEnergyThenFight, 1);") != NULL
        && strstr(ui, "win->window.height = sTcgUi.msgUnderlayBottom ? 2 : 4;") != NULL
        && strstr(ui, "#define TCG_UI_MSG_INK_TOP 5\n#define TCG_UI_MSG_UNDERLAY_PAD 2") != NULL
        && strstr(ui, "tileTop = sTcgUi.msgUnderlayBottom ? 18 : 7;") != NULL
@@ -9478,7 +9479,8 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapLeft = 8;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].width = 14;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].height = 17;") != NULL
-       && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_1].tilemapLeft = 23;") != NULL,
+       && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_1].tilemapLeft = 23;") != NULL
+       && strstr(ui, "for (i = 0; i < 3; i++)\n        TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);") != NULL,
           "TCG card viewer draws the blue card mockup with cost icons, scaled art, right-side action buttons and dims the board while open");
 
     Check(strstr(ui, "static void TcgUi_UpdateCardFinger(bool8 snap)") != NULL
@@ -9534,7 +9536,9 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    TcgUi_EnsureSprites();") != NULL
        && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    sTcgUi.cardOpen = TRUE;") != NULL
        && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    sTcgUi.selectionCursorActive = TRUE;") != NULL
-       && strstr(ui, "sTcgUi.msgClearPending = FALSE;\n    sTcgUi.msgClearDelay = 0;\n    win = &gWindows[B_WIN_MSG];") != NULL,
+       && strstr(ui, "sTcgUi.msgClearPending = FALSE;\n    sTcgUi.msgClearDelay = 0;\n    win = &gWindows[B_WIN_MSG];") != NULL
+       && strstr(player, "TcgBattleUi_CloseCard();\n            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);\n            task = CreateTask(Task_TcgPlayerAttachEnergyThenFight, 1);") != NULL
+       && strstr(ui, "if (!sTcgUi.msgClearPending)\n        TcgUi_SetMessageWindowBottom(FALSE);") != NULL,
           "TCG message resets hold the current textbox/backdrop until the next message replaces it, while interactive returns flush it immediately and the per-frame tick clears it if nothing replaces it");
 
     Check(strstr(battleMain, "SetGpuReg(REG_OFFSET_BG3VOFS, (u16)(gBattle_BG3_Y - TCG_BATTLE_UI_SHIFT_Y + 1));") != NULL

@@ -1735,18 +1735,15 @@ static void TcgUi_DrawCard(void)
 
     TcgUi_LoadCardViewerPalettes(info);
 
-    // Clear every card sub-window before the panel is placed. Clearing after
-    // the panel would punch transparent holes through the card tilemap. The
-    // tilemap edits stay in RAM until the single upload at the end of this
-    // draw so the first visible frame already contains the complete card.
+    // Reset cost widths and clear only the action windows (which sit outside
+    // the card panel) before placing the panel. Cost/weakness/retreat windows
+    // lie inside the panel footprint, so PutWindowTilemap(panel) overwrites
+    // any stale entries and present windows are re-placed on top afterwards.
+    // That keeps the card body underneath when a window is unused and avoids
+    // transparent holes if the tilemap is sampled mid-draw.
     TcgUi_ResetCardCostWidths();
     for (i = 0; i < 3; i++)
-    {
-        TcgUi_HideCardWindow(TCG_WIN_CARD_COST_1 + i);
         TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);
-    }
-    TcgUi_HideCardWindow(TCG_WIN_CARD_WEAK);
-    TcgUi_HideCardWindow(TCG_WIN_CARD_RETREAT);
 
     // Card body: outer white rounded border, 1px dark ring, card body fill.
     // The panel window starts at screen y=8; y=8 here places the card at
@@ -1969,7 +1966,11 @@ void TcgBattleUi_CloseCard(void)
     sTcgUi.cardActionCount = 0;
     TcgUi_DestroyArtSprite();
     TcgUi_ClearCardWindows();
-    TcgUi_SetMessageWindowBottom(FALSE);
+    // If a message reset is holding the previous prompt on screen, leave the
+    // message window where it is until the follow-up message replaces it; the
+    // next ConfigureMessageWindow() will clear and re-seat it in one batch.
+    if (!sTcgUi.msgClearPending)
+        TcgUi_SetMessageWindowBottom(FALSE);
     // Restore the dimmed board palettes, then reload the shared palettes that
     // the card viewer temporarily changes.
     CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);
