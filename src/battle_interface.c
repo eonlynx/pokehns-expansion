@@ -1725,17 +1725,11 @@ bool32 TcgBench_IsVisible(u8 side)
 {
     (void)side;
 
-    // H3.74: the vanilla party-ball tray slides out at battle start. Do not
-    // reveal the TCG Bench containers until both trays have fully finished
-    // their exit, otherwise a strip of the tray remains behind the Bench.
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && PartyStatusSummary_IsActive())
-        return FALSE;
-
-    return gTcgBattleState.phase == TCG_PHASE_CHOOSE_ACTIVE
-        || gTcgBattleState.phase == TCG_PHASE_BATTLE
-        || (gTcgBattleState.phase == TCG_PHASE_INTRO
-         && (gTcgBattleState.opponentOpeningTurnActive
-          || gTcgBattleState.opponentActiveRevealed));
+    // TCG benches are part of the board and must be visible from the very
+    // first battle frame (wild and trainer battles alike). The vanilla party
+    // tray is not drawn in TCG, and the active/opponent reveal is tracked
+    // independently from the bench containers.
+    return (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0;
 }
 
 void UpdateTcgBenchHealthboxes(void)

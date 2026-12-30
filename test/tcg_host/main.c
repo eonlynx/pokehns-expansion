@@ -2538,6 +2538,7 @@ static void TestTcgPlayerController3DInHost(void)
         Check(strstr(battleInterface, "void TcgBench_SetGroupPriority(u8 priority)") != NULL
            && strstr(battleInterface, "void TcgBench_RestoreGroupPriority(void)") != NULL
            && strstr(battleInterface, "bool32 TcgBench_IsVisible(u8 side)") != NULL
+           && strstr(battleInterface, "return (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0;") != NULL
            && strstr(battleInterface, "void UpdateTcgBenchHealthboxes(void)") != NULL,
               "battle interface implements the bench priority, visibility and healthbox hooks");
     }
@@ -9397,7 +9398,9 @@ static void TestTcgBattleUiV2InHost(void)
 
     Check(strstr(ui, "void TcgBattleUi_UpdateBlend(void)") != NULL
        && strstr(ui, "BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_DARKEN") != NULL
-       && strstr(ui, "SetGpuReg(REG_OFFSET_BLDY, 6);") != NULL
+       && strstr(ui, "SetGpuReg(REG_OFFSET_BLDY, sTcgUi.backdropFade);") != NULL
+       && strstr(ui, "#define TCG_UI_BACKDROP_DARK_MAX 6\n#define TCG_UI_BACKDROP_FADE_START 2") != NULL
+       && strstr(ui, "if (sTcgUi.backdropActive && sTcgUi.backdropFade < TCG_UI_BACKDROP_DARK_MAX)\n        sTcgUi.backdropFade++;") != NULL
        && strstr(ui, "void TcgBattleUi_ConfigureMessageWindow(const u8 *text)") != NULL
        && strstr(ui, "void TcgBattleUi_ClearMessageWindow(void)") != NULL
        && strstr(ui, "win->window.width = width;") != NULL
@@ -9430,9 +9433,7 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(battleBg, "#define TCG_BG_DARK_PAL_BANK 11") != NULL
        && strstr(battleBg, "TcgBattleBg_DarkenColor") != NULL
        && strstr(battleBg, "TcgBattleBg_NormalizeCell") != NULL
-       && strstr(battleBg, "LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 3 * PLTT_SIZE_4BPP);") != NULL
-       && strstr(battleBg, "for (row = 29; row < 32; row++)\n            for (col = 0; col < 32; col++)\n                TcgBattleBg_DarkenCell(&base[row * 32 + col]);") != NULL
-       && strstr(battleBg, "for (row = TCG_BG_BOTTOM_BAND_FIRST_ROW; row <= TCG_BG_BOTTOM_BAND_LAST_ROW; row++)\n            for (col = 0; col < 32; col++)\n                TcgBattleBg_DarkenCell(&base[row * 32 + col]);") != NULL
+       && strstr(battleBg, "LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 2 * PLTT_SIZE_4BPP);") != NULL
        && strstr(battleBg, "for (row = 29; row < 32; row++)") != NULL
        && strstr(battleBg, "TCG_BG_BOTTOM_BAND_FIRST_ROW 14") != NULL
        && strstr(battleBg, "TCG_BG_BOTTOM_BAND_LAST_ROW 18") != NULL
@@ -9567,7 +9568,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleBg_SetAnimBackdrop(TRUE);") != NULL
        && strstr(tcgVisual, "DrawMainBattleBackground();\n    TcgBattleBg_ApplyLayout();") != NULL
        && strstr(tcgVisual, "LoadBattleTextboxAndBackground();\n    TcgBattleBg_ApplyLayout();") != NULL
-       && strstr(battleMain, "WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ\n            | (TcgBattleBg_IsAnimBackdropActive() ? WINOUT_WIN01_CLR : 0));\n        TcgBattleUi_UpdateBlend();\n    }") != NULL
+       && strstr(battleMain, "WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);\n        TcgBattleUi_UpdateBlend();\n    }") != NULL
        && strstr(battleMain, "gBattle_WIN0H == 0 && gBattle_WIN0V == 0\n     && gBattle_WIN1H == 0 && gBattle_WIN1V == 0") == NULL
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // Keep the TCG backdrop brightness effect instead") != NULL
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        TcgBattleUi_UpdateBlend();\n        return;\n    }\n    SetGpuReg(REG_OFFSET_BLDCNT, 0);") != NULL

@@ -40,6 +40,11 @@
 #define TAG_TCG_UI_ENERGY_TILE(side) (0xD8B0 + (side))
 #define TAG_TCG_UI_ENERGY_PAL    0xD8B2
 
+// Backdrop darkening (BLDY) reaches full strength over a few frames so the
+// benches and message box fade from light to dark instead of popping in.
+#define TCG_UI_BACKDROP_DARK_MAX 6
+#define TCG_UI_BACKDROP_FADE_START 2
+
 #define TCG_UI_HAND_X            17
 #define TCG_UI_HAND_Y            145
 #define TCG_UI_END_TURN_X        224
@@ -212,6 +217,7 @@ static EWRAM_DATA struct
     bool8 msgClearPending;
     u8 msgClearDelay;
     bool8 backdropActive;
+    u8 backdropFade;
     u8 yesNoCursor;
     bool8 yesNoActive;
 } sTcgUi;
@@ -702,6 +708,7 @@ void TcgBattleUi_Reset(void)
     sTcgUi.msgClearPending = FALSE;
     sTcgUi.msgClearDelay = 0;
     sTcgUi.backdropActive = FALSE;
+    sTcgUi.backdropFade = 0;
     sTcgUi.yesNoActive = FALSE;
     sTcgUi.yesNoCursor = 0;
 }
@@ -1017,7 +1024,13 @@ void TcgBattleUi_ActivateBattleBackdrop(void)
 {
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
         return;
-    sTcgUi.backdropActive = TRUE;
+    if (!sTcgUi.backdropActive)
+    {
+        sTcgUi.backdropActive = TRUE;
+        // Start with a light but already-visible tint so the first printed
+        // glyph never appears on a bare background.
+        sTcgUi.backdropFade = TCG_UI_BACKDROP_FADE_START;
+    }
 }
 
 bool32 TcgBattleUi_IsBattleBackdropActive(void)
@@ -1047,7 +1060,7 @@ void TcgBattleUi_UpdateBlend(void)
     // and all sprites are never part of the effect, so they stay opaque.
     SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_DARKEN);
     SetGpuReg(REG_OFFSET_BLDALPHA, 0);
-    SetGpuReg(REG_OFFSET_BLDY, 6);
+    SetGpuReg(REG_OFFSET_BLDY, sTcgUi.backdropFade);
 }
 
 bool32 TcgBattleUi_MessageUnderlayNeedsBottomClip(void)
@@ -1232,7 +1245,11 @@ void TcgBattleUi_FlushPendingMessageClear(void)
 
 void TcgBattleUi_TickMessageWindow(void)
 {
-    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || !sTcgUi.msgClearPending)
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return;
+    if (sTcgUi.backdropActive && sTcgUi.backdropFade < TCG_UI_BACKDROP_DARK_MAX)
+        sTcgUi.backdropFade++;
+    if (!sTcgUi.msgClearPending)
         return;
     if (sTcgUi.msgClearDelay > 0)
         sTcgUi.msgClearDelay--;

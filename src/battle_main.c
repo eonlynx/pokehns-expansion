@@ -2348,12 +2348,8 @@ void VBlankCB_Battle(void)
                 (WININ_WIN0_BG_ALL | WININ_WIN0_OBJ)
                 | (WININ_WIN1_BG0 | WININ_WIN1_BG3 | WININ_WIN1_OBJ));
         }
-        // The normal background has its bench bands baked into darkened tilemap
-        // palettes, so only the temporary move backdrop needs BLDCNT darkening
-        // outside the arena; keep CLR off otherwise to avoid double-darkening.
         SetGpuReg(REG_OFFSET_WINOUT,
-            WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ
-            | (TcgBattleBg_IsAnimBackdropActive() ? WINOUT_WIN01_CLR : 0));
+            WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);
         TcgBattleUi_UpdateBlend();
     }
     LoadOam();
