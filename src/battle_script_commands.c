@@ -81,6 +81,7 @@
 #include "tcg.h"
 #include "tcg_challenges.h"
 #include "tcg_cursor.h"
+#include "tcg_mon.h"
 #include "tcg_attack_rules.h"
 #include "tcg_message.h"
 #include "tcg_visual.h"
@@ -10817,6 +10818,9 @@ static void ComputeBallData(u32 wildMonBattler, u32 playerBattler, struct BallDa
     u32 i;
     u32 ballId = ItemIdToBallId(gLastUsedItem);
     struct BattlePokemon *battleMon = &gBattleMons[wildMonBattler];
+    // TCG cards are stored as level 1 Pokemon, so level-based ball modifiers
+    // must not treat every wild card as an early-route level 1 encounter.
+    bool32 isTcgCard = TcgMon_IsCardMon(GetBattlerMon(wildMonBattler));
 
     ball->multiplier = 100;
     ball->divider = 100;
@@ -10858,13 +10862,14 @@ static void ComputeBallData(u32 wildMonBattler, u32 playerBattler, struct BallDa
         break;
     case BALL_NEST:
         ball->multiplier = 100;
-        if ((B_NEST_BALL_MODIFIER == GEN_5 && battleMon->level < 31)
-            || (B_NEST_BALL_MODIFIER >= GEN_6 && battleMon->level < 30))
+        if (!isTcgCard
+         && ((B_NEST_BALL_MODIFIER == GEN_5 && battleMon->level < 31)
+          || (B_NEST_BALL_MODIFIER >= GEN_6 && battleMon->level < 30)))
         {
             ball->multiplier = (41 - battleMon->level) * 4096 / 10;
             ball->divider = 4096;
         }
-        else if (battleMon->level < 30)
+        else if (!isTcgCard && battleMon->level < 30)
         {
             ball->multiplier = 400 - (battleMon->level * 10);
         }
@@ -11078,6 +11083,10 @@ static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
     if (ball.guaranteedCapture)
         return CAPTURE_GUARANTEED;
     struct BattlePokemon *battleMon = &gBattleMons[wildMonBattler];
+    // TCG cards always carry level 1, so ignore Gen 8/9 level-based catch
+    // modifiers for them: every wild card would otherwise get the low-level
+    // bonus (3.4x odds at level 1) and skip the missing-badge malus.
+    bool32 isTcgCard = TcgMon_IsCardMon(GetBattlerMon(wildMonBattler));
     u32 odds = (battleMon->maxHP * 3 -  battleMon->hp * 2);
     s32 catchRate;
 
@@ -11105,18 +11114,21 @@ static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
     }
     if (badgeCount > NUM_BADGES_CAPPED)
         badgeCount = NUM_BADGES_CAPPED;
-    if (GetConfig(B_MISSING_BADGE_CATCH_MALUS) == GEN_8 && badgeCount < NUM_BADGES_CAPPED && gBattleMons[playerBattler].level < battleMon->level)
-        odds = odds * 410 / 4096;
-    if (GetConfig(B_MISSING_BADGE_CATCH_MALUS) == GEN_9 && badgeCount < NUM_BADGES_CAPPED)
+    if (!isTcgCard)
     {
-        for (u32 i = badgeCount; i < ARRAY_COUNT(sBadgeLevel) && battleMon->level > sBadgeLevel[i]; i++)
-            odds = odds * 4 / 5;
-    }
+        if (GetConfig(B_MISSING_BADGE_CATCH_MALUS) == GEN_8 && badgeCount < NUM_BADGES_CAPPED && gBattleMons[playerBattler].level < battleMon->level)
+            odds = odds * 410 / 4096;
+        if (GetConfig(B_MISSING_BADGE_CATCH_MALUS) == GEN_9 && badgeCount < NUM_BADGES_CAPPED)
+        {
+            for (u32 i = badgeCount; i < ARRAY_COUNT(sBadgeLevel) && battleMon->level > sBadgeLevel[i]; i++)
+                odds = odds * 4 / 5;
+        }
 
-    if (GetConfig(B_LOW_LEVEL_CATCH_BONUS) == GEN_8 && battleMon->level <= 20)
-         odds = odds * (30 - battleMon->level) / 10;
-    else if (GetConfig(B_LOW_LEVEL_CATCH_BONUS) >= GEN_9 && battleMon->level <= 13)
-        odds = odds * (36 - (battleMon->level * 2)) / 10;
+        if (GetConfig(B_LOW_LEVEL_CATCH_BONUS) == GEN_8 && battleMon->level <= 20)
+             odds = odds * (30 - battleMon->level) / 10;
+        else if (GetConfig(B_LOW_LEVEL_CATCH_BONUS) >= GEN_9 && battleMon->level <= 13)
+            odds = odds * (36 - (battleMon->level * 2)) / 10;
+    }
 
     if (battleMon->status1 & STATUS1_INCAPACITATED)
     {

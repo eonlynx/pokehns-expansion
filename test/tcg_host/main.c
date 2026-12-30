@@ -9702,6 +9702,13 @@ static void TestTcgBattleUiV2InHost(void)
            && strstr(battleAnimThrow, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))\n        {\n            sprite->oam.objMode = ST_OAM_OBJ_BLEND;") != NULL,
               "capture Pokedex and post-capture message use the classic presentation while the ball fade keeps the TCG backdrop blend active");
 
+        Check(CountSubstring(battleScript, "bool32 isTcgCard = TcgMon_IsCardMon(GetBattlerMon(wildMonBattler));") == 2
+           && strstr(battleScript, "// TCG cards are stored as level 1 Pokemon, so level-based ball modifiers\n    // must not treat every wild card as an early-route level 1 encounter.") != NULL
+           && strstr(battleScript, "if (!isTcgCard\n         && ((B_NEST_BALL_MODIFIER == GEN_5 && battleMon->level < 31)") != NULL
+           && strstr(battleScript, "if (!isTcgCard)\n    {\n        if (GetConfig(B_MISSING_BADGE_CATCH_MALUS) == GEN_8") != NULL
+           && strstr(battleScript, "else if (GetConfig(B_LOW_LEVEL_CATCH_BONUS) >= GEN_9 && battleMon->level <= 13)\n            odds = odds * (36 - (battleMon->level * 2)) / 10;\n    }") != NULL,
+              "TCG wild captures ignore level-based ball/catch modifiers so level-1 card Pokemon do not get the early-route bonus");
+
         Check(strstr(uiHeader, "void TcgBattleUi_MarkBagMenuOpened(void);") != NULL
            && strstr(uiHeader, "bool32 TcgBattleUi_ShouldShowBoardAfterMenu(void);") != NULL
            && strstr(ui, "void TcgBattleUi_MarkBagMenuOpened(void)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        sTcgBagMenuPending = TRUE;\n}") != NULL
