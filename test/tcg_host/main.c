@@ -9458,6 +9458,9 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(tcgCardIcons, "u8 TcgCardIcon_CreateCardArtSprite(u16 cardId, s16 x, s16 y, u8 priority)") != NULL
        && strstr(tcgCardIcons, "picBuffer = Alloc(0x1000);") != NULL
        && strstr(ui, "TcgUi_DrawCardCostWindow") != NULL
+       && strstr(ui, "106 - GetStringWidth(FONT_SMALL_NARROW, hpBuf, 0), 7, 0, 0,") != NULL
+       && strstr(ui, "AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 15, 0, 0, 0,\n            sTcgCardCostTextColors, TEXT_SKIP_DRAW, COMPOUND_STRING(\"+20\"));") != NULL
+       && strstr(ui, "(retreat >= 2) ? 4 : 12, FALSE);") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapLeft = 8;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].width = 14;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].height = 17;") != NULL

@@ -1374,7 +1374,7 @@ static void TcgUi_DrawCardSmallCostWindow(u32 winId, u8 energyType, u8 count, s1
     else if (TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL, 32, TRUE, &layout))
         TcgEnergyCost_DrawToWindow(winId, &layout, x, 0, sTcgCardCostTextColors);
     if (showPlus20)
-        AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 15, 1, 0, 0,
+        AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 15, 0, 0, 0,
             sTcgCardCostTextColors, TEXT_SKIP_DRAW, COMPOUND_STRING("+20"));
     PutWindowTilemap(winId);
     CopyWindowToVram(winId, COPYWIN_GFX);
@@ -1527,7 +1527,7 @@ static void TcgUi_DrawCard(void)
             ptr = StringCopy(ptr, COMPOUND_STRING("--"));
         *ptr = EOS;
         AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW,
-            104 - GetStringWidth(FONT_SMALL_NARROW, hpBuf, 0), 7, 0, 0,
+            106 - GetStringWidth(FONT_SMALL_NARROW, hpBuf, 0), 7, 0, 0,
             sTcgCardTextColors, TEXT_SKIP_DRAW, hpBuf);
     }
 
@@ -1610,7 +1610,11 @@ static void TcgUi_DrawCard(void)
     if (info != NULL && !TcgCard_IsTrainerLike(info) && info->retreatCost > 0)
     {
         u8 retreat = info->retreatCost > 2 ? 2 : info->retreatCost;
-        TcgUi_DrawCardSmallCostWindow(TCG_WIN_CARD_RETREAT, ENERGY_COLORLESS, retreat, 4, FALSE);
+        // Right-align the retreat cost against the card's right border: a
+        // single icon sits in the right slot (x=12) so its edge matches the
+        // right icon of a two-cost row (x=4 and x=12).
+        TcgUi_DrawCardSmallCostWindow(TCG_WIN_CARD_RETREAT, ENERGY_COLORLESS, retreat,
+            (retreat >= 2) ? 4 : 12, FALSE);
     }
 
     // Action buttons on the right of the card.
