@@ -9548,6 +9548,8 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(tcgMessage, "TcgBattleUi_HoldMessageWindow();") != NULL
        && strstr(battleMain, "TcgBattleUi_TickMessageWindow();\n        AdvanceComfyAnimations();") != NULL
        && strstr(battleMain, "gTcgBattleState.firstTurnAnnounced = TRUE;\n                UpdateTcgBenchHealthboxes();") != NULL
+       && strstr(battleMain, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !gTcgBattleState.introSlideDone)\n                break;") != NULL
+       && strstr(battleIntro, "gTcgBattleState.introSlideDone = TRUE;") != NULL
        && strstr(battleInterface, "return gTcgBattleState.firstTurnAnnounced;") != NULL
        && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    TcgUi_EnsureSprites();") != NULL
        && strstr(ui, "TcgBattleUi_FlushPendingMessageClear();\n    sTcgUi.cardOpen = TRUE;") != NULL
@@ -9582,7 +9584,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(tcgVisual, "TcgUi_RestoreBattlePalettes();\n    TcgBattleUi_UpdateBlend();") != NULL,
           "TCG palette and blend restore paths reapply the card palette, card viewer palettes and translucent overlay after messages and animations");
 
-    Check(strstr(battleIntro, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // The intro slide owned the hardware windows while it ran.") != NULL
+    Check(strstr(battleIntro, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        gTcgBattleState.introSlideDone = TRUE;\n        // The intro slide owned the hardware windows while it ran.") != NULL
        && strstr(battleIntro, "TcgBattleUi_ActivateBattleBackdrop();\n        TcgBattleUi_UpdateBlend();") != NULL
        && strstr(battleIntro, "gBattle_WIN0H = 0;\n        gBattle_WIN0V = 0;\n        gBattle_WIN1H = 0;\n        gBattle_WIN1V = 0;\n        // Re-arm the arena/bench brightness split") != NULL
        && strstr(battleIntro, "TcgBattleUi_UpdateBlend();") != NULL

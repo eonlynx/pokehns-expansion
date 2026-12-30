@@ -9,6 +9,7 @@
 #include "main.h"
 #include "scanline_effect.h"
 #include "task.h"
+#include "tcg.h"
 #include "tcg_battle_ui.h"
 #include "test_runner.h"
 #include "trig.h"
@@ -137,6 +138,7 @@ static void BattleIntroSlideEnd(u8 taskId)
     SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR | WINOUT_WINOBJ_BG_ALL | WINOUT_WINOBJ_OBJ | WINOUT_WINOBJ_CLR);
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
     {
+        gTcgBattleState.introSlideDone = TRUE;
         // The intro slide owned the hardware windows while it ran. Hand them
         // back to the TCG VBlank mask (arena visible, bench bands darkened)
         // by clearing the battle window ranges instead of leaving the intro's

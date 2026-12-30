@@ -216,6 +216,7 @@ struct TcgBattleState {
     u8 opponentOpeningTurnDone:1;    // Opponent pre-setup Turn 1 finished
     u8 openingTurnDrawDone:1;        // Opening Turn 1 draw already taken
     u8 firstTurnAnnounced:1;         // "takes the first turn!" intro line finished
+    u8 introSlideDone:1;             // Opening background slide task finished
     u8 phase;                       // enum TcgBattlePhase
     u8 pendingFaintAnimMask;        // Battlers awaiting the TCG switch-in script
     u8 faintMessageMask;            // Active sides whose engine "<name> fainted!" already printed

@@ -3969,6 +3969,10 @@ static void DoBattleIntro(void)
     case BATTLE_INTRO_STATE_INTRO_TEXT:
         if (!IsBattlerMarkedForControllerExec(GetBattlerAtPosition(B_POSITION_PLAYER_LEFT)))
         {
+            // Let the opening slide finish before the first message/backdrop;
+            // taking over the hardware windows mid-slide cuts the reveal off.
+            if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !gTcgBattleState.introSlideDone)
+                break;
             PrepareStringBattle(STRINGID_INTROMSG, GetBattlerAtPosition(B_POSITION_PLAYER_LEFT));
             gBattleStruct->eventState.battleIntro++;
         }
