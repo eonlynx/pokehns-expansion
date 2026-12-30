@@ -9439,15 +9439,13 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(battleBg, "#define TCG_BG_DARK_PAL_BANK 11") != NULL
        && strstr(battleBg, "TcgBattleBg_DarkenColor") != NULL
        && strstr(battleBg, "TcgBattleBg_NormalizeCell") != NULL
-       && strstr(battleBg, "LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 3 * PLTT_SIZE_4BPP);") != NULL
+       && strstr(battleBg, "LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 2 * PLTT_SIZE_4BPP);") != NULL
        && strstr(battleBg, "for (row = 29; row < 32; row++)") != NULL
-       && strstr(battleBg, "Bake the bench-band shadow directly into the background tilemap") != NULL
-       && strstr(battleBg, "TcgBattleBg_DarkenCell(&base[row * 32 + col]);") != NULL
        && strstr(battleBg, "TCG_BG_BOTTOM_BAND_FIRST_ROW 14") != NULL
        && strstr(battleBg, "TCG_BG_BOTTOM_BAND_LAST_ROW 18") != NULL
         && strstr(battleBg, "void TcgBattleBg_ApplyLayout(void)\n{\n    const void *tileset, *tilemap, *palette;") != NULL
        && strstr(battleBg, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))\n        return;\n    sTcgAnimBackdropActive = FALSE;") != NULL,
-          "TCG background keeps the original 18 px vertical alignment with baked darkened top/bottom bench bands present from the first visible frame");
+          "TCG background keeps the original 18 px vertical alignment with restored top/bottom band layout");
 
     Check(strstr(battleBg, "// TCG does not use the classic full-screen battle textbox on BG0.") != NULL
        && strstr(battleBg, "FillBgTilemapBufferRect(0, 0, 0, 0, 32, 32, 0);") != NULL
@@ -9583,7 +9581,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleBg_SetAnimBackdrop(TRUE);") != NULL
        && strstr(tcgVisual, "DrawMainBattleBackground();\n    TcgBattleBg_ApplyLayout();") != NULL
        && strstr(tcgVisual, "LoadBattleTextboxAndBackground();\n    TcgBattleBg_ApplyLayout();") != NULL
-       && strstr(battleMain, "WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ\n            | (TcgBattleBg_IsAnimBackdropActive() ? WINOUT_WIN01_CLR : 0));\n        TcgBattleUi_UpdateBlend();\n    }") != NULL
+       && strstr(battleMain, "WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);\n        TcgBattleUi_UpdateBlend();\n    }") != NULL
        && strstr(battleMain, "gBattle_WIN0H == 0 && gBattle_WIN0V == 0\n     && gBattle_WIN1H == 0 && gBattle_WIN1V == 0") == NULL
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // Keep the TCG backdrop brightness effect instead") != NULL
        && strstr(battleAnim, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        TcgBattleUi_UpdateBlend();\n        return;\n    }\n    SetGpuReg(REG_OFFSET_BLDCNT, 0);") != NULL

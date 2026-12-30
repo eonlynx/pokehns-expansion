@@ -1061,8 +1061,14 @@ static void TcgBattleBg_DarkenCell(u16 *cell)
 
     if ((value & 0x3FF) == 0)
         return;
-    if (bank >= TCG_BG_PAL_BACKUP_BASE && bank < TCG_BG_PAL_BACKUP_BASE + 3)
-        *cell = (value & 0x0FFF) | ((TCG_BG_DARK_PAL_BANK + bank - TCG_BG_PAL_BACKUP_BASE) << 12);
+    if (bank == 2)
+    {
+        *cell = (value & 0x0FFF) | (TCG_BG_DARK_PAL_BANK << 12);
+    }
+    else if (bank == 3)
+    {
+        *cell = (value & 0x0FFF) | ((TCG_BG_DARK_PAL_BANK + 1) << 12);
+    }
 }
 
 // Modern environment maps use palette bank 0 for the rows that the vanilla
@@ -1100,9 +1106,9 @@ void TcgBattleBg_ApplyLayout(void)
     sTcgAnimBackdropActive = FALSE;
 
     GetBattleEnvironmentGfx(GetBattleEnvironmentOverride(), &tileset, &tilemap, &palette);
-    for (i = 0; i < ARRAY_COUNT(darkPal); i++)
+    for (i = 0; i < 32; i++)
         darkPal[i] = TcgBattleBg_DarkenColor(((const u16 *)palette)[i]);
-    LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 3 * PLTT_SIZE_4BPP);
+    LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 2 * PLTT_SIZE_4BPP);
 
     map = (u16 *)BG_SCREEN_ADDR(26);
     for (block = 0; block < 2; block++)
@@ -1140,25 +1146,11 @@ void TcgBattleBg_ApplyLayout(void)
                     base[row * 32 + col] = base[firstRow * 32 + col];
 
         // Top extension: the VBlank scroll wraps the top rows into view, so
-        // copy the first art row into rows 29..31.
+        // copy the first art row into rows 29..31. The bench bands themselves
+        // are darkened at runtime by the brightness effect in VBlank.
         for (row = 29; row < 32; row++)
             for (col = 0; col < 32; col++)
                 base[row * 32 + col] = base[firstRow * 32 + col];
-
-        // Bake the bench-band shadow directly into the background tilemap
-        // palettes. The tilemap is visible from the very first opening frame,
-        // so the shadows are already in place while the intro slide opens and
-        // never depend on the slide's blend/window registers. Runtime BLDY is
-        // then reserved for the message box and temporary move backdrops.
-        for (row = 29; row < 32; row++)
-            for (col = 0; col < 32; col++)
-                TcgBattleBg_DarkenCell(&base[row * 32 + col]);
-        for (row = 0; row <= TCG_BG_TOP_BAND_ROWS_LAST; row++)
-            for (col = 0; col < 32; col++)
-                TcgBattleBg_DarkenCell(&base[row * 32 + col]);
-        for (row = TCG_BG_BOTTOM_BAND_FIRST_ROW; row <= TCG_BG_BOTTOM_BAND_LAST_ROW; row++)
-            for (col = 0; col < 32; col++)
-                TcgBattleBg_DarkenCell(&base[row * 32 + col]);
     }
 }
 
