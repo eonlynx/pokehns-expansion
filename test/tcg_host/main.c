@@ -9341,6 +9341,7 @@ static void TestTcgBattleUiV2InHost(void)
     char *battleOpponent = ReadSourceFile("src/battle_controller_opponent.c");
     char *textSrc = ReadSourceFile("src/text.c");
     char *reshow = ReadSourceFile("src/reshow_battle_screen.c");
+    char *paletteSrc = ReadSourceFile("src/palette.c");
 
     Check(uiHeader != NULL && ui != NULL && battleInterface != NULL
        && battleAnimMons != NULL && player != NULL && battleBg != NULL
@@ -9348,7 +9349,7 @@ static void TestTcgBattleUiV2InHost(void)
        && summary != NULL && tcgMessage != NULL && tcgBenchUi != NULL
        && battleGfxSfx != NULL && battleMessage != NULL && battleScript != NULL && tcgCardIcons != NULL
        && battleIntro != NULL && battleControllers != NULL && battleOpponent != NULL
-       && textSrc != NULL && reshow != NULL,
+       && textSrc != NULL && reshow != NULL && paletteSrc != NULL,
           "TCG battle UI v2 sources are readable by the host harness");
 
     if (uiHeader == NULL || ui == NULL || battleInterface == NULL
@@ -9357,7 +9358,7 @@ static void TestTcgBattleUiV2InHost(void)
      || summary == NULL || tcgMessage == NULL || tcgBenchUi == NULL
      || battleGfxSfx == NULL || battleMessage == NULL || battleScript == NULL || tcgCardIcons == NULL
      || battleIntro == NULL || battleControllers == NULL || battleOpponent == NULL
-     || textSrc == NULL || reshow == NULL)
+     || textSrc == NULL || reshow == NULL || paletteSrc == NULL)
         return;
 
     Check(strstr(uiHeader, "#define TCG_BATTLE_UI_SHIFT_Y       18") != NULL
@@ -9611,6 +9612,8 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(reshow, "TcgBattle_ResetSpriteRuntimeState();\n        // Returning from a menu rebuilds the TCG sprites while preserving the\n        // backdrop fade and board focus; re-arm the window/blend registers.\n        TcgBattleUi_ActivateBattleBackdrop();") != NULL
        && strstr(battleMain, "TcgBattleUi_UpdateBlend();\n        }\n    }\n    LoadOam();") != NULL
        && strstr(battleMain, "if (gTcgBattleState.introSlideActive)\n        {\n            // Opening slide reveal") != NULL
+       && strstr(battleIntro, "TcgBattleUi_ActivateBattleBackdrop();\n        TcgBattleUi_UpdateBlend();\n        // The VBlank that ran before this callback still holds the slide's") != NULL
+       && strstr(battleIntro, "SetGpuReg(REG_OFFSET_WIN0H, DISPLAY_WIDTH);\n        SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(TCG_BATTLE_SCENE_TOP, TCG_BATTLE_SCENE_BOTTOM));\n        SetGpuReg(REG_OFFSET_WIN1H, DISPLAY_WIDTH);\n        SetGpuReg(REG_OFFSET_WIN1V, WIN_RANGE(DISPLAY_HEIGHT, DISPLAY_HEIGHT));") != NULL
        && strstr(battleIntro, "gTcgBattleState.introSlideActive = TRUE;\n            TcgBattleUi_ActivateBattleBackdropForIntro();") != NULL
        && strstr(battleIntro, "gTcgBattleState.introSlideActive = FALSE;") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT)\n            | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);") != NULL
@@ -9624,7 +9627,12 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "// Keep backdropActive/backdropFade, focus and the finger anchors across") != NULL
        && strstr(reshow, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n         && gTcgBattleState.phase == TCG_PHASE_BATTLE)\n        {\n            // Return from Hand/Deck/Bag/Summary: rebuild the bench and board\n            // UI before fading in so the cursor and slot cards are already on\n            // screen during the transition instead of popping after ~0.5 s.\n            UpdateTcgBenchHealthboxes();\n            TcgBattleUi_OpenBoard();\n        }") != NULL
        && strstr(reshow, "BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);") != NULL
+       && strstr(reshow, "PaletteFade_SetSynchronizedHalves(TRUE);\n            BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);") != NULL
        && strstr(reshow, "AnimateSprites();\n            BuildOamBuffer();\n            LoadOam();") != NULL
+       && strstr(paletteSrc, "PaletteFade_SetSynchronizedHalves(TRUE);") == NULL
+       && strstr(paletteSrc, "void PaletteFade_SetSynchronizedHalves(bool8 synchronized)") != NULL
+       && strstr(paletteSrc, "if (gPaletteFade.syncFadeHalves)\n        {\n            // Blend BG and OBJ palettes at the same fade level in one update.") != NULL
+       && strstr(paletteSrc, "gPaletteFade.syncFadeHalves = FALSE;") != NULL
        && strstr(reshow, "BeginHardwarePaletteFade(0xFF, 0, 0x10, 0, 1);") != NULL
        && strstr(reshow, "ReshowTcgStateIsNoop") != NULL
        && strstr(ui, "if (sTcgUi.boardActive)\n    {\n        // The board was already restored during the reshow") != NULL,

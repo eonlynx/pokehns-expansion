@@ -268,7 +268,10 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
             LoadOam();
             // The hardware fade drives BLDCNT/BLDY, which belong to the TCG
             // backdrop; a software fade keeps the bench shadows active with no
-            // one-frame blink when the fade finishes.
+            // one-frame blink when the fade finishes. Blend BG and OBJ
+            // palettes in the same update so the first fade frame cannot show
+            // bright sprites over a still-black background.
+            PaletteFade_SetSynchronizedHalves(TRUE);
             BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);
         }
         else
@@ -368,6 +371,7 @@ static void CB2_ReshowBlankBattleScreenAfterMenu(void)
             AnimateSprites();
             BuildOamBuffer();
             LoadOam();
+            PaletteFade_SetSynchronizedHalves(TRUE);
             BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);
         }
         else

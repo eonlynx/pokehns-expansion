@@ -155,8 +155,6 @@ static void BattleIntroSlideEnd(u8 taskId)
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
     SetGpuReg(REG_OFFSET_BLDALPHA, 0);
     SetGpuReg(REG_OFFSET_BLDY, 0);
-    SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG_ALL | WININ_WIN1_OBJ | WININ_WIN1_CLR);
-    SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR | WINOUT_WINOBJ_BG_ALL | WINOUT_WINOBJ_OBJ | WINOUT_WINOBJ_CLR);
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
     {
         gTcgBattleState.introSlideDone = TRUE;
@@ -176,6 +174,23 @@ static void BattleIntroSlideEnd(u8 taskId)
         // window registers again now that the slide's viewport is done.
         TcgBattleUi_ActivateBattleBackdrop();
         TcgBattleUi_UpdateBlend();
+        // The VBlank that ran before this callback still holds the slide's
+        // viewport windows. Install the normal arena/bench split immediately
+        // so the frame before the next VBlank does not darken the arena too.
+        SetGpuReg(REG_OFFSET_WIN0H, DISPLAY_WIDTH);
+        SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(TCG_BATTLE_SCENE_TOP, TCG_BATTLE_SCENE_BOTTOM));
+        SetGpuReg(REG_OFFSET_WIN1H, DISPLAY_WIDTH);
+        SetGpuReg(REG_OFFSET_WIN1V, WIN_RANGE(DISPLAY_HEIGHT, DISPLAY_HEIGHT));
+        SetGpuReg(REG_OFFSET_WININ,
+            (WININ_WIN0_BG_ALL | WININ_WIN0_OBJ)
+            | (WININ_WIN1_BG0 | WININ_WIN1_BG3 | WININ_WIN1_OBJ));
+        SetGpuReg(REG_OFFSET_WINOUT,
+            WINOUT_WIN01_BG0 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);
+    }
+    else
+    {
+        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG_ALL | WININ_WIN1_OBJ | WININ_WIN1_CLR);
+        SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR | WINOUT_WINOBJ_BG_ALL | WINOUT_WINOBJ_OBJ | WINOUT_WINOBJ_CLR);
     }
 }
 

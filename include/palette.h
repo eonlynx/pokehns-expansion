@@ -77,7 +77,8 @@ struct PaletteFadeControl
     bool32 softwareFadeFinishing:1;
     bool32 objPaletteToggle:1;
     u32 deltaY:4; // rate of change of blend coefficient
-    u32 padding:15;
+    bool32 syncFadeHalves:1; // blend BG and OBJ palettes in the same update
+    u32 padding:14;
 };
 
 extern const struct BlendSettings gTimeOfDayBlend[];
@@ -94,6 +95,7 @@ void TransferPlttBuffer(void);
 u32 UpdatePaletteFade(void);
 void ResetPaletteFade(void);
 bool32 BeginNormalPaletteFade(u32 selectedPalettes, s8 delay, u8 startY, u8 targetY, u32 blendColor);
+void PaletteFade_SetSynchronizedHalves(bool8 synchronized);
 bool32 BeginTimeOfDayPaletteFade(u32 selectedPalettes, s8 delay, u8 startY, u8 targetY, struct BlendSettings *bld0, struct BlendSettings *bld1, u32 weight, u32 color);
 void ResetPaletteFadeControl(void);
 void InvertPlttBuffer(u32 selectedPalettes);

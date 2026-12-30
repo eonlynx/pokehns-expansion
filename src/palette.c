@@ -105,6 +105,11 @@ void ResetPaletteFade(void)
     ResetPaletteFadeControl();
 }
 
+void PaletteFade_SetSynchronizedHalves(bool8 synchronized)
+{
+    gPaletteFade.syncFadeHalves = synchronized;
+}
+
 bool32 BeginNormalPaletteFade(u32 selectedPalettes, s8 delay, u8 startY, u8 targetY, u32 blendColor)
 {
     u8 temp;
@@ -214,6 +219,7 @@ void ResetPaletteFadeControl(void)
     gPaletteFade.softwareFadeFinishingCounter = 0;
     gPaletteFade.objPaletteToggle = 0;
     gPaletteFade.deltaY = 2;
+    gPaletteFade.syncFadeHalves = FALSE;
 }
 
 // Like normal palette fade, but respects sprite/tile palettes immune to time of day fading
@@ -349,6 +355,70 @@ static u32 UpdateNormalPaletteFade(void)
                 return PALETTE_FADE_STATUS_DELAY;
             }
             gPaletteFade.delayCounter = 0;
+        }
+
+        if (gPaletteFade.syncFadeHalves)
+        {
+            // Blend BG and OBJ palettes at the same fade level in one update.
+            // The default alternating update leaves the second half one frame
+            // behind, which shows up as bright sprites over a dark background
+            // on the first frame of a TCG menu-return fade.
+            paletteOffset = 0;
+            selectedPalettes = gPaletteFadeSelectedPalettes;
+            while (selectedPalettes)
+            {
+                if (selectedPalettes & 1)
+                    BlendPalette(
+                        paletteOffset,
+                        16,
+                        gPaletteFade.y,
+                        gPaletteFade.blendColor);
+                selectedPalettes >>= 1;
+                paletteOffset += 16;
+            }
+
+            paletteOffset = OBJ_PLTT_OFFSET;
+            selectedPalettes = gPaletteFadeSelectedPalettes >> 16;
+            while (selectedPalettes)
+            {
+                if (selectedPalettes & 1)
+                    BlendPalette(
+                        paletteOffset,
+                        16,
+                        gPaletteFade.y,
+                        gPaletteFade.blendColor);
+                selectedPalettes >>= 1;
+                paletteOffset += 16;
+            }
+
+            if (gPaletteFade.y == gPaletteFade.targetY)
+            {
+                gPaletteFadeSelectedPalettes = 0;
+                gPaletteFade.softwareFadeFinishing = TRUE;
+            }
+            else
+            {
+                s8 val;
+
+                if (!gPaletteFade.yDec)
+                {
+                    val = gPaletteFade.y;
+                    val += gPaletteFade.deltaY;
+                    if (val > gPaletteFade.targetY)
+                        val = gPaletteFade.targetY;
+                    gPaletteFade.y = val;
+                }
+                else
+                {
+                    val = gPaletteFade.y;
+                    val -= gPaletteFade.deltaY;
+                    if (val < gPaletteFade.targetY)
+                        val = gPaletteFade.targetY;
+                    gPaletteFade.y = val;
+                }
+            }
+
+            return gPaletteFade.active ? PALETTE_FADE_STATUS_ACTIVE : PALETTE_FADE_STATUS_DONE;
         }
 
         paletteOffset = 0;
@@ -787,6 +857,7 @@ static bool32 IsSoftwarePaletteFadeFinishing(void)
             gPaletteFade.active = FALSE;
             gPaletteFade.softwareFadeFinishing = FALSE;
             gPaletteFade.softwareFadeFinishingCounter = 0;
+            gPaletteFade.syncFadeHalves = FALSE;
         }
         else
         {
