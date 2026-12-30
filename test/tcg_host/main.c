@@ -9443,7 +9443,9 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "sTcgUi.cardSlideVOFS = ReadComfyAnimValueSmooth(&gComfyAnims[sTcgUi.cardSlideAnim]);") != NULL
        && strstr(ui, "s16 TcgBattleUi_GetCardSlideVOFS(void)\n{\n    return sTcgUi.cardSlideVOFS;\n}") != NULL
        && strstr(ui, "gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS;") != NULL
-       && strstr(ui, "if (sTcgUi.cardOpen)\n        sprite->y -= sTcgUi.cardSlideVOFS;") != NULL
+       && strstr(ui, "if (sTcgUi.cardOpen)\n        sprite->y -= sTcgUi.cardSlideVOFS;") == NULL
+       && strstr(ui, "sprite->y = y - ((sTcgUi.cardOpen) ? sTcgUi.cardSlideVOFS : 0);") == NULL
+       && strstr(ui, "if (side != B_SIDE_PLAYER)\n        TcgUi_UpdateCardFinger(TRUE);") != NULL
        && strstr(ui, "TcgBattleUi_ConfigureMessageWindow(const u8 *text)") != NULL
        && strstr(ui, "// The message window shares BG0 with the card viewer; never let a notice\n    // print while the card is still scrolling in from the bottom edge.\n    TcgUi_FinishCardSlide();") != NULL
        && strstr(ui, "rectTop = tileTop * 8 + TCG_UI_MSG_INK_TOP - TCG_UI_MSG_UNDERLAY_PAD;") != NULL
@@ -9527,7 +9529,9 @@ static void TestTcgBattleUiV2InHost(void)
 
     Check(strstr(ui, "static void TcgUi_UpdateCardFinger(bool8 snap)") != NULL
        && strstr(ui, "        x = 153;\n        y = 80 + 16 * slot;") != NULL
-       && strstr(ui, "if (moves <= 1)\n            slot = 1;\n        else if (moves == 2)\n            slot = sTcgUi.cardMove + 1;") != NULL
+       && strstr(ui, "if (moves <= 1)\n            slot = 1;\n        else\n            slot = sTcgUi.cardMove;") != NULL
+       && strstr(ui, "u8 slot = (rowCount == 1) ? 1 : i;") != NULL
+       && strstr(ui, "else if (rowCount >= 2 && i < rowCount)\n            rowIndex = i;") != NULL
        && strstr(ui, "static void TcgUi_InitFingerComfyAnims(u8 spriteId)") != NULL
        && strstr(ui, "sprite->data[0] = CreateComfyAnim_Spring(&cfg);\n\n    InitComfyAnimConfig_Spring(&cfg);") != NULL
        && strstr(ui, "sprite->x = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[0]]);\n    if (sprite->data[1] < NUM_COMFY_ANIMS)\n        sprite->y = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[1]]);") != NULL

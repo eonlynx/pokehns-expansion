@@ -503,7 +503,7 @@ static void TcgUi_SetFingerTarget(s16 x, s16 y, bool8 snap)
          || sprite->data[1] >= NUM_COMFY_ANIMS)
         {
             sprite->x = x;
-            sprite->y = y - ((sTcgUi.cardOpen) ? sTcgUi.cardSlideVOFS : 0);
+            sprite->y = y;
         }
         sprite->invisible = !sTcgUi.boardActive && !sTcgUi.cardOpen
             && !sTcgUi.yesNoActive && !sTcgUi.selectionCursorActive;
@@ -519,9 +519,6 @@ static void SpriteCB_TcgUiFinger(struct Sprite *sprite)
         sprite->x = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[0]]);
     if (sprite->data[1] < NUM_COMFY_ANIMS)
         sprite->y = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[1]]);
-    // Move the finger with the card panel while it slides in from the bottom.
-    if (sTcgUi.cardOpen)
-        sprite->y -= sTcgUi.cardSlideVOFS;
 }
 
 bool32 TcgBattleUi_IsShiftedBattle(void)
@@ -1795,12 +1792,10 @@ static void TcgUi_UpdateCardFinger(bool8 snap)
             sTcgUi.cardMove = 0;
         else if (sTcgUi.cardMove >= moves)
             sTcgUi.cardMove = moves - 1;
-        // Same row slots as TcgUi_DrawCard: one move sits in the lower row,
-        // two moves use rows 1..2 and three moves use rows 0..2.
+        // Same row slots as TcgUi_DrawCard: one move sits in the middle row,
+        // two moves use the top two rows (0..1) and three moves use rows 0..2.
         if (moves <= 1)
             slot = 1;
-        else if (moves == 2)
-            slot = sTcgUi.cardMove + 1;
         else
             slot = sTcgUi.cardMove;
         // Match the action buttons' cursor anchor: there the target y is the
@@ -2105,16 +2100,16 @@ static void TcgUi_DrawCard(void)
             sTcgCardTextColors, TEXT_SKIP_DRAW, hpBuf);
     }
 
-    // Move / Ability rows: a single move sits in the lower (reference) row;
-    // two or three rows use the slots above/below it. Cost icons are drawn in
-    // the palette-8 windows, names directly after the costs and damage
-    // right-aligned at x=171.
+    // Move / Ability rows: a single move sits in the middle (reference) row;
+    // two moves use the top two rows (0..1) so they stay vertically centered,
+    // and three rows use slots 0..2. Cost icons are drawn in the palette-8
+    // windows, names directly after the costs and damage right-aligned to x=171.
     for (i = 0; i < rowCount && i < 3; i++)
     {
         const u8 *colors = sTcgCardTextColors;
         u8 nameBuf[32];
         u8 *end;
-        u8 slot = (rowCount == 1) ? 1 : (rowCount == 2 ? i + 1 : i);
+        u8 slot = (rowCount == 1) ? 1 : i;
         // Glyph pixels start 2 px below the row origin; raising the row by
         // 1 px aligns the 10 px caps with the 11 px cost icons (ref: text
         // rows 101..110, icons 100..110 in the single-move slot).
@@ -2174,9 +2169,7 @@ static void TcgUi_DrawCard(void)
 
         if (rowCount == 1 && i == 1)
             rowIndex = 0;
-        else if (rowCount == 2 && i >= 1)
-            rowIndex = i - 1;
-        else if (rowCount >= 3 && i < rowCount)
+        else if (rowCount >= 2 && i < rowCount)
             rowIndex = i;
         if (rowIndex != 0xFF)
             TcgUi_DrawCardCostWindow(TCG_WIN_CARD_COST_1 + i, &rows[rowIndex]);
@@ -2290,7 +2283,11 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot)
     // per-frame flush so all windows land in VRAM in the same VBlank.
     TcgUi_SetCardDimTarget(8);
     TcgBattleUi_UpdateBlend();
-    TcgUi_UpdateCardFinger(TRUE);
+    // The player's board finger stays on screen and glides from its current
+    // target to the final Play button position; only inspect-only rival cards
+    // hide it because they have no action buttons.
+    if (side != B_SIDE_PLAYER)
+        TcgUi_UpdateCardFinger(TRUE);
 }
 
 void TcgBattleUi_CloseCard(void)
