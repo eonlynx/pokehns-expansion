@@ -220,6 +220,7 @@ static EWRAM_DATA struct
     u8 backdropFade;
     u8 yesNoCursor;
     bool8 yesNoActive;
+    bool8 resumeBoardFocus;
 } sTcgUi;
 
 static EWRAM_DATA bool8 sTcgUiStateReady;
@@ -243,6 +244,7 @@ static void TcgUi_EnsureState(void)
     sTcgUi.artCardId = 0;
     sTcgUi.artFrontPic = FALSE;
     sTcgUi.cardDirty = FALSE;
+    sTcgUi.resumeBoardFocus = FALSE;
     sTcgUiStateReady = TRUE;
 }
 
@@ -686,13 +688,17 @@ static void TcgUi_SetDefaultFocus(void)
 void TcgBattleUi_Reset(void)
 {
     TcgUi_EnsureState();
-    if (!sTcgUi.initialized && sTcgUi.fingerSprite == MAX_SPRITES
-     && sTcgUi.handSprite == MAX_SPRITES && sTcgUi.slotSprites[0] == MAX_SPRITES)
-        return;
-    TcgUi_FreeResources();
+    if (sTcgUi.initialized || sTcgUi.fingerSprite != MAX_SPRITES
+     || sTcgUi.handSprite != MAX_SPRITES || sTcgUi.slotSprites[0] != MAX_SPRITES)
+        TcgUi_FreeResources();
     sTcgUi.focusKind = TCG_UI_TARGET_NONE;
     sTcgUi.focusSide = 0;
     sTcgUi.focusSlot = 0;
+    sTcgUi.fingerX = 0;
+    sTcgUi.fingerY = 0;
+    sTcgUi.fingerTargetX = 0;
+    sTcgUi.fingerTargetY = 0;
+    sTcgUi.resumeBoardFocus = FALSE;
     sTcgUi.selectionCursorActive = FALSE;
     sTcgUi.selectionCursorSide = 0;
     sTcgUi.selectionCursorSlot = 0;
@@ -713,8 +719,41 @@ void TcgBattleUi_Reset(void)
     sTcgUi.yesNoCursor = 0;
 }
 
+void TcgBattleUi_ResetForMenu(void)
+{
+    TcgUi_EnsureState();
+    if (sTcgUi.initialized || sTcgUi.fingerSprite != MAX_SPRITES
+     || sTcgUi.handSprite != MAX_SPRITES || sTcgUi.slotSprites[0] != MAX_SPRITES)
+        TcgUi_FreeResources();
+    sTcgUi.boardActive = FALSE;
+    sTcgUi.selectionCursorActive = FALSE;
+    sTcgUi.selectionCursorSide = 0;
+    sTcgUi.selectionCursorSlot = 0;
+    sTcgUi.cardOpen = FALSE;
+    sTcgUi.cardMoveMode = FALSE;
+    sTcgUi.cardDirty = FALSE;
+    sTcgUi.msgUnderlayActive = FALSE;
+    sTcgUi.msgUnderlayBottom = FALSE;
+    sTcgUi.msgRectLeft = 0;
+    sTcgUi.msgRectTop = 0;
+    sTcgUi.msgRectRight = 0;
+    sTcgUi.msgRectBottom = 0;
+    sTcgUi.msgClearPending = FALSE;
+    sTcgUi.msgClearDelay = 0;
+    sTcgUi.yesNoActive = FALSE;
+    sTcgUi.yesNoCursor = 0;
+    // Keep backdropActive/backdropFade, focus and the finger anchors across
+    // the Hand/Deck/Bag reshow. The battle screen is rebuilt from scratch, but
+    // the bench darkening must stay at its current strength (no fade replay)
+    // and OpenBoard must restore the finger on the same target without sliding
+    // in from the freshly-created sprite anchor.
+    sTcgUi.resumeBoardFocus = (sTcgUi.focusKind != TCG_UI_TARGET_NONE);
+}
+
 void TcgBattleUi_OpenBoard(void)
 {
+    bool8 resumeFocus;
+
     if (!TcgBattleUi_IsShiftedBattle())
         return;
     // Returning to the interactive board retires any held message immediately
@@ -723,11 +762,24 @@ void TcgBattleUi_OpenBoard(void)
     TcgUi_EnsureSprites();
     sTcgUi.boardActive = TRUE;
     sTcgUi.selectionCursorActive = FALSE;
-    TcgUi_SetDefaultFocus();
-    // Glide to the board focus instead of snapping: when the card viewer just
-    // closed, the finger must travel smoothly from the card button back to
-    // the field slot rather than teleporting.
-    TcgUi_UpdateFocusFinger(FALSE);
+    resumeFocus = sTcgUi.resumeBoardFocus;
+    sTcgUi.resumeBoardFocus = FALSE;
+    if (resumeFocus)
+    {
+        if (!TcgUi_IsTargetFocusable(sTcgUi.focusKind, sTcgUi.focusSide, sTcgUi.focusSlot))
+            TcgUi_SetDefaultFocus();
+        // Menu reshow: put the finger right back on the preserved target, with
+        // no glide from the sprite creation anchor (120, 80).
+        TcgUi_UpdateFocusFinger(TRUE);
+    }
+    else
+    {
+        TcgUi_SetDefaultFocus();
+        // Glide to the board focus instead of snapping: when the card viewer just
+        // closed, the finger must travel smoothly from the card button back to
+        // the field slot rather than teleporting.
+        TcgUi_UpdateFocusFinger(FALSE);
+    }
     TcgBattleUi_Refresh();
 }
 

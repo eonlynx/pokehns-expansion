@@ -1313,7 +1313,10 @@ void TcgBattle_ResetSpriteRuntimeState(void)
     // ResetSpriteData(), Hide/SetSelection can hide or hijack an unrelated
     // battle sprite (including the Active mon or the wild shortcut icons).
     TcgBenchUi_Reset();
-    TcgBattleUi_Reset();
+    // Menu reshow: rebuild the TCG sprites but keep the bench backdrop and the
+    // board focus/finger position so returning from Hand/Deck/Bag does not
+    // replay the shadow fade or slide the cursor in again.
+    TcgBattleUi_ResetForMenu();
     if (sTcgBenchFeedbackTaskId < NUM_TASKS
      && gTasks[sTcgBenchFeedbackTaskId].isActive
      && gTasks[sTcgBenchFeedbackTaskId].func == Task_TcgBenchFeedback)

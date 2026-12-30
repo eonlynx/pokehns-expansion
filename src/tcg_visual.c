@@ -343,6 +343,23 @@ static void TcgBattlerVisual_ForceVisible(u8 side)
         gSprites[spriteId].invisible = FALSE;
 }
 
+// Hand the blend registers back to the battle style that owns them after a
+// vanilla animation. In TCG the bench/message backdrop owns BLDCNT/BLDY for
+// the whole battle; clearing them before the restore work risks one full frame
+// without bench shadows when the restore crosses VBlank into active display
+// (UpdateBlend would only be buffered for the next VBlank).
+static void TcgAnim_RestoreBlendOwnership(void)
+{
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgBattleUi_IsBattleBackdropActive())
+    {
+        TcgBattleUi_UpdateBlend();
+        return;
+    }
+    SetGpuReg(REG_OFFSET_BLDCNT, 0);
+    SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+    SetGpuReg(REG_OFFSET_BLDY, 0);
+}
+
 void TcgAnim_Reset(void)
 {
     TCG_LOG("[TCG-ANIM] reset count=%d head=%d tail=%d wait=%d active=%d visual=%d sound=%d",
@@ -415,14 +432,13 @@ void TcgAnim_Reset(void)
         }
     }
 
-    SetGpuReg(REG_OFFSET_BLDCNT, 0);
-    SetGpuReg(REG_OFFSET_BLDALPHA, 0);
-    SetGpuReg(REG_OFFSET_BLDY, 0);
+    TcgAnim_RestoreBlendOwnership();
     TcgRestoreAllActiveSprites();
     TcgBench_InvalidateVisualCaches();
     UpdateTcgBenchHealthboxes();
     TcgBattle_EnsureHealthboxPriority();
     TcgUi_RestoreBattlePalettes();
+    TcgBattleUi_UpdateBlend();
 }
 
 static void TcgAnim_ResetForTimeout(void)
@@ -560,9 +576,7 @@ void TcgAnim_RestoreBattleVisuals(void)
     // must not be disabled here. The caller owns the textbox reload and must
     // perform it after the message queue/printers are idle; doing it here was
     // the Attach Energy / Drew Cards softlock regression.
-    SetGpuReg(REG_OFFSET_BLDCNT, 0);
-    SetGpuReg(REG_OFFSET_BLDALPHA, 0);
-    SetGpuReg(REG_OFFSET_BLDY, 0);
+    TcgAnim_RestoreBlendOwnership();
 
     // Never skip restoration on a callback transition: transitions and menus
     // may call this owner while callback2 is already moving between screens.
@@ -589,9 +603,7 @@ void TcgAnim_EnsureActiveVisible(void)
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || TcgMessage_BattleIsEnding())
         return;
 
-    SetGpuReg(REG_OFFSET_BLDCNT, 0);
-    SetGpuReg(REG_OFFSET_BLDALPHA, 0);
-    SetGpuReg(REG_OFFSET_BLDY, 0);
+    TcgAnim_RestoreBlendOwnership();
     TcgRestoreAllActiveSprites();
     TcgBench_InvalidateVisualCaches();
     UpdateTcgBenchHealthboxes();

@@ -678,15 +678,31 @@ void RunStoredCallbackWhenAnimEnds(struct Sprite *sprite)
 
 void DestroyAnimSpriteAndDisableBlend(struct Sprite *sprite)
 {
-    SetGpuReg(REG_OFFSET_BLDCNT, 0);
-    SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        // TCG owns the blend registers for the whole battle; restore the
+        // bench/message darkening instead of clearing BLDCNT to zero.
+        TcgBattleUi_UpdateBlend();
+    }
+    else
+    {
+        SetGpuReg(REG_OFFSET_BLDCNT, 0);
+        SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+    }
     DestroyAnimSprite(sprite);
 }
 
 void DestroyAnimVisualTaskAndDisableBlend(u8 taskId)
 {
-    SetGpuReg(REG_OFFSET_BLDCNT, 0);
-    SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
+        TcgBattleUi_UpdateBlend();
+    }
+    else
+    {
+        SetGpuReg(REG_OFFSET_BLDCNT, 0);
+        SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+    }
     DestroyAnimVisualTask(taskId);
 }
 

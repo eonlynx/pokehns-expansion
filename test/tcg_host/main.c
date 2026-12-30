@@ -9533,7 +9533,7 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(player, "if (TcgBattleUi_IsCardOpen() && TcgBattleUi_GetCardFocusKind() == 0)") != NULL
        && strstr(player, "// B on the attack list returns the pointer to the right-side\n            // action menu; only B there cancels/closes the card.") != NULL
        && strstr(player, "TcgBattleUi_SetCardMoveMode(FALSE);\n            return;\n        }\n        if (!JOY_NEW(A_BUTTON))") != NULL
-       && strstr(ui, "TcgUi_SetDefaultFocus();\n    // Glide to the board focus instead of snapping") != NULL,
+       && strstr(ui, "TcgUi_SetDefaultFocus();\n        // Glide to the board focus instead of snapping") != NULL,
           "B on the attack list returns the pointer to the right-side action menu while B there closes the card, and closing glides the pointer back to the board focus");
 
     Check(strstr(ui, "static void TcgUi_SetMessageWindowBottom(bool8 bottom)") != NULL
@@ -9590,6 +9590,13 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(tcgVisual, "TcgUi_RestoreBattlePalettes();\n    TcgBattleUi_UpdateBlend();") != NULL,
           "TCG palette and blend restore paths reapply the card palette, card viewer palettes and translucent overlay after messages and animations");
 
+    Check(strstr(tcgVisual, "static void TcgAnim_RestoreBlendOwnership(void)") != NULL
+       && strstr(tcgVisual, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && TcgBattleUi_IsBattleBackdropActive())") != NULL
+       && CountSubstring(tcgVisual, "TcgAnim_RestoreBlendOwnership();") == 3
+       && strstr(battleAnimMons, "void DestroyAnimSpriteAndDisableBlend(struct Sprite *sprite)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL
+       && strstr(battleAnimMons, "void DestroyAnimVisualTaskAndDisableBlend(u8 taskId)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL,
+          "TCG animation cleanup keeps the bench backdrop blend instead of clearing BLDCNT, avoiding a one-frame shadow loss at the end of generated Energy animations");
+
     Check(strstr(battleIntro, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        gTcgBattleState.introSlideDone = TRUE;\n        // The intro slide owned the hardware windows while it ran.") != NULL
        && strstr(battleIntro, "TcgBattleUi_ActivateBattleBackdrop();\n        TcgBattleUi_UpdateBlend();") != NULL
        && strstr(battleIntro, "gBattle_WIN0H = 0;\n        gBattle_WIN0V = 0;\n        gBattle_WIN1H = 0;\n        gBattle_WIN1V = 0;\n        // Re-arm the arena/bench brightness split") != NULL
@@ -9598,11 +9605,18 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "if (!sTcgUi.backdropActive)\n        return;") != NULL
        && strstr(ui, "TcgBattleUi_ActivateBattleBackdrop();\n    // A new message replaces the held one directly; never let the deferred\n    // clear erase it afterwards.") != NULL
        && strstr(battleIntro, "TcgBattleUi_ActivateBattleBackdrop();\n        TcgBattleUi_UpdateBlend();") != NULL
-       && strstr(reshow, "TcgBattle_ResetSpriteRuntimeState();\n        // Returning from a menu resets the TCG UI state; the battle backdrop\n        // is already active and must take the window/blend registers again.\n        TcgBattleUi_ActivateBattleBackdrop();") != NULL
+       && strstr(reshow, "TcgBattle_ResetSpriteRuntimeState();\n        // Returning from a menu rebuilds the TCG sprites while preserving the\n        // backdrop fade and board focus; re-arm the window/blend registers.\n        TcgBattleUi_ActivateBattleBackdrop();") != NULL
        && strstr(battleMain, "TcgBattleUi_UpdateBlend();\n    }\n    LoadOam();") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT)\n            | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);") != NULL
-       && strstr(battleBg, "| ((gBattleTypeFlags & BATTLE_TYPE_TCG) ? DISPCNT_WIN1_ON : 0));") != NULL,
-          "TCG owns the VBlank arena/bench/message mask and darkening for the whole battle (including animations), re-arms BLDCNT and enables WIN1 so ONLY the bench bands and message box darken while the arena stays bright");
+       && strstr(battleBg, "| ((gBattleTypeFlags & BATTLE_TYPE_TCG) ? DISPCNT_WIN1_ON : 0));") != NULL
+       && strstr(battleInterface, "TcgBattleUi_ResetForMenu();") != NULL
+       && strstr(ui, "void TcgBattleUi_ResetForMenu(void)") != NULL
+       && strstr(ui, "sTcgUi.resumeBoardFocus = (sTcgUi.focusKind != TCG_UI_TARGET_NONE);") != NULL
+       && strstr(ui, "resumeFocus = sTcgUi.resumeBoardFocus;") != NULL
+       && strstr(ui, "TcgUi_UpdateFocusFinger(TRUE);") != NULL
+       && strstr(ui, "sTcgUi.backdropActive = FALSE;\n    sTcgUi.backdropFade = 0;") != NULL
+       && strstr(ui, "// Keep backdropActive/backdropFade, focus and the finger anchors across") != NULL,
+          "TCG owns the VBlank arena/bench/message mask and darkening for the whole battle (including animations), re-arms BLDCNT and enables WIN1 so ONLY the bench bands and message box darken while the arena stays bright; menu reshow preserves the backdrop fade and finger focus instead of replaying them");
 
     Check(strstr(ui, "static void TcgUi_HideCardWindow(u32 windowId)\n{\n    // Only mark the window pixels as absent") != NULL
        && strstr(ui, "static void TcgUi_ResetCardCostWidths(void)") != NULL
@@ -9633,7 +9647,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "TcgUi_SetFingerTarget(DISPLAY_WIDTH + 8, 68, TRUE);") != NULL
        && strstr(ui, "TcgUi_SetFingerTarget(218, sTcgUi.yesNoCursor ? 88 : 68, FALSE);") != NULL
        && strstr(ui, "sTcgUi.selectionCursorActive = FALSE;\n    sTcgUi.selectionCursorSide = 0;\n    sTcgUi.selectionCursorSlot = 0;") != NULL
-       && strstr(ui, "sTcgUi.boardActive = TRUE;\n    sTcgUi.selectionCursorActive = FALSE;\n    TcgUi_SetDefaultFocus();") != NULL
+       && strstr(ui, "sTcgUi.boardActive = TRUE;\n    sTcgUi.selectionCursorActive = FALSE;\n    resumeFocus = sTcgUi.resumeBoardFocus;") != NULL
        && strstr(player, "TcgBattleUi_HideSelectionCursor();\n    sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;") != NULL,
           "TCG Yes/No prompts with no prior on-screen cursor slide the finger in from the right (wild confirm), while prompts opened from an existing cursor (Play/Attach/Retreat, END TURN, field selection) glide from its current position to Yes; moving Yes/No and hiding finished field selections stay intact");
 }
