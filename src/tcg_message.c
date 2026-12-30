@@ -458,6 +458,9 @@ void TcgUi_RestoreBattlePalettes(void)
     {
         TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
         TcgBattleUi_RestoreCardViewerPalettes();
+        // Restoring the battle textbox/window/cursor palettes while the card
+        // viewer is open must not lift that board dim for a frame.
+        TcgBattleUi_ReapplyCardDimToPalette(0, PLTT_SIZE);
     }
 }
 

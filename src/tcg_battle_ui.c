@@ -9,6 +9,7 @@
 #include "battle_interface.h"
 #include "sprite.h"
 #include "palette.h"
+#include "util.h"
 #include "window.h"
 #include "text.h"
 #include "bg.h"
@@ -310,6 +311,7 @@ static EWRAM_DATA struct
     u8 cardDim;
     u8 cardDimTarget;
     u8 cardDimTimer;
+    u8 cardDimApplied;
     bool8 cardDimActive;
     u8 cardSide;
     u8 cardSlot;
@@ -336,6 +338,8 @@ static EWRAM_DATA struct
     u8 cardSnapshotSheets;
     bool8 cardScrollRaised;
     bool8 cardScrollCommit;
+    bool8 cardTilemapPending;
+    bool8 cardSnapshotDestroyPending;
     s16 cardScrollAnim;
     u8 selectionCursorActive;
     u8 selectionCursorSide;
@@ -440,6 +444,8 @@ static void TcgUi_EnsureState(void)
     sTcgUi.cardSnapshotSheets = 0;
     sTcgUi.cardScrollRaised = FALSE;
     sTcgUi.cardScrollCommit = FALSE;
+    sTcgUi.cardTilemapPending = FALSE;
+    sTcgUi.cardSnapshotDestroyPending = FALSE;
     sTcgUi.cardScrollAnim = 0;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
@@ -448,6 +454,7 @@ static void TcgUi_EnsureState(void)
     sTcgUi.cardDim = 0;
     sTcgUi.cardDimTarget = 0;
     sTcgUi.cardDimTimer = 0;
+    sTcgUi.cardDimApplied = 0;
     sTcgUi.cardDimActive = FALSE;
     sTcgUi.resumeBoardFocus = FALSE;
     sTcgUi.restoreCardFocusPending = FALSE;
@@ -990,6 +997,8 @@ void TcgBattleUi_Reset(void)
     sTcgUi.cardSnapshotSheets = 0;
     sTcgUi.cardScrollRaised = FALSE;
     sTcgUi.cardScrollCommit = FALSE;
+    sTcgUi.cardTilemapPending = FALSE;
+    sTcgUi.cardSnapshotDestroyPending = FALSE;
     sTcgUi.cardScrollAnim = 0;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
@@ -998,6 +1007,7 @@ void TcgBattleUi_Reset(void)
     sTcgUi.cardDim = 0;
     sTcgUi.cardDimTarget = 0;
     sTcgUi.cardDimTimer = 0;
+    sTcgUi.cardDimApplied = 0;
     sTcgUi.cardDimActive = FALSE;
     sTcgUi.msgUnderlayActive = FALSE;
     sTcgUi.msgUnderlayBottom = FALSE;
@@ -1050,6 +1060,8 @@ void TcgBattleUi_ResetForMenu(void)
     sTcgUi.cardSnapshotSheets = 0;
     sTcgUi.cardScrollRaised = FALSE;
     sTcgUi.cardScrollCommit = FALSE;
+    sTcgUi.cardTilemapPending = FALSE;
+    sTcgUi.cardSnapshotDestroyPending = FALSE;
     sTcgUi.cardScrollAnim = 0;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
@@ -1058,6 +1070,7 @@ void TcgBattleUi_ResetForMenu(void)
     sTcgUi.cardDim = 0;
     sTcgUi.cardDimTarget = 0;
     sTcgUi.cardDimTimer = 0;
+    sTcgUi.cardDimApplied = 0;
     sTcgUi.cardDimActive = FALSE;
     sTcgUi.msgUnderlayActive = FALSE;
     sTcgUi.msgUnderlayBottom = FALSE;
@@ -1491,6 +1504,7 @@ static void TcgUi_UpdateCardFinger(bool8 snap);
 static void TcgUi_ClearMoveInfoWindow(void);
 static void TcgUi_PrepareMoveInfoWindow(void);
 static void TcgUi_DrawCardMoveInfoWindow(void);
+static void TcgUi_FinishCardRaiseLayout(bool8 up);
 
 static void TcgUi_MarkCardDirty(void)
 {
@@ -2460,6 +2474,7 @@ static void TcgUi_DestroyActionSnapshots(void)
 {
     u8 i;
 
+    sTcgUi.cardSnapshotDestroyPending = FALSE;
     for (i = 0; i < sTcgUi.cardSnapshotCount && i < 6; i++)
     {
         u8 id = sTcgUi.cardSnapSprites[i];
@@ -2569,15 +2584,18 @@ static void TcgUi_FinishCardRaiseAnimation(void)
 {
     bool8 up = (sTcgUi.cardRaiseTo > 0);
 
-    TcgUi_DestroyActionSnapshots();
+    // Keep the action snapshots alive for one more frame: the fixed BG0
+    // buttons only return with the deferred tilemap upload, so removing the
+    // OBJ copies before that upload lands would leave one empty frame.
+    if (sTcgUi.cardSnapshotCount != 0 || sTcgUi.cardSnapshotSheets != 0)
+        sTcgUi.cardSnapshotDestroyPending = TRUE;
     sTcgUi.cardRaiseAnimating = FALSE;
     sTcgUi.cardRaiseAnim = up ? TCG_UI_CARD_RAISE_PX : 0;
     sTcgUi.cardRaiseUp = up;
     sTcgUi.cardRaiseFrame = 0;
     if (sTcgUi.cardOpen)
     {
-        sTcgUi.cardDirty = FALSE;
-        TcgUi_DrawCard();
+        TcgUi_FinishCardRaiseLayout(up);
         TcgUi_UpdateCardFinger(TRUE);
     }
 }
@@ -2585,7 +2603,11 @@ static void TcgUi_FinishCardRaiseAnimation(void)
 static void TcgUi_TickCardRaise(void)
 {
     if (!sTcgUi.cardRaiseAnimating)
+    {
+        if (sTcgUi.cardSnapshotDestroyPending)
+            TcgUi_DestroyActionSnapshots();
         return;
+    }
     sTcgUi.cardRaiseFrame++;
     if (sTcgUi.cardRaiseFrame >= TCG_UI_CARD_RAISE_FRAMES)
     {
@@ -2647,12 +2669,34 @@ static void TcgUi_TickCardDim(void)
         return;
     sTcgUi.cardDimTimer = 0;
     BlendPalettes(TcgUi_CardDimMask(), sTcgUi.cardDim, RGB_BLACK);
+    sTcgUi.cardDimApplied = sTcgUi.cardDim;
     if (sTcgUi.cardDim == sTcgUi.cardDimTarget)
         sTcgUi.cardDimActive = FALSE;
     else if (sTcgUi.cardDim < sTcgUi.cardDimTarget)
         sTcgUi.cardDim++;
     else
         sTcgUi.cardDim--;
+}
+
+void TcgBattleUi_ReapplyCardDimToPalette(u32 paletteOffset, u32 size)
+{
+    u32 firstPal, endPal, mask, i;
+
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || sTcgClassicCaptureEpilogue)
+        return;
+    if (!sTcgUi.cardOpen && !sTcgUi.cardClosing)
+        return;
+    if (sTcgUi.cardDimApplied == 0)
+        return;
+
+    firstPal = paletteOffset / 16;
+    endPal = (paletteOffset + size / 2 + 15) / 16;
+    mask = TcgUi_CardDimMask();
+    for (i = firstPal; i < endPal && i < 32; i++)
+    {
+        if (mask & (1u << i))
+            BlendPalette(i * 16, 16, sTcgUi.cardDimApplied, RGB_BLACK);
+    }
 }
 
 static void TcgUi_FillRoundedWindow(u32 winId, u8 color, s16 x, s16 y, s16 w, s16 h, u8 r)
@@ -2692,6 +2736,14 @@ static void TcgUi_QueueCardTilemapCommit(void)
     CopyBgTilemapBufferToVram(0);
     sTcgUi.cardScrollCommit = TRUE;
     REG_IME = ime;
+}
+
+void TcgBattleUi_FlushCardTilemap(void)
+{
+    if (!sTcgUi.cardTilemapPending)
+        return;
+    sTcgUi.cardTilemapPending = FALSE;
+    TcgUi_QueueCardTilemapCommit();
 }
 
 static void TcgUi_ResetCardCostWidths(void)
@@ -2749,7 +2801,7 @@ static void TcgUi_ClearCardWindows(void)
         TcgUi_HideCardWindow(TCG_WIN_CARD_COST_1 + i);
         TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);
     }
-    TcgUi_QueueCardTilemapCommit();
+    sTcgUi.cardTilemapPending = TRUE;
 }
 
 static void TcgUi_FinishCardCloseAnimation(void)
@@ -2767,6 +2819,7 @@ static void TcgUi_FinishCardCloseAnimation(void)
     sTcgUi.cardDim = 0;
     TcgUi_SetCardDimTarget(0);
     CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);
+    sTcgUi.cardDimApplied = 0;
     TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
     TcgBattleUi_LoadCardPalette();
     TcgBattleUi_UpdateBlend();
@@ -3290,7 +3343,101 @@ static void TcgUi_DrawCard(void)
 
     // One tilemap upload per draw, queued after every window's tile graphics,
     // so all of the card's tiles and its tilemap land in the same VBlank.
-    TcgUi_QueueCardTilemapCommit();
+    // The map queue itself is deferred until BuildOamBuffer has rebuilt the
+    // OAM buffer for the same frame (see TcgBattleUi_FlushCardTilemap).
+    sTcgUi.cardTilemapPending = TRUE;
+}
+
+static void TcgUi_FinishCardRaiseLayout(bool8 up)
+{
+    const struct TcgCardInfo *info = TcgUi_CardInfo();
+    struct TcgCardRow rows[3];
+    u8 rowCount = TcgUi_BuildCardRows(info, rows);
+    u32 panel = TCG_WIN_CARD_PANEL;
+    u8 i;
+
+    sTcgUi.cardDirty = FALSE;
+    if (up)
+    {
+        // Opening: the raised layout was already drawn when the slide began;
+        // just re-seat the fixed BG0 action buttons and draw the Move Info
+        // description. Redrawing the whole card here overran VBlank and made
+        // the last rise step stutter.
+        for (i = 0; i < sTcgUi.cardActionCount && i < 3; i++)
+        {
+            u32 winId = TCG_WIN_CARD_ACTION_1 + i;
+            gWindows[winId].window.tilemapTop = 7 + 2 * i;
+            PutWindowTilemap(winId);
+        }
+        TcgUi_DrawCardMoveInfoWindow();
+    }
+    else
+    {
+        // Closing: the card tile graphics are still valid; only move the
+        // windows back down one tile and re-seat the BG0 action buttons.
+        TcgUi_HideCardWindow(panel);
+        TcgUi_HideCardWindow(TCG_WIN_CARD_WEAK);
+        TcgUi_HideCardWindow(TCG_WIN_CARD_RETREAT);
+        TcgUi_HideCardWindow(TCG_WIN_CARD_HINT);
+        for (i = 0; i < 3; i++)
+        {
+            TcgUi_HideCardWindow(TCG_WIN_CARD_COST_1 + i);
+            TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);
+        }
+        gWindows[panel].window.tilemapTop = 1;
+        gWindows[TCG_WIN_CARD_WEAK].window.tilemapTop = 16;
+        gWindows[TCG_WIN_CARD_RETREAT].window.tilemapTop = 16;
+        gWindows[TCG_WIN_CARD_HINT].window.tilemapTop = TCG_UI_CARD_HINT_TOP;
+        TcgUi_SetCardCostRows(rowCount);
+        PutWindowTilemap(panel);
+        for (i = 0; i < 3; i++)
+        {
+            u8 rowIndex = 0xFF;
+
+            if (rowCount == 1 && i == 1)
+                rowIndex = 0;
+            else if (rowCount >= 2 && i < rowCount)
+                rowIndex = i;
+            if (rowIndex != 0xFF)
+                PutWindowTilemap(TCG_WIN_CARD_COST_1 + i);
+        }
+        if (info != NULL && !TcgCard_IsTrainerLike(info)
+         && info->weaknessType < NUM_ENERGY_TYPES)
+            PutWindowTilemap(TCG_WIN_CARD_WEAK);
+        if (info != NULL && !TcgCard_IsTrainerLike(info) && info->retreatCost > 0)
+            PutWindowTilemap(TCG_WIN_CARD_RETREAT);
+        if (sTcgUi.cardFocusKind == 1 && TcgBattleUi_GetCardMoveCount() > 0)
+            PutWindowTilemap(TCG_WIN_CARD_HINT);
+        // Focus can move to the action column (for example Right closes Move
+        // Info), so refresh the small action-button tile data for the current
+        // selection before re-seating them in the map.
+        for (i = 0; i < sTcgUi.cardActionCount && i < 3; i++)
+        {
+            u32 winId = TCG_WIN_CARD_ACTION_1 + i;
+            const u8 *label;
+            const u8 *colors = sTcgCardButtonText;
+            u8 selected = (sTcgUi.cardFocusKind == 0 && sTcgUi.cardAction == i);
+            u8 enabled = (sTcgUi.cardActionEnabledMask & (1u << i)) != 0;
+
+            gWindows[winId].window.tilemapTop = 7 + 2 * i;
+            TcgUi_CardActionString(i, &label);
+            if (!enabled)
+                colors = sTcgCardButtonDisabled;
+            else if (selected)
+                colors = sTcgCardButtonSelected;
+            FillWindowPixelBuffer(winId, PIXEL_FILL(0));
+            TcgUi_FillRoundedWindow(winId, 6, 0, 0, 48, 16, 2);
+            TcgUi_FillRoundedWindow(winId, enabled ? 7 : 5, 1, 1, 46, 14, 1);
+            AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW,
+                (48 - GetStringWidth(FONT_SMALL_NARROW, label, 0)) / 2, 1, 0, 0,
+                colors, TEXT_SKIP_DRAW, label);
+            PutWindowTilemap(winId);
+            CopyWindowToVram(winId, COPYWIN_GFX);
+        }
+    }
+    if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
+        gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
+    sTcgUi.cardTilemapPending = TRUE;
 }
 
 void TcgBattleUi_OpenCard(u8 side, u8 slot)
@@ -3368,6 +3515,7 @@ void TcgBattleUi_CloseCard(void)
     sTcgUi.cardDim = 0;
     TcgUi_SetCardDimTarget(0);
     CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);
+    sTcgUi.cardDimApplied = 0;
     TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
     TcgBattleUi_LoadCardPalette();
     TcgBattleUi_UpdateBlend();

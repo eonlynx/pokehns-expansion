@@ -4,6 +4,7 @@
 #include "palette.h"
 #include "constants/rgb.h"
 #include "constants/battle.h"
+#include "tcg_battle_ui.h"
 
 // The original BG cursor tiles use index 1 as their white background, index 9
 // as the dark arrow and indices 7/10 for the drop shadow.
@@ -22,7 +23,10 @@ static const u16 sTcgCursorPalette[16] =
 void TcgCursor_LoadPalette(void)
 {
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+    {
         LoadPalette(sTcgCursorPalette, BG_PLTT_ID(TCG_CURSOR_PALETTE), PLTT_SIZE_4BPP);
+        TcgBattleUi_ReapplyCardDimToPalette(BG_PLTT_ID(TCG_CURSOR_PALETTE), PLTT_SIZE_4BPP);
+    }
 }
 
 u8 TcgCursor_GetPalette(void)

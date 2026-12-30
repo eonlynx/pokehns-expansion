@@ -816,6 +816,11 @@ void BattleLoadMonSpriteGfx(struct Pokemon *mon, enum BattlerId battler)
         BlendPalette(paletteOffset, 16, 8, GetTeraTypeRGB(GetBattlerTeraType(battler)));
         CpuCopy32(gPlttBufferFaded + paletteOffset, gPlttBufferUnfaded + paletteOffset, PLTT_SIZEOF(16));
     }
+
+    // Delayed settle/attach tasks can reload a battler palette while the card
+    // viewer is dimming the board; restore the card shadow on the new palette
+    // immediately so the Active does not flash bright for a frame.
+    TcgBattleUi_ReapplyCardDimToPalette(paletteOffset, PLTT_SIZE_4BPP);
 }
 
 void BattleGfxSfxDummy2(u16 species)
@@ -1233,6 +1238,7 @@ void HandleSpeciesGfxDataChange(enum BattlerId battlerAtk, enum BattlerId battle
         CpuCopy32(gPlttBufferFaded + paletteOffset, gPlttBufferUnfaded + paletteOffset, PLTT_SIZEOF(16));
     }
 
+    TcgBattleUi_ReapplyCardDimToPalette(paletteOffset, PLTT_SIZE_4BPP);
     gSprites[gBattlerSpriteIds[battlerAtk]].y = GetBattlerSpriteDefault_Y(battlerAtk);
     StartSpriteAnim(&gSprites[gBattlerSpriteIds[battlerAtk]], 0);
 }
@@ -1263,6 +1269,7 @@ void BattleLoadSubstituteOrMonSpriteGfx(enum BattlerId battler, bool8 loadMonSpr
 
         palOffset = OBJ_PLTT_ID(battler);
         LoadPalette(gBattleAnimSpritePal_Substitute, palOffset, PLTT_SIZE_4BPP);
+        TcgBattleUi_ReapplyCardDimToPalette(palOffset, PLTT_SIZE_4BPP);
     }
     else
     {
@@ -1726,6 +1733,7 @@ void DecompressGhostFrontPic(u32 battler)
     DecompressDataWithHeaderWram(gGhostFrontPic, gMonSpritesGfxPtr->spritesGfx[position]);
     palOffset = OBJ_PLTT_ID(battler);
     LoadPalette(gGhostPalette, palOffset, PLTT_SIZE_4BPP);
+    TcgBattleUi_ReapplyCardDimToPalette(palOffset, PLTT_SIZE_4BPP);
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG)
      || (!TcgBattleUi_IsCardOpen() && !TcgBattleUi_IsCardClosing()))
         LoadPalette(gGhostPalette, BG_PLTT_ID(8) + BG_PLTT_ID(battler), PLTT_SIZE_4BPP);

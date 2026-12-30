@@ -2806,7 +2806,7 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
            && strstr(cardIcons, "palNum = TcgCardIcon_GetSharedItemPalette();\n        if (palNum == 0xFF)\n        {\n            DestroySprite(&gSprites[spriteId]);\n            return MAX_SPRITES;\n        }") != NULL
            && strstr(cardIcons, "if (IndexOfSpritePaletteTag(POKE_ICON_BASE_PAL_TAG + gSpeciesInfo[species].iconPalIndex) == 0xFF)\n        {\n            FreeAndDestroyMonIconSprite(&gSprites[spriteId]);\n            return MAX_SPRITES;\n        }") != NULL,
               "card icon sprites fail closed on palette and icon-palette exhaustion");
-        Check(strstr(cursor, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        LoadPalette(sTcgCursorPalette, BG_PLTT_ID(TCG_CURSOR_PALETTE), PLTT_SIZE_4BPP);") != NULL
+        Check(strstr(cursor, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        LoadPalette(sTcgCursorPalette, BG_PLTT_ID(TCG_CURSOR_PALETTE), PLTT_SIZE_4BPP);\n        TcgBattleUi_ReapplyCardDimToPalette(BG_PLTT_ID(TCG_CURSOR_PALETTE), PLTT_SIZE_4BPP);\n    }") != NULL
            && strstr(cursor, "return TCG_CURSOR_PALETTE;") != NULL
            && strstr(cursor, "return 0x11;") != NULL,
               "TCG cursor palette is loaded and selected only behind the TCG battle flag");
@@ -9570,7 +9570,13 @@ static void TestTcgBattleUiV2InHost(void)
           "TCG finger cursor sheet is loaded, bench labels show hp/maxHp inside the card HP area and wild item art is centered in the icon panel");
 
     Check(strstr(ui, "static u32 TcgUi_CardDimMask(void)") != NULL
-       && strstr(ui, "static void TcgUi_TickCardDim(void)\n{\n    if (!sTcgUi.cardDimActive)\n        return;\n    if (++sTcgUi.cardDimTimer <= 4)\n        return;\n    sTcgUi.cardDimTimer = 0;\n    BlendPalettes(TcgUi_CardDimMask(), sTcgUi.cardDim, RGB_BLACK);") != NULL
+       && strstr(ui, "static void TcgUi_TickCardDim(void)\n{\n    if (!sTcgUi.cardDimActive)\n        return;\n    if (++sTcgUi.cardDimTimer <= 4)\n        return;\n    sTcgUi.cardDimTimer = 0;\n    BlendPalettes(TcgUi_CardDimMask(), sTcgUi.cardDim, RGB_BLACK);\n    sTcgUi.cardDimApplied = sTcgUi.cardDim;") != NULL
+       && strstr(ui, "void TcgBattleUi_ReapplyCardDimToPalette(u32 paletteOffset, u32 size)\n{\n    u32 firstPal, endPal, mask, i;") != NULL
+       && strstr(ui, "if (mask & (1u << i))\n            BlendPalette(i * 16, 16, sTcgUi.cardDimApplied, RGB_BLACK);") != NULL
+       && strstr(uiHeader, "void TcgBattleUi_ReapplyCardDimToPalette(u32 paletteOffset, u32 size);") != NULL
+       && strstr(battleGfxSfx, "TcgBattleUi_ReapplyCardDimToPalette(paletteOffset, PLTT_SIZE_4BPP);") != NULL
+       && strstr(battleGfxSfx, "LoadPalette(gGhostPalette, palOffset, PLTT_SIZE_4BPP);\n    TcgBattleUi_ReapplyCardDimToPalette(palOffset, PLTT_SIZE_4BPP);") != NULL
+       && strstr(tcgMessage, "TcgBattleUi_RestoreCardViewerPalettes();\n        // Restoring the battle textbox/window/cursor palettes while the card\n        // viewer is open must not lift that board dim for a frame.\n        TcgBattleUi_ReapplyCardDimToPalette(0, PLTT_SIZE);") != NULL
        && strstr(ui, "TcgUi_SetCardDimTarget(8);") != NULL
        && strstr(ui, "sTcgUi.cardDim = 0;\n    TcgUi_SetCardDimTarget(0);\n    CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);") != NULL
        && strstr(player, "TcgBattleUi_CloseCard();\n    AttachTurnEnergyToSlot(B_SIDE_PLAYER, slot);\n    TcgEnergy_PlayAttachAnimation(B_SIDE_PLAYER, slot,") != NULL
@@ -9839,8 +9845,10 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "                PutWindowTilemap(winId);\n                CopyWindowToVram(winId, COPYWIN_GFX);") != NULL
        && strstr(ui, "static void TcgUi_QueueCardTilemapCommit(void)\n{\n    u16 ime = REG_IME;") != NULL
        && strstr(ui, "REG_IME = 0;\n    CopyBgTilemapBufferToVram(0);\n    sTcgUi.cardScrollCommit = TRUE;\n    REG_IME = ime;") != NULL
-       && strstr(ui, "    TcgUi_QueueCardTilemapCommit();\n}\n\nvoid TcgBattleUi_OpenCard(u8 side, u8 slot)") != NULL
-       && strstr(ui, "    TcgUi_QueueCardTilemapCommit();\n}\n\nstatic void TcgUi_FinishCardCloseAnimation(void)") != NULL
+       && strstr(ui, "void TcgBattleUi_FlushCardTilemap(void)\n{\n    if (!sTcgUi.cardTilemapPending)\n        return;\n    sTcgUi.cardTilemapPending = FALSE;\n    TcgUi_QueueCardTilemapCommit();\n}") != NULL
+       && strstr(battleMain, "BuildOamBuffer();\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleUi_FlushCardTilemap();\n    RunTextPrinters();") != NULL
+       && strstr(ui, "    sTcgUi.cardTilemapPending = TRUE;\n}\n\nstatic void TcgUi_FinishCardRaiseLayout(bool8 up)") != NULL
+       && strstr(ui, "    sTcgUi.cardTilemapPending = TRUE;\n}\n\nstatic void TcgUi_FinishCardCloseAnimation(void)") != NULL
        && strstr(ui, "for (u8 i = 0; i < 3; i++)\n            TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);") != NULL
        && strstr(ui, "    ClearWindowTilemap(B_WIN_YESNO);\n    CopyWindowToVram(B_WIN_YESNO, COPYWIN_GFX);\n    if (sTcgUi.cardOpen)\n        TcgUi_DrawCard();") != NULL
        && strstr(ui, "    ClearWindowTilemap(B_WIN_MSG);\n    if (sTcgUi.cardOpen)\n        TcgUi_ResetMessageWindowBottomGeometry();\n    TcgBattleUi_UpdateBlend();\n    if (sTcgUi.cardOpen)\n        TcgUi_DrawCard();\n    else\n        CopyBgTilemapBufferToVram(0);") != NULL,
@@ -9924,7 +9932,13 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "leftId = CreateSprite(&tpl, 200, 64 + 16 * i, 1);") != NULL
        && strstr(ui, "rightId = CreateSprite(&tpl, 224, 64 + 16 * i, 1);") != NULL
        && strstr(ui, "gSprites[rightId].oam.tileNum += 8;") != NULL
-       && strstr(ui, "static void TcgUi_TickCardRaise(void)\n{\n    if (!sTcgUi.cardRaiseAnimating)\n        return;") != NULL
+       && strstr(ui, "static void TcgUi_TickCardRaise(void)\n{\n    if (!sTcgUi.cardRaiseAnimating)\n    {\n        if (sTcgUi.cardSnapshotDestroyPending)\n            TcgUi_DestroyActionSnapshots();\n        return;\n    }") != NULL
+       && strstr(ui, "if (sTcgUi.cardSnapshotCount != 0 || sTcgUi.cardSnapshotSheets != 0)\n        sTcgUi.cardSnapshotDestroyPending = TRUE;") != NULL
+       && strstr(ui, "static void TcgUi_FinishCardRaiseLayout(bool8 up)") != NULL
+       && strstr(ui, "// Opening: the raised layout was already drawn when the slide began;\n        // just re-seat the fixed BG0 action buttons and draw the Move Info\n        // description. Redrawing the whole card here overran VBlank and made\n        // the last rise step stutter.") != NULL
+       && strstr(ui, "// Closing: the card tile graphics are still valid; only move the\n        // windows back down one tile and re-seat the BG0 action buttons.") != NULL
+       && strstr(ui, "// Focus can move to the action column (for example Right closes Move\n        // Info), so refresh the small action-button tile data for the current\n        // selection before re-seating them in the map.") != NULL
+       && strstr(ui, "    sTcgUi.cardTilemapPending = TRUE;\n}\n\nvoid TcgBattleUi_OpenCard(u8 side, u8 slot)") != NULL
        && strstr(ui, "TcgUi_TickCardRaise();\n    TcgUi_TickCardDim();") != NULL
        && strstr(ui, "static void TcgUi_FinishCardRaiseAnimation(void)") != NULL
        && strstr(ui, "static void TcgUi_CancelCardRaiseState(void)") != NULL
@@ -9932,7 +9946,6 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "if (!sTcgUi.cardRaiseAnimating)\n    {\n        for (i = 0; i < 3; i++)") != NULL
        && strstr(ui, "if (sTcgUi.cardScrollCommit)\n    {\n        sTcgUi.cardScrollCommit = FALSE;\n        sTcgUi.cardScrollRaised = sTcgUi.cardRaiseUp;\n        sTcgUi.cardScrollAnim = sTcgUi.cardRaiseAnim;\n    }") != NULL
        && strstr(ui, "else if (sTcgUi.cardScrollRaised && sTcgUi.cardRaiseUp\n          && sTcgUi.cardRaiseAnimating)\n    {\n        sTcgUi.cardScrollAnim = sTcgUi.cardRaiseAnim;\n    }\n    if (sTcgUi.cardScrollRaised)\n        vofs += sTcgUi.cardScrollAnim - TCG_UI_CARD_RAISE_PX;") != NULL
-       && strstr(ui, "    TcgUi_QueueCardTilemapCommit();\n}\n\nvoid TcgBattleUi_OpenCard(u8 side, u8 slot)") != NULL
        && strstr(ui, "bool32 TcgBattleUi_IsCardRaiseAnimating(void)\n{\n    return sTcgUi.cardOpen && sTcgUi.cardRaiseAnimating;\n}") != NULL
        && strstr(player, "if (TcgBattleUi_IsCardRaiseAnimating())\n        return;") != NULL
        && strstr(ui, "mask &= ~(1u << 0);") != NULL

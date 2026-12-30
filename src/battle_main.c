@@ -1937,6 +1937,8 @@ void BattleMainCB2(void)
 {
     AnimateSprites();
     BuildOamBuffer();
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        TcgBattleUi_FlushCardTilemap();
     RunTextPrinters();
     UpdatePaletteFade();
     RunTasks();
