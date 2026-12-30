@@ -635,7 +635,10 @@ s16 TcgBattleUi_GetBenchSlotCenterX(u8 side, u8 slot)
     }
     if (Tcg_IsWildBattle())
     {
-        static const s16 sWild[2] = {78, 160};
+        // BAG and RUN stay 70 px apart (the original 6 px gap between their
+        // 64 px slots); shifting both right leaves equal 24 px gaps from the
+        // ball menu to BAG and from RUN to END TURN.
+        static const s16 sWild[2] = {84, 154};
         if (slot <= 2)
             return sWild[slot - 1];
         return 205;

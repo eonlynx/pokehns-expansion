@@ -9393,7 +9393,7 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(battleInterface, "if (IsDoubleBattle() || (gBattleTypeFlags & BATTLE_TYPE_SAFARI))\n        return;") != NULL
        && strstr(battleInterface, "if (TcgBattleUi_IsShiftedBattle())\n    {\n        for (u8 side = 0; side < NUM_BATTLE_SIDES; side++)") != NULL
        && strstr(ui, "(side == B_SIDE_OPPONENT && Tcg_IsWildBattle() && slot > 2)") != NULL
-       && strstr(ui, "if (Tcg_IsWildBattle())\n    {\n        static const s16 sWild[2] = {78, 160};") != NULL
+       && strstr(ui, "if (Tcg_IsWildBattle())\n    {\n        // BAG and RUN stay 70 px apart (the original 6 px gap between their\n        // 64 px slots); shifting both right leaves equal 24 px gaps from the\n        // ball menu to BAG and from RUN to END TURN.\n        static const s16 sWild[2] = {84, 154};") != NULL
        && strstr(battleInterface, "for (u8 i = 0; i < 2; i++)\n        UpdateTcgWildShortcutIcons") == NULL
        && strstr(battleInterface, "static const u8 sTcgWildShortcutBagText[] = _(\"BAG\");") != NULL
        && strstr(battleInterface, "static const u8 sTcgWildShortcutRunText[] = _(\"RUN\");") != NULL
