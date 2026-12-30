@@ -9427,6 +9427,12 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "tileTop = sTcgUi.msgUnderlayBottom ? 18 : 7;") != NULL
        && strstr(ui, "rectLeft = 0;") != NULL
        && strstr(ui, "rectRight = tileLeft * 8 + textWidth + (hasPrompt ? 8 : 0) + TCG_UI_MSG_UNDERLAY_PAD;") != NULL
+       && strstr(ui, "tileLeft = sTcgUi.msgUnderlayBottom ? 0 : 1;") != NULL
+       && strstr(ui, "if (sTcgUi.msgUnderlayBottom)\n        width = 30;") != NULL
+       && strstr(ui, "s16 textX = (DISPLAY_WIDTH - textWidthTotal) / 2;") != NULL
+       && strstr(ui, "sTcgUi.msgTextX = textX;") != NULL
+       && strstr(ui, "u8 TcgBattleUi_GetMessageTextX(void)\n{\n    return sTcgUi.msgTextX;\n}") != NULL
+       && strstr(battleMessage, "TcgBattleUi_MessageUnderlayNeedsBottomClip())\n        printerTemplate.x = TcgBattleUi_GetMessageTextX();") != NULL
        && strstr(ui, "rectTop = tileTop * 8 + TCG_UI_MSG_INK_TOP - TCG_UI_MSG_UNDERLAY_PAD;") != NULL
        && strstr(ui, "rectBottom = tileTop * 8 + TCG_UI_MSG_INK_TOP + lines * 8 + TCG_UI_MSG_UNDERLAY_PAD;") != NULL
        && strstr(ui, "*bottom = sTcgUi.msgRectBottom;") != NULL

@@ -213,6 +213,7 @@ static EWRAM_DATA struct
     u8 selectionCursorSlot;
     bool8 msgUnderlayActive;
     bool8 msgUnderlayBottom;
+    u8 msgTextX; // centered under-card notice x offset inside B_WIN_MSG
     u8 msgRectLeft;
     u8 msgRectTop;
     u8 msgRectRight;
@@ -1243,6 +1244,11 @@ bool32 TcgBattleUi_MessageUnderlayNeedsBottomClip(void)
     return sTcgUi.msgUnderlayActive && sTcgUi.msgUnderlayBottom;
 }
 
+u8 TcgBattleUi_GetMessageTextX(void)
+{
+    return sTcgUi.msgTextX;
+}
+
 // The compact font's first ink row lands 5 px below the text window top
 // (printer y=1 plus the glyph cell's top padding). The dark BG3 backdrop hugs
 // the text with a 2 px margin above, below and to the right instead of
@@ -1344,8 +1350,10 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
         FONT_SMALL_NARROW,
         sTcgUi.msgUnderlayBottom ? 29 : 23,
         &textWidth, &lines, &hasPrompt);
-    tileLeft = 1;
+    tileLeft = sTcgUi.msgUnderlayBottom ? 0 : 1;
     tileTop = sTcgUi.msgUnderlayBottom ? 18 : 7;
+    if (sTcgUi.msgUnderlayBottom)
+        width = 30; // full-width strip so the notice can be centered anywhere
 
     ClearWindowTilemap(B_WIN_MSG);
     win->window.tilemapLeft = tileLeft;
@@ -1353,23 +1361,34 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
     win->window.width = width;
     win->window.height = sTcgUi.msgUnderlayBottom ? 2 : 4;
 
-    // The text window stays at x=8 (text and prompt arrow keep their spot);
-    // the darkened backdrop gets an 8 px margin to the left of the text,
-    // covering all the way to the screen's left edge, while top/bottom/right
-    // stay tightly padded around the rendered text.
+    // The central textbox stays at x=8 with the darkened backdrop reaching the
+    // left edge; the under-card notice is centered in the bottom strip and its
+    // backdrop hugs the centered line with a 2 px margin on both sides.
     rectLeft = 0;
     rectRight = tileLeft * 8 + textWidth + (hasPrompt ? 8 : 0) + TCG_UI_MSG_UNDERLAY_PAD;
     if (rectRight > tileLeft * 8 + width * 8)
         rectRight = tileLeft * 8 + width * 8;
     if (sTcgUi.msgUnderlayBottom)
     {
-        // The under-card notice fills the 16 px strip below the card, but its
-        // right edge still hugs the single wide line.
+        s16 textWidthTotal = textWidth + (hasPrompt ? 8 : 0);
+        s16 textX = (DISPLAY_WIDTH - textWidthTotal) / 2;
+
+        if (textX < 0)
+            textX = 0;
+        sTcgUi.msgTextX = textX;
+        rectLeft = textX - TCG_UI_MSG_UNDERLAY_PAD;
+        if (rectLeft < 0)
+            rectLeft = 0;
+        rectRight = textX + textWidthTotal + TCG_UI_MSG_UNDERLAY_PAD;
+        if (rectRight > DISPLAY_WIDTH)
+            rectRight = DISPLAY_WIDTH;
+        // The under-card notice fills the 16 px strip below the card.
         rectTop = tileTop * 8;
         rectBottom = rectTop + 16;
     }
     else
     {
+        sTcgUi.msgTextX = 0;
         rectTop = tileTop * 8 + TCG_UI_MSG_INK_TOP - TCG_UI_MSG_UNDERLAY_PAD;
         rectBottom = tileTop * 8 + TCG_UI_MSG_INK_TOP + lines * 8 + TCG_UI_MSG_UNDERLAY_PAD;
         if (rectBottom > tileTop * 8 + 32)

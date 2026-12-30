@@ -3988,6 +3988,9 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
         printerTemplate.fontId = FONT_NARROW;
     printerTemplate.x = textInfo[windowId].x;
     printerTemplate.y = textInfo[windowId].y;
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && windowId == B_WIN_MSG
+     && TcgBattleUi_MessageUnderlayNeedsBottomClip())
+        printerTemplate.x = TcgBattleUi_GetMessageTextX();
     printerTemplate.currentX = printerTemplate.x;
     printerTemplate.currentY = printerTemplate.y;
     printerTemplate.letterSpacing = textInfo[windowId].letterSpacing;
