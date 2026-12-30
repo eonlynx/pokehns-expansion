@@ -173,17 +173,10 @@ bool8 TcgField_PlayBasic(u8 side, u16 cardId, u8 slot)
     else
         UpdateTcgBenchHealthboxes();
 
-    if (side == B_SIDE_PLAYER)
-    {
-        u8 line[64];
-        u8 *ptr = StringCopy(line, TcgCard_GetName(info));
-        ptr = StringCopy(ptr, (slot == 0)
-            ? COMPOUND_STRING(" was placed\nin the Arena!")
-            : COMPOUND_STRING(" was placed\non the Bench!"));
-        *ptr = EOS;
-        TcgUi_ShowMessage(B_WIN_MSG, line);
-    }
-
+    // Placing a Basic does not print its own message: the opening Active
+    // selection goes straight to the engine's "Go! <name>!" send-out line,
+    // and Bench placements use the pending-placement message from the caller.
+    // A TCG queued message here would flash for a frame before "Go!" replaced it.
     return TRUE;
 }
 

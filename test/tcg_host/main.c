@@ -2487,6 +2487,9 @@ static void TestTcgPlayerController3DInHost(void)
         Check(strstr(field, "bool8 TcgField_Evolve(u8 side, u8 slot, u16 cardId)") != NULL
            && strstr(field, "TcgField_Evolve") != NULL,
               "field evolution entry point is present for the energy-preservation path");
+        Check(strstr(field, "\" was placed\\nin the Arena!\"") == NULL
+           && strstr(field, "\" was placed\\non the Bench!\"") == NULL,
+              "TcgField_PlayBasic no longer queues a transient placed message before the send-out Go! line");
     }
 
     if (tcg != NULL)
