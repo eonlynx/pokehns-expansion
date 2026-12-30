@@ -2292,7 +2292,7 @@ void VBlankCB_Battle(void)
         AdvanceRandom();
 
     SetGpuReg(REG_OFFSET_BG0HOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_X);
-    SetGpuReg(REG_OFFSET_BG0VOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_Y);
+    SetGpuReg(REG_OFFSET_BG0VOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? (u16)TcgBattleUi_GetCardSlideVOFS() : gBattle_BG0_Y);
     SetGpuReg(REG_OFFSET_BG1HOFS, gBattle_BG1_X);
     SetGpuReg(REG_OFFSET_BG1VOFS, gBattle_BG1_Y);
     SetGpuReg(REG_OFFSET_BG2HOFS, gBattle_BG2_X);

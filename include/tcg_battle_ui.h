@@ -91,6 +91,7 @@ void TcgBattleUi_FlushPendingMessageClear(void);
 void TcgBattleUi_TickMessageWindow(void);
 bool32 TcgBattleUi_MessageUnderlayNeedsBottomClip(void);
 u8 TcgBattleUi_GetMessageTextX(void);
+s16 TcgBattleUi_GetCardSlideVOFS(void);
 bool32 TcgBattleUi_GetMessageBoxRect(s16 *left, s16 *top, s16 *right, s16 *bottom);
 void TcgBattleUi_DrawYesNoChoice(void);
 void TcgBattleUi_SetYesNoCursor(u8 cursorPosition);

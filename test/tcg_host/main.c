@@ -9433,6 +9433,16 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "sTcgUi.msgTextX = textX;") != NULL
        && strstr(ui, "u8 TcgBattleUi_GetMessageTextX(void)\n{\n    return sTcgUi.msgTextX;\n}") != NULL
        && strstr(battleMessage, "TcgBattleUi_MessageUnderlayNeedsBottomClip())\n        printerTemplate.x = TcgBattleUi_GetMessageTextX();") != NULL
+       && strstr(uiHeader, "s16 TcgBattleUi_GetCardSlideVOFS(void);") != NULL
+       && strstr(ui, "config.from = Q_24_8(-160);\n        config.to = Q_24_8(0);\n        config.durationFrames = 60;\n        config.easingFunc = ComfyAnimEasing_EaseInOutQuad;") != NULL
+       && strstr(ui, "sTcgUi.cardSlideAnim = CreateComfyAnim_Easing(&config);") != NULL
+       && strstr(ui, "static void TcgUi_TickCardSlide(void)") != NULL
+       && strstr(ui, "sTcgUi.cardSlideVOFS = ReadComfyAnimValueSmooth(&gComfyAnims[sTcgUi.cardSlideAnim]);") != NULL
+       && strstr(ui, "s16 TcgBattleUi_GetCardSlideVOFS(void)\n{\n    return sTcgUi.cardSlideVOFS;\n}") != NULL
+       && strstr(ui, "gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS;") != NULL
+       && strstr(ui, "if (sTcgUi.cardOpen)\n        sprite->y -= sTcgUi.cardSlideVOFS;") != NULL
+       && strstr(ui, "TcgBattleUi_ConfigureMessageWindow(const u8 *text)") != NULL
+       && strstr(ui, "// The message window shares BG0 with the card viewer; never let a notice\n    // print while the card is still scrolling in from the bottom edge.\n    TcgUi_FinishCardSlide();") != NULL
        && strstr(ui, "rectTop = tileTop * 8 + TCG_UI_MSG_INK_TOP - TCG_UI_MSG_UNDERLAY_PAD;") != NULL
        && strstr(ui, "rectBottom = tileTop * 8 + TCG_UI_MSG_INK_TOP + lines * 8 + TCG_UI_MSG_UNDERLAY_PAD;") != NULL
        && strstr(ui, "*bottom = sTcgUi.msgRectBottom;") != NULL
@@ -9440,7 +9450,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(tcgMessage, "TcgBattleUi_ConfigureMessageWindow(printedText);") != NULL
        && strstr(tcgMessage, "TcgBattleUi_ClearMessageWindow();") != NULL
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0HOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_X);") != NULL
-       && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0VOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? 0 : gBattle_BG0_Y);") != NULL,
+       && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0VOFS, (gBattleTypeFlags & BATTLE_TYPE_TCG) ? (u16)TcgBattleUi_GetCardSlideVOFS() : gBattle_BG0_Y);") != NULL,
           "TCG message overlay uses a BG3 brightness-darkened backdrop, transparent BG0 glyph background, dynamic width and clears cleanly");
 
     Check(strstr(battleBg, "#define TCG_BG_DARK_PAL_BANK 11") != NULL
@@ -9487,8 +9497,10 @@ static void TestTcgBattleUiV2InHost(void)
           "TCG finger cursor sheet is loaded, bench labels show hp/maxHp inside the card HP area and wild item art is centered in the icon panel");
 
     Check(strstr(ui, "static u32 TcgUi_CardDimMask(void)") != NULL
-       && strstr(ui, "BlendPalettes(TcgUi_CardDimMask(), 8, RGB_BLACK);") != NULL
-       && strstr(ui, "CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);") != NULL
+       && strstr(ui, "static void TcgUi_TickCardDim(void)\n{\n    if (!sTcgUi.cardDimActive)\n        return;\n    if (++sTcgUi.cardDimTimer <= 4)\n        return;\n    sTcgUi.cardDimTimer = 0;\n    BlendPalettes(TcgUi_CardDimMask(), sTcgUi.cardDim, RGB_BLACK);") != NULL
+       && strstr(ui, "TcgUi_SetCardDimTarget(8);") != NULL
+       && strstr(ui, "TcgUi_SetCardDimTarget(0);") != NULL
+       && strstr(ui, "CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);") == NULL
        && strstr(ui, "static void TcgUi_FillRoundedWindow(u32 winId, u8 color") != NULL
        && strstr(ui, "sTcgCardBodyColors[NUM_ENERGY_TYPES]") != NULL
        && strstr(ui, "TcgUi_DrawCardCostWindow") != NULL

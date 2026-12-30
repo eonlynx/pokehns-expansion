@@ -194,6 +194,12 @@ static EWRAM_DATA struct
     bool8 cardOpen;
     bool8 cardMoveMode;
     bool8 cardDirty;
+    u8 cardSlideAnim;
+    s16 cardSlideVOFS;
+    u8 cardDim;
+    u8 cardDimTarget;
+    u8 cardDimTimer;
+    bool8 cardDimActive;
     u8 cardSide;
     u8 cardSlot;
     u8 cardActionCount;
@@ -251,6 +257,12 @@ static void TcgUi_EnsureState(void)
     sTcgUi.artCardId = 0;
     sTcgUi.artFrontPic = FALSE;
     sTcgUi.cardDirty = FALSE;
+    sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
+    sTcgUi.cardSlideVOFS = 0;
+    sTcgUi.cardDim = 0;
+    sTcgUi.cardDimTarget = 0;
+    sTcgUi.cardDimTimer = 0;
+    sTcgUi.cardDimActive = FALSE;
     sTcgUi.resumeBoardFocus = FALSE;
     sTcgUiStateReady = TRUE;
 }
@@ -491,7 +503,7 @@ static void TcgUi_SetFingerTarget(s16 x, s16 y, bool8 snap)
          || sprite->data[1] >= NUM_COMFY_ANIMS)
         {
             sprite->x = x;
-            sprite->y = y;
+            sprite->y = y - ((sTcgUi.cardOpen) ? sTcgUi.cardSlideVOFS : 0);
         }
         sprite->invisible = !sTcgUi.boardActive && !sTcgUi.cardOpen
             && !sTcgUi.yesNoActive && !sTcgUi.selectionCursorActive;
@@ -507,6 +519,9 @@ static void SpriteCB_TcgUiFinger(struct Sprite *sprite)
         sprite->x = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[0]]);
     if (sprite->data[1] < NUM_COMFY_ANIMS)
         sprite->y = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[1]]);
+    // Move the finger with the card panel while it slides in from the bottom.
+    if (sTcgUi.cardOpen)
+        sprite->y -= sTcgUi.cardSlideVOFS;
 }
 
 bool32 TcgBattleUi_IsShiftedBattle(void)
@@ -712,6 +727,12 @@ void TcgBattleUi_Reset(void)
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardMoveMode = FALSE;
     sTcgUi.cardDirty = FALSE;
+    sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
+    sTcgUi.cardSlideVOFS = 0;
+    sTcgUi.cardDim = 0;
+    sTcgUi.cardDimTarget = 0;
+    sTcgUi.cardDimTimer = 0;
+    sTcgUi.cardDimActive = FALSE;
     sTcgUi.msgUnderlayActive = FALSE;
     sTcgUi.msgUnderlayBottom = FALSE;
     sTcgUi.msgRectLeft = 0;
@@ -750,6 +771,12 @@ void TcgBattleUi_ResetForMenu(void)
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardMoveMode = FALSE;
     sTcgUi.cardDirty = FALSE;
+    sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
+    sTcgUi.cardSlideVOFS = 0;
+    sTcgUi.cardDim = 0;
+    sTcgUi.cardDimTarget = 0;
+    sTcgUi.cardDimTimer = 0;
+    sTcgUi.cardDimActive = FALSE;
     sTcgUi.msgUnderlayActive = FALSE;
     sTcgUi.msgUnderlayBottom = FALSE;
     sTcgUi.msgRectLeft = 0;
@@ -1046,6 +1073,7 @@ static void TcgUi_TickEnergyIcons(void)
 }
 
 static void TcgUi_UpdateCardFinger(bool8 snap);
+static void TcgUi_TickCardDim(void);
 static void TcgUi_DrawCard(void);
 static void TcgUi_UpdateCardFinger(bool8 snap);
 
@@ -1249,6 +1277,43 @@ u8 TcgBattleUi_GetMessageTextX(void)
     return sTcgUi.msgTextX;
 }
 
+s16 TcgBattleUi_GetCardSlideVOFS(void)
+{
+    return sTcgUi.cardSlideVOFS;
+}
+
+static void TcgUi_FinishCardSlide(void)
+{
+    if (sTcgUi.cardSlideAnim < NUM_COMFY_ANIMS
+     && gComfyAnims[sTcgUi.cardSlideAnim].inUse)
+        ReleaseComfyAnim(sTcgUi.cardSlideAnim);
+    sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
+    sTcgUi.cardSlideVOFS = 0;
+    if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
+        gSprites[sTcgUi.artSprite].y = 56;
+}
+
+static void TcgUi_TickCardSlide(void)
+{
+    if (sTcgUi.cardSlideAnim < NUM_COMFY_ANIMS
+     && gComfyAnims[sTcgUi.cardSlideAnim].inUse
+     && !gComfyAnims[sTcgUi.cardSlideAnim].completed)
+        sTcgUi.cardSlideVOFS = ReadComfyAnimValueSmooth(&gComfyAnims[sTcgUi.cardSlideAnim]);
+    else if (sTcgUi.cardSlideAnim < NUM_COMFY_ANIMS)
+        TcgUi_FinishCardSlide();
+
+    if (sTcgUi.cardSlideAnim < NUM_COMFY_ANIMS
+     && sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
+        gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS;
+}
+
+static void TcgUi_SetCardDimTarget(u8 target)
+{
+    sTcgUi.cardDimTarget = target;
+    sTcgUi.cardDimTimer = 0;
+    sTcgUi.cardDimActive = (sTcgUi.cardDim != target);
+}
+
 // The compact font's first ink row lands 5 px below the text window top
 // (printer y=1 plus the glyph cell's top padding). The dark BG3 backdrop hugs
 // the text with a 2 px margin above, below and to the right instead of
@@ -1333,6 +1398,9 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
 
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || B_WIN_MSG >= WINDOWS_MAX)
         return;
+    // The message window shares BG0 with the card viewer; never let a notice
+    // print while the card is still scrolling in from the bottom edge.
+    TcgUi_FinishCardSlide();
     // The message window needs its darkened backdrop from the first printed
     // glyph, even if the intro slide is still finishing its reveal.
     TcgBattleUi_ActivateBattleBackdrop();
@@ -1442,6 +1510,8 @@ void TcgBattleUi_TickMessageWindow(void)
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
         return;
     TcgUi_TickEnergyIcons();
+    TcgUi_TickCardSlide();
+    TcgUi_TickCardDim();
     if (sTcgUi.backdropActive && sTcgUi.backdropFade < TCG_UI_BACKDROP_DARK_MAX)
         sTcgUi.backdropFade++;
     if (!sTcgUi.msgClearPending)
@@ -1607,6 +1677,25 @@ static u32 TcgUi_CardDimMask(void)
             mask |= 1u << (16 + i);
     }
     return mask;
+}
+
+// Gradual card-viewer board dim, matching the reference card screen: the
+// background dims in coeff steps 0..8 every 5 frames while the card slides in,
+// and undims back to 0 when the card closes.
+static void TcgUi_TickCardDim(void)
+{
+    if (!sTcgUi.cardDimActive)
+        return;
+    if (++sTcgUi.cardDimTimer <= 4)
+        return;
+    sTcgUi.cardDimTimer = 0;
+    BlendPalettes(TcgUi_CardDimMask(), sTcgUi.cardDim, RGB_BLACK);
+    if (sTcgUi.cardDim == sTcgUi.cardDimTarget)
+        sTcgUi.cardDimActive = FALSE;
+    else if (sTcgUi.cardDim < sTcgUi.cardDimTarget)
+        sTcgUi.cardDim++;
+    else
+        sTcgUi.cardDim--;
 }
 
 static void TcgUi_FillRoundedWindow(u32 winId, u8 color, s16 x, s16 y, s16 w, s16 h, u8 r)
@@ -2150,7 +2239,7 @@ static void TcgUi_DrawCard(void)
                 gSprites[sTcgUi.artSprite].oam.priority = 0;
                 TcgUi_ScaleArtSprite(sTcgUi.artSprite, isFront ? 0xE0 : 0x200);
                 gSprites[sTcgUi.artSprite].x = 120;
-                gSprites[sTcgUi.artSprite].y = 56;
+                gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS;
             }
         }
     }
@@ -2166,6 +2255,7 @@ static void TcgUi_DrawCard(void)
 
 void TcgBattleUi_OpenCard(u8 side, u8 slot)
 {
+    TcgUi_FinishCardSlide();
     // Opening a card is an interactive return too: drop any message still
     // being held for a next-message replacement.
     TcgBattleUi_FlushPendingMessageClear();
@@ -2178,6 +2268,19 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot)
     sTcgUi.cardAction = 0;
     sTcgUi.cardMove = 0;
     sTcgUi.cardMoveMode = FALSE;
+    // Slide the card viewer up from the bottom edge like the reference card
+    // screen (160 px over 60 frames with ease-in-out).
+    {
+        struct ComfyAnimEasingConfig config;
+        InitComfyAnimConfig_Easing(&config);
+        config.from = Q_24_8(-160);
+        config.to = Q_24_8(0);
+        config.durationFrames = 60;
+        config.easingFunc = ComfyAnimEasing_EaseInOutQuad;
+        sTcgUi.cardSlideAnim = CreateComfyAnim_Easing(&config);
+        sTcgUi.cardSlideVOFS = (sTcgUi.cardSlideAnim < NUM_COMFY_ANIMS)
+            ? ReadComfyAnimValueSmooth(&gComfyAnims[sTcgUi.cardSlideAnim]) : 0;
+    }
     // Messages shown while the card is open use the bottom textbox strip
     // instead of covering the card/board area.
     TcgUi_SetMessageWindowBottom(TRUE);
@@ -2185,7 +2288,7 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot)
     // Dim the battle board behind the card while keeping the cursor and the
     // card artwork bright. The actual card tiles are drawn once by the
     // per-frame flush so all windows land in VRAM in the same VBlank.
-    BlendPalettes(TcgUi_CardDimMask(), 8, RGB_BLACK);
+    TcgUi_SetCardDimTarget(8);
     TcgBattleUi_UpdateBlend();
     TcgUi_UpdateCardFinger(TRUE);
 }
@@ -2194,6 +2297,7 @@ void TcgBattleUi_CloseCard(void)
 {
     if (!sTcgUi.cardOpen)
         return;
+    TcgUi_FinishCardSlide();
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardMoveMode = FALSE;
@@ -2205,9 +2309,9 @@ void TcgBattleUi_CloseCard(void)
     // next ConfigureMessageWindow() will clear and re-seat it in one batch.
     if (!sTcgUi.msgClearPending)
         TcgUi_SetMessageWindowBottom(FALSE);
-    // Restore the dimmed board palettes, then reload the shared palettes that
-    // the card viewer temporarily changes.
-    CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);
+    // Restore the dimmed board palettes gradually, then reload the shared
+    // palettes that the card viewer temporarily changes.
+    TcgUi_SetCardDimTarget(0);
     TcgEnergyIcons_LoadPalette(TCG_ENERGY_ICON_PALETTE_BATTLE);
     TcgBattleUi_LoadCardPalette();
     TcgBattleUi_UpdateBlend();
