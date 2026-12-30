@@ -39,6 +39,7 @@
 #include "string_util.h"
 #include "strings.h"
 #include "task.h"
+#include "tcg_battle_ui.h"
 #include "text_window.h"
 #include "trainer_pokemon_sprites.h"
 #include "trig.h"
@@ -4324,6 +4325,11 @@ void Task_DisplayCaughtMonDexPageHGSS(u8 taskId)
 
         spriteId = Pokedex_CreateCaughtMonSprite(species, MON_PAGE_X, MON_PAGE_Y);
         LoadPalette(paletteData, OBJ_PLTT_ID(gSprites[spriteId].oam.paletteNum), PLTT_SIZE_4BPP);
+        // TCG capture: blend BG and OBJ palettes in the same frame so the
+        // state-5 DISPCNT update cannot reveal already-visible type badges with
+        // their stale bright OBJ palette over a still-black main screen.
+        if (TcgBattleUi_IsClassicCaptureEpilogue())
+            PaletteFade_SetSynchronizedHalves(TRUE);
         BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);
         SetVBlankCallback(gPokedexVBlankCB);
         gTasks[taskId].tMonSpriteId = spriteId;

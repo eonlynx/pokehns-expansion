@@ -9662,6 +9662,7 @@ static void TestTcgBattleUiV2InHost(void)
     {
         char *battleAnimThrow = ReadSourceFile("src/battle_anim_throw.c");
         char *battleUtil = ReadSourceFile("src/battle_util.c");
+        char *pokedexPlus = ReadSourceFile("src/pokedex_plus_hgss.c");
 
         Check(strstr(uiHeader, "bool32 TcgBattleUi_IsClassicCaptureEpilogue(void);") != NULL
            && strstr(uiHeader, "void TcgBattleUi_BeginClassicCaptureEpilogue(void);") != NULL
@@ -9690,8 +9691,12 @@ static void TestTcgBattleUiV2InHost(void)
            && strstr(battleUtil, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && GetItemBattleUsage(gLastUsedItem) == EFFECT_ITEM_THROW_BALL)\n        TcgBattleUi_CloseBoard();") != NULL
            && strstr(battleUtil, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleUi_CloseBoard();\n    gLastUsedItem = gBallToDisplay;") != NULL,
               "selecting a Poké Ball from the Bag keeps the TCG board/finger hidden through the throw and restores it after menu returns when no Ball is pending");
+        Check(pokedexPlus != NULL
+           && strstr(pokedexPlus, "if (TcgBattleUi_IsClassicCaptureEpilogue())\n            PaletteFade_SetSynchronizedHalves(TRUE);\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);") != NULL,
+              "the TCG caught-Pokedex fade blends BG and OBJ halves together so type badges cannot flash bright on the black transition frame");
         free(battleAnimThrow);
         free(battleUtil);
+        free(pokedexPlus);
     }
 
     Check(strstr(battleIntro, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        gTcgBattleState.introSlideDone = TRUE;\n        // The intro slide owned the hardware windows while it ran.") != NULL
