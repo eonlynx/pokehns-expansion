@@ -129,6 +129,7 @@ extern const u8 TCG_TEXT_POWER_BLOCKED_GLOBAL[];
 extern const u8 TCG_TEXT_POWER_NO_TARGET[];
 extern const u8 TCG_TEXT_CARD_PLAY_FAILED[];
 extern const u8 TCG_TEXT_FOE_FIELD[];
+extern const u8 TCG_TEXT_FOE_MOVES[];
 extern const u8 TCG_TEXT_DISABLED_PREFIX[];
 extern const u8 TCG_TEXT_ABILITY_PREFIX[];
 extern const u8 TCG_TEXT_ABILITY_DISABLED_PREFIX[];

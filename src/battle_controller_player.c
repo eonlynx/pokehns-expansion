@@ -1994,9 +1994,15 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
     if (side == B_SIDE_OPPONENT)
     {
         // Rival cards only expose View: entering their attack rows is a
-        // read-only inspection, so confirming a move must never execute it.
-        if (TcgBattleUi_IsCardMoveMode() || TcgBattleUi_GetCardFocusKind() == 1
-         || TcgBattleUi_GetCardMoveCount() == 0)
+        // read-only inspection, so confirming a move never executes it and
+        // instead explains that the opposing side's moves cannot be used.
+        if (TcgBattleUi_GetCardFocusKind() == 1)
+        {
+            PlaySE(SE_FAILURE);
+            TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_FOE_MOVES);
+            return;
+        }
+        if (TcgBattleUi_GetCardMoveCount() == 0)
             return;
         PlaySE(SE_SELECT);
         TcgBattleUi_SetCardMoveMode(TRUE);
@@ -2040,15 +2046,19 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
             {
                 const struct TcgCardInfo *info = GetTcgCardInfo(GetMonCardId(&gParties[B_TRAINER_PLAYER][slot]));
 
-                if (info == NULL || TcgChallenges_GetCardPowerId(info) == 0
-                 || !TcgPlayer_PowerUsableAtSlot(slot))
+                // Bench Play stays available on every card. A usable Power
+                // still opens the move list so Bench-only Abilities can be
+                // activated; otherwise explain that attacks cannot be used
+                // from the Bench, like the Not Enough Energy notice.
+                if (info != NULL && TcgChallenges_GetCardPowerId(info) != 0)
                 {
-                    PlaySE(SE_FAILURE);
+                    PlaySE(SE_SELECT);
+                    sTcgBenchMoveSlot = slot;
+                    TcgBattleUi_SetCardMoveMode(TRUE);
                     return;
                 }
-                PlaySE(SE_SELECT);
-                sTcgBenchMoveSlot = slot;
-                TcgBattleUi_SetCardMoveMode(TRUE);
+                PlaySE(SE_FAILURE);
+                TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_BENCH_CANNOT_ATTACK);
                 return;
             }
 
@@ -2101,7 +2111,6 @@ static void InitPokemonActionSubMenu(enum BattlerId battler)
 {
     u8 side = gTcgBattleState.selectedFieldSide;
     u8 slot = gTcgBattleState.selectedFieldSlot;
-    const struct TcgCardInfo *info = NULL;
     bool8 canAttach = TcgPlayer_CanAttachEnergyNow();
 
     gBattle_BG0_X = 0;
@@ -2109,7 +2118,6 @@ static void InitPokemonActionSubMenu(enum BattlerId battler)
     TcgBattleUi_OpenCard(side, slot);
     if (side == B_SIDE_PLAYER)
     {
-        info = GetTcgCardInfo(GetMonCardId(&gParties[B_TRAINER_PLAYER][slot]));
         if (slot == 0)
         {
             TcgBattleUi_SetCardActions(3, TRUE);
@@ -2119,12 +2127,8 @@ static void InitPokemonActionSubMenu(enum BattlerId battler)
         }
         else
         {
-            bool8 playEnabled = info != NULL
-                && TcgChallenges_GetCardPowerId(info) != 0
-                && TcgPlayer_PowerUsableAtSlot(slot);
-
             TcgBattleUi_SetCardActions(2, FALSE);
-            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, playEnabled);
+            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TRUE);
             TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, canAttach);
         }
     }

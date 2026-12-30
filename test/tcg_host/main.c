@@ -6452,6 +6452,11 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
        && energyIcons != NULL && energyIconsHeader != NULL && energyIconPal != NULL,
           "battle text/presentation fix sources are readable");
 
+    Check(strstr(tcgMessageH, "extern const u8 TCG_TEXT_FOE_MOVES[];") != NULL
+       && strstr(tcgText, "const u8 TCG_TEXT_FOE_MOVES[] = _(\"You can't use the\\nopposing side's moves!\");") != NULL
+       && strstr(tcgText, "const u8 TCG_TEXT_BENCH_CANNOT_ATTACK[] = _(\"This move can't be used\\nfrom the Bench!\");") != NULL,
+          "rival move inspection uses an HnS-style opposing-side notice and bench attacks explain they cannot be used from the Bench");
+
     if (tcgSrc != NULL && tcgVisual != NULL && battleUtil != NULL
      && battleInterface != NULL)
     {
@@ -9404,8 +9409,8 @@ static void TestTcgBattleUiV2InHost(void)
 
     Check(strstr(player, "TcgBattleUi_SetCardActions(3, TRUE);") != NULL
        && strstr(player, "TcgBattleUi_SetCardActions(2, FALSE);") != NULL
-       && strstr(player, "bool8 playEnabled = info != NULL\n                && TcgChallenges_GetCardPowerId(info) != 0\n                && TcgPlayer_PowerUsableAtSlot(slot);") != NULL
-       && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, playEnabled);") != NULL
+       && strstr(player, "TcgBattleUi_SetCardActions(2, FALSE);\n            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TRUE);\n            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, canAttach);") != NULL
+       && strstr(player, "// Bench Play stays available on every card. A usable Power\n                // still opens the move list so Bench-only Abilities can be\n                // activated; otherwise explain that attacks cannot be used\n                // from the Bench, like the Not Enough Energy notice.\n                if (info != NULL && TcgChallenges_GetCardPowerId(info) != 0)\n                {\n                    PlaySE(SE_SELECT);\n                    sTcgBenchMoveSlot = slot;\n                    TcgBattleUi_SetCardMoveMode(TRUE);\n                    return;\n                }\n                PlaySE(SE_FAILURE);\n                TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_BENCH_CANNOT_ATTACK);\n                return;") != NULL
        && strstr(player, "static bool8 TcgPlayer_ActiveAttackAllowed(void)\n{\n    // TCG Pocket rule: only the player going first cannot attack on turn 1.\n    // A usable Active Power still keeps the Play action available.\n    return !(gBattleTurnCounter == 0\n          && gTcgBattleState.firstTurnFirstPlayer\n          && !TcgPlayer_PowerUsableAtSlot(0));\n}") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TcgPlayer_ActiveAttackAllowed());") != NULL
        && strstr(player, "if (!TcgPlayer_ActiveAttackAllowed())\n            {\n                PlaySE(SE_FAILURE);\n                // Keep the card viewer open and show the notice in the bottom") != NULL
@@ -9416,7 +9421,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "if (action == TCG_CARD_ACTION_ATTACH) { *out = sText_ActionAttach; return 1; }") != NULL
        && strstr(ui, "if (action == TCG_CARD_ACTION_RETREAT) { *out = sText_ActionRetreat; return 1; }") != NULL
        && strstr(ui, "static const u8 sText_ActionView[] = _(\"View\");") != NULL,
-          "TCG card actions map Active to Play/Attach/Retreat, Bench to Play/Attach and rival cards to a single View action");
+          "TCG card actions map Active to Play/Attach/Retreat, Bench to Play/Attach with Play always enabled and rival cards to a single View action");
 
     Check(strstr(player, "TcgBattleUi_SetCardActions(2, FALSE);") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, canAttach);") != NULL
@@ -9425,9 +9430,9 @@ static void TestTcgBattleUiV2InHost(void)
 
     Check(strstr(ui, "sTcgUi.cardActionCount = 0;") != NULL
        && strstr(player, "// Rival cards cannot be played, attached or retreated; expose a single\n        // View action that opens their attack list as read-only.\n        TcgBattleUi_SetCardActions(1, FALSE);") != NULL
-       && strstr(player, "if (side == B_SIDE_OPPONENT)\n    {\n        // Rival cards only expose View: entering their attack rows is a\n        // read-only inspection, so confirming a move must never execute it.\n        if (TcgBattleUi_IsCardMoveMode() || TcgBattleUi_GetCardFocusKind() == 1\n         || TcgBattleUi_GetCardMoveCount() == 0)\n            return;\n        PlaySE(SE_SELECT);\n        TcgBattleUi_SetCardMoveMode(TRUE);\n        return;\n    }") != NULL
+       && strstr(player, "if (side == B_SIDE_OPPONENT)\n    {\n        // Rival cards only expose View: entering their attack rows is a\n        // read-only inspection, so confirming a move never executes it and\n        // instead explains that the opposing side's moves cannot be used.\n        if (TcgBattleUi_GetCardFocusKind() == 1)\n        {\n            PlaySE(SE_FAILURE);\n            TcgUi_ShowMessage(B_WIN_MSG, TCG_TEXT_FOE_MOVES);\n            return;\n        }\n        if (TcgBattleUi_GetCardMoveCount() == 0)\n            return;\n        PlaySE(SE_SELECT);\n        TcgBattleUi_SetCardMoveMode(TRUE);\n        return;\n    }") != NULL
        && strstr(player, "if (TcgBattleUi_GetCardActionCount() == 0)\n    {\n        PlaySE(SE_SELECT);\n        TcgBattleUi_CloseCardAnimated();\n        TcgFlow_ReturnToMainMenu(battler);\n        return;\n    }") != NULL,
-          "rival cards show only a View action that opens a read-only move list whose moves do nothing");
+          "rival cards show only a View action that opens a read-only move list whose moves show an opposing-side notice and do nothing");
 
     Check(strstr(ui, "void TcgBattleUi_UpdateBlend(void)") != NULL
        && strstr(ui, "BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_DARKEN") != NULL

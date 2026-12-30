@@ -235,6 +235,7 @@ const u8 TCG_TEXT_POWER_BLOCKED_GLOBAL[] = _("Abilities are\nblocked this turn!"
 const u8 TCG_TEXT_POWER_NO_TARGET[] = _("No valid target for\nthis Ability!");
 const u8 TCG_TEXT_CARD_PLAY_FAILED[] = _("That card can't be\nplayed here!");
 const u8 TCG_TEXT_FOE_FIELD[] = _("You can't use the\nopposing side's field!");
+const u8 TCG_TEXT_FOE_MOVES[] = _("You can't use the\nopposing side's moves!");
 // Unavailable commands keep the normal window font/shadow styling and only
 // lose contrast: palette 5 index 11 is a light gray, shadow 15 is the same
 // highlight used by available FIGHT/ENERGY and move names (foreground 13).
