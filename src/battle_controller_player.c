@@ -4890,7 +4890,86 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
         return;
     }
 
-    if (TcgBattleUi_IsCardOpen() && TcgBattleUi_IsCardMoveMode())
+    if (TcgBattleUi_IsCardOpen() && TcgBattleUi_GetCardFocusKind() == 0)
+    {
+        // Pointer is on the right-side action menu while the engine waits
+        // for a move-selection answer.
+        if (JOY_NEW(DPAD_ANY))
+        {
+            u8 direction = JOY_NEW(DPAD_UP) ? DPAD_UP
+                         : JOY_NEW(DPAD_DOWN) ? DPAD_DOWN
+                         : JOY_NEW(DPAD_LEFT) ? DPAD_LEFT : DPAD_RIGHT;
+            TcgBattleUi_MoveCardFocus(direction);
+            PlaySE(SE_SELECT);
+            return;
+        }
+        if (JOY_NEW(B_BUTTON))
+        {
+            // Only B over the right-side action menu closes the card and
+            // cancels the pending move-selection request.
+            PlaySE(SE_SELECT);
+            TcgBattleUi_SetCardMoveMode(FALSE);
+            TcgBattleUi_CloseCard();
+            BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT, 0xFFFF);
+            BtlController_Complete(battler);
+            return;
+        }
+        if (JOY_NEW(A_BUTTON))
+        {
+            u8 action = TcgBattleUi_GetCardAction();
+
+            if (action == TCG_CARD_ACTION_PLAY)
+            {
+                PlaySE(SE_SELECT);
+                TcgBattleUi_SetCardMoveMode(TRUE);
+                return;
+            }
+            if (action == TCG_CARD_ACTION_RETREAT)
+            {
+                u8 slot;
+                u8 retreatSlot = 0xFF;
+
+                for (slot = 0; slot < MAX_MON_MOVES; slot++)
+                {
+                    if (moveInfo->moves[slot] == MOVE_RETREAT)
+                    {
+                        retreatSlot = slot;
+                        break;
+                    }
+                }
+                if (retreatSlot != 0xFF)
+                {
+                    gMoveSelectionCursor[battler] = retreatSlot;
+                    // Fall through to the shared A-button move handler.
+                }
+                else
+                {
+                    PlaySE(SE_FAILURE);
+                    return;
+                }
+            }
+            else
+            {
+                // Attach is not part of the move-selection request; cancel
+                // cleanly back to the action menu instead of corrupting it.
+                if (!TcgBattleUi_IsCardActionEnabled(TCG_CARD_ACTION_ATTACH))
+                {
+                    PlaySE(SE_FAILURE);
+                    return;
+                }
+                PlaySE(SE_SELECT);
+                TcgBattleUi_CloseCard();
+                BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT, 0xFFFF);
+                BtlController_Complete(battler);
+                return;
+            }
+        }
+        else
+        {
+            return;
+        }
+    }
+    else if (TcgBattleUi_IsCardOpen() && TcgBattleUi_IsCardMoveMode())
     {
         if (JOY_NEW(DPAD_ANY))
         {
@@ -4903,11 +4982,10 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
         }
         if (JOY_NEW(B_BUTTON))
         {
+            // B on the attack list returns the pointer to the right-side
+            // action menu; only B there cancels/closes the card.
             PlaySE(SE_SELECT);
             TcgBattleUi_SetCardMoveMode(FALSE);
-            TcgBattleUi_CloseCard();
-            BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT, 0xFFFF);
-            BtlController_Complete(battler);
             return;
         }
         if (!JOY_NEW(A_BUTTON))

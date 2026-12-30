@@ -565,20 +565,48 @@ static bool8 TcgUi_IsTargetFocusable(u8 kind, u8 side, u8 slot)
     return TcgUi_SlotHasPokemon(side, slot);
 }
 
+static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)
+{
+    enum BattlerId battler = GetBattlerAtPosition(
+        (side == B_SIDE_PLAYER) ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT);
+
+    if (battler < gBattlersCount && battler < MAX_BATTLERS_COUNT)
+    {
+        u8 spriteId = gBattlerSpriteIds[battler];
+
+        if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse
+         && !gSprites[spriteId].invisible)
+        {
+            // Battle mon sprites store their centre in x/y. Anchor the hand
+            // 8 px above the centre so it rests on the command's upper half
+            // (same hover offset as the reference cursor over the actives).
+            *x = gSprites[spriteId].x;
+            *y = gSprites[spriteId].y - 8;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 static void TcgUi_TargetPosition(u8 kind, u8 side, u8 slot, s16 *x, s16 *y)
 {
     if (kind == TCG_UI_TARGET_HAND)
     {
         *x = TCG_UI_HAND_X;
-        *y = TCG_UI_HAND_Y;
+        *y = TCG_UI_BOTTOM_SLOT_Y - 16;
     }
     else if (kind == TCG_UI_TARGET_END_TURN)
     {
         *x = TCG_UI_END_TURN_X;
-        *y = TCG_UI_END_TURN_Y;
+        *y = TCG_UI_TOP_SLOT_Y - 5;
     }
     else if (slot == 0)
     {
+        // Active Pokémon focus targets the battle sprite itself (not the
+        // healthbox); fall back to the old anchor only while the sprite is
+        // hidden.
+        if (TcgUi_ActiveSpriteTarget(side, x, y))
+            return;
         if (side == B_SIDE_PLAYER)
         {
             *x = 176;
@@ -592,8 +620,14 @@ static void TcgUi_TargetPosition(u8 kind, u8 side, u8 slot, s16 *x, s16 *y)
     }
     else
     {
+        // Board slots use the reference hover anchors: top strip targets sit
+        // just above the card centre, bottom strip targets sit at the card's
+        // top edge, so the hand hovers above the target instead of hanging
+        // inside its lower half.
         *x = TcgBattleUi_GetBenchSlotCenterX(side, slot);
-        *y = TcgBattleUi_GetBenchSlotCenterY(side);
+        *y = TcgUi_SideIsPlayer(side)
+            ? TCG_UI_BOTTOM_SLOT_Y - 16
+            : TCG_UI_TOP_SLOT_Y - 5;
     }
 }
 
@@ -660,7 +694,10 @@ void TcgBattleUi_OpenBoard(void)
     TcgUi_EnsureSprites();
     sTcgUi.boardActive = TRUE;
     TcgUi_SetDefaultFocus();
-    TcgUi_UpdateFocusFinger(TRUE);
+    // Glide to the board focus instead of snapping: when the card viewer just
+    // closed, the finger must travel smoothly from the card button back to
+    // the field slot rather than teleporting.
+    TcgUi_UpdateFocusFinger(FALSE);
     TcgBattleUi_Refresh();
 }
 
@@ -1930,12 +1967,23 @@ void TcgBattleUi_ShowSelectionCursor(u8 side, u8 slot)
     sTcgUi.selectionCursorSlot = slot;
     if (sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse && !sTcgUi.cardOpen && !sTcgUi.boardActive)
     {
-        s16 x = (slot == 0)
-            ? ((side == B_SIDE_PLAYER) ? 176 : 64)
-            : TcgBattleUi_GetBenchSlotCenterX(side, slot);
-        s16 y = (slot == 0)
-            ? ((side == B_SIDE_PLAYER) ? 110 : 52)
-            : TcgBattleUi_GetBenchSlotCenterY(side);
+        s16 x, y;
+
+        if (slot == 0)
+        {
+            if (!TcgUi_ActiveSpriteTarget(side, &x, &y))
+            {
+                x = (side == B_SIDE_PLAYER) ? 176 : 64;
+                y = (side == B_SIDE_PLAYER) ? 110 : 52;
+            }
+        }
+        else
+        {
+            x = TcgBattleUi_GetBenchSlotCenterX(side, slot);
+            y = TcgUi_SideIsPlayer(side)
+                ? TCG_UI_BOTTOM_SLOT_Y - 16
+                : TCG_UI_TOP_SLOT_Y - 5;
+        }
         gSprites[sTcgUi.fingerSprite].invisible = FALSE;
         TcgUi_SetFingerTarget(x, y, FALSE);
     }
