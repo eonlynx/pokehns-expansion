@@ -1,0 +1,38 @@
+# Guardado y selección de modo
+
+## Estructura
+
+- `TcgSaveData` vive dentro de `gSaveBlock3Ptr->tcg` (ver `src/tcg_save.c` e
+  `include/tcg.h`).
+- `InitTcgSaveData()` se ejecuta una vez al crear una nueva partida:
+  inicializa `magic = TCG_SAVE_MAGIC`, deck actual por defecto, decks custom y
+  follower TCG.
+- `TcgSave_Get()` devuelve `&gSaveBlock3Ptr->tcg` o `NULL` si no hay save.
+- `Tcg_IsModeEnabled()` devuelve `save != NULL && save->magic == TCG_SAVE_MAGIC
+  && save->modeEnabled`.
+
+## Selección de modo
+
+- En HnS, la introducción pregunta TCG vs clásico y llama a
+  `TcgMode_SetEnabled`/marca `TCG_PROGRESS_MODE_CHOSEN`.
+- Una vez marcado el flag, `TcgMode_SetEnabled` ignora cambios.
+- Cambiar de modo requiere **New Game**; no se debe intentar convertir un save
+  clásico en TCG ni viceversa.
+
+## Implicaciones para macros
+
+- En `MODE_BOTH`, `GameMode_IsTcg()` consulta el save (misma semántica que
+  `Tcg_IsModeEnabled()` actual).
+- En `MODE_TCG_ONLY` / `MODE_CLASSIC_ONLY`, `GameMode_IsTcg()` devuelve
+  constante; la nueva partida fija el modo directamente y no muestra elección.
+- No cambiar el layout de `SaveBlock3`/`TcgSaveData` sin una migración de save
+  explícita; la ubicación de `tcg` debe permanecer estable.
+
+## Otras funciones de save TCG
+
+- Contadores de cartas: `TcgSave_GetCardCount`, `TcgSave_AddCard`,
+  `TcgSave_SetCardCount`; usados por binder/mochila/decks.
+- Estadísticas: `TcgSave_AddBattleStat`, `TcgSave_SetCardWonCount`,
+  `TcgSave_RecordBattleStats`.
+- Progreso/recompensas: flags en `progressFlags`, win milestones, evolución.
+- Quick swap de decks en slots de fiesta: `TcgQuickSwap_*`.
