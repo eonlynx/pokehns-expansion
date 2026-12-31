@@ -257,97 +257,105 @@ static EWRAM_DATA u8 sTcgFieldPartyBackupCount = 0;
 #define TCG_HAND_WINDOW_COUNT (TCG_HAND_MAX + 1)
 static EWRAM_DATA u8 sTcgTrainerIconSpriteIds[TCG_HAND_WINDOW_COUNT];
 
-// TCG HAND intro: only the hand-view background panel slides up from the
-// bottom, clipped by a moving window, with the same easing as the card viewer.
-// The rest of the hand UI is revealed once the background has settled.
-static EWRAM_DATA bool8 sTcgHandBgSlideRequested = FALSE;
-static EWRAM_DATA bool8 sTcgHandBgSlideActive = FALSE;
-static EWRAM_DATA s16 sTcgHandBgSlideOffset = 0;
-static EWRAM_DATA u8 sTcgHandBgSlideAnim;
-#define TCG_HAND_BG_SLIDE_FRAMES 60
-// Matches the dark grey frame around the hand/party-menu background panel.
-#define TCG_HAND_BG_SLIDE_BACKDROP RGB(13, 13, 13)
+// TCG HAND slide-in transition. The whole hand screen enters from the bottom
+// like the card viewer does, clipped by a moving window, with no palette fade.
+static EWRAM_DATA bool8 sTcgHandSlideRequested = FALSE;
+static EWRAM_DATA bool8 sTcgHandSlideActive = FALSE;
+static EWRAM_DATA s16 sTcgHandSlideOffset = 0;
+static EWRAM_DATA u8 sTcgHandSlideAnim;
+#define TCG_HAND_SLIDE_FRAMES 60
 
-static void TcgHandBgSlide_SetBackdropColor(void)
+static void TcgHandSlide_ApplyRegs(void)
 {
-    gPlttBufferUnfaded[0] = TCG_HAND_BG_SLIDE_BACKDROP;
-    gPlttBufferFaded[0] = TCG_HAND_BG_SLIDE_BACKDROP;
-    ((u16 *)PLTT)[0] = TCG_HAND_BG_SLIDE_BACKDROP;
-}
-
-static void TcgHandBgSlide_ApplyRegs(void)
-{
-    u16 vofs = (u16)((256 - sTcgHandBgSlideOffset) & 0xFF);
+    u16 vofs = (u16)((256 - sTcgHandSlideOffset) & 0xFF);
 
     SetGpuReg(REG_OFFSET_BG0HOFS, 0);
     SetGpuReg(REG_OFFSET_BG1HOFS, 0);
     SetGpuReg(REG_OFFSET_BG2HOFS, 0);
+    SetGpuReg(REG_OFFSET_BG0VOFS, vofs);
     SetGpuReg(REG_OFFSET_BG1VOFS, vofs);
+    SetGpuReg(REG_OFFSET_BG2VOFS, vofs);
     SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(0, DISPLAY_WIDTH));
-    SetGpuReg(REG_OFFSET_WIN0V, (u16)WIN_RANGE(sTcgHandBgSlideOffset, DISPLAY_HEIGHT));
-    SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG1);
+    SetGpuReg(REG_OFFSET_WIN0V, (u16)WIN_RANGE(sTcgHandSlideOffset, DISPLAY_HEIGHT));
+    SetGpuReg(REG_OFFSET_WININ,
+        WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG2 | WININ_WIN0_OBJ);
     SetGpuReg(REG_OFFSET_WINOUT, 0);
-    SetGpuReg(REG_OFFSET_DISPCNT,
-        DISPCNT_BG1_ON | DISPCNT_OBJ_1D_MAP | DISPCNT_WIN0_ON);
+    SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON);
 }
 
-static void TcgHandBgSlide_ApplyVBlank(void)
+static void TcgHandSlide_ApplyVBlank(void)
 {
-    if (sTcgHandBgSlideActive)
-        TcgHandBgSlide_ApplyRegs();
+    if (sTcgHandSlideActive)
+        TcgHandSlide_ApplyRegs();
 }
 
-static void TcgHandBgSlide_Finish(void)
+static void TcgHandSlide_RestoreRegs(void)
 {
-    sTcgHandBgSlideActive = FALSE;
-    sTcgHandBgSlideOffset = 0;
-    SetGpuReg(REG_OFFSET_BG1HOFS, 0);
+    sTcgHandSlideActive = FALSE;
+    sTcgHandSlideOffset = 0;
+    gSpriteCoordOffsetY = 0;
+    SetGpuReg(REG_OFFSET_BG0VOFS, 0);
     SetGpuReg(REG_OFFSET_BG1VOFS, 0);
+    SetGpuReg(REG_OFFSET_BG2VOFS, 0);
     SetGpuReg(REG_OFFSET_WIN0H, 0);
     SetGpuReg(REG_OFFSET_WIN0V, 0);
     SetGpuReg(REG_OFFSET_WININ, 0);
     SetGpuReg(REG_OFFSET_WINOUT, 0);
-    SetGpuReg(REG_OFFSET_DISPCNT,
-        DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON
-        | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
+    ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON);
 }
 
-static void TcgHandBgSlide_Start(void)
+static void TcgHandSlide_Start(void)
 {
     struct ComfyAnimEasingConfig config;
+    u32 i;
 
-    sTcgHandBgSlideActive = TRUE;
-    sTcgHandBgSlideOffset = DISPLAY_HEIGHT;
+    sTcgHandSlideActive = TRUE;
+    sTcgHandSlideOffset = DISPLAY_HEIGHT;
+    gSpriteCoordOffsetY = DISPLAY_HEIGHT;
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse)
+            gSprites[i].coordOffsetEnabled = TRUE;
+    }
     InitComfyAnimConfig_Easing(&config);
     config.from = Q_24_8(-DISPLAY_HEIGHT);
     config.to = Q_24_8(0);
-    config.durationFrames = TCG_HAND_BG_SLIDE_FRAMES;
+    config.durationFrames = TCG_HAND_SLIDE_FRAMES;
     config.easingFunc = ComfyAnimEasing_EaseInOutQuad;
-    sTcgHandBgSlideAnim = CreateComfyAnim_Easing(&config);
-    if (sTcgHandBgSlideAnim >= NUM_COMFY_ANIMS)
+    sTcgHandSlideAnim = CreateComfyAnim_Easing(&config);
+    if (sTcgHandSlideAnim >= NUM_COMFY_ANIMS)
     {
-        TcgHandBgSlide_Finish();
+        TcgHandSlide_RestoreRegs();
         return;
     }
-    TcgHandBgSlide_ApplyRegs();
+    TcgHandSlide_ApplyRegs();
 }
 
-static void TcgHandBgSlide_UpdateFrame(void)
+static void TcgHandSlide_UpdateFrame(void)
 {
-    if (!sTcgHandBgSlideActive)
+    u32 i;
+
+    if (!sTcgHandSlideActive)
         return;
-    if (sTcgHandBgSlideAnim >= NUM_COMFY_ANIMS)
+    if (sTcgHandSlideAnim >= NUM_COMFY_ANIMS)
     {
-        TcgHandBgSlide_Finish();
+        TcgHandSlide_RestoreRegs();
         return;
     }
-    TryAdvanceComfyAnim(&gComfyAnims[sTcgHandBgSlideAnim]);
-    sTcgHandBgSlideOffset = -ReadComfyAnimValueSmooth(&gComfyAnims[sTcgHandBgSlideAnim]);
-    if (sTcgHandBgSlideOffset <= 0 || gComfyAnims[sTcgHandBgSlideAnim].completed)
+    TryAdvanceComfyAnim(&gComfyAnims[sTcgHandSlideAnim]);
+    sTcgHandSlideOffset = -ReadComfyAnimValueSmooth(&gComfyAnims[sTcgHandSlideAnim]);
+    if (sTcgHandSlideOffset <= 0 || gComfyAnims[sTcgHandSlideAnim].completed)
     {
-        ReleaseComfyAnim(sTcgHandBgSlideAnim);
-        sTcgHandBgSlideAnim = INVALID_COMFY_ANIM;
-        TcgHandBgSlide_Finish();
+        ReleaseComfyAnim(sTcgHandSlideAnim);
+        sTcgHandSlideAnim = INVALID_COMFY_ANIM;
+        TcgHandSlide_RestoreRegs();
+        return;
+    }
+    gSpriteCoordOffsetY = sTcgHandSlideOffset;
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse)
+            gSprites[i].coordOffsetEnabled = TRUE;
     }
 }
 
@@ -775,9 +783,9 @@ static void RefreshPartyMenu(void) //Refreshes the party menu without restarting
 
 static void CB2_UpdatePartyMenu(void)
 {
-    if (sTcgHandBgSlideActive)
+    if (sTcgHandSlideActive)
     {
-        TcgHandBgSlide_UpdateFrame();
+        TcgHandSlide_UpdateFrame();
         AnimateSprites();
         BuildOamBuffer();
         DoScheduledBgTilemapCopiesToVram();
@@ -793,7 +801,7 @@ static void CB2_UpdatePartyMenu(void)
 
 static void VBlankCB_PartyMenu(void)
 {
-    TcgHandBgSlide_ApplyVBlank();
+    TcgHandSlide_ApplyVBlank();
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();
@@ -824,8 +832,6 @@ static bool8 ShowPartyMenu(void)
     case 0:
         SetVBlankHBlankCallbacksToNull();
         ResetVramOamAndBgCntRegs();
-        if (sViewingTcgHand && sTcgHandBgSlideRequested)
-            TcgHandBgSlide_SetBackdropColor();
         ClearScheduledBgCopiesToVram();
         gMain.state++;
         break;
@@ -932,12 +938,10 @@ static bool8 ShowPartyMenu(void)
         gMain.state++;
         break;
     case 21:
-        if (sViewingTcgHand && sTcgHandBgSlideRequested)
+        if (sViewingTcgHand && sTcgHandSlideRequested)
         {
-            // Hand background intro: keep only the dark frame backdrop while
-            // the background panel slides up; the rest of the hand is revealed
-            // once the panel has settled.
-            TcgHandBgSlide_SetBackdropColor();
+            // Slide transition must show the completed hand screen at full
+            // brightness immediately; the moving window hides the load.
             CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);
             gPaletteFade.bufferTransferDisabled = FALSE;
         }
@@ -949,10 +953,10 @@ static bool8 ShowPartyMenu(void)
         gMain.state++;
         break;
     case 22:
-        if (sViewingTcgHand && sTcgHandBgSlideRequested)
+        if (sViewingTcgHand && sTcgHandSlideRequested)
         {
-            sTcgHandBgSlideRequested = FALSE;
-            TcgHandBgSlide_Start();
+            sTcgHandSlideRequested = FALSE;
+            TcgHandSlide_Start();
         }
         else
         {
@@ -1257,12 +1261,6 @@ static bool8 AllocPartyMenuBg(void)
     ShowBg(0);
     ShowBg(1);
     ShowBg(2);
-    if (sViewingTcgHand && sTcgHandBgSlideRequested)
-    {
-        // Keep every hand layer hidden while loading; only the dark backdrop
-        // is visible until the background panel starts sliding in.
-        SetGpuReg(REG_OFFSET_DISPCNT, 0);
-    }
     return TRUE;
 }
 
@@ -8668,7 +8666,7 @@ void OpenHandPartyMenuInBattle(void)
 void OpenHandPartyMenuInBattleAnimated(void)
 {
     if (Tcg_IsModeEnabled())
-        sTcgHandBgSlideRequested = TRUE;
+        sTcgHandSlideRequested = TRUE;
     OpenHandPartyMenuInBattle();
 }
 
