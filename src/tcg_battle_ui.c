@@ -1,5 +1,6 @@
 #include "global.h"
 #include "tcg_battle_ui.h"
+#include "tcg_card_view.h"
 #include "tcg.h"
 #include "item.h"
 #include "item_menu.h"
@@ -398,87 +399,6 @@ static EWRAM_DATA struct
 } sTcgBenchPattern;
 
 static EWRAM_DATA bool8 sTcgUiStateReady;
-
-void TcgCardRaise_Reset(struct TcgCardRaiseState *state)
-{
-    state->up = FALSE;
-    state->animating = FALSE;
-    state->anim = 0;
-    state->from = 0;
-    state->to = 0;
-    state->frame = 0;
-    state->committedUp = FALSE;
-    state->commitPending = FALSE;
-    state->tilemapPending = FALSE;
-    state->committedAnim = 0;
-}
-
-void TcgCardRaise_Begin(struct TcgCardRaiseState *state, bool8 up)
-{
-    state->from = state->anim;
-    state->to = up ? TCG_CARD_RAISE_PX : 0;
-    state->frame = 0;
-    state->up = TRUE;
-    state->anim = state->from;
-    state->animating = TRUE;
-}
-
-bool8 TcgCardRaise_Tick(struct TcgCardRaiseState *state)
-{
-    state->frame++;
-    if (state->frame >= TCG_CARD_RAISE_FRAMES)
-        return TRUE;
-    state->anim = state->from
-        + ((state->to - state->from) * state->frame)
-          / TCG_CARD_RAISE_FRAMES;
-    return FALSE;
-}
-
-s16 TcgCardRaise_ResolveVOFS(struct TcgCardRaiseState *state, s16 baseVofs)
-{
-    s16 vofs = baseVofs;
-
-    // Commit a freshly queued BG0 layout in the same VBlank that applies its
-    // tilemap DMA. DrawCard can overrun into VBlank; until its tilemap upload
-    // is queued, keep using the previously committed raise state so the old
-    // map is never shifted with the new layout's offset (which made the card
-    // dip 8 px before rising and displaced the action buttons).
-    if (state->commitPending)
-    {
-        state->commitPending = FALSE;
-        state->committedUp = state->up;
-        state->committedAnim = state->anim;
-    }
-    else if (state->committedUp && state->up && state->animating)
-    {
-        state->committedAnim = state->anim;
-    }
-    if (state->committedUp)
-        vofs += state->committedAnim - TCG_CARD_RAISE_PX;
-    return vofs;
-}
-
-void TcgCardRaise_QueueTilemapCommit(struct TcgCardRaiseState *state)
-{
-    u16 ime = REG_IME;
-
-    // Queue the BG0 tilemap and arm the matching raise-offset commit as one
-    // atomic step so a VBlank cannot observe the new scroll offset with the
-    // old map (or the new map with the old offset) while DrawCard is running.
-    REG_IME = 0;
-    CopyBgTilemapBufferToVram(0);
-    state->commitPending = TRUE;
-    REG_IME = ime;
-}
-
-bool8 TcgCardRaise_FlushTilemap(struct TcgCardRaiseState *state)
-{
-    if (!state->tilemapPending)
-        return FALSE;
-    state->tilemapPending = FALSE;
-    TcgCardRaise_QueueTilemapCommit(state);
-    return TRUE;
-}
 
 static s16 TcgUi_CardRaisePx(void)
 {
@@ -1862,37 +1782,6 @@ void TcgBattleUi_Refresh(void)
 
 // ---- Card viewer -----------------------------------------------------------
 
-// Card viewer palette (BG palette bank 10). Entry 3 is replaced at runtime
-// with the card body colour for the opened card's energy type.
-static const u16 sTcgCardBgPalette[16] =
-{
-    [0] = RGB(0, 0, 0),
-    [1] = RGB(31, 31, 31),
-    [2] = RGB(6, 7, 6),
-    [3] = RGB(22, 22, 22),
-    [4] = RGB(27, 28, 28),
-    [5] = RGB(25, 25, 25),
-    [6] = RGB(7, 7, 7),
-    [7] = RGB(31, 31, 31),
-    [8] = RGB(6, 7, 11),
-    [9] = RGB(16, 16, 16),
-    [10] = RGB(31, 28, 8),
-    [11] = RGB(20, 20, 20),
-};
-
-static const u16 sTcgCardBodyColors[NUM_ENERGY_TYPES] =
-{
-    [ENERGY_GRASS]     = RGB(12, 22, 13),
-    [ENERGY_FIRE]      = RGB(24, 13, 10),
-    [ENERGY_WATER]     = RGB(10, 11, 26),
-    [ENERGY_LIGHTNING] = RGB(25, 21, 7),
-    [ENERGY_PSYCHIC]   = RGB(18, 10, 25),
-    [ENERGY_FIGHTING]  = RGB(22, 13, 7),
-    [ENERGY_DARKNESS]  = RGB(9, 9, 15),
-    [ENERGY_METAL]     = RGB(15, 17, 20),
-    [ENERGY_COLORLESS] = RGB(21, 21, 21),
-};
-
 static const u8 sTcgCardTextColors[3] = {0, 1, 2};
 static const u8 sTcgCardTextSelected[3] = {0, 10, 2};
 static const u8 sTcgCardButtonText[3] = {7, 6, 5};
@@ -1914,7 +1803,7 @@ static const u8 sTcgMoveInfoTextColors[3] = {0, 1, 6};
 void TcgBattleUi_LoadCardPalette(void)
 {
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
-        LoadPalette(sTcgCardBgPalette, BG_PLTT_ID(10), PLTT_SIZE_4BPP);
+        LoadPalette(TcgCardView_GetBasePalette(), BG_PLTT_ID(10), PLTT_SIZE_4BPP);
 }
 
 void TcgBattleUi_ActivateBattleBackdrop(void)
@@ -2548,53 +2437,14 @@ static const struct TcgCardInfo *TcgUi_CardInfo(void)
     return GetTcgCardInfo(GetMonCardId(mon));
 }
 
-struct TcgCardRow
+static u8 TcgUi_BuildCardRows(const struct TcgCardInfo *info, struct TcgCardRowData *rows)
 {
-    enum Move move;
-    const u8 *name;
-    const struct TcgAttackCost *cost;
-    u8 damage;
-    bool8 isPower;
-};
-
-static u8 TcgUi_BuildCardRows(const struct TcgCardInfo *info, struct TcgCardRow *rows)
-{
-    u8 count = 0;
-    u8 i;
-
-    if (info == NULL)
-        return 0;
-    if (TcgChallenges_GetCardPowerId(info) != 0 && count < 3)
-    {
-        const u8 *name = TcgChallenges_GetCardPowerName(info);
-        rows[count].move = MOVE_HELPING_HAND;
-        rows[count].name = (name != NULL && name[0] != EOS) ? name : TcgCard_GetName(info);
-        rows[count].cost = NULL;
-        rows[count].damage = 0;
-        rows[count].isPower = TRUE;
-        count++;
-    }
-    for (i = 0; i < 2 && count < 3; i++)
-    {
-        enum Move move = TcgChallenges_GetAttackMove(info, i);
-        if (move == MOVE_NONE || move == MOVE_RETREAT)
-            continue;
-        {
-            const u8 *name = TcgChallenges_GetAttackName(info, i);
-            rows[count].move = move;
-            rows[count].name = (name != NULL && name[0] != EOS) ? name : GetMoveName(move);
-            rows[count].cost = TcgChallenges_GetAttackCost(info, i);
-            rows[count].damage = TcgChallenges_GetAttackDamage(info, i);
-            rows[count].isPower = FALSE;
-            count++;
-        }
-    }
-    return count;
+    return TcgCardView_BuildRowsForInfo(info, rows);
 }
 
 u8 TcgBattleUi_GetCardMoveCount(void)
 {
-    struct TcgCardRow rows[3];
+    struct TcgCardRowData rows[3];
     return TcgUi_BuildCardRows(TcgUi_CardInfo(), rows);
 }
 
@@ -2634,72 +2484,24 @@ static void TcgUi_PrepareMoveInfoWindow(void)
 static void TcgUi_DrawCardMoveInfoWindow(void)
 {
     const struct TcgCardInfo *info = TcgUi_CardInfo();
-    struct TcgCardRow rows[3];
+    struct TcgCardRowData rows[3];
     u8 rowCount = TcgUi_BuildCardRows(info, rows);
-    const struct TcgCardRow *row;
-    const u8 *desc = NULL;
-    u8 formatted[TCG_CARD_DESC_BUFFER_SIZE];
     u8 lines[2][TCG_CARD_DESC_BUFFER_SIZE];
-    u32 linePos[2] = {0, 0};
     s32 widths[2];
     s32 maxWidth;
     s16 rectLeft, rectRight;
     u8 rowIndex;
-    u8 lineCount = 0;
-    u32 i;
+    u8 lineCount;
     struct Window *win;
 
-    if (!sTcgUi.cardMoveInfoOpen || rowCount == 0)
+    if (!sTcgUi.cardMoveInfoOpen || rowCount == 0 || info == NULL)
         return;
     rowIndex = sTcgUi.cardMove;
     if (rowIndex >= rowCount)
         rowIndex = rowCount - 1;
-    row = &rows[rowIndex];
-
-    if (row->isPower
-     || (row->move == MOVE_HELPING_HAND && info != NULL
-         && TcgChallenges_GetCardPowerId(info) != 0))
-        desc = (info != NULL) ? TcgChallenges_GetCardPowerDescription(info) : NULL;
-    else if (row->move == MOVE_RETREAT)
-        desc = TCG_TEXT_RETREAT_DESCRIPTION;
-    else if (info != NULL)
-    {
-        u8 slot = rowIndex;
-
-        if (TcgChallenges_GetCardPowerId(info) != 0 && slot > 0)
-            slot--;
-        desc = TcgChallenges_GetAttackDescription(info, slot);
-    }
-    if (desc == NULL || desc[0] == EOS)
-        desc = GetMoveDescription(row->move);
-    if (desc == NULL)
-        desc = COMPOUND_STRING("");
-
-    TcgFormatCardText(desc, formatted, sizeof(formatted), FONT_SMALL_NARROW, 232);
-
-    lines[0][0] = EOS;
-    lines[1][0] = EOS;
-    for (i = 0; formatted[i] != EOS; i++)
-    {
-        u8 c = formatted[i];
-
-        if (c == CHAR_NEWLINE)
-        {
-            if (lineCount == 0)
-            {
-                lineCount = 1;
-                continue;
-            }
-            c = CHAR_SPACE;
-        }
-        if (linePos[lineCount] + 1 < sizeof(lines[0]))
-        {
-            lines[lineCount][linePos[lineCount]++] = c;
-            lines[lineCount][linePos[lineCount]] = EOS;
-        }
-    }
+    lineCount = TcgCardView_BuildMoveInfoLines(info->cardId, rowIndex, lines[0], lines[1]);
     widths[0] = GetStringWidth(FONT_SMALL_NARROW, lines[0], 0);
-    widths[1] = (lines[1][0] != EOS)
+    widths[1] = (lineCount > 1)
         ? GetStringWidth(FONT_SMALL_NARROW, lines[1], 0) : 0;
     maxWidth = (widths[0] > widths[1]) ? widths[0] : widths[1];
     if (maxWidth < 1)
@@ -2783,33 +2585,6 @@ static void TcgUi_DrawCardHints(void)
     CopyWindowToVram(TCG_WIN_CARD_HINT, COPYWIN_GFX);
 }
 
-static u16 TcgUi_CardBodyColor(const struct TcgCardInfo *info)
-{
-    if (info != NULL && !TcgCard_IsTrainerLike(info) && info->energyType < NUM_ENERGY_TYPES)
-        return sTcgCardBodyColors[info->energyType];
-    return sTcgCardBodyColors[ENERGY_COLORLESS];
-}
-
-static void TcgUi_LoadCardViewerPalettes(const struct TcgCardInfo *info)
-{
-    u16 pal[16];
-    u16 energyPal[16];
-    u16 body = TcgUi_CardBodyColor(info);
-    u8 i;
-
-    for (i = 0; i < 16; i++)
-        pal[i] = sTcgCardBgPalette[i];
-    pal[3] = body;
-    LoadPalette(pal, BG_PLTT_ID(10), PLTT_SIZE_4BPP);
-
-    // Bank 8 holds the shared energy icon palette; index 1 is unused by the
-    // icon frames and is repurposed as the card body fill for cost windows.
-    for (i = 0; i < 16; i++)
-        energyPal[i] = TcgEnergyIcons_GetPalette()[i];
-    energyPal[1] = body;
-    LoadPalette(energyPal, BG_PLTT_ID(TCG_ENERGY_ICON_PALETTE_BATTLE), PLTT_SIZE_4BPP);
-}
-
 void TcgBattleUi_RestoreCardViewerPalettes(void)
 {
     // The card stays visible during the closing slide, so its body/energy
@@ -2817,7 +2592,7 @@ void TcgBattleUi_RestoreCardViewerPalettes(void)
     // palette restores (message cleanup, animation teardown) reload the default
     // battle card palette; without this the closing card flashed grey/white.
     if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && (sTcgUi.cardOpen || sTcgUi.cardClosing))
-        TcgUi_LoadCardViewerPalettes(TcgUi_CardInfo());
+        TcgCardView_LoadPalettesForInfo(TcgUi_CardInfo());
 }
 
 static void TcgUi_DestroyActionSnapshots(void)
@@ -2855,8 +2630,8 @@ static bool8 TcgUi_CreateActionSnapshots(void)
         return TRUE;
 
     for (i = 0; i < 16; i++)
-        pal[i] = sTcgCardBgPalette[i];
-    pal[3] = TcgUi_CardBodyColor(info);
+        pal[i] = TcgCardView_GetBasePalette()[i];
+    pal[3] = TcgCardView_GetBodyColor(info);
     if (LoadSpritePaletteWithTag(pal, TAG_TCG_UI_ACTION_SNAP_PAL) == 0xFF)
         return FALSE;
 
@@ -3286,166 +3061,6 @@ static u8 TcgUi_CardActionString(u8 action, const u8 **out)
     return 0;
 }
 
-static u8 TcgUi_CardCostWindowTiles(const struct TcgEnergyCostLayout *layout)
-{
-    u16 px = 6 + layout->width;
-    u8 tiles = (px + 7) / 8;
-
-    if (tiles < 2)
-        tiles = 2;
-    if (tiles > 5)
-        tiles = 5;
-    return tiles;
-}
-
-static void TcgUi_DrawCardCostWindow(u32 winId, const struct TcgCardRow *row)
-{
-    struct TcgEnergyCostLayout layout;
-    bool8 hasLayout = FALSE;
-
-    if (row->isPower)
-    {
-        gWindows[winId].window.width = 5;
-        FillWindowPixelBuffer(winId, PIXEL_FILL(1));
-        TcgAbilityIcon_DrawToWindow(winId, 6, 5);
-    }
-    else if (row->cost != NULL
-          && TcgEnergyCost_BuildLayoutWithSize(row->cost, FONT_SMALL, 32, FALSE, &layout))
-    {
-        hasLayout = TRUE;
-        gWindows[winId].window.width = TcgUi_CardCostWindowTiles(&layout);
-        FillWindowPixelBuffer(winId, PIXEL_FILL(1));
-        TcgEnergyCost_DrawToWindow(winId, &layout, 6, 2, sTcgCardCostTextColors);
-    }
-    else
-    {
-        TcgUi_HideCardWindow(winId);
-        return;
-    }
-    // Restore the card's left border columns (the window starts at x=64,
-    // where the panel has its white outer edge at x=0 and dark ring at x=1).
-    TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 0, 0, 1, 16);
-    TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 1, 0, 1, 16);
-    (void)hasLayout;
-    PutWindowTilemap(winId);
-    CopyWindowToVram(winId, COPYWIN_GFX);
-}
-
-static void TcgUi_DrawCardSmallCostWindow(u32 winId, u8 energyType, u8 count, s16 x, bool8 showPlus20)
-{
-    struct TcgAttackCost cost;
-    struct TcgEnergyCostLayout layout;
-    u8 i;
-
-    if (energyType >= NUM_ENERGY_TYPES || count == 0)
-    {
-        TcgUi_HideCardWindow(winId);
-        return;
-    }
-    for (i = 0; i < NUM_ENERGY_TYPES; i++)
-        cost.energyCount[i] = 0;
-    cost.energyCount[energyType] = count;
-    FillWindowPixelBuffer(winId, PIXEL_FILL(1));
-    if (winId == TCG_WIN_CARD_RETREAT)
-    {
-        // Normal right border for rows 0..12, then the rounded bottom-right
-        // corner of the card on rows 13..15.
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 23, 0, 1, 13);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 22, 0, 1, 13);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 21, 13, 2, 1);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 23, 13, 1, 1);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 0, 14, 22, 1);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 22, 14, 2, 1);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 0, 15, 23, 1);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(0), 23, 15, 1, 1);
-    }
-    else
-    {
-        // Normal left border for rows 0..12, then the rounded bottom-left
-        // corner of the card on rows 13..15.
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 0, 0, 1, 13);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 1, 0, 1, 13);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 0, 13, 1, 1);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 1, 13, 2, 1);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 0, 14, 2, 1);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 2, 14, 30, 1);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(0), 0, 15, 1, 1);
-        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 1, 15, 31, 1);
-    }
-    if (count == 2)
-    {
-        // Reference retreat row shows both 8x8 symbols touching (no gap).
-        cost.energyCount[energyType] = 1;
-        if (TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL, 32, TRUE, &layout))
-        {
-            TcgEnergyCost_DrawToWindow(winId, &layout, x, 0, sTcgCardCostTextColors);
-            TcgEnergyCost_DrawToWindow(winId, &layout, x + 8, 0, sTcgCardCostTextColors);
-        }
-    }
-    else if (TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL, 32, TRUE, &layout))
-        TcgEnergyCost_DrawToWindow(winId, &layout, x, 0, sTcgCardCostTextColors);
-    if (showPlus20)
-        AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 15, 0, 0, 0,
-            sTcgCardCostTextColors, TEXT_SKIP_DRAW, COMPOUND_STRING("+20"));
-    PutWindowTilemap(winId);
-    CopyWindowToVram(winId, COPYWIN_GFX);
-}
-
-static void TcgUi_CopyCardNameRange(u8 *dst, const u8 *src, u32 start, u32 end)
-{
-    u32 i;
-
-    for (i = start; i < end; i++)
-        dst[i - start] = src[i];
-    dst[end - start] = EOS;
-}
-
-// Split an overlong move/ability name into two FONT_SMALL_NARROW lines. Prefer
-// a space boundary so words stay whole, then fall back to any glyph boundary.
-static bool8 TcgUi_SplitCardName(const u8 *name, u8 *line1, u8 *line2, s16 maxWidth)
-{
-    u32 total = StringLength(name);
-    u32 i, split = 0;
-    s32 bestWorst = 0x7FFF;
-    bool8 found = FALSE;
-    bool8 skipSpace = FALSE;
-    u8 pass;
-
-    for (pass = 0; pass < 2 && !found; pass++)
-    {
-        for (i = 1; i < total; i++)
-        {
-            s32 width1, width2, worst;
-
-            if (pass == 0 && name[i] != CHAR_SPACE)
-                continue;
-            if (pass == 1 && name[i] == CHAR_SPACE)
-                continue;
-            TcgUi_CopyCardNameRange(line1, name, 0, i);
-            TcgUi_CopyCardNameRange(line2, name, i + (pass == 0 ? 1 : 0), total);
-            if (line1[0] == EOS || line2[0] == EOS)
-                continue;
-            width1 = GetStringWidth(FONT_SMALL_NARROW, line1, 0);
-            width2 = GetStringWidth(FONT_SMALL_NARROW, line2, 0);
-            if (width1 > maxWidth || width2 > maxWidth)
-                continue;
-            worst = (width1 > width2) ? width1 : width2;
-            if (!found || worst < bestWorst)
-            {
-                split = i;
-                skipSpace = (pass == 0);
-                bestWorst = worst;
-                found = TRUE;
-            }
-        }
-    }
-    if (!found)
-        return FALSE;
-    TcgUi_CopyCardNameRange(line1, name, 0, split);
-    TcgUi_CopyCardNameRange(line2, name, split + (skipSpace ? 1 : 0), total);
-    return TRUE;
-}
-
 static void TcgUi_DrawCardArtWindow(u32 panel)
 {
     // Rounded art window matching the reference card: 104x60 rounded frame
@@ -3574,7 +3189,7 @@ void TcgBattleUi_ClearYesNoWindow(void)
 static void TcgUi_DrawCard(void)
 {
     const struct TcgCardInfo *info = TcgUi_CardInfo();
-    struct TcgCardRow rows[3];
+    struct TcgCardRowData rows[3];
     u8 rowCount = TcgUi_BuildCardRows(info, rows);
     u32 panel = TCG_WIN_CARD_PANEL;
     u8 i;
@@ -3583,7 +3198,7 @@ static void TcgUi_DrawCard(void)
         return;
     sTcgUi.cardDirty = FALSE;
 
-    TcgUi_LoadCardViewerPalettes(info);
+    TcgCardView_LoadPalettesForInfo(info);
 
     // Reset cost widths and clear the previous card footprint before moving
     // any window (Move Info raises every card element except the action
@@ -3674,7 +3289,7 @@ static void TcgUi_DrawCard(void)
         else if (rows[i].cost != NULL
               && TcgEnergyCost_BuildLayoutWithSize(rows[i].cost, FONT_SMALL, 32, FALSE, &costLayout))
         {
-            s16 winEnd = 64 + TcgUi_CardCostWindowTiles(&costLayout) * 8;
+            s16 winEnd = 64 + TcgCardView_CardCostWindowTiles(&costLayout) * 8;
 
             nameScreen = 70 + costLayout.width + 3;
             if (nameScreen < winEnd)
@@ -3710,7 +3325,7 @@ static void TcgUi_DrawCard(void)
                 AddTextPrinterParameterized4(panel, FONT_NORMAL, nameX, textY, 0, 0,
                     colors, TEXT_SKIP_DRAW, nameBuf);
             }
-            else if (TcgUi_SplitCardName(rowName, line1, line2, maxNameWidth))
+            else if (TcgCardView_SplitCardName(rowName, line1, line2, maxNameWidth))
             {
                 // Two small-font lines fit a 16 px row. On the lower row of a
                 // two-row card there is free space below the compressed rows,
@@ -3754,19 +3369,19 @@ static void TcgUi_DrawCard(void)
         else if (rowCount >= 2 && i < rowCount)
             rowIndex = i;
         if (rowIndex != 0xFF)
-            TcgUi_DrawCardCostWindow(TCG_WIN_CARD_COST_1 + i, &rows[rowIndex]);
+            TcgCardView_DrawCostWindow(TCG_WIN_CARD_COST_1 + i, &rows[rowIndex]);
     }
     if (info != NULL && !TcgCard_IsTrainerLike(info)
      && info->weaknessType < NUM_ENERGY_TYPES)
-        TcgUi_DrawCardSmallCostWindow(TCG_WIN_CARD_WEAK, info->weaknessType, 1, 6, TRUE);
+        TcgCardView_DrawSmallCostWindow(TCG_WIN_CARD_WEAK, info->weaknessType, 1, 6, TRUE, FALSE);
     if (info != NULL && !TcgCard_IsTrainerLike(info) && info->retreatCost > 0)
     {
         u8 retreat = info->retreatCost > 2 ? 2 : info->retreatCost;
         // Right-align the retreat cost against the card's right border: a
         // single icon sits in the right slot (x=12) so its edge matches the
         // right icon of a two-cost row (x=4 and x=12).
-        TcgUi_DrawCardSmallCostWindow(TCG_WIN_CARD_RETREAT, ENERGY_COLORLESS, retreat,
-            (retreat >= 2) ? 4 : 12, FALSE);
+        TcgCardView_DrawSmallCostWindow(TCG_WIN_CARD_RETREAT, ENERGY_COLORLESS, retreat,
+            (retreat >= 2) ? 4 : 12, FALSE, TRUE);
     }
 
     // Action buttons on the right of the card. During the Move Info slide
@@ -3854,7 +3469,7 @@ static void TcgUi_DrawCard(void)
 static void TcgUi_FinishCardRaiseLayout(bool8 up)
 {
     const struct TcgCardInfo *info = TcgUi_CardInfo();
-    struct TcgCardRow rows[3];
+    struct TcgCardRowData rows[3];
     u8 rowCount = TcgUi_BuildCardRows(info, rows);
     u32 panel = TCG_WIN_CARD_PANEL;
     u8 i;
@@ -4419,77 +4034,4 @@ void TcgBattleUi_HideSelectionCursor(void)
     sTcgUi.selectionCursorActive = FALSE;
     if (!sTcgUi.cardOpen && !sTcgUi.boardActive && sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse)
         gSprites[sTcgUi.fingerSprite].invisible = TRUE;
-}
-
-u8 TcgBattleUi_BuildCardRowsForCard(u16 cardId, struct TcgCardRowData *rows)
-{
-    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-    u8 count = 0;
-    u8 i;
-
-    if (info == NULL || rows == NULL)
-        return 0;
-    if (TcgChallenges_GetCardPowerId(info) != 0 && count < 3)
-    {
-        const u8 *name = TcgChallenges_GetCardPowerName(info);
-
-        rows[count].move = MOVE_HELPING_HAND;
-        rows[count].name = (name != NULL && name[0] != EOS) ? name : TcgCard_GetName(info);
-        rows[count].cost = NULL;
-        rows[count].damage = 0;
-        rows[count].isPower = TRUE;
-        count++;
-    }
-    for (i = 0; i < 2 && count < 3; i++)
-    {
-        enum Move move = TcgChallenges_GetAttackMove(info, i);
-
-        if (move == MOVE_NONE || move == MOVE_RETREAT)
-            continue;
-        rows[count].move = move;
-        rows[count].name = TcgChallenges_GetAttackName(info, i);
-        if (rows[count].name == NULL || rows[count].name[0] == EOS)
-            rows[count].name = GetMoveName(move);
-        rows[count].cost = TcgChallenges_GetAttackCost(info, i);
-        rows[count].damage = TcgChallenges_GetAttackDamage(info, i);
-        rows[count].isPower = FALSE;
-        count++;
-    }
-    return count;
-}
-
-const u8 *TcgBattleUi_GetCardRowDescriptionForCard(u16 cardId, u8 rowIndex)
-{
-    static const u8 sEmptyDesc[] = _("");
-    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-    struct TcgCardRowData rows[3];
-    u8 count = TcgBattleUi_BuildCardRowsForCard(cardId, rows);
-    const struct TcgCardRowData *row;
-    const u8 *desc = NULL;
-
-    if (count == 0 || rowIndex >= count)
-        return sEmptyDesc;
-    row = &rows[rowIndex];
-    if (row->isPower
-     || (row->move == MOVE_HELPING_HAND && info != NULL
-         && TcgChallenges_GetCardPowerId(info) != 0))
-        desc = TcgChallenges_GetCardPowerDescription(info);
-    else if (row->move == MOVE_RETREAT)
-        desc = TCG_TEXT_RETREAT_DESCRIPTION;
-    else
-    {
-        u8 slot = rowIndex;
-
-        if (info != NULL && TcgChallenges_GetCardPowerId(info) != 0 && slot > 0)
-            slot--;
-        desc = TcgChallenges_GetAttackDescription(info, slot);
-    }
-    if (desc == NULL || desc[0] == EOS)
-        desc = GetMoveDescription((enum Move)row->move);
-    return (desc != NULL) ? desc : sEmptyDesc;
-}
-
-void TcgBattleUi_LoadCardViewerPaletteForCard(u16 cardId)
-{
-    TcgUi_LoadCardViewerPalettes(GetTcgCardInfo(cardId));
 }

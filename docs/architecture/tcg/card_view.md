@@ -128,6 +128,26 @@ usar el estado compartido `TcgCardRaise_*`.
 | `MINI` | Álbum, tienda, sobres, resultados |
 | `BACK` | Reverso de carta |
 
+## Estado de implementación actual
+
+Extraído y compartido entre batalla y mano:
+
+- modelo de filas/descripción: `src/tcg/ui/card_view.c`
+  (`TcgCardView_BuildRows`, `TcgCardView_GetRowDescription`),
+- paletas de carta y color de cuerpo (`TcgCardView_LoadPalette`,
+  `TcgCardView_LoadPalettesForInfo`),
+- dibujo de costes/debilidad/retirada (`TcgCardView_DrawCostWindow`,
+  `TcgCardView_DrawSmallCostWindow`),
+- ajuste de nombres largos (`TcgCardView_SplitCardName`),
+- formateo de Move Info en dos líneas (`TcgCardView_BuildMoveInfoLines`),
+- estado y transiciones de raise (`TcgCardRaise_*` en
+  `src/tcg/ui/card_transition.c`),
+- estado ligero de instancia (`struct TcgCardView` y setters de configuración/
+  estado para futuras variantes).
+
+Pendiente para siguientes fases: unificar el render completo del panel/arte y
+migrar los hosts de batalla y mano a una única instancia de `TcgCardView`.
+
 ## Criterios de aceptación
 
 - No debe quedar dibujo de carta duplicado entre `tcg_battle_ui.c` y

@@ -6,6 +6,7 @@
 #include "tcg_trainer_rules.h"
 #include "tcg_message.h"
 #include "tcg_battle_ui.h"
+#include "tcg_card_view.h"
 #include "tcg_energy_icons.h"
 #include "item_icon.h"
 #include "malloc.h"
@@ -9180,7 +9181,6 @@ static const u8 sTextKindItem[] = _("ITEM");
 static const u8 sTextKindSupporter[] = _("SUPP.");
 static const u8 sTextActionSendOut[] = _("Send Out");
 static const u8 sTextActionView[] = _("View");
-static const u8 sTextHandWeakPlus20[] = _("+20");
 static const u8 sTextHintExpandSelect[] = _("EXPAND {SELECT_BUTTON}");
 static const u8 sTextHintUseA[] = _("USE {A_BUTTON}");
 static const u8 sTextHintInfoStart[] = _("INFO {START_BUTTON}");
@@ -9562,148 +9562,6 @@ static void TcgNewHand_FillCardRounded(u32 win, u8 color, s16 x, s16 y, s16 w, s
     }
 }
 
-static void TcgNewHand_DrawCardCost(u32 winId, u8 rowIndex, const struct TcgCardRowData *row)
-{
-    struct TcgEnergyCostLayout layout;
-    const u8 costTextColors[3] = {1, 3, 4};
-
-    if (row->isPower)
-    {
-        gWindows[winId].window.width = 5;
-        FillWindowPixelBuffer(winId, PIXEL_FILL(1));
-        TcgAbilityIcon_DrawToWindow(winId, 6, 5);
-    }
-    else if (row->cost != NULL
-          && TcgEnergyCost_BuildLayoutWithSize(row->cost, FONT_SMALL, 32, FALSE, &layout))
-    {
-        u16 px = 6 + layout.width;
-        u8 tiles = (px + 7) / 8;
-        if (tiles < 2) tiles = 2;
-        if (tiles > 5) tiles = 5;
-        gWindows[winId].window.width = tiles;
-        FillWindowPixelBuffer(winId, PIXEL_FILL(1));
-        TcgEnergyCost_DrawToWindow(winId, &layout, 6, 2, costTextColors);
-    }
-    else
-    {
-        ClearWindowTilemap(winId);
-        return;
-    }
-    FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 0, 1, 16);
-    FillWindowPixelRect(winId, PIXEL_FILL(4), 1, 0, 1, 16);
-    PutWindowTilemap(winId);
-    CopyWindowToVram(winId, COPYWIN_GFX);
-    (void)rowIndex;
-}
-
-static void TcgNewHand_CopyNameRange(u8 *dst, const u8 *src, u32 start, u32 end)
-{
-    u32 i;
-
-    for (i = start; i < end; i++)
-        dst[i - start] = src[i];
-    dst[end - start] = EOS;
-}
-
-static bool8 TcgNewHand_SplitCardName(const u8 *name, u8 *line1, u8 *line2, s16 maxWidth)
-{
-    u32 total = StringLength(name);
-    u32 i, split = 0;
-    s32 bestWorst = 0x7FFF;
-    bool8 found = FALSE;
-    bool8 skipSpace = FALSE;
-    u8 pass;
-
-    for (pass = 0; pass < 2 && !found; pass++)
-    {
-        for (i = 1; i < total; i++)
-        {
-            s32 width1, width2, worst;
-
-            if (pass == 0 && name[i] != CHAR_SPACE)
-                continue;
-            if (pass == 1 && name[i] == CHAR_SPACE)
-                continue;
-            TcgNewHand_CopyNameRange(line1, name, 0, i);
-            TcgNewHand_CopyNameRange(line2, name, i + (pass == 0 ? 1 : 0), total);
-            if (line1[0] == EOS || line2[0] == EOS)
-                continue;
-            width1 = GetStringWidth(FONT_SMALL_NARROW, line1, 0);
-            width2 = GetStringWidth(FONT_SMALL_NARROW, line2, 0);
-            if (width1 > maxWidth || width2 > maxWidth)
-                continue;
-            worst = (width1 > width2) ? width1 : width2;
-            if (!found || worst < bestWorst)
-            {
-                split = i;
-                skipSpace = (pass == 0);
-                bestWorst = worst;
-                found = TRUE;
-            }
-        }
-    }
-    if (!found)
-        return FALSE;
-    TcgNewHand_CopyNameRange(line1, name, 0, split);
-    TcgNewHand_CopyNameRange(line2, name, split + (skipSpace ? 1 : 0), total);
-    return TRUE;
-}
-
-static void TcgNewHand_DrawSmallCostWindow(u32 winId, u8 energyType, u8 count, s16 x, bool8 showPlus20)
-{
-    struct TcgAttackCost cost;
-    struct TcgEnergyCostLayout layout;
-    const u8 costColors[3] = {1, 3, 4};
-
-    if (energyType >= NUM_ENERGY_TYPES || count == 0)
-    {
-        ClearWindowTilemap(winId);
-        return;
-    }
-    memset(&cost, 0, sizeof(cost));
-    cost.energyCount[energyType] = count;
-    FillWindowPixelBuffer(winId, PIXEL_FILL(1));
-    if (winId == TCG_NEW_HAND_WIN_RETREAT)
-    {
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 23, 0, 1, 13);
-        FillWindowPixelRect(winId, PIXEL_FILL(4), 22, 0, 1, 13);
-        FillWindowPixelRect(winId, PIXEL_FILL(4), 21, 13, 2, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 23, 13, 1, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(4), 0, 14, 22, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 22, 14, 2, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 15, 23, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(0), 23, 15, 1, 1);
-    }
-    else
-    {
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 0, 1, 13);
-        FillWindowPixelRect(winId, PIXEL_FILL(4), 1, 0, 1, 13);
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 13, 1, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(4), 1, 13, 2, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 14, 2, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(4), 2, 14, 30, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(0), 0, 15, 1, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 1, 15, 31, 1);
-    }
-    if (count == 2)
-    {
-        // Retreat row shows both 8x8 symbols touching (no gap).
-        cost.energyCount[energyType] = 1;
-        if (TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL, 32, TRUE, &layout))
-        {
-            TcgEnergyCost_DrawToWindow(winId, &layout, x, 0, costColors);
-            TcgEnergyCost_DrawToWindow(winId, &layout, x + 8, 0, costColors);
-        }
-    }
-    else if (TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL, 32, TRUE, &layout))
-        TcgEnergyCost_DrawToWindow(winId, &layout, x, 0, costColors);
-    if (showPlus20)
-        AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 15, 0, 0, 0,
-            costColors, TEXT_SKIP_DRAW, sTextHandWeakPlus20);
-    PutWindowTilemap(winId);
-    CopyWindowToVram(winId, COPYWIN_GFX);
-}
-
 static void TcgNewHand_ClearCardWindows(void)
 {
     u8 i;
@@ -9823,7 +9681,7 @@ static void TcgNewHand_ReseatCardNormalLayout(void)
     u16 cardId = (handIndex < TcgHand_GetCount()) ? TcgHand_GetCard(handIndex) : 0;
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
     struct TcgCardRowData rows[3];
-    u8 rowCount = TcgBattleUi_BuildCardRowsForCard(cardId, rows);
+    u8 rowCount = TcgCardView_BuildRows(cardId, rows);
     u8 i;
 
     // The raised tile data is still valid: clear the old raised cells and
@@ -9985,14 +9843,14 @@ static void TcgNewHand_DrawCard(void)
     u16 cardId = (handIndex < TcgHand_GetCount()) ? TcgHand_GetCard(handIndex) : 0;
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
     struct TcgCardRowData rows[3];
-    u8 rowCount = TcgBattleUi_BuildCardRowsForCard(cardId, rows);
+    u8 rowCount = TcgCardView_BuildRows(cardId, rows);
     u32 panel = TCG_NEW_HAND_WIN_PANEL;
     const u8 textColors[3] = {0, 1, 2};
     const u8 buttonText[3] = {7, 6, 5};
     u8 raiseTiles = sTcgNewCardRaise.up ? 1 : 0;
     u8 i;
 
-    TcgBattleUi_LoadCardViewerPaletteForCard(cardId);
+    TcgCardView_LoadPalette(cardId);
 
     ClearWindowTilemap(panel);
     for (i = 0; i < 3; i++)
@@ -10113,7 +9971,7 @@ static void TcgNewHand_DrawCard(void)
                 AddTextPrinterParameterized4(panel, FONT_NORMAL, nameX, textY, 0, 0,
                     rowColors, TEXT_SKIP_DRAW, nameBuf);
             }
-            else if (TcgNewHand_SplitCardName(rowName, line1, line2, maxNameWidth))
+            else if (TcgCardView_SplitCardName(rowName, line1, line2, maxNameWidth))
             {
                 s16 wrapShift = (rowCount == 2 && i == 1) ? 3 : 0;
 
@@ -10139,19 +9997,19 @@ static void TcgNewHand_DrawCard(void)
     for (i = 0; i < rowCount && i < 3; i++)
     {
         u8 slot = (rowCount == 1) ? 1 : i;
-        TcgNewHand_DrawCardCost(TCG_NEW_HAND_WIN_COST1 + slot, i, &rows[i]);
+        TcgCardView_DrawCostWindow(TCG_NEW_HAND_WIN_COST1 + slot, &rows[i]);
     }
 
     if (info != NULL && !TcgCard_IsTrainerLike(info)
      && info->weaknessType < NUM_ENERGY_TYPES)
-        TcgNewHand_DrawSmallCostWindow(TCG_NEW_HAND_WIN_WEAK,
-            info->weaknessType, 1, 6, TRUE);
+        TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_WEAK,
+            info->weaknessType, 1, 6, TRUE, FALSE);
     if (info != NULL && !TcgCard_IsTrainerLike(info) && info->retreatCost > 0)
     {
         u8 retreat = info->retreatCost > 2 ? 2 : info->retreatCost;
 
-        TcgNewHand_DrawSmallCostWindow(TCG_NEW_HAND_WIN_RETREAT,
-            ENERGY_COLORLESS, retreat, (retreat >= 2) ? 4 : 12, FALSE);
+        TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_RETREAT,
+            ENERGY_COLORLESS, retreat, (retreat >= 2) ? 4 : 12, FALSE, TRUE);
     }
 
     for (i = 0; i < sTcgNewCardActionCount && i < 3; i++)
@@ -10225,7 +10083,7 @@ static void TcgNewHand_SetCardFingerTarget(bool8 snap)
     else
     {
         struct TcgCardRowData rows[3];
-        u8 moves = TcgBattleUi_BuildCardRowsForCard(
+        u8 moves = TcgCardView_BuildRows(
             (sTcgNewCardIndex < TcgHand_GetCount()) ? TcgHand_GetCard(sTcgNewCardIndex) : 0, rows);
         u8 slot;
         if (moves == 0)
@@ -10363,33 +10221,13 @@ static void TcgNewHand_ShowMoveInfo(void)
 {
     u8 handIndex = sTcgNewCardIndex;
     u16 cardId = (handIndex < TcgHand_GetCount()) ? TcgHand_GetCard(handIndex) : 0;
-    const u8 *desc;
-    u8 formatted[TCG_CARD_DESC_BUFFER_SIZE];
     u8 line1[TCG_CARD_DESC_BUFFER_SIZE];
     u8 line2[TCG_CARD_DESC_BUFFER_SIZE];
-    u32 i, p1 = 0, p2 = 0;
-    u8 line = 0;
     const u8 colors[3] = {0, 1, 2};
     u32 win = TCG_NEW_HAND_WIN_MSG;
     s32 w1, w2;
 
-    desc = TcgBattleUi_GetCardRowDescriptionForCard(cardId, sTcgNewCardMove);
-    TcgFormatCardText(desc, formatted, sizeof(formatted), FONT_SMALL_NARROW, 232);
-    line1[0] = EOS;
-    line2[0] = EOS;
-    for (i = 0; formatted[i] != EOS; i++)
-    {
-        u8 c = formatted[i];
-        if (c == CHAR_NEWLINE)
-        {
-            if (line == 0) { line = 1; continue; }
-            c = CHAR_SPACE;
-        }
-        if (line == 0 && p1 < sizeof(line1) - 1)
-        { line1[p1++] = c; line1[p1] = EOS; }
-        else if (line == 1 && p2 < sizeof(line2) - 1)
-        { line2[p2++] = c; line2[p2] = EOS; }
-    }
+    TcgCardView_BuildMoveInfoLines(cardId, sTcgNewCardMove, line1, line2);
     sTcgNewCardMoveInfo = TRUE;
     DeactivateTextPrinterOnWindow(win);
     ClearWindowTilemap(win);
@@ -10419,7 +10257,7 @@ static void TcgNewHand_HandleCardInput(u8 taskId)
     u8 handIndex = sTcgNewCardIndex;
     u16 cardId = (handIndex < TcgHand_GetCount()) ? TcgHand_GetCard(handIndex) : 0;
     struct TcgCardRowData rows[3];
-    u8 rowCount = TcgBattleUi_BuildCardRowsForCard(cardId, rows);
+    u8 rowCount = TcgCardView_BuildRows(cardId, rows);
 
     TcgNewHand_TickFinger();
     TcgNewHand_TickCardRaise();

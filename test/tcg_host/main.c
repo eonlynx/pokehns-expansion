@@ -3288,11 +3288,15 @@ static void TestTcgPhase4BPartyHandInHost(void)
     char *partyHeader = ReadSourceFile("include/party_menu.h");
     char *battleUi = ReadSourceFile("src/tcg_battle_ui.c");
     char *battleUiHeader = ReadSourceFile("include/tcg_battle_ui.h");
+    char *cardView = ReadSourceFile("src/tcg/ui/card_view.c");
+    char *cardTransition = ReadSourceFile("src/tcg/ui/card_transition.c");
+    char *cardViewHeader = ReadSourceFile("include/tcg_card_view.h");
     char *battleMain = ReadSourceFile("src/battle_main.c");
     char *battleCtrl = ReadSourceFile("src/battle_controller_player.c");
 
     Check(party != NULL && partyData != NULL && partyHeader != NULL
        && battleUi != NULL && battleUiHeader != NULL
+       && cardView != NULL && cardTransition != NULL && cardViewHeader != NULL
        && battleMain != NULL && battleCtrl != NULL,
           "TCG hand party-menu sources are readable by the host harness");
 
@@ -3333,9 +3337,12 @@ static void TestTcgPhase4BPartyHandInHost(void)
               "TCG HAND finger is never inverted and moves smoothly across all rows");
         Check(strstr(party, "[5] = RGB(28, 27, 31),") != NULL
            && strstr(party, "[3] = RGB(27, 26, 27),") != NULL
-           && strstr(party, "static const u8 sTextHandWeakPlus20[] = _(\"+20\");") != NULL
-           && strstr(party, "TcgNewHand_DrawSmallCostWindow(TCG_NEW_HAND_WIN_WEAK,") != NULL
-           && strstr(party, "TcgNewHand_DrawSmallCostWindow(TCG_NEW_HAND_WIN_RETREAT,") != NULL
+           && strstr(party, "TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_WEAK,") != NULL
+           && strstr(party, "TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_RETREAT,") != NULL
+           && strstr(cardView, "static const u8 sTextWeakPlus20[] = _(\"+20\");") != NULL
+           && strstr(cardView, "void TcgCardView_DrawSmallCostWindow(u32 winId, u8 energyType, u8 count, s16 x,") != NULL
+           && strstr(cardView, "TcgCardView_DrawCostWindow(TCG_NEW_HAND_WIN_COST1 + slot, &rows[i]);") == NULL
+           && strstr(party, "TcgCardView_DrawCostWindow(TCG_NEW_HAND_WIN_COST1 + slot, &rows[i]);") != NULL
            && strstr(party, "if (rowCount == 2)") != NULL
            && strstr(party, "gWindows[TCG_NEW_HAND_WIN_COST1].window.tilemapTop = 10 + ((rowCount == 2) ? 1 : 0) - raiseTiles;") != NULL
            && strstr(party, "s16 nameScreen = 9 + layout.width;") != NULL
@@ -3434,12 +3441,13 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "TcgNewHand_ShowCardMessage(failure);") != NULL
            && strstr(party, "Task_ClosePartyMenu(taskId);") != NULL,
               "HAND Send Out validates Active/Basic/Trainer/Bench/evolution rules and shows errors under the card");
-        Check(strstr(party, "#include \"tcg_battle_ui.h\"") != NULL
-           && strstr(party, "TcgBattleUi_BuildCardRowsForCard(cardId, rows);") != NULL
-           && strstr(party, "TcgBattleUi_GetCardRowDescriptionForCard(cardId, sTcgNewCardMove);") != NULL
-           && strstr(party, "TcgBattleUi_LoadCardViewerPaletteForCard(cardId);") != NULL
+        Check(strstr(party, "#include \"tcg_card_view.h\"") != NULL
+           && strstr(party, "TcgCardView_BuildRows(cardId, rows);") != NULL
+           && strstr(party, "TcgCardView_BuildMoveInfoLines(cardId, sTcgNewCardMove, line1, line2);") != NULL
+           && strstr(party, "TcgCardView_LoadPalette(cardId);") != NULL
+           && strstr(party, "TcgCardView_SplitCardName(rowName, line1, line2, maxNameWidth)") != NULL
            && strstr(party, "TcgNewHand_ApplyCardDim();") != NULL,
-              "HAND card view reuses shared battle card data/palette helpers over the party-menu backdrop");
+              "HAND card view reuses the shared TcgCardView presentation model/palette over the party-menu backdrop");
         Check(strstr(party, "if (!Tcg_IsModeEnabled())\n        RestoreTcgFieldFromPartyMenu();") != NULL
            && strstr(party, "if (Tcg_IsModeEnabled())\n            TcgCardIcon_Reset();") != NULL
            && strstr(party, "TcgCardIcon_FreeSharedItemPalette();") != NULL
@@ -3459,12 +3467,31 @@ static void TestTcgPhase4BPartyHandInHost(void)
 
     if (battleUi != NULL && battleUiHeader != NULL)
     {
-        Check(strstr(battleUi, "u8 TcgBattleUi_BuildCardRowsForCard(u16 cardId, struct TcgCardRowData *rows)") != NULL
-           && strstr(battleUi, "const u8 *TcgBattleUi_GetCardRowDescriptionForCard(u16 cardId, u8 rowIndex)") != NULL
-           && strstr(battleUi, "void TcgBattleUi_LoadCardViewerPaletteForCard(u16 cardId)") != NULL
-           && strstr(battleUiHeader, "struct TcgCardRowData") != NULL
-           && strstr(battleUiHeader, "u8 TcgBattleUi_BuildCardRowsForCard(u16 cardId, struct TcgCardRowData *rows);") != NULL,
-              "battle UI exposes shared card row/description/palette helpers for the party-menu hand viewer");
+        Check(strstr(cardViewHeader, "struct TcgCardRowData") != NULL
+           && strstr(cardViewHeader, "u8 TcgCardView_BuildRows(u16 cardId, struct TcgCardRowData *rows);") != NULL
+           && strstr(cardViewHeader, "void TcgCardView_LoadPalettesForInfo(const struct TcgCardInfo *info);") != NULL
+           && strstr(cardViewHeader, "void TcgCardView_Init(struct TcgCardView *view, u16 cardId, u8 variant);") != NULL
+           && strstr(cardViewHeader, "enum TcgCardViewVariant") != NULL
+           && strstr(cardView, "u8 TcgCardView_BuildRowsForInfo(const struct TcgCardInfo *info, struct TcgCardRowData *rows)") != NULL
+           && strstr(cardView, "const u8 *TcgCardView_GetRowDescription(u16 cardId, u8 rowIndex)") != NULL
+           && strstr(cardView, "void TcgCardView_LoadPalettesForInfo(const struct TcgCardInfo *info)") != NULL
+           && strstr(cardView, "void TcgCardView_DrawCostWindow(u32 winId, const struct TcgCardRowData *row)") != NULL
+           && strstr(cardView, "void TcgCardView_DrawSmallCostWindow(u32 winId, u8 energyType, u8 count, s16 x,") != NULL
+           && strstr(cardView, "bool8 TcgCardView_SplitCardName(") != NULL
+           && strstr(cardView, "u8 TcgCardView_BuildMoveInfoLines(") != NULL
+           && strstr(cardTransition, "void TcgCardRaise_Reset(struct TcgCardRaiseState *state)") != NULL
+           && strstr(cardTransition, "s16 TcgCardRaise_ResolveVOFS(struct TcgCardRaiseState *state, s16 baseVofs)") != NULL
+           && strstr(cardTransition, "bool8 TcgCardRaise_FlushTilemap(struct TcgCardRaiseState *state)") != NULL
+           && strstr(battleUi, "TcgCardView_BuildRowsForInfo(info, rows)") != NULL
+           && strstr(battleUi, "TcgCardView_LoadPalettesForInfo(") != NULL
+           && strstr(battleUi, "TcgCardView_DrawCostWindow(") != NULL
+           && strstr(battleUi, "TcgCardView_DrawSmallCostWindow(") != NULL
+           && strstr(battleUi, "TcgCardView_SplitCardName(") != NULL
+           && strstr(battleUi, "TcgCardView_BuildMoveInfoLines(") != NULL
+           && strstr(battleUi, "TcgBattleUi_BuildCardRowsForCard") == NULL
+           && strstr(battleUi, "TcgUi_DrawCardCostWindow") == NULL
+           && strstr(battleUi, "TcgUi_DrawCardSmallCostWindow") == NULL,
+              "card row/description/palette/cost/move-info/raise logic is centralized in shared TcgCardView and TcgCardRaise modules");
         Check(strstr(battleUi, "TcgBattleUi_OpenHandBackground") == NULL
            && strstr(battleUi, "TcgUi_HandUiCreate") == NULL
            && strstr(battleUi, "sTcgHandBg") == NULL
@@ -3492,6 +3519,9 @@ static void TestTcgPhase4BPartyHandInHost(void)
     free(partyHeader);
     free(battleUi);
     free(battleUiHeader);
+    free(cardView);
+    free(cardTransition);
+    free(cardViewHeader);
     free(battleMain);
     free(battleCtrl);
 }
@@ -9334,6 +9364,8 @@ static void TestTcgBattleUiV2InHost(void)
     char *textSrc = ReadSourceFile("src/text.c");
     char *reshow = ReadSourceFile("src/reshow_battle_screen.c");
     char *paletteSrc = ReadSourceFile("src/palette.c");
+    char *cardView = ReadSourceFile("src/tcg/ui/card_view.c");
+    char *cardTransition = ReadSourceFile("src/tcg/ui/card_transition.c");
 
     Check(uiHeader != NULL && ui != NULL && battleInterface != NULL
        && battleAnimMons != NULL && player != NULL && battleBg != NULL
@@ -9341,7 +9373,8 @@ static void TestTcgBattleUiV2InHost(void)
        && summary != NULL && tcgMessage != NULL && tcgBenchUi != NULL
        && battleGfxSfx != NULL && battleMessage != NULL && battleScript != NULL && tcgCardIcons != NULL
        && battleIntro != NULL && battleControllers != NULL && battleOpponent != NULL
-       && textSrc != NULL && reshow != NULL && paletteSrc != NULL,
+       && textSrc != NULL && reshow != NULL && paletteSrc != NULL
+       && cardView != NULL && cardTransition != NULL,
           "TCG battle UI v2 sources are readable by the host harness");
 
     if (uiHeader == NULL || ui == NULL || battleInterface == NULL
@@ -9398,7 +9431,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(player, "case TCG_UI_TARGET_BALL_MENU:\n            if (CanThrowLastUsedBall())\n            {\n                PlaySE(SE_SELECT);\n                TcgPlayer_ThrowBallFromMenu(battler);\n            }") != NULL,
           "wild TCG battles show the new quick-ball card flush left of BAG aligned with the rival slots, with a dynamic BALL label like BAG/RUN, centered ball icon and R-hold arrows while R cycles and finger A throws only the displayed ball");
 
-    Check(strstr(ui, "enum Move move = TcgChallenges_GetAttackMove(info, i);\n        if (move == MOVE_NONE || move == MOVE_RETREAT)\n            continue;") != NULL
+    Check(strstr(cardView, "enum Move move = TcgChallenges_GetAttackMove(info, i);\n\n        if (move == MOVE_NONE || move == MOVE_RETREAT)\n            continue;") != NULL
        && strstr(player, "if (move == MOVE_RETREAT)\n            {\n                PlaySE(SE_FAILURE);\n                return;\n            }") == NULL
        && strstr(summary, "if (move == MOVE_RETREAT)\n            {\n                mName = sText_CardRetreat;") != NULL
        && strstr(summary, "if (move == MOVE_RETREAT)\n                {\n                    desc = sText_CardRetreatDescription;") != NULL,
@@ -9492,7 +9525,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG0VOFS, tcgBattleUi ? (u16)TcgBattleUi_GetCardSlideVOFS() : gBattle_BG0_Y);") != NULL,
           "TCG message overlay uses a BG3 brightness-darkened backdrop, transparent BG0 glyph background, dynamic width and clears cleanly");
 
-    Check(strstr(ui, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && (sTcgUi.cardOpen || sTcgUi.cardClosing))\n        TcgUi_LoadCardViewerPalettes(TcgUi_CardInfo());") != NULL
+    Check(strstr(ui, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && (sTcgUi.cardOpen || sTcgUi.cardClosing))\n        TcgCardView_LoadPalettesForInfo(TcgUi_CardInfo());") != NULL
        && strstr(ui, "if (TcgUi_IsTargetFocusable(TCG_UI_TARGET_FIELD, sTcgUi.cardSide, sTcgUi.cardSlot))\n    {\n        sTcgUi.focusKind = TCG_UI_TARGET_FIELD;\n        sTcgUi.focusSide = sTcgUi.cardSide;\n        sTcgUi.focusSlot = sTcgUi.cardSlot;\n        sTcgUi.restoreCardFocusPending = TRUE;\n    }") != NULL
        && strstr(ui, "if (sTcgUi.restoreCardFocusPending)\n    {\n        sTcgUi.restoreCardFocusPending = FALSE;\n        if (!TcgUi_IsTargetFocusable(sTcgUi.focusKind, sTcgUi.focusSide, sTcgUi.focusSlot))\n            TcgUi_SetDefaultFocus();") != NULL,
           "the closing card keeps its viewer palettes until fully hidden and B returns the finger to the field Pokemon whose card was inspected");
@@ -9553,20 +9586,20 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "sTcgUi.cardDim = 0;\n    TcgUi_SetCardDimTarget(0);\n    CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);") != NULL
        && strstr(player, "TcgBattleUi_CloseCard();\n    AttachTurnEnergyToSlot(B_SIDE_PLAYER, slot);\n    TcgEnergy_PlayAttachAnimation(B_SIDE_PLAYER, slot,") != NULL
        && strstr(ui, "static void TcgUi_FillRoundedWindow(u32 winId, u8 color") != NULL
-       && strstr(ui, "sTcgCardBodyColors[NUM_ENERGY_TYPES]") != NULL
-       && strstr(ui, "TcgUi_DrawCardCostWindow") != NULL
-       && strstr(ui, "TcgUi_DrawCardSmallCostWindow") != NULL
+       && strstr(cardView, "sTcgCardBodyColors[NUM_ENERGY_TYPES]") != NULL
+       && strstr(cardView, "void TcgCardView_DrawCostWindow") != NULL
+       && strstr(cardView, "void TcgCardView_DrawSmallCostWindow") != NULL
        && strstr(ui, "TcgUi_ScaleArtSprite") == NULL
        && strstr(ui, "gSprites[sTcgUi.artSprite].x = 120;\n                gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();") != NULL
        && strstr(ui, "static void TcgUi_DrawCardArtWindow(u32 panel)") != NULL
        && strstr(ui, "TcgCardIcon_CreateCardArtSprite(info->cardId, 120, 56, 0)") != NULL
        && strstr(tcgCardIcons, "u8 TcgCardIcon_CreateCardArtSprite(u16 cardId, s16 x, s16 y, u8 priority)") != NULL
        && strstr(tcgCardIcons, "picBuffer = Alloc(0x1000);") != NULL
-       && strstr(ui, "TcgUi_DrawCardCostWindow") != NULL
+       && strstr(ui, "TcgCardView_DrawCostWindow") != NULL
        && strstr(ui, "106 - GetStringWidth(FONT_SMALL_NARROW, hpBuf, 0), 7, 0, 0,") != NULL
        && strstr(ui, "s16 textY = (slot == 0) ? 74 : (slot == 1) ? 90 : 106;") != NULL
-       && strstr(ui, "AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 15, 0, 0, 0,\n            sTcgCardCostTextColors, TEXT_SKIP_DRAW, COMPOUND_STRING(\"+20\"));") != NULL
-       && strstr(ui, "(retreat >= 2) ? 4 : 12, FALSE);") != NULL
+       && strstr(cardView, "AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 15, 0, 0, 0,\n            sTcgCardCostTextColors, TEXT_SKIP_DRAW, sTextWeakPlus20);") != NULL
+       && strstr(ui, "(retreat >= 2) ? 4 : 12, FALSE, TRUE);") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapLeft = 8;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].width = 14;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].height = 17;") != NULL
@@ -9815,16 +9848,16 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "static void TcgUi_ResetCardCostWidths(void)") != NULL
        && strstr(ui, "PutWindowTilemap(panel);\n    CopyWindowToVram(panel, COPYWIN_GFX);") != NULL
        && strstr(ui, "                PutWindowTilemap(winId);\n                CopyWindowToVram(winId, COPYWIN_GFX);") != NULL
-       && strstr(ui, "void TcgCardRaise_Reset(struct TcgCardRaiseState *state)") != NULL
-       && strstr(ui, "void TcgCardRaise_Begin(struct TcgCardRaiseState *state, bool8 up)") != NULL
-       && strstr(ui, "bool8 TcgCardRaise_Tick(struct TcgCardRaiseState *state)") != NULL
-       && strstr(ui, "s16 TcgCardRaise_ResolveVOFS(struct TcgCardRaiseState *state, s16 baseVofs)") != NULL
-       && strstr(ui, "void TcgCardRaise_QueueTilemapCommit(struct TcgCardRaiseState *state)\n{\n    u16 ime = REG_IME;") != NULL
-       && strstr(ui, "REG_IME = 0;\n    CopyBgTilemapBufferToVram(0);\n    state->commitPending = TRUE;\n    REG_IME = ime;") != NULL
+       && strstr(cardTransition, "void TcgCardRaise_Reset(struct TcgCardRaiseState *state)") != NULL
+       && strstr(cardTransition, "void TcgCardRaise_Begin(struct TcgCardRaiseState *state, bool8 up)") != NULL
+       && strstr(cardTransition, "bool8 TcgCardRaise_Tick(struct TcgCardRaiseState *state)") != NULL
+       && strstr(cardTransition, "s16 TcgCardRaise_ResolveVOFS(struct TcgCardRaiseState *state, s16 baseVofs)") != NULL
+       && strstr(cardTransition, "void TcgCardRaise_QueueTilemapCommit(struct TcgCardRaiseState *state)\n{\n    u16 ime = REG_IME;") != NULL
+       && strstr(cardTransition, "REG_IME = 0;\n    CopyBgTilemapBufferToVram(0);\n    state->commitPending = TRUE;\n    REG_IME = ime;") != NULL
        && strstr(uiHeader, "struct TcgCardRaiseState") != NULL
        && strstr(uiHeader, "void TcgCardRaise_QueueTilemapCommit(struct TcgCardRaiseState *state);") != NULL
        && strstr(ui, "void TcgBattleUi_FlushCardTilemap(void)\n{\n    TcgCardRaise_FlushTilemap(&sTcgUi.cardRaise);\n}") != NULL
-       && strstr(ui, "bool8 TcgCardRaise_FlushTilemap(struct TcgCardRaiseState *state)\n{\n    if (!state->tilemapPending)\n        return FALSE;\n    state->tilemapPending = FALSE;\n    TcgCardRaise_QueueTilemapCommit(state);\n    return TRUE;\n}") != NULL
+       && strstr(cardTransition, "bool8 TcgCardRaise_FlushTilemap(struct TcgCardRaiseState *state)\n{\n    if (!state->tilemapPending)\n        return FALSE;\n    state->tilemapPending = FALSE;\n    TcgCardRaise_QueueTilemapCommit(state);\n    return TRUE;\n}") != NULL
        && strstr(battleMain, "BuildOamBuffer();\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgBattleUi_FlushCardTilemap();\n    RunTextPrinters();") != NULL
        && strstr(ui, "    sTcgUi.cardRaise.tilemapPending = TRUE;\n}\n\nstatic void TcgUi_FinishCardRaiseLayout(bool8 up)") != NULL
        && strstr(ui, "    sTcgUi.cardRaise.tilemapPending = TRUE;\n}\n\nstatic void TcgUi_FinishCardCloseAnimation(void)") != NULL
@@ -9887,11 +9920,12 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "PutWindowTilemap(TCG_WIN_CARD_HINT);\n    CopyWindowToVram(TCG_WIN_CARD_HINT, COPYWIN_GFX);") != NULL
        && strstr(ui, "TcgUi_DrawCardHints();\n    if (sTcgUi.cardMoveInfoOpen && !sTcgUi.cardRaise.animating)\n        TcgUi_DrawCardMoveInfoWindow();") != NULL
        && strstr(ui, "static void TcgUi_DrawCardMoveInfoWindow(void)") != NULL
-       && strstr(ui, "desc = TcgChallenges_GetAttackDescription(info, slot);") != NULL
-       && strstr(ui, "desc = (info != NULL) ? TcgChallenges_GetCardPowerDescription(info) : NULL;") != NULL
-       && strstr(ui, "else if (row->move == MOVE_RETREAT)\n        desc = TCG_TEXT_RETREAT_DESCRIPTION;") != NULL
-       && strstr(ui, "desc = GetMoveDescription(row->move);") != NULL
-       && strstr(ui, "TcgFormatCardText(desc, formatted, sizeof(formatted), FONT_SMALL_NARROW, 232);") != NULL
+       && strstr(cardView, "desc = TcgChallenges_GetAttackDescription(info, slot);") != NULL
+       && strstr(cardView, "desc = TcgChallenges_GetCardPowerDescription(info);") != NULL
+       && strstr(cardView, "else if (row->move == MOVE_RETREAT)\n        desc = TCG_TEXT_RETREAT_DESCRIPTION;") != NULL
+       && strstr(cardView, "desc = GetMoveDescription((enum Move)row->move);") != NULL
+       && strstr(cardView, "TcgFormatCardText(desc, formatted, sizeof(formatted), FONT_SMALL_NARROW, 232);") != NULL
+       && strstr(ui, "lineCount = TcgCardView_BuildMoveInfoLines(info->cardId, rowIndex, lines[0], lines[1]);") != NULL
        && strstr(ui, "win->window.tilemapLeft = 0;\n    win->window.tilemapTop = 17;\n    win->window.width = 30;\n    win->window.height = 3;") != NULL
        && strstr(ui, "AddTextPrinterParameterized4(B_WIN_MSG, FONT_SMALL_NARROW,\n            (DISPLAY_WIDTH - widths[0]) / 2, 1, 0, 0,\n            sTcgMoveInfoTextColors, TEXT_SKIP_DRAW, lines[0]);") != NULL
        && strstr(ui, "AddTextPrinterParameterized4(B_WIN_MSG, FONT_SMALL_NARROW,\n            (DISPLAY_WIDTH - widths[1]) / 2, 9, 0, 0,\n            sTcgMoveInfoTextColors, TEXT_SKIP_DRAW, lines[1]);") != NULL
