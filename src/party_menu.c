@@ -7,6 +7,7 @@
 #include "tcg_message.h"
 #include "tcg_battle_ui.h"
 #include "tcg_card_view.h"
+#include "mode_resources.h"
 #include "tcg_energy_icons.h"
 #include "item_icon.h"
 #include "malloc.h"
@@ -954,7 +955,7 @@ static bool8 ShowPartyMenu(void)
         gMain.state++;
         break;
     case 11:
-        if (!sViewingTcgHand)
+        if (ModeResources_UseClassicPartyMenuAssets(sViewingTcgHand))
             LoadHeldItemIcons();
         gMain.state++;
         break;
@@ -963,7 +964,7 @@ static bool8 ShowPartyMenu(void)
         gMain.state++;
         break;
     case 13:
-        if (!sViewingTcgHand)
+        if (ModeResources_UseClassicPartyMenuAssets(sViewingTcgHand))
             LoadPartyMenuAilmentGfx();
         gMain.state++;
         break;
@@ -1087,13 +1088,13 @@ static bool8 ReloadPartyMenu(void)
         gMain.state++;
         break;
     case 8:
-        if (!sViewingTcgHand)
+        if (ModeResources_UseClassicPartyMenuAssets(sViewingTcgHand))
             LoadPartyMenuBoxes(gPartyMenu.layout);
         sPartyMenuInternal->data[0] = 0;
         gMain.state++;
         break;
     case 9:
-        if (!sViewingTcgHand)
+        if (ModeResources_UseClassicPartyMenuAssets(sViewingTcgHand))
             LoadHeldItemIcons();
         gMain.state++;
         break;
@@ -1102,7 +1103,7 @@ static bool8 ReloadPartyMenu(void)
         gMain.state++;
         break;
     case 11:
-        if (!sViewingTcgHand)
+        if (ModeResources_UseClassicPartyMenuAssets(sViewingTcgHand))
             LoadPartyMenuAilmentGfx();
         gMain.state++;
         break;
@@ -1337,7 +1338,7 @@ static bool8 AllocPartyMenuBgGfx(void)
             DecompressDataWithHeaderWram(gPartyMenuBg_Tilemap, sPartyBgTilemapBuffer);
             ClearTcgHandBgArtifacts();
             ScheduleBgCopyTilemapToVram(1);
-            if (sViewingTcgHand)
+            if (ModeResources_UseTcgHandAssets(sViewingTcgHand))
             {
                 Free(sPartyBgGfxTilemap);
                 sPartyBgGfxTilemap = NULL;
@@ -1346,7 +1347,7 @@ static bool8 AllocPartyMenuBgGfx(void)
         }
         break;
     case 2:
-        if (sViewingTcgHand)
+        if (ModeResources_UseTcgHandAssets(sViewingTcgHand))
         {
             LoadPalette(gPartyMenuBg_Pal, BG_PLTT_ID(0), 3 * PLTT_SIZE_4BPP);
             sPartyMenuInternal->data[0] = 12;
@@ -1429,7 +1430,7 @@ static void FreePartyPointers(void)
 
 static void InitPartyMenuBoxes(u8 layout)
 {
-    if (sViewingTcgHand)
+    if (!ModeResources_UseClassicPartyMenuAssets(sViewingTcgHand))
         return;
     sPartyMenuBoxes = Alloc(sizeof(struct PartyMenuBox[TCG_HAND_MAX]));
     LoadPartyMenuBoxes(layout);
@@ -2877,7 +2878,7 @@ static void LoadPartyMenuWindows(void)
     DeactivateAllTextPrinters();
     for (i = 0; i < windowCount; i++)
         FillWindowPixelBuffer(i, PIXEL_FILL(0));
-    if (sViewingTcgHand)
+    if (ModeResources_UseTcgHandAssets(sViewingTcgHand))
         return;
     LoadUserWindowBorderGfx(0, 0x4F, BG_PLTT_ID(13));
     LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(14), PLTT_SIZE_4BPP);
@@ -5252,7 +5253,7 @@ static void UNUSED SpriteCB_BounceConfirmCancelButton(u8 spriteId, u8 spriteId2,
 static void LoadPartyMenuPokeballGfx(void)
 {
     LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeball);
-    if (!sViewingTcgHand)
+    if (ModeResources_UseClassicPartyMenuAssets(sViewingTcgHand))
         LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeballSmall);
     LoadSpritePalette(&sSpritePalette_MenuPokeball);
 }

@@ -3454,15 +3454,16 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "TcgCardIcon_FreeHandItemPalettes();") != NULL
            && strstr(party, "if (sViewingTcgHand)\n        return TRUE;\n    RenderPartyMenuBox(sPartyMenuInternal->data[0]);") != NULL,
               "non-TCG party menu rendering is preserved and stale TCG hand state is cleared when TCG is off");
-        Check(strstr(party, "if (!sViewingTcgHand)\n            LoadHeldItemIcons();") != NULL
-           && strstr(party, "if (!sViewingTcgHand)\n            LoadPartyMenuAilmentGfx();") != NULL
-           && strstr(party, "if (!sViewingTcgHand)\n            LoadPartyMenuBoxes(gPartyMenu.layout);") != NULL
-           && strstr(party, "if (!sViewingTcgHand)\n        LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeballSmall);") != NULL
-           && strstr(party, "if (sViewingTcgHand)\n        return;\n    sPartyMenuBoxes = Alloc(") != NULL
-           && strstr(party, "if (sViewingTcgHand)\n        {\n            LoadPalette(gPartyMenuBg_Pal, BG_PLTT_ID(0), 3 * PLTT_SIZE_4BPP);") != NULL
-           && strstr(party, "if (sViewingTcgHand)\n        return;\n    LoadUserWindowBorderGfx") != NULL
-           && strstr(party, "if (sViewingTcgHand)\n            {\n                Free(sPartyBgGfxTilemap);\n                sPartyBgGfxTilemap = NULL;\n            }") != NULL,
-              "TCG HAND skips non-TCG party menu boxes, palette copies, window border and unused sprite resources");
+        Check(strstr(party, "if (ModeResources_UseClassicPartyMenuAssets(sViewingTcgHand))\n            LoadHeldItemIcons();") != NULL
+           && strstr(party, "if (ModeResources_UseClassicPartyMenuAssets(sViewingTcgHand))\n            LoadPartyMenuAilmentGfx();") != NULL
+           && strstr(party, "if (ModeResources_UseClassicPartyMenuAssets(sViewingTcgHand))\n            LoadPartyMenuBoxes(gPartyMenu.layout);") != NULL
+           && strstr(party, "if (ModeResources_UseClassicPartyMenuAssets(sViewingTcgHand))\n        LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeballSmall);") != NULL
+           && strstr(party, "if (!ModeResources_UseClassicPartyMenuAssets(sViewingTcgHand))\n        return;\n    sPartyMenuBoxes = Alloc(") != NULL
+           && strstr(party, "if (ModeResources_UseTcgHandAssets(sViewingTcgHand))\n        {\n            LoadPalette(gPartyMenuBg_Pal, BG_PLTT_ID(0), 3 * PLTT_SIZE_4BPP);") != NULL
+           && strstr(party, "if (ModeResources_UseTcgHandAssets(sViewingTcgHand))\n        return;\n    LoadUserWindowBorderGfx") != NULL
+           && strstr(party, "if (ModeResources_UseTcgHandAssets(sViewingTcgHand))\n            {\n                Free(sPartyBgGfxTilemap);\n                sPartyBgGfxTilemap = NULL;\n            }") != NULL
+           && strstr(party, "#include \"mode_resources.h\"") != NULL,
+              "TCG HAND skips non-TCG party menu boxes, palette copies, window border and unused sprite resources through ModeResources policy");
     }
 
     if (battleUi != NULL && battleUiHeader != NULL)

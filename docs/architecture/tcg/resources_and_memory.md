@@ -65,3 +65,22 @@ Cuando se juega clásico, los recursos exclusivos TCG no se usan:
 
 HandView ya omite recursos clásicos del party menu y libera
 `sPartyBgGfxTilemap` tras la DMA del fondo. Es el modelo a generalizar.
+
+## Política implementada (`ModeResources`)
+
+`src/mode_resources.c` centraliza qué recursos de presentación pueden cargarse
+según el modo y el host:
+
+- `ModeResources_UseClassicPartyMenuAssets(viewingTcgHand)`: false en
+  `MODE_TCG_ONLY` o cuando `party_menu` actúa como HandView TCG; evita cargar
+  `LoadHeldItemIcons`, `LoadPartyMenuAilmentGfx`, `MenuPokeballSmall`,
+  `sPartyMenuBoxes`, copias de paletas 4..12 y borde de ventana clásico.
+- `ModeResources_UseTcgHandAssets(viewingTcgHand)`: false en
+  `MODE_CLASSIC_ONLY`; en HandView permite liberar el buffer temporal de tiles
+  del fondo tras la DMA y cargar solo 3 paletas BG de fondo.
+- `ModeResources_UseClassicBattlePresentation()` /
+  `ModeResources_UseTcgBattlePresentation()`: puntos de decisión para perfiles
+  de batalla en fases posteriores.
+
+Todavía queda pendiente convertir estas policies en arenas/overlays de VRAM y
+heap más agresivos cuando se mida el pico real por perfil.
