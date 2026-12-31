@@ -8099,7 +8099,7 @@ void PlayerHandleChooseMove(enum BattlerId battler)
             gCurrentMove = MOVE_NONE;
             gBattleStruct->descriptionSubmenu = FALSE;
             if (!TcgBattleUi_IsCardOpen())
-                TcgBattleUi_OpenCard(B_SIDE_PLAYER, 0);
+                TcgBattleUi_OpenCardImmediate(B_SIDE_PLAYER, 0);
             TcgBattleUi_SetCardActions(3, TRUE);
             TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TcgPlayer_ActiveAttackAllowed());
             // Keep the Attach button state consistent with the action menu:

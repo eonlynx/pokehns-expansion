@@ -73,6 +73,7 @@ s16 TcgBattleUi_GetBenchSlotCenterY(u8 side);
 // Card viewer / action menu. The viewer is owned by this module for drawing
 // and cursor navigation; the battle controller owns the game rules.
 void TcgBattleUi_OpenCard(u8 side, u8 slot);
+void TcgBattleUi_OpenCardImmediate(u8 side, u8 slot);
 void TcgBattleUi_FlushCardTilemap(void);
 void TcgBattleUi_CloseCard(void);
 void TcgBattleUi_CloseCardAnimated(void);

@@ -1731,7 +1731,7 @@ void TcgBattleUi_Refresh(void)
         if (sTcgUi.yesNoActive)
         {
             gSprites[sTcgUi.fingerSprite].invisible = FALSE;
-            TcgUi_SetFingerTarget(218, sTcgUi.yesNoCursor ? 88 : 68, FALSE);
+            TcgUi_SetFingerTarget(218, sTcgUi.yesNoCursor ? 80 : 64, FALSE);
         }
         else if (sTcgUi.cardOpen)
             TcgUi_UpdateCardFinger(FALSE);
@@ -3021,9 +3021,11 @@ static void TcgUi_DrawYesNoWindow(void)
     if (!sTcgUi.yesNoActive)
         return;
     FillWindowPixelBuffer(B_WIN_YESNO, PIXEL_FILL(0));
+    // Match the 16 px Play/Attach/Retreat pitch and centre the two-button
+    // group vertically on the action column (window top 64, midpoint 80).
     for (u8 i = 0; i < 2; i++)
     {
-        s16 y = (i == 0) ? 4 : 24;
+        s16 y = (i == 0) ? 0 : 16;
         const u8 *label = (i == 0) ? sText_TcgYes : sText_TcgNo;
         u8 selected = (sTcgUi.yesNoCursor == i);
         const u8 *colors = sTcgCardButtonText;
@@ -3045,7 +3047,7 @@ static void TcgUi_DrawYesNoWindow(void)
         {
             // No snap: the spring glides the hand between Yes and No (and
             // from the right edge on first open, set by DrawYesNoChoice).
-            TcgUi_SetFingerTarget(218, sTcgUi.yesNoCursor ? 88 : 68, FALSE);
+            TcgUi_SetFingerTarget(218, sTcgUi.yesNoCursor ? 80 : 64, FALSE);
             gSprites[sTcgUi.fingerSprite].invisible = FALSE;
         }
     }
@@ -3075,7 +3077,7 @@ void TcgBattleUi_DrawYesNoChoice(void)
                 // A prompt with no on-screen cursor (the wild encounter
                 // confirm) starts just off the right edge so the finger
                 // slides in and lands on Yes instead of popping in.
-                TcgUi_SetFingerTarget(DISPLAY_WIDTH + 8, 68, TRUE);
+                TcgUi_SetFingerTarget(DISPLAY_WIDTH + 8, 64, TRUE);
             }
             // When the finger was already on screen (Play/Attach/Retreat,
             // END TURN, field selection) leave it where it is: DrawYesNoWindow
@@ -3440,7 +3442,7 @@ static void TcgUi_FinishCardRaiseLayout(bool8 up)
     sTcgUi.cardTilemapPending = TRUE;
 }
 
-void TcgBattleUi_OpenCard(u8 side, u8 slot)
+static void TcgUi_OpenCardInternal(u8 side, u8 slot, bool8 animateSlide)
 {
     if (sTcgUi.cardClosing)
         TcgUi_FinishCardCloseAnimation();
@@ -3461,9 +3463,10 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot)
     sTcgUi.cardMove = 0;
     sTcgUi.cardMoveMode = FALSE;
     sTcgUi.cardMoveInfoOpen = FALSE;
-    // Slide the card viewer up from the bottom edge like the reference card
-    // screen (160 px over 60 frames with ease-in-out).
+    if (animateSlide)
     {
+        // Slide the card viewer up from the bottom edge like the reference card
+        // screen (160 px over 60 frames with ease-in-out).
         struct ComfyAnimEasingConfig config;
         InitComfyAnimConfig_Easing(&config);
         config.from = Q_24_8(-160);
@@ -3473,6 +3476,14 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot)
         sTcgUi.cardSlideAnim = CreateComfyAnim_Easing(&config);
         sTcgUi.cardSlideVOFS = (sTcgUi.cardSlideAnim < NUM_COMFY_ANIMS)
             ? ReadComfyAnimValueSmooth(&gComfyAnims[sTcgUi.cardSlideAnim]) : 0;
+    }
+    else
+    {
+        // Reopening a card that was just closed for an attach/action flow:
+        // place it directly at its resting position instead of sliding it in
+        // from the bottom edge again.
+        sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
+        sTcgUi.cardSlideVOFS = 0;
     }
     // Messages shown while the card is open use the bottom textbox strip
     // instead of covering the card/board area.
@@ -3488,6 +3499,16 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot)
     // for inspect-only rival cards).
     if (side != B_SIDE_PLAYER)
         TcgUi_UpdateCardFinger(TRUE);
+}
+
+void TcgBattleUi_OpenCard(u8 side, u8 slot)
+{
+    TcgUi_OpenCardInternal(side, slot, TRUE);
+}
+
+void TcgBattleUi_OpenCardImmediate(u8 side, u8 slot)
+{
+    TcgUi_OpenCardInternal(side, slot, FALSE);
 }
 
 void TcgBattleUi_CloseCard(void)

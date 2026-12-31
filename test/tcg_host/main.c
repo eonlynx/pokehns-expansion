@@ -9870,8 +9870,9 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(ui, "bool8 firstShow = !sTcgUi.yesNoActive;") != NULL
        && strstr(ui, "bool8 fingerWasVisible = sTcgUi.fingerSprite < MAX_SPRITES") != NULL
        && strstr(ui, "if (!fingerWasVisible)\n            {\n                // A prompt with no on-screen cursor") != NULL
-       && strstr(ui, "TcgUi_SetFingerTarget(DISPLAY_WIDTH + 8, 68, TRUE);") != NULL
-       && strstr(ui, "TcgUi_SetFingerTarget(218, sTcgUi.yesNoCursor ? 88 : 68, FALSE);") != NULL
+       && strstr(ui, "s16 y = (i == 0) ? 0 : 16;") != NULL
+       && strstr(ui, "TcgUi_SetFingerTarget(DISPLAY_WIDTH + 8, 64, TRUE);") != NULL
+       && strstr(ui, "TcgUi_SetFingerTarget(218, sTcgUi.yesNoCursor ? 80 : 64, FALSE);") != NULL
        && strstr(ui, "sTcgUi.selectionCursorActive = FALSE;\n    sTcgUi.selectionCursorSide = 0;\n    sTcgUi.selectionCursorSlot = 0;") != NULL
        && strstr(ui, "sTcgUi.boardActive = TRUE;\n    sTcgUi.selectionCursorActive = FALSE;\n    resumeFocus = sTcgUi.resumeBoardFocus;") != NULL
        && strstr(player, "TcgBattleUi_HideSelectionCursor();\n    sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;") != NULL,
@@ -9939,7 +9940,10 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "// Opening: the raised layout was already drawn when the slide began;\n        // just re-seat the fixed BG0 action buttons and draw the Move Info\n        // description. Redrawing the whole card here overran VBlank and made\n        // the last rise step stutter.") != NULL
        && strstr(ui, "// Closing: the card tile graphics are still valid; only move the\n        // windows back down one tile and re-seat the BG0 action buttons.") != NULL
        && strstr(ui, "// Focus can move to the action column (for example Right closes Move\n        // Info), so refresh the small action-button tile data for the current\n        // selection before re-seating them in the map.") != NULL
-       && strstr(ui, "    sTcgUi.cardTilemapPending = TRUE;\n}\n\nvoid TcgBattleUi_OpenCard(u8 side, u8 slot)") != NULL
+       && strstr(ui, "    sTcgUi.cardTilemapPending = TRUE;\n}\n\nstatic void TcgUi_OpenCardInternal(u8 side, u8 slot, bool8 animateSlide)") != NULL
+       && strstr(ui, "void TcgBattleUi_OpenCardImmediate(u8 side, u8 slot)\n{\n    TcgUi_OpenCardInternal(side, slot, FALSE);\n}") != NULL
+       && strstr(uiHeader, "void TcgBattleUi_OpenCardImmediate(u8 side, u8 slot);") != NULL
+       && strstr(player, "if (!TcgBattleUi_IsCardOpen())\n                TcgBattleUi_OpenCardImmediate(B_SIDE_PLAYER, 0);") != NULL
        && strstr(ui, "TcgUi_TickCardRaise();\n    TcgUi_TickCardDim();") != NULL
        && strstr(ui, "static void TcgUi_FinishCardRaiseAnimation(void)") != NULL
        && strstr(ui, "static void TcgUi_CancelCardRaiseState(void)") != NULL
