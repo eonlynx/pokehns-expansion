@@ -46,8 +46,32 @@ con macros diferentes.
 - Migradas las llamadas de runtime `Tcg_IsModeEnabled()` de los módulos de
   juego a `GameMode_IsTcg()`; `Tcg_IsModeEnabled()` queda en `src/tcg_save.c`
   como lectura del save y la implementación de `MODE_BOTH` de `game_mode.c`.
-- Siguiente paso: aislar por archivo/bloque con `GAME_MODE_HAS_TCG` y
-  `GAME_MODE_HAS_CLASSIC`, y excluir fuentes TCG en `MODE_CLASSIC_ONLY`.
+- En `MODE_TCG_ONLY` / `MODE_CLASSIC_ONLY`, `GameMode_IsTcg()` /
+  `GameMode_IsClassic()` son macros constantes (`include/game_mode.h`) para
+  que las ramas del modo ausente se plieguen en compilación.
+- `Makefile` excluye `src/tcg%.c` y `src/tcg/%.c` cuando
+  `GAME_MODE_SUPPORT=MODE_CLASSIC_ONLY`. Los pocos símbolos TCG que aun así
+  referencian hooks inalcanzables del código compartido se resuelven con
+  `src/mode_classic_tcg_compat.c` (stubs de compatibilidad; sólo se compila en
+  `MODE_CLASSIC_ONLY`).
+- `src/tcg_progress.c` ya no incluye `data/tcg_decks.h` (los decks son
+  propiedad de `src/tcg.c`), evitando definiciones duplicadas de
+  `gDefaultDecks`/`gDefaultDeckCount`.
+
+### Limitaciones conocidas
+
+- `MODE_TCG_ONLY` mantiene compilados los archivos compartidos del engine y
+  los presentadores clásicos; la exclusión de éstos es por ramas muertas
+  (`GameMode_IsTcg()` constante) y no por filtro de Makefile. El binario resultante
+  es funcional, pero el ahorro de ROM es menor que en `MODE_CLASSIC_ONLY`.
+- `MODE_CLASSIC_ONLY` usa stubs para referencias TCG inalcanzables; si se
+  añade un símbolo TCG nuevo llamado desde código clásico compartido hay que
+  regenerar `src/mode_classic_tcg_compat.c`.
+- El harness nativo se valida en `MODE_BOTH` (`2693 checks, 0 failures`); los
+  builds single-mode se validan por compilación/enlazado completo.
+- Los tres builds escriben el mismo `pokehns.gba`/`pokehns.elf`, por lo que
+  deben ejecutarse en secuencia y reconstruir `MODE_BOTH` al final si se quiere
+  dejar el artefacto por defecto.
 
 ## Qué significa cada modo
 
@@ -73,6 +97,20 @@ centraliza la decisión, después se extraen módulos TCG a `src/modes/tcg` o
 `#if GAME_MODE_HAS_CLASSIC`.
 
 ## Validación
+
+Resultados del build `make hns -j12` tras la Fase 7 (simplificación):
+
+| Modo | Resultado | EWRAM | IWRAM | ROM |
+|---|---|---|---|---|
+| `MODE_BOTH` | OK + harness `2693 checks, 0 failures` | 259868 B (99.13%) | 28556 B (87.15%) | 32341924 B (96.39%) |
+| `MODE_TCG_ONLY` | OK | 259868 B (99.13%) | 28556 B (87.15%) | 32324516 B (96.33%) |
+| `MODE_CLASSIC_ONLY` | OK (con `mode_classic_tcg_compat.c`) | 257972 B (98.41%) | 28236 B (86.17%) | 32004548 B (95.38%) |
+
+`tools/check_tcg_maintainability.py` también pasa.
+
+Nota: si un build single-mode reutiliza un `build/hns-<modo>/objects.rsp`
+antiguo tras cambiar el filtrado de fuentes del Makefile, hay que borrarlo
+para regenerar la lista de objetos.
 
 CI debe compilar las tres variantes y ejecutar el harness nativo en cada una.
 Además, un chequeo de símbolos debe verificar que `MODE_CLASSIC_ONLY` no

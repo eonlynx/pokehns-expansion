@@ -20,7 +20,6 @@
 #include "constants/songs.h"
 #include "constants/tcg_cards.h"
 #include "constants/characters.h"
-#include "data/tcg_decks.h"
 static EWRAM_DATA u8 sTcgWinMilestoneMessage[TCG_WIN_MILESTONE_MSG_LEN];
 static EWRAM_DATA u8 sTcgWinMilestoneEndState;
 // One evolution-card reward selected at battle end.  It is granted only after
