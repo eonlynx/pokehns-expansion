@@ -5,7 +5,7 @@ contrato de integración.
 
 ## Qué se prueba
 
-`main.c` ejecuta **2,703 checks** (estado actual) que cubren:
+`main.c` ejecuta **2,708 checks** (estado actual) que cubren:
 
 - límites de mano, conservación de cartas y robo inicial;
 - propiedad de turnos, apertura rival-first y guardas de flujo;

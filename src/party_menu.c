@@ -445,6 +445,7 @@ static void TcgNewHand_DrawCard(void);
 static void TcgNewHand_SetCardFingerTarget(bool8 snap);
 static void TcgNewHand_ShowMoveInfo(void);
 static void TcgNewHand_CloseMoveInfo(void);
+static void TcgNewHand_CloseMoveInfoImmediate(void);
 static void TcgNewHand_StartCardRaise(bool8 up);
 static void TcgNewHand_TickCardRaise(void);
 static void TcgNewHand_VBlankUpdate(void);
@@ -9848,6 +9849,31 @@ static void TcgNewHand_CloseMoveInfo(void)
     TcgNewHand_StartCardRaise(FALSE);
 }
 
+static void TcgNewHand_CloseMoveInfoImmediate(void)
+{
+    if (!sTcgNewCardMoveInfo)
+        return;
+    sTcgNewCardMoveInfo = FALSE;
+    TcgNewHand_ClearCardMessage();
+    if (sTcgNewCardRaise.anim <= 0 && !sTcgNewCardRaise.animating)
+    {
+        sTcgNewCardRaise.up = FALSE;
+        TcgNewHand_ApplyRaiseFrame();
+        return;
+    }
+    // Snap to the lowered layout without scrolling BG0 so an error message
+    // printed immediately afterward stays in the bottom strip instead of
+    // sliding down off-screen with the closing card.
+    sTcgNewCardRaise.animating = FALSE;
+    sTcgNewCardRaise.frame = 0;
+    sTcgNewCardRaise.to = 0;
+    sTcgNewCardRaise.anim = 0;
+    sTcgNewCardRaise.up = FALSE;
+    TcgNewHand_ApplyRaiseFrame();
+    TcgNewHand_ReseatCardNormalLayout();
+    TcgNewHand_MarkCardTilemapPending();
+}
+
 static void TcgNewHand_DrawCard(void)
 {
     u8 handIndex = sTcgNewCardIndex;
@@ -10376,7 +10402,7 @@ static void TcgNewHand_HandleCardInput(u8 taskId)
             // the opposing side's moves in the battle card viewer.
             PlaySE(SE_FAILURE);
             if (sTcgNewCardMoveInfo)
-                TcgNewHand_CloseMoveInfo();
+                TcgNewHand_CloseMoveInfoImmediate();
             TcgNewHand_ShowCardMessage(TCG_TEXT_HAND_MOVES);
             return;
         }

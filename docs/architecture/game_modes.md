@@ -67,7 +67,7 @@ con macros diferentes.
 - `MODE_CLASSIC_ONLY` usa stubs para referencias TCG inalcanzables; si se
   añade un símbolo TCG nuevo llamado desde código clásico compartido hay que
   regenerar `src/mode_classic_tcg_compat.c`.
-- El harness nativo se valida en `MODE_BOTH` (`2703 checks, 0 failures`); los
+- El harness nativo se valida en `MODE_BOTH` (`2708 checks, 0 failures`); los
   builds single-mode se validan por compilación/enlazado completo.
 - Los tres builds escriben el mismo `pokehns.gba`/`pokehns.elf`, por lo que
   deben ejecutarse en secuencia y reconstruir `MODE_BOTH` al final si se quiere
@@ -102,11 +102,13 @@ Resultados del build `make hns -j12` tras la Fase 7 (simplificación):
 
 | Modo | Resultado | EWRAM | IWRAM | ROM |
 |---|---|---|---|---|
-| `MODE_BOTH` | OK + harness `2703 checks, 0 failures` | 259868 B (99.13%) | 28556 B (87.15%) | 32342788 B (96.39%) |
+| `MODE_BOTH` | OK + harness `2708 checks, 0 failures` | 259872 B (99.13%) | 28556 B (87.15%) | 32344260 B (96.39%) |
 | `MODE_TCG_ONLY` | OK | 259868 B (99.13%) | 28556 B (87.15%) | 32324932 B (96.34%) |
 | `MODE_CLASSIC_ONLY` | OK (con `mode_classic_tcg_compat.c`) | 257972 B (98.41%) | 28236 B (86.17%) | 32004932 B (95.38%) |
 
-`tools/check_tcg_maintainability.py` también pasa.
+`tools/check_tcg_maintainability.py` también pasa. Las filas single-mode
+corresponden a la última validación específica de esos modos; a partir de ese
+punto el flujo de trabajo solo recompila `MODE_BOTH`.
 
 Nota: si un build single-mode reutiliza un `build/hns-<modo>/objects.rsp`
 antiguo tras cambiar el filtrado de fuentes del Makefile, hay que borrarlo

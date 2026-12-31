@@ -14,7 +14,7 @@ o compilando manualmente con `gcc` los módulos puros (`tcg_hand`, `tcg_turn`,
 `tcg_attack_rules`, `tcg_save`, `tcg_shiny`, `tcg_world`, `tcg_challenges`,
 `tcg_wins`, `tcg_evolution_rewards`, `tcg_text`) y `main.c`.
 
-Estado actual esperado: **2,703 checks, 0 failures** (hasta que se añadan
+Estado actual esperado: **2,708 checks, 0 failures** (hasta que se añadan
 nuevos tests en fases posteriores).
 
 ## Qué cubre
@@ -35,7 +35,7 @@ nuevos tests en fases posteriores).
 - `src/tcg.c`, `src/tcg_mon.c` y la UI de GBA no se enlazan en el host; se
   representan con stubs/asserts.
 - El README histórico hablaba de 961 checks de la fase 2; el número actual es
-  2,703.
+  2,708.
 
 ## Próximos pasos
 

@@ -30,6 +30,8 @@ código actual.
   validadores, convenciones y evolución recomendada.
 - [`tcg/options_integration.md`](tcg/options_integration.md): efecto de cada
   opción del menú en modo TCG y modo clásico.
+- [`tcg/trainer_ai.md`](tcg/trainer_ai.md): niveles de IA TCG derivados de los
+  flags de IA clásicos de cada entrenador.
 
 ## Capas
 

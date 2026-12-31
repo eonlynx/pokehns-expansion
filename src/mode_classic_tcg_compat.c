@@ -722,6 +722,8 @@ static volatile u8 sClassicStub314;
 void TcgSideHasPowerOnField(void) { sClassicStub314 = 0; }
 static volatile u8 sClassicStub315;
 void TcgSlotEffectiveType(void) { sClassicStub315 = 0; }
+static volatile u8 sClassicStub1005;
+void TcgSlotEnergyCountOfType(void) { sClassicStub1005 = 0; }
 static volatile u8 sClassicStub316;
 void TcgSlotHasEnergyBurn(void) { sClassicStub316 = 0; }
 static volatile u8 sClassicStub317;

@@ -2250,7 +2250,7 @@ static void TestTcgOpponentControllersInHost(void)
         Check(strstr(opponent, "OpponentSkipTcgTurn(battler);") != NULL
            && strstr(opponent, "task = CreateTask(Task_TcgOpponentTurn, 1);") != NULL
            && strstr(opponent, "TcgOpponent_ArmMonitor(battler);") != NULL
-           && strstr(opponent, "u8 moveSlot = GetTcgBestAffordableMove(B_SIDE_OPPONENT, 0, NULL);") != NULL,
+           && strstr(opponent, "if (TcgOpponent_GetAiTier() == TCG_OPPONENT_AI_BASIC)\n        moveSlot = TcgOpponent_ChooseRandomAffordableAttack();\n    else\n        moveSlot = GetTcgBestAffordableMove(B_SIDE_OPPONENT, 0, NULL);") != NULL,
               "opponent TCG choose-action/choose-move bodies drive turn tasks and submit valid moves");
         Check(strstr(opponent, "static void OpponentHandleChooseAction(enum BattlerId battler)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL,
               "OpponentHandleChooseAction enters TCG only behind the battle flag");
@@ -10168,11 +10168,112 @@ static void TestTcgHandCardViewFixesInHost(void)
             "            // the opposing side's moves in the battle card viewer.\n"
             "            PlaySE(SE_FAILURE);\n"
             "            if (sTcgNewCardMoveInfo)\n"
-            "                TcgNewHand_CloseMoveInfo();\n"
+            "                TcgNewHand_CloseMoveInfoImmediate();\n"
             "            TcgNewHand_ShowCardMessage(TCG_TEXT_HAND_MOVES);\n"
             "            return;\n"
-            "        }") != NULL,
-          "Pressing A on a hand-view move shows a hand-specific refusal message like opposing moves in battle");
+            "        }") != NULL
+       && strstr(party,
+            "static void TcgNewHand_CloseMoveInfoImmediate(void)\n"
+            "{\n"
+            "    if (!sTcgNewCardMoveInfo)\n"
+            "        return;") != NULL
+       && strstr(party,
+            "    // Snap to the lowered layout without scrolling BG0 so an error message\n"
+            "    // printed immediately afterward stays in the bottom strip instead of\n"
+            "    // sliding down off-screen with the closing card.") != NULL,
+          "Pressing A on a hand-view move closes Move Info immediately and shows the hand-specific refusal message without scrolling it off-screen");
+}
+
+static void TestTcgOpponentAiTiersInHost(void)
+{
+    char *opponent = ReadSourceFile("src/battle_controller_opponent.c");
+
+    Check(opponent != NULL, "TCG opponent AI source is readable by the host harness");
+    if (opponent == NULL)
+        return;
+
+    Check(strstr(opponent,
+            "static enum TcgOpponentAiTier TcgOpponent_GetAiTier(void)\n"
+            "{\n"
+            "    u64 flags;\n"
+            "\n"
+            "    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))\n"
+            "        return TCG_OPPONENT_AI_SMART;\n"
+            "\n"
+            "    flags = GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA);\n"
+            "    if ((flags & AI_FLAG_SMART_TRAINER) == AI_FLAG_SMART_TRAINER)\n"
+            "    {\n"
+            "        if (flags & AI_FLAG_PREDICTION)\n"
+            "            return TCG_OPPONENT_AI_PREDICTIVE;\n"
+            "        return TCG_OPPONENT_AI_SMART;\n"
+            "    }\n"
+            "    if ((flags & AI_FLAG_BASIC_TRAINER) == AI_FLAG_BASIC_TRAINER)\n"
+            "        return TCG_OPPONENT_AI_STANDARD;\n"
+            "    return TCG_OPPONENT_AI_BASIC;\n"
+            "}") != NULL,
+          "TCG opponent AI tier derives from the trainer's classic AI flags");
+
+    Check(strstr(opponent,
+            "static u8 TcgOpponent_ChooseRandomAffordableAttack(void)") != NULL
+       && strstr(opponent, "return candidates[Random() % count];") != NULL
+       && strstr(opponent,
+            "if (tier == TCG_OPPONENT_AI_BASIC)\n"
+            "    {\n"
+            "        if (playableCount == 0 || (Random() % 100) >= 40)\n"
+            "            return -1;\n"
+            "        return (s8)playable[Random() % playableCount];\n"
+            "    }\n"
+            "    if (tier == TCG_OPPONENT_AI_STANDARD)\n"
+            "        return (bestScore >= 35) ? bestIndex : -1;\n"
+            "    if (tier == TCG_OPPONENT_AI_SMART)\n"
+            "        return (bestScore >= 25) ? bestIndex : -1;\n"
+            "    return (bestScore >= 20) ? bestIndex : -1;") != NULL
+       && strstr(opponent,
+            "if (tier == TCG_OPPONENT_AI_PREDICTIVE && TcgOpponent_HasLethalAttack())\n"
+            "        return -1;") != NULL,
+          "Basic-tier trainers pick attacks/Trainer cards sloppily while Standard/Smart/Predictive use tighter scoring");
+
+    Check(strstr(opponent,
+            "    // Only smart trainers (SMART_TRAINER) plan voluntary mid-battle retreats.\n"
+            "    if (TcgOpponent_GetAiTier() < TCG_OPPONENT_AI_SMART)\n"
+            "        return -1;") != NULL
+       && strstr(opponent,
+            "    if (tier == TCG_OPPONENT_AI_BASIC)\n"
+            "    {\n"
+            "        for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)\n"
+            "        {\n"
+            "            if (GetMonData(&party[slot], MON_DATA_SPECIES) != SPECIES_NONE\n"
+            "             && GetMonData(&party[slot], MON_DATA_HP) > 0)\n"
+            "                return slot;\n"
+            "        }\n"
+            "        return 0;\n"
+            "    }") != NULL
+       && strstr(opponent,
+            "        if (tier == TCG_OPPONENT_AI_PREDICTIVE\n"
+            "         && TcgOpponent_EnergyUnlocksAttack(slot, type))\n"
+            "            score += 35;") != NULL
+       && strstr(opponent,
+            "    if (TcgOpponent_GetAiTier() == TCG_OPPONENT_AI_BASIC\n"
+            "     && (Random() % 100) < 50)\n"
+            "        return FALSE;") != NULL
+       && strstr(opponent,
+            "    if (tier == TCG_OPPONENT_AI_BASIC)\n"
+            "    {\n"
+            "        u16 playable[10];\n"
+            "        u8 count = 0;\n"
+            "\n"
+            "        if (bestSlot != 0 && bench >= 1)\n"
+            "            return FALSE;") != NULL,
+          "TCG AI tiers differ in retreat planning, energy placement, evolution/power usage and board development");
+
+    Check(strstr(opponent,
+            "static bool8 TcgOpponent_EnergyUnlocksAttack(u8 slot, u8 type)") != NULL
+       && strstr(opponent,
+            "        if (canPay)\n"
+            "            return TRUE;") != NULL
+       && strstr(opponent,
+            "static bool8 TcgOpponent_HasLethalAttack(void)") != NULL,
+          "Predictive TCG AI adds lethal-attack and energy-unlock lookahead");
 }
 
 int main(void)
@@ -10231,6 +10332,7 @@ int main(void)
     RUN_TEST(TestTcgBattleUiV2InHost);
     RUN_TEST(TestTcgOptionsIntegrationInHost);
     RUN_TEST(TestTcgHandCardViewFixesInHost);
+    RUN_TEST(TestTcgOpponentAiTiersInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }
