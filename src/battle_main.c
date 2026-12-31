@@ -2302,6 +2302,11 @@ void VBlankCB_Battle(void)
     SetGpuReg(REG_OFFSET_BG1VOFS, gBattle_BG1_Y);
     SetGpuReg(REG_OFFSET_BG2HOFS, gBattle_BG2_X);
     SetGpuReg(REG_OFFSET_BG2VOFS, gBattle_BG2_Y);
+    if (tcgBattleUi && TcgBattleUi_IsBenchPatternActive())
+    {
+        SetGpuReg(REG_OFFSET_BG2HOFS, TcgBattleUi_GetBenchPatternHofs());
+        SetGpuReg(REG_OFFSET_BG2VOFS, TcgBattleUi_GetBenchPatternVofs());
+    }
     SetGpuReg(REG_OFFSET_BG3HOFS, gBattle_BG3_X);
     // TCG shifts the background down with the arena scene while the expanded
     // environment map is active. Temporary move backgrounds keep the raw offset.
@@ -2408,6 +2413,15 @@ void VBlankCB_Battle(void)
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();
     ScanlineEffect_InitHBlankDmaTransfer();
+    if (tcgBattleUi && TcgBattleUi_IsBenchPatternActive())
+    {
+        // Bench shadow pattern lives on BG2. Keep it out of the arena/message
+        // windows and reveal it only in WINOUT, i.e. the top/bottom dark bands.
+        SetGpuReg(REG_OFFSET_WININ, GetGpuReg(REG_OFFSET_WININ)
+            & ~(WININ_WIN0_BG2 | WININ_WIN1_BG2));
+        SetGpuReg(REG_OFFSET_WINOUT, GetGpuReg(REG_OFFSET_WINOUT)
+            | WINOUT_WIN01_BG2);
+    }
 }
 
 void SpriteCB_VsLetterDummy(struct Sprite *sprite)

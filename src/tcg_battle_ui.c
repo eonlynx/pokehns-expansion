@@ -96,6 +96,15 @@ static const u16 sTcgUiFingerPal[] = INCBIN_U16("graphics/battle_interface/tcg/t
 // top band, aligned with the rival BAG/RUN slots). Uses the shared TCG UI
 // palette: border 2, slot fill 4, white 1, R key 12, arrows 10/11.
 static const u8 sTcgBallWindowGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_ball_menu.4bpp");
+// Bench-shadow scrolling pattern derived from pokemon_storage/scrolling_bg:
+// only black/dark tones over transparent pixels so it can overlay the live
+// battlefield background without hiding it.
+static const u32 sTcgBenchPatternGfx[] = INCBIN_U32("graphics/battle_interface/tcg/tcg_bench_pattern.4bpp");
+static const u16 sTcgBenchPatternMap[] = INCBIN_U16("graphics/battle_interface/tcg/tcg_bench_pattern.bin");
+static const u16 sTcgBenchPatternPal[] = INCBIN_U16("graphics/battle_interface/tcg/tcg_bench_pattern.gbapal");
+#define TCG_BENCH_PATTERN_TILE_BASE 8
+#define TCG_BENCH_PATTERN_PAL_BANK  13
+#define TCG_BENCH_PATTERN_MAP_BLOCK 30
 
 // Shared palette for the generated UI assets (must match the PNG palette order).
 // Entries 8..15 mirror the HnS ability pop-up / last-ball palette: the ball
@@ -389,6 +398,16 @@ static EWRAM_DATA struct
     u16 savedPal[3 * 16];
 } sTcgHandBg;
 
+static EWRAM_DATA struct
+{
+    bool8 active;
+    bool8 savedBg2Enabled;
+    u16 scrollX;
+    u16 scrollY;
+    u16 savedBg2Cnt;
+    u16 savedPal[16];
+} sTcgBenchPattern;
+
 static EWRAM_DATA bool8 sTcgUiStateReady;
 
 static s16 TcgUi_CardRaisePx(void)
@@ -408,6 +427,8 @@ static void TcgUi_TickCardRaise(void);
 static void TcgUi_ClearMoveInfoWindow(void);
 static void TcgUi_HandBgCloseImmediate(void);
 static void TcgUi_TickHandBackground(void);
+static void TcgUi_TickBenchPattern(void);
+static void TcgUi_BenchPatternStop(void);
 
 static void TcgUi_ResetMessageWindowBottomGeometry(void)
 {
@@ -492,6 +513,11 @@ static void TcgUi_EnsureState(void)
     sTcgHandBg.closing = FALSE;
     sTcgHandBg.mapLoaded = FALSE;
     sTcgHandBg.paletteSaved = FALSE;
+    sTcgBenchPattern.active = FALSE;
+    sTcgBenchPattern.savedBg2Enabled = FALSE;
+    sTcgBenchPattern.scrollX = 0;
+    sTcgBenchPattern.scrollY = 0;
+    sTcgBenchPattern.savedBg2Cnt = 0;
     sTcgUiStateReady = TRUE;
 }
 
@@ -1002,6 +1028,7 @@ void TcgBattleUi_Reset(void)
 {
     TcgUi_EnsureState();
     TcgUi_HandBgCloseImmediate();
+    TcgUi_BenchPatternStop();
     TcgUi_CancelCardRaiseState();
     sTcgClassicCaptureEpilogue = FALSE;
     sTcgBagMenuPending = FALSE;
@@ -1078,6 +1105,7 @@ void TcgBattleUi_ResetForMenu(void)
 {
     TcgUi_EnsureState();
     TcgUi_HandBgCloseImmediate();
+    TcgUi_BenchPatternStop();
     TcgUi_CancelCardRaiseState();
     if (sTcgUi.initialized || sTcgUi.fingerSprite != MAX_SPRITES
      || sTcgUi.handSprite != MAX_SPRITES || sTcgUi.slotSprites[0] != MAX_SPRITES)
@@ -1895,6 +1923,7 @@ void TcgBattleUi_BeginClassicCaptureEpilogue(void)
 
     sTcgClassicCaptureEpilogue = TRUE;
     sTcgUi.backdropActive = FALSE;
+    TcgUi_BenchPatternStop();
     sTcgUi.msgUnderlayActive = FALSE;
     sTcgUi.msgClearPending = FALSE;
     sTcgUi.msgClearDelay = 0;
@@ -2001,6 +2030,99 @@ static void TcgUi_TickCardSlide(void)
     if (sTcgUi.cardSlideAnim < NUM_COMFY_ANIMS
      && sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
         gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
+}
+
+static void TcgUi_BenchPatternStart(void)
+{
+    u8 *tiles = (u8 *)BG_CHAR_ADDR(0) + TCG_BENCH_PATTERN_TILE_BASE * 32;
+    u16 *map = (u16 *)BG_SCREEN_ADDR(TCG_BENCH_PATTERN_MAP_BLOCK);
+
+    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(TCG_BENCH_PATTERN_PAL_BANK)],
+        sTcgBenchPattern.savedPal, PLTT_SIZE_4BPP);
+    sTcgBenchPattern.savedBg2Cnt = GetGpuReg(REG_OFFSET_BG2CNT);
+    sTcgBenchPattern.savedBg2Enabled =
+        (GetGpuReg(REG_OFFSET_DISPCNT) & DISPCNT_BG2_ON) != 0;
+    ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG2_ON);
+    CpuCopy32(sTcgBenchPatternGfx, tiles, sizeof(sTcgBenchPatternGfx));
+    CpuCopy16(sTcgBenchPatternMap, map, sizeof(sTcgBenchPatternMap));
+    LoadPalette(sTcgBenchPatternPal,
+        BG_PLTT_ID(TCG_BENCH_PATTERN_PAL_BANK), PLTT_SIZE_4BPP);
+    CpuCopy16(sTcgBenchPatternPal,
+        &((u16 *)PLTT)[BG_PLTT_ID(TCG_BENCH_PATTERN_PAL_BANK)], PLTT_SIZE_4BPP);
+    sTcgBenchPattern.scrollX = 0;
+    sTcgBenchPattern.scrollY = 0;
+    SetGpuReg(REG_OFFSET_BG2CNT,
+        BGCNT_PRIORITY(2) | BGCNT_CHARBASE(0) | BGCNT_16COLOR
+        | BGCNT_SCREENBASE(TCG_BENCH_PATTERN_MAP_BLOCK)
+        | BGCNT_TXT256x256);
+    SetGpuReg(REG_OFFSET_BG2HOFS, 0);
+    SetGpuReg(REG_OFFSET_BG2VOFS, 0);
+    SetGpuReg(REG_OFFSET_WININ, GetGpuReg(REG_OFFSET_WININ)
+        & ~(WININ_WIN0_BG2 | WININ_WIN1_BG2));
+    SetGpuReg(REG_OFFSET_WINOUT, GetGpuReg(REG_OFFSET_WINOUT)
+        | WINOUT_WIN01_BG2);
+    SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG2_ON);
+    sTcgBenchPattern.active = TRUE;
+}
+
+static void TcgUi_BenchPatternStop(void)
+{
+    if (!sTcgBenchPattern.active)
+        return;
+    sTcgBenchPattern.active = FALSE;
+    ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG2_ON);
+    CpuFill16(0, (void *)BG_SCREEN_ADDR(TCG_BENCH_PATTERN_MAP_BLOCK),
+        0x1000);
+    CpuFill16(0, (u8 *)BG_CHAR_ADDR(0) + TCG_BENCH_PATTERN_TILE_BASE * 32,
+        sizeof(sTcgBenchPatternGfx));
+    SetGpuReg(REG_OFFSET_BG2CNT, sTcgBenchPattern.savedBg2Cnt);
+    LoadPalette(sTcgBenchPattern.savedPal,
+        BG_PLTT_ID(TCG_BENCH_PATTERN_PAL_BANK), PLTT_SIZE_4BPP);
+    CpuCopy16(sTcgBenchPattern.savedPal,
+        &((u16 *)PLTT)[BG_PLTT_ID(TCG_BENCH_PATTERN_PAL_BANK)], PLTT_SIZE_4BPP);
+    SetGpuReg(REG_OFFSET_BG2HOFS, gBattle_BG2_X);
+    SetGpuReg(REG_OFFSET_BG2VOFS, gBattle_BG2_Y);
+    if (sTcgBenchPattern.savedBg2Enabled)
+        SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG2_ON);
+}
+
+static void TcgUi_TickBenchPattern(void)
+{
+    bool32 show = (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        && !sTcgClassicCaptureEpilogue
+        && gTcgBattleState.introSlideDone
+        && !gTcgBattleState.introSlideActive
+        && !gTcgBattleState.firstTurnAnnounced
+        && TcgBattleUi_IsBattleBackdropActive();
+
+    if (show)
+    {
+        if (!sTcgBenchPattern.active)
+            TcgUi_BenchPatternStart();
+        // Same diagonal drift as pokemon_storage_system's ScrollBackground:
+        // x += 0.5 px/frame, y -= 0.5 px/frame in Q8.8 fixed point.
+        sTcgBenchPattern.scrollX += 0x80;
+        sTcgBenchPattern.scrollY -= 0x80;
+    }
+    else
+    {
+        TcgUi_BenchPatternStop();
+    }
+}
+
+bool32 TcgBattleUi_IsBenchPatternActive(void)
+{
+    return sTcgBenchPattern.active;
+}
+
+u16 TcgBattleUi_GetBenchPatternHofs(void)
+{
+    return sTcgBenchPattern.scrollX >> 8;
+}
+
+u16 TcgBattleUi_GetBenchPatternVofs(void)
+{
+    return sTcgBenchPattern.scrollY >> 8;
 }
 
 static void TcgUi_HandBgRestoreMapAndPalette(void)
@@ -2373,6 +2495,7 @@ void TcgBattleUi_TickMessageWindow(void)
     TcgUi_TickEnergyIcons();
     TcgUi_TickBallMenu();
     TcgUi_TickHandBackground();
+    TcgUi_TickBenchPattern();
     TcgUi_TickCardSlide();
     TcgUi_TickCardRaise();
     TcgUi_TickCardDim();
