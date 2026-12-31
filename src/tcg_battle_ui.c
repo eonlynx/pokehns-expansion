@@ -102,9 +102,18 @@ static const u8 sTcgBallWindowGfx[] = INCBIN_U8("graphics/battle_interface/tcg/t
 static const u32 sTcgBenchPatternGfx[] = INCBIN_U32("graphics/battle_interface/tcg/tcg_bench_pattern.4bpp");
 static const u16 sTcgBenchPatternMap[] = INCBIN_U16("graphics/battle_interface/tcg/tcg_bench_pattern.bin");
 static const u16 sTcgBenchPatternPal[] = INCBIN_U16("graphics/battle_interface/tcg/tcg_bench_pattern.gbapal");
+// Solid shadow-base tile (palette index 1) used behind the battle message box
+// while the scrolling pattern is active.
+static const u32 sTcgBenchPatternShadowTile[8] =
+{
+    0x11111111, 0x11111111, 0x11111111, 0x11111111,
+    0x11111111, 0x11111111, 0x11111111, 0x11111111,
+};
 #define TCG_BENCH_PATTERN_TILE_BASE 8
+#define TCG_BENCH_PATTERN_SHADOW_TILE (TCG_BENCH_PATTERN_TILE_BASE + 8)
 #define TCG_BENCH_PATTERN_PAL_BANK  13
 #define TCG_BENCH_PATTERN_MAP_BLOCK 30
+#define TCG_BENCH_PATTERN_MSG_MAP_BLOCK 28
 
 // Shared palette for the generated UI assets (must match the PNG palette order).
 // Entries 8..15 mirror the HnS ability pop-up / last-ball palette: the ball
@@ -402,6 +411,12 @@ static EWRAM_DATA struct
 {
     bool8 active;
     bool8 savedBg2Enabled;
+    bool8 bg1Cleared;
+    bool8 msgShadowActive;
+    u8 msgShadowLeft;
+    u8 msgShadowTop;
+    u8 msgShadowRight;
+    u8 msgShadowBottom;
     u16 scrollX;
     u16 scrollY;
     u16 savedBg2Cnt;
@@ -429,6 +444,7 @@ static void TcgUi_HandBgCloseImmediate(void);
 static void TcgUi_TickHandBackground(void);
 static void TcgUi_TickBenchPattern(void);
 static void TcgUi_BenchPatternStop(void);
+static void TcgUi_BenchPatternUpdateMessageShadow(void);
 
 static void TcgUi_ResetMessageWindowBottomGeometry(void)
 {
@@ -515,6 +531,8 @@ static void TcgUi_EnsureState(void)
     sTcgHandBg.paletteSaved = FALSE;
     sTcgBenchPattern.active = FALSE;
     sTcgBenchPattern.savedBg2Enabled = FALSE;
+    sTcgBenchPattern.bg1Cleared = FALSE;
+    sTcgBenchPattern.msgShadowActive = FALSE;
     sTcgBenchPattern.scrollX = 0;
     sTcgBenchPattern.scrollY = 0;
     sTcgBenchPattern.savedBg2Cnt = 0;
@@ -1957,6 +1975,21 @@ void TcgBattleUi_UpdateBlend(void)
     // expanding viewport split between the bright arena and dark bench bands.
     if (!sTcgUi.backdropActive)
         return;
+    if (TcgBattleUi_IsBenchPatternActive())
+    {
+        // Real semi-transparency: BG2 (pattern + shadow base) and, after the
+        // opening slide, BG1 (message box shadow) are 50/50 alpha-blended over
+        // the live BG3 battlefield inside the window effect regions.
+        u32 target1 = BLDCNT_TGT1_BG2;
+
+        if (!gTcgBattleState.introSlideActive)
+            target1 |= BLDCNT_TGT1_BG1;
+        SetGpuReg(REG_OFFSET_BLDCNT,
+            target1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3);
+        SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(8, 8));
+        SetGpuReg(REG_OFFSET_BLDY, 0);
+        return;
+    }
     // Hardware brightness decrease darkens only BG3 (the battle artwork).
     // VBlank enables the effect outside the arena (the two Bench bands) and,
     // while a message box is open, inside the message box rectangle. BG0 text
@@ -2032,6 +2065,64 @@ static void TcgUi_TickCardSlide(void)
         gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
 }
 
+static void TcgUi_BenchPatternFillMessageRect(u8 left, u8 top, u8 right, u8 bottom, u16 value)
+{
+    u16 *map = (u16 *)BG_SCREEN_ADDR(TCG_BENCH_PATTERN_MSG_MAP_BLOCK);
+    u8 x, y;
+
+    for (y = top; y <= bottom; y++)
+        for (x = left; x <= right; x++)
+            map[y * 32 + x] = value;
+}
+
+static void TcgUi_BenchPatternUpdateMessageShadow(void)
+{
+    bool8 newActive = FALSE;
+    u8 newLeft = 0, newTop = 0, newRight = 0, newBottom = 0;
+
+    if (sTcgBenchPattern.active && sTcgBenchPattern.bg1Cleared
+     && sTcgUi.msgUnderlayActive)
+    {
+        s16 x0 = sTcgUi.msgRectLeft >> 3;
+        s16 y0 = sTcgUi.msgRectTop >> 3;
+        s16 x1 = (sTcgUi.msgRectRight + 7) >> 3;
+        s16 y1 = (sTcgUi.msgRectBottom + 7) >> 3;
+
+        if (x0 < 0)
+            x0 = 0;
+        if (y0 < 0)
+            y0 = 0;
+        if (x1 > 32)
+            x1 = 32;
+        if (y1 > 20)
+            y1 = 20;
+        if (x1 > x0 && y1 > y0)
+        {
+            newLeft = x0;
+            newTop = y0;
+            newRight = x1 - 1;
+            newBottom = y1 - 1;
+            newActive = TRUE;
+        }
+    }
+
+    if (sTcgBenchPattern.msgShadowActive)
+        TcgUi_BenchPatternFillMessageRect(sTcgBenchPattern.msgShadowLeft,
+            sTcgBenchPattern.msgShadowTop, sTcgBenchPattern.msgShadowRight,
+            sTcgBenchPattern.msgShadowBottom, 0);
+
+    sTcgBenchPattern.msgShadowActive = newActive;
+    if (newActive)
+    {
+        sTcgBenchPattern.msgShadowLeft = newLeft;
+        sTcgBenchPattern.msgShadowTop = newTop;
+        sTcgBenchPattern.msgShadowRight = newRight;
+        sTcgBenchPattern.msgShadowBottom = newBottom;
+        TcgUi_BenchPatternFillMessageRect(newLeft, newTop, newRight, newBottom,
+            (TCG_BENCH_PATTERN_PAL_BANK << 12) | TCG_BENCH_PATTERN_SHADOW_TILE);
+    }
+}
+
 static void TcgUi_BenchPatternStart(void)
 {
     u8 *tiles = (u8 *)BG_CHAR_ADDR(0) + TCG_BENCH_PATTERN_TILE_BASE * 32;
@@ -2044,6 +2135,8 @@ static void TcgUi_BenchPatternStart(void)
         (GetGpuReg(REG_OFFSET_DISPCNT) & DISPCNT_BG2_ON) != 0;
     ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG2_ON);
     CpuCopy32(sTcgBenchPatternGfx, tiles, sizeof(sTcgBenchPatternGfx));
+    CpuCopy32(sTcgBenchPatternShadowTile, tiles + sizeof(sTcgBenchPatternGfx),
+        sizeof(sTcgBenchPatternShadowTile));
     CpuCopy16(sTcgBenchPatternMap, map, sizeof(sTcgBenchPatternMap));
     LoadPalette(sTcgBenchPatternPal,
         BG_PLTT_ID(TCG_BENCH_PATTERN_PAL_BANK), PLTT_SIZE_4BPP);
@@ -2051,18 +2144,29 @@ static void TcgUi_BenchPatternStart(void)
         &((u16 *)PLTT)[BG_PLTT_ID(TCG_BENCH_PATTERN_PAL_BANK)], PLTT_SIZE_4BPP);
     sTcgBenchPattern.scrollX = 0;
     sTcgBenchPattern.scrollY = 0;
+    sTcgBenchPattern.bg1Cleared = FALSE;
+    sTcgBenchPattern.msgShadowActive = FALSE;
     SetGpuReg(REG_OFFSET_BG2CNT,
         BGCNT_PRIORITY(2) | BGCNT_CHARBASE(0) | BGCNT_16COLOR
         | BGCNT_SCREENBASE(TCG_BENCH_PATTERN_MAP_BLOCK)
         | BGCNT_TXT256x256);
     SetGpuReg(REG_OFFSET_BG2HOFS, 0);
     SetGpuReg(REG_OFFSET_BG2VOFS, 0);
-    SetGpuReg(REG_OFFSET_WININ, GetGpuReg(REG_OFFSET_WININ)
-        & ~(WININ_WIN0_BG2 | WININ_WIN1_BG2));
-    SetGpuReg(REG_OFFSET_WINOUT, GetGpuReg(REG_OFFSET_WINOUT)
-        | WINOUT_WIN01_BG2);
+    if (gTcgBattleState.introSlideActive)
+    {
+        SetGpuReg(REG_OFFSET_WININ, GetGpuReg(REG_OFFSET_WININ)
+            & ~WININ_WIN0_BG2);
+    }
+    else
+    {
+        SetGpuReg(REG_OFFSET_WININ, GetGpuReg(REG_OFFSET_WININ)
+            & ~(WININ_WIN0_BG2 | WININ_WIN1_BG2));
+        SetGpuReg(REG_OFFSET_WINOUT, GetGpuReg(REG_OFFSET_WINOUT)
+            | WINOUT_WIN01_BG2);
+    }
     SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG2_ON);
     sTcgBenchPattern.active = TRUE;
+    TcgBattleUi_UpdateBlend();
 }
 
 static void TcgUi_BenchPatternStop(void)
@@ -2070,11 +2174,13 @@ static void TcgUi_BenchPatternStop(void)
     if (!sTcgBenchPattern.active)
         return;
     sTcgBenchPattern.active = FALSE;
+    TcgUi_BenchPatternUpdateMessageShadow();
+    sTcgBenchPattern.bg1Cleared = FALSE;
     ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG2_ON);
     CpuFill16(0, (void *)BG_SCREEN_ADDR(TCG_BENCH_PATTERN_MAP_BLOCK),
         0x1000);
     CpuFill16(0, (u8 *)BG_CHAR_ADDR(0) + TCG_BENCH_PATTERN_TILE_BASE * 32,
-        sizeof(sTcgBenchPatternGfx));
+        sizeof(sTcgBenchPatternGfx) + sizeof(sTcgBenchPatternShadowTile));
     SetGpuReg(REG_OFFSET_BG2CNT, sTcgBenchPattern.savedBg2Cnt);
     LoadPalette(sTcgBenchPattern.savedPal,
         BG_PLTT_ID(TCG_BENCH_PATTERN_PAL_BANK), PLTT_SIZE_4BPP);
@@ -2084,6 +2190,8 @@ static void TcgUi_BenchPatternStop(void)
     SetGpuReg(REG_OFFSET_BG2VOFS, gBattle_BG2_Y);
     if (sTcgBenchPattern.savedBg2Enabled)
         SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG2_ON);
+    if (TcgBattleUi_IsBattleBackdropActive())
+        TcgBattleUi_UpdateBlend();
 }
 
 static void TcgUi_TickBenchPattern(void)
@@ -2097,6 +2205,17 @@ static void TcgUi_TickBenchPattern(void)
     {
         if (!sTcgBenchPattern.active)
             TcgUi_BenchPatternStart();
+        if (gTcgBattleState.introSlideDone
+         && !gTcgBattleState.introSlideActive
+         && !sTcgBenchPattern.bg1Cleared)
+        {
+            // BG1 was used by the opening slide; once it is done, reuse its
+            // tilemap as the static semi-transparent shadow behind messages.
+            CpuFill16(0, (void *)BG_SCREEN_ADDR(TCG_BENCH_PATTERN_MSG_MAP_BLOCK),
+                0x1000);
+            sTcgBenchPattern.bg1Cleared = TRUE;
+            TcgUi_BenchPatternUpdateMessageShadow();
+        }
         // Same diagonal drift as pokemon_storage_system's ScrollBackground:
         // x += 0.5 px/frame, y -= 0.5 px/frame in Q8.8 fixed point.
         sTcgBenchPattern.scrollX += 0x80;
@@ -2442,6 +2561,7 @@ void TcgBattleUi_ConfigureMessageWindow(const u8 *text)
     sTcgUi.msgRectRight = rectRight;
     sTcgUi.msgRectBottom = rectBottom;
     sTcgUi.msgUnderlayActive = TRUE;
+    TcgUi_BenchPatternUpdateMessageShadow();
     TcgBattleUi_UpdateBlend();
 }
 
@@ -2458,6 +2578,7 @@ void TcgBattleUi_ClearMessageWindow(void)
     sTcgUi.msgClearDelay = 0;
     DeactivateTextPrinterOnWindow(B_WIN_MSG);
     sTcgUi.msgUnderlayActive = FALSE;
+    TcgUi_BenchPatternUpdateMessageShadow();
     ClearWindowTilemap(B_WIN_MSG);
     if (sTcgUi.cardOpen)
         TcgUi_ResetMessageWindowBottomGeometry();

@@ -2415,6 +2415,8 @@ void VBlankCB_Battle(void)
     ScanlineEffect_InitHBlankDmaTransfer();
     if (tcgBattleUi && TcgBattleUi_IsBenchPatternActive())
     {
+        u32 target1;
+
         // Bench shadow pattern lives on BG2 (256x256 map block 30, tiles in
         // BG0 char block 0, palette bank 13). Re-assert its CNT every VBlank
         // because the intro slide tasks temporarily rewrite BG2CNT.
@@ -2428,19 +2430,28 @@ void VBlankCB_Battle(void)
             // Outside the viewport stays black (WINOUT = 0).
             SetGpuReg(REG_OFFSET_WININ, GetGpuReg(REG_OFFSET_WININ)
                 & ~WININ_WIN0_BG2);
-            // Keep the BG2 pattern out of the brightness-darkening target.
-            SetGpuReg(REG_OFFSET_BLDCNT,
-                BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_DARKEN);
+            target1 = BLDCNT_TGT1_BG2;
         }
         else
         {
             // Normal arena/bench split: keep the pattern out of the arena and
-            // message windows and reveal it only through WINOUT (bench bands).
+            // reveal it only through WINOUT. BG1 carries the static message
+            // box shadow rectangle after the opening slide finishes.
             SetGpuReg(REG_OFFSET_WININ, GetGpuReg(REG_OFFSET_WININ)
                 & ~(WININ_WIN0_BG2 | WININ_WIN1_BG2));
             SetGpuReg(REG_OFFSET_WINOUT, GetGpuReg(REG_OFFSET_WINOUT)
                 | WINOUT_WIN01_BG2);
+            SetGpuReg(REG_OFFSET_BG1CNT,
+                BGCNT_PRIORITY(0) | BGCNT_CHARBASE(0) | BGCNT_16COLOR
+                | BGCNT_SCREENBASE(28) | BGCNT_TXT256x512);
+            target1 = BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG1;
         }
+        // True transparency: 50/50 alpha blend of the pattern/shadow layers
+        // over the live BG3 battlefield inside the window color-effect zones.
+        SetGpuReg(REG_OFFSET_BLDCNT,
+            target1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3);
+        SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(8, 8));
+        SetGpuReg(REG_OFFSET_BLDY, 0);
     }
 }
 
