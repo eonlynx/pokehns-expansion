@@ -9441,7 +9441,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TcgPlayer_ActiveAttackAllowed());") != NULL
        && strstr(player, "if (!TcgPlayer_ActiveAttackAllowed())\n            {\n                PlaySE(SE_FAILURE);\n                // Keep the card viewer open and show the notice in the bottom") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);") != NULL
-       && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, TcgPlayer_CanAttachEnergyNow());\n                TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);\n                TcgBattleUi_SetCardMoveMode(TRUE);") != NULL
+       && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, TcgPlayer_CanAttachEnergyNow());\n            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);\n            TcgBattleUi_SetCardMoveMode(TRUE);") != NULL
        && strstr(ui, "// count is the exact number of visible action buttons: 3 for the player's\n    // Active (Play/Attach/Retreat), 2 for Bench (Play/Attach), 1 for the\n    // inspect-only rival View action and 0 for none. allowRetreat is kept for\n    // API compatibility.\n    (void)allowRetreat;\n    if (count > TCG_CARD_ACTION_COUNT)\n        count = TCG_CARD_ACTION_COUNT;\n    sTcgUi.cardActionCount = count;") != NULL
        && strstr(ui, "if (action == TCG_CARD_ACTION_PLAY)\n    {\n        *out = (sTcgUi.cardSide == B_SIDE_PLAYER) ? sText_ActionPlay : sText_ActionView;\n        return 1;\n    }") != NULL
        && strstr(ui, "if (action == TCG_CARD_ACTION_ATTACH) { *out = sText_ActionAttach; return 1; }") != NULL
@@ -9850,10 +9850,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "    sTcgUi.cardTilemapPending = TRUE;\n}\n\nstatic void TcgUi_FinishCardRaiseLayout(bool8 up)") != NULL
        && strstr(ui, "    sTcgUi.cardTilemapPending = TRUE;\n}\n\nstatic void TcgUi_FinishCardCloseAnimation(void)") != NULL
        && strstr(ui, "for (u8 i = 0; i < 3; i++)\n            TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);") != NULL
-       && strstr(ui, "    ClearWindowTilemap(B_WIN_YESNO);\n    CopyWindowToVram(B_WIN_YESNO, COPYWIN_GFX);\n    if (sTcgUi.cardOpen)\n    {\n        TcgUi_DrawCard();\n        // Hand control straight back to the card focus. The horizontal\n        // cursor spring is intentionally soft and a No -> move-row jump is\n        // long enough to look stuck, so land directly on the new focus.\n        TcgUi_UpdateCardFinger(TRUE);\n    }") != NULL
-       && strstr(ui, "void TcgBattleUi_SnapCardFinger(void)\n{\n    if (sTcgUi.cardOpen)\n        TcgUi_UpdateCardFinger(TRUE);\n}") != NULL
-       && strstr(uiHeader, "void TcgBattleUi_SnapCardFinger(void);") != NULL
-       && strstr(player, "if (reopenedCard)\n                    TcgBattleUi_SnapCardFinger();") != NULL
+       && strstr(ui, "    ClearWindowTilemap(B_WIN_YESNO);\n    CopyWindowToVram(B_WIN_YESNO, COPYWIN_GFX);\n    if (sTcgUi.cardOpen)\n    {\n        TcgUi_DrawCard();\n        // Hand control straight back to the card focus so the cursor glides\n        // out of the Yes/No column without blinking out for a frame.\n        TcgUi_UpdateCardFinger(FALSE);\n    }") != NULL
        && strstr(player, "TcgBattleUi_SetCardMoveMode(TRUE);\n            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);\n            TcgPlayer_OpenFightMenu(battler);") != NULL
        && strstr(ui, "    ClearWindowTilemap(B_WIN_MSG);\n    if (sTcgUi.cardOpen)\n        TcgUi_ResetMessageWindowBottomGeometry();\n    TcgBattleUi_UpdateBlend();\n    if (sTcgUi.cardOpen)\n        TcgUi_DrawCard();\n    else\n        CopyBgTilemapBufferToVram(0);") != NULL,
           "TCG card viewer batches tile graphics with a single BG0 tilemap upload per draw so the first frame is complete and does not flicker");
@@ -9947,7 +9944,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "    sTcgUi.cardTilemapPending = TRUE;\n}\n\nstatic void TcgUi_OpenCardInternal(u8 side, u8 slot, bool8 animateSlide)") != NULL
        && strstr(ui, "void TcgBattleUi_OpenCardImmediate(u8 side, u8 slot)\n{\n    TcgUi_OpenCardInternal(side, slot, FALSE);\n}") != NULL
        && strstr(uiHeader, "void TcgBattleUi_OpenCardImmediate(u8 side, u8 slot);") != NULL
-       && strstr(player, "bool8 reopenedCard = !TcgBattleUi_IsCardOpen();\n\n                if (reopenedCard)\n                    TcgBattleUi_OpenCardImmediate(B_SIDE_PLAYER, 0);") != NULL
+       && strstr(player, "if (!TcgBattleUi_IsCardOpen())\n                TcgBattleUi_OpenCardImmediate(B_SIDE_PLAYER, 0);") != NULL
        && strstr(ui, "TcgUi_TickCardRaise();\n    TcgUi_TickCardDim();") != NULL
        && strstr(ui, "static void TcgUi_FinishCardRaiseAnimation(void)") != NULL
        && strstr(ui, "static void TcgUi_CancelCardRaiseState(void)") != NULL
