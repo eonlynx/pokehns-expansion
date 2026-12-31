@@ -1145,12 +1145,14 @@ void TcgBattleBg_ApplyLayout(void)
                 for (col = 0; col < 32; col++)
                     base[row * 32 + col] = base[firstRow * 32 + col];
 
-        // Top extension: the VBlank scroll wraps the top rows into view, so
-        // copy the first art row into rows 29..31. The bench bands themselves
-        // are darkened at runtime by the brightness effect in VBlank.
-        for (row = 29; row < 32; row++)
+        // Top extension: BG3 is shifted down 18 pixels, so the last 18 pixels
+        // of this 256-px-tall map wrap onto the top of the screen. Mirror the
+        // first three tile rows vertically into rows 29..31 so the wrapped
+        // strip continues the artwork (rows 0..17 mirrored) instead of
+        // repeating the first art row as a visible pattern.
+        for (row = 0; row < 3; row++)
             for (col = 0; col < 32; col++)
-                base[row * 32 + col] = base[firstRow * 32 + col];
+                base[(31 - row) * 32 + col] = base[row * 32 + col] ^ 0x0800;
     }
 }
 
