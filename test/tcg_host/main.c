@@ -3332,7 +3332,7 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "TcgNewHand_OpenCard(sTcgNewCardSummaryIndex);") != NULL,
               "TCG HAND finger is never inverted and moves smoothly across all rows");
         Check(strstr(party, "[5] = RGB(28, 27, 31),") != NULL
-           && strstr(party, "[3] = RGB(27, 26, 22),") != NULL
+           && strstr(party, "[3] = RGB(27, 26, 27),") != NULL
            && strstr(party, "static const u8 sTextHandWeakPlus20[] = _(\"+20\");") != NULL
            && strstr(party, "TcgNewHand_DrawSmallCostWindow(TCG_NEW_HAND_WIN_WEAK,") != NULL
            && strstr(party, "TcgNewHand_DrawSmallCostWindow(TCG_NEW_HAND_WIN_RETREAT,") != NULL
@@ -3352,17 +3352,24 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "if (sTcgNewCardMoveInfo)\n            TcgNewHand_CloseMoveInfo();\n        else\n            TcgNewHand_StartCardRaise(TRUE);") != NULL
            && strstr(party, "gSprites[sTcgNewCardArtSprite].y = 56 - sTcgNewCardRaiseAnim;") != NULL
            && strstr(party, "gWindows[winId].window.tilemapTop = 7 + 2 * i - raiseTiles;") != NULL
-           && strstr(party, "SetGpuReg(REG_OFFSET_BG0VOFS, (u16)(sTcgNewCardRaiseAnim - TCG_NEW_CARD_RAISE_PX));") != NULL
+           && strstr(party, "SetGpuReg(REG_OFFSET_BG0VOFS, (u16)(sTcgNewCardCommittedAnim - TCG_NEW_CARD_RAISE_PX));") != NULL
+           && strstr(party, "static void TcgNewHand_QueueCardTilemapCommit(void)\n{\n    u16 ime = REG_IME;") != NULL
+           && strstr(party, "REG_IME = 0;\n    CopyBgTilemapBufferToVram(0);\n    sTcgNewCardCommitPending = TRUE;\n    REG_IME = ime;") != NULL
            && strstr(party, "TcgNewHand_VBlankUpdate();") != NULL
            && strstr(party, "WININ_WIN0_BG0 | WININ_WIN0_BG1") != NULL,
-              "HAND Move Info raises the card smoothly with BG0 scroll and clipped exposed rows");
+              "HAND Move Info raises the card smoothly with atomically committed BG0 scroll and clipped exposed rows");
         Check(strstr(party, "TcgNewHand_ClearCardWindows(void)") != NULL
            && strstr(party, "TcgNewHand_ResetCardWindows(void)") != NULL
            && strstr(party, "TcgNewHand_ClearCardWindows();\n    TcgNewHand_ResetCardWindows();") != NULL
+           && strstr(party, "TcgNewHand_ClearCardWindows();\n    TcgNewHand_ResetCardWindows();\n    TcgNewHand_RestoreCancelWindow();") != NULL
            && strstr(party, "TcgNewHand_ApplyCardDim(void)") != NULL
            && strstr(party, "TcgNewHand_RestoreCardDim(void)") != NULL
-           && strstr(party, "BlendPalettes(sTcgNewCardDimMask, 8, RGB_BLACK);") != NULL
-           && strstr(party, "BlendPalettes(sTcgNewCardDimMask, 0, RGB_BLACK);") != NULL
+           && strstr(party, "BlendPalettes(sTcgNewCardDimMask, sTcgNewCardDim, RGB_BLACK);") != NULL
+           && strstr(party, "sTcgNewCardDimApplied = sTcgNewCardDim;") != NULL
+           && strstr(party, "if (++sTcgNewCardDimTimer <= 4)") != NULL
+           && strstr(party, "TcgNewHand_QueueCardTilemapCommit();") != NULL
+           && strstr(party, "TcgNewHand_QueueCardTilemapCommit();\n    TcgNewHand_ApplyCardDim();") != NULL
+           && strstr(party, "TcgNewHand_RestoreCancelWindow();") != NULL
            && strstr(party, "TcgNewHand_SetHandWidgetsVisible") == NULL
            && strstr(party, "TcgNewHand_HideCancelBg") == NULL
            && strstr(party, "TcgNewHand_SetCardFingerTarget(FALSE);") != NULL
@@ -3428,6 +3435,15 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "TcgCardIcon_FreeHandItemPalettes();") != NULL
            && strstr(party, "if (sViewingTcgHand)\n        return TRUE;\n    RenderPartyMenuBox(sPartyMenuInternal->data[0]);") != NULL,
               "non-TCG party menu rendering is preserved and stale TCG hand state is cleared when TCG is off");
+        Check(strstr(party, "if (!sViewingTcgHand)\n            LoadHeldItemIcons();") != NULL
+           && strstr(party, "if (!sViewingTcgHand)\n            LoadPartyMenuAilmentGfx();") != NULL
+           && strstr(party, "if (!sViewingTcgHand)\n            LoadPartyMenuBoxes(gPartyMenu.layout);") != NULL
+           && strstr(party, "if (!sViewingTcgHand)\n        LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeballSmall);") != NULL
+           && strstr(party, "if (sViewingTcgHand)\n        return;\n    sPartyMenuBoxes = Alloc(") != NULL
+           && strstr(party, "if (sViewingTcgHand)\n        {\n            LoadPalette(gPartyMenuBg_Pal, BG_PLTT_ID(0), 3 * PLTT_SIZE_4BPP);") != NULL
+           && strstr(party, "if (sViewingTcgHand)\n        return;\n    LoadUserWindowBorderGfx") != NULL
+           && strstr(party, "if (sViewingTcgHand)\n            {\n                Free(sPartyBgGfxTilemap);\n                sPartyBgGfxTilemap = NULL;\n            }") != NULL,
+              "TCG HAND skips non-TCG party menu boxes, palette copies, window border and unused sprite resources");
     }
 
     if (battleUi != NULL && battleUiHeader != NULL)
