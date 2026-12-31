@@ -595,12 +595,31 @@ void PlayerOpenInitialActiveHand(enum BattlerId battler)
     gBattlerControllerFuncs[battler] = Task_OpenInitialHandAfterFade;
 }
 
+static void Task_TcgHandBackground(enum BattlerId battler)
+{
+    if (TcgBattleUi_IsHandBackgroundClosing())
+        return;
+    if (!TcgBattleUi_IsHandBackgroundOpen())
+    {
+        TcgFlow_ReturnToMainMenu(battler);
+        return;
+    }
+    if (JOY_NEW(B_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        TcgBattleUi_CloseHandBackgroundAnimated();
+    }
+}
+
 static void OpenTcgHandFromBattle(enum BattlerId battler)
 {
+    // Lightweight hand view: runs on the live battle screen like the card
+    // viewer, so the battlefield, HUD and menus stay intact behind it.
+    if (TcgBattleUi_IsHandBackgroundOpen() || TcgBattleUi_IsHandBackgroundClosing())
+        return;
     gBattlerInMenuId = battler;
-    BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
-    gBattlerControllerFuncs[battler] = Task_OpenTcgHandAfterFade;
-    TcgPlayerFlow_BeginWatch(TCG_FLOW_WAIT_HAND, battler, TCG_FLOW_STAGE_FADE);
+    TcgBattleUi_OpenHandBackground();
+    gBattlerControllerFuncs[battler] = Task_TcgHandBackground;
 }
 
 static bool32 TcgPlayerFlow_TaskIsOwned(void (*func)(u8))

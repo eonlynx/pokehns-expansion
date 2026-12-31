@@ -34,6 +34,8 @@
 #include "menu.h"
 #include "strings.h"
 #include "constants/moves.h"
+#include "decompress.h"
+#include "graphics.h"
 
 #define TAG_TCG_UI_SLOT          0xD8A0
 #define TAG_TCG_UI_HAND          0xD8A1
@@ -372,6 +374,21 @@ static EWRAM_DATA struct
     u8 resumeCardMove;
 } sTcgUi;
 
+#define TCG_HAND_BG_TILE_BASE    0x20
+#define TCG_HAND_BG_PAL_BANK     13
+#define TCG_HAND_BG_MAP_ENTRIES  1024
+#define TCG_HAND_BG_MAP_BYTES    0x1000
+
+static EWRAM_DATA struct
+{
+    u8 anim;
+    bool8 open;
+    bool8 closing;
+    bool8 mapLoaded;
+    bool8 paletteSaved;
+    u16 savedPal[3 * 16];
+} sTcgHandBg;
+
 static EWRAM_DATA bool8 sTcgUiStateReady;
 
 static s16 TcgUi_CardRaisePx(void)
@@ -389,6 +406,8 @@ static void TcgUi_CancelCardRaiseState(void);
 static void TcgUi_FinishCardRaiseAnimation(void);
 static void TcgUi_TickCardRaise(void);
 static void TcgUi_ClearMoveInfoWindow(void);
+static void TcgUi_HandBgCloseImmediate(void);
+static void TcgUi_TickHandBackground(void);
 
 static void TcgUi_ResetMessageWindowBottomGeometry(void)
 {
@@ -468,6 +487,11 @@ static void TcgUi_EnsureState(void)
     sTcgUi.cardDimActive = FALSE;
     sTcgUi.resumeBoardFocus = FALSE;
     sTcgUi.restoreCardFocusPending = FALSE;
+    sTcgHandBg.anim = INVALID_COMFY_ANIM;
+    sTcgHandBg.open = FALSE;
+    sTcgHandBg.closing = FALSE;
+    sTcgHandBg.mapLoaded = FALSE;
+    sTcgHandBg.paletteSaved = FALSE;
     sTcgUiStateReady = TRUE;
 }
 
@@ -977,6 +1001,7 @@ static void TcgUi_SetDefaultFocus(void)
 void TcgBattleUi_Reset(void)
 {
     TcgUi_EnsureState();
+    TcgUi_HandBgCloseImmediate();
     TcgUi_CancelCardRaiseState();
     sTcgClassicCaptureEpilogue = FALSE;
     sTcgBagMenuPending = FALSE;
@@ -1052,6 +1077,7 @@ void TcgBattleUi_Reset(void)
 void TcgBattleUi_ResetForMenu(void)
 {
     TcgUi_EnsureState();
+    TcgUi_HandBgCloseImmediate();
     TcgUi_CancelCardRaiseState();
     if (sTcgUi.initialized || sTcgUi.fingerSprite != MAX_SPRITES
      || sTcgUi.handSprite != MAX_SPRITES || sTcgUi.slotSprites[0] != MAX_SPRITES)
@@ -1977,6 +2003,162 @@ static void TcgUi_TickCardSlide(void)
         gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
 }
 
+static void TcgUi_HandBgRestoreMapAndPalette(void)
+{
+    u16 *map;
+
+    if (sTcgHandBg.anim < NUM_COMFY_ANIMS
+     && gComfyAnims[sTcgHandBg.anim].inUse)
+        ReleaseComfyAnim(sTcgHandBg.anim);
+    sTcgHandBg.anim = INVALID_COMFY_ANIM;
+
+    if (sTcgHandBg.mapLoaded)
+    {
+        map = GetBgTilemapBuffer(0);
+        if (map != NULL)
+            CpuFill16(0, map, TCG_HAND_BG_MAP_BYTES);
+        CpuFill16(0, (void *)BG_SCREEN_ADDR(24), TCG_HAND_BG_MAP_BYTES);
+        sTcgHandBg.mapLoaded = FALSE;
+    }
+    if (sTcgHandBg.paletteSaved)
+    {
+        LoadPalette(sTcgHandBg.savedPal, BG_PLTT_ID(TCG_HAND_BG_PAL_BANK),
+            3 * PLTT_SIZE_4BPP);
+        sTcgHandBg.paletteSaved = FALSE;
+    }
+}
+
+static void TcgUi_HandBgCloseImmediate(void)
+{
+    TcgUi_HandBgRestoreMapAndPalette();
+    sTcgHandBg.open = FALSE;
+    sTcgHandBg.closing = FALSE;
+    sTcgUi.cardSlideVOFS = 0;
+}
+
+static void TcgUi_TickHandBackground(void)
+{
+    if (sTcgHandBg.anim >= NUM_COMFY_ANIMS)
+        return;
+    if (!gComfyAnims[sTcgHandBg.anim].inUse)
+    {
+        sTcgHandBg.anim = INVALID_COMFY_ANIM;
+        return;
+    }
+    sTcgUi.cardSlideVOFS = ReadComfyAnimValueSmooth(&gComfyAnims[sTcgHandBg.anim]);
+    if (gComfyAnims[sTcgHandBg.anim].completed)
+    {
+        if (sTcgHandBg.closing)
+        {
+            sTcgHandBg.open = FALSE;
+            sTcgHandBg.closing = FALSE;
+            sTcgUi.cardSlideVOFS = 0;
+            TcgUi_HandBgRestoreMapAndPalette();
+        }
+        else
+        {
+            ReleaseComfyAnim(sTcgHandBg.anim);
+            sTcgHandBg.anim = INVALID_COMFY_ANIM;
+            sTcgUi.cardSlideVOFS = 0;
+        }
+    }
+}
+
+void TcgBattleUi_OpenHandBackground(void)
+{
+    struct ComfyAnimEasingConfig config;
+    u16 *map;
+    u32 i;
+
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || sTcgClassicCaptureEpilogue)
+        return;
+    TcgUi_EnsureState();
+    if (sTcgHandBg.open || sTcgHandBg.closing)
+        return;
+
+    // The battle UI stays untouched on BG3/OBJ; the hand background is drawn
+    // on the free BG0 overlay layer, exactly like the card viewer does.
+    TcgUi_FinishCardSlide();
+    TcgBattleUi_FlushPendingMessageClear();
+
+    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(TCG_HAND_BG_PAL_BANK)],
+        sTcgHandBg.savedPal, 3 * PLTT_SIZE_4BPP);
+    sTcgHandBg.paletteSaved = TRUE;
+    LoadPalette(gPartyMenuBg_Pal, BG_PLTT_ID(TCG_HAND_BG_PAL_BANK),
+        3 * PLTT_SIZE_4BPP);
+
+    DecompressDataWithHeaderVram(gPartyMenuBg_Gfx,
+        (u8 *)BG_CHAR_ADDR(0) + TCG_HAND_BG_TILE_BASE * 32);
+
+    map = GetBgTilemapBuffer(0);
+    if (map == NULL)
+    {
+        TcgUi_HandBgRestoreMapAndPalette();
+        return;
+    }
+    CpuFill16(0, map, TCG_HAND_BG_MAP_BYTES);
+    DecompressDataWithHeaderWram(gPartyMenuBg_Tilemap, map);
+    for (i = 0; i < TCG_HAND_BG_MAP_ENTRIES; i++)
+    {
+        u16 cell = map[i];
+        u16 bank = (cell >> 12) & 0xF;
+        u16 tile = (cell & 0x3FF) + TCG_HAND_BG_TILE_BASE;
+
+        if (bank > 2)
+            bank = 0;
+        map[i] = (cell & 0x0C00) | (tile & 0x3FF)
+               | ((TCG_HAND_BG_PAL_BANK + bank) << 12);
+    }
+    CopyBgTilemapBufferToVram(0);
+
+    sTcgHandBg.open = TRUE;
+    sTcgHandBg.closing = FALSE;
+    sTcgHandBg.mapLoaded = TRUE;
+    InitComfyAnimConfig_Easing(&config);
+    config.from = Q_24_8(-DISPLAY_HEIGHT);
+    config.to = Q_24_8(0);
+    config.durationFrames = 60;
+    config.easingFunc = ComfyAnimEasing_EaseInOutQuad;
+    sTcgHandBg.anim = CreateComfyAnim_Easing(&config);
+    sTcgUi.cardSlideVOFS = (sTcgHandBg.anim < NUM_COMFY_ANIMS)
+        ? ReadComfyAnimValueSmooth(&gComfyAnims[sTcgHandBg.anim]) : 0;
+}
+
+void TcgBattleUi_CloseHandBackgroundAnimated(void)
+{
+    struct ComfyAnimEasingConfig config;
+    s16 from;
+
+    if (!sTcgHandBg.open || sTcgHandBg.closing)
+        return;
+    from = sTcgUi.cardSlideVOFS;
+    if (sTcgHandBg.anim < NUM_COMFY_ANIMS
+     && gComfyAnims[sTcgHandBg.anim].inUse)
+        ReleaseComfyAnim(sTcgHandBg.anim);
+    sTcgHandBg.closing = TRUE;
+    sTcgUi.cardSlideVOFS = from;
+    InitComfyAnimConfig_Easing(&config);
+    config.from = Q_24_8(from);
+    config.to = Q_24_8(-DISPLAY_HEIGHT);
+    config.durationFrames = 60;
+    config.easingFunc = ComfyAnimEasing_EaseInOutQuad;
+    sTcgHandBg.anim = CreateComfyAnim_Easing(&config);
+    if (sTcgHandBg.anim >= NUM_COMFY_ANIMS)
+        TcgUi_HandBgCloseImmediate();
+    else
+        sTcgUi.cardSlideVOFS = ReadComfyAnimValueSmooth(&gComfyAnims[sTcgHandBg.anim]);
+}
+
+bool32 TcgBattleUi_IsHandBackgroundOpen(void)
+{
+    return sTcgHandBg.open;
+}
+
+bool32 TcgBattleUi_IsHandBackgroundClosing(void)
+{
+    return sTcgHandBg.closing;
+}
+
 static void TcgUi_SetCardDimTarget(u8 target)
 {
     sTcgUi.cardDimTarget = target;
@@ -2190,6 +2372,7 @@ void TcgBattleUi_TickMessageWindow(void)
         return;
     TcgUi_TickEnergyIcons();
     TcgUi_TickBallMenu();
+    TcgUi_TickHandBackground();
     TcgUi_TickCardSlide();
     TcgUi_TickCardRaise();
     TcgUi_TickCardDim();
