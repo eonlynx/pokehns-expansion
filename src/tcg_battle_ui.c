@@ -72,8 +72,8 @@
 // Move Info raises the card, its art, the card viewer hints and the pointer
 // by 8 px (one tile) so the two-line description fits in the bottom strip.
 // The Play/Attach/Retreat action buttons stay at their fixed right-side rows.
-#define TCG_UI_CARD_RAISE_PX     8
-#define TCG_UI_CARD_RAISE_FRAMES 8
+#define TCG_UI_CARD_RAISE_PX     TCG_CARD_RAISE_PX
+#define TCG_UI_CARD_RAISE_FRAMES TCG_CARD_RAISE_FRAMES
 #define TCG_UI_CARD_HINT_TOP     13
 #define TCG_UI_CARD_HINT_WIDTH   8
 #define TCG_UI_CARD_HINT_HEIGHT  5
@@ -345,20 +345,11 @@ static EWRAM_DATA struct
     u16 artCardId;
     bool8 artFrontPic;
     u8 cardActionEnabledMask;
-    bool8 cardRaiseUp;
-    bool8 cardRaiseAnimating;
-    s16 cardRaiseAnim;
-    s16 cardRaiseFrom;
-    s16 cardRaiseTo;
-    u8 cardRaiseFrame;
+    struct TcgCardRaiseState cardRaise;
     u8 cardSnapSprites[6];
     u8 cardSnapshotCount;
     u8 cardSnapshotSheets;
-    bool8 cardScrollRaised;
-    bool8 cardScrollCommit;
-    bool8 cardTilemapPending;
     bool8 cardSnapshotDestroyPending;
-    s16 cardScrollAnim;
     u8 selectionCursorActive;
     u8 selectionCursorSide;
     u8 selectionCursorSlot;
@@ -408,14 +399,95 @@ static EWRAM_DATA struct
 
 static EWRAM_DATA bool8 sTcgUiStateReady;
 
+void TcgCardRaise_Reset(struct TcgCardRaiseState *state)
+{
+    state->up = FALSE;
+    state->animating = FALSE;
+    state->anim = 0;
+    state->from = 0;
+    state->to = 0;
+    state->frame = 0;
+    state->committedUp = FALSE;
+    state->commitPending = FALSE;
+    state->tilemapPending = FALSE;
+    state->committedAnim = 0;
+}
+
+void TcgCardRaise_Begin(struct TcgCardRaiseState *state, bool8 up)
+{
+    state->from = state->anim;
+    state->to = up ? TCG_CARD_RAISE_PX : 0;
+    state->frame = 0;
+    state->up = TRUE;
+    state->anim = state->from;
+    state->animating = TRUE;
+}
+
+bool8 TcgCardRaise_Tick(struct TcgCardRaiseState *state)
+{
+    state->frame++;
+    if (state->frame >= TCG_CARD_RAISE_FRAMES)
+        return TRUE;
+    state->anim = state->from
+        + ((state->to - state->from) * state->frame)
+          / TCG_CARD_RAISE_FRAMES;
+    return FALSE;
+}
+
+s16 TcgCardRaise_ResolveVOFS(struct TcgCardRaiseState *state, s16 baseVofs)
+{
+    s16 vofs = baseVofs;
+
+    // Commit a freshly queued BG0 layout in the same VBlank that applies its
+    // tilemap DMA. DrawCard can overrun into VBlank; until its tilemap upload
+    // is queued, keep using the previously committed raise state so the old
+    // map is never shifted with the new layout's offset (which made the card
+    // dip 8 px before rising and displaced the action buttons).
+    if (state->commitPending)
+    {
+        state->commitPending = FALSE;
+        state->committedUp = state->up;
+        state->committedAnim = state->anim;
+    }
+    else if (state->committedUp && state->up && state->animating)
+    {
+        state->committedAnim = state->anim;
+    }
+    if (state->committedUp)
+        vofs += state->committedAnim - TCG_CARD_RAISE_PX;
+    return vofs;
+}
+
+void TcgCardRaise_QueueTilemapCommit(struct TcgCardRaiseState *state)
+{
+    u16 ime = REG_IME;
+
+    // Queue the BG0 tilemap and arm the matching raise-offset commit as one
+    // atomic step so a VBlank cannot observe the new scroll offset with the
+    // old map (or the new map with the old offset) while DrawCard is running.
+    REG_IME = 0;
+    CopyBgTilemapBufferToVram(0);
+    state->commitPending = TRUE;
+    REG_IME = ime;
+}
+
+bool8 TcgCardRaise_FlushTilemap(struct TcgCardRaiseState *state)
+{
+    if (!state->tilemapPending)
+        return FALSE;
+    state->tilemapPending = FALSE;
+    TcgCardRaise_QueueTilemapCommit(state);
+    return TRUE;
+}
+
 static s16 TcgUi_CardRaisePx(void)
 {
-    return sTcgUi.cardRaiseAnim;
+    return sTcgUi.cardRaise.anim;
 }
 
 static u8 TcgUi_CardRaiseTiles(void)
 {
-    return sTcgUi.cardRaiseUp ? (TCG_UI_CARD_RAISE_PX / 8) : 0;
+    return sTcgUi.cardRaise.up ? (TCG_UI_CARD_RAISE_PX / 8) : 0;
 }
 
 static void TcgUi_DestroyActionSnapshots(void);
@@ -479,21 +551,12 @@ static void TcgUi_EnsureState(void)
     sTcgUi.artCardId = 0;
     sTcgUi.artFrontPic = FALSE;
     sTcgUi.cardMoveInfoOpen = FALSE;
-    sTcgUi.cardRaiseUp = FALSE;
-    sTcgUi.cardRaiseAnimating = FALSE;
-    sTcgUi.cardRaiseAnim = 0;
-    sTcgUi.cardRaiseFrom = 0;
-    sTcgUi.cardRaiseTo = 0;
-    sTcgUi.cardRaiseFrame = 0;
+    TcgCardRaise_Reset(&sTcgUi.cardRaise);
     for (i = 0; i < 6; i++)
         sTcgUi.cardSnapSprites[i] = MAX_SPRITES;
     sTcgUi.cardSnapshotCount = 0;
     sTcgUi.cardSnapshotSheets = 0;
-    sTcgUi.cardScrollRaised = FALSE;
-    sTcgUi.cardScrollCommit = FALSE;
-    sTcgUi.cardTilemapPending = FALSE;
     sTcgUi.cardSnapshotDestroyPending = FALSE;
-    sTcgUi.cardScrollAnim = 0;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
@@ -1042,19 +1105,10 @@ void TcgBattleUi_Reset(void)
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardMoveMode = FALSE;
     sTcgUi.cardMoveInfoOpen = FALSE;
-    sTcgUi.cardRaiseUp = FALSE;
-    sTcgUi.cardRaiseAnimating = FALSE;
-    sTcgUi.cardRaiseAnim = 0;
-    sTcgUi.cardRaiseFrom = 0;
-    sTcgUi.cardRaiseTo = 0;
-    sTcgUi.cardRaiseFrame = 0;
+    TcgCardRaise_Reset(&sTcgUi.cardRaise);
     sTcgUi.cardSnapshotCount = 0;
     sTcgUi.cardSnapshotSheets = 0;
-    sTcgUi.cardScrollRaised = FALSE;
-    sTcgUi.cardScrollCommit = FALSE;
-    sTcgUi.cardTilemapPending = FALSE;
     sTcgUi.cardSnapshotDestroyPending = FALSE;
-    sTcgUi.cardScrollAnim = 0;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
@@ -1109,19 +1163,10 @@ void TcgBattleUi_ResetForMenu(void)
     sTcgUi.cardOpen = FALSE;
     sTcgUi.cardMoveMode = FALSE;
     sTcgUi.cardMoveInfoOpen = FALSE;
-    sTcgUi.cardRaiseUp = FALSE;
-    sTcgUi.cardRaiseAnimating = FALSE;
-    sTcgUi.cardRaiseAnim = 0;
-    sTcgUi.cardRaiseFrom = 0;
-    sTcgUi.cardRaiseTo = 0;
-    sTcgUi.cardRaiseFrame = 0;
+    TcgCardRaise_Reset(&sTcgUi.cardRaise);
     sTcgUi.cardSnapshotCount = 0;
     sTcgUi.cardSnapshotSheets = 0;
-    sTcgUi.cardScrollRaised = FALSE;
-    sTcgUi.cardScrollCommit = FALSE;
-    sTcgUi.cardTilemapPending = FALSE;
     sTcgUi.cardSnapshotDestroyPending = FALSE;
-    sTcgUi.cardScrollAnim = 0;
     sTcgUi.cardDirty = FALSE;
     sTcgUi.cardSlideAnim = INVALID_COMFY_ANIM;
     sTcgUi.cardSlideVOFS = 0;
@@ -1985,27 +2030,7 @@ u8 TcgBattleUi_GetMessageTextX(void)
 
 s16 TcgBattleUi_GetCardSlideVOFS(void)
 {
-    s16 vofs = sTcgUi.cardSlideVOFS;
-
-    // Commit a freshly queued BG0 layout in the same VBlank that applies its
-    // tilemap DMA. DrawCard can overrun into VBlank; until its tilemap upload
-    // is queued, keep using the previously committed raise state so the old
-    // map is never shifted with the new layout's offset (which made the card
-    // dip 8 px before rising and displaced the action buttons).
-    if (sTcgUi.cardScrollCommit)
-    {
-        sTcgUi.cardScrollCommit = FALSE;
-        sTcgUi.cardScrollRaised = sTcgUi.cardRaiseUp;
-        sTcgUi.cardScrollAnim = sTcgUi.cardRaiseAnim;
-    }
-    else if (sTcgUi.cardScrollRaised && sTcgUi.cardRaiseUp
-          && sTcgUi.cardRaiseAnimating)
-    {
-        sTcgUi.cardScrollAnim = sTcgUi.cardRaiseAnim;
-    }
-    if (sTcgUi.cardScrollRaised)
-        vofs += sTcgUi.cardScrollAnim - TCG_UI_CARD_RAISE_PX;
-    return vofs;
+    return TcgCardRaise_ResolveVOFS(&sTcgUi.cardRaise, sTcgUi.cardSlideVOFS);
 }
 
 static void TcgUi_FinishCardSlide(void)
@@ -2896,28 +2921,23 @@ static bool8 TcgUi_CreateActionSnapshots(void)
 static void TcgUi_CancelCardRaiseState(void)
 {
     TcgUi_DestroyActionSnapshots();
-    sTcgUi.cardRaiseAnimating = FALSE;
-    sTcgUi.cardRaiseUp = FALSE;
-    sTcgUi.cardRaiseAnim = 0;
-    sTcgUi.cardRaiseFrom = 0;
-    sTcgUi.cardRaiseTo = 0;
-    sTcgUi.cardRaiseFrame = 0;
+    TcgCardRaise_Reset(&sTcgUi.cardRaise);
     sTcgUi.cardMoveInfoOpen = FALSE;
 }
 
 static void TcgUi_FinishCardRaiseAnimation(void)
 {
-    bool8 up = (sTcgUi.cardRaiseTo > 0);
+    bool8 up = (sTcgUi.cardRaise.to > 0);
 
     // Keep the action snapshots alive for one more frame: the fixed BG0
     // buttons only return with the deferred tilemap upload, so removing the
     // OBJ copies before that upload lands would leave one empty frame.
     if (sTcgUi.cardSnapshotCount != 0 || sTcgUi.cardSnapshotSheets != 0)
         sTcgUi.cardSnapshotDestroyPending = TRUE;
-    sTcgUi.cardRaiseAnimating = FALSE;
-    sTcgUi.cardRaiseAnim = up ? TCG_UI_CARD_RAISE_PX : 0;
-    sTcgUi.cardRaiseUp = up;
-    sTcgUi.cardRaiseFrame = 0;
+    sTcgUi.cardRaise.animating = FALSE;
+    sTcgUi.cardRaise.anim = up ? TCG_UI_CARD_RAISE_PX : 0;
+    sTcgUi.cardRaise.up = up;
+    sTcgUi.cardRaise.frame = 0;
     if (sTcgUi.cardOpen)
     {
         TcgUi_FinishCardRaiseLayout(up);
@@ -2927,21 +2947,17 @@ static void TcgUi_FinishCardRaiseAnimation(void)
 
 static void TcgUi_TickCardRaise(void)
 {
-    if (!sTcgUi.cardRaiseAnimating)
+    if (!sTcgUi.cardRaise.animating)
     {
         if (sTcgUi.cardSnapshotDestroyPending)
             TcgUi_DestroyActionSnapshots();
         return;
     }
-    sTcgUi.cardRaiseFrame++;
-    if (sTcgUi.cardRaiseFrame >= TCG_UI_CARD_RAISE_FRAMES)
+    if (TcgCardRaise_Tick(&sTcgUi.cardRaise))
     {
         TcgUi_FinishCardRaiseAnimation();
         return;
     }
-    sTcgUi.cardRaiseAnim = sTcgUi.cardRaiseFrom
-        + ((sTcgUi.cardRaiseTo - sTcgUi.cardRaiseFrom) * sTcgUi.cardRaiseFrame)
-          / TCG_UI_CARD_RAISE_FRAMES;
     if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
         gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
     TcgUi_UpdateCardFinger(TRUE);
@@ -3123,25 +3139,9 @@ static void TcgUi_HideCardWindow(u32 windowId)
     ClearWindowTilemap(windowId);
 }
 
-static void TcgUi_QueueCardTilemapCommit(void)
-{
-    u16 ime = REG_IME;
-
-    // Queue the BG0 tilemap and arm the matching raise-offset commit as one
-    // atomic step so a VBlank cannot observe the new scroll offset with the
-    // old map (or the new map with the old offset) while DrawCard is running.
-    REG_IME = 0;
-    CopyBgTilemapBufferToVram(0);
-    sTcgUi.cardScrollCommit = TRUE;
-    REG_IME = ime;
-}
-
 void TcgBattleUi_FlushCardTilemap(void)
 {
-    if (!sTcgUi.cardTilemapPending)
-        return;
-    sTcgUi.cardTilemapPending = FALSE;
-    TcgUi_QueueCardTilemapCommit();
+    TcgCardRaise_FlushTilemap(&sTcgUi.cardRaise);
 }
 
 static void TcgUi_ResetCardCostWidths(void)
@@ -3199,7 +3199,7 @@ static void TcgUi_ClearCardWindows(void)
         TcgUi_HideCardWindow(TCG_WIN_CARD_COST_1 + i);
         TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);
     }
-    sTcgUi.cardTilemapPending = TRUE;
+    sTcgUi.cardRaise.tilemapPending = TRUE;
 }
 
 static void TcgUi_FinishCardCloseAnimation(void)
@@ -3772,7 +3772,7 @@ static void TcgUi_DrawCard(void)
     // Action buttons on the right of the card. During the Move Info slide
     // they are hidden from BG0 and shown as fixed-position snapshots instead
     // so only the card and hints slide.
-    if (!sTcgUi.cardRaiseAnimating)
+    if (!sTcgUi.cardRaise.animating)
     {
         for (i = 0; i < 3; i++)
         {
@@ -3841,14 +3841,14 @@ static void TcgUi_DrawCard(void)
     // the card when Move Info raises it. The two-line description uses the
     // same bottom strip as the under-card notice.
     TcgUi_DrawCardHints();
-    if (sTcgUi.cardMoveInfoOpen && !sTcgUi.cardRaiseAnimating)
+    if (sTcgUi.cardMoveInfoOpen && !sTcgUi.cardRaise.animating)
         TcgUi_DrawCardMoveInfoWindow();
 
     // One tilemap upload per draw, queued after every window's tile graphics,
     // so all of the card's tiles and its tilemap land in the same VBlank.
     // The map queue itself is deferred until BuildOamBuffer has rebuilt the
     // OAM buffer for the same frame (see TcgBattleUi_FlushCardTilemap).
-    sTcgUi.cardTilemapPending = TRUE;
+    sTcgUi.cardRaise.tilemapPending = TRUE;
 }
 
 static void TcgUi_FinishCardRaiseLayout(bool8 up)
@@ -3940,7 +3940,7 @@ static void TcgUi_FinishCardRaiseLayout(bool8 up)
     }
     if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
         gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
-    sTcgUi.cardTilemapPending = TRUE;
+    sTcgUi.cardRaise.tilemapPending = TRUE;
 }
 
 static void TcgUi_OpenCardInternal(u8 side, u8 slot, bool8 animateSlide)
@@ -4026,7 +4026,7 @@ void TcgBattleUi_PrepareCardViewAfterMenu(void)
     sTcgUi.resumeCardMove = sTcgUi.cardMove;
     sTcgUi.resumeCardMoveMode = sTcgUi.cardMoveMode;
     sTcgUi.resumeCardMoveInfoOpen = sTcgUi.cardMoveInfoOpen
-        && sTcgUi.cardRaiseUp && !sTcgUi.cardRaiseAnimating;
+        && sTcgUi.cardRaise.up && !sTcgUi.cardRaise.animating;
 }
 
 bool32 TcgBattleUi_ResumeCardView(void)
@@ -4052,15 +4052,15 @@ bool32 TcgBattleUi_ResumeCardView(void)
     {
         TcgUi_PrepareMoveInfoWindow();
         sTcgUi.cardMoveInfoOpen = TRUE;
-        sTcgUi.cardRaiseUp = TRUE;
-        sTcgUi.cardRaiseAnimating = FALSE;
-        sTcgUi.cardRaiseAnim = TCG_UI_CARD_RAISE_PX;
-        sTcgUi.cardRaiseFrom = 0;
-        sTcgUi.cardRaiseTo = TCG_UI_CARD_RAISE_PX;
-        sTcgUi.cardRaiseFrame = 0;
-        sTcgUi.cardScrollRaised = TRUE;
-        sTcgUi.cardScrollAnim = TCG_UI_CARD_RAISE_PX;
-        sTcgUi.cardScrollCommit = FALSE;
+        sTcgUi.cardRaise.up = TRUE;
+        sTcgUi.cardRaise.animating = FALSE;
+        sTcgUi.cardRaise.anim = TCG_UI_CARD_RAISE_PX;
+        sTcgUi.cardRaise.from = 0;
+        sTcgUi.cardRaise.to = TCG_UI_CARD_RAISE_PX;
+        sTcgUi.cardRaise.frame = 0;
+        sTcgUi.cardRaise.committedUp = TRUE;
+        sTcgUi.cardRaise.committedAnim = TCG_UI_CARD_RAISE_PX;
+        sTcgUi.cardRaise.commitPending = FALSE;
     }
     TcgUi_MarkCardDirty();
     TcgBattleUi_FlushCardDraw();
@@ -4109,7 +4109,7 @@ void TcgBattleUi_CloseCardAnimated(void)
 
     if (!sTcgUi.cardOpen)
         return;
-    if (sTcgUi.cardMoveInfoOpen || sTcgUi.cardRaiseUp || sTcgUi.cardRaiseAnimating)
+    if (sTcgUi.cardMoveInfoOpen || sTcgUi.cardRaise.up || sTcgUi.cardRaise.animating)
     {
         TcgUi_CancelCardRaiseState();
         TcgUi_ClearMoveInfoWindow();
@@ -4305,12 +4305,12 @@ bool32 TcgBattleUi_IsCardMoveInfoOpen(void)
 
 bool32 TcgBattleUi_IsCardRaiseAnimating(void)
 {
-    return sTcgUi.cardOpen && sTcgUi.cardRaiseAnimating;
+    return sTcgUi.cardOpen && sTcgUi.cardRaise.animating;
 }
 
 void TcgBattleUi_CloseCardMoveInfoImmediate(void)
 {
-    if (!sTcgUi.cardMoveInfoOpen && !sTcgUi.cardRaiseUp && !sTcgUi.cardRaiseAnimating)
+    if (!sTcgUi.cardMoveInfoOpen && !sTcgUi.cardRaise.up && !sTcgUi.cardRaise.animating)
         return;
     sTcgUi.cardMoveInfoOpen = FALSE;
     TcgUi_ClearMoveInfoWindow();
@@ -4326,25 +4326,25 @@ void TcgBattleUi_CloseCardMoveInfoImmediate(void)
 
 void TcgBattleUi_CloseCardMoveInfo(void)
 {
-    if (!sTcgUi.cardMoveInfoOpen && !sTcgUi.cardRaiseUp && !sTcgUi.cardRaiseAnimating)
+    if (!sTcgUi.cardMoveInfoOpen && !sTcgUi.cardRaise.up && !sTcgUi.cardRaise.animating)
         return;
     if (!sTcgUi.cardOpen || sTcgUi.cardClosing)
     {
         TcgBattleUi_CloseCardMoveInfoImmediate();
         return;
     }
-    if (!sTcgUi.cardMoveInfoOpen && sTcgUi.cardRaiseAnimating && sTcgUi.cardRaiseTo == 0)
+    if (!sTcgUi.cardMoveInfoOpen && sTcgUi.cardRaise.animating && sTcgUi.cardRaise.to == 0)
         return;
     sTcgUi.cardMoveInfoOpen = FALSE;
     TcgUi_ClearMoveInfoWindow();
-    if (sTcgUi.cardRaiseAnim <= 0 && !sTcgUi.cardRaiseAnimating)
+    if (sTcgUi.cardRaise.anim <= 0 && !sTcgUi.cardRaise.animating)
     {
         TcgUi_CancelCardRaiseState();
         TcgUi_MarkCardDirty();
         TcgBattleUi_FlushCardDraw();
         return;
     }
-    if (!sTcgUi.cardRaiseAnimating)
+    if (!sTcgUi.cardRaise.animating)
     {
         if (!TcgUi_CreateActionSnapshots())
         {
@@ -4353,12 +4353,8 @@ void TcgBattleUi_CloseCardMoveInfo(void)
             TcgBattleUi_FlushCardDraw();
             return;
         }
-        sTcgUi.cardRaiseAnimating = TRUE;
     }
-    sTcgUi.cardRaiseUp = TRUE;
-    sTcgUi.cardRaiseFrom = sTcgUi.cardRaiseAnim;
-    sTcgUi.cardRaiseTo = 0;
-    sTcgUi.cardRaiseFrame = 0;
+    TcgCardRaise_Begin(&sTcgUi.cardRaise, FALSE);
     TcgUi_MarkCardDirty();
     TcgBattleUi_FlushCardDraw();
 }
@@ -4367,7 +4363,7 @@ void TcgBattleUi_ToggleCardMoveInfo(void)
 {
     if (!sTcgUi.cardOpen || sTcgUi.cardClosing
      || sTcgUi.cardSlideVOFS != 0
-     || sTcgUi.cardRaiseAnimating
+     || sTcgUi.cardRaise.animating
      || sTcgUi.cardFocusKind != 1 || TcgBattleUi_GetCardMoveCount() == 0)
         return;
     if (sTcgUi.cardMoveInfoOpen)
@@ -4377,19 +4373,15 @@ void TcgBattleUi_ToggleCardMoveInfo(void)
     }
     TcgUi_PrepareMoveInfoWindow();
     sTcgUi.cardMoveInfoOpen = TRUE;
-    sTcgUi.cardRaiseUp = TRUE;
-    sTcgUi.cardRaiseFrom = sTcgUi.cardRaiseAnim;
-    sTcgUi.cardRaiseTo = TCG_UI_CARD_RAISE_PX;
-    sTcgUi.cardRaiseFrame = 0;
+    TcgCardRaise_Begin(&sTcgUi.cardRaise, TRUE);
     if (!TcgUi_CreateActionSnapshots())
     {
-        sTcgUi.cardRaiseAnim = TCG_UI_CARD_RAISE_PX;
-        sTcgUi.cardRaiseAnimating = FALSE;
+        sTcgUi.cardRaise.anim = TCG_UI_CARD_RAISE_PX;
+        sTcgUi.cardRaise.animating = FALSE;
         TcgUi_MarkCardDirty();
         TcgBattleUi_FlushCardDraw();
         return;
     }
-    sTcgUi.cardRaiseAnimating = TRUE;
     TcgUi_MarkCardDirty();
     TcgBattleUi_FlushCardDraw();
 }

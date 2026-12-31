@@ -242,7 +242,7 @@ static const struct WindowTemplate sTcgNewHandWindowTemplates[] =
 
 static const struct WindowTemplate sTcgHandCancelButtonWindowTemplate =
 {
-    .bg = 0,
+    .bg = 2,
     .tilemapLeft = 24,
     .tilemapTop = 17,
     .width = 6,

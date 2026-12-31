@@ -18,6 +18,33 @@
 #define TCG_UI_SLOT_H               32
 #define TCG_UI_TOP_SLOT_Y           15
 #define TCG_UI_BOTTOM_SLOT_Y        145
+// Shared card-viewer raise transition (battle card view and TCG HAND card
+// view use the same state machine, animation curve, VBlank scroll commit and
+// deferred BG0 tilemap flush so fixes apply to both card viewers).
+#define TCG_CARD_RAISE_PX      8
+#define TCG_CARD_RAISE_FRAMES  8
+
+struct TcgCardRaiseState
+{
+    bool8 up;
+    bool8 animating;
+    s16 anim;
+    s16 from;
+    s16 to;
+    u8 frame;
+    bool8 committedUp;
+    bool8 commitPending;
+    bool8 tilemapPending;
+    s16 committedAnim;
+};
+
+void TcgCardRaise_Reset(struct TcgCardRaiseState *state);
+void TcgCardRaise_Begin(struct TcgCardRaiseState *state, bool8 up);
+bool8 TcgCardRaise_Tick(struct TcgCardRaiseState *state);
+s16 TcgCardRaise_ResolveVOFS(struct TcgCardRaiseState *state, s16 baseVofs);
+void TcgCardRaise_QueueTilemapCommit(struct TcgCardRaiseState *state);
+bool8 TcgCardRaise_FlushTilemap(struct TcgCardRaiseState *state);
+
 // Wild battle quick-ball menu sits flush at the far left of the top band,
 // aligned vertically with the rival's BAG/RUN slots. Its 64x32 sprite is
 // anchored at TCG_UI_BALL_MENU_SPRITE_X (the card occupies x=0..50) and the

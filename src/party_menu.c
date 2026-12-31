@@ -279,8 +279,6 @@ static EWRAM_DATA u8 sTcgFieldPartyBackupCount = 0;
 #define TAG_TCG_NEW_HAND_TEXT_PAL  0xDA22
 #define TAG_TCG_NEW_HAND_FINGER    0xDA23
 #define TAG_TCG_NEW_HAND_FINGER_PAL 0xDA24
-#define TCG_NEW_CARD_RAISE_PX       8
-#define TCG_NEW_CARD_RAISE_FRAMES   8
 
 static const u8 sTcgNewHandFrameGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_slot_bottom.4bpp");
 static const u8 sTcgNewHandFingerGfx[] = INCBIN_U8("graphics/battle_interface/tcg/tcg_finger.4bpp");
@@ -425,16 +423,8 @@ static EWRAM_DATA u8 sTcgNewCardSavedAction;
 static EWRAM_DATA u8 sTcgNewCardSavedMove;
 static EWRAM_DATA bool8 sTcgNewCardSavedMoveMode;
 static EWRAM_DATA bool8 sTcgNewCardSavedMoveInfo;
-static EWRAM_DATA bool8 sTcgNewCardRaiseUp = FALSE;
-static EWRAM_DATA bool8 sTcgNewCardRaiseAnimating = FALSE;
-static EWRAM_DATA s16 sTcgNewCardRaiseAnim = 0;
-static EWRAM_DATA s16 sTcgNewCardRaiseFrom = 0;
-static EWRAM_DATA s16 sTcgNewCardRaiseTo = 0;
-static EWRAM_DATA u8 sTcgNewCardRaiseFrame = 0;
+static EWRAM_DATA struct TcgCardRaiseState sTcgNewCardRaise;
 static EWRAM_DATA bool8 sTcgNewCardWin0Active = FALSE;
-static EWRAM_DATA bool8 sTcgNewCardCommitPending = FALSE;
-static EWRAM_DATA bool8 sTcgNewCardCommittedRaiseUp = FALSE;
-static EWRAM_DATA s16 sTcgNewCardCommittedAnim = 0;
 static EWRAM_DATA bool8 sTcgNewCardDimActive = FALSE;
 static EWRAM_DATA u8 sTcgNewCardDim = 0;
 static EWRAM_DATA u8 sTcgNewCardDimTarget = 0;
@@ -461,8 +451,9 @@ static void TcgNewHand_ResetCardWindows(void);
 static void TcgNewHand_ApplyCardDim(void);
 static void TcgNewHand_RestoreCardDim(void);
 static void TcgNewHand_TickCardDim(void);
-static void TcgNewHand_RestoreCancelWindow(void);
-static void TcgNewHand_QueueCardTilemapCommit(void);
+static void TcgNewHand_FinishCardRaiseLayout(bool8 up);
+static void TcgNewHand_MarkCardTilemapPending(void);
+static void TcgNewHand_FlushCardTilemap(void);
 
 static u8 GetPartyMenuSlotCount(void)
 {
@@ -867,6 +858,7 @@ static void CB2_UpdatePartyMenu(void)
     RunTasks();
     AnimateSprites();
     BuildOamBuffer();
+    TcgNewHand_FlushCardTilemap();
     DoScheduledBgTilemapCopiesToVram();
     UpdatePaletteFade();
 }
@@ -1022,14 +1014,14 @@ static bool8 ShowPartyMenu(void)
             sTcgNewCardMove = sTcgNewCardSavedMove;
             sTcgNewCardMoveMode = sTcgNewCardSavedMoveMode;
             sTcgNewCardMoveInfo = sTcgNewCardSavedMoveInfo;
-            sTcgNewCardRaiseAnimating = FALSE;
-            sTcgNewCardRaiseFrame = 0;
-            sTcgNewCardRaiseFrom = 0;
-            sTcgNewCardRaiseTo = 0;
-            sTcgNewCardRaiseUp = sTcgNewCardMoveInfo;
-            sTcgNewCardRaiseAnim = sTcgNewCardMoveInfo ? TCG_NEW_CARD_RAISE_PX : 0;
+            sTcgNewCardRaise.animating = FALSE;
+            sTcgNewCardRaise.frame = 0;
+            sTcgNewCardRaise.from = 0;
+            sTcgNewCardRaise.to = 0;
+            sTcgNewCardRaise.up = sTcgNewCardMoveInfo;
+            sTcgNewCardRaise.anim = sTcgNewCardMoveInfo ? TCG_CARD_RAISE_PX : 0;
             TcgNewHand_DrawCard();
-            TcgNewHand_QueueCardTilemapCommit();
+            TcgNewHand_MarkCardTilemapPending();
             TcgNewHand_SetCardFingerTarget(TRUE);
             if (sTcgNewCardMoveInfo)
                 TcgNewHand_ShowMoveInfo();
@@ -2943,6 +2935,7 @@ static void CreateCancelConfirmWindows(bool8 chooseHalf)
             sTcgHandNewCancelWindowId = cancelWindowId;
             SetBgTilemapPalette(1, 23, 17, 7, 2, 1);
             ScheduleBgCopyTilemapToVram(1);
+            ScheduleBgCopyTilemapToVram(2);
         }
         ScheduleBgCopyTilemapToVram(0);
     }
@@ -9433,17 +9426,7 @@ static void TcgNewHand_Create(void)
 
     sTcgHandNewSpritesCreated = FALSE;
     sTcgNewCardOpen = FALSE;
-    sTcgNewCardDimActive = FALSE;
-    sTcgNewCardDimMask = 0;
-    sTcgNewCardRaiseUp = FALSE;
-    sTcgNewCardRaiseAnimating = FALSE;
-    sTcgNewCardRaiseAnim = 0;
-    sTcgNewCardRaiseFrom = 0;
-    sTcgNewCardRaiseTo = 0;
-    sTcgNewCardRaiseFrame = 0;
-    sTcgNewCardCommitPending = FALSE;
-    sTcgNewCardCommittedRaiseUp = FALSE;
-    sTcgNewCardCommittedAnim = 0;
+    TcgCardRaise_Reset(&sTcgNewCardRaise);
     sTcgNewCardDimActive = FALSE;
     sTcgNewCardDim = 0;
     sTcgNewCardDimTarget = 0;
@@ -9517,11 +9500,10 @@ static void TcgNewHand_ClearCardMessage(void)
     u32 win = TCG_NEW_HAND_WIN_MSG;
 
     ClearWindowTilemap(win);
-    ScheduleBgCopyTilemapToVram(0);
     gWindows[win].window.tilemapTop = 18;
     gWindows[win].window.height = 2;
     sTcgNewCardMsgTimer = 0;
-    TcgNewHand_RestoreCancelWindow();
+    TcgNewHand_MarkCardTilemapPending();
 }
 
 static void TcgNewHand_ShowCardMessage(const u8 *text)
@@ -9559,8 +9541,8 @@ static void TcgNewHand_ShowCardMessage(const u8 *text)
     AddTextPrinterParameterized4(win, FONT_SMALL_NARROW, x, 1, 0, 0,
         colors, TEXT_SKIP_DRAW, clean);
     PutWindowTilemap(win);
-    CopyWindowToVram(win, COPYWIN_FULL);
-    ScheduleBgCopyTilemapToVram(0);
+    CopyWindowToVram(win, COPYWIN_GFX);
+    TcgNewHand_MarkCardTilemapPending();
     sTcgNewCardMsgTimer = 80;
 }
 
@@ -9736,7 +9718,7 @@ static void TcgNewHand_ClearCardWindows(void)
         ClearWindowTilemap(TCG_NEW_HAND_WIN_ACTION1 + i);
     }
     ClearWindowTilemap(TCG_NEW_HAND_WIN_MSG);
-    ScheduleBgCopyTilemapToVram(0);
+    TcgNewHand_MarkCardTilemapPending();
 }
 
 static void TcgNewHand_ResetCardWindows(void)
@@ -9825,26 +9807,71 @@ static void TcgNewHand_TickCardDim(void)
         sTcgNewCardDim--;
 }
 
-static void TcgNewHand_QueueCardTilemapCommit(void)
+static void TcgNewHand_MarkCardTilemapPending(void)
 {
-    u16 ime = REG_IME;
-
-    // Queue the BG0 tilemap copy and arm the raise commit as one atomic step
-    // so VBlank can never apply the new scroll offset to the old layout (which
-    // made the card dip 8 px before rising when START was pressed).
-    REG_IME = 0;
-    CopyBgTilemapBufferToVram(0);
-    sTcgNewCardCommitPending = TRUE;
-    REG_IME = ime;
+    sTcgNewCardRaise.tilemapPending = TRUE;
 }
 
-static void TcgNewHand_RestoreCancelWindow(void)
+static void TcgNewHand_FlushCardTilemap(void)
 {
-    if (sTcgHandNewCancelWindowId == WINDOW_NONE)
+    TcgCardRaise_FlushTilemap(&sTcgNewCardRaise);
+}
+
+static void TcgNewHand_ReseatCardNormalLayout(void)
+{
+    u8 handIndex = sTcgNewCardIndex;
+    u16 cardId = (handIndex < TcgHand_GetCount()) ? TcgHand_GetCard(handIndex) : 0;
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+    struct TcgCardRowData rows[3];
+    u8 rowCount = TcgBattleUi_BuildCardRowsForCard(cardId, rows);
+    u8 i;
+
+    // The raised tile data is still valid: clear the old raised cells and
+    // re-seat the same windows one row lower instead of redrawing all card
+    // text/tiles on the final lowering step.
+    ClearWindowTilemap(TCG_NEW_HAND_WIN_PANEL);
+    ClearWindowTilemap(TCG_NEW_HAND_WIN_WEAK);
+    ClearWindowTilemap(TCG_NEW_HAND_WIN_RETREAT);
+    ClearWindowTilemap(TCG_NEW_HAND_WIN_HINT);
+    for (i = 0; i < 3; i++)
+    {
+        ClearWindowTilemap(TCG_NEW_HAND_WIN_COST1 + i);
+        ClearWindowTilemap(TCG_NEW_HAND_WIN_ACTION1 + i);
+    }
+    TcgNewHand_ResetCardWindows();
+    if (rowCount == 2)
+    {
+        gWindows[TCG_NEW_HAND_WIN_COST1].window.tilemapTop = 11;
+        gWindows[TCG_NEW_HAND_WIN_COST2].window.tilemapTop = 13;
+    }
+    PutWindowTilemap(TCG_NEW_HAND_WIN_PANEL);
+    for (i = 0; i < rowCount && i < 3; i++)
+    {
+        u8 slot = (rowCount == 1) ? 1 : i;
+
+        PutWindowTilemap(TCG_NEW_HAND_WIN_COST1 + slot);
+    }
+    if (info != NULL && !TcgCard_IsTrainerLike(info)
+     && info->weaknessType < NUM_ENERGY_TYPES)
+        PutWindowTilemap(TCG_NEW_HAND_WIN_WEAK);
+    if (info != NULL && !TcgCard_IsTrainerLike(info) && info->retreatCost > 0)
+        PutWindowTilemap(TCG_NEW_HAND_WIN_RETREAT);
+    PutWindowTilemap(TCG_NEW_HAND_WIN_HINT);
+    for (i = 0; i < sTcgNewCardActionCount && i < 3; i++)
+        PutWindowTilemap(TCG_NEW_HAND_WIN_ACTION1 + i);
+}
+
+static void TcgNewHand_FinishCardRaiseLayout(bool8 up)
+{
+    if (up)
+    {
+        // The raised layout was already drawn by StartCardRaise; only draw
+        // the Move Info strip here instead of redrawing the whole card on the
+        // last rise step (which overran VBlank and stuttered the final pixel).
+        TcgNewHand_ShowMoveInfo();
         return;
-    PutWindowTilemap(sTcgHandNewCancelWindowId);
-    CopyWindowToVram(sTcgHandNewCancelWindowId, COPYWIN_GFX);
-    ScheduleBgCopyTilemapToVram(0);
+    }
+    TcgNewHand_ReseatCardNormalLayout();
 }
 
 static void TcgNewHand_DisableRaiseClip(void)
@@ -9861,28 +9888,21 @@ static void TcgNewHand_DisableRaiseClip(void)
 
 static void TcgNewHand_VBlankUpdate(void)
 {
-    if (!sTcgNewCardOpen && !sTcgNewCardWin0Active && !sTcgNewCardCommitPending)
+    s16 vofs;
+
+    if (!sTcgNewCardOpen && !sTcgNewCardWin0Active
+     && !sTcgNewCardRaise.commitPending)
         return;
-    if (sTcgNewCardCommitPending)
+    vofs = TcgCardRaise_ResolveVOFS(&sTcgNewCardRaise, 0);
+    if (Tcg_IsModeEnabled() && sTcgNewCardOpen && sTcgNewCardRaise.committedUp)
     {
-        sTcgNewCardCommitPending = FALSE;
-        sTcgNewCardCommittedRaiseUp = sTcgNewCardRaiseUp;
-        sTcgNewCardCommittedAnim = sTcgNewCardRaiseAnim;
-    }
-    else if (sTcgNewCardCommittedRaiseUp && sTcgNewCardRaiseUp
-          && sTcgNewCardRaiseAnimating)
-    {
-        sTcgNewCardCommittedAnim = sTcgNewCardRaiseAnim;
-    }
-    if (Tcg_IsModeEnabled() && sTcgNewCardOpen && sTcgNewCardCommittedRaiseUp)
-    {
-        s16 exposed = TCG_NEW_CARD_RAISE_PX - sTcgNewCardCommittedAnim;
+        s16 exposed = TCG_CARD_RAISE_PX - sTcgNewCardRaise.committedAnim;
 
         if (exposed < 0)
             exposed = 0;
         if (exposed > 0)
         {
-            SetGpuReg(REG_OFFSET_BG0VOFS, (u16)(sTcgNewCardCommittedAnim - TCG_NEW_CARD_RAISE_PX));
+            SetGpuReg(REG_OFFSET_BG0VOFS, (u16)vofs);
             SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(0, DISPLAY_WIDTH));
             SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(exposed, DISPLAY_HEIGHT));
             SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG0 | WININ_WIN0_BG1
@@ -9904,51 +9924,43 @@ static void TcgNewHand_VBlankUpdate(void)
 static void TcgNewHand_ApplyRaiseFrame(void)
 {
     if (sTcgNewCardArtSprite < MAX_SPRITES && gSprites[sTcgNewCardArtSprite].inUse)
-        gSprites[sTcgNewCardArtSprite].y = 56 - sTcgNewCardRaiseAnim;
+        gSprites[sTcgNewCardArtSprite].y = 56 - sTcgNewCardRaise.anim;
     TcgNewHand_SetCardFingerTarget(TRUE);
 }
 
 static void TcgNewHand_FinishCardRaiseAnimation(void)
 {
-    bool8 up = (sTcgNewCardRaiseTo > 0);
+    bool8 up = (sTcgNewCardRaise.to > 0);
 
-    sTcgNewCardRaiseAnimating = FALSE;
-    sTcgNewCardRaiseAnim = up ? TCG_NEW_CARD_RAISE_PX : 0;
-    sTcgNewCardRaiseUp = up;
-    sTcgNewCardRaiseFrame = 0;
-    TcgNewHand_DrawCard();
-    TcgNewHand_QueueCardTilemapCommit();
-    if (up)
-        TcgNewHand_ShowMoveInfo();
-    TcgNewHand_SetCardFingerTarget(TRUE);
+    sTcgNewCardRaise.animating = FALSE;
+    sTcgNewCardRaise.anim = up ? TCG_CARD_RAISE_PX : 0;
+    sTcgNewCardRaise.up = up;
+    sTcgNewCardRaise.frame = 0;
+    TcgNewHand_ApplyRaiseFrame();
+    TcgNewHand_FinishCardRaiseLayout(up);
+    TcgNewHand_MarkCardTilemapPending();
 }
 
 static void TcgNewHand_TickCardRaise(void)
 {
-    if (!sTcgNewCardRaiseAnimating)
+    if (!sTcgNewCardRaise.animating)
         return;
-    sTcgNewCardRaiseFrame++;
-    if (sTcgNewCardRaiseFrame >= TCG_NEW_CARD_RAISE_FRAMES)
+    if (TcgCardRaise_Tick(&sTcgNewCardRaise))
     {
         TcgNewHand_FinishCardRaiseAnimation();
         return;
     }
-    sTcgNewCardRaiseAnim = sTcgNewCardRaiseFrom
-        + ((sTcgNewCardRaiseTo - sTcgNewCardRaiseFrom) * sTcgNewCardRaiseFrame)
-          / TCG_NEW_CARD_RAISE_FRAMES;
     TcgNewHand_ApplyRaiseFrame();
 }
 
 static void TcgNewHand_StartCardRaise(bool8 up)
 {
-    sTcgNewCardRaiseFrom = sTcgNewCardRaiseAnim;
-    sTcgNewCardRaiseTo = up ? TCG_NEW_CARD_RAISE_PX : 0;
-    sTcgNewCardRaiseFrame = 0;
-    sTcgNewCardRaiseUp = TRUE;
-    sTcgNewCardRaiseAnim = sTcgNewCardRaiseFrom;
-    TcgNewHand_DrawCard();
-    TcgNewHand_QueueCardTilemapCommit();
-    sTcgNewCardRaiseAnimating = TRUE;
+    TcgCardRaise_Begin(&sTcgNewCardRaise, up);
+    // Rising from the normal card layout needs the raised tilemap; lowering
+    // already has the raised card tiles in place and only scrolls them back.
+    if (up)
+        TcgNewHand_DrawCard();
+    TcgNewHand_MarkCardTilemapPending();
     TcgNewHand_ApplyRaiseFrame();
 }
 
@@ -9956,11 +9968,11 @@ static void TcgNewHand_CloseMoveInfo(void)
 {
     sTcgNewCardMoveInfo = FALSE;
     TcgNewHand_ClearCardMessage();
-    if (sTcgNewCardRaiseAnim <= 0 && !sTcgNewCardRaiseAnimating)
+    if (sTcgNewCardRaise.anim <= 0 && !sTcgNewCardRaise.animating)
     {
-        sTcgNewCardRaiseUp = FALSE;
+        sTcgNewCardRaise.up = FALSE;
         TcgNewHand_DrawCard();
-        TcgNewHand_QueueCardTilemapCommit();
+        TcgNewHand_MarkCardTilemapPending();
         TcgNewHand_SetCardFingerTarget(TRUE);
         return;
     }
@@ -9977,11 +9989,12 @@ static void TcgNewHand_DrawCard(void)
     u32 panel = TCG_NEW_HAND_WIN_PANEL;
     const u8 textColors[3] = {0, 1, 2};
     const u8 buttonText[3] = {7, 6, 5};
-    u8 raiseTiles = sTcgNewCardRaiseUp ? 1 : 0;
+    u8 raiseTiles = sTcgNewCardRaise.up ? 1 : 0;
     u8 i;
 
     TcgBattleUi_LoadCardViewerPaletteForCard(cardId);
 
+    ClearWindowTilemap(panel);
     for (i = 0; i < 3; i++)
     {
         ClearWindowTilemap(TCG_NEW_HAND_WIN_COST1 + i);
@@ -10195,14 +10208,14 @@ static void TcgNewHand_DrawCard(void)
             }
         }
         if (sTcgNewCardArtSprite < MAX_SPRITES && gSprites[sTcgNewCardArtSprite].inUse)
-            gSprites[sTcgNewCardArtSprite].y = 56 - sTcgNewCardRaiseAnim;
+            gSprites[sTcgNewCardArtSprite].y = 56 - sTcgNewCardRaise.anim;
     }
 }
 
 static void TcgNewHand_SetCardFingerTarget(bool8 snap)
 {
     s16 x, y;
-    s16 raise = sTcgNewCardRaiseAnim;
+    s16 raise = sTcgNewCardRaise.anim;
 
     if (sTcgNewCardFocusKind == 0)
     {
@@ -10241,19 +10254,14 @@ static void TcgNewHand_OpenCard(u8 handIndex)
     sTcgNewCardMove = 0;
     sTcgNewCardMoveMode = FALSE;
     sTcgNewCardMoveInfo = FALSE;
-    sTcgNewCardRaiseUp = FALSE;
-    sTcgNewCardRaiseAnimating = FALSE;
-    sTcgNewCardRaiseAnim = 0;
-    sTcgNewCardRaiseFrom = 0;
-    sTcgNewCardRaiseTo = 0;
-    sTcgNewCardRaiseFrame = 0;
+    TcgCardRaise_Reset(&sTcgNewCardRaise);
     gPartyMenu.slotId = handIndex;
 
     TcgNewHand_ResetCardWindows();
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
     SetGpuReg(REG_OFFSET_BLDY, 0);
     TcgNewHand_DrawCard();
-    TcgNewHand_QueueCardTilemapCommit();
+    TcgNewHand_MarkCardTilemapPending();
     TcgNewHand_ApplyCardDim();
     TcgNewHand_SetCardFingerTarget(FALSE);
     if (sTcgHandNewFingerSprite < MAX_SPRITES && gSprites[sTcgHandNewFingerSprite].inUse)
@@ -10266,24 +10274,18 @@ static void TcgNewHand_CloseCard(bool8 restoreHand)
         return;
     sTcgNewCardOpen = FALSE;
     sTcgNewCardMoveInfo = FALSE;
-    sTcgNewCardRaiseAnimating = FALSE;
-    sTcgNewCardRaiseUp = FALSE;
-    sTcgNewCardRaiseAnim = 0;
-    sTcgNewCardRaiseFrom = 0;
-    sTcgNewCardRaiseTo = 0;
-    sTcgNewCardRaiseFrame = 0;
+    TcgCardRaise_Reset(&sTcgNewCardRaise);
     TcgNewHand_RestoreCardDim();
     DeactivateTextPrinterOnWindow(TCG_NEW_HAND_WIN_MSG);
     TcgNewHand_ClearCardWindows();
     TcgNewHand_ResetCardWindows();
-    TcgNewHand_RestoreCancelWindow();
     sTcgNewCardMsgTimer = 0;
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
     SetGpuReg(REG_OFFSET_BLDY, 0);
     TcgNewHand_DestroyCardArt();
     if (restoreHand)
         TcgNewHand_UpdateFocusVisuals();
-    TcgNewHand_QueueCardTilemapCommit();
+    TcgNewHand_MarkCardTilemapPending();
 }
 
 static bool8 TcgNewHand_TrySendOut(u8 taskId, u8 handIndex)
@@ -10408,8 +10410,8 @@ static void TcgNewHand_ShowMoveInfo(void)
         AddTextPrinterParameterized4(win, FONT_SMALL_NARROW, (DISPLAY_WIDTH - w1) / 2, 5, 0, 0, colors, TEXT_SKIP_DRAW, line1);
     }
     PutWindowTilemap(win);
-    CopyWindowToVram(win, COPYWIN_FULL);
-    ScheduleBgCopyTilemapToVram(0);
+    CopyWindowToVram(win, COPYWIN_GFX);
+    TcgNewHand_MarkCardTilemapPending();
 }
 
 static void TcgNewHand_HandleCardInput(u8 taskId)
@@ -10421,7 +10423,7 @@ static void TcgNewHand_HandleCardInput(u8 taskId)
 
     TcgNewHand_TickFinger();
     TcgNewHand_TickCardRaise();
-    if (sTcgNewCardRaiseAnimating)
+    if (sTcgNewCardRaise.animating)
         return;
     if (sTcgNewCardMsgTimer > 0)
     {
@@ -10476,7 +10478,7 @@ static void TcgNewHand_HandleCardInput(u8 taskId)
         }
         PlaySE(SE_SELECT);
         TcgNewHand_DrawCard();
-        ScheduleBgCopyTilemapToVram(0);
+        TcgNewHand_MarkCardTilemapPending();
         TcgNewHand_SetCardFingerTarget(FALSE);
         if (sTcgNewCardMoveInfo)
         {
@@ -10510,7 +10512,7 @@ static void TcgNewHand_HandleCardInput(u8 taskId)
             sTcgNewCardFocusKind = 0;
             sTcgNewCardMoveMode = FALSE;
             TcgNewHand_DrawCard();
-            ScheduleBgCopyTilemapToVram(0);
+            TcgNewHand_MarkCardTilemapPending();
             TcgNewHand_SetCardFingerTarget(FALSE);
         }
         else
@@ -10537,7 +10539,7 @@ static void TcgNewHand_HandleCardInput(u8 taskId)
                 sTcgNewCardMove = 0;
                 sTcgNewCardMoveMode = TRUE;
                 TcgNewHand_DrawCard();
-                ScheduleBgCopyTilemapToVram(0);
+                TcgNewHand_MarkCardTilemapPending();
                 TcgNewHand_SetCardFingerTarget(FALSE);
             }
             else
