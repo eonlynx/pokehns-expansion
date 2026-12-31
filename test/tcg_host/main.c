@@ -6423,6 +6423,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
 static void TestTcgBattleTextAndPresentationFixesInHost(void)
 {
     char *tcgSrc = ReadSourceFile("src/tcg.c");
+    char *tcgProgress = ReadSourceFile("src/tcg_progress.c");
     char *tcgMessageH = ReadSourceFile("include/tcg_message.h");
     char *tcgText = ReadSourceFile("src/tcg_text.c");
     char *tcgMessage = ReadSourceFile("src/tcg_message.c");
@@ -6656,13 +6657,13 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
 
     if (tcgSrc != NULL && battleMain != NULL)
     {
-        Check(strstr(tcgSrc, "void TcgSave_RecordBattleStats(bool8 won)") != NULL
-           && strstr(tcgSrc, "TcgCollectDeckCard(gDefaultDecks[deckIndex].cards[i], seen, &seenCount);") != NULL
-           && strstr(tcgSrc, "progress[i].previousWins = won ? TcgSave_GetCardWonCount(seen[i]) : 0;") != NULL
-           && strstr(tcgSrc, "TcgSave_AddBattleStat(seen[i], won);") != NULL
-           && strstr(tcgSrc, "TcgWins_Evaluate(progress, seenCount, &result)") != NULL
-           && strstr(tcgSrc, "PlayFanfare(MUS_LEVEL_UP);") != NULL
-           && strstr(tcgSrc, "SE_EXP") == NULL
+        Check(strstr(tcgProgress, "void TcgSave_RecordBattleStats(bool8 won)") != NULL
+           && strstr(tcgProgress, "TcgCollectDeckCard(gDefaultDecks[deckIndex].cards[i], seen, &seenCount);") != NULL
+           && strstr(tcgProgress, "progress[i].previousWins = won ? TcgSave_GetCardWonCount(seen[i]) : 0;") != NULL
+           && strstr(tcgProgress, "TcgSave_AddBattleStat(seen[i], won);") != NULL
+           && strstr(tcgProgress, "TcgWins_Evaluate(progress, seenCount, &result)") != NULL
+           && strstr(tcgProgress, "PlayFanfare(MUS_LEVEL_UP);") != NULL
+           && strstr(tcgProgress, "SE_EXP") == NULL
            && strstr(battleMain, "SE_EXP") == NULL
            && strstr(battleMain,
               "            bool8 completed = (gBattleOutcome != B_OUTCOME_RAN\n"
@@ -9012,7 +9013,7 @@ static void TestTcgEvolutionRewardsInHost(void)
     // Source-level integration checks for battle-end selection, deferred
     // evolution animation and post-animation card granting.
     {
-        char *tcgSrc = ReadSourceFile("src/tcg.c");
+        char *tcgSrc = ReadSourceFile("src/tcg_progress.c");
         char *battleSrc = ReadSourceFile("src/battle_main.c");
         char *evoSceneSrc = ReadSourceFile("src/evolution_scene.c");
         char *debugSrc = ReadSourceFile("src/debug.c");
@@ -9130,6 +9131,7 @@ static void TestTcgEvolutionRewardsInHost(void)
 static void TestTcgChallengeIntegrationIsolationInHost(void)
 {
     char *tcgSrc = ReadSourceFile("src/tcg.c");
+    char *tcgProgress = ReadSourceFile("src/tcg_progress.c");
     char *menuSrc = ReadSourceFile("src/challenge_menu.c");
     char *storySrc = ReadSourceFile("src/tcg_hns_story.c");
     char *mainSrc = ReadSourceFile("src/battle_main.c");
@@ -9171,15 +9173,15 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
                "     || info->pokemonPowerId == 0)\n"
                "        return NULL;") != NULL,
               "ABILITIES randomization only swaps Abilities on cards that already have one");
-        Check(strstr(tcgSrc, "void TcgWinMilestone_ResetBattle(void)") != NULL
+        Check(strstr(tcgProgress, "void TcgWinMilestone_ResetBattle(void)") != NULL
            && strstr(tcgSrc, "TcgWinMilestone_ResetBattle();\n    TcgMessage_BeginBattle();") != NULL
-           && strstr(tcgSrc,
+           && strstr(tcgProgress,
               "    if (sTcgWinMilestoneEndState == 0)\n"
               "    {\n"
               "        sTcgWinMilestoneEndState = 2;\n"
               "        if (completed)\n"
               "            TcgSave_RecordBattleStats(won);") != NULL
-           && strstr(tcgSrc,
+           && strstr(tcgProgress,
               "            TcgUi_ShowMessage(B_WIN_MSG, sTcgWinMilestoneMessage);\n"
               "            PlayFanfare(MUS_LEVEL_UP);\n"
               "            sTcgWinMilestoneMessage[0] = EOS;\n"

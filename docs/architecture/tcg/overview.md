@@ -7,7 +7,7 @@
 | Datos de carta | `src/data/tcg_cards.h`, `include/constants/tcg_cards.h` | Tabla `gTcgCards[NUM_TCG_CARDS + 1]` generada por `tools/generate_tcg_data.py`. Identificadores, tipos, HP, movimientos, debilidad, retirada, textos. |
 | Modelo/reglas | `src/tcg.c`, `src/tcg_attack_rules.c`, `src/tcg_trainer_cards.c`, `src/tcg_trainer_rules.c`, `src/tcg_challenges.c`, `src/tcg_evolution_rewards.c`, `src/tcg_wins.c`, `src/tcg_shiny.c` | Reglas de carta, ataques, trainers, retos, progreso, recompensas. |
 | Estado de batalla | `src/tcg.c` (`gTcgBattleState`), `src/tcg_field.c`, `src/tcg_hand.c`, `src/tcg_turn.c`, `src/tcg_flow.c` | Estado de campo, mano, turnos, fases, normalización de formato singles. |
-| Guardado/mundo | `src/tcg_save.c`, `src/tcg_world.c`, `src/tcg_hns_story.c`, `src/tcg_item_sources.c`, `src/tcg_mon.c` | `TcgSaveData` en `gSaveBlock3Ptr->tcg`, historia HnS, followers, decks, conversión de monstruos. |
+| Guardado/mundo | `src/tcg_save.c`, `src/tcg_progress.c`, `src/tcg_world.c`, `src/tcg_hns_story.c`, `src/tcg_item_sources.c`, `src/tcg_mon.c` | `TcgSaveData` en `gSaveBlock3Ptr->tcg`, milestones/recompensas de evolución/Pokédex, historia HnS, followers, decks, conversión de monstruos. |
 | UI de batalla | `src/tcg_battle_ui.c`, `src/tcg_bench_ui.c`, `src/tcg_cursor.c`, `src/tcg_energy_icons.c`, `src/tcg_card_icons.c` | Board, slots, bench, energía, cursor, arte/iconos de carta y card viewer de batalla. |
 | Mensajes/animación | `src/tcg_message.c`, `src/tcg_visual.c` | Cola de mensajes de batalla y cola de animaciones visuales. |
 | HandView | `src/party_menu.c` (sección TCG), `src/data/party_menu.h` | Mano visual estilo bench usando el host de `party_menu`, slots, CANCEL, finger y card view de mano. |
