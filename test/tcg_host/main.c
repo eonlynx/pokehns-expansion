@@ -3286,9 +3286,15 @@ static void TestTcgPhase4BPartyHandInHost(void)
     char *party = ReadSourceFile("src/party_menu.c");
     char *partyData = ReadSourceFile("src/data/party_menu.h");
     char *partyHeader = ReadSourceFile("include/party_menu.h");
+    char *battleUi = ReadSourceFile("src/tcg_battle_ui.c");
+    char *battleUiHeader = ReadSourceFile("include/tcg_battle_ui.h");
+    char *battleMain = ReadSourceFile("src/battle_main.c");
+    char *battleCtrl = ReadSourceFile("src/battle_controller_player.c");
 
-    Check(party != NULL && partyData != NULL && partyHeader != NULL,
-          "Phase 4B HAND party-menu sources are readable by the host harness");
+    Check(party != NULL && partyData != NULL && partyHeader != NULL
+       && battleUi != NULL && battleUiHeader != NULL
+       && battleMain != NULL && battleCtrl != NULL,
+          "TCG hand party-menu sources are readable by the host harness");
 
     if (partyHeader != NULL)
     {
@@ -3300,230 +3306,159 @@ static void TestTcgPhase4BPartyHandInHost(void)
 
     if (partyData != NULL)
     {
-        Check(strstr(partyData, "[PARTY_BOX_HAND_COLUMN] =") != NULL
-           && strstr(partyData, "BlitBitmapToPartyWindow_HandColumn,") != NULL
-           && strstr(partyData, "60, 4, 48, 16") != NULL,
-              "HAND card info rectangles use the dedicated 14-tile hand column");
-        Check(strstr(partyData, "static const struct WindowTemplate sTcgHandPartyMenuWindowTemplate[] =") != NULL
-           && CountSubstring(partyData, "{ // Slot ") >= 10
+        Check(strstr(partyData, "static const struct WindowTemplate sTcgNewHandWindowTemplates[] =") != NULL
            && strstr(partyData, "static const struct WindowTemplate sTcgHandCancelButtonWindowTemplate =") != NULL
-           && strstr(partyData, "static const struct WindowTemplate sTcgHandConfirmButtonWindowTemplate =") != NULL
-           && strstr(partyData, "static const struct WindowTemplate sTcgHandDefaultMsgWindowTemplate =") != NULL,
-              "HAND has a 10-slot 2x5 window layout plus isolated buttons/message window");
-        Check(strstr(partyData, "[WIN_MSG] = {\n        .bg = 2, .tilemapLeft = 1, .tilemapTop = 15,\n        .width = 28, .height = 4, .paletteNum = 14, .baseBlock = 0x207,") != NULL
-           && strstr(partyData, "static const struct WindowTemplate sTcgHandDefaultMsgWindowTemplate =\n{\n    .bg = 2,\n    .tilemapLeft = 1,\n    .tilemapTop = 17,\n    .width = 21,\n    .height = 2,\n    .paletteNum = 15,\n    .baseBlock = 0x299,\n};") != NULL,
-              "HAND error textbox uses vanilla's full 28-tile width, and Choose a card. keeps vanilla prompt width");
-        Check(strstr(partyData, "static const u8 sTcgHandSpriteCoords[TCG_HAND_MAX][4 * 2] =") != NULL
-           && strstr(partyData, "{ 16,  10,  20,  20,  50,  22,  14,  17},") != NULL
-           && strstr(partyData, "{136, 114, 140, 124, 170, 126, 134, 121},") != NULL,
-              "HAND sprite coordinates cover all ten card slots including cards 7..10");
+           && strstr(partyData, ".baseBlock = 0x378") != NULL
+           && strstr(partyData, "sTcgHandPartyMenuWindowTemplate") == NULL
+           && strstr(partyData, "sTcgHandConfirmButtonWindowTemplate") == NULL
+           && strstr(partyData, "sTcgHandDefaultMsgWindowTemplate") == NULL
+           && strstr(partyData, "sTcgHandSpriteCoords") == NULL
+           && strstr(partyData, "[PARTY_BOX_HAND_COLUMN] =") == NULL,
+              "TCG HAND uses only the new card-viewer window templates and drops legacy hand templates");
     }
 
     if (party != NULL)
     {
-        Check(strstr(party, "#include \"tcg.h\"") != NULL
-           && strstr(party, "#include \"tcg_hand.h\"") != NULL
-           && strstr(party, "#include \"tcg_field.h\"") != NULL
-           && strstr(party, "#include \"tcg_card_icons.h\"") != NULL
-           && strstr(party, "#include \"tcg_trainer_rules.h\"") != NULL
-           && strstr(party, "#include \"tcg_message.h\"") != NULL
-           && strstr(party, "#include \"item_icon.h\"") != NULL
-           && strstr(party, "#include \"list_menu.h\"") != NULL,
-              "HAND party menu includes all TCG card/hand/field/message dependencies");
-        Check(strstr(party, "static EWRAM_DATA bool8 sViewingTcgHand = FALSE;") != NULL
-           && strstr(party, "static EWRAM_DATA bool8 sTcgFieldPartyBackedUp = FALSE;") != NULL
-           && strstr(party, "#define sTcgFieldPartyBackup gPlayerPartyBackup") != NULL
-           && strstr(party, "#define sTcgHandMons (&gParties[B_TRAINER_PARTNER][0])") != NULL
-           && strstr(party, "static EWRAM_DATA struct Pokemon sTcgHandMons") == NULL
-           && strstr(party, "static EWRAM_DATA struct Pokemon sTcgFieldPartyBackup") == NULL
-           && strstr(party, "#define TCG_HAND_WINDOW_COUNT (TCG_HAND_MAX + 1)") != NULL
-           && strstr(party, "static EWRAM_DATA u8 sTcgTrainerIconSpriteIds[TCG_HAND_WINDOW_COUNT];") != NULL,
-              "HAND state reuses the non-TCG party backup and unused 1v1 party rows instead of reserving new EWRAM");
-        Check(strstr(party, "return sViewingTcgHand ? TCG_HAND_MAX : PARTY_SIZE;") != NULL
-           && strstr(party, "return sViewingTcgHand ? TCG_HAND_MAX + 1 : PARTY_SIZE + 1;") != NULL
-           && strstr(party, "static struct Pokemon *GetPartyMonFromPartyMenuId(s8 menuId)") != NULL
-           && strstr(party, "if (sViewingTcgHand && menuId >= 0 && menuId < TCG_HAND_MAX)") != NULL
-           && strstr(party, "return &sTcgHandMons[menuId];") != NULL,
-              "hand slot count, cancel slot and mon lookup project all ten hand cards");
-        Check(strstr(party, "static void ResetTcgTrainerIconTracking(void)") != NULL
-           && strstr(party, "void ResetTcgPartyMenuState(void)") != NULL
-           && strstr(party, "sViewingTcgHand = FALSE;") != NULL
-           && strstr(party, "sTcgFieldPartyBackedUp = FALSE;") != NULL
-           && strstr(party, "sTcgTrainerIconSpriteIds[i] = MAX_SPRITES;") != NULL,
-              "ResetTcgPartyMenuState clears HAND viewing, backup and trainer icon tracking");
-        Check(strstr(party, "static void SyncTcgHandToPartyMenu(void)") != NULL
-           && strstr(party, "gTcgHand.scroll = 0;") != NULL
-           && strstr(party, "CreateTempMonFromCardId(&sTcgHandMons[i], cardId);") != NULL
-           && strstr(party, "static void RestoreTcgFieldFromPartyMenu(void)") != NULL
-           && strstr(party, "static void RestoreTcgFieldPartyForHandAction(void)") != NULL
-           && strstr(party, "static void LoadTcgHandIconPalettes(void)") != NULL
-           && strstr(party, "if (hasTrainerCard)\n        TcgCardIcon_GetSharedItemPalette();") != NULL
-           && strstr(party, "TcgCardIcon_FreeSharedItemPalette();") != NULL
-           && strstr(party, "TcgCardIcon_FreeHandItemPalettes();") != NULL,
-              "HAND projects card mons, backs up/restores the field and manages icon palettes");
-        Check(strstr(party, "TcgCardIcon_Reset();") != NULL
-           && strstr(party, "if (sViewingTcgHand)\n            LoadTcgHandIconPalettes();\n        else\n            LoadMonIconPalettes();") != NULL
-           && strstr(party, "PartyPaletteBufferCopy(12);") != NULL,
-              "Show/Reload party menu reset TCG palettes and load hand card palettes");
-        Check(strstr(party, "sPartyMenuBoxes = Alloc(sizeof(struct PartyMenuBox[TCG_HAND_MAX]));") != NULL
-           && strstr(party, "u32 slotCount = GetPartyMenuSlotCount();") != NULL
-           && strstr(party, "? sTcgHandSpriteCoords[i]") != NULL
-           && strstr(party, "sPartyMenuBoxes[i].windowId = sViewingTcgHand && i >= PARTY_SIZE ? i + 1 : i;") != NULL
-           && strstr(party, "sPartyMenuBoxes[i].infoRects = &sPartyBoxInfoRects[PARTY_BOX_HAND_COLUMN];") != NULL,
-              "party menu boxes and windows map hand cards 7..10 to windows 7..10 with hand info rects");
-        Check(strstr(party, "else if (sViewingTcgHand || gPlayerPartyCount != 0)") != NULL
-           && strstr(party, "if (++sPartyMenuInternal->data[0] == GetPartyMenuSlotCount())") != NULL
-           && strstr(party, "static bool8 CreatePartyMonSpritesLoop(void)") != NULL
-           && strstr(party, "if (slot < TCG_HAND_MAX\n         && GetMonData(&sTcgHandMons[slot], MON_DATA_SPECIES) != SPECIES_NONE)") != NULL,
-              "boxes and sprites iterate the ten-slot hand instead of only six party slots");
-        Check(strstr(party, "if (sViewingTcgHand && slot == TCG_HAND_MAX + 1)") != NULL
-           && strstr(party, "if (sViewingTcgHand)\n    {\n        // In HAND, slots 6..9 are real cards") != NULL
+        Check(strstr(party, "static const s16 sTcgNewHandSlotX[TCG_HAND_MAX] =") != NULL
+           && strstr(party, "51, 120, 189, 51, 120, 189, 51, 120, 189, 120,") != NULL
+           && strstr(party, "static const s16 sTcgNewHandSlotY[TCG_HAND_MAX] =") != NULL
+           && strstr(party, "25, 25, 25, 62, 62, 62, 99, 99, 99, 136,") != NULL
+           && strstr(party, "static const u8 sTcgNewHandRows[4][4] =") != NULL
+           && strstr(party, "#define TCG_NEW_HAND_WIN_MSG       10") != NULL,
+              "TCG HAND layout is the centered 3-3-3-1 bench grid with isolated card windows");
+        Check(strstr(party, "gSprites[id].vFlip = FALSE;") != NULL
+           && strstr(party, "sTcgHandNewFingerTX = x;") != NULL
+           && strstr(party, "sTcgHandNewFingerX += 5;") != NULL
+           && strstr(party, "TcgNewHand_OpenCard(sTcgNewCardSummaryIndex);") != NULL,
+              "TCG HAND finger is never inverted and moves smoothly across all rows");
+        Check(strstr(party, "[5] = RGB(28, 27, 31),") != NULL
+           && strstr(party, "[3] = RGB(27, 26, 22),") != NULL
+           && strstr(party, "static const u8 sTextHandWeakPlus20[] = _(\"+20\");") != NULL
+           && strstr(party, "TcgNewHand_DrawSmallCostWindow(TCG_NEW_HAND_WIN_WEAK,") != NULL
+           && strstr(party, "TcgNewHand_DrawSmallCostWindow(TCG_NEW_HAND_WIN_RETREAT,") != NULL
+           && strstr(party, "if (rowCount == 2)") != NULL
+           && strstr(party, "gWindows[TCG_NEW_HAND_WIN_COST1].window.tilemapTop = 10 + ((rowCount == 2) ? 1 : 0) - raiseTiles;") != NULL
+           && strstr(party, "s16 nameScreen = 9 + layout.width;") != NULL
+           && strstr(party, "if (nameScreen < winEnd)\n                    nameScreen = winEnd;") != NULL
+           && strstr(party, "y = 56 + 16 * sTcgNewCardAction - raise;") != NULL
+           && strstr(party, "y = 80 + 16 * slot - raise;") != NULL
+           && strstr(party, "{7, 10, 5}") == NULL,
+              "TCG HAND card viewer matches battle card palette, weakness+20, action text and finger/cost/name geometry");
+        Check(strstr(party, "TcgNewHand_StartCardRaise(bool8 up)") != NULL
+           && strstr(party, "TcgNewHand_TickCardRaise(void)") != NULL
+           && strstr(party, "TcgNewHand_FinishCardRaiseAnimation(void)") != NULL
+           && strstr(party, "TcgNewHand_CreateActionSnapshots(void)") != NULL
+           && strstr(party, "TcgNewHand_ShowMoveInfo();\n        }\n        gMain.state++;") != NULL
+           && strstr(party, "if (sTcgNewCardMoveInfo)\n            TcgNewHand_CloseMoveInfo();\n        else\n            TcgNewHand_StartCardRaise(TRUE);") != NULL
+           && strstr(party, "gSprites[sTcgNewCardArtSprite].y = 56 - sTcgNewCardRaiseAnim;") != NULL
+           && strstr(party, "SetGpuReg(REG_OFFSET_BG0VOFS, (u16)(sTcgNewCardRaiseAnim - TCG_NEW_CARD_RAISE_PX));") != NULL
+           && strstr(party, "WININ_WIN0_BG0 | WININ_WIN0_BG1") != NULL,
+              "HAND Move Info raises the card smoothly with BG0 scroll, action snapshots and clipped exposed rows");
+        Check(strstr(party, "TcgNewHand_ClearCardWindows(void)") != NULL
+           && strstr(party, "TcgNewHand_ResetCardWindows(void)") != NULL
+           && strstr(party, "TcgNewHand_ClearCardWindows();\n    TcgNewHand_ResetCardWindows();") != NULL
+           && strstr(party, "TcgNewHand_SetCardFingerTarget(FALSE);") != NULL
+           && strstr(party, "TcgNewHand_SetFingerTarget(sTcgHandNewFingerTX, sTcgHandNewFingerTY, TRUE);") != NULL
+           && strstr(partyData, ".width = 30, .height = 3, .paletteNum = 4, .baseBlock = 0x378,") != NULL
+           && strstr(party, "gWindows[win].window.height = 3;") != NULL,
+              "HAND clears every card window on close, glides the finger into the card and snaps it to the first slot initially");
+        Check(strstr(party, "sTcgHandNewView") == NULL
+           && strstr(party, "sViewingTcgHand = TRUE;") != NULL
+           && strstr(party, "static void SyncTcgHandToPartyMenu(void)") != NULL
+           && strstr(party, "if (sViewingTcgHand)\n            TcgNewHand_Create();") != NULL
+           && strstr(party, "if (!sViewingTcgHand)\n            DisplayPartyMenuStdMessage(sPartyMenuInternal->messageId);") != NULL,
+              "the same new HAND view is used for the opening Active choice and mid-battle HAND");
+        Check(strstr(party, "DisplayTcgHandCardData") == NULL
+           && strstr(party, "UpdatePartySelectionTcgHandLayout") == NULL
+           && strstr(party, "Task_ReturnToChooseMonAfterTcgHandError") == NULL
+           && strstr(party, "sTcgTrainerIconSpriteIds") == NULL
+           && strstr(party, "TCG_HAND_WINDOW_COUNT") == NULL
+           && strstr(party, "sHandTilemapColumns[14]") == NULL
+           && strstr(party, "PARTY_BOX_HAND_COLUMN") == NULL,
+              "legacy TCG HAND boxes, navigation, errors and trainer-icon tracking are removed");
+        Check(strstr(party, "if (sViewingTcgHand)\n    {\n        // CANCEL uses the vanilla party-menu tilemap area") != NULL
+           && strstr(party, "sPartyMenuInternal->spriteIdCancelPokeball = CreatePokeballButtonSprite(198, 148);") != NULL
            && strstr(party, "PartyMenuStartSpriteAnim(spriteId, animNum);") != NULL
-           && strstr(party, "if (slot < TCG_HAND_MAX)\n        {\n            if (GetMonData(&sTcgHandMons[slot], MON_DATA_SPECIES) != SPECIES_NONE)") != NULL,
-              "AnimatePartySlot handles hand cards 6..9 and the cancel button without the 0x7F sprite bug");
-        Check(strstr(party, "static bool8 IsPartyMenuConfirmSlot(s8 slot)") != NULL
-           && strstr(party, "return !sViewingTcgHand && slot == PARTY_SIZE;") != NULL
-           && strstr(party, "if (IsPartyMenuConfirmSlot(*slotPtr))") != NULL
-           && strstr(party, "if (sViewingTcgHand)\n        return &gPartyMenu.slotId;") != NULL
-           && strstr(party, "if (sViewingTcgHand && !gTcgBattleState.activeMonPlaced)") != NULL
-           && strstr(party, "*slotPtr = GetPartyMenuCancelSlot();") != NULL,
-              "HAND slot 6 is a card, not Confirm; opening Active Cancel is rejected and Cancel uses slot 11");
-        Check(strstr(party, "if (movementDir\n     && (sViewingTcgHand ? TcgHand_GetCount() != 0 : gPlayerPartyCount != 0))") != NULL
-           && strstr(party, "if (JOY_NEW(A_BUTTON) && *slotPtr == GetPartyMenuCancelSlot())") != NULL
-           && strstr(party, "static void UpdatePartySelectionTcgHandLayout(s8 *slotPtr, s8 movementDir)") != NULL
-           && strstr(party, "s8 cancelSlot = GetPartyMenuCancelSlot();") != NULL
-           && strstr(party, "if (slot == cancelSlot)") != NULL,
-              "HAND cursor uses the 2x5 grid/cancel slot and only navigates live hand cards");
-        Check(strstr(party, "sViewingTcgHand && slot == TCG_HAND_MAX + 1") != NULL
-           && strstr(party, "SetBgTilemapPalette(1, 23, 17, 7, 2, 1);") != NULL
-           && strstr(party, "sViewingTcgHand\n                ? &sTcgHandCancelButtonWindowTemplate\n                : &sMultiCancelButtonWindowTemplate") != NULL
-           && strstr(party, "sViewingTcgHand\n                ? &sTcgHandConfirmButtonWindowTemplate\n                : &sConfirmButtonWindowTemplate") != NULL
-           && strstr(party, "sViewingTcgHand\n                ? &sTcgHandDefaultMsgWindowTemplate\n                : &sDefaultPartyMsgWindowTemplate") != NULL,
-              "HAND cancel/confirm buttons and default message window use isolated templates and reset palette");
-        Check(strstr(party, "static const u8 sHandTilemapColumns[14] =") != NULL
-           && strstr(party, "static void BlitHandTilemapToPartyWindow(") != NULL
-           && strstr(party, "static void BlitBitmapToPartyWindow_HandColumn(") != NULL
-           && strstr(party, "if (sViewingTcgHand)\n        BlitHandTilemapToPartyWindow(windowId, sSlotTilemap_WideEmpty, 0, 0, 14, 3);") != NULL
-           && strstr(party, "static void DisplayTcgCardKind(u8 windowId, const u8 *str, u8 y, u8 rightEdge)") != NULL,
-              "HAND renders the 14-tile card column, empty slots and Trainer card kind labels");
-        Check(strstr(party, "if (sViewingTcgHand)\n        return; // TCG cards have no gender symbols") != NULL
-           && strstr(party, "if (sViewingTcgHand)\n    {\n        DisplayTcgHandCardData(slot);\n        return;\n    }") != NULL
-           && strstr(party, "static void DisplayTcgHandCardData(u8 slot)") != NULL
-           && strstr(party, "TcgFormatCardCodeName") == NULL
-           && strstr(party, "if (length > 17)\n                nickname[17] = EOS;") == NULL
-           && strstr(party, "StringCopyN(name, cardName, sizeof(name) - 1);") != NULL
-           && strstr(party, "u8 *ptr = StringCopy(hpText, sText_TcgHpPrefix);") != NULL
-           && strstr(party, "ConvertIntToDecimalStringN(ptr, GetMonData(mon, MON_DATA_MAX_HP),") != NULL
-           && strstr(party, "static const u8 sText_TcgBasicKind[] = _(\"BASIC {PKMN}\");") != NULL
-           && strstr(party, "static const u8 sText_TcgStage1Kind[] = _(\"STG 1 {PKMN}\");") != NULL
-           && strstr(party, "static const u8 sText_TcgStage2Kind[] = _(\"STG 2 {PKMN}\");") != NULL
-           && strstr(party, "if (info->cardType == CARD_TYPE_POKEMON_STAGE2)\n        return sText_TcgStage2Kind;") != NULL
-           && strstr(party, "if (info->cardType == CARD_TYPE_POKEMON_STAGE1)\n        return sText_TcgStage1Kind;") != NULL
-           && strstr(party, "DisplayTcgCardKind(menuBox->windowId, GetTcgCardKindText(info, isPokemon),") != NULL
-           && strstr(party, "TcgFormatCardCode(cardId, code);") != NULL
-           && strstr(party, "nameWidth = (hpX > nameX + 4) ? (hpX - nameX - 4) : 16;") != NULL
-           && strstr(party, "menuBox->infoRects->blitFunc(menuBox->windowId, 0, 0, 0, 0, TRUE);") != NULL,
-              "HAND cards use name-only line 1 with right-aligned HP, line 2 card code plus POKéMON/ITEM/SUPPORTER, no HP bar and no duplicate code prefix");
-        Check(strstr(partyData, "24,  3, 72, 13, // Nickname / card name (hand)") != NULL
-           && strstr(partyData, "32, 13, 32,  8, // Level / card number (hand, indented)") != NULL,
-              "HAND card text starts clear of the icon and the card number is indented under the name");
-        Check(strstr(party, "static void CursorCb_Summary(u8 taskId)") != NULL
-           && strstr(party, "if (sViewingTcgHand\n     && (gPartyMenu.slotId >= TCG_HAND_MAX\n      || GetMonData(&sTcgHandMons[gPartyMenu.slotId], MON_DATA_SPECIES) == SPECIES_NONE))") != NULL
-           && strstr(party, "u8 handCount = TcgHand_GetCount();") != NULL
-           && strstr(party, "u8 maxIndex = (handCount > 0) ? (handCount - 1) : 0;") != NULL
-           && strstr(party, "if (startIndex > maxIndex)\n                startIndex = maxIndex;") != NULL
-           && strstr(party, "ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, sTcgHandMons, startIndex, maxIndex, CB2_ReturnToPartyMenuFromSummaryScreen);") != NULL,
-              "HAND summary refuses empty slots and clamps count-1 to zero");
-        Check(strstr(party, "if (sViewingTcgHand)\n    {\n        party = sTcgHandMons;\n        partySlot = gPartyMenu.slotId;\n    }") != NULL
-           && strstr(party, "SetPartyMonSelectionActions(party, partySlot, GetPartyMenuActionsType(mon));") != NULL
-           && strstr(party, "if (sViewingTcgHand)\n        return ACTIONS_SEND_OUT;") != NULL,
-              "HAND selection actions read projected hand cards and expose Send Out");
-        Check(strstr(party, "if (sViewingTcgHand)\n    {\n        u8 handIndex = gPartyMenu.slotId;") != NULL
-           && strstr(party, "if (!gTcgBattleState.activeMonPlaced\n         && info->cardType != CARD_TYPE_POKEMON_BASIC)") != NULL
-           && strstr(party, "|| cardId == CARD_MYSTERIOUS_FOSSIL\n          || cardId == CARD_CLEFAIRY_DOLL)") == NULL
-           && strstr(party, "RestoreTcgFieldPartyForHandAction();") != NULL
+           && strstr(party, "if (sViewingTcgHand && !gTcgBattleState.activeMonPlaced)") != NULL,
+              "TCG HAND keeps the vanilla CANCEL button graphic/pokeball animation and rejects cancelling the opening Active choice");
+        Check(strstr(party, "TcgNewHand_HandleInput(taskId);") != NULL
+           && strstr(party, "PlaySE(SE_FAILURE);\n            return;\n        }\n        PlaySE(SE_SELECT);\n        TcgNewHand_OpenCard(sTcgHandNewFocus);") != NULL
+           && strstr(party, "gPartyMenu.slotId = GetPartyMenuCancelSlot();\n            HandleChooseMonCancel(taskId, &gPartyMenu.slotId);") != NULL,
+              "empty HAND slots stay focusable and confirm with the error beep; A opens the card view");
+        Check(strstr(party, "static const u8 sTextActionSendOut[] = _(\"Send Out\");") != NULL
+           && strstr(party, "static const u8 sTextActionView[] = _(\"View\");") != NULL
+           && strstr(party, "TcgNewHand_TrySendOut(taskId, handIndex);") != NULL
+           && strstr(party, "sTcgNewCardFocusKind = 1;") != NULL
+           && strstr(party, "TcgNewHand_ShowMoveInfo();") != NULL
+           && strstr(party, "sPartyMenuInternal->exitCallback = CB2_ShowPokemonSummaryScreen;") != NULL,
+              "HAND card view exposes Send Out/View, START Move Info and SELECT summary");
+        Check(strstr(party, "sTcgNewCardSavedFocusKind = sTcgNewCardFocusKind;") != NULL
+           && strstr(party, "sTcgNewCardSavedAction = sTcgNewCardAction;") != NULL
+           && strstr(party, "sTcgNewCardSavedMove = sTcgNewCardMove;") != NULL
+           && strstr(party, "sTcgNewCardSavedMoveMode = sTcgNewCardMoveMode;") != NULL
+           && strstr(party, "sTcgNewCardSavedMoveInfo = sTcgNewCardMoveInfo;") != NULL
+           && strstr(party, "TcgNewHand_ShowMoveInfo();\n        }\n        gMain.state++;") != NULL,
+              "returning from summary restores the same HAND card focus, move row, mode and Move Info");
+        Check(strstr(party, "else if (!gTcgBattleState.activeMonPlaced\n          && info->cardType != CARD_TYPE_POKEMON_BASIC)\n        failure = sText_TcgBasicForActive;") != NULL
            && strstr(party, "if (!TcgTrainerRules_CanUse(cardId, B_SIDE_PLAYER))") != NULL
-           && strstr(party, "TcgTrainerRules_GetFailureText(cardId, B_SIDE_PLAYER);") != NULL
-           && strstr(party, "SyncTcgHandToPartyMenu();") != NULL
-           && strstr(party, "gTcgBattleState.pendingTrainerCard = cardId;\n            gTcgBattleState.pendingTrainerTarget = 0;\n            gTcgBattleState.pendingHandCardIndex = handIndex;\n            TcgHand_RemoveAt(handIndex);") != NULL
-           && strstr(party, "TcgHand_InsertCard(cardId, gTcgBattleState.pendingHandCardIndex);") != NULL
-           && strstr(party, "if (TcgField_FindBenchSlot(B_SIDE_PLAYER) == 0xFF)") != NULL
-           && strstr(party, "gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_PLACE_BASIC;") != NULL
-           && strstr(party, "? TCG_FIELD_ACTION_PLACE_BASIC : TCG_FIELD_ACTION_SETUP_ACTIVE;") != NULL
+           && strstr(party, "failure = TCG_TEXT_BENCH_FULL;") != NULL
            && strstr(party, "gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_EVOLVE;") != NULL
-           && strstr(party, "DisplayPartyMenuMessage(TCG_TEXT_BENCH_FULL, TRUE);") != NULL
-           && strstr(party, "DisplayPartyMenuMessage(failure != NULL ? failure : TCG_TEXT_TRAINER_GENERIC, TRUE);") != NULL,
-              "HAND SendMon validates playable cards, refreshes failure/success state and queues field actions");
-        Check(strstr(party, "static const u8 sText_TcgCannotSelectCard[] = _(\"Cannot select that card!\");") != NULL
-           && strstr(party, "static const u8 sText_TcgBasicForActive[] = _(\"Only Basic Pokémon can\\nbe chosen for Active spot!\");") != NULL
-           && strstr(party, "static const u8 sText_TcgCannotPlayCard[] = _(\"Cannot play this card\\nright now!\");") != NULL
-           && strstr(party, "DisplayPartyMenuMessage(sText_TcgCannotSelectCard, TRUE);") != NULL
-           && strstr(party, "DisplayPartyMenuMessage(sText_TcgBasicForActive, TRUE);") != NULL
-           && strstr(party, "DisplayPartyMenuMessage(sText_TcgCannotPlayCard, TRUE);") != NULL
-           && strstr(party, "DisplayPartyMenuMessage(COMPOUND_STRING(") == NULL
-           && strstr(party, "? sText_TcgSupporterKind : sText_TcgItemKind,") != NULL
-           && strstr(party, "COMPOUND_STRING(\"SUPPORTER\")") == NULL
-           && strstr(party, "COMPOUND_STRING(\"ITEM\")") == NULL,
-              "HAND messages use persistent charmap strings for the slow text printer instead of dead compound literals");
-        Check(strstr(party, "static const u8 sText_TcgHandChooseCard[] = _(\"Choose a card.\");") != NULL
-           && strstr(party, "static const u8 sText_TcgHandNoCards[] = _(\"You have no cards.\");") != NULL
-           && strstr(party, "static const u8 sText_TcgHandDoWhat[] = _(\"Do what with this card?\");") != NULL
-           && strstr(party, "str = (TcgHand_GetCount() == 0)\n                    ? sText_TcgHandNoCards : sText_TcgHandChooseCard;") != NULL
-           && strstr(party, "else if (stringId == PARTY_MSG_DO_WHAT_WITH_MON)\n                str = sText_TcgHandDoWhat;") != NULL
-           && strstr(party, "case PARTY_MSG_DO_WHAT_WITH_MON:\n            *windowPtr = AddWindow(&sDoWhatWithMonMsgWindowTemplate);\n            break;") != NULL
-           && strstr(party, "sDoWhatWithMonMsgWindowTemplate") != NULL,
-              "HAND uses card-generic choose/action messages and keeps the Do-what textbox narrow so the SEND OUT/SUMMARY/CANCEL menu border stays on top");
-        Check(strstr(party, "static void Task_ReturnToChooseMonAfterTcgHandError(u8 taskId)") != NULL
-           && strstr(party, "if (IsPartyMenuTextPrinterActive() == TRUE)\n        return;\n    if (!JOY_NEW(A_BUTTON | B_BUTTON))\n        return;") != NULL
-           && strstr(party, "DisplayPartyMenuMessage(failure != NULL ? failure : TCG_TEXT_TRAINER_GENERIC, TRUE);\n                gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;") != NULL
-           && strstr(party, "DisplayPartyMenuMessage(TCG_TEXT_BENCH_FULL, TRUE);\n                gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;") != NULL
-           && strstr(party, "DisplayPartyMenuMessage(sText_TcgCannotPlayCard, TRUE);\n        gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;") != NULL
-           && CountSubstring(party, "Task_ReturnToChooseMonAfterTcgHandError") >= 8
-           && strstr(party, "gTasks[taskId].func = Task_ReturnToChooseMonAfterTcgHandError;\n                return;\n            }\n\n            gTcgBattleState.pendingTrainerCard = cardId;") != NULL,
-              "all HAND error messages stay on screen until the player presses A/B");
-        Check(strstr(party, "static void ClearTcgHandBgArtifacts(void)") != NULL
-           && strstr(party, "u16 *tilemap = (u16 *)sPartyBgTilemapBuffer;") != NULL
-           && strstr(party, "fill = tilemap[15 * 32 + 2];") != NULL
-           && strstr(party, "for (col = 2; col < 30; col++)\n        tilemap[15 * 32 + col] = fill;") != NULL
-           && strstr(party, "DecompressDataWithHeaderWram(gPartyMenuBg_Tilemap, sPartyBgTilemapBuffer);\n            ClearTcgHandBgArtifacts();") != NULL,
-              "HAND replaces the non-TCG SEL/ORDER background strip with striped background tiles");
-        Check(strstr(party, "static void SpriteCB_BounceTcgTrainerIcon(struct Sprite *sprite)") != NULL
-           && strstr(party, "&& gSprites[spriteId].callback != SpriteCB_BounceTcgTrainerIcon") != NULL
-           && strstr(party, "gSprites[spriteId].callback = (animNum == 0)\n            ? SpriteCallbackDummy\n            : SpriteCB_BounceTcgTrainerIcon;") != NULL
-           && strstr(party, "sprite->y2 = (sprite->data[0] != 0) ? -3 : 1;") != NULL,
-              "Trainer card icons bounce up/down with a dedicated callback that preserves shared tiles");
-        Check(strstr(party, "#include \"global.h\"\n#include \"tcg.h\"\n#include \"tcg_hand.h\"") != NULL
-           && strstr(party, "gTcgHand.count") != NULL
-           && strstr(party, "if (sViewingTcgHand)\n                RestoreTcgFieldFromPartyMenu();") == NULL
-           && strstr(party, "if (sPartyMenuInternal->exitCallback != CB2_ShowPokemonSummaryScreen)\n                RestoreTcgFieldFromPartyMenu();") != NULL,
-              "closing HAND restores the field unless transferring into the summary screen");
-        Check(strstr(party, "if (sViewingTcgHand)\n    {\n        cardId = GetMonCardId(mon);") != NULL
-           && strstr(party, "u8 spriteId = TcgCardIcon_CreateHandSprite(cardId,") != NULL
-           && strstr(party, "menuBox->spriteCoords[1] + TCG_ITEM_ICON_OFFSET_Y + TCG_HAND_ITEM_ICON_EXTRA_Y,") != NULL
-           && strstr(party, "if (spriteId < MAX_SPRITES)\n                sTcgTrainerIconSpriteIds[menuBox->windowId] = spriteId;") != NULL
-           && strstr(party, "if (IsTcgTrainerIconSprite(spriteId))") != NULL
-           && strstr(party, "if (spriteId >= MAX_SPRITES)\n        return;") != NULL
-           && strstr(party, "if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse)\n        StartSpriteAnim(&gSprites[spriteId], animNum);") != NULL
-           && strstr(party, "if (sViewingTcgHand)\n    {\n        u16 cardId = GetMonCardId(mon);") != NULL,
-              "HAND uses shared card-icon sprites safely and prevents sentinel/status sprite indexing");
-        Check(strstr(party, "void OpenHandPartyMenuInBattle(void)\n{\n    if (!Tcg_IsModeEnabled())\n    {\n        OpenPartyMenuInBattle(PARTY_ACTION_CHOOSE_MON);\n        return;\n    }\n    SyncTcgHandToPartyMenu();\n    OpenPartyMenuInBattle(PARTY_ACTION_CHOOSE_MON);\n}") != NULL
-           && strstr(party, "if (!sViewingTcgHand)\n        UpdatePartyToBattleOrder();") != NULL
-           && strstr(party, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || gTcgBattleState.activeMonPlaced)") != NULL
-           && strstr(party, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))\n    {\n        newSlot") != NULL
-           && strstr(party, "bool8 Test_IsPartyMenuConfirmSlot(bool8 viewingTcgHand, s8 slot)") != NULL,
-              "HAND entry/exit and switch path stay isolated from vanilla battle switching");
-        Check(strstr(party, "if (!Tcg_IsModeEnabled())\n    {\n        RestoreTcgFieldFromPartyMenu();\n        ResetTcgTrainerIconTracking();\n    }") != NULL
-           && strstr(party, "if (!Tcg_IsModeEnabled())\n    {\n        RestoreTcgFieldFromPartyMenu();\n        return;\n    }") != NULL
+           && strstr(party, "TcgNewHand_ShowCardMessage(failure);") != NULL
+           && strstr(party, "Task_ClosePartyMenu(taskId);") != NULL,
+              "HAND Send Out validates Active/Basic/Trainer/Bench/evolution rules and shows errors under the card");
+        Check(strstr(party, "#include \"tcg_battle_ui.h\"") != NULL
+           && strstr(party, "TcgBattleUi_BuildCardRowsForCard(cardId, rows);") != NULL
+           && strstr(party, "TcgBattleUi_GetCardRowDescriptionForCard(cardId, sTcgNewCardMove);") != NULL
+           && strstr(party, "TcgBattleUi_LoadCardViewerPaletteForCard(cardId);") != NULL
+           && strstr(party, "SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_DARKEN);") != NULL
+           && strstr(party, "TcgNewHand_SetHandWidgetsVisible(FALSE);") != NULL,
+              "HAND card view reuses shared battle card data/palette helpers over the party-menu backdrop");
+        Check(strstr(party, "if (!Tcg_IsModeEnabled())\n        RestoreTcgFieldFromPartyMenu();") != NULL
            && strstr(party, "if (Tcg_IsModeEnabled())\n            TcgCardIcon_Reset();") != NULL
-           && strstr(party, "if (Tcg_IsModeEnabled())\n    {\n        TcgCardIcon_FreeSharedItemPalette();\n        TcgCardIcon_FreeHandItemPalettes();\n    }") != NULL,
-              "vanilla party menu clears any stale HAND state and skips TCG card-icon palette work when TCG is off");
+           && strstr(party, "TcgCardIcon_FreeSharedItemPalette();") != NULL
+           && strstr(party, "TcgCardIcon_FreeHandItemPalettes();") != NULL
+           && strstr(party, "if (sViewingTcgHand)\n        return TRUE;\n    RenderPartyMenuBox(sPartyMenuInternal->data[0]);") != NULL,
+              "non-TCG party menu rendering is preserved and stale TCG hand state is cleared when TCG is off");
+    }
+
+    if (battleUi != NULL && battleUiHeader != NULL)
+    {
+        Check(strstr(battleUi, "u8 TcgBattleUi_BuildCardRowsForCard(u16 cardId, struct TcgCardRowData *rows)") != NULL
+           && strstr(battleUi, "const u8 *TcgBattleUi_GetCardRowDescriptionForCard(u16 cardId, u8 rowIndex)") != NULL
+           && strstr(battleUi, "void TcgBattleUi_LoadCardViewerPaletteForCard(u16 cardId)") != NULL
+           && strstr(battleUiHeader, "struct TcgCardRowData") != NULL
+           && strstr(battleUiHeader, "u8 TcgBattleUi_BuildCardRowsForCard(u16 cardId, struct TcgCardRowData *rows);") != NULL,
+              "battle UI exposes shared card row/description/palette helpers for the party-menu hand viewer");
+        Check(strstr(battleUi, "TcgBattleUi_OpenHandBackground") == NULL
+           && strstr(battleUi, "TcgUi_HandUiCreate") == NULL
+           && strstr(battleUi, "sTcgHandBg") == NULL
+           && strstr(battleUi, "cardHandMode") == NULL
+           && strstr(battleUi, "TcgBattleUi_IsHandCardView") == NULL
+           && strstr(battleUiHeader, "TcgBattleUi_OpenHandBackground") == NULL
+           && strstr(battleUiHeader, "TcgBattleUi_IsHandCardView") == NULL
+           && strstr(battleUiHeader, "TcgBattleUi_GetHandFocus") == NULL
+           && strstr(battleUiHeader, "TcgBattleUi_OpenHandCard") == NULL,
+              "the discarded TCG battle-UI hand overlay and its APIs are removed");
+        Check(strstr(battleMain, "TcgBattleUi_IsHandBackgroundLayerActive") == NULL
+           && strstr(battleMain, "TcgBattleUi_GetHandBackgroundVOFS") == NULL
+           && strstr(battleMain, "SetGpuReg(REG_OFFSET_BG1VOFS, gBattle_BG1_Y);") != NULL,
+              "battle VBlank no longer hooks the discarded hand background layer");
+        Check(strstr(battleCtrl, "TcgBattleUi_OpenHandBackground") == NULL
+           && strstr(battleCtrl, "Task_TcgHandCardView") == NULL
+           && strstr(battleCtrl, "sTcgHandSendOutPending") == NULL
+           && strstr(battleCtrl, "gBattlerControllerFuncs[battler] = Task_OpenTcgHandAfterFade;") != NULL
+           && strstr(battleCtrl, "TcgPlayerFlow_BeginWatch(TCG_FLOW_WAIT_HAND, battler, TCG_FLOW_STAGE_FADE);") != NULL,
+              "mid-battle HAND opens the party-menu hand view through the fade/reshow flow");
     }
 
     free(party);
     free(partyData);
     free(partyHeader);
+    free(battleUi);
+    free(battleUiHeader);
+    free(battleMain);
+    free(battleCtrl);
 }
-
 
 static void TestTcgPhase4BSummaryInHost(void)
 {

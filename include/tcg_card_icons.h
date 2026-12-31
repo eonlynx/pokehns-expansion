@@ -10,9 +10,6 @@
 #define TCG_ITEM_ICON_OFFSET_X 4
 #define TCG_ITEM_ICON_OFFSET_Y 4
 
-// The party hand needs an extra vertical nudge to sit centered in its box.
-#define TCG_HAND_ITEM_ICON_EXTRA_Y 2
-
 // Two resident 15-color palettes cover the 50 TCG-mode Trainer/Supporter item
 // icons in the deck PC without exhausting the 16 OBJ palette slots.
 #define TCG_ITEM_ATLAS_COUNT 2

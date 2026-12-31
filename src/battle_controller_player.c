@@ -105,8 +105,6 @@ static void TcgPlayer_AttachEnergyToActive(enum BattlerId battler);
 static void Tcg_StartTrainerCardFlow(enum BattlerId battler);
 static void Task_TcgTrainerActivate(u8 taskId);
 static void Task_HandlePokemonActionSubMenu(enum BattlerId battler);
-static void Task_TcgHandCardView(enum BattlerId battler);
-static EWRAM_DATA bool8 sTcgHandSendOutPending = FALSE;
 static void TcgFlow_ReturnToMainMenu(enum BattlerId battler);
 static EWRAM_DATA bool8 sPlayerInitialFieldSelectionActive = FALSE;
 static void TcgFieldSelection_StartPending(enum BattlerId battler);
@@ -597,74 +595,18 @@ void PlayerOpenInitialActiveHand(enum BattlerId battler)
     gBattlerControllerFuncs[battler] = Task_OpenInitialHandAfterFade;
 }
 
-static void Task_TcgHandBackground(enum BattlerId battler)
-{
-    if (sTcgHandSendOutPending)
-    {
-        if (TcgBattleUi_IsHandBackgroundClosing())
-            return;
-        if (TcgBattleUi_IsHandBackgroundOpen())
-            return;
-        sTcgHandSendOutPending = FALSE;
-        CompleteWhenUsedHand(battler);
-        return;
-    }
-    if (TcgBattleUi_IsHandBackgroundClosing())
-        return;
-    if (!TcgBattleUi_IsHandBackgroundOpen())
-    {
-        TcgFlow_ReturnToMainMenu(battler);
-        return;
-    }
-    if (!TcgBattleUi_IsHandViewInteractive())
-        return;
-    if (JOY_NEW(B_BUTTON))
-    {
-        PlaySE(SE_SELECT);
-        TcgBattleUi_CloseHandBackgroundAnimated();
-        return;
-    }
-    if (JOY_NEW(DPAD_ANY))
-    {
-        u8 direction = JOY_NEW(DPAD_UP) ? DPAD_UP
-                     : JOY_NEW(DPAD_DOWN) ? DPAD_DOWN
-                     : JOY_NEW(DPAD_LEFT) ? DPAD_LEFT : DPAD_RIGHT;
-
-        TcgBattleUi_MoveHandFocus(direction);
-        PlaySE(SE_SELECT);
-        return;
-    }
-    if (JOY_NEW(A_BUTTON))
-    {
-        u8 focus = TcgBattleUi_GetHandFocus();
-
-        if (focus == TCG_HAND_CANCEL_SLOT)
-        {
-            PlaySE(SE_SELECT);
-            TcgBattleUi_CloseHandBackgroundAnimated();
-            return;
-        }
-        if (!TcgBattleUi_HandSlotHasCard(focus))
-        {
-            PlaySE(SE_FAILURE);
-            return;
-        }
-        PlaySE(SE_SELECT);
-        TcgBattleUi_OpenHandCard(focus);
-        if (TcgBattleUi_IsHandCardView())
-            gBattlerControllerFuncs[battler] = Task_TcgHandCardView;
-    }
-}
-
 static void OpenTcgHandFromBattle(enum BattlerId battler)
 {
-    // Lightweight hand view: runs on the live battle screen like the card
-    // viewer, so the battlefield, HUD and menus stay intact behind it.
-    if (TcgBattleUi_IsHandBackgroundOpen() || TcgBattleUi_IsHandBackgroundClosing())
+    // The mid-battle hand is its own party-menu screen (bench-style layout,
+    // card viewer and summary). Fade out, tear down the battle screen and let
+    // Task_OpenTcgHandAfterFade open the hand; CompleteWhenUsedHand resumes
+    // the battle flow once the party menu closes.
+    if (gPaletteFade.active)
         return;
     gBattlerInMenuId = battler;
-    TcgBattleUi_OpenHandBackground();
-    gBattlerControllerFuncs[battler] = Task_TcgHandBackground;
+    TcgPlayerFlow_BeginWatch(TCG_FLOW_WAIT_HAND, battler, TCG_FLOW_STAGE_FADE);
+    BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
+    gBattlerControllerFuncs[battler] = Task_OpenTcgHandAfterFade;
 }
 
 static bool32 TcgPlayerFlow_TaskIsOwned(void (*func)(u8))
@@ -1517,8 +1459,6 @@ static void CompleteWhenViewedCardSummary(enum BattlerId battler)
             gBattlerControllerFuncs[battler] = Task_HandlePokemonActionSubMenu;
         else if (kind == 2)
             gBattlerControllerFuncs[battler] = HandleInputChooseMove;
-        else if (kind == 3)
-            gBattlerControllerFuncs[battler] = Task_TcgHandCardView;
         else
             gBattlerControllerFuncs[battler] = PlayerBufferRunCommand;
     }
@@ -1532,13 +1472,6 @@ static void Task_OpenCardSummaryAfterFade(enum BattlerId battler)
         u8 slot = TcgBattleUi_GetCardViewSlot();
         enum BattleTrainer trainer = (side == B_SIDE_PLAYER) ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A;
         u8 maxSlot = MAX_FIELD_POKEMON - 1;
-        bool8 handCard = TcgBattleUi_IsHandCardView();
-
-        if (handCard)
-        {
-            trainer = B_TRAINER_PARTNER;
-            maxSlot = (TcgHand_GetCount() > 0) ? (TcgHand_GetCount() - 1) : 0;
-        }
 
         gBattlerControllerFuncs[battler] = CompleteWhenViewedCardSummary;
         ReshowBattleScreenDummy();
@@ -1546,10 +1479,7 @@ static void Task_OpenCardSummaryAfterFade(enum BattlerId battler)
         FreeMonSpritesGfx();
         if (slot > maxSlot)
             slot = maxSlot;
-        if (handCard)
-            ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, &gParties[B_TRAINER_PARTNER][0], slot, maxSlot, CB2_SetUpReshowBattleScreenAfterMenu2);
-        else
-            ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, gParties[trainer], slot, maxSlot, CB2_SetUpReshowBattleScreenAfterMenu2);
+        ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, gParties[trainer], slot, maxSlot, CB2_SetUpReshowBattleScreenAfterMenu2);
         TcgPlayerFlow_SetStage(TCG_FLOW_STAGE_UI_OPEN);
     }
 }
@@ -1562,8 +1492,6 @@ static bool8 TcgPlayer_OpenCardSummary(enum BattlerId battler)
         sTcgCardSummaryReturnKind = 1;
     else if (gBattlerControllerFuncs[battler] == HandleInputChooseMove)
         sTcgCardSummaryReturnKind = 2;
-    else if (gBattlerControllerFuncs[battler] == Task_TcgHandCardView)
-        sTcgCardSummaryReturnKind = 3;
     else
         return FALSE;
 
@@ -1573,174 +1501,6 @@ static bool8 TcgPlayer_OpenCardSummary(enum BattlerId battler)
     gBattlerControllerFuncs[battler] = Task_OpenCardSummaryAfterFade;
     TcgPlayerFlow_BeginWatch(TCG_FLOW_WAIT_SUMMARY, battler, TCG_FLOW_STAGE_FADE);
     return TRUE;
-}
-
-static const u8 sTcgHandCannotSelectCard[] = _("Cannot select that card!");
-static const u8 sTcgHandCannotPlayCard[] = _("Cannot play this card right now!");
-
-static void TcgHandCardShowError(const u8 *text)
-{
-    PlaySE(SE_FAILURE);
-    TcgUi_ShowMessage(B_WIN_MSG, (text != NULL) ? text : sTcgHandCannotPlayCard);
-}
-
-static bool8 TcgPlayer_HandCardSendOut(enum BattlerId battler)
-{
-    u8 handIndex = TcgBattleUi_GetCardViewSlot();
-    u16 cardId = TcgHand_GetCard(handIndex);
-    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-
-    if (cardId == 0 || info == NULL)
-    {
-        TcgHandCardShowError(sTcgHandCannotSelectCard);
-        return FALSE;
-    }
-
-    if (info->cardType == CARD_TYPE_TRAINER_ITEM
-     || info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
-    {
-        if (!TcgTrainerRules_CanUse(cardId, B_SIDE_PLAYER))
-        {
-            const u8 *failure = TcgTrainerRules_GetFailureText(cardId, B_SIDE_PLAYER);
-
-            TcgHandCardShowError((failure != NULL) ? failure : TCG_TEXT_TRAINER_GENERIC);
-            return FALSE;
-        }
-        gTcgBattleState.pendingTrainerCard = cardId;
-        gTcgBattleState.pendingTrainerTarget = 0;
-        gTcgBattleState.pendingHandCardIndex = handIndex;
-        TcgHand_RemoveAt(handIndex);
-    }
-    else if (info->cardType == CARD_TYPE_POKEMON_BASIC)
-    {
-        if (gTcgBattleState.activeMonPlaced
-         && TcgField_FindBenchSlot(B_SIDE_PLAYER) == 0xFF)
-        {
-            TcgHandCardShowError(TCG_TEXT_BENCH_FULL);
-            return FALSE;
-        }
-        gTcgBattleState.pendingHandCardIndex = handIndex;
-        TcgHand_RemoveAt(handIndex);
-        gTcgBattleState.pendingFieldCard = cardId;
-        gTcgBattleState.pendingFieldAction = gTcgBattleState.activeMonPlaced
-            ? TCG_FIELD_ACTION_PLACE_BASIC : TCG_FIELD_ACTION_SETUP_ACTIVE;
-    }
-    else if (info->cardType == CARD_TYPE_POKEMON_STAGE1
-          || info->cardType == CARD_TYPE_POKEMON_STAGE2)
-    {
-        gTcgBattleState.pendingHandCardIndex = handIndex;
-        TcgHand_RemoveAt(handIndex);
-        gTcgBattleState.pendingFieldCard = cardId;
-        gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_EVOLVE;
-    }
-    else
-    {
-        TcgHandCardShowError(sTcgHandCannotPlayCard);
-        return FALSE;
-    }
-
-    // The card has been committed to the field/trainer flow. Fold the card
-    // viewer and slide the hand away; Task_TcgHandBackground then hands
-    // control to the same CompleteWhenUsedHand path used by the legacy menu.
-    TcgBattleUi_CloseCard();
-    sTcgHandSendOutPending = TRUE;
-    TcgBattleUi_CloseHandBackgroundAnimated();
-    gBattlerControllerFuncs[battler] = Task_TcgHandBackground;
-    return TRUE;
-}
-
-static void Task_TcgHandCardView(enum BattlerId battler)
-{
-    if (!TcgBattleUi_IsCardOpen())
-    {
-        if (TcgBattleUi_IsHandBackgroundOpen() && !TcgBattleUi_IsHandBackgroundClosing())
-        {
-            TcgBattleUi_RestoreHandViewAfterCard();
-            gBattlerControllerFuncs[battler] = Task_TcgHandBackground;
-        }
-        else if (!TcgBattleUi_IsHandBackgroundClosing())
-        {
-            TcgFlow_ReturnToMainMenu(battler);
-        }
-        return;
-    }
-
-    TcgBattleUi_FlushCardDraw();
-    if (TcgMessage_IsBusy())
-        return;
-    if (TcgBattleUi_IsCardRaiseAnimating())
-        return;
-
-    if (JOY_NEW(SELECT_BUTTON) && TcgPlayer_OpenCardSummary(battler))
-        return;
-
-    if (JOY_NEW(DPAD_ANY))
-    {
-        u8 direction = JOY_NEW(DPAD_UP) ? DPAD_UP
-                     : JOY_NEW(DPAD_DOWN) ? DPAD_DOWN
-                     : JOY_NEW(DPAD_LEFT) ? DPAD_LEFT : DPAD_RIGHT;
-
-        TcgBattleUi_MoveCardFocus(direction);
-        PlaySE(SE_SELECT);
-        return;
-    }
-
-    if (JOY_NEW(START_BUTTON) && TcgBattleUi_GetCardFocusKind() == 1)
-    {
-        PlaySE(SE_SELECT);
-        TcgBattleUi_ToggleCardMoveInfo();
-        return;
-    }
-
-    if (JOY_NEW(B_BUTTON))
-    {
-        PlaySE(SE_SELECT);
-        if (TcgBattleUi_IsCardMoveInfoOpen())
-        {
-            TcgBattleUi_CloseCardMoveInfo();
-            return;
-        }
-        if (TcgBattleUi_IsCardMoveMode() || TcgBattleUi_GetCardFocusKind() == 1)
-        {
-            TcgBattleUi_SetCardMoveMode(FALSE);
-            return;
-        }
-        TcgBattleUi_CloseCard();
-        if (TcgBattleUi_IsHandBackgroundOpen())
-        {
-            TcgBattleUi_RestoreHandViewAfterCard();
-            gBattlerControllerFuncs[battler] = Task_TcgHandBackground;
-        }
-        return;
-    }
-
-    if (!JOY_NEW(A_BUTTON))
-        return;
-    if (TcgBattleUi_GetCardFocusKind() == 1)
-        return; // hand-card move rows are read-only inspection
-
-    if (TcgBattleUi_GetCardActionCount() != 0)
-    {
-        u8 action = TcgBattleUi_GetCardAction();
-
-        if (action == TCG_CARD_ACTION_PLAY)
-        {
-            if (TcgPlayer_HandCardSendOut(battler))
-                return;
-        }
-        else if (action == TCG_CARD_ACTION_ATTACH)
-        {
-            if (TcgBattleUi_GetCardMoveCount() > 0)
-            {
-                PlaySE(SE_SELECT);
-                TcgBattleUi_SetCardMoveMode(TRUE);
-            }
-            else
-            {
-                PlaySE(SE_FAILURE);
-            }
-        }
-    }
 }
 
 static bool8 TcgPowerSlotAllowed(u16 powerId, u8 slot)

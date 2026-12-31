@@ -100,21 +100,6 @@ void TcgBattleUi_CloseCardMoveInfo(void);
 void TcgBattleUi_CloseCardMoveInfoImmediate(void);
 u8 TcgBattleUi_GetCardViewSide(void);
 u8 TcgBattleUi_GetCardViewSlot(void);
-#define TCG_HAND_CANCEL_SLOT         10
-
-void TcgBattleUi_OpenHandBackground(void);
-void TcgBattleUi_CloseHandBackgroundAnimated(void);
-bool32 TcgBattleUi_IsHandBackgroundOpen(void);
-bool32 TcgBattleUi_IsHandBackgroundClosing(void);
-bool32 TcgBattleUi_IsHandViewInteractive(void);
-bool32 TcgBattleUi_IsHandBackgroundLayerActive(void);
-u16 TcgBattleUi_GetHandBackgroundVOFS(void);
-u8 TcgBattleUi_GetHandFocus(void);
-bool32 TcgBattleUi_HandSlotHasCard(u8 handIndex);
-void TcgBattleUi_MoveHandFocus(u8 direction);
-void TcgBattleUi_OpenHandCard(u8 handIndex);
-void TcgBattleUi_RestoreHandViewAfterCard(void);
-bool32 TcgBattleUi_IsHandCardView(void);
 bool32 TcgBattleUi_IsBenchPatternActive(void);
 u16 TcgBattleUi_GetBenchPatternHofs(void);
 u16 TcgBattleUi_GetBenchPatternVofs(void);
@@ -143,6 +128,22 @@ void TcgBattleUi_SetYesNoCursor(u8 cursorPosition);
 void TcgBattleUi_ClearYesNoWindow(void);
 void TcgBattleUi_ShowSelectionCursor(u8 side, u8 slot);
 void TcgBattleUi_HideSelectionCursor(void);
+
+// Shared card-view data helpers so the party-menu hand card viewer and the
+// battle card viewer render the same rows/descriptions/palette decisions.
+struct TcgCardRowData
+{
+    u16 move;
+    const u8 *name;
+    const struct TcgAttackCost *cost;
+    u8 damage;
+    bool8 isPower;
+};
+
+u8 TcgBattleUi_BuildCardRowsForCard(u16 cardId, struct TcgCardRowData *rows);
+const u8 *TcgBattleUi_GetCardRowDescriptionForCard(u16 cardId, u8 rowIndex);
+void TcgBattleUi_LoadCardViewerPaletteForCard(u16 cardId);
+void TcgBattleUi_GetCardViewerSpritePalette(u16 cardId, u16 *outPal);
 
 // Card viewer window ids (TCG-only reuse of unused battle windows).
 #define TCG_WIN_CARD_PANEL    B_WIN_LEVEL_UP_BOX
