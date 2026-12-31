@@ -638,12 +638,18 @@ static void Task_TcgHandBackground(enum BattlerId battler)
     {
         u8 focus = TcgBattleUi_GetHandFocus();
 
-        PlaySE(SE_SELECT);
         if (focus == TCG_HAND_CANCEL_SLOT)
         {
+            PlaySE(SE_SELECT);
             TcgBattleUi_CloseHandBackgroundAnimated();
             return;
         }
+        if (!TcgBattleUi_HandSlotHasCard(focus))
+        {
+            PlaySE(SE_FAILURE);
+            return;
+        }
+        PlaySE(SE_SELECT);
         TcgBattleUi_OpenHandCard(focus);
         if (TcgBattleUi_IsHandCardView())
             gBattlerControllerFuncs[battler] = Task_TcgHandCardView;

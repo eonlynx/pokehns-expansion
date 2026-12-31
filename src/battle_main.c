@@ -2299,7 +2299,10 @@ void VBlankCB_Battle(void)
     SetGpuReg(REG_OFFSET_BG0HOFS, tcgBattleUi ? 0 : gBattle_BG0_X);
     SetGpuReg(REG_OFFSET_BG0VOFS, tcgBattleUi ? (u16)TcgBattleUi_GetCardSlideVOFS() : gBattle_BG0_Y);
     SetGpuReg(REG_OFFSET_BG1HOFS, gBattle_BG1_X);
-    SetGpuReg(REG_OFFSET_BG1VOFS, gBattle_BG1_Y);
+    if (tcgBattleUi && TcgBattleUi_IsHandBackgroundLayerActive())
+        SetGpuReg(REG_OFFSET_BG1VOFS, TcgBattleUi_GetHandBackgroundVOFS());
+    else
+        SetGpuReg(REG_OFFSET_BG1VOFS, gBattle_BG1_Y);
     SetGpuReg(REG_OFFSET_BG2HOFS, gBattle_BG2_X);
     SetGpuReg(REG_OFFSET_BG2VOFS, gBattle_BG2_Y);
     if (tcgBattleUi && TcgBattleUi_IsBenchPatternActive())
@@ -2410,6 +2413,16 @@ void VBlankCB_Battle(void)
         }
     }
     LoadOam();
+    if (tcgBattleUi && TcgBattleUi_IsHandBackgroundLayerActive())
+    {
+        // The hand view backdrop lives on BG1 (behind BG0's card windows and
+        // in front of the battle BG3). It must be enabled inside every active
+        // window and in WINOUT so the top/bottom Bench bands are not clipped.
+        SetGpuReg(REG_OFFSET_WININ, GetGpuReg(REG_OFFSET_WININ)
+            | WININ_WIN0_BG1 | WININ_WIN1_BG1);
+        SetGpuReg(REG_OFFSET_WINOUT, GetGpuReg(REG_OFFSET_WINOUT)
+            | WINOUT_WIN01_BG1);
+    }
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();
     ScanlineEffect_InitHBlankDmaTransfer();
