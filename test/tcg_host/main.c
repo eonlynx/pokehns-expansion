@@ -9613,7 +9613,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "static void TcgUi_InitFingerComfyAnims(u8 spriteId)") != NULL
        && strstr(ui, "sprite->data[0] = CreateComfyAnim_Spring(&cfg);\n\n    InitComfyAnimConfig_Spring(&cfg);") != NULL
        && strstr(ui, "sprite->x = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[0]]);\n    if (sprite->data[1] < NUM_COMFY_ANIMS)\n        sprite->y = ReadComfyAnimValueSmooth(&gComfyAnims[sprite->data[1]]);") != NULL
-       && strstr(battleMain, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue())\n    {\n        TcgBattleUi_TickMessageWindow();\n        TcgBench_TickEntranceAnimation();\n        AdvanceComfyAnimations();\n    }") != NULL,
+       && strstr(battleMain, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && !TcgBattleUi_IsClassicCaptureEpilogue()\n     && gMain.callback2 == BattleMainCB2)\n    {\n        TcgBattleUi_TickMessageWindow();\n        TcgBench_TickEntranceAnimation();\n        AdvanceComfyAnimations();\n    }") != NULL,
           "TCG move-selection finger points at the attack row just left of the damage number and glides on per-frame ComfyAnim springs like the reference cursor");
 
     Check(strstr(ui, "static bool8 TcgUi_ActiveSpriteTarget(u8 side, s16 *x, s16 *y)") != NULL
@@ -9738,7 +9738,7 @@ static void TestTcgBattleUiV2InHost(void)
            && strstr(ui, "void TcgBattleUi_BeginClassicCaptureEpilogue(void)\n{\n    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))\n        return;\n\n    sTcgClassicCaptureEpilogue = TRUE;") != NULL
            && strstr(ui, "if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || sTcgClassicCaptureEpilogue)\n        return;") != NULL
            && strstr(battleMain, "bool32 tcgBattleUi = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        && !TcgBattleUi_IsClassicCaptureEpilogue();") != NULL
-           && strstr(battleMain, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue())\n    {\n        TcgBattleUi_TickMessageWindow();") != NULL
+           && strstr(battleMain, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && !TcgBattleUi_IsClassicCaptureEpilogue()\n     && gMain.callback2 == BattleMainCB2)\n    {\n        TcgBattleUi_TickMessageWindow();") != NULL
            && strstr(battleBg, "bool32 tcgBattleUi = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        && !TcgBattleUi_IsClassicCaptureEpilogue();") != NULL
            && strstr(battleMessage, "bool32 tcgBattleUi = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        && !TcgBattleUi_IsClassicCaptureEpilogue();") != NULL
            && strstr(battleControllers, "bool32 tcgBattleUi = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        && !TcgBattleUi_IsClassicCaptureEpilogue();") != NULL

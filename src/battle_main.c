@@ -3353,7 +3353,9 @@ static void BattleMainCB1(void)
 {
     // Advance the TCG cursor's ComfyAnim springs once per frame so every
     // D-pad move glides through intermediate positions like the reference.
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !TcgBattleUi_IsClassicCaptureEpilogue())
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && !TcgBattleUi_IsClassicCaptureEpilogue()
+     && gMain.callback2 == BattleMainCB2)
     {
         TcgBattleUi_TickMessageWindow();
         TcgBench_TickEntranceAnimation();
