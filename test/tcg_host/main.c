@@ -9850,7 +9850,8 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "    sTcgUi.cardTilemapPending = TRUE;\n}\n\nstatic void TcgUi_FinishCardRaiseLayout(bool8 up)") != NULL
        && strstr(ui, "    sTcgUi.cardTilemapPending = TRUE;\n}\n\nstatic void TcgUi_FinishCardCloseAnimation(void)") != NULL
        && strstr(ui, "for (u8 i = 0; i < 3; i++)\n            TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);") != NULL
-       && strstr(ui, "    ClearWindowTilemap(B_WIN_YESNO);\n    CopyWindowToVram(B_WIN_YESNO, COPYWIN_GFX);\n    if (sTcgUi.cardOpen)\n        TcgUi_DrawCard();") != NULL
+       && strstr(ui, "    ClearWindowTilemap(B_WIN_YESNO);\n    CopyWindowToVram(B_WIN_YESNO, COPYWIN_GFX);\n    if (sTcgUi.cardOpen)\n    {\n        TcgUi_DrawCard();\n        // Hand control straight back to the card focus so the cursor glides\n        // out of the Yes/No column without blinking out for a frame.\n        TcgUi_UpdateCardFinger(FALSE);\n    }") != NULL
+       && strstr(player, "TcgBattleUi_SetCardMoveMode(TRUE);\n            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);\n            TcgPlayer_OpenFightMenu(battler);") != NULL
        && strstr(ui, "    ClearWindowTilemap(B_WIN_MSG);\n    if (sTcgUi.cardOpen)\n        TcgUi_ResetMessageWindowBottomGeometry();\n    TcgBattleUi_UpdateBlend();\n    if (sTcgUi.cardOpen)\n        TcgUi_DrawCard();\n    else\n        CopyBgTilemapBufferToVram(0);") != NULL,
           "TCG card viewer batches tile graphics with a single BG0 tilemap upload per draw so the first frame is complete and does not flicker");
 

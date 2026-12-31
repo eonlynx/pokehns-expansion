@@ -3935,6 +3935,11 @@ static void TcgPlayer_EnergyFightPromptInput(enum BattlerId battler)
         }
         else
         {
+            // No: proceed to the attack list. Switch the card to its move
+            // focus before clearing the prompt so the finger glides straight
+            // from No to the move rows instead of stalling on the old action
+            // column or vanishing for a frame.
+            TcgBattleUi_SetCardMoveMode(TRUE);
             HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
             TcgPlayer_OpenFightMenu(battler);
         }
@@ -3943,6 +3948,7 @@ static void TcgPlayer_EnergyFightPromptInput(enum BattlerId battler)
     if (JOY_NEW(B_BUTTON))
     {
         TcgBench_RestoreGroupPriority();
+        TcgBattleUi_SetCardMoveMode(TRUE);
         HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
         PlaySE(SE_SELECT);
         TcgMessage_Reset();

@@ -3098,14 +3098,24 @@ void TcgBattleUi_SetYesNoCursor(u8 cursorPosition)
 void TcgBattleUi_ClearYesNoWindow(void)
 {
     sTcgUi.yesNoActive = FALSE;
-    if (sTcgUi.fingerSprite < MAX_SPRITES && gSprites[sTcgUi.fingerSprite].inUse)
-        gSprites[sTcgUi.fingerSprite].invisible = TRUE;
     ClearWindowTilemap(B_WIN_YESNO);
     CopyWindowToVram(B_WIN_YESNO, COPYWIN_GFX);
     if (sTcgUi.cardOpen)
+    {
         TcgUi_DrawCard();
+        // Hand control straight back to the card focus so the cursor glides
+        // out of the Yes/No column without blinking out for a frame.
+        TcgUi_UpdateCardFinger(FALSE);
+    }
     else
+    {
         CopyBgTilemapBufferToVram(0);
+        if (sTcgUi.boardActive)
+            TcgUi_UpdateFocusFinger(FALSE);
+        else if (sTcgUi.fingerSprite < MAX_SPRITES
+              && gSprites[sTcgUi.fingerSprite].inUse)
+            gSprites[sTcgUi.fingerSprite].invisible = TRUE;
+    }
 }
 
 static void TcgUi_DrawCard(void)
