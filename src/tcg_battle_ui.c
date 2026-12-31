@@ -3004,7 +3004,7 @@ static void TcgUi_DrawCardCostWindow(u32 winId, const struct TcgCardRow *row)
     {
         gWindows[winId].window.width = 5;
         FillWindowPixelBuffer(winId, PIXEL_FILL(1));
-        TcgAbilityIcon_DrawToWindow(winId, 6, 2);
+        TcgAbilityIcon_DrawToWindow(winId, 6, 5);
     }
     else if (row->cost != NULL
           && TcgEnergyCost_BuildLayoutWithSize(row->cost, FONT_SMALL, 32, FALSE, &layout))
@@ -3409,11 +3409,15 @@ static void TcgUi_DrawCard(void)
             }
             else if (TcgUi_SplitCardName(rowName, line1, line2, maxNameWidth))
             {
-                // Two 8 px lines fill the 16 px row; the smaller font keeps
-                // long names clear of the damage number.
-                AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW, nameX, textY - 6, 0, 0,
+                // Two small-font lines fit a 16 px row. On the lower row of a
+                // two-row card there is free space below the compressed rows,
+                // so nudge the wrapped name down to keep a visible gap from
+                // the row above.
+                s16 wrapShift = (rowCount == 2 && i == 1) ? 3 : 0;
+
+                AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW, nameX, textY - 6 + wrapShift, 0, 0,
                     colors, TEXT_SKIP_DRAW, line1);
-                AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW, nameX, textY + 2, 0, 0,
+                AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW, nameX, textY + 2 + wrapShift, 0, 0,
                     colors, TEXT_SKIP_DRAW, line2);
             }
             else
