@@ -3103,9 +3103,10 @@ void TcgBattleUi_ClearYesNoWindow(void)
     if (sTcgUi.cardOpen)
     {
         TcgUi_DrawCard();
-        // Hand control straight back to the card focus so the cursor glides
-        // out of the Yes/No column without blinking out for a frame.
-        TcgUi_UpdateCardFinger(FALSE);
+        // Hand control straight back to the card focus. The horizontal
+        // cursor spring is intentionally soft and a No -> move-row jump is
+        // long enough to look stuck, so land directly on the new focus.
+        TcgUi_UpdateCardFinger(TRUE);
     }
     else
     {
@@ -3519,6 +3520,12 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot)
 void TcgBattleUi_OpenCardImmediate(u8 side, u8 slot)
 {
     TcgUi_OpenCardInternal(side, slot, FALSE);
+}
+
+void TcgBattleUi_SnapCardFinger(void)
+{
+    if (sTcgUi.cardOpen)
+        TcgUi_UpdateCardFinger(TRUE);
 }
 
 void TcgBattleUi_CloseCard(void)

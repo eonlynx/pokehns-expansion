@@ -8104,16 +8104,22 @@ void PlayerHandleChooseMove(enum BattlerId battler)
             gChosenMoveByBattler[battler] = MOVE_NONE;
             gCurrentMove = MOVE_NONE;
             gBattleStruct->descriptionSubmenu = FALSE;
-            if (!TcgBattleUi_IsCardOpen())
-                TcgBattleUi_OpenCardImmediate(B_SIDE_PLAYER, 0);
-            TcgBattleUi_SetCardActions(3, TRUE);
-            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TcgPlayer_ActiveAttackAllowed());
-            // Keep the Attach button state consistent with the action menu:
-            // once Energy is already attached this turn (or the turn-1 rule
-            // blocks it), entering move selection must not re-enable it.
-            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, TcgPlayer_CanAttachEnergyNow());
-            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);
-            TcgBattleUi_SetCardMoveMode(TRUE);
+            {
+                bool8 reopenedCard = !TcgBattleUi_IsCardOpen();
+
+                if (reopenedCard)
+                    TcgBattleUi_OpenCardImmediate(B_SIDE_PLAYER, 0);
+                TcgBattleUi_SetCardActions(3, TRUE);
+                TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_PLAY, TcgPlayer_ActiveAttackAllowed());
+                // Keep the Attach button state consistent with the action menu:
+                // once Energy is already attached this turn (or the turn-1 rule
+                // blocks it), entering move selection must not re-enable it.
+                TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, TcgPlayer_CanAttachEnergyNow());
+                TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);
+                TcgBattleUi_SetCardMoveMode(TRUE);
+                if (reopenedCard)
+                    TcgBattleUi_SnapCardFinger();
+            }
             gBattlerControllerFuncs[battler] = HandleChooseMoveAfterDma3;
             return;
         }
