@@ -500,7 +500,7 @@ static void Task_OpenTcgHandAfterFade(enum BattlerId battler)
             TcgHand_RepairOpeningHand();
         // Free the battle mon graphics while the hand party menu is open.
         FreeMonSpritesGfx();
-        OpenHandPartyMenuInBattleAnimated();
+        OpenHandPartyMenuInBattle();
         TcgPlayerFlow_SetStage(TCG_FLOW_STAGE_UI_OPEN);
     }
 }
@@ -597,9 +597,8 @@ void PlayerOpenInitialActiveHand(enum BattlerId battler)
 
 static void OpenTcgHandFromBattle(enum BattlerId battler)
 {
-    // The hand party menu owns its own slide-up transition now; do not fade
-    // the battle screen to black before opening it.
     gBattlerInMenuId = battler;
+    BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
     gBattlerControllerFuncs[battler] = Task_OpenTcgHandAfterFade;
     TcgPlayerFlow_BeginWatch(TCG_FLOW_WAIT_HAND, battler, TCG_FLOW_STAGE_FADE);
 }
