@@ -100,10 +100,18 @@ void TcgBattleUi_CloseCardMoveInfo(void);
 void TcgBattleUi_CloseCardMoveInfoImmediate(void);
 u8 TcgBattleUi_GetCardViewSide(void);
 u8 TcgBattleUi_GetCardViewSlot(void);
+#define TCG_HAND_CANCEL_SLOT         10
+
 void TcgBattleUi_OpenHandBackground(void);
 void TcgBattleUi_CloseHandBackgroundAnimated(void);
 bool32 TcgBattleUi_IsHandBackgroundOpen(void);
 bool32 TcgBattleUi_IsHandBackgroundClosing(void);
+bool32 TcgBattleUi_IsHandViewInteractive(void);
+u8 TcgBattleUi_GetHandFocus(void);
+void TcgBattleUi_MoveHandFocus(u8 direction);
+void TcgBattleUi_OpenHandCard(u8 handIndex);
+void TcgBattleUi_RestoreHandViewAfterCard(void);
+bool32 TcgBattleUi_IsHandCardView(void);
 bool32 TcgBattleUi_IsBenchPatternActive(void);
 u16 TcgBattleUi_GetBenchPatternHofs(void);
 u16 TcgBattleUi_GetBenchPatternVofs(void);
