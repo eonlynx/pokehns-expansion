@@ -102,18 +102,14 @@ static const u8 sTcgBallWindowGfx[] = INCBIN_U8("graphics/battle_interface/tcg/t
 static const u32 sTcgBenchPatternGfx[] = INCBIN_U32("graphics/battle_interface/tcg/tcg_bench_pattern.4bpp");
 static const u16 sTcgBenchPatternMap[] = INCBIN_U16("graphics/battle_interface/tcg/tcg_bench_pattern.bin");
 static const u16 sTcgBenchPatternPal[] = INCBIN_U16("graphics/battle_interface/tcg/tcg_bench_pattern.gbapal");
-// Solid shadow-base tile (palette index 1) used behind the battle message box
-// while the scrolling pattern is active.
-static const u32 sTcgBenchPatternShadowTile[8] =
-{
-    0x11111111, 0x11111111, 0x11111111, 0x11111111,
-    0x11111111, 0x11111111, 0x11111111, 0x11111111,
-};
 #define TCG_BENCH_PATTERN_TILE_BASE 8
-#define TCG_BENCH_PATTERN_SHADOW_TILE (TCG_BENCH_PATTERN_TILE_BASE + 8)
 #define TCG_BENCH_PATTERN_PAL_BANK  13
 #define TCG_BENCH_PATTERN_MAP_BLOCK 30
 #define TCG_BENCH_PATTERN_MSG_MAP_BLOCK 28
+// Dedicated BG1 tile pool for the pixel-exact message box shadow rectangle.
+#define TCG_BENCH_SHADOW_TILE_POOL 24
+#define TCG_BENCH_SHADOW_TILE_MAX 16
+static u32 sTcgBenchShadowTiles[TCG_BENCH_SHADOW_TILE_MAX][8];
 
 // Shared palette for the generated UI assets (must match the PNG palette order).
 // Entries 8..15 mirror the HnS ability pop-up / last-ball palette: the ball
@@ -2075,33 +2071,97 @@ static void TcgUi_BenchPatternFillMessageRect(u8 left, u8 top, u8 right, u8 bott
             map[y * 32 + x] = value;
 }
 
+static void TcgUi_BenchPatternDrawMessageShadow(u16 x0, u16 y0, u16 x1, u16 y1)
+{
+    u16 *map = (u16 *)BG_SCREEN_ADDR(TCG_BENCH_PATTERN_MSG_MAP_BLOCK);
+    u8 c0 = x0 >> 3;
+    u8 r0 = y0 >> 3;
+    u8 c1 = (x1 - 1) >> 3;
+    u8 r1 = (y1 - 1) >> 3;
+    u8 poolCount = 0;
+    u8 c, r, row, col, t;
+
+    for (r = r0; r <= r1; r++)
+    {
+        for (c = c0; c <= c1; c++)
+        {
+            u8 tile[32];
+            u8 tileId = 0xFF;
+
+            memset(tile, 0, sizeof(tile));
+            for (row = 0; row < 8; row++)
+            {
+                u16 py = r * 8 + row;
+
+                if (py < y0 || py >= y1)
+                    continue;
+                for (col = 0; col < 8; col += 2)
+                {
+                    u16 px = c * 8 + col;
+                    u8 b = 0;
+
+                    if (px >= x0 && px < x1)
+                        b |= 1;
+                    if (px + 1 >= x0 && px + 1 < x1)
+                        b |= 0x10;
+                    tile[row * 4 + (col >> 1)] = b;
+                }
+            }
+
+            for (t = 0; t < poolCount; t++)
+            {
+                if (memcmp(sTcgBenchShadowTiles[t], tile, 32) == 0)
+                {
+                    tileId = t;
+                    break;
+                }
+            }
+            if (tileId == 0xFF)
+            {
+                if (poolCount < TCG_BENCH_SHADOW_TILE_MAX)
+                {
+                    tileId = poolCount;
+                    memcpy(sTcgBenchShadowTiles[poolCount], tile, 32);
+                    poolCount++;
+                }
+                else
+                {
+                    tileId = 0;
+                }
+            }
+            map[r * 32 + c] = (TCG_BENCH_PATTERN_PAL_BANK << 12)
+                | (TCG_BENCH_SHADOW_TILE_POOL + tileId);
+        }
+    }
+
+    for (t = 0; t < poolCount; t++)
+        CpuCopy32(sTcgBenchShadowTiles[t],
+            (u8 *)BG_CHAR_ADDR(0) + (TCG_BENCH_SHADOW_TILE_POOL + t) * 32, 32);
+}
+
 static void TcgUi_BenchPatternUpdateMessageShadow(void)
 {
     bool8 newActive = FALSE;
     u8 newLeft = 0, newTop = 0, newRight = 0, newBottom = 0;
+    u16 x0 = 0, y0 = 0, x1 = 0, y1 = 0;
 
     if (sTcgBenchPattern.active && sTcgBenchPattern.bg1Cleared
      && sTcgUi.msgUnderlayActive)
     {
-        s16 x0 = sTcgUi.msgRectLeft >> 3;
-        s16 y0 = sTcgUi.msgRectTop >> 3;
-        s16 x1 = (sTcgUi.msgRectRight + 7) >> 3;
-        s16 y1 = (sTcgUi.msgRectBottom + 7) >> 3;
-
-        if (x0 < 0)
-            x0 = 0;
-        if (y0 < 0)
-            y0 = 0;
-        if (x1 > 32)
-            x1 = 32;
-        if (y1 > 20)
-            y1 = 20;
+        x0 = sTcgUi.msgRectLeft;
+        y0 = sTcgUi.msgRectTop;
+        x1 = sTcgUi.msgRectRight;
+        y1 = sTcgUi.msgRectBottom;
+        if (x1 > DISPLAY_WIDTH)
+            x1 = DISPLAY_WIDTH;
+        if (y1 > DISPLAY_HEIGHT)
+            y1 = DISPLAY_HEIGHT;
         if (x1 > x0 && y1 > y0)
         {
-            newLeft = x0;
-            newTop = y0;
-            newRight = x1 - 1;
-            newBottom = y1 - 1;
+            newLeft = x0 >> 3;
+            newTop = y0 >> 3;
+            newRight = (x1 - 1) >> 3;
+            newBottom = (y1 - 1) >> 3;
             newActive = TRUE;
         }
     }
@@ -2118,8 +2178,7 @@ static void TcgUi_BenchPatternUpdateMessageShadow(void)
         sTcgBenchPattern.msgShadowTop = newTop;
         sTcgBenchPattern.msgShadowRight = newRight;
         sTcgBenchPattern.msgShadowBottom = newBottom;
-        TcgUi_BenchPatternFillMessageRect(newLeft, newTop, newRight, newBottom,
-            (TCG_BENCH_PATTERN_PAL_BANK << 12) | TCG_BENCH_PATTERN_SHADOW_TILE);
+        TcgUi_BenchPatternDrawMessageShadow(x0, y0, x1, y1);
     }
 }
 
@@ -2135,8 +2194,6 @@ static void TcgUi_BenchPatternStart(void)
         (GetGpuReg(REG_OFFSET_DISPCNT) & DISPCNT_BG2_ON) != 0;
     ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG2_ON);
     CpuCopy32(sTcgBenchPatternGfx, tiles, sizeof(sTcgBenchPatternGfx));
-    CpuCopy32(sTcgBenchPatternShadowTile, tiles + sizeof(sTcgBenchPatternGfx),
-        sizeof(sTcgBenchPatternShadowTile));
     CpuCopy16(sTcgBenchPatternMap, map, sizeof(sTcgBenchPatternMap));
     LoadPalette(sTcgBenchPatternPal,
         BG_PLTT_ID(TCG_BENCH_PATTERN_PAL_BANK), PLTT_SIZE_4BPP);
@@ -2180,7 +2237,7 @@ static void TcgUi_BenchPatternStop(void)
     CpuFill16(0, (void *)BG_SCREEN_ADDR(TCG_BENCH_PATTERN_MAP_BLOCK),
         0x1000);
     CpuFill16(0, (u8 *)BG_CHAR_ADDR(0) + TCG_BENCH_PATTERN_TILE_BASE * 32,
-        sizeof(sTcgBenchPatternGfx) + sizeof(sTcgBenchPatternShadowTile));
+        sizeof(sTcgBenchPatternGfx));
     SetGpuReg(REG_OFFSET_BG2CNT, sTcgBenchPattern.savedBg2Cnt);
     LoadPalette(sTcgBenchPattern.savedPal,
         BG_PLTT_ID(TCG_BENCH_PATTERN_PAL_BANK), PLTT_SIZE_4BPP);
