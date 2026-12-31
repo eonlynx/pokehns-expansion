@@ -2146,10 +2146,9 @@ void TcgBattleUi_ClearMessageWindow(void)
     if (sTcgUi.cardOpen)
         TcgUi_ResetMessageWindowBottomGeometry();
     TcgBattleUi_UpdateBlend();
-    if (sTcgUi.cardOpen)
-        TcgUi_DrawCard();
-    else
-        CopyBgTilemapBufferToVram(0);
+    // The under-card message strip sits below the card; clearing its tilemap
+    // cells must not redraw the whole card while the finger is gliding.
+    CopyBgTilemapBufferToVram(0);
 }
 
 void TcgBattleUi_HoldMessageWindow(void)
@@ -2699,6 +2698,79 @@ void TcgBattleUi_ReapplyCardDimToPalette(u32 paletteOffset, u32 size)
     }
 }
 
+// Fast 4bpp window rectangle fill. The stock FillBitmapRect4Bit walks every
+// pixel with a tiled-address calculation, which made a full card redraw take
+// ~15 frames and froze the finger spring whenever the card was refreshed mid
+// glide. Fill whole 8-pixel tile rows with one 32-bit store and only mask the
+// two edge bytes.
+static void TcgUi_FillWindowRect(u32 winId, u8 fillValue, s16 x, s16 y, s16 w, s16 h)
+{
+    struct Window *win = &gWindows[winId];
+    s32 winW = win->window.width * 8;
+    s32 winH = win->window.height * 8;
+    s32 x0 = x, y0 = y;
+    s32 x1 = x + w, y1 = y + h;
+    u8 fillLo, fillHi;
+    u8 *tiles;
+    s32 widthTiles;
+    s32 row;
+
+    if (x0 < 0)
+        x0 = 0;
+    if (y0 < 0)
+        y0 = 0;
+    if (x1 > winW)
+        x1 = winW;
+    if (y1 > winH)
+        y1 = winH;
+    if (x0 >= x1 || y0 >= y1)
+        return;
+
+    fillLo = fillValue & 0x0F;
+    fillHi = fillValue & 0xF0;
+    tiles = win->tileData;
+    widthTiles = win->window.width;
+
+    for (row = y0; row < y1; row++)
+    {
+        u8 *rowBase = tiles + (((row >> 3) * widthTiles) << 5) + ((row & 7) << 2);
+        s32 col = x0;
+
+        while (col < x1)
+        {
+            s32 tileCol = col >> 3;
+            s32 tileStart = tileCol << 3;
+            s32 tileEnd = tileStart + 8;
+            s32 segEnd = (x1 < tileEnd) ? x1 : tileEnd;
+            u8 *tileRow = rowBase + (tileCol << 5);
+
+            if (col == tileStart && segEnd == tileEnd)
+            {
+                *(u32 *)tileRow = fillValue * 0x01010101u;
+            }
+            else
+            {
+                s32 b0 = (col & 7) >> 1;
+                s32 b1 = ((segEnd - 1) & 7) >> 1;
+                s32 b;
+
+                for (b = b0; b <= b1; b++)
+                {
+                    s32 pixel = tileStart + b * 2;
+                    u8 v = tileRow[b];
+
+                    if (col <= pixel)
+                        v = (v & 0xF0) | fillLo;
+                    if (segEnd >= pixel + 2)
+                        v = (v & 0x0F) | fillHi;
+                    tileRow[b] = v;
+                }
+            }
+            col = segEnd;
+        }
+    }
+}
+
 static void TcgUi_FillRoundedWindow(u32 winId, u8 color, s16 x, s16 y, s16 w, s16 h, u8 r)
 {
     s16 row;
@@ -2711,7 +2783,7 @@ static void TcgUi_FillRoundedWindow(u32 winId, u8 color, s16 x, s16 y, s16 w, s1
         else if (row >= h - r)
             inset = row - (h - r) + 1;
         if (w - 2 * inset > 0)
-            FillWindowPixelRect(winId, PIXEL_FILL(color), x + inset, y + row, w - 2 * inset, 1);
+            TcgUi_FillWindowRect(winId, PIXEL_FILL(color), x + inset, y + row, w - 2 * inset, 1);
     }
 }
 
@@ -2926,8 +2998,8 @@ static void TcgUi_DrawCardCostWindow(u32 winId, const struct TcgCardRow *row)
     }
     // Restore the card's left border columns (the window starts at x=64,
     // where the panel has its white outer edge at x=0 and dark ring at x=1).
-    FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 0, 1, 16);
-    FillWindowPixelRect(winId, PIXEL_FILL(4), 1, 0, 1, 16);
+    TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 0, 0, 1, 16);
+    TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 1, 0, 1, 16);
     (void)hasLayout;
     PutWindowTilemap(winId);
     CopyWindowToVram(winId, COPYWIN_GFX);
@@ -2952,27 +3024,27 @@ static void TcgUi_DrawCardSmallCostWindow(u32 winId, u8 energyType, u8 count, s1
     {
         // Normal right border for rows 0..12, then the rounded bottom-right
         // corner of the card on rows 13..15.
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 23, 0, 1, 13);
-        FillWindowPixelRect(winId, PIXEL_FILL(4), 22, 0, 1, 13);
-        FillWindowPixelRect(winId, PIXEL_FILL(4), 21, 13, 2, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 23, 13, 1, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(4), 0, 14, 22, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 22, 14, 2, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 15, 23, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(0), 23, 15, 1, 1);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 23, 0, 1, 13);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 22, 0, 1, 13);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 21, 13, 2, 1);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 23, 13, 1, 1);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 0, 14, 22, 1);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 22, 14, 2, 1);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 0, 15, 23, 1);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(0), 23, 15, 1, 1);
     }
     else
     {
         // Normal left border for rows 0..12, then the rounded bottom-left
         // corner of the card on rows 13..15.
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 0, 1, 13);
-        FillWindowPixelRect(winId, PIXEL_FILL(4), 1, 0, 1, 13);
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 13, 1, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(4), 1, 13, 2, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 14, 2, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(4), 2, 14, 30, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(0), 0, 15, 1, 1);
-        FillWindowPixelRect(winId, PIXEL_FILL(3), 1, 15, 31, 1);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 0, 0, 1, 13);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 1, 0, 1, 13);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 0, 13, 1, 1);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 1, 13, 2, 1);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 0, 14, 2, 1);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(4), 2, 14, 30, 1);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(0), 0, 15, 1, 1);
+        TcgUi_FillWindowRect(winId, PIXEL_FILL(3), 1, 15, 31, 1);
     }
     if (count == 2)
     {
@@ -2993,24 +3065,79 @@ static void TcgUi_DrawCardSmallCostWindow(u32 winId, u8 energyType, u8 count, s1
     CopyWindowToVram(winId, COPYWIN_GFX);
 }
 
+static void TcgUi_CopyCardNameRange(u8 *dst, const u8 *src, u32 start, u32 end)
+{
+    u32 i;
+
+    for (i = start; i < end; i++)
+        dst[i - start] = src[i];
+    dst[end - start] = EOS;
+}
+
+// Split an overlong move/ability name into two FONT_SMALL_NARROW lines. Prefer
+// a space boundary so words stay whole, then fall back to any glyph boundary.
+static bool8 TcgUi_SplitCardName(const u8 *name, u8 *line1, u8 *line2, s16 maxWidth)
+{
+    u32 total = StringLength(name);
+    u32 i, split = 0;
+    s32 bestWorst = 0x7FFF;
+    bool8 found = FALSE;
+    bool8 skipSpace = FALSE;
+    u8 pass;
+
+    for (pass = 0; pass < 2 && !found; pass++)
+    {
+        for (i = 1; i < total; i++)
+        {
+            s32 width1, width2, worst;
+
+            if (pass == 0 && name[i] != CHAR_SPACE)
+                continue;
+            if (pass == 1 && name[i] == CHAR_SPACE)
+                continue;
+            TcgUi_CopyCardNameRange(line1, name, 0, i);
+            TcgUi_CopyCardNameRange(line2, name, i + (pass == 0 ? 1 : 0), total);
+            if (line1[0] == EOS || line2[0] == EOS)
+                continue;
+            width1 = GetStringWidth(FONT_SMALL_NARROW, line1, 0);
+            width2 = GetStringWidth(FONT_SMALL_NARROW, line2, 0);
+            if (width1 > maxWidth || width2 > maxWidth)
+                continue;
+            worst = (width1 > width2) ? width1 : width2;
+            if (!found || worst < bestWorst)
+            {
+                split = i;
+                skipSpace = (pass == 0);
+                bestWorst = worst;
+                found = TRUE;
+            }
+        }
+    }
+    if (!found)
+        return FALSE;
+    TcgUi_CopyCardNameRange(line1, name, 0, split);
+    TcgUi_CopyCardNameRange(line2, name, split + (skipSpace ? 1 : 0), total);
+    return TRUE;
+}
+
 static void TcgUi_DrawCardArtWindow(u32 panel)
 {
     // Rounded art window matching the reference card: 104x60 rounded frame
     // at panel (4,19), 102x56 pale interior, rounded corners and the white
     // bevel line at the bottom edge. (The card panel starts at screen y=8;
     // the +8 card origin offset puts the frame at screen y=27..86.)
-    FillWindowPixelRect(panel, PIXEL_FILL(2), 5, 19, 102, 1);
-    FillWindowPixelRect(panel, PIXEL_FILL(2), 4, 20, 104, 58);
-    FillWindowPixelRect(panel, PIXEL_FILL(2), 5, 78, 102, 1);
+    TcgUi_FillWindowRect(panel, PIXEL_FILL(2), 5, 19, 102, 1);
+    TcgUi_FillWindowRect(panel, PIXEL_FILL(2), 4, 20, 104, 58);
+    TcgUi_FillWindowRect(panel, PIXEL_FILL(2), 5, 78, 102, 1);
 
-    FillWindowPixelRect(panel, PIXEL_FILL(4), 6, 20, 100, 1);
-    FillWindowPixelRect(panel, PIXEL_FILL(4), 5, 21, 102, 54);
-    FillWindowPixelRect(panel, PIXEL_FILL(4), 6, 75, 100, 1);
+    TcgUi_FillWindowRect(panel, PIXEL_FILL(4), 6, 20, 100, 1);
+    TcgUi_FillWindowRect(panel, PIXEL_FILL(4), 5, 21, 102, 54);
+    TcgUi_FillWindowRect(panel, PIXEL_FILL(4), 6, 75, 100, 1);
 
     // Bevel: white corner pixels on the dark seam row and a white line below.
-    FillWindowPixelRect(panel, PIXEL_FILL(1), 5, 76, 1, 1);
-    FillWindowPixelRect(panel, PIXEL_FILL(1), 106, 76, 1, 1);
-    FillWindowPixelRect(panel, PIXEL_FILL(1), 6, 77, 100, 1);
+    TcgUi_FillWindowRect(panel, PIXEL_FILL(1), 5, 76, 1, 1);
+    TcgUi_FillWindowRect(panel, PIXEL_FILL(1), 106, 76, 1, 1);
+    TcgUi_FillWindowRect(panel, PIXEL_FILL(1), 6, 77, 100, 1);
 }
 
 static const u8 sText_TcgYes[] = _("Yes");
@@ -3195,20 +3322,24 @@ static void TcgUi_DrawCard(void)
     for (i = 0; i < rowCount && i < 3; i++)
     {
         const u8 *colors = sTcgCardTextColors;
-        u8 nameBuf[32];
+        const u8 *rowName = rows[i].name != NULL ? rows[i].name : gText_OneDash;
+        u8 nameBuf[40];
+        u8 damageBuf[8];
         u8 *end;
         u8 slot = (rowCount == 1) ? 1 : i;
         // Glyph pixels start 2 px below the row origin; raising the row by
         // 1 px aligns the 10 px caps with the 11 px cost icons (ref: text
         // rows 101..110, icons 100..110 in the single-move slot).
         s16 textY = (slot == 0) ? 74 : (slot == 1) ? 90 : 106;
-
-        if (rowCount == 2)
-            textY += 8;
         struct TcgEnergyCostLayout costLayout;
         s16 nameScreen = 82;
         s16 nameX;
         s16 maxNameWidth;
+        s16 damageWidth = 0;
+        s16 nameRight;
+
+        if (rowCount == 2)
+            textY += 8;
 
         if (rows[i].isPower)
         {
@@ -3227,21 +3358,51 @@ static void TcgUi_DrawCard(void)
 
         if (sTcgUi.cardFocusKind == 1 && sTcgUi.cardMove == i)
             colors = sTcgCardTextSelected;
-        maxNameWidth = 158 - nameScreen;
-        if (maxNameWidth < 24)
-            maxNameWidth = 24;
-        end = StringCopy(nameBuf, rows[i].name != NULL ? rows[i].name : gText_OneDash);
-        *end = EOS;
-        WrapFontIdToFit(nameBuf, end, FONT_NORMAL, maxNameWidth);
-        AddTextPrinterParameterized4(panel, FONT_NORMAL, nameX, textY, 0, 0,
-            colors, TEXT_SKIP_DRAW, nameBuf);
         if (rows[i].damage > 0)
         {
-            u8 damageBuf[8];
             u8 *dend = ConvertIntToDecimalStringN(damageBuf, rows[i].damage, STR_CONV_MODE_LEFT_ALIGN, 3);
+
             *dend = EOS;
+            damageWidth = GetStringWidth(FONT_NORMAL, damageBuf, 0);
+        }
+        nameRight = (rows[i].damage > 0) ? (107 - damageWidth - 1) : 94;
+        maxNameWidth = nameRight - nameX;
+        if (maxNameWidth < 24)
+            maxNameWidth = 24;
+
+        {
+            u32 fittedFont = GetFontIdToFit(rowName, FONT_NORMAL, 0, maxNameWidth);
+            bool8 fitsOneLine = GetStringWidth(fittedFont, rowName, 0) <= maxNameWidth;
+            u8 line1[40];
+            u8 line2[40];
+
+            if (fitsOneLine)
+            {
+                end = StringCopy(nameBuf, rowName);
+                *end = EOS;
+                WrapFontIdToFit(nameBuf, end, FONT_NORMAL, maxNameWidth);
+                AddTextPrinterParameterized4(panel, FONT_NORMAL, nameX, textY, 0, 0,
+                    colors, TEXT_SKIP_DRAW, nameBuf);
+            }
+            else if (TcgUi_SplitCardName(rowName, line1, line2, maxNameWidth))
+            {
+                // Two 8 px lines fill the 16 px row; the smaller font keeps
+                // long names clear of the damage number.
+                AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW, nameX, textY - 6, 0, 0,
+                    colors, TEXT_SKIP_DRAW, line1);
+                AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW, nameX, textY + 2, 0, 0,
+                    colors, TEXT_SKIP_DRAW, line2);
+            }
+            else
+            {
+                AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW, nameX, textY - 2, 0, 0,
+                    colors, TEXT_SKIP_DRAW, rowName);
+            }
+        }
+        if (rows[i].damage > 0)
+        {
             AddTextPrinterParameterized4(panel, FONT_NORMAL,
-                107 - GetStringWidth(FONT_NORMAL, damageBuf, 0), textY, 0, 0,
+                107 - damageWidth, textY, 0, 0,
                 colors, TEXT_SKIP_DRAW, damageBuf);
         }
     }
@@ -3623,25 +3784,37 @@ void TcgBattleUi_SetCardActions(u8 count, bool8 allowRetreat)
     // Active (Play/Attach/Retreat), 2 for Bench (Play/Attach), 1 for the
     // inspect-only rival View action and 0 for none. allowRetreat is kept for
     // API compatibility.
+    u8 newCount = (count > TCG_CARD_ACTION_COUNT) ? TCG_CARD_ACTION_COUNT : count;
+    u8 newMask = (1u << newCount) - 1;
+    bool8 changed = (sTcgUi.cardActionCount != newCount
+                  || sTcgUi.cardActionEnabledMask != newMask);
+
     (void)allowRetreat;
-    if (count > TCG_CARD_ACTION_COUNT)
-        count = TCG_CARD_ACTION_COUNT;
-    sTcgUi.cardActionCount = count;
-    sTcgUi.cardActionEnabledMask = (1u << sTcgUi.cardActionCount) - 1;
+    sTcgUi.cardActionCount = newCount;
+    sTcgUi.cardActionEnabledMask = newMask;
     if (sTcgUi.cardAction >= sTcgUi.cardActionCount)
+    {
+        if (sTcgUi.cardAction != 0)
+            changed = TRUE;
         sTcgUi.cardAction = 0;
-    if (sTcgUi.cardOpen)
+    }
+    if (sTcgUi.cardOpen && changed)
         TcgUi_MarkCardDirty();
 }
 
 void TcgBattleUi_SetCardActionEnabled(u8 action, bool8 enabled)
 {
+    u16 bit;
+
     if (action >= TCG_CARD_ACTION_COUNT)
         return;
+    bit = 1u << action;
+    if ((sTcgUi.cardActionEnabledMask & bit) == (enabled ? bit : 0))
+        return;
     if (enabled)
-        sTcgUi.cardActionEnabledMask |= (1u << action);
+        sTcgUi.cardActionEnabledMask |= bit;
     else
-        sTcgUi.cardActionEnabledMask &= ~(1u << action);
+        sTcgUi.cardActionEnabledMask &= ~bit;
     if (sTcgUi.cardOpen)
         TcgUi_MarkCardDirty();
 }
@@ -3715,6 +3888,11 @@ u8 TcgBattleUi_GetCardMove(void)
 
 void TcgBattleUi_SetCardMoveMode(bool8 moveMode)
 {
+    bool8 changed;
+
+    changed = (sTcgUi.cardMoveMode != moveMode
+            || sTcgUi.cardFocusKind != (moveMode ? 1 : 0)
+            || (moveMode && sTcgUi.cardMove != 0));
     sTcgUi.cardMoveMode = moveMode;
     sTcgUi.cardFocusKind = moveMode ? 1 : 0;
     if (moveMode)
@@ -3723,7 +3901,8 @@ void TcgBattleUi_SetCardMoveMode(bool8 moveMode)
         TcgBattleUi_CloseCardMoveInfo();
     if (sTcgUi.cardOpen)
     {
-        TcgUi_MarkCardDirty();
+        if (changed)
+            TcgUi_MarkCardDirty();
         TcgUi_UpdateCardFinger(FALSE);
     }
 }

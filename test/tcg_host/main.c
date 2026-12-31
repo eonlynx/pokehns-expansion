@@ -9442,7 +9442,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(player, "if (!TcgPlayer_ActiveAttackAllowed())\n            {\n                PlaySE(SE_FAILURE);\n                // Keep the card viewer open and show the notice in the bottom") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, TcgPlayer_CanAttachEnergyNow());\n            TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_RETREAT, TRUE);\n            TcgBattleUi_SetCardMoveMode(TRUE);") != NULL
-       && strstr(ui, "// count is the exact number of visible action buttons: 3 for the player's\n    // Active (Play/Attach/Retreat), 2 for Bench (Play/Attach), 1 for the\n    // inspect-only rival View action and 0 for none. allowRetreat is kept for\n    // API compatibility.\n    (void)allowRetreat;\n    if (count > TCG_CARD_ACTION_COUNT)\n        count = TCG_CARD_ACTION_COUNT;\n    sTcgUi.cardActionCount = count;") != NULL
+       && strstr(ui, "// count is the exact number of visible action buttons: 3 for the player's\n    // Active (Play/Attach/Retreat), 2 for Bench (Play/Attach), 1 for the\n    // inspect-only rival View action and 0 for none. allowRetreat is kept for\n    // API compatibility.\n    u8 newCount = (count > TCG_CARD_ACTION_COUNT) ? TCG_CARD_ACTION_COUNT : count;\n    u8 newMask = (1u << newCount) - 1;") != NULL
        && strstr(ui, "if (action == TCG_CARD_ACTION_PLAY)\n    {\n        *out = (sTcgUi.cardSide == B_SIDE_PLAYER) ? sText_ActionPlay : sText_ActionView;\n        return 1;\n    }") != NULL
        && strstr(ui, "if (action == TCG_CARD_ACTION_ATTACH) { *out = sText_ActionAttach; return 1; }") != NULL
        && strstr(ui, "if (action == TCG_CARD_ACTION_RETREAT) { *out = sText_ActionRetreat; return 1; }") != NULL
@@ -9451,7 +9451,7 @@ static void TestTcgBattleUiV2InHost(void)
 
     Check(strstr(player, "TcgBattleUi_SetCardActions(2, FALSE);") != NULL
        && strstr(player, "TcgBattleUi_SetCardActionEnabled(TCG_CARD_ACTION_ATTACH, canAttach);") != NULL
-       && strstr(ui, "sTcgUi.cardActionEnabledMask = (1u << sTcgUi.cardActionCount) - 1;") != NULL,
+       && strstr(ui, "sTcgUi.cardActionEnabledMask = newMask;") != NULL,
           "player Bench cards expose two action slots so Attach Energy is available on Bench Pokemon");
 
     Check(strstr(ui, "sTcgUi.cardActionCount = 0;") != NULL
@@ -9852,7 +9852,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "for (u8 i = 0; i < 3; i++)\n            TcgUi_HideCardWindow(TCG_WIN_CARD_ACTION_1 + i);") != NULL
        && strstr(ui, "    ClearWindowTilemap(B_WIN_YESNO);\n    CopyWindowToVram(B_WIN_YESNO, COPYWIN_GFX);\n    if (sTcgUi.cardOpen)\n    {\n        TcgUi_DrawCard();\n        // Hand control straight back to the card focus so the cursor glides\n        // out of the Yes/No column without blinking out for a frame.\n        TcgUi_UpdateCardFinger(FALSE);\n    }") != NULL
        && strstr(player, "TcgBattleUi_SetCardMoveMode(TRUE);\n            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);\n            TcgPlayer_OpenFightMenu(battler);") != NULL
-       && strstr(ui, "    ClearWindowTilemap(B_WIN_MSG);\n    if (sTcgUi.cardOpen)\n        TcgUi_ResetMessageWindowBottomGeometry();\n    TcgBattleUi_UpdateBlend();\n    if (sTcgUi.cardOpen)\n        TcgUi_DrawCard();\n    else\n        CopyBgTilemapBufferToVram(0);") != NULL,
+       && strstr(ui, "    ClearWindowTilemap(B_WIN_MSG);\n    if (sTcgUi.cardOpen)\n        TcgUi_ResetMessageWindowBottomGeometry();\n    TcgBattleUi_UpdateBlend();\n    // The under-card message strip sits below the card; clearing its tilemap\n    // cells must not redraw the whole card while the finger is gliding.\n    CopyBgTilemapBufferToVram(0);") != NULL,
           "TCG card viewer batches tile graphics with a single BG0 tilemap upload per draw so the first frame is complete and does not flicker");
 
     Check(strstr(battleControllers, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n            yPos += TCG_BATTLE_UI_SHIFT_Y;") != NULL
