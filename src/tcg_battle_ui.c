@@ -1897,11 +1897,11 @@ void TcgBattleUi_ActivateBattleBackdropForIntro(void)
 {
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
         return;
-    // Start the normal 2->6 BLDY ramp as soon as the opening slide begins so
-    // the bench bands are already at full shadow by the time the expanding
-    // viewport reaches them (it starts inside the arena strip). Nothing is
-    // baked into the background tilemap; the VBlank mask does the darkening.
+    // Start the bench shadow pattern on the very first frame of the opening
+    // slide, not after the slide finishes.
+    TcgUi_EnsureState();
     TcgBattleUi_ActivateBattleBackdrop();
+    TcgUi_TickBenchPattern();
 }
 
 bool32 TcgBattleUi_IsBattleBackdropActive(void)
@@ -2090,8 +2090,6 @@ static void TcgUi_TickBenchPattern(void)
 {
     bool32 show = (gBattleTypeFlags & BATTLE_TYPE_TCG)
         && !sTcgClassicCaptureEpilogue
-        && gTcgBattleState.introSlideDone
-        && !gTcgBattleState.introSlideActive
         && !gTcgBattleState.firstTurnAnnounced
         && TcgBattleUi_IsBattleBackdropActive();
 

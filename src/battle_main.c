@@ -2415,12 +2415,32 @@ void VBlankCB_Battle(void)
     ScanlineEffect_InitHBlankDmaTransfer();
     if (tcgBattleUi && TcgBattleUi_IsBenchPatternActive())
     {
-        // Bench shadow pattern lives on BG2. Keep it out of the arena/message
-        // windows and reveal it only in WINOUT, i.e. the top/bottom dark bands.
-        SetGpuReg(REG_OFFSET_WININ, GetGpuReg(REG_OFFSET_WININ)
-            & ~(WININ_WIN0_BG2 | WININ_WIN1_BG2));
-        SetGpuReg(REG_OFFSET_WINOUT, GetGpuReg(REG_OFFSET_WINOUT)
-            | WINOUT_WIN01_BG2);
+        // Bench shadow pattern lives on BG2 (256x256 map block 30, tiles in
+        // BG0 char block 0, palette bank 13). Re-assert its CNT every VBlank
+        // because the intro slide tasks temporarily rewrite BG2CNT.
+        SetGpuReg(REG_OFFSET_BG2CNT,
+            BGCNT_PRIORITY(2) | BGCNT_CHARBASE(0) | BGCNT_16COLOR
+            | BGCNT_SCREENBASE(30) | BGCNT_TXT256x256);
+        if (gTcgBattleState.introSlideActive)
+        {
+            // Inside the expanding opening viewport (WIN1) only the bench
+            // strips outside the bright arena strip (WIN0) show the pattern.
+            // Outside the viewport stays black (WINOUT = 0).
+            SetGpuReg(REG_OFFSET_WININ, GetGpuReg(REG_OFFSET_WININ)
+                & ~WININ_WIN0_BG2);
+            // Keep the BG2 pattern out of the brightness-darkening target.
+            SetGpuReg(REG_OFFSET_BLDCNT,
+                BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_DARKEN);
+        }
+        else
+        {
+            // Normal arena/bench split: keep the pattern out of the arena and
+            // message windows and reveal it only through WINOUT (bench bands).
+            SetGpuReg(REG_OFFSET_WININ, GetGpuReg(REG_OFFSET_WININ)
+                & ~(WININ_WIN0_BG2 | WININ_WIN1_BG2));
+            SetGpuReg(REG_OFFSET_WINOUT, GetGpuReg(REG_OFFSET_WINOUT)
+                | WINOUT_WIN01_BG2);
+        }
     }
 }
 
