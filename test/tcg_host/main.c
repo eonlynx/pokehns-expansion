@@ -3347,21 +3347,31 @@ static void TestTcgPhase4BPartyHandInHost(void)
         Check(strstr(party, "TcgNewHand_StartCardRaise(bool8 up)") != NULL
            && strstr(party, "TcgNewHand_TickCardRaise(void)") != NULL
            && strstr(party, "TcgNewHand_FinishCardRaiseAnimation(void)") != NULL
-           && strstr(party, "TcgNewHand_CreateActionSnapshots(void)") != NULL
+           && strstr(party, "TcgNewHand_CreateActionSnapshots") == NULL
            && strstr(party, "TcgNewHand_ShowMoveInfo();\n        }\n        gMain.state++;") != NULL
            && strstr(party, "if (sTcgNewCardMoveInfo)\n            TcgNewHand_CloseMoveInfo();\n        else\n            TcgNewHand_StartCardRaise(TRUE);") != NULL
            && strstr(party, "gSprites[sTcgNewCardArtSprite].y = 56 - sTcgNewCardRaiseAnim;") != NULL
+           && strstr(party, "gWindows[winId].window.tilemapTop = 7 + 2 * i - raiseTiles;") != NULL
            && strstr(party, "SetGpuReg(REG_OFFSET_BG0VOFS, (u16)(sTcgNewCardRaiseAnim - TCG_NEW_CARD_RAISE_PX));") != NULL
+           && strstr(party, "TcgNewHand_VBlankUpdate();") != NULL
            && strstr(party, "WININ_WIN0_BG0 | WININ_WIN0_BG1") != NULL,
-              "HAND Move Info raises the card smoothly with BG0 scroll, action snapshots and clipped exposed rows");
+              "HAND Move Info raises the card smoothly with BG0 scroll and clipped exposed rows");
         Check(strstr(party, "TcgNewHand_ClearCardWindows(void)") != NULL
            && strstr(party, "TcgNewHand_ResetCardWindows(void)") != NULL
            && strstr(party, "TcgNewHand_ClearCardWindows();\n    TcgNewHand_ResetCardWindows();") != NULL
+           && strstr(party, "TcgNewHand_ApplyCardDim(void)") != NULL
+           && strstr(party, "TcgNewHand_RestoreCardDim(void)") != NULL
+           && strstr(party, "BlendPalettes(sTcgNewCardDimMask, 8, RGB_BLACK);") != NULL
+           && strstr(party, "BlendPalettes(sTcgNewCardDimMask, 0, RGB_BLACK);") != NULL
+           && strstr(party, "TcgNewHand_SetHandWidgetsVisible") == NULL
+           && strstr(party, "TcgNewHand_HideCancelBg") == NULL
            && strstr(party, "TcgNewHand_SetCardFingerTarget(FALSE);") != NULL
            && strstr(party, "TcgNewHand_SetFingerTarget(sTcgHandNewFingerTX, sTcgHandNewFingerTY, TRUE);") != NULL
+           && strstr(party, "if (*y < 20)") == NULL
+           && strstr(party, "#define TCG_NEW_HAND_OBJ_FRAME_PRIO 2") != NULL
            && strstr(partyData, ".width = 30, .height = 3, .paletteNum = 4, .baseBlock = 0x378,") != NULL
            && strstr(party, "gWindows[win].window.height = 3;") != NULL,
-              "HAND clears every card window on close, glides the finger into the card and snaps it to the first slot initially");
+              "HAND clears every card window on close, dims the hand view behind the card, glides the finger into the card and snaps it to the first slot initially");
         Check(strstr(party, "sTcgHandNewView") == NULL
            && strstr(party, "sViewingTcgHand = TRUE;") != NULL
            && strstr(party, "static void SyncTcgHandToPartyMenu(void)") != NULL
@@ -3410,8 +3420,7 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "TcgBattleUi_BuildCardRowsForCard(cardId, rows);") != NULL
            && strstr(party, "TcgBattleUi_GetCardRowDescriptionForCard(cardId, sTcgNewCardMove);") != NULL
            && strstr(party, "TcgBattleUi_LoadCardViewerPaletteForCard(cardId);") != NULL
-           && strstr(party, "SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_DARKEN);") != NULL
-           && strstr(party, "TcgNewHand_SetHandWidgetsVisible(FALSE);") != NULL,
+           && strstr(party, "TcgNewHand_ApplyCardDim();") != NULL,
               "HAND card view reuses shared battle card data/palette helpers over the party-menu backdrop");
         Check(strstr(party, "if (!Tcg_IsModeEnabled())\n        RestoreTcgFieldFromPartyMenu();") != NULL
            && strstr(party, "if (Tcg_IsModeEnabled())\n            TcgCardIcon_Reset();") != NULL

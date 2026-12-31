@@ -4501,15 +4501,3 @@ void TcgBattleUi_LoadCardViewerPaletteForCard(u16 cardId)
 {
     TcgUi_LoadCardViewerPalettes(GetTcgCardInfo(cardId));
 }
-
-void TcgBattleUi_GetCardViewerSpritePalette(u16 cardId, u16 *outPal)
-{
-    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-    u8 i;
-
-    if (outPal == NULL)
-        return;
-    for (i = 0; i < 16; i++)
-        outPal[i] = sTcgCardBgPalette[i];
-    outPal[3] = TcgUi_CardBodyColor(info);
-}

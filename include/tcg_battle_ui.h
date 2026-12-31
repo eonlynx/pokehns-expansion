@@ -143,7 +143,6 @@ struct TcgCardRowData
 u8 TcgBattleUi_BuildCardRowsForCard(u16 cardId, struct TcgCardRowData *rows);
 const u8 *TcgBattleUi_GetCardRowDescriptionForCard(u16 cardId, u8 rowIndex);
 void TcgBattleUi_LoadCardViewerPaletteForCard(u16 cardId);
-void TcgBattleUi_GetCardViewerSpritePalette(u16 cardId, u16 *outPal);
 
 // Card viewer window ids (TCG-only reuse of unused battle windows).
 #define TCG_WIN_CARD_PANEL    B_WIN_LEVEL_UP_BOX
