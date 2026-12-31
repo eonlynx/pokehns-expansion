@@ -9531,6 +9531,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleBg, "TcgBattleBg_NormalizeCell") != NULL
        && strstr(battleBg, "LoadPalette(darkPal, BG_PLTT_ID(TCG_BG_DARK_PAL_BANK), 2 * PLTT_SIZE_4BPP);") != NULL
        && strstr(battleBg, "base[(31 - row) * 32 + col] = base[row * 32 + col] ^ 0x0800;") != NULL
+       && strstr(battleBg, "base[(14 + row) * 32 + col] = base[(13 - row) * 32 + col] ^ 0x0800;") != NULL
        && strstr(battleBg, "TCG_BG_BOTTOM_BAND_FIRST_ROW 14") != NULL
        && strstr(battleBg, "TCG_BG_BOTTOM_BAND_LAST_ROW 18") != NULL
         && strstr(battleBg, "void TcgBattleBg_ApplyLayout(void)\n{\n    const void *tileset, *tilemap, *palette;") != NULL

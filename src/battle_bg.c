@@ -1153,6 +1153,14 @@ void TcgBattleBg_ApplyLayout(void)
         for (row = 0; row < 3; row++)
             for (col = 0; col < 32; col++)
                 base[(31 - row) * 32 + col] = base[row * 32 + col] ^ 0x0800;
+
+        // Bottom bench band: mirror the 30 px above the band into the bottom
+        // 30 px. Four tile rows are copied with vertical flip (rows 13..10
+        // into rows 14..17); after the 18 px shift the visible part of that
+        // 32 px block is exactly the 30 mirrored rows below the bench seam.
+        for (row = 0; row < 4; row++)
+            for (col = 0; col < 32; col++)
+                base[(14 + row) * 32 + col] = base[(13 - row) * 32 + col] ^ 0x0800;
     }
 }
 
