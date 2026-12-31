@@ -2340,57 +2340,10 @@ void BeginTcgTurn(u8 side)
 
     GenerateTurnEnergy(side);
 
-    // The opponent always attaches its generated energy to its Active Pokémon.
-    // The opponent AI chooses the Energy target in the linear turn driver;
-    // attaching here blindly would defeat the tactical energy logic. Wild
-    // Pokémon still receive their scripted opening Energy right below.
-
-    // Wild Pokémon use a miniature deck and need enough Energy to use their
-    // cheapest attack on their first active turn. Trainers still use one
-    // Energy per turn. If the wild Pokémon goes first, it gets no Energy.
-    if (side == B_SIDE_OPPONENT
-     && !(gBattleTypeFlags & BATTLE_TYPE_TRAINER)
-     && !gTcgBattleState.wildOpeningEnergyDone
-     && !(gBattleTurnCounter == 0 && !gTcgBattleState.firstTurnFirstPlayer))
-    {
-        gTcgBattleState.wildOpeningEnergyDone = TRUE;
-        enum BattlerId opp = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
-        const struct TcgCardInfo *info = GetTcgCardInfo(GetMonCardId(GetBattlerMon(opp)));
-        if (info != NULL)
-        {
-            u8 moveSlot = (TcgChallenges_GetCardPowerId(info) != 0) ? 1 : 0;
-            const struct TcgAttackCost *cost = GetTcgMoveCost(info, moveSlot);
-            if (cost != NULL)
-            {
-                u16 totalCost = 0;
-                u8 dominantType = TcgChallenges_GetCardEnergyType(info);
-                u8 have;
-                for (u8 t = 0; t < NUM_ENERGY_TYPES; t++)
-                {
-                    totalCost += cost->energyCount[t];
-                    if (t != ENERGY_COLORLESS && cost->energyCount[t] > 0)
-                        dominantType = t;
-                }
-                if (dominantType >= NUM_ENERGY_TYPES)
-                    dominantType = ENERGY_COLORLESS;
-                have = gTcgBattleState.slotEnergyCount[B_SIDE_OPPONENT][0];
-                // The opponent AI still attaches this turn's generated Energy
-                // during STEP_ENERGY. Count that pending Energy so the scripted
-                // opening grant only fills the gap to the cheapest attack cost
-                // instead of adding an extra Energy (which produced two icons on
-                // the wild Pok�mon's first attachment).
-                if (gTcgBattleState.energyAvailable[B_SIDE_OPPONENT]
-                 && have < totalCost)
-                    have++;
-                while (have < totalCost)
-                {
-                    gTcgBattleState.slotEnergyByType[B_SIDE_OPPONENT][0][dominantType]++;
-                    gTcgBattleState.slotEnergyCount[B_SIDE_OPPONENT][0]++;
-                    have++;
-                }
-            }
-        }
-    }
+    // The opponent AI attaches its generated Energy during STEP_ENERGY, just
+    // like the player gets one Energy Zone charge per turn. Wild Pokémon follow
+    // the same rule: no extra scripted opening Energy, so a wild card can never
+    // receive two Energy cards (for example Colorless + Grass) in one turn.
 }
 
 void GenerateTurnEnergy(u8 side)

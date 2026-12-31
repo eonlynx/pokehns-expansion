@@ -248,7 +248,6 @@ struct TcgBattleState {
     bool8 goopGasActive[NUM_BATTLE_SIDES];
     u8 goopGasTurns;
     u8 poisonMistTurns;             // Weezing Poison Mist: 20 HP poison checkups left
-    bool8 wildOpeningEnergyDone;
     u16 opponentHand[10];
     u8 opponentHandCount;
     u16 playerDeckRemaining[DECK_SIZE];

@@ -9942,7 +9942,7 @@ static void TcgNewHand_DrawCard(void)
         const u8 *rowName = rows[i].name != NULL ? rows[i].name : gText_OneDash;
 
         if (rows[i].isPower)
-            nameX = 8;
+            nameX = 41; // after the 5-tile ABILITY badge window (40 px + 1)
         else if (rows[i].cost != NULL)
         {
             struct TcgEnergyCostLayout layout;
