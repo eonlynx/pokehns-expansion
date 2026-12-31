@@ -143,7 +143,11 @@ Extraído y compartido entre batalla y mano:
 - estado y transiciones de raise (`TcgCardRaise_*` en
   `src/tcg/ui/card_transition.c`),
 - estado ligero de instancia (`struct TcgCardView` y setters de configuración/
-  estado para futuras variantes).
+  estado para futuras variantes),
+- predicados/geometría compartida de filas: `TcgCardView_HasWeakness`,
+  `TcgCardView_GetRetreatCost`, `TcgCardView_GetRowSlot`,
+  `TcgCardView_GetRowTextY`, usados tanto por batalla como por mano para evitar
+  cláusulas duplicadas de layout.
 
 Pendiente para siguientes fases: unificar el render completo del panel/arte y
 migrar los hosts de batalla y mano a una única instancia de `TcgCardView`.

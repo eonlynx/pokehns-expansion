@@ -120,6 +120,34 @@ u8 TcgCardView_BuildRowsForInfo(const struct TcgCardInfo *info, struct TcgCardRo
     return count;
 }
 
+bool8 TcgCardView_HasWeakness(const struct TcgCardInfo *info)
+{
+    return info != NULL && !TcgCard_IsTrainerLike(info)
+        && info->weaknessType < NUM_ENERGY_TYPES;
+}
+
+u8 TcgCardView_GetRetreatCost(const struct TcgCardInfo *info)
+{
+    if (info == NULL || TcgCard_IsTrainerLike(info) || info->retreatCost == 0)
+        return 0;
+    return (info->retreatCost > 2) ? 2 : info->retreatCost;
+}
+
+u8 TcgCardView_GetRowSlot(u8 rowCount, u8 rowIndex)
+{
+    return (rowCount == 1) ? 1 : rowIndex;
+}
+
+s16 TcgCardView_GetRowTextY(u8 rowCount, u8 rowIndex)
+{
+    u8 slot = TcgCardView_GetRowSlot(rowCount, rowIndex);
+    s16 y = (slot == 0) ? 74 : (slot == 1) ? 90 : 106;
+
+    if (rowCount == 2)
+        y += 8;
+    return y;
+}
+
 u8 TcgCardView_BuildRows(u16 cardId, struct TcgCardRowData *rows)
 {
     return TcgCardView_BuildRowsForInfo(GetTcgCardInfo(cardId), rows);

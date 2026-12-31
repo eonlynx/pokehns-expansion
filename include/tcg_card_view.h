@@ -84,6 +84,10 @@ void TcgCardView_SetVariant(struct TcgCardView *view, u8 variant);
 void TcgCardView_SetState(struct TcgCardView *view, const struct TcgCardViewState *state);
 
 // Presentation model helpers shared by every card-view host.
+bool8 TcgCardView_HasWeakness(const struct TcgCardInfo *info);
+u8 TcgCardView_GetRetreatCost(const struct TcgCardInfo *info);
+u8 TcgCardView_GetRowSlot(u8 rowCount, u8 rowIndex);
+s16 TcgCardView_GetRowTextY(u8 rowCount, u8 rowIndex);
 u8 TcgCardView_BuildRows(u16 cardId, struct TcgCardRowData *rows);
 u8 TcgCardView_BuildRowsForInfo(const struct TcgCardInfo *info, struct TcgCardRowData *rows);
 const u8 *TcgCardView_GetRowDescription(u16 cardId, u8 rowIndex);

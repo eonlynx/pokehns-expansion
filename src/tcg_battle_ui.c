@@ -3267,20 +3267,16 @@ static void TcgUi_DrawCard(void)
         u8 nameBuf[40];
         u8 damageBuf[8];
         u8 *end;
-        u8 slot = (rowCount == 1) ? 1 : i;
         // Glyph pixels start 2 px below the row origin; raising the row by
         // 1 px aligns the 10 px caps with the 11 px cost icons (ref: text
         // rows 101..110, icons 100..110 in the single-move slot).
-        s16 textY = (slot == 0) ? 74 : (slot == 1) ? 90 : 106;
+        s16 textY = TcgCardView_GetRowTextY(rowCount, i);
         struct TcgEnergyCostLayout costLayout;
         s16 nameScreen = 82;
         s16 nameX;
         s16 maxNameWidth;
         s16 damageWidth = 0;
         s16 nameRight;
-
-        if (rowCount == 2)
-            textY += 8;
 
         if (rows[i].isPower)
         {
@@ -3371,12 +3367,11 @@ static void TcgUi_DrawCard(void)
         if (rowIndex != 0xFF)
             TcgCardView_DrawCostWindow(TCG_WIN_CARD_COST_1 + i, &rows[rowIndex]);
     }
-    if (info != NULL && !TcgCard_IsTrainerLike(info)
-     && info->weaknessType < NUM_ENERGY_TYPES)
+    if (TcgCardView_HasWeakness(info))
         TcgCardView_DrawSmallCostWindow(TCG_WIN_CARD_WEAK, info->weaknessType, 1, 6, TRUE, FALSE);
-    if (info != NULL && !TcgCard_IsTrainerLike(info) && info->retreatCost > 0)
+    if (TcgCardView_GetRetreatCost(info) > 0)
     {
-        u8 retreat = info->retreatCost > 2 ? 2 : info->retreatCost;
+        u8 retreat = TcgCardView_GetRetreatCost(info);
         // Right-align the retreat cost against the card's right border: a
         // single icon sits in the right slot (x=12) so its edge matches the
         // right icon of a two-cost row (x=4 and x=12).
@@ -3519,10 +3514,9 @@ static void TcgUi_FinishCardRaiseLayout(bool8 up)
             if (rowIndex != 0xFF)
                 PutWindowTilemap(TCG_WIN_CARD_COST_1 + i);
         }
-        if (info != NULL && !TcgCard_IsTrainerLike(info)
-         && info->weaknessType < NUM_ENERGY_TYPES)
+        if (TcgCardView_HasWeakness(info))
             PutWindowTilemap(TCG_WIN_CARD_WEAK);
-        if (info != NULL && !TcgCard_IsTrainerLike(info) && info->retreatCost > 0)
+        if (TcgCardView_GetRetreatCost(info) > 0)
             PutWindowTilemap(TCG_WIN_CARD_RETREAT);
         if (sTcgUi.cardOpen)
             PutWindowTilemap(TCG_WIN_CARD_HINT);

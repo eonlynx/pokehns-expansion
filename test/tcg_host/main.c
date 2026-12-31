@@ -9369,6 +9369,7 @@ static void TestTcgBattleUiV2InHost(void)
     char *paletteSrc = ReadSourceFile("src/palette.c");
     char *cardView = ReadSourceFile("src/tcg/ui/card_view.c");
     char *cardTransition = ReadSourceFile("src/tcg/ui/card_transition.c");
+    char *party = ReadSourceFile("src/party_menu.c");
 
     Check(uiHeader != NULL && ui != NULL && battleInterface != NULL
        && battleAnimMons != NULL && player != NULL && battleBg != NULL
@@ -9377,7 +9378,7 @@ static void TestTcgBattleUiV2InHost(void)
        && battleGfxSfx != NULL && battleMessage != NULL && battleScript != NULL && tcgCardIcons != NULL
        && battleIntro != NULL && battleControllers != NULL && battleOpponent != NULL
        && textSrc != NULL && reshow != NULL && paletteSrc != NULL
-       && cardView != NULL && cardTransition != NULL,
+       && cardView != NULL && cardTransition != NULL && party != NULL,
           "TCG battle UI v2 sources are readable by the host harness");
 
     if (uiHeader == NULL || ui == NULL || battleInterface == NULL
@@ -9386,7 +9387,8 @@ static void TestTcgBattleUiV2InHost(void)
      || summary == NULL || tcgMessage == NULL || tcgBenchUi == NULL
      || battleGfxSfx == NULL || battleMessage == NULL || battleScript == NULL || tcgCardIcons == NULL
      || battleIntro == NULL || battleControllers == NULL || battleOpponent == NULL
-     || textSrc == NULL || reshow == NULL || paletteSrc == NULL)
+     || textSrc == NULL || reshow == NULL || paletteSrc == NULL
+     || cardView == NULL || cardTransition == NULL || party == NULL)
         return;
 
     Check(strstr(uiHeader, "#define TCG_BATTLE_UI_SHIFT_Y       18") != NULL
@@ -9600,7 +9602,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(tcgCardIcons, "picBuffer = Alloc(0x1000);") != NULL
        && strstr(ui, "TcgCardView_DrawCostWindow") != NULL
        && strstr(ui, "106 - GetStringWidth(FONT_SMALL_NARROW, hpBuf, 0), 7, 0, 0,") != NULL
-       && strstr(ui, "s16 textY = (slot == 0) ? 74 : (slot == 1) ? 90 : 106;") != NULL
+       && strstr(ui, "s16 textY = TcgCardView_GetRowTextY(rowCount, i);") != NULL
        && strstr(cardView, "AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 15, 0, 0, 0,\n            sTcgCardCostTextColors, TEXT_SKIP_DRAW, sTextWeakPlus20);") != NULL
        && strstr(ui, "(retreat >= 2) ? 4 : 12, FALSE, TRUE);") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapLeft = 8;") != NULL
@@ -9614,9 +9616,17 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "        x = 153;\n        y = 80 + 16 * slot - raise;") != NULL
        && strstr(ui, "if (moves <= 1)\n            slot = 1;\n        else\n            slot = sTcgUi.cardMove;") != NULL
        && strstr(ui, "static void TcgUi_SetCardCostRows(u8 rowCount)\n{\n    // Two-move cards are raised half a row (8 px): slots 0..1 with the window\n    // top shifted from 10/12 to 11/13, between the three-row layout and the\n    // single-move middle row.\n    u8 offset = (rowCount == 2) ? 1 : 0;\n    u8 raise = TcgUi_CardRaiseTiles();\n\n    gWindows[TCG_WIN_CARD_COST_1].window.tilemapTop = 10 + offset - raise;") != NULL
-       && strstr(ui, "if (rowCount == 2)\n            textY += 8;") != NULL
+       && strstr(cardView, "s16 TcgCardView_GetRowTextY(u8 rowCount, u8 rowIndex)") != NULL
+       && strstr(cardView, "    if (rowCount == 2)\n        y += 8;") != NULL
+       && strstr(cardView, "u8 TcgCardView_GetRowSlot(u8 rowCount, u8 rowIndex)") != NULL
+       && strstr(cardView, "bool8 TcgCardView_HasWeakness(const struct TcgCardInfo *info)") != NULL
+       && strstr(cardView, "u8 TcgCardView_GetRetreatCost(const struct TcgCardInfo *info)") != NULL
+       && strstr(party, "TcgCardView_GetRowTextY(rowCount, i)") != NULL
+       && strstr(party, "TcgCardView_HasWeakness(info)") != NULL
+       && strstr(party, "TcgCardView_GetRetreatCost(info)") != NULL
+       && strstr(ui, "TcgCardView_HasWeakness(info)") != NULL
+       && strstr(ui, "TcgCardView_GetRetreatCost(info)") != NULL
        && strstr(ui, "if (moves == 2)\n            y += 8;") != NULL
-       && strstr(ui, "u8 slot = (rowCount == 1) ? 1 : i;") != NULL
        && strstr(ui, "else if (rowCount >= 2 && i < rowCount)\n            rowIndex = i;") != NULL
        && strstr(ui, "static void TcgUi_InitFingerComfyAnims(u8 spriteId)") != NULL
        && strstr(ui, "sprite->data[0] = CreateComfyAnim_Spring(&cfg);\n\n    InitComfyAnimConfig_Spring(&cfg);") != NULL

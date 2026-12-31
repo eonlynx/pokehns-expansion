@@ -9706,14 +9706,13 @@ static void TcgNewHand_ReseatCardNormalLayout(void)
     PutWindowTilemap(TCG_NEW_HAND_WIN_PANEL);
     for (i = 0; i < rowCount && i < 3; i++)
     {
-        u8 slot = (rowCount == 1) ? 1 : i;
+        u8 slot = TcgCardView_GetRowSlot(rowCount, i);
 
         PutWindowTilemap(TCG_NEW_HAND_WIN_COST1 + slot);
     }
-    if (info != NULL && !TcgCard_IsTrainerLike(info)
-     && info->weaknessType < NUM_ENERGY_TYPES)
+    if (TcgCardView_HasWeakness(info))
         PutWindowTilemap(TCG_NEW_HAND_WIN_WEAK);
-    if (info != NULL && !TcgCard_IsTrainerLike(info) && info->retreatCost > 0)
+    if (TcgCardView_GetRetreatCost(info) > 0)
         PutWindowTilemap(TCG_NEW_HAND_WIN_RETREAT);
     PutWindowTilemap(TCG_NEW_HAND_WIN_HINT);
     for (i = 0; i < sTcgNewCardActionCount && i < 3; i++)
@@ -9915,16 +9914,13 @@ static void TcgNewHand_DrawCard(void)
         u8 nameBuf[40];
         u8 damageBuf[8];
         u8 *end;
-        u8 slot = (rowCount == 1) ? 1 : i;
-        s16 textY = (slot == 0) ? 74 : (slot == 1) ? 90 : 106;
+        s16 textY = TcgCardView_GetRowTextY(rowCount, i);
         s16 nameX = 10;
         s16 maxNameWidth;
         s16 damageWidth = 0;
         s16 nameRight;
         const u8 *rowName = rows[i].name != NULL ? rows[i].name : gText_OneDash;
 
-        if (rowCount == 2)
-            textY += 8;
         if (rows[i].isPower)
             nameX = 8;
         else if (rows[i].cost != NULL)
@@ -9997,17 +9993,16 @@ static void TcgNewHand_DrawCard(void)
 
     for (i = 0; i < rowCount && i < 3; i++)
     {
-        u8 slot = (rowCount == 1) ? 1 : i;
+        u8 slot = TcgCardView_GetRowSlot(rowCount, i);
         TcgCardView_DrawCostWindow(TCG_NEW_HAND_WIN_COST1 + slot, &rows[i]);
     }
 
-    if (info != NULL && !TcgCard_IsTrainerLike(info)
-     && info->weaknessType < NUM_ENERGY_TYPES)
+    if (TcgCardView_HasWeakness(info))
         TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_WEAK,
             info->weaknessType, 1, 6, TRUE, FALSE);
-    if (info != NULL && !TcgCard_IsTrainerLike(info) && info->retreatCost > 0)
+    if (TcgCardView_GetRetreatCost(info) > 0)
     {
-        u8 retreat = info->retreatCost > 2 ? 2 : info->retreatCost;
+        u8 retreat = TcgCardView_GetRetreatCost(info);
 
         TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_RETREAT,
             ENERGY_COLORLESS, retreat, (retreat >= 2) ? 4 : 12, FALSE, TRUE);
