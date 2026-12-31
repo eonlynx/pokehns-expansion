@@ -236,6 +236,7 @@ const u8 TCG_TEXT_POWER_NO_TARGET[] = _("No valid target for\nthis Ability!");
 const u8 TCG_TEXT_CARD_PLAY_FAILED[] = _("That card can't be\nplayed here!");
 const u8 TCG_TEXT_FOE_FIELD[] = _("You can't use the\nopposing side's field!");
 const u8 TCG_TEXT_FOE_MOVES[] = _("You can't use the\nopposing side's moves!");
+const u8 TCG_TEXT_HAND_MOVES[] = _("You can't use moves\nfrom your hand!");
 // Unavailable commands keep the normal window font/shadow styling and only
 // lose contrast: palette 5 index 11 is a light gray, shadow 15 is the same
 // highlight used by available FIGHT/ENERGY and move names (foreground 13).

@@ -10017,17 +10017,32 @@ static void TestTcgOptionsIntegrationInHost(void)
 
     Check(strstr(optionMenu, "#include \"game_mode.h\"") != NULL
        && strstr(optionMenu,
-            "if (GameMode_IsTcg())\n"
+            "static bool8 IsItemVisible(u8 tab, u8 itemIndex)\n"
+            "{\n"
+            "    if (GameMode_IsTcg())\n"
             "    {\n"
-            "        // Classic-only battle options that have no meaning in the TCG card\n"
-            "        // battle UI. The stored values are kept untouched so a classic save\n"
-            "        // (MODE_BOTH) is unaffected when switching menus back.\n"
+            "        // Classic-only battle options do not apply to the TCG card battle UI,\n"
+            "        // so omit them from the list entirely instead of showing a dead row.\n"
             "        if (tab == TAB_MAIN && itemIndex == ITEM_MAIN_BATTLESTYLE)\n"
             "            return FALSE;\n"
             "        if (tab == TAB_BATTLE && itemIndex == ITEM_BATTLE_NEW_BATTLEUI)\n"
             "            return FALSE;\n"
-            "    }") != NULL,
-          "Option menu disables classic-only Battle Style and Battle UI rows in TCG mode");
+            "    }\n"
+            "    return TRUE;\n"
+            "}") != NULL
+       && strstr(optionMenu,
+            "    for (u8 i = 0; i < count; i++)\n"
+            "    {\n"
+            "        if (!IsItemVisible(sMenu->currentTab, i))\n"
+            "            continue;\n"
+            "        sListItems[visibleCount].name = items[i].name;\n"
+            "        sListItems[visibleCount].id = i;\n"
+            "        visibleCount++;\n"
+            "    }") != NULL
+       && strstr(optionMenu,
+            "    if (!IsItemVisible(tab, itemIndex))\n"
+            "        return FALSE;") != NULL,
+          "Option menu omits Battle Style and Battle UI entirely from the list in TCG mode");
 
     Check(strstr(gfxSfx,
             "bool8 UseGen4BattleUI(void)\n"
@@ -10048,7 +10063,7 @@ static void TestTcgOptionsIntegrationInHost(void)
        && CountSubstring(battleInterface, "if (gSaveblock3.challengeSettings.ballPrompt)\n") == 3,
           "Ball Prompt option also controls TCG quick-ball availability instead of being ignored");
 
-    Check(strstr(tcgMessage, "#define TCG_MSG_FAST_AUTO_HOLD_FRAMES 1") != NULL
+    Check(strstr(tcgMessage, "#define TCG_MSG_FAST_AUTO_HOLD_FRAMES 15") != NULL
        && strstr(tcgMessage,
             "static u16 TcgMessage_AutoHoldFrames(void)\n"
             "{\n"
@@ -10107,6 +10122,59 @@ static void TestTcgOptionsIntegrationInHost(void)
           "Quick Run runs before the TCG wild confirmation prompt (L+R+A/B), B->RUN focuses the RUN card in battle, and Run Prompt reuses the intro message hint before the always-asked wild confirmation");
 }
 
+static void TestTcgHandCardViewFixesInHost(void)
+{
+    char *party = ReadSourceFile("src/party_menu.c");
+    char *tcgText = ReadSourceFile("src/tcg_text.c");
+    char *tcgMessageHeader = ReadSourceFile("include/tcg_message.h");
+
+    Check(party != NULL && tcgText != NULL && tcgMessageHeader != NULL,
+          "TCG hand card view fix sources are readable by the host harness");
+    if (party == NULL || tcgText == NULL || tcgMessageHeader == NULL)
+        return;
+
+    Check(strstr(party,
+            "    u8 costWidths[3];\n"
+            "    u8 i;\n"
+            "\n"
+            "    // The cost windows were drawn with their actual packed width, which also\n"
+            "    // defines how their tile data is laid out.") != NULL
+       && strstr(party,
+            "    for (i = 0; i < 3; i++)\n"
+            "        costWidths[i] = gWindows[TCG_NEW_HAND_WIN_COST1 + i].window.width;") != NULL
+       && strstr(party,
+            "    TcgNewHand_ResetCardWindows();\n"
+            "    for (i = 0; i < 3; i++)\n"
+            "        gWindows[TCG_NEW_HAND_WIN_COST1 + i].window.width = costWidths[i];") != NULL,
+          "HandView lowering preserves packed cost-window widths so re-seating does not corrupt move rows");
+
+    Check(strstr(party,
+            "                sTcgHandNewTextSprites[i] = TcgNewHand_CreateTextSprite(\n"
+            "                    sTcgNewHandSlotX[i] + 16, sTcgNewHandSlotY[i] + 3);") != NULL
+       && strstr(party,
+            "    AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL_NARROWER, 0, 0,\n"
+            "        0, 0, colors, 0, code);\n"
+            "    AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL_NARROWER, 0, 12,\n"
+            "        0, 0, colors, 0, kind);") != NULL,
+          "Hand slot card code aligns with bench HP height and the kind line has extra separation");
+
+    Check(strstr(tcgText, "const u8 TCG_TEXT_HAND_MOVES[] = _(\"You can't use moves\\nfrom your hand!\");") != NULL
+       && strstr(tcgMessageHeader, "extern const u8 TCG_TEXT_HAND_MOVES[];") != NULL
+       && strstr(party,
+            "        if (sTcgNewCardFocusKind == 1)\n"
+            "        {\n"
+            "            // Moves are read-only in the hand viewer: only Send Out plays a\n"
+            "            // card from here, so move rows use the same refusal pattern as\n"
+            "            // the opposing side's moves in the battle card viewer.\n"
+            "            PlaySE(SE_FAILURE);\n"
+            "            if (sTcgNewCardMoveInfo)\n"
+            "                TcgNewHand_CloseMoveInfo();\n"
+            "            TcgNewHand_ShowCardMessage(TCG_TEXT_HAND_MOVES);\n"
+            "            return;\n"
+            "        }") != NULL,
+          "Pressing A on a hand-view move shows a hand-specific refusal message like opposing moves in battle");
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -10162,6 +10230,7 @@ int main(void)
     RUN_TEST(TestTcgChallengeIntegrationIsolationInHost);
     RUN_TEST(TestTcgBattleUiV2InHost);
     RUN_TEST(TestTcgOptionsIntegrationInHost);
+    RUN_TEST(TestTcgHandCardViewFixesInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

@@ -37,6 +37,12 @@ mano sobre batalla ni `sTcgHandNewView`.
   SELECT abre el resumen del Pokémon mostrado y al volver restaura la misma
   vista (foco, acción, movimiento, modo, Move Info).
 - Errores de uso se muestran en la franja inferior de la carta sin cerrarla.
+- Pulsar A sobre un movimiento en el card view de mano muestra el aviso
+  `TCG_TEXT_HAND_MOVES` ("You can't use moves from your hand!"), igual que el
+  aviso de movimientos rivales en batalla.
+- En las casillas de la mano, el código de carta queda alineado con el texto
+  de HP de las casillas de bench (`slotY + 3`) y la línea de tipo (`STAGE 1`,
+  `ITEM`, etc.) se imprime más separada (`y = 12`).
 - El dim del fondo es gradual por paletas (0..8 en pasos de 5 frames),
   excluyendo las paletas del card view (MSG, energía/costes, panel/acciones y
   paletas de arte/finger).

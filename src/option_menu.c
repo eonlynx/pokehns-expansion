@@ -581,22 +581,50 @@ static const struct OptionMenuItem *GetCurrentTabItems(void)
     return sTabs[sMenu->currentTab].items;
 }
 
+static bool8 IsItemVisible(u8 tab, u8 itemIndex)
+{
+    if (GameMode_IsTcg())
+    {
+        // Classic-only battle options do not apply to the TCG card battle UI,
+        // so omit them from the list entirely instead of showing a dead row.
+        if (tab == TAB_MAIN && itemIndex == ITEM_MAIN_BATTLESTYLE)
+            return FALSE;
+        if (tab == TAB_BATTLE && itemIndex == ITEM_BATTLE_NEW_BATTLEUI)
+            return FALSE;
+    }
+    return TRUE;
+}
+
+static u8 GetCurrentTabVisibleCount(void)
+{
+    const struct OptionMenuItem *items = GetCurrentTabItems();
+    u8 count = GetCurrentTabItemCount();
+    u8 visible = 0;
+
+    (void)items;
+    for (u8 i = 0; i < count; i++)
+    {
+        if (IsItemVisible(sMenu->currentTab, i))
+            visible++;
+    }
+    return visible;
+}
+
+static u8 GetCurrentItemIndex(u8 listIndex)
+{
+    if (listIndex >= GetCurrentTabVisibleCount())
+        return 0xFF;
+    return (u8)sListItems[listIndex].id;
+}
+
 // =============================================================================
 // Conditions
 // =============================================================================
 
 static bool8 CheckConditions(u8 tab, u8 itemIndex)
 {
-    if (GameMode_IsTcg())
-    {
-        // Classic-only battle options that have no meaning in the TCG card
-        // battle UI. The stored values are kept untouched so a classic save
-        // (MODE_BOTH) is unaffected when switching menus back.
-        if (tab == TAB_MAIN && itemIndex == ITEM_MAIN_BATTLESTYLE)
-            return FALSE;
-        if (tab == TAB_BATTLE && itemIndex == ITEM_BATTLE_NEW_BATTLEUI)
-            return FALSE;
-    }
+    if (!IsItemVisible(tab, itemIndex))
+        return FALSE;
     if (tab == TAB_BATTLE && itemIndex == ITEM_BATTLE_LR_RUN)
     {
         u8 runType = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_RUN_TYPE);
@@ -779,19 +807,23 @@ static void InitListMenu(void)
     struct ListMenuTemplate template;
     const struct OptionMenuItem *items = GetCurrentTabItems();
     u8 count = GetCurrentTabItemCount();
+    u8 visibleCount = 0;
 
     for (u8 i = 0; i < count; i++)
     {
-        sListItems[i].name = items[i].name;
-        sListItems[i].id = i;
+        if (!IsItemVisible(sMenu->currentTab, i))
+            continue;
+        sListItems[visibleCount].name = items[i].name;
+        sListItems[visibleCount].id = i;
+        visibleCount++;
     }
 
     memset(&template, 0, sizeof(template));
     template.items = sListItems;
     template.moveCursorFunc = OptionMenu_MoveCursorFunc;
     template.itemPrintFunc = OptionMenu_ItemPrintFunc;
-    template.totalItems = count;
-    template.maxShowed = (count < ITEMS_VISIBLE) ? count : ITEMS_VISIBLE;
+    template.totalItems = visibleCount;
+    template.maxShowed = (visibleCount < ITEMS_VISIBLE) ? visibleCount : ITEMS_VISIBLE;
     template.windowId = WIN_OPTIONS;
     template.header_X = 0;
     template.item_X = 8;
@@ -812,11 +844,11 @@ static void InitListMenu(void)
 
     HighlightRow();
 
-    if (count > ITEMS_VISIBLE)
+    if (visibleCount > ITEMS_VISIBLE)
     {
         sMenu->arrowTaskId = AddScrollIndicatorArrowPairParameterized(
             SCROLL_ARROW_UP, 240 / 2, 20, 110,
-            count - ITEMS_VISIBLE,
+            visibleCount - ITEMS_VISIBLE,
             110, 110,
             &sMenu->scrollOffset[sMenu->currentTab]);
     }
@@ -867,12 +899,14 @@ static void DrawDescription(void)
     const u8 color[3] = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_OPTIONS_GRAY_FG, TEXT_COLOR_OPTIONS_GRAY_SHADOW };
     u16 scrollOffset, selectedRow;
     ListMenuGetScrollAndRow(sMenu->listTaskId, &scrollOffset, &selectedRow);
-    u8 itemIndex = scrollOffset + selectedRow;
+    u8 listIndex = scrollOffset + selectedRow;
+    u8 itemIndex = GetCurrentItemIndex(listIndex);
 
     FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(1));
 
     const struct OptionMenuItem *items = GetCurrentTabItems();
-    if (itemIndex < GetCurrentTabItemCount() && items[itemIndex].descriptions != NULL)
+    if (itemIndex != 0xFF && itemIndex < GetCurrentTabItemCount()
+     && items[itemIndex].descriptions != NULL)
     {
         u8 sel = *GetSelectionPtr(sMenu->currentTab, itemIndex);
         u8 descIndex = sel;
@@ -948,10 +982,11 @@ static void ProcessLeftRight(void)
 {
     u16 scrollOffset, selectedRow;
     ListMenuGetScrollAndRow(sMenu->listTaskId, &scrollOffset, &selectedRow);
-    u8 itemIndex = scrollOffset + selectedRow;
+    u8 listIndex = scrollOffset + selectedRow;
+    u8 itemIndex = GetCurrentItemIndex(listIndex);
 
     const struct OptionMenuItem *items = GetCurrentTabItems();
-    if (itemIndex >= GetCurrentTabItemCount())
+    if (itemIndex == 0xFF || itemIndex >= GetCurrentTabItemCount())
         return;
     if (!CheckConditions(sMenu->currentTab, itemIndex))
         return;

@@ -9317,7 +9317,7 @@ static void TcgNewHand_PrintSlotText(u8 spriteId, u16 cardId,
     TcgFormatCardCode(cardId, code);
     AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL_NARROWER, 0, 0,
         0, 0, colors, 0, code);
-    AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL_NARROWER, 0, 8,
+    AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL_NARROWER, 0, 12,
         0, 0, colors, 0, kind);
 }
 
@@ -9478,7 +9478,7 @@ static void TcgNewHand_Create(void)
             {
                 sTcgHandNewIconSprites[i] = TcgNewHand_CreateIcon(i, cardId, info);
                 sTcgHandNewTextSprites[i] = TcgNewHand_CreateTextSprite(
-                    sTcgNewHandSlotX[i] + 16, sTcgNewHandSlotY[i] + 4);
+                    sTcgNewHandSlotX[i] + 16, sTcgNewHandSlotY[i] + 3);
                 TcgNewHand_PrintSlotText(sTcgHandNewTextSprites[i], cardId, info);
             }
         }
@@ -9683,7 +9683,16 @@ static void TcgNewHand_ReseatCardNormalLayout(void)
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
     struct TcgCardRowData rows[3];
     u8 rowCount = TcgCardView_BuildRows(cardId, rows);
+    u8 costWidths[3];
     u8 i;
+
+    // The cost windows were drawn with their actual packed width, which also
+    // defines how their tile data is laid out. ResetCardWindows restores the
+    // template width for future draws, but re-seating the existing raised
+    // tiles must keep the real widths or PutWindowTilemap would read extra
+    // columns past each cost row and corrupt the move text underneath.
+    for (i = 0; i < 3; i++)
+        costWidths[i] = gWindows[TCG_NEW_HAND_WIN_COST1 + i].window.width;
 
     // The raised tile data is still valid: clear the old raised cells and
     // re-seat the same windows one row lower instead of redrawing all card
@@ -9698,6 +9707,8 @@ static void TcgNewHand_ReseatCardNormalLayout(void)
         ClearWindowTilemap(TCG_NEW_HAND_WIN_ACTION1 + i);
     }
     TcgNewHand_ResetCardWindows();
+    for (i = 0; i < 3; i++)
+        gWindows[TCG_NEW_HAND_WIN_COST1 + i].window.width = costWidths[i];
     if (rowCount == 2)
     {
         gWindows[TCG_NEW_HAND_WIN_COST1].window.tilemapTop = 11;
@@ -10359,7 +10370,16 @@ static void TcgNewHand_HandleCardInput(u8 taskId)
     if (JOY_NEW(A_BUTTON))
     {
         if (sTcgNewCardFocusKind == 1)
+        {
+            // Moves are read-only in the hand viewer: only Send Out plays a
+            // card from here, so move rows use the same refusal pattern as
+            // the opposing side's moves in the battle card viewer.
+            PlaySE(SE_FAILURE);
+            if (sTcgNewCardMoveInfo)
+                TcgNewHand_CloseMoveInfo();
+            TcgNewHand_ShowCardMessage(TCG_TEXT_HAND_MOVES);
             return;
+        }
         if (sTcgNewCardAction == 0)
         {
             TcgNewHand_TrySendOut(taskId, handIndex);
