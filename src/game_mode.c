@@ -5,27 +5,17 @@
 #include "tcg.h"
 #endif
 
+#if GAME_MODE_BOTH_ACTIVE
 bool8 GameMode_IsTcg(void)
 {
-#if GAME_MODE_SUPPORT == MODE_TCG_ONLY
-    return TRUE;
-#elif GAME_MODE_SUPPORT == MODE_CLASSIC_ONLY
-    return FALSE;
-#else
     return Tcg_IsModeEnabled();
-#endif
 }
 
 bool8 GameMode_IsClassic(void)
 {
-#if GAME_MODE_SUPPORT == MODE_CLASSIC_ONLY
-    return TRUE;
-#elif GAME_MODE_SUPPORT == MODE_TCG_ONLY
-    return FALSE;
-#else
     return !Tcg_IsModeEnabled();
-#endif
 }
+#endif
 
 bool8 GameMode_HasBoth(void)
 {

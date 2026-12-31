@@ -4261,7 +4261,7 @@ static void Cmd_getexp(void)
     u8 *expMonId = &gBattleStruct->expGetterMonId;
     u32 currLvl;
 
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg())
     {
         // TCG cards never gain RPG experience (Safari included while TCG mode
         // is enabled so it cannot write into the empty overworld party).
@@ -11292,7 +11292,7 @@ static void Cmd_givecaughtmon(void)
 {
     CMD_ARGS(const u8 *passInstr);
 
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg())
     {
         // TCG Pocket stores captured cards in the collection, never in
         // gPlayerParty or the RPG PC boxes. Handle the capture before the
@@ -11522,7 +11522,7 @@ static void Cmd_trysetcaughtmondexflags(void)
     struct Pokemon *caughtMon = GetBattlerMon(GetCatchingBattler());
     u32 species = GetMonData(caughtMon, MON_DATA_SPECIES);
     u32 personality = GetMonData(caughtMon, MON_DATA_PERSONALITY);
-    bool8 tcgCapture = ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled());
+    bool8 tcgCapture = ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg());
 
     if (GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_CAUGHT))
     {
@@ -11563,7 +11563,7 @@ static void Cmd_displaydexinfo(void)
         {
             // The Pokedex entry page needs the battle heap headroom that the
             // TCG message queue occupies; release it for the full-screen view.
-            if (Tcg_IsModeEnabled())
+            if (GameMode_IsTcg())
                 TcgMessage_SuspendForFullScreenView();
             // The capture Pokedex page and the short post-Pokedex capture
             // message use the classic presentation: stop the TCG VBlank

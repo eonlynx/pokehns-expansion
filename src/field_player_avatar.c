@@ -1670,7 +1670,7 @@ bool8 PartyHasMonWithSurf(void)
 
     if (!TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
     {
-        if (Tcg_IsModeEnabled() && CheckBagHasItem(ITEM_HM03, 1))
+        if (GameMode_IsTcg() && CheckBagHasItem(ITEM_HM03, 1))
             return TRUE;
         for (i = 0; i < PARTY_SIZE; i++)
         {

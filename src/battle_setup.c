@@ -582,7 +582,7 @@ void BattleSetup_StartScriptedDoubleWildBattle(void)
 {
     LockPlayerFieldControls();
     gMain.savedCallback = CB2_EndScriptedWildBattle;
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         // TCG Pocket is strictly 1v1. Scripted "double" encounters run as a
         // normal single wild battle using the first opponent slot.
@@ -1591,7 +1591,7 @@ void ClearTrainerFlag(u16 trainerId)
 
 void BattleSetup_StartTrainerBattle(void)
 {
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         // TCG Pocket is strictly 1v1 even when scripts approach with two
         // trainers or an in-game partner; the vanilla flags stay untouched
@@ -1618,7 +1618,7 @@ void BattleSetup_StartTrainerBattle(void)
         }
     }
 
-    if (!Tcg_IsModeEnabled()
+    if (!GameMode_IsTcg()
      && GetTrainerBattleMode() == TRAINER_BATTLE_EARLY_RIVAL
      && GetRivalBattleFlags() & RIVAL_BATTLE_TUTORIAL)
         gBattleTypeFlags |= BATTLE_TYPE_FIRST_BATTLE;
@@ -1656,13 +1656,13 @@ void BattleSetup_StartTrainerBattle(void)
 
         SetHillTrainerFlag();
     }
-    else if (!Tcg_IsModeEnabled()
+    else if (!GameMode_IsTcg()
           && GetTrainerBattleType(TRAINER_BATTLE_PARAM.opponentA) == TRAINER_BATTLE_TYPE_DOUBLES)
     {
         gBattleTypeFlags |= BATTLE_TYPE_DOUBLE;
     }
 
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
         TcgBattle_NormalizeFormat();
 
     sNoOfPossibleTrainerRetScripts = gNoOfApproachingTrainers;
@@ -1823,7 +1823,7 @@ void BattleSetup_StartRematchBattle(void)
 {
     // TCG Pocket is strictly 1v1, including gym-leader rematches.
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
         TcgBattle_NormalizeFormat();
     gMain.savedCallback = CB2_EndRematchBattle;
     DoTrainerBattle();

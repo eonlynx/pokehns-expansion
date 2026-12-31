@@ -113,7 +113,7 @@ const struct Song *GetSong(int songID, bool32 gbsEnabled)
 {
     if (gbsEnabled)
     {
-        const struct GBSSongItem *table = Tcg_IsModeEnabled() ? gTcgGBSSongTable : gGBSSongTable;
+        const struct GBSSongItem *table = GameMode_IsTcg() ? gTcgGBSSongTable : gGBSSongTable;
         int i;
 
         for (i = 0; table[i].songID != 0xFFFFFFFF; i++)

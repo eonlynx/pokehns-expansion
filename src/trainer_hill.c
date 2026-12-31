@@ -1333,7 +1333,7 @@ static u16 GetPrizeItemId(void)
 #endif
 
 #if IS_HNS
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         u16 mappedItem = TcgSource_GetTrainerHillPrizeItem((u8)prizeListSetId, i, (u8)id);
         if (mappedItem != ITEM_NONE)

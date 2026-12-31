@@ -657,7 +657,7 @@ u32 ScriptGiveMon(u16 species, u8 level, enum Item item)
     struct Pokemon mon;
     u8 heldItem[2];
 
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
 #if RANDOMIZER_AVAILABLE
         if (!FlagGet(FLAG_SYS_POKEMON_GET))

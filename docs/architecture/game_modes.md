@@ -40,6 +40,15 @@ make hns GAME_MODE_SUPPORT=MODE_CLASSIC_ONLY
 directorio de objetos distinto por modo para evitar mezclar objetos compilados
 con macros diferentes.
 
+## Estado de migración
+
+- Creada la infraestructura `GAME_MODE_SUPPORT` y `GameMode_Is*`.
+- Migradas las llamadas de runtime `Tcg_IsModeEnabled()` de los módulos de
+  juego a `GameMode_IsTcg()`; `Tcg_IsModeEnabled()` queda en `src/tcg_save.c`
+  como lectura del save y la implementación de `MODE_BOTH` de `game_mode.c`.
+- Siguiente paso: aislar por archivo/bloque con `GAME_MODE_HAS_TCG` y
+  `GAME_MODE_HAS_CLASSIC`, y excluir fuentes TCG en `MODE_CLASSIC_ONLY`.
+
 ## Qué significa cada modo
 
 | Modo | TCG (`src/tcg*`) | Clásico | Save |

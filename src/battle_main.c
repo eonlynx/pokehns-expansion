@@ -559,14 +559,14 @@ void CB2_InitBattle(void)
     // enabled, link and recorded battles fail closed back to the field so
     // their vanilla party/RPG protocol cannot corrupt card state. Vanilla
     // modes leave this path untouched.
-    if (Tcg_IsModeEnabled()
+    if (GameMode_IsTcg()
      && (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_RECORDED)))
     {
         SetMainCallback2(CB2_ReturnToField);
         return;
     }
 
-    if (Tcg_IsModeEnabled()
+    if (GameMode_IsTcg()
      && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)
      && !Tcg_CurrentDeckIsValid())
     {
@@ -578,7 +578,7 @@ void CB2_InitBattle(void)
         return;
     }
 
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         if (!(gBattleTypeFlags & BATTLE_TYPE_RECORDED))
         {
@@ -604,10 +604,10 @@ void CB2_InitBattle(void)
     AllocateMonSpritesGfx();
     RecordedBattle_ClearFrontierPassFlag();
 
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
         TcgBattle_ResetAllRuntimeState();
     TCG_LOG("[TCG-BOOT] initBattle flags=%08X modes=%d heap=%d",
-            gBattleTypeFlags, Tcg_IsModeEnabled(), gBattleTypeFlags & BATTLE_TYPE_TCG);
+            gBattleTypeFlags, GameMode_IsTcg(), gBattleTypeFlags & BATTLE_TYPE_TCG);
 
 #if T_SHOULD_RUN_MOVE_ANIM
     gLoadFail = FALSE;
@@ -735,7 +735,7 @@ static void CB2_InitBattleInternal(void)
             SetWildMonHeldItem();
             CalculateEnemyPartyCount();
 
-            if (!Tcg_IsModeEnabled()
+            if (!GameMode_IsTcg()
              && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror
              && (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE)))
             {
@@ -3011,7 +3011,7 @@ u32 GetBattleWindowTemplatePixelWidth(u32 windowsType, u32 tableId)
     // BattleInitBgsAndWindows patches these two windows for TCG: B_WIN_PP is
     // widened to 8 tiles for card info and B_WIN_PP_REMAINING is removed.
     if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
-     || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)))
+     || (GameMode_IsTcg() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)))
     {
         if (tableId == B_WIN_PP)
             return 8 * TILE_WIDTH;
@@ -3535,7 +3535,7 @@ static void BattleStartClearSetData(void)
     if (gBattleStruct->safariCatchFactor == 0)
         gBattleStruct->safariCatchFactor = 1;
     gBattleStruct->safariEscapeFactor = 3;
-    if (Tcg_IsModeEnabled() && (gBattleTypeFlags & BATTLE_TYPE_SAFARI))
+    if (GameMode_IsTcg() && (gBattleTypeFlags & BATTLE_TYPE_SAFARI))
     {
         // Safari keeps the vanilla controller/menu/AI, but the wild mon was
         // already converted to the same TCG card a regular wild encounter
@@ -6436,7 +6436,7 @@ static void HandleEndTurn_FinishBattle(void)
                 CalculateMonStats(&gPlayerParty[i]);
         }
 
-        if (!Tcg_IsModeEnabled()
+        if (!GameMode_IsTcg()
          && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror
          && !gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror_Thief
          && (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE)))

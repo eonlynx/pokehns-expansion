@@ -3741,7 +3741,7 @@ void CalculateMonStats(struct Pokemon *mon)
 {
     // TCG cards carry fixed card HP and must never be projected through the
     // level-based RPG stat formula. Vanilla battles keep the original path.
-    if (Tcg_IsModeEnabled() && TcgMon_IsCardMon(mon))
+    if (GameMode_IsTcg() && TcgMon_IsCardMon(mon))
         return;
 
     s32 oldMaxHP = GetMonData(mon, MON_DATA_MAX_HP);
@@ -3829,7 +3829,7 @@ void BoxMonToMon(const struct BoxPokemon *src, struct Pokemon *dest)
 {
     u32 value = 0;
 
-    if (Tcg_IsModeEnabled() && TcgMon_ProjectBoxMon(src, dest))
+    if (GameMode_IsTcg() && TcgMon_ProjectBoxMon(src, dest))
         return;
 
     dest->box = *src;
@@ -5997,7 +5997,7 @@ void PokemonToBattleMon(struct Pokemon *src, struct BattlePokemon *dst)
     dst->types[2] = TYPE_MYSTERY;
     dst->isShiny = IsMonShiny(src);
     dst->ability = GetAbilityBySpecies(dst->species, dst->abilityNum);
-    if (Tcg_IsModeEnabled() && TcgMon_IsCardMon(src))
+    if (GameMode_IsTcg() && TcgMon_IsCardMon(src))
     {
         dst->ability = ABILITY_NONE;
         dst->item = ITEM_NONE;
@@ -9405,7 +9405,7 @@ bool32 TryBoxMonFormChange(struct BoxPokemon *boxMon, enum FormChanges method)
 
 u16 SanitizeSpeciesId(u16 species)
 {
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
         species &= 0x3FFF; // TCG card/icon paths may carry female/egg icon flags
 
     assertf(species <= NUM_SPECIES, "invalid species: %d", species)
@@ -9741,7 +9741,7 @@ u32 GiveScriptedMonToPlayer(struct Pokemon *mon, u8 slot)
     u32 sentToPc;
     u32 i = 0;
 
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         u16 species = GetMonData(mon, MON_DATA_SPECIES);
         u16 cardId = GetCardIdFromSpecies(species);

@@ -200,7 +200,7 @@ static void SetRandomPalacePrize(void)
     u16 item = table[index];
 
 #if IS_HNS
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         u16 mappedItem = TcgSource_GetPalacePrizeItem(isLate, index);
         if (mappedItem != ITEM_NONE)

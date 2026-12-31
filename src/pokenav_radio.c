@@ -1454,7 +1454,7 @@ void Special_BuenaRollReward(void)
         {
             u16 item = sBuenaRewardTable[i].item;
 #if IS_HNS
-            if (Tcg_IsModeEnabled())
+            if (GameMode_IsTcg())
             {
                 u16 mappedItem = TcgSource_GetRadioRewardItem(i);
                 if (mappedItem != ITEM_NONE)

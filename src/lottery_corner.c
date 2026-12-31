@@ -106,7 +106,7 @@ void PickLotteryCornerTicket(void)
         u8 prizeIndex = gSpecialVar_0x8004 - 1;
         gSpecialVar_0x8005 = sLotteryPrizes[prizeIndex];
 #if IS_HNS
-        if (Tcg_IsModeEnabled())
+        if (GameMode_IsTcg())
         {
             u16 mappedItem = TcgSource_GetLotteryPrizeItem(prizeIndex);
             if (mappedItem != ITEM_NONE)

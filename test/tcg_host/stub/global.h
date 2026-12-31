@@ -17,6 +17,21 @@ typedef bool bool8;
 typedef uint16_t bool16;
 typedef uint32_t bool32;
 
+#include "config/game_mode.h"
+
+bool8 Tcg_IsModeEnabled(void);
+
+#if GAME_MODE_SUPPORT == MODE_TCG_ONLY
+static inline bool8 GameMode_IsTcg(void) { return TRUE; }
+static inline bool8 GameMode_IsClassic(void) { return FALSE; }
+#elif GAME_MODE_SUPPORT == MODE_CLASSIC_ONLY
+static inline bool8 GameMode_IsTcg(void) { return FALSE; }
+static inline bool8 GameMode_IsClassic(void) { return TRUE; }
+#else
+static inline bool8 GameMode_IsTcg(void) { return Tcg_IsModeEnabled(); }
+static inline bool8 GameMode_IsClassic(void) { return !Tcg_IsModeEnabled(); }
+#endif
+
 #define EWRAM_DATA
 #define COMMON_DATA
 #define ALIGNED(x)

@@ -786,7 +786,7 @@ static void InitPartyMenu(u8 menuType, u8 layout, u8 partyAction, bool8 keepCurs
 
     // Isolation guard: vanilla/HnS menus never inherit a TCG hand view or
     // backed-up field party when the runtime mode selector is off.
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         RestoreTcgFieldFromPartyMenu();
 
     ResetPartyMenu();
@@ -915,7 +915,7 @@ static bool8 ShowPartyMenu(void)
         break;
     case 4:
         FreeAllSpritePalettes();
-        if (Tcg_IsModeEnabled())
+        if (GameMode_IsTcg())
             TcgCardIcon_Reset();
         gMain.state++;
         break;
@@ -1070,7 +1070,7 @@ static bool8 ReloadPartyMenu(void)
         break;
     case 4:
         FreeAllSpritePalettes();
-        if (Tcg_IsModeEnabled())
+        if (GameMode_IsTcg())
             TcgCardIcon_Reset();
         gMain.state++;
         break;
@@ -1192,7 +1192,7 @@ static void SyncTcgHandToPartyMenu(void)
 {
     u8 i;
 
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
     {
         RestoreTcgFieldFromPartyMenu();
         return;
@@ -1409,7 +1409,7 @@ static void PartyPaletteBufferCopy(u8 palNum)
 
 static void FreePartyPointers(void)
 {
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         TcgCardIcon_FreeSharedItemPalette();
         TcgCardIcon_FreeHandItemPalettes();
@@ -8216,7 +8216,7 @@ void OpenPartyMenuInBattle(u8 partyAction)
 // browsing the hand never destroys the Pokemon currently in play.
 void OpenHandPartyMenuInBattle(void)
 {
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
     {
         OpenPartyMenuInBattle(PARTY_ACTION_CHOOSE_MON);
         return;
@@ -9752,7 +9752,7 @@ static void TcgNewHand_VBlankUpdate(void)
      && !sTcgNewCardRaise.commitPending)
         return;
     vofs = TcgCardRaise_ResolveVOFS(&sTcgNewCardRaise, 0);
-    if (Tcg_IsModeEnabled() && sTcgNewCardOpen && sTcgNewCardRaise.committedUp)
+    if (GameMode_IsTcg() && sTcgNewCardOpen && sTcgNewCardRaise.committedUp)
     {
         s16 exposed = TCG_CARD_RAISE_PX - sTcgNewCardRaise.committedAnim;
 

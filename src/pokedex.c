@@ -170,7 +170,7 @@ static bool32 PlayerOwnsSpeciesCard(u16 dexNum)
     u16 species;
     u16 cardId;
 
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return FALSE;
     species = NationalPokedexNumToSpecies(dexNum);
     if (species == SPECIES_NONE)
@@ -1641,7 +1641,7 @@ void CB2_OpenPokedex(void)
         sPokedexView = AllocZeroed(sizeof(struct PokedexView));
         ResetPokedexView(sPokedexView);
         CreateTask(Task_OpenPokedexMainPage, 0);
-        if (Tcg_IsModeEnabled())
+        if (GameMode_IsTcg())
             SyncTcgPokedexFlags();
         sPokedexView->dexMode = gSaveBlock2Ptr->pokedex.mode;
         if (!IsNationalPokedexEnabled())

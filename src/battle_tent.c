@@ -153,7 +153,7 @@ static void SetRandomVerdanturfTentPrize(void)
     u8 index = Random() % ARRAY_COUNT(sVerdanturfTentRewards);
     u16 item = sVerdanturfTentRewards[index];
 #if IS_HNS
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         u16 mappedItem = TcgSource_GetTentPrizeItem(0, index);
         if (mappedItem != ITEM_NONE)
@@ -214,7 +214,7 @@ static void SetRandomFallarborTentPrize(void)
     u8 index = Random() % ARRAY_COUNT(sFallarborTentRewards);
     u16 item = sFallarborTentRewards[index];
 #if IS_HNS
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         u16 mappedItem = TcgSource_GetTentPrizeItem(1, index);
         if (mappedItem != ITEM_NONE)
@@ -280,7 +280,7 @@ static void SetRandomSlateportTentPrize(void)
     u8 index = Random() % ARRAY_COUNT(sSlateportTentRewards);
     u16 item = sSlateportTentRewards[index];
 #if IS_HNS
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         u16 mappedItem = TcgSource_GetTentPrizeItem(2, index);
         if (mappedItem != ITEM_NONE)

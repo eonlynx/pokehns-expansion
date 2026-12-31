@@ -26,6 +26,7 @@
 #include "constants/moves.h"
 #include "constants/tcg_cards.h"
 #include "config/save.h"
+#include "game_mode.h"
 
 // Prevent cross-jump optimization.
 #define BLOCK_CROSS_JUMP asm("");

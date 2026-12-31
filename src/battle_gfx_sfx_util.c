@@ -855,7 +855,7 @@ void BattleLoadAllHealthBoxesGfxAtOnce(void)
     struct SpritePalette palettes[2];
     struct CompressedSpriteSheet sheet;
     bool32 tcgBattle = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0
-        || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI));
+        || (GameMode_IsTcg() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI));
 
     GetHealthBoxHealthBarPalettes(palettes);
     LoadSpritePalette(&palettes[0]);
@@ -899,7 +899,7 @@ bool8 BattleLoadAllHealthBoxesGfx(u8 state)
 {
     bool8 retVal = FALSE;
     bool32 tcgBattle = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0
-        || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI));
+        || (GameMode_IsTcg() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI));
     struct CompressedSpriteSheet sheet;
     struct CompressedSpriteSheet doublesSheets[2];
     struct SpritePalette palettes[2];
@@ -993,7 +993,7 @@ bool8 BattleLoadAllHealthBoxesGfx(u8 state)
             if (state == 2)
             {
                 if ((gBattleTypeFlags & BATTLE_TYPE_SAFARI)
-                 && ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))
+                 && ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg()))
                 {
                     sheet = GetSafariHealthbox();
                     LoadCompressedSpriteSheet(&sheet);

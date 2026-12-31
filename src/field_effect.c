@@ -1178,7 +1178,7 @@ bool8 FldEff_PokecenterHeal(void)
     // TCG battles do not keep a conventional RPG party in the player slots.
     // The healing machine still shows six Poké Balls; a zero count would also
     // overrun the ball coordinate table and crash.
-    if (Tcg_IsModeEnabled() && nPokemon == 0)
+    if (GameMode_IsTcg() && nPokemon == 0)
         nPokemon = PARTY_SIZE;
     task = &gTasks[CreateTask(Task_PokecenterHeal, 0xff)];
     task->tNumMons = nPokemon;
@@ -1236,7 +1236,7 @@ bool8 FldEff_HallOfFameRecord(void)
     struct Task *task;
 
     nPokemon = CalculatePlayerPartyCount();
-    if (Tcg_IsModeEnabled() && nPokemon == 0)
+    if (GameMode_IsTcg() && nPokemon == 0)
         nPokemon = PARTY_SIZE;
     task = &gTasks[CreateTask(Task_HallOfFameRecord, 0xff)];
     task->tNumMons = nPokemon;

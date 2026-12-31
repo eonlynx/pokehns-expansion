@@ -1744,7 +1744,7 @@ static void ItemUseOnFieldCB_TownMap(u8 taskId)
 
 void ItemUseOutOfBattle_TownMap(u8 taskId)
 {
-    if (Tcg_IsModeEnabled()
+    if (GameMode_IsTcg()
      && Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType)
      && FlagGet(FLAG_BADGE03_GET)
      && CheckBagHasItem(ITEM_HM02, 1))

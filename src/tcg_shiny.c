@@ -336,7 +336,7 @@ bool8 TcgShiny_IsCardShiny(u16 cardId)
     struct TcgSaveData *save;
     u8 mode;
 
-    if (!Tcg_IsModeEnabled() || !TcgShiny_IsPoolCard(cardId))
+    if (!GameMode_IsTcg() || !TcgShiny_IsPoolCard(cardId))
         return FALSE;
 
     save = TcgShiny_ValidSave();

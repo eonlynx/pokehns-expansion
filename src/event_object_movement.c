@@ -2497,7 +2497,7 @@ bool8 GetFollowerInfo(u32 *species, bool32 *shiny, bool32 *female)
 {
     struct Pokemon *mon = GetFirstLiveMon();
 
-    if (mon != NULL || !Tcg_IsModeEnabled())
+    if (mon != NULL || !GameMode_IsTcg())
         return GetMonInfo(mon, species, shiny, female);
 
     // TCG mode never keeps a live RPG party. Fall back to the starter saved
@@ -2756,7 +2756,7 @@ void GetFollowerAction(struct ScriptContext *ctx) // Essentially a big switch fo
     };
     u32 i, j;
     bool32 pickedCondition = FALSE;
-    if (mon == NULL && Tcg_IsModeEnabled() && GetTcgFollowerMon(&tcgMon))
+    if (mon == NULL && GameMode_IsTcg() && GetTcgFollowerMon(&tcgMon))
         mon = &tcgMon;
     if (mon == NULL) // failsafe
     {
@@ -8153,7 +8153,7 @@ static void ObjectEventSetPokeballGfx(struct ObjectEvent *objEvent)
         struct Pokemon *mon = GetFirstLiveMon();
         if (mon)
             ball = GetMonData(mon, MON_DATA_POKEBALL);
-        else if (Tcg_IsModeEnabled() && GetTcgFollowerSpecies() != SPECIES_NONE)
+        else if (GameMode_IsTcg() && GetTcgFollowerSpecies() != SPECIES_NONE)
             ball = BALL_POKE;
     }
 

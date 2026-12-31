@@ -94,7 +94,7 @@ static EWRAM_DATA u8 sItemStorageCardDescBuf[TCG_CARD_DESC_BUFFER_SIZE];
 static const u8 *ItemStorage_GetDescription(enum Item itemId)
 {
 #if IS_HNS
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         u16 cardId = Tcg_GetCardIdForItemDisplay(itemId);
         const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
@@ -392,7 +392,7 @@ void NewGameInitPCItems(void)
             break;
         itemId = sNewGamePCItems[i][0];
 #if IS_HNS
-        if (Tcg_IsModeEnabled())
+        if (GameMode_IsTcg())
         {
             u16 mappedItem = TcgSource_GetStartPCItem(i);
             if (mappedItem != ITEM_NONE)
@@ -998,7 +998,7 @@ static void ItemStorage_Free(void)
     for (i = 0; i < ITEMPC_WIN_COUNT; i++)
         ItemStorage_RemoveWindow(i);
 #if IS_HNS
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
         TcgCardIcon_FreeSharedItemPalette();
 #endif
     Free(sItemStorageMenu);
@@ -1147,7 +1147,7 @@ static void ItemStorage_DrawItemIcon(enum Item itemId)
     if (*spriteIdLoc == SPRITE_NONE)
     {
 #if IS_HNS
-        if (Tcg_IsModeEnabled())
+        if (GameMode_IsTcg())
         {
             u16 cardId = Tcg_GetCardIdForItemDisplay(itemId);
 

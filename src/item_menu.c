@@ -74,7 +74,7 @@
 
 static u8 DefaultBagPocketForGame(void)
 {
-    return Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS;
+    return GameMode_IsTcg() ? POCKET_BINDER_GRASS : POCKET_ITEMS;
 }
 
 static u8 CombinedBagSlotForPocket(u8 pocketId)
@@ -846,7 +846,7 @@ void QuizLadyOpenBagMenu(void)
 
 void GoToBagMenu(u8 location, u8 pocket, MainCallback exitCallback)
 {
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
         SyncTcgPokedexFlags();
 
     gBagMenu = AllocZeroed(sizeof(*gBagMenu));
@@ -1054,7 +1054,7 @@ static bool8 LoadBagMenu_Graphics(void)
         if (FreeTempTileDataBuffersIfPossible() != TRUE)
         {
             DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);
-            if (Tcg_IsModeEnabled())
+            if (GameMode_IsTcg())
                 PatchBagPocketHeaderTilemap();
             gBagMenu->graphicsLoadState++;
         }
@@ -1064,7 +1064,7 @@ static bool8 LoadBagMenu_Graphics(void)
             LoadPalette(gBagScreenFemale_Pal, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
         else
             LoadPalette(gBagScreenMale_Pal, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
-        if (Tcg_IsModeEnabled())
+        if (GameMode_IsTcg())
             LoadPalette(sTcgBadgeShadowPalette, BG_PLTT_ID(1) + TCG_BADGE_SHADOW_RED,
                 sizeof(sTcgBadgeShadowPalette));
         LoadBagPocketHeaderPalette(gBagPosition.pocket);
@@ -1242,7 +1242,7 @@ static void BagMenu_MoveCursorCallback(s32 itemIndex, bool8 onInit, struct ListM
 
 static bool8 IsTcgPcBinderCardList(void)
 {
-    return Tcg_IsModeEnabled()
+    return GameMode_IsTcg()
         && gBagPosition.location == ITEMMENULOCATION_PCBOX
         && IsBinderBagPocket(gBagPosition.pocket)
         && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS;
@@ -1473,7 +1473,7 @@ static void Task_CloseBagMenu(u8 taskId)
     {
         // TCG deck PC adds cards directly from the binder SELECT flow; do
         // not let the legacy bag-return path add the last viewed card.
-        if (Tcg_IsModeEnabled() && gBagPosition.location == ITEMMENULOCATION_PCBOX)
+        if (GameMode_IsTcg() && gBagPosition.location == ITEMMENULOCATION_PCBOX)
             gSpecialVar_ItemId = ITEM_NONE;
         DestroyListMenuTask(tListTaskId, &gBagPosition.scrollPosition[gBagPosition.pocket], &gBagPosition.cursorPosition[gBagPosition.pocket]);
 
@@ -1609,7 +1609,7 @@ static void Task_BagMenu_HandleInput(u8 taskId)
 
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE && !gPaletteFade.active)
     {
-        if (!gBagMenu->pocketSwitchDisabled && Tcg_IsModeEnabled())
+        if (!gBagMenu->pocketSwitchDisabled && GameMode_IsTcg())
         {
             if (JOY_NEW(L_BUTTON))
             {
@@ -1734,7 +1734,7 @@ static u8 GetSwitchBagPocketDirection(void)
 
     if (gBagMenu->pocketSwitchDisabled)
         return SWITCH_POCKET_NONE;
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         LRKeys = GetLRKeysPressed();
     if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)
     {
@@ -1751,7 +1751,7 @@ static u8 GetSwitchBagPocketDirection(void)
 
 static void ChangeBagPocketId(u8 *bagPocketId, s8 deltaBagPocketId)
 {
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         s16 slot = CombinedBagSlotForPocket(*bagPocketId) + deltaBagPocketId;
 
@@ -1949,7 +1949,7 @@ static void DrawPocketIndicators(u8 pocketId)
     u8 i;
     u16 tile;
 
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         // The single-line BINDER/BAG button hint takes over the old row-3
         // indicator strip. Dots move above the item preview cell as four
@@ -2119,7 +2119,7 @@ static void OpenContextMenu(u8 taskId)
     {
     case ITEMMENULOCATION_BATTLE:
     case ITEMMENULOCATION_WALLY:
-        if (Tcg_IsModeEnabled()
+        if (GameMode_IsTcg()
          && (gBagPosition.pocket == POCKET_MEDICINE
           || gBagPosition.pocket == POCKET_BERRIES
           || gBagPosition.pocket == POCKET_TM_HM))
@@ -2199,7 +2199,7 @@ static void OpenContextMenu(u8 taskId)
         }
         else
         {
-            if (Tcg_IsModeEnabled())
+            if (GameMode_IsTcg())
             {
                 switch (gBagPosition.pocket)
                 {
@@ -2717,7 +2717,7 @@ static void ItemMenu_Give(u8 taskId)
 
 static void PrintThereIsNoPokemon(u8 taskId)
 {
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
         DisplayDadsAdviceCannotUseItemMessage(taskId, FALSE);
     else
         DisplayItemMessage(taskId, FONT_NORMAL, gText_NoPokemon, HandleErrorMessage);
@@ -3242,7 +3242,7 @@ static void PrepareBagForWallyTutorial(void)
     sTempWallyBag = AllocZeroed(sizeof(*sTempWallyBag));
     memcpy(sTempWallyBag->bagPocket_Medicine, gSaveBlock1Ptr->bag.medicine, sizeof(gSaveBlock1Ptr->bag.medicine));
     memcpy(sTempWallyBag->bagPocket_PokeBalls, gSaveBlock1Ptr->bag.pokeBalls, sizeof(gSaveBlock1Ptr->bag.pokeBalls));
-    if (Tcg_IsModeEnabled() && TcgSave_Get() != NULL)
+    if (GameMode_IsTcg() && TcgSave_Get() != NULL)
         memcpy(sTempWallyBag->bagPocket_TcgCounts, TcgSave_Get()->cardCounts, sizeof(sTempWallyBag->bagPocket_TcgCounts));
     sTempWallyBag->pocket = gBagPosition.pocket;
     for (i = 0; i < POCKETS_COUNT; i++)
@@ -3261,7 +3261,7 @@ static void RestoreBagAfterWallyTutorial(void)
 
     memcpy(gSaveBlock1Ptr->bag.medicine, sTempWallyBag->bagPocket_Medicine, sizeof(sTempWallyBag->bagPocket_Medicine));
     memcpy(gSaveBlock1Ptr->bag.pokeBalls, sTempWallyBag->bagPocket_PokeBalls, sizeof(sTempWallyBag->bagPocket_PokeBalls));
-    if (Tcg_IsModeEnabled() && TcgSave_Get() != NULL)
+    if (GameMode_IsTcg() && TcgSave_Get() != NULL)
         memcpy(TcgSave_Get()->cardCounts, sTempWallyBag->bagPocket_TcgCounts, sizeof(sTempWallyBag->bagPocket_TcgCounts));
     gBagPosition.pocket = sTempWallyBag->pocket;
     for (i = 0; i < POCKETS_COUNT; i++)
@@ -3278,7 +3278,7 @@ void DoWallyTutorialBagMenu(void)
     AddBagItem(ITEM_POTION, 1);
     AddBagItem(ITEM_POKE_BALL, 1);
     GoToBagMenu(ITEMMENULOCATION_WALLY,
-        Tcg_IsModeEnabled() ? POCKET_BINDER_TRAINER : POCKET_MEDICINE,
+        GameMode_IsTcg() ? POCKET_BINDER_TRAINER : POCKET_MEDICINE,
         CB2_SetUpReshowBattleScreenAfterMenu2);
 }
 
@@ -3288,7 +3288,7 @@ void InitOldManBag(void)
     AddBagItem(ITEM_POTION, 1);
     AddBagItem(ITEM_POKE_BALL, 1);
     GoToBagMenu(ITEMMENULOCATION_WALLY,
-        Tcg_IsModeEnabled() ? POCKET_BINDER_TRAINER : POCKET_MEDICINE,
+        GameMode_IsTcg() ? POCKET_BINDER_TRAINER : POCKET_MEDICINE,
         CB2_SetUpReshowBattleScreenAfterMenu2);
 }
 
@@ -3305,7 +3305,7 @@ static void Task_WallyTutorialBagMenu(u8 taskId)
         {
         case WALLY_BAG_DELAY * 1:
             PlaySE(SE_SELECT);
-            if (Tcg_IsModeEnabled())
+            if (GameMode_IsTcg())
                 SwitchBagPocketTo(taskId, POCKET_POKE_BALLS, MENU_CURSOR_DELTA_RIGHT, FALSE);
             else
                 SwitchBagPocket(taskId, MENU_CURSOR_DELTA_RIGHT, FALSE);
@@ -3473,7 +3473,7 @@ static void LoadBagPocketHeaderPalette(u8 pocketId)
 
     for (i = 0; i < 16; i++)
         palette[i] = screenPal[16 + i];
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         palette[3] = RGB(16, 15, 14); // binder text shadow gray
         palette[TCG_BINDER_COLORLESS_SHADOW_IDX] = RGB(22, 22, 22); // lighter Colorless shadow
@@ -3503,7 +3503,7 @@ static void PrintBagModeHeader(void)
 {
     int offset;
 
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return;
     FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));
     offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);
@@ -3527,7 +3527,7 @@ static void LoadBagMenuTextWindows(void)
         FillWindowPixelBuffer(i, PIXEL_FILL(0));
         PutWindowTilemap(i);
     }
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));
         PutWindowTilemap(WIN_BAG_MODE);

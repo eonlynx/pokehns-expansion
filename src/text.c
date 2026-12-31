@@ -714,7 +714,7 @@ static u32 RenderFont(struct TextPrinter *textPrinter)
     // with different colors (message + menu/YesNo). Regenerate the table for
     // the printer that is actually rendering to avoid color bleed between
     // them. Vanilla/HnS mode keeps the original renderer path untouched.
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
         GenerateFontHalfRowLookupTable(textPrinter->printerTemplate.color);
 
     do

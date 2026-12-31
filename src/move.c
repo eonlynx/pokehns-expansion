@@ -12,7 +12,7 @@
 const struct MoveInfo *GetMoveInfo(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
-    if (!Tcg_IsModeEnabled() && gVanillaMovesInfo[moveId].name != NULL)
+    if (!GameMode_IsTcg() && gVanillaMovesInfo[moveId].name != NULL)
         return &gVanillaMovesInfo[moveId];
     return &gMovesInfo[moveId];
 }

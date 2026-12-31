@@ -2735,7 +2735,7 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
            && strstr(battleInterface, "StringCopy(ptr, gText_HealthboxGender_None);") != NULL
            && strstr(battleInterface,
             "    tcgCardHealthbox = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
-            "        || (Tcg_IsModeEnabled()\n"
+            "        || (GameMode_IsTcg()\n"
             "         && (gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n"
             "         && !IsOnPlayerSide(gSprites[healthboxSpriteId].hMain_Battler));\n"
             "    if (tcgCardHealthbox)\n"
@@ -2918,7 +2918,7 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
            && strstr(itemSrc, "if (IsTcgBagPocket(pocketId) || gBagPockets[pocketId].itemSlots == NULL)") != NULL
            && strstr(itemSrc, "if (IsTcgBagPocket(pocketId))\n        return; // virtual binder pockets compact automatically") != NULL,
               "all 8 binder pockets are virtual pockets that skip encryption/compaction");
-        Check(strstr(itemSrc, "if (Tcg_IsModeEnabled())\n    {\n        enum Pocket itemPocket = GetItemPocket(itemId);") != NULL
+        Check(strstr(itemSrc, "if (GameMode_IsTcg())\n    {\n        enum Pocket itemPocket = GetItemPocket(itemId);") != NULL
            && strstr(itemSrc, "tcgCardId = GetCardIdFromItemId(itemId);") != NULL
            && strstr(itemSrc, "return TcgSave_GetCardCount(cardId) >= count;") != NULL
            && strstr(itemSrc, "TcgSave_ClearCardCounts();") != NULL,
@@ -2931,7 +2931,7 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
             "        || pocket == POCKET_TM_HM;\n"
             "}") != NULL
            && strstr(itemSrc,
-            "    if (Tcg_IsModeEnabled() && !TcgPocketStoresRealItems(GetItemPocket(itemId)))\n"
+            "    if (GameMode_IsTcg() && !TcgPocketStoresRealItems(GetItemPocket(itemId)))\n"
             "    {\n"
             "        u16 cardId = GetCardIdFromItemId(itemId);\n"
             "        if (cardId != 0)\n"
@@ -2951,10 +2951,10 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
            && strstr(itemMenu, "u8 bagPocket_TcgCounts[TCG_SAVE_CARD_COUNT_BYTES];") != NULL
            && strstr(itemMenu, "bagPocket_TcgCountsExtended") == NULL,
               "item list buffers account for the larger binder pockets and preserve Wally backup");
-        Check(strstr(itemMenu, "return Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
+        Check(strstr(itemMenu, "return GameMode_IsTcg() ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
            && strstr(itemMenu, "gBagPosition.pocket = DefaultBagPocketForGame();") != NULL
            && strstr(itemMenu, "GoToBagMenu(ITEMMENULOCATION_FIELD, DefaultBagPocketForGame(), CB2_ReturnToFieldWithOpenMenu);") != NULL
-           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n        SyncTcgPokedexFlags();") != NULL
+           && strstr(itemMenu, "if (GameMode_IsTcg())\n        SyncTcgPokedexFlags();") != NULL
            && strstr(itemMenu, "if (gBagPosition.pocket >= POCKETS_COUNT)\n            gBagPosition.pocket = DefaultBagPocketForGame();") != NULL,
               "TCG opens on the Binder Grass pocket and non-TCG opens on normal Items");
         Check(strstr(itemMenu, "[ACTION_SUMMARY]           = {COMPOUND_STRING(\"SUMMARY\"),   {ItemMenu_Summary}},") != NULL
@@ -2998,9 +2998,9 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
             "static const u8 sContextMenuItems_MedicinePocket_Tcg[] = {\n"
             "    ACTION_TOSS,        ACTION_CANCEL\n"
             "};") != NULL
-           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n            {\n                switch (gBagPosition.pocket)") != NULL
+           && strstr(itemMenu, "if (GameMode_IsTcg())\n            {\n                switch (gBagPosition.pocket)") != NULL
            && strstr(itemMenu,
-            "        if (Tcg_IsModeEnabled()\n"
+            "        if (GameMode_IsTcg()\n"
             "         && (gBagPosition.pocket == POCKET_MEDICINE\n"
             "          || gBagPosition.pocket == POCKET_BERRIES\n"
             "          || gBagPosition.pocket == POCKET_TM_HM))\n"
@@ -3010,7 +3010,7 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
         Check(strstr(itemMenu,
             "static void PrintThereIsNoPokemon(u8 taskId)\n"
             "{\n"
-            "    if (Tcg_IsModeEnabled())\n"
+            "    if (GameMode_IsTcg())\n"
             "        DisplayDadsAdviceCannotUseItemMessage(taskId, FALSE);\n"
             "    else\n"
             "        DisplayItemMessage(taskId, FONT_NORMAL, gText_NoPokemon, HandleErrorMessage);\n"
@@ -3032,7 +3032,7 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
            && strstr(itemSrc, "u8 *Tcg_CopyItemDisplayName(enum Item itemId, u8 *dst, u16 quantity)") != NULL
            && strstr(itemSrc, "u8 *end = TcgFormatCardCodeName(cardId, dst);") != NULL
            && strstr(itemSrc,
-              "    if (Tcg_IsModeEnabled())\n"
+              "    if (GameMode_IsTcg())\n"
               "    {\n"
               "        u16 cardId = Tcg_GetCardIdForItemDisplay(itemId);\n"
               "\n"
@@ -3072,7 +3072,7 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
     if (itemMenuIcons != NULL && itemIcon != NULL)
     {
         Check(strstr(itemMenuIcons, "sBagIconTemplates") == NULL
-           && strstr(itemMenuIcons, "if (Tcg_IsModeEnabled() && itemId != ITEM_LIST_END\n         && IsBinderBagPocket(gBagPosition.pocket)\n         && gBagPosition.pocket != POCKET_BINDER_TRAINER)") != NULL
+           && strstr(itemMenuIcons, "if (GameMode_IsTcg() && itemId != ITEM_LIST_END\n         && IsBinderBagPocket(gBagPosition.pocket)\n         && gBagPosition.pocket != POCKET_BINDER_TRAINER)") != NULL
            && strstr(itemMenuIcons, "GetMonIconTiles(cardInfo->species, FALSE)") != NULL
            && strstr(itemMenuIcons, "SetSpriteTemplateForSprite(iconSpriteId, &spriteTemplate);") != NULL
            && strstr(itemMenuIcons, "gSprites[iconSpriteId].x2 = isMonIcon ? 20 : 24;") != NULL
@@ -3090,8 +3090,8 @@ static void TestTcgPhase4BBagAndPokedexInHost(void)
     if (pokedex != NULL)
     {
         Check(strstr(pokedex, "static bool32 PlayerOwnsSpeciesCard(u16 dexNum)") != NULL
-           && strstr(pokedex, "if (!Tcg_IsModeEnabled())\n        return FALSE;") != NULL
-           && strstr(pokedex, "if (Tcg_IsModeEnabled())\n            SyncTcgPokedexFlags();") != NULL
+           && strstr(pokedex, "if (!GameMode_IsTcg())\n        return FALSE;") != NULL
+           && strstr(pokedex, "if (GameMode_IsTcg())\n            SyncTcgPokedexFlags();") != NULL
            && strstr(pokedex, "GetCardQuantityInBag(cardId) > 0") != NULL,
               "Pokedex card ownership helper and sync are isolated behind Tcg_IsModeEnabled");
         Check(strstr(pokedex, "GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN) || ownsCard") != NULL
@@ -3180,14 +3180,14 @@ static void TestTcgBagBinderModesInHost(void)
            && strstr(itemMenu, "static const u16 sBagModeHeaderPalette[] = INCBIN_U16(\"graphics/interface/option_menu_text_custom.gbapal\");") != NULL
            && strstr(itemMenu, "[WIN_BAG_MODE] = {\n        .bg = 1,\n        .tilemapLeft = 0,\n        .tilemapTop = 2,\n        .width = 14,\n        .height = 3,\n        .paletteNum = 2,\n        .baseBlock = 0x280,\n    },\n    [WIN_TCG_POCKET_DOTS] = {\n        .bg = 1,\n        .tilemapLeft = 0,\n        .tilemapTop = 5,\n        .width = 5,\n        .height = 4,\n        .paletteNum = 1,\n        .baseBlock = 0x2B0,\n    },") != NULL
            && strstr(itemMenu, "[WIN_POCKET_NAME] = {\n        .bg = 0,\n        .tilemapLeft = 4,\n        .tilemapTop = 1,\n        .width = 8,\n        .height = 2,") != NULL
-           && strstr(itemMenu, "if (!Tcg_IsModeEnabled())\n        return;\n    FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n    offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);\n    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 6, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);\n    CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);") != NULL
-           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n    {\n        FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n        PutWindowTilemap(WIN_BAG_MODE);\n        FillWindowPixelBuffer(WIN_TCG_POCKET_DOTS, PIXEL_FILL(0));\n        PutWindowTilemap(WIN_TCG_POCKET_DOTS);\n    }") != NULL
+           && strstr(itemMenu, "if (!GameMode_IsTcg())\n        return;\n    FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n    offset = GetStringCenterAlignXOffset(FONT_SMALL_NARROW, sText_BagModeHeader, 0x70);\n    BagMenu_Print(WIN_BAG_MODE, FONT_SMALL_NARROW, sText_BagModeHeader, offset, 6, 0, 0, TEXT_SKIP_DRAW, COLORID_BAG_MODE);\n    CopyWindowToVram(WIN_BAG_MODE, COPYWIN_FULL);") != NULL
+           && strstr(itemMenu, "if (GameMode_IsTcg())\n    {\n        FillWindowPixelBuffer(WIN_BAG_MODE, PIXEL_FILL(0));\n        PutWindowTilemap(WIN_BAG_MODE);\n        FillWindowPixelBuffer(WIN_TCG_POCKET_DOTS, PIXEL_FILL(0));\n        PutWindowTilemap(WIN_TCG_POCKET_DOTS);\n    }") != NULL
            && strstr(itemMenu, "LoadPalette(sBagModeHeaderPalette, BG_PLTT_ID(2), PLTT_SIZE_4BPP);") != NULL,
               "TCG bag mode header is one centered L BINDER R BAG line lowered to y-offset 6 on a BG1 overlay while non-TCG hides it along with the TCG dot window");
         Check(strstr(itemMenu, ".firstY = 16,") != NULL
            && strstr(itemMenu, ".secondY = 16,") != NULL
            && strstr(itemMenu, "ShiftBagBannerRowsForModeHeader") == NULL
-           && strstr(itemMenu, "DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            if (Tcg_IsModeEnabled())\n                PatchBagPocketHeaderTilemap();\n            gBagMenu->graphicsLoadState++;") != NULL,
+           && strstr(itemMenu, "DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            if (GameMode_IsTcg())\n                PatchBagPocketHeaderTilemap();\n            gBagMenu->graphicsLoadState++;") != NULL,
               "bag banner and pocket title stay in their original top position above the pocket indicators");
         Check(strstr(itemMenu, "static void DrawTcgPocketDots(u8 selectedSlot)\n{\n    u8 row, col;\n\n    FillWindowPixelBuffer(WIN_TCG_POCKET_DOTS, PIXEL_FILL(0));\n    for (row = 0; row < 4; row++)\n    {\n        u8 centerY = 2 + row * 8;") != NULL
            && strstr(itemMenu, "if (row < 2)\n        {\n            u8 baseSlot = row * 4;\n\n            for (col = 0; col < 4; col++)\n            {\n                u8 centerX = 8 + col * 8;") != NULL
@@ -3226,7 +3226,7 @@ static void TestTcgBagBinderModesInHost(void)
            && strstr(itemMenu, "GetBagPocketTypeIcon") == NULL
            && strstr(itemMenu, "LoadCompressedSpriteSheet(&gSpriteSheet_MoveTypes);") == NULL,
               "binder header colors the ribbon with the pocket color and draws the pocket name with the font instead of overlaying type badge sprites");
-        Check(strstr(itemMenuIcons, "CreateSprite(&sBagSpriteTemplate, Tcg_IsModeEnabled() ? 72 : 68, Tcg_IsModeEnabled() ? 68 : 66, 0);") != NULL,
+        Check(strstr(itemMenuIcons, "CreateSprite(&sBagSpriteTemplate, GameMode_IsTcg() ? 72 : 68, GameMode_IsTcg() ? 68 : 66, 0);") != NULL,
               "TCG bag sprite shifts one tile left to x=72 and 2px down to y=68 while non-TCG restores vanilla x=68/y=66");
         Check(strstr(itemMenu, "TcgCard_BuildMemoText(cardInfo, gStringVar4, TCG_CARD_MEMO_WIDTH);") != NULL
            && strstr(itemMenu, "if (TcgCard_IsTrainerLike(cardInfo))") != NULL,
@@ -3235,15 +3235,15 @@ static void TestTcgBagBinderModesInHost(void)
            && strstr(itemMenu, "return TCG_COMBINED_BINDER_COUNT + (pocketId - POCKET_ITEMS);") != NULL
            && strstr(itemMenu, "return (CombinedBagSlotForPocket(targetPocket) > CombinedBagSlotForPocket(currentPocket))\n        ? MENU_CURSOR_DELTA_RIGHT : MENU_CURSOR_DELTA_LEFT;") != NULL
            && strstr(itemMenu, "if (JOY_NEW(L_BUTTON))\n            {\n                if (gBagPosition.pocket != POCKET_BINDER_GRASS)\n                {\n                    PlaySECursorMove(SE_SELECT);\n                    SwitchBagPocketTo(taskId, POCKET_BINDER_GRASS,\n                        CombinedBagSwitchDirection(gBagPosition.pocket, POCKET_BINDER_GRASS), FALSE);\n                }\n                return;\n            }\n            if (JOY_NEW(R_BUTTON))\n            {\n                if (gBagPosition.pocket != POCKET_ITEMS)\n                {\n                    PlaySECursorMove(SE_SELECT);\n                    SwitchBagPocketTo(taskId, POCKET_ITEMS,\n                        CombinedBagSwitchDirection(gBagPosition.pocket, POCKET_ITEMS), FALSE);\n                }\n                return;\n            }") != NULL
-           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n    {\n        s16 slot = CombinedBagSlotForPocket(*bagPocketId) + deltaBagPocketId;") != NULL
-           && strstr(itemMenu, "if (!Tcg_IsModeEnabled())\n        LRKeys = GetLRKeysPressed();\n    if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)\n    {\n        PlaySECursorMove(SE_SELECT);\n        return SWITCH_POCKET_LEFT;\n    }\n    if (JOY_NEW(DPAD_RIGHT) || LRKeys == MENU_R_PRESSED)\n    {\n        PlaySECursorMove(SE_SELECT);\n        return SWITCH_POCKET_RIGHT;\n    }\n    return SWITCH_POCKET_NONE;") != NULL,
+           && strstr(itemMenu, "if (GameMode_IsTcg())\n    {\n        s16 slot = CombinedBagSlotForPocket(*bagPocketId) + deltaBagPocketId;") != NULL
+           && strstr(itemMenu, "if (!GameMode_IsTcg())\n        LRKeys = GetLRKeysPressed();\n    if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)\n    {\n        PlaySECursorMove(SE_SELECT);\n        return SWITCH_POCKET_LEFT;\n    }\n    if (JOY_NEW(DPAD_RIGHT) || LRKeys == MENU_R_PRESSED)\n    {\n        PlaySECursorMove(SE_SELECT);\n        return SWITCH_POCKET_RIGHT;\n    }\n    return SWITCH_POCKET_NONE;") != NULL,
               "TCG combines 8 binder then 6 bag pockets in one DPAD carousel; L jumps to BINDER grass (slot 1) and R to BAG items (slot 9), while non-TCG cycles only the six vanilla bag pockets");
-        Check(strstr(itemMenu, "return Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
+        Check(strstr(itemMenu, "return GameMode_IsTcg() ? POCKET_BINDER_GRASS : POCKET_ITEMS;") != NULL
            && strstr(itemMenu, "GoToBagMenu(ITEMMENULOCATION_FIELD, DefaultBagPocketForGame(), CB2_ReturnToFieldWithOpenMenu);") != NULL
            && strstr(itemMenu, "gBagPosition.pocket = DefaultBagPocketForGame();") != NULL,
               "default open is normal BAG for non-TCG and BINDER (Grass) for TCG");
-        Check(strstr(itemMenu, "Tcg_IsModeEnabled() ? POCKET_BINDER_TRAINER : POCKET_MEDICINE,") != NULL
-           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n                SwitchBagPocketTo(taskId, POCKET_POKE_BALLS, MENU_CURSOR_DELTA_RIGHT, FALSE);") != NULL
+        Check(strstr(itemMenu, "GameMode_IsTcg() ? POCKET_BINDER_TRAINER : POCKET_MEDICINE,") != NULL
+           && strstr(itemMenu, "if (GameMode_IsTcg())\n                SwitchBagPocketTo(taskId, POCKET_POKE_BALLS, MENU_CURSOR_DELTA_RIGHT, FALSE);") != NULL
            && strstr(itemMenu, "static void SwitchBagPocketTo(u8 taskId, u8 newPocket, s16 direction, bool16 skipEraseList)") != NULL
            && strstr(itemMenu, "gBagPosition.pocket = gBagMenu->pocketSwitchTarget;") != NULL,
               "Wally/Old Man tutorial routes TCG Potion card to Trainer and explicitly switches to Poke Balls");
@@ -3448,8 +3448,8 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "TcgCardView_SplitCardName(rowName, line1, line2, maxNameWidth)") != NULL
            && strstr(party, "TcgNewHand_ApplyCardDim();") != NULL,
               "HAND card view reuses the shared TcgCardView presentation model/palette over the party-menu backdrop");
-        Check(strstr(party, "if (!Tcg_IsModeEnabled())\n        RestoreTcgFieldFromPartyMenu();") != NULL
-           && strstr(party, "if (Tcg_IsModeEnabled())\n            TcgCardIcon_Reset();") != NULL
+        Check(strstr(party, "if (!GameMode_IsTcg())\n        RestoreTcgFieldFromPartyMenu();") != NULL
+           && strstr(party, "if (GameMode_IsTcg())\n            TcgCardIcon_Reset();") != NULL
            && strstr(party, "TcgCardIcon_FreeSharedItemPalette();") != NULL
            && strstr(party, "TcgCardIcon_FreeHandItemPalettes();") != NULL
            && strstr(party, "if (sViewingTcgHand)\n        return TRUE;\n    RenderPartyMenuBox(sPartyMenuInternal->data[0]);") != NULL,
@@ -3565,7 +3565,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "if (monIndex > maxMonIndex)\n            monIndex = maxMonIndex;") != NULL,
               "summary screen uses the heap buffer and clamps stale mon indexes");
         Check(strstr(summary, "static const struct TcgCardInfo *GetSummaryCardInfo(struct Pokemon *mon)") != NULL
-           && strstr(summary, "if (!Tcg_IsModeEnabled())\n        return NULL;\n    return GetTcgCardInfo(GetMonCardId(mon));") != NULL
+           && strstr(summary, "if (!GameMode_IsTcg())\n        return NULL;\n    return GetTcgCardInfo(GetMonCardId(mon));") != NULL
            && strstr(summary, "static bool32 SummaryCardIsTrainer(const struct TcgCardInfo *info)") != NULL,
               "summary card helpers are gated by Tcg_IsModeEnabled so ordinary HnS mons cannot be card data");
 
@@ -3578,7 +3578,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(tcgSrc, "TcgMessage_GetSlotName(side, slot, name);") != NULL,
               "TCG fallback faint narration uses the non-TCG fainted wording");
         Check(strstr(summary, "static void CopyMonToSummaryStruct(struct Pokemon *mon)") != NULL
-           && strstr(summary, "if (Tcg_IsModeEnabled())\n        {\n            struct TcgSaveData *tcg = TcgSave_Get();") != NULL
+           && strstr(summary, "if (GameMode_IsTcg())\n        {\n            struct TcgSaveData *tcg = TcgSave_Get();") != NULL
            && strstr(summary, "gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS") != NULL
            && strstr(summary, "GetDefaultDeckIndexForBox(boxId)") != NULL
            && strstr(summary, "u8 deckIdx = GetDefaultDeckIndexForBox(boxId);\n                    if (deckIdx < MAX_DEFAULT_DECKS && pos < DECK_SIZE\n                     && (tcg->unlockedDefaultDecksMask & (1u << deckIdx)))\n                        cardId = gDefaultDecks[deckIdx].cards[pos];") != NULL
@@ -3602,7 +3602,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "UpdateTcgSummaryPageLimit();\n        if (GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_IS_EGG)\n         || sMonSummaryScreen->currPageIndex > sMonSummaryScreen->maxPageIndex)\n            ForceSummaryInfoPage();") != NULL
            && strstr(summary, "else if (SummaryCardIsTrainer(cardInfo))\n        return;") == NULL
            && strstr(summary, "sMonSummaryScreen->maxPageIndex = SummaryCardIsTrainer(info) ? PSS_PAGE_SKILLS : PSS_PAGE_CONTEST_MOVES;") != NULL
-           && strstr(summary, "if (Tcg_IsModeEnabled())\n    {\n        s8 index = sMonSummaryScreen->curMonIndex + delta;") != NULL
+           && strstr(summary, "if (GameMode_IsTcg())\n    {\n        s8 index = sMonSummaryScreen->curMonIndex + delta;") != NULL
            && strstr(summary, "while (index >= 0 && index <= sMonSummaryScreen->maxMonIndex") != NULL,
               "TCG Trainer cards keep Info/Skills tabs while Pokemon cards keep the Contest Moves tab and AdvanceMonIndex skips empty slots");
         Check(strstr(summary, "static void ClearSummaryInfoWindow(u8 windowId)") != NULL
@@ -3643,7 +3643,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "PutWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER);") != NULL
            && strstr(summary, "if (cardInfo != NULL)\n    {\n        gStringVar1[0] = CHAR_EXTRA_SYMBOL;\n        gStringVar1[1] = CHAR_NO;\n        TcgFormatCardNumber(GetMonCardId(mon), gStringVar1 + 2);") != NULL
            && strstr(summary, "if (SummaryCardIsTrainer(cardInfo) || TcgCard_IsItemPokemon(cardInfo))\n    {\n        PrintTextOnWindowToFitPx(PSS_LABEL_WINDOW_PORTRAIT_SPECIES,") != NULL
-           && strstr(summary, "if (Tcg_IsModeEnabled() && GetSummaryCardInfo(mon) != NULL)\n        return; // TCG cards have no gender symbols") != NULL,
+           && strstr(summary, "if (GameMode_IsTcg() && GetSummaryCardInfo(mon) != NULL)\n        return; // TCG cards have no gender symbols") != NULL,
               "card portraits hide the dex number, show card number/stage labels and never print gender symbols");
         Check(strstr(summary, "static const u8 sText_TcgCardInfoTab[] = _(\"CARD INFO\");") != NULL
            && strstr(summary, "static const u8 sText_TcgCardStatsTab[] = _(\"CARD STATS\");") != NULL
@@ -3739,7 +3739,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "PrintCenteredTcgMoveStatValue(PSS_LABEL_WINDOW_MOVES_POWER_ACC, gStringVar1, 17);") != NULL,
               "battle move rows show energy costs on the left and damage on the right (--- when absent), while the bottom-left COST value renders energy icons and DAMAGE stays text");
         Check(strstr(summary, "static void TcgPatchSummaryTilemaps(void)") != NULL
-           && strstr(summary, "if (slidingWindow == &sPowerAccSlidingWindow\n     && isOpeningToTheLeft\n     && visibleColumns == 0\n     && Tcg_IsModeEnabled())") != NULL
+           && strstr(summary, "if (slidingWindow == &sPowerAccSlidingWindow\n     && isOpeningToTheLeft\n     && visibleColumns == 0\n     && GameMode_IsTcg())") != NULL
            && strstr(summary, "alloced[base + 6] = alloced[base + 7];") != NULL
            && strstr(summary, "alloced[base + 7] = alloced[base + 8];") != NULL
            && strstr(summary, "0x00F0, 0x00F1, 0x00F2, 0x00F3, 0x00F4, 0x00F5, 0x00F6") != NULL
@@ -3753,7 +3753,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "0x20A7, 0x20A8, 0x20C9, 0x20DA, 0x20E9") != NULL
            && strstr(summary, "skills[6 * 32 + c] = 0x208D;") != NULL
            && strstr(summary, "skills[19 * 32 + c] = bottomRow[c - 10];") != NULL
-           && strstr(summary, "if (Tcg_IsModeEnabled())\n            TcgPatchSummaryTilemaps();") != NULL
+           && strstr(summary, "if (GameMode_IsTcg())\n            TcgPatchSummaryTilemaps();") != NULL
            && strstr(summary, "static const u8 sText_CardStageBasic[] = _(\"Basic {PKMN}\");") != NULL
            && strstr(summary, "static const u8 sText_CardStage1[] = _(\"Stage 1 {PKMN}\");") != NULL
            && strstr(summary, "static const u8 sText_CardStage2[] = _(\"Stage 2 {PKMN}\");") != NULL
@@ -3793,7 +3793,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "sprite->oam.paletteNum = TCG_TYPE_BADGE_OBJ_SLOT_0 + 2;") != NULL
            && strstr(summary, "SetTrainerTypeSpritePosAndPal(typeX, 32, SPRITE_ARR_ID_TYPE);") != NULL,
                "Trainer cards draw a dedicated TCG-plane trainer badge frame instead of TYPE/TRAINER text");
-        Check(strstr(summary, "if (Tcg_IsModeEnabled())\n    {\n        const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);\n\n        if (SummaryCardIsTrainer(cardInfo) || TcgCard_IsItemPokemon(cardInfo))\n            return FALSE;\n    }") != NULL,
+        Check(strstr(summary, "if (GameMode_IsTcg())\n    {\n        const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);\n\n        if (SummaryCardIsTrainer(cardInfo) || TcgCard_IsItemPokemon(cardInfo))\n            return FALSE;\n    }") != NULL,
               "Trainer cards hide the A Pokédex prompt and cannot open the Pokédex screen");
         Check(strstr(summary, "if (GetSummaryCardInfo(mon) != NULL)\n    {\n        sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_BALL] = SPRITE_NONE;\n        return;\n    }") != NULL
            && strstr(summary, "if (sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_BALL] != SPRITE_NONE)") != NULL
@@ -3906,11 +3906,11 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
     {
         Check(strstr(storage, "#include \"tcg.h\"") != NULL
            && strstr(storage, "#include \"tcg_card_icons.h\"") != NULL
-           && strstr(storage, "static u8 GetStorageColumns(void)\n{\n    return Tcg_IsModeEnabled() ? TCG_DECK_COLUMNS : IN_BOX_COLUMNS;\n}") != NULL
-           && strstr(storage, "static u8 GetStorageRows(void)\n{\n    return Tcg_IsModeEnabled() ? TCG_DECK_ROWS : IN_BOX_ROWS;\n}") != NULL
-           && strstr(storage, "static u8 GetStorageSlotCount(void)\n{\n    return Tcg_IsModeEnabled() ? DECK_SIZE : IN_BOX_COUNT;\n}") != NULL,
+           && strstr(storage, "static u8 GetStorageColumns(void)\n{\n    return GameMode_IsTcg() ? TCG_DECK_COLUMNS : IN_BOX_COLUMNS;\n}") != NULL
+           && strstr(storage, "static u8 GetStorageRows(void)\n{\n    return GameMode_IsTcg() ? TCG_DECK_ROWS : IN_BOX_ROWS;\n}") != NULL
+           && strstr(storage, "static u8 GetStorageSlotCount(void)\n{\n    return GameMode_IsTcg() ? DECK_SIZE : IN_BOX_COUNT;\n}") != NULL,
               "storage adapts a 5x4/20-slot deck grid inside the unchanged 6x5/30-slot storage layout");
-        Check(strstr(storage, "static u8 GetPcMainMenuOptionCount(void)\n{\n    return Tcg_IsModeEnabled() ? 4 : OPTIONS_COUNT;\n}") != NULL
+        Check(strstr(storage, "static u8 GetPcMainMenuOptionCount(void)\n{\n    return GameMode_IsTcg() ? 4 : OPTIONS_COUNT;\n}") != NULL
            && strstr(storage, "static bool8 IsPcMainMenuExit(u8 option)") != NULL
            && strstr(storage, "static const u8 sPcMenuTextDefaultDecks[] = _(\"DEFAULT DECKS\");") != NULL
            && strstr(storage, "static const u8 sPcMenuTextCustomDecks[] = _(\"CUSTOM DECKS\");") != NULL
@@ -3923,7 +3923,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "static const u8 sPcMenuDescCustomDecks[] = _(\"Build and edit your own\\n20-card custom decks.\");") != NULL
            && strstr(storage, "case OPTION_WITHDRAW:   return COMPOUND_STRING") == NULL,
               "TCG mode replaces the PC main menu with DEFAULT/CUSTOM/QUICK SWAP options and removes CURRENT DECK");
-        Check(strstr(storage, "if (Tcg_IsModeEnabled())\n            {\n                SyncTcgPokedexFlags();\n                if (task->tInput == OPTION_WITHDRAW)") != NULL
+        Check(strstr(storage, "if (GameMode_IsTcg())\n            {\n                SyncTcgPokedexFlags();\n                if (task->tInput == OPTION_WITHDRAW)") != NULL
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_DEFAULT_DECKS;\n                    SyncDefaultDecksToBoxes();\n                    SetCurrentBox(gTcgBattleState.pcDefaultBox);\n                    EnterPokeStorage(OPTION_SELECT_MON);") != NULL
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_CUSTOM_DECKS;\n                    SyncCustomDecksToBoxes();\n                    SetCurrentBox(gTcgBattleState.pcCustomBox);\n                    EnterPokeStorage(OPTION_MOVE_MONS);") != NULL
            && strstr(storage, "gTcgBattleState.pcStorageMode = TCG_PC_MODE_QUICK_SWAP;\n                    SyncQuickSwapDecksToBoxes();\n                    curSlot = TcgQuickSwap_FindCurrentSlot();\n                    SetCurrentBox((curSlot < TCG_QUICK_SWAP_SLOTS) ? curSlot : 0);\n                    EnterPokeStorage(OPTION_SELECT_MON);") != NULL
@@ -3934,7 +3934,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(globalH, "#define TCG_QUICK_SWAP_SLOTS        4") != NULL
            && strstr(globalH, "u16 quickSwapDecks[TCG_QUICK_SWAP_SLOTS];") != NULL,
               "quick-swap mode replaces the old current-deck PC mode in the save/state model");
-        Check(strstr(storage, "void ShowDeckStorageSystem(MainCallback exitCallback)\n{\n    if (!Tcg_IsModeEnabled())\n    {\n        if (exitCallback != NULL)\n            SetMainCallback2(exitCallback);\n        return;\n    }\n    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;\n    SyncTcgPokedexFlags();\n    SetCurrentBox(0);\n    SyncCurrentDeckToBox0();\n    sPokeStorageExitCallback = exitCallback;\n    sPokeStorageSkipPcEffects = TRUE;\n    EnterPokeStorage(OPTION_SELECT_MON);\n}") != NULL
+        Check(strstr(storage, "void ShowDeckStorageSystem(MainCallback exitCallback)\n{\n    if (!GameMode_IsTcg())\n    {\n        if (exitCallback != NULL)\n            SetMainCallback2(exitCallback);\n        return;\n    }\n    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;\n    SyncTcgPokedexFlags();\n    SetCurrentBox(0);\n    SyncCurrentDeckToBox0();\n    sPokeStorageExitCallback = exitCallback;\n    sPokeStorageSkipPcEffects = TRUE;\n    EnterPokeStorage(OPTION_SELECT_MON);\n}") != NULL
            && strstr(storage, "static MainCallback sPokeStorageExitCallback = NULL;") != NULL
            && strstr(storage, "static bool8 sPokeStorageSkipPcEffects;") != NULL
            && strstr(storage, "if (sPokeStorageExitCallback != NULL)\n        {\n            MainCallback cb = sPokeStorageExitCallback;\n            sPokeStorageExitCallback = NULL;\n            sMovingItemId = ITEM_NONE;\n            FreePokeStorageData();\n            SetMainCallback2(cb);\n            break;\n        }") != NULL,
@@ -3944,7 +3944,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "case 0:\n        if (sPokeStorageSkipPcEffects)\n        {\n            BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);\n        }\n        else\n        {\n            PlaySE(SE_PC_LOGIN);\n            ComputerScreenOpenEffect(20, 0, 1);\n        }") != NULL
            && strstr(storage, "case 1:\n        if (sPokeStorageSkipPcEffects)\n        {\n            if (!UpdatePaletteFade())\n                SetPokeStorageTask(Task_PokeStorageMain);\n        }\n        else if (!IsComputerScreenOpenEffectActive())") != NULL,
               "start-menu/battle deck views fade in like the bag without the PC login sound/effect while PC entries keep them");
-        Check(strstr(storage, "static bool8 TcgDeckPcExitPromptsEnabled(void)\n{\n    if (!Tcg_IsModeEnabled())\n        return TRUE;\n    return gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS;\n}") != NULL
+        Check(strstr(storage, "static bool8 TcgDeckPcExitPromptsEnabled(void)\n{\n    if (!GameMode_IsTcg())\n        return TRUE;\n    return gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS;\n}") != NULL
            && CountSubstring(storage, "else if (!TcgDeckPcExitPromptsEnabled())\n        {\n            sStorage->state = 3;\n        }") == 2
            && strstr(storage, "case 3:\n        if (sPokeStorageSkipPcEffects)\n        {\n            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);\n        }\n        else\n        {\n            PlaySE(SE_PC_OFF);\n            ComputerScreenCloseEffect(20, 0, 1);\n        }") != NULL
            && strstr(storage, "case 3:\n        if (sPokeStorageSkipPcEffects)\n        {\n            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);\n        }\n        else\n        {\n            PlaySE(SE_PC_OFF);\n            ComputerScreenCloseEffect(20, 0, 0);\n        }") != NULL
@@ -3955,7 +3955,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "if (taskId >= NUM_TASKS || gTasks[taskId].func != Task_InitBox)\n        return;") != NULL,
               "PC menu, storage entry/reopen and box init validate task creation failures");
         Check(strstr(storage, "static const u8 *GetDeckDisplayName(u8 boxId)") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled() && tcg != NULL && tcg->magic == TCG_SAVE_MAGIC)") != NULL
+           && strstr(storage, "if (GameMode_IsTcg() && tcg != NULL && tcg->magic == TCG_SAVE_MAGIC)") != NULL
            && strstr(storage, "boxName = GetDefaultDeckDisplayName(deckIdx);\n        numInBox = GetDefaultDeckCardCount(deckIdx);") != NULL
            && strstr(storage, "fontId = GetFontIdToFit(boxName, FONT_NORMAL, 0, CHOOSE_BOX_MENU_TEXT_WIDTH);") != NULL
            && strstr(storage, "struct Sprite *curBoxTitleSprites[4];") != NULL
@@ -3965,7 +3965,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && CountSubstring(storage, "GetFontIdToFit(displayName, FONT_NORMAL, 0, titleWidth)") == 2
            && CountSubstring(storage, "// Title is split across four sprites\n    for (i = 0; i < 4; i++)") == 2
            && strstr(storage, "static const union AnimCmd sAnim_BoxTitle_Right3[] =\n{\n    ANIMCMD_FRAME(24, 5),\n    ANIMCMD_END\n};") != NULL
-           && strstr(storage, "static u32 GetBoxTitleMaxWidth(void)\n{\n    return Tcg_IsModeEnabled() ? 120 : 96;\n}") != NULL
+           && strstr(storage, "static u32 GetBoxTitleMaxWidth(void)\n{\n    return GameMode_IsTcg() ? 120 : 96;\n}") != NULL
            && strstr(storage, "u32 fontId = GetFontIdToFit(string, FONT_NORMAL, 0, GetBoxTitleMaxWidth());") != NULL
            && strstr(storage, "return DISPLAY_WIDTH - 64 - GetStringWidth(fontId, string, 0) / 2;") != NULL
            && CountSubstring(storage, "const u8 *displayName = GetDeckDisplayName(boxId);") >= 2
@@ -3975,7 +3975,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "static u32 GetDeckNameGlyphLength(const u8 *str)\n{\n    if (*str == CHAR_EXTRA_SYMBOL || *str == CHAR_KEYPAD_ICON\n     || *str == CHAR_DYNAMIC || *str == PLACEHOLDER_BEGIN)\n        return 2;\n    return 1;\n}") != NULL
            && strstr(storage, "static void CopyDeckNameRange(u8 *dst, const u8 *src, u32 start, u32 end)") != NULL
            && strstr(storage, "static bool8 SplitChooseBoxMenuName(const u8 *name, u8 *line1, u8 *line2)\n{\n    u32 i;\n    u32 total = StringLength(name);") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled()\n     && GetStringWidth(FONT_NORMAL, boxName, 0) > CHOOSE_BOX_MENU_TEXT_WIDTH\n     && SplitChooseBoxMenuName(boxName, boxNameLine1, boxNameLine2))\n    {\n        template.height = 5;\n        twoLines = TRUE;\n    }") != NULL
+           && strstr(storage, "if (GameMode_IsTcg()\n     && GetStringWidth(FONT_NORMAL, boxName, 0) > CHOOSE_BOX_MENU_TEXT_WIDTH\n     && SplitChooseBoxMenuName(boxName, boxNameLine1, boxNameLine2))\n    {\n        template.height = 5;\n        twoLines = TRUE;\n    }") != NULL
            && strstr(storage, "AddTextPrinterParameterized3(windowId, FONT_SMALL, center, 0, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, boxNameLine1);") != NULL
            && strstr(storage, "AddTextPrinterParameterized3(windowId, FONT_SMALL, center, 13, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, boxNameLine2);") != NULL
            && strstr(storage, "fontId = twoLines ? FONT_SMALL : FONT_NORMAL;\n    center = GetStringCenterAlignXOffset(fontId, numBoxMonsText, CHOOSE_BOX_MENU_TEXT_WIDTH);\n    AddTextPrinterParameterized3(windowId, fontId, center, twoLines ? 25 : 17, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, numBoxMonsText);") != NULL
@@ -4041,15 +4041,15 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
             Check(mappingOk && mapped == MAX_DEFAULT_DECKS,
                   "paging exposes every one of the 32 default decks exactly once with no compacted renumbering");
         }
-        Check(strstr(storage, "static u8 GetChooseBoxMenuBoxCount(void)\n{\n    if (Tcg_IsModeEnabled())\n    {\n        if (sStorage->copyDeckTargetMode)\n            return MAX_CUSTOM_DECKS;\n        if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            return MAX_DEFAULT_DECKS;\n        if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n            return TCG_QUICK_SWAP_SLOTS;\n    }\n    return TOTAL_BOXES_COUNT;\n}") != NULL
+        Check(strstr(storage, "static u8 GetChooseBoxMenuBoxCount(void)\n{\n    if (GameMode_IsTcg())\n    {\n        if (sStorage->copyDeckTargetMode)\n            return MAX_CUSTOM_DECKS;\n        if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            return MAX_DEFAULT_DECKS;\n        if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n            return TCG_QUICK_SWAP_SLOTS;\n    }\n    return TOTAL_BOXES_COUNT;\n}") != NULL
            && strstr(storage, "static void SetUpDefaultDeckScroll(s8 direction)") != NULL
            && strstr(storage, "SetUpDefaultDeckScroll(1);") != NULL
            && strstr(storage, "SetUpDefaultDeckScroll(-1);") != NULL
            && strstr(storage, "gTcgBattleState.pcDefaultPage = newPage;\n        SyncDefaultDecksToBoxes();") != NULL
            && strstr(storage, "if (++sChooseBoxMenu->curBox >= count)") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            CreateChooseBoxMenuSprites(GetDefaultDeckIndexForBox(StorageGetCurrentBox()));") != NULL
+           && strstr(storage, "if (GameMode_IsTcg() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            CreateChooseBoxMenuSprites(GetDefaultDeckIndexForBox(StorageGetCurrentBox()));") != NULL
            && strstr(storage, "u8 newPage = selected / TOTAL_BOXES_COUNT;\n\n                        if (newPage != gTcgBattleState.pcDefaultPage)\n                        {\n                            gTcgBattleState.pcDefaultPage = newPage;\n                            SyncDefaultDecksToBoxes();\n                        }\n                        sStorage->newCurrBoxId = selected % TOTAL_BOXES_COUNT;") != NULL
-           && strstr(storage, "else if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n                {\n                    if (selected == StorageGetCurrentBox())") != NULL
+           && strstr(storage, "else if (GameMode_IsTcg() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n                {\n                    if (selected == StorageGetCurrentBox())") != NULL
            && strstr(storage, "static void SetUpQuickSwapScroll(s8 direction)") != NULL
            && strstr(storage, "SetUpQuickSwapScroll(1);") != NULL
            && strstr(storage, "SetUpQuickSwapScroll(-1);") != NULL
@@ -4083,19 +4083,19 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(tcgSrc, "void SyncQuickSwapDecksToBoxes(void)") != NULL
            && strstr(tcgSrc, "TcgSave_Get()->quickSwapDecks[0] = TcgQuickSwap_EncodeDeck(TRUE, deckIndex);") != NULL,
               "quick-swap encoding lives in TcgSaveData and the starter deck seeds the circle slot");
-        Check(strstr(storage, "if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n            SaveBoxesToCustomDecks();") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n        SaveBoxesToCustomDecks();") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n    {\n        sStorage->releaseStatusResolved = TRUE;\n        sStorage->canReleaseMon = TRUE;\n        return;\n    }") != NULL,
+        Check(strstr(storage, "if (GameMode_IsTcg() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n            SaveBoxesToCustomDecks();") != NULL
+           && strstr(storage, "if (GameMode_IsTcg() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n        SaveBoxesToCustomDecks();") != NULL
+           && strstr(storage, "if (GameMode_IsTcg() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n    {\n        sStorage->releaseStatusResolved = TRUE;\n        sStorage->canReleaseMon = TRUE;\n        return;\n    }") != NULL,
               "custom deck moves/releases persist to TcgSaveData and can always release cards");
-        Check(strstr(storage, "static bool8 TcgDeckPcExitIsAllowed(void)\n{\n    if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n    {\n        SaveBoxesToCustomDecks();\n        return TcgEditedCurrentDeckIsValid();\n    }\n    return TRUE;\n}") != NULL
+        Check(strstr(storage, "static bool8 TcgDeckPcExitIsAllowed(void)\n{\n    if (GameMode_IsTcg() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n    {\n        SaveBoxesToCustomDecks();\n        return TcgEditedCurrentDeckIsValid();\n    }\n    return TRUE;\n}") != NULL
            && strstr(storage, "for (slot = 0; slot < TCG_QUICK_SWAP_SLOTS; slot++)\n    {\n        bool8 isDefault;\n        u8 deckIdx;\n\n        if (TcgQuickSwap_GetSlotInfo(slot, &isDefault, &deckIdx)\n         && !isDefault && deckIdx < MAX_CUSTOM_DECKS\n         && !ValidateCustomDeck(&tcg->customDecks[deckIdx]))\n            return FALSE;\n    }") != NULL
            && CountSubstring(storage, "if (!TcgDeckPcExitIsAllowed())\n            {\n                PlaySE(SE_FAILURE);\n                ClearBottomWindow();\n                PrintMessage(MSG_DECK_INVALID);\n                sStorage->state = 5;\n                break;\n            }") >= 2
            && CountSubstring(storage, "ComputerScreenCloseEffect(") == 2
            && strstr(storage, "case 5:\n        if (JOY_NEW(A_BUTTON | B_BUTTON))\n        {\n            ClearBottomWindow();\n            SetPokeStorageTask(Task_PokeStorageMain);\n        }\n        break;") != NULL,
               "closing via A/B validates edited custom decks (current or in quick swap) before closing; default decks skip exit validation");
         Check(strstr(storage, "static bool8 TryAddCardToCustomDeckBox") == NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        if (itemId == ITEM_NONE || gTcgBattleState.pcStorageMode != TCG_PC_MODE_CUSTOM_DECKS)\n        {\n            gSpecialVar_Result = FALSE;\n            return;\n        }\n        if (TryAddCardToCustomDeckBox(StorageGetCurrentBox(), itemId))") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n                {\n                    if (gSpecialVar_Result == TRUE)\n                    {\n                        PrintMessage(MSG_CARD_ADDED);\n                    }\n                    else\n                    {\n                        u8 failure = TCG_ADD_CARD_INVALID;\n                        Tcg_GetCustomDeckAddCapacity(StorageGetCurrentBox(), gSpecialVar_ItemId, &failure);\n                        PrintMessage(failure == TCG_ADD_CARD_ALREADY_ADDED\n                            ? MSG_CARD_ALREADY_ADDED : MSG_CARD_LIMIT);\n                    }\n                }") != NULL
+           && strstr(storage, "if (GameMode_IsTcg())\n    {\n        if (itemId == ITEM_NONE || gTcgBattleState.pcStorageMode != TCG_PC_MODE_CUSTOM_DECKS)\n        {\n            gSpecialVar_Result = FALSE;\n            return;\n        }\n        if (TryAddCardToCustomDeckBox(StorageGetCurrentBox(), itemId))") != NULL
+           && strstr(storage, "if (GameMode_IsTcg())\n                {\n                    if (gSpecialVar_Result == TRUE)\n                    {\n                        PrintMessage(MSG_CARD_ADDED);\n                    }\n                    else\n                    {\n                        u8 failure = TCG_ADD_CARD_INVALID;\n                        Tcg_GetCustomDeckAddCapacity(StorageGetCurrentBox(), gSpecialVar_ItemId, &failure);\n                        PrintMessage(failure == TCG_ADD_CARD_ALREADY_ADDED\n                            ? MSG_CARD_ALREADY_ADDED : MSG_CARD_LIMIT);\n                    }\n                }") != NULL
            && strstr(storage, "static void HandleTcgAddCards(void)\n{\n    if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n    {\n        if (CountMonsInBox(StorageGetCurrentBox()) >= TCG_DECK_SIZE)\n        {\n            PlaySE(SE_FAILURE);\n            PrintMessage(MSG_DECK_FULL);\n            sStorage->state = MSTATE_WAIT_MSG;\n        }\n        else\n        {\n            PlaySE(SE_SELECT);\n            gTcgBattleState.pcCustomBox = StorageGetCurrentBox();\n            SaveBoxesToCustomDecks();\n            gSpecialVar_ItemId = ITEM_NONE;\n            gSpecialVar_Result = FALSE;\n            SetPokeStorageTask(Task_GiveItemFromBag);\n        }\n    }\n    else\n    {\n        PlaySE(SE_FAILURE);\n        PrintMessage((gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS)\n            ? MSG_CANT_ADD_DEFAULT_DECK : MSG_CANT_ADD_THIS_DECK);\n        sStorage->state = MSTATE_WAIT_MSG;\n    }\n}") != NULL
            && strstr(storage, "case INPUT_ADD_CARDS:\n            HandleTcgAddCards();\n            break;") != NULL
            && strstr(storage, "gSpecialVar_ItemId = ITEM_NONE;\n            gSpecialVar_Result = FALSE;\n            SetPokeStorageTask(Task_GiveItemFromBag);") != NULL,
@@ -4103,8 +4103,8 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
         Check(strstr(storage, "[MSG_CANT_ADD_DEFAULT_DECK] = {COMPOUND_STRING(\"Can't add to DEFAULT DECK.\"), MSG_VAR_NONE},") != NULL
            && strstr(storage, "[MSG_CANT_ADD_THIS_DECK]   = {COMPOUND_STRING(\"Can't add to this DECK.\"),    MSG_VAR_NONE},") != NULL
            && strstr(storage, "MSG_CANT_ADD_CURRENT_DECK") == NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n                return (cursorPosition == 0) ? INPUT_ADD_CARDS : INPUT_CLOSE_BOX;") != NULL
-           && strstr(storage, "static bool8 TcgPcCanAddCards(void)\n{\n    return Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS;\n}") != NULL
+           && strstr(storage, "if (GameMode_IsTcg())\n                return (cursorPosition == 0) ? INPUT_ADD_CARDS : INPUT_CLOSE_BOX;") != NULL
+           && strstr(storage, "static bool8 TcgPcCanAddCards(void)\n{\n    return GameMode_IsTcg() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS;\n}") != NULL
            && strstr(storage, "LoadPalette(TcgPcCanAddCards() ? gStorageSystemPartyMenu_Pal : sTcgAddCardsGray_Pal,\n            BG_PLTT_ID(1), PLTT_SIZE_4BPP);") != NULL
            && strstr(storage, "TilemapUtil_SetMap(TILEMAPID_PARTY_MENU, 1, sTcgAddCardsButton_Tilemap, 9, 2);") != NULL
            && strstr(storage, "static const u16 sTcgAddCardsButton_Tilemap[] = INCBIN_U16(\"graphics/pokemon_storage/add_cards_button.bin\");") != NULL
@@ -4116,15 +4116,15 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
         Check(strstr(storage, "[MSG_EXIT_DECK]            = {COMPOUND_STRING(\"Exit from the DECK?\"),        MSG_VAR_NONE},") != NULL
            && strstr(storage, "[MSG_CONTINUE_DECK]        = {COMPOUND_STRING(\"Continue DECK operations?\"),  MSG_VAR_NONE},") != NULL
            && strstr(storage, "[MSG_JUMP_TO_WHICH_DECK]   = {COMPOUND_STRING(\"Jump to which DECK?\"),        MSG_VAR_NONE},") != NULL
-           && strstr(storage, "else if (!TcgDeckPcExitPromptsEnabled())\n        {\n            sStorage->state = 3;\n        }\n        else\n        {\n            PlaySE(SE_SELECT);\n            PrintMessage(Tcg_IsModeEnabled() ? MSG_EXIT_DECK : MSG_EXIT_BOX);") != NULL
-           && strstr(storage, "else if (!TcgDeckPcExitPromptsEnabled())\n        {\n            sStorage->state = 3;\n        }\n        else\n        {\n            PlaySE(SE_SELECT);\n            PrintMessage(Tcg_IsModeEnabled() ? MSG_CONTINUE_DECK : MSG_CONTINUE_BOX);") != NULL
-           && strstr(storage, "PrintMessage(Tcg_IsModeEnabled() ? MSG_JUMP_TO_WHICH_DECK : MSG_JUMP_TO_WHICH_BOX);") != NULL
+           && strstr(storage, "else if (!TcgDeckPcExitPromptsEnabled())\n        {\n            sStorage->state = 3;\n        }\n        else\n        {\n            PlaySE(SE_SELECT);\n            PrintMessage(GameMode_IsTcg() ? MSG_EXIT_DECK : MSG_EXIT_BOX);") != NULL
+           && strstr(storage, "else if (!TcgDeckPcExitPromptsEnabled())\n        {\n            sStorage->state = 3;\n        }\n        else\n        {\n            PlaySE(SE_SELECT);\n            PrintMessage(GameMode_IsTcg() ? MSG_CONTINUE_DECK : MSG_CONTINUE_BOX);") != NULL
+           && strstr(storage, "PrintMessage(GameMode_IsTcg() ? MSG_JUMP_TO_WHICH_DECK : MSG_JUMP_TO_WHICH_BOX);") != NULL
            && strstr(storage, "static const u16 sTcgCloseDeckButton_Tilemap[] = INCBIN_U16(\"graphics/pokemon_storage/close_deck_button.bin\");") != NULL
            && strstr(storage, "TilemapUtil_SetMap(TILEMAPID_CLOSE_BUTTON, 1, sTcgCloseDeckButton_Tilemap, 9, 4);") != NULL,
               "DECK close/continue prompts remain only for custom decks while jump/button art still say DECK");
         Check(strstr(storage, "static const u16 sTcgCardData_Tilemap[]      = INCBIN_U16(\"graphics/pokemon_storage/card_data.bin\");") != NULL
-           && strstr(storage, "TilemapUtil_SetMap(TILEMAPID_PKMN_DATA, 1,\n        Tcg_IsModeEnabled() ? sTcgCardData_Tilemap : sPkmnData_Tilemap, 8, 4);") != NULL
-           && strstr(storage, "StringAppend(numBoxMonsText, Tcg_IsModeEnabled() ? sText_OutOf20 : sText_OutOf30);") != NULL,
+           && strstr(storage, "TilemapUtil_SetMap(TILEMAPID_PKMN_DATA, 1,\n        GameMode_IsTcg() ? sTcgCardData_Tilemap : sPkmnData_Tilemap, 8, 4);") != NULL
+           && strstr(storage, "StringAppend(numBoxMonsText, GameMode_IsTcg() ? sText_OutOf20 : sText_OutOf30);") != NULL,
               "TCG storage swaps PKMN DATA for CARD DATA and shows /20 deck counts");
         {
             char *cardData = ReadSourceFile("graphics/pokemon_storage/card_data.bin");
@@ -4179,7 +4179,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "if (TcgCopyDefaultDeckToCustomDeck(sourceDeckIdx, sStorage->copyDeckTarget))\n                {\n                    PlaySE(SE_SELECT);\n                    PrintMessage(MSG_DECK_COPIED);\n                }") != NULL
            && strstr(storage, "static const u8 *GetCustomDeckDisplayName(u8 deckIdx)") != NULL
            && strstr(storage, "static u8 GetCustomDeckCardCount(u8 deckIdx)") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled() && sStorage->copyDeckTargetMode)\n    {\n        u8 deckIdx = sChooseBoxMenu->curBox;\n\n        boxName = GetCustomDeckDisplayName(deckIdx);\n        numInBox = GetCustomDeckCardCount(deckIdx);\n    }") != NULL
+           && strstr(storage, "if (GameMode_IsTcg() && sStorage->copyDeckTargetMode)\n    {\n        u8 deckIdx = sChooseBoxMenu->curBox;\n\n        boxName = GetCustomDeckDisplayName(deckIdx);\n        numInBox = GetCustomDeckCardCount(deckIdx);\n    }") != NULL
            && strstr(storage, "case MSG_VAR_CUSTOM_DECK_NAME:\n        DynamicPlaceholderTextUtil_SetPlaceholderPtr(0, GetCustomDeckDisplayName(sStorage->copyDeckTarget));\n        break;") != NULL,
               "COPY opens a custom-deck chooser from default decks, confirms empty targets, rejects non-empty targets, and shows the copied deck name dynamically");
         Check(strstr(storage, "[MSG_COPY_TO_WHICH_DECK]   = {COMPOUND_STRING(\"Copy to which DECK?\"),        MSG_VAR_NONE},") != NULL
@@ -4223,7 +4223,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(markingsHeader, "void CompactMonMarkingsMenuWindow(void);") != NULL
            && strstr(markingsSrc, "void CompactMonMarkingsMenuWindow(void)\n{\n    u8 *tiles = sMenu->windowSpriteTiles;") != NULL
            && strstr(markingsSrc, "memcpy(tiles + 9 * 0x100, tiles + 13 * 0x100, 0x100);\n    memset(tiles + 10 * 0x100, 0, 6 * 0x100);") != NULL
-           && strstr(storage, "BufferMonMarkingsMenuTiles();\n            if (Tcg_IsModeEnabled())\n                CompactMonMarkingsMenuWindow();") != NULL
+           && strstr(storage, "BufferMonMarkingsMenuTiles();\n            if (GameMode_IsTcg())\n                CompactMonMarkingsMenuWindow();") != NULL
            && strstr(markingsSrc, "if (state == QUICK_SWAP_SLOT_OCCUPIED && sMenu->quickSwapAltPaletteLoaded)\n                sprite->oam.paletteNum = sMenu->quickSwapAltPaletteSlot;") != NULL
            && strstr(markingsSrc, "if (chooserMode)\n        {\n            if (state == QUICK_SWAP_SLOT_AVAILABLE)\n                return QUICK_SWAP_INPUT_EMPTY;\n            sMenu->quickSwapSelected = sMenu->cursorPos;\n            if (selectedSlot != NULL)\n                *selectedSlot = sMenu->cursorPos;\n            return QUICK_SWAP_INPUT_SELECTED;\n        }") != NULL
            && strstr(markingsSrc, "// Create OK/Cancel text sprite (quick-swap menus use the four icons only)\n    sMenu->textSprite = NULL;\n    if (!sMenu->quickSwapMode)") != NULL,
@@ -4232,7 +4232,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "0xE5, // {EMOJI_TRIANGLE}") == NULL
            && strstr(storage, "else if (isDefault)\n    {\n        if (deckIdx >= MAX_DEFAULT_DECKS)\n            deckIdx = 0;\n        StringCopy(ptr, gDefaultDecks[deckIdx].name);\n    }") != NULL,
               "quick-swap titles use the upward triangle glyph and omit the 1/ default-deck prefix");
-        Check(strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        if (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
+        Check(strstr(storage, "if (GameMode_IsTcg())\n    {\n        if (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
            && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS\n              || gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
            && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n        {\n            if (sIsMonBeingMoved)") != NULL
            && strstr(storage, "SetMenuText(MENU_WITHDRAW);\n                SetMenuText(MENU_CANCEL);\n                return TRUE;") != NULL
@@ -4253,14 +4253,14 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
         Check(strstr(storage, "[RELEASE_ANIM_WITHDRAW]  = sAffineAnim_ReleaseMon_Release") != NULL
            && strstr(storage, "sAffineAnim_ReleaseMon_Withdraw") == NULL
            && strstr(storage, "AFFINEANIMCMD_FRAME(-4, -4, 0, 60)") == NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n                SetPokeStorageTask(Task_TcgWithdrawCard);\n            else\n                SetPokeStorageTask(Task_WithdrawMon);") != NULL
+           && strstr(storage, "if (GameMode_IsTcg() && gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n                SetPokeStorageTask(Task_TcgWithdrawCard);\n            else\n                SetPokeStorageTask(Task_WithdrawMon);") != NULL
            && strstr(storage, "static void Task_TcgWithdrawCard(u8 taskId)\n{\n    switch (sStorage->state)\n    {\n    case 0:\n        InitTcgWithdrawCard();") != NULL
            && strstr(storage, "    case 1:\n        if (sStorage->releaseMonSpritePtr == NULL || *sStorage->releaseMonSpritePtr == NULL)\n            sStorage->state++;\n        else if (!TryHideReleaseMon())\n            sStorage->state++;\n        break;") != NULL
            && strstr(storage, "->invisible || TryHideReleaseMon()") == NULL
            && strstr(storage, "    case 2:\n        ReleaseMon();\n        RefreshDisplayMonData();\n        SetPokeStorageTask(Task_PokeStorageMain);\n        break;\n    }\n}") != NULL
            && strstr(storage, "SetReleaseMon(mode, sCursorPosition, RELEASE_ANIM_WITHDRAW);") != NULL,
               "custom-deck Withdraw waits for the full release animation at the same speed as Release without release prompts/messages");
-        Check(strstr(storage, "static bool8 TcgPcIsSingleDeckView(void)\n{\n    return Tcg_IsModeEnabled()\n        && gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY;\n}") != NULL
+        Check(strstr(storage, "static bool8 TcgPcIsSingleDeckView(void)\n{\n    return GameMode_IsTcg()\n        && gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY;\n}") != NULL
            && strstr(storage, "if (TcgPcIsSingleDeckView())\n    {\n        sStorage->arrowSprites[0] = NULL;\n        sStorage->arrowSprites[1] = NULL;\n        return;\n    }") != NULL
            && strstr(storage, "if (sStorage->arrowSprites[0] == NULL || sStorage->arrowSprites[1] == NULL)\n        return;") != NULL,
               "single-deck TCG views (start menu DECK, battle DECK) hide the box scroll arrows while PC quick-swap shows them");
@@ -4268,10 +4268,10 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "TCG deck PC has no marking menu") == NULL
            && strstr(storage, "PALTAG_MARKING_MENU_2, // Used implicitly by CreateMonMarkingsMenuSprites") != NULL
            && strstr(storage, "PALTAG_QUICK_SWAP_RED,") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        CreateTcgTypeIconSprite();\n        return;\n    }") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        UpdateTcgTypeIconDisplay();\n    }\n    else if (sStorage->markingComboSprite != NULL)\n    {\n        if (sStorage->displayMonSpecies != SPECIES_NONE)") != NULL
-           && strstr(storage, "sInPartyMenu = (!Tcg_IsModeEnabled() && sStorage->boxOption == OPTION_DEPOSIT);") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled() || sStorage->boxOption != OPTION_DEPOSIT)\n        sCursorArea = CURSOR_AREA_IN_BOX;") != NULL,
+           && strstr(storage, "if (GameMode_IsTcg())\n    {\n        CreateTcgTypeIconSprite();\n        return;\n    }") != NULL
+           && strstr(storage, "if (GameMode_IsTcg())\n    {\n        UpdateTcgTypeIconDisplay();\n    }\n    else if (sStorage->markingComboSprite != NULL)\n    {\n        if (sStorage->displayMonSpecies != SPECIES_NONE)") != NULL
+           && strstr(storage, "sInPartyMenu = (!GameMode_IsTcg() && sStorage->boxOption == OPTION_DEPOSIT);") != NULL
+           && strstr(storage, "if (GameMode_IsTcg() || sStorage->boxOption != OPTION_DEPOSIT)\n        sCursorArea = CURSOR_AREA_IN_BOX;") != NULL,
               "TCG PC swaps markings for the card type icon while buffering the marking menu for quick swap and keeping the cursor out of the hidden party column");
         Check(strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Grass[]    = INCBIN_U8(\"graphics/types/tcg_grass.4bpp\");") != NULL
            && strstr(storage, "static const ALIGNED(4) u8 sTcgTypeIcon_Lightn[]   = INCBIN_U8(\"graphics/types/tcg_lightn.4bpp\");") != NULL
@@ -4305,7 +4305,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "static const u16 sTcgStatusIcon_DscardPal[] = INCBIN_U16(\"graphics/pokemon_storage/status_dscard.gbapal\");") != NULL
            && strstr(storage, "static const u16 sTcgStatusIcon_OnplayPal[] = INCBIN_U16(\"graphics/pokemon_storage/status_onplay.gbapal\");") != NULL
            && strstr(storage, "static const u16 sTcgStatusIcon_OndeckPal[] = INCBIN_U16(\"graphics/pokemon_storage/status_ondeck.gbapal\");") != NULL
-           && strstr(storage, "static bool8 IsTcgBattleDeckStatusView(void)\n{\n    return Tcg_IsModeEnabled()\n        && gMain.inBattle\n        && gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY;\n}") != NULL
+           && strstr(storage, "static bool8 IsTcgBattleDeckStatusView(void)\n{\n    return GameMode_IsTcg()\n        && gMain.inBattle\n        && gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY;\n}") != NULL
            && strstr(storage, "static const u8 *GetTcgStatusIconGfx(u8 status)") != NULL
            && strstr(storage, "case TCG_DECK_STATUS_DISCARD: return sTcgStatusIcon_Dscard;") != NULL
            && strstr(storage, "case TCG_DECK_STATUS_PLAY:    return sTcgStatusIcon_Onplay;") != NULL
@@ -4348,23 +4348,23 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
                   "all three TCG deck status badges are indexed PNG assets sized 32x8");
         }
         Check(strstr(storage, "case INPUT_SHOW_PARTY:\n            if (sStorage->boxOption != OPTION_MOVE_MONS && sStorage->boxOption != OPTION_MOVE_ITEMS && sStorage->boxOption != OPTION_SELECT_MON)") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled()\n         && (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY))\n        {\n            if (JOY_NEW(A_BUTTON | DPAD_LEFT | DPAD_RIGHT))\n            {\n                PlaySE(SE_FAILURE);\n                return INPUT_NONE;\n            }\n        }") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n                cursorPosition = DECK_SIZE - 1;") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n                return (cursorPosition == 0) ? INPUT_ADD_CARDS : INPUT_CLOSE_BOX;\n            return (cursorPosition == 0) ? INPUT_SHOW_PARTY : INPUT_CLOSE_BOX;") != NULL
+           && strstr(storage, "if (GameMode_IsTcg()\n         && (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY))\n        {\n            if (JOY_NEW(A_BUTTON | DPAD_LEFT | DPAD_RIGHT))\n            {\n                PlaySE(SE_FAILURE);\n                return INPUT_NONE;\n            }\n        }") != NULL
+           && strstr(storage, "if (GameMode_IsTcg())\n                cursorPosition = DECK_SIZE - 1;") != NULL
+           && strstr(storage, "if (GameMode_IsTcg())\n                return (cursorPosition == 0) ? INPUT_ADD_CARDS : INPUT_CLOSE_BOX;\n            return (cursorPosition == 0) ? INPUT_SHOW_PARTY : INPUT_CLOSE_BOX;") != NULL
            && strstr(storage, "if (JOY_REPEAT(DPAD_UP))\n        {\n            retVal = INPUT_MOVE_CURSOR;\n            cursorArea = CURSOR_AREA_BUTTONS;\n            cursorPosition = 0;\n            sStorage->cursorFlipTimer = 1;\n            break;\n        }") != NULL
-           && strstr(storage, "cursorPosition = Tcg_IsModeEnabled() ? 1 : 0;") == NULL
+           && strstr(storage, "cursorPosition = GameMode_IsTcg() ? 1 : 0;") == NULL
            && strstr(storage, "if (JOY_REPEAT(DPAD_LEFT))\n                cursorPosition = (cursorPosition == 0) ? 1 : cursorPosition - 1;\n            else\n                cursorPosition = (cursorPosition >= 1) ? 0 : cursorPosition + 1;") != NULL,
               "view-only/battle deck PC keeps box-title/scroll restrictions, both top buttons stay reachable, and Up from the title selects the left button like vanilla");
         Check(strstr(storage, "u8 columns = GetStorageColumns();\n    u16 slots = GetStorageSlotCount();") != NULL
            && strstr(storage, "if (sCursorPosition >= columns)\n            {\n                cursorPosition -= columns;") != NULL
            && strstr(storage, "if (cursorPosition >= slots)\n            {\n                cursorArea = CURSOR_AREA_BUTTONS;\n                cursorPosition = (cursorPosition - slots) / 3;") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n                cursorPosition = 1;") == NULL
+           && strstr(storage, "if (GameMode_IsTcg())\n                cursorPosition = 1;") == NULL
            && strstr(storage, "&& (sCursorPosition + 1) < slots") != NULL
-           && strstr(storage, "&& (!Tcg_IsModeEnabled()\n          || (!gMain.inBattle && gTcgBattleState.pcStorageMode != TCG_PC_MODE_VIEW_ONLY)))") != NULL,
+           && strstr(storage, "&& (!GameMode_IsTcg()\n          || (!gMain.inBattle && gTcgBattleState.pcStorageMode != TCG_PC_MODE_VIEW_ONLY)))") != NULL,
               "box cursor/multi-move input use the 5x4/20-slot TCG grid, allow both buttons and block LR scroll in view-only");
         Check(strstr(storage, "static void ResetItemSpritePalettes(void)") != NULL
            && strstr(storage, "TcgCardIcon_FreeItemAtlasPalettes();") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        ResetItemSpritePalettes();\n        LoadTcgItemAtlasPalettes();\n    }\n    else\n    {\n        LoadMonIconPalettes();\n    }") != NULL
+           && strstr(storage, "if (GameMode_IsTcg())\n    {\n        ResetItemSpritePalettes();\n        LoadTcgItemAtlasPalettes();\n    }\n    else\n    {\n        LoadMonIconPalettes();\n    }") != NULL
            && strstr(storage, "static bool8 LoadTcgItemAtlasPalettes(void)") != NULL
            && strstr(storage, "static bool8 ApplyTcgTrainerCardBoxIcon(struct Sprite *sprite, u16 cardId)") != NULL
            && strstr(storage, "TcgCardIcon_RemapItemIconToAtlasPalette(itemId, buffer4x4, atlas);") != NULL
@@ -4374,9 +4374,9 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
               "TCG box icons use the two-atlas item palettes and fail closed instead of writing 0xFF");
         Check(strstr(storage, "static void BuildTcgDeckItemAtlasesForBox(u8 boxId)") != NULL
            && strstr(storage, "TcgCardIcon_BuildDeckItemAtlases(deckCards, DECK_SIZE);") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        BuildTcgDeckItemAtlasesForBox(boxId);\n        ResetItemSpritePalettes();\n        LoadTcgItemAtlasPalettes();\n    }") != NULL
+           && strstr(storage, "if (GameMode_IsTcg())\n    {\n        BuildTcgDeckItemAtlasesForBox(boxId);\n        ResetItemSpritePalettes();\n        LoadTcgItemAtlasPalettes();\n    }") != NULL
            && strstr(storage, "static void RefreshTcgDeckItemAtlases(u8 boxId)") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n                RefreshTcgDeckItemAtlases(sStorage->newCurrBoxId);") != NULL,
+           && strstr(storage, "if (GameMode_IsTcg())\n                RefreshTcgDeckItemAtlases(sStorage->newCurrBoxId);") != NULL,
               "deck item palettes are rebuilt per deck box and refreshed after switching decks");
         Check(strstr(storage, "static struct Sprite *CreateMonIconSprite(u16 species, u32 personality, s16 x, s16 y, u8 oamPriority, u8 subpriority, bool32 isEgg)") != NULL
            && strstr(storage, "if (IndexOfSpritePaletteTag(template.paletteTag) == 0xFF)\n        LoadSpritePalette(&gMonIconPaletteTable[template.paletteTag - POKE_ICON_BASE_PAL_TAG]);\n    if (IndexOfSpritePaletteTag(template.paletteTag) == 0xFF)\n        return NULL;") != NULL
@@ -4385,10 +4385,10 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "spriteId = CreateSpriteUnchecked(&template, x, y, subpriority);") != NULL
            && strstr(storage, "if (spriteId >= MAX_SPRITES)\n    {\n        RemoveSpeciesFromIconList(GetMonIconListKey(species, personality, isEgg));\n        return NULL;\n    }") != NULL,
               "stored mon icons load palettes on demand, keep template storage alive and fail closed on sprite/palette exhaustion");
-        Check(strstr(storage, "s16 spacingX = Tcg_IsModeEnabled() ? 29 : 24;\n    s16 spacingY = Tcg_IsModeEnabled() ? 30 : 24;\n    s16 baseX = Tcg_IsModeEnabled() ? 102 : 100;\n    s16 baseY = Tcg_IsModeEnabled() ? 47 : 44;") != NULL
+        Check(strstr(storage, "s16 spacingX = GameMode_IsTcg() ? 29 : 24;\n    s16 spacingY = GameMode_IsTcg() ? 30 : 24;\n    s16 baseX = GameMode_IsTcg() ? 102 : 100;\n    s16 baseY = GameMode_IsTcg() ? 47 : 44;") != NULL
            && CountSubstring(storage, "GetStorageColumns()") >= 8
            && strstr(storage, "sStorage->boxMonsSprites[position]->subpriority = 19 - (position % GetStorageColumns());") != NULL
-           && strstr(storage, "s16 bgX = Tcg_IsModeEnabled() ? (2 + 29 * x) : (24 * x);") != NULL
+           && strstr(storage, "s16 bgX = GameMode_IsTcg() ? (2 + 29 * x) : (24 * x);") != NULL
            && strstr(storage, "u8 boxPosition = (GetStorageColumns() * i) + sMultiMove->minColumn;") != NULL,
               "box icons, cursor, columns and multi-move geometry follow the TCG 29x30 5x4 layout while vanilla keeps 24x24 6x5");
         Check(strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n    {\n        cardId = TcgQuickSwap_GetSlotCard(boxId, pos);\n    }") != NULL,
@@ -4396,7 +4396,7 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
         Check(strstr(storage, "static u16 GetBoxCardIdWithFallback(u8 boxId, u8 pos)") != NULL
            && strstr(storage, "sStorage->displayMonCardId = GetMonCardId(mon);") != NULL
            && strstr(storage, "sStorage->displayMonCardId = GetBoxCardIdWithFallback(StorageGetCurrentBox(), sCursorPosition);") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled() && sStorage->displayMonCardId != 0)\n            cardInfo = GetTcgCardInfo(sStorage->displayMonCardId);") != NULL
+           && strstr(storage, "if (GameMode_IsTcg() && sStorage->displayMonCardId != 0)\n            cardInfo = GetTcgCardInfo(sStorage->displayMonCardId);") != NULL
            && strstr(storage, "sStorage->displayMonSprite->x2 = TCG_ITEM_ICON_OFFSET_X;\n            sStorage->displayMonSprite->y2 = TCG_ITEM_ICON_OFFSET_Y;") != NULL
            && strstr(storage, "cardName = TcgCard_GetName(cardInfo);\n\n        if (cardInfo != NULL)\n        {\n            if (cardName != NULL)\n                StringCopyPadded(sStorage->displayMonNameText, cardName, CHAR_SPACE, 5);") != NULL,
               "displayed box card uses TcgSaveData deck fallback, card labels/card number and item-icon bitmap");
@@ -4415,18 +4415,18 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetDisplayMonSpeciesFont(), sStorage->displayMonSpeciesName, 6, 15, TEXT_SKIP_DRAW, NULL);") != NULL
            && strstr(storage, "AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetDisplayMonSpeciesFont(), sStorage->displayMonSpeciesName, 6, 28, TEXT_SKIP_DRAW, NULL);") != NULL,
               "box card sprite info fits the species/stage line from its own text while Trainer /ITEM and /SUPPORTER keep the regular short font");
-        Check(strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        u16 cardId = (u16)(GetBoxMonDataAt(boxId, boxPosition, MON_DATA_EXP) & 0xFFFF);\n        if (cardId != 0 && GetTcgCardInfo(cardId) != NULL)") != NULL
+        Check(strstr(storage, "if (GameMode_IsTcg())\n    {\n        u16 cardId = (u16)(GetBoxMonDataAt(boxId, boxPosition, MON_DATA_EXP) & 0xFFFF);\n        if (cardId != 0 && GetTcgCardInfo(cardId) != NULL)") != NULL
            && strstr(storage, "else if (GetCardQuantityInBag(cardId) < copyIdx)\n            {\n                return TRUE;\n            }") != NULL
            && strstr(storage, "else if (sStorage->boxOption == OPTION_MOVE_ITEMS\n          && GetBoxMonDataAt(boxId, boxPosition, MON_DATA_HELD_ITEM) == ITEM_NONE)") != NULL
-           && strstr(storage, "if (!Tcg_IsModeEnabled())\n    {\n        struct Pokemon mon = {0};") != NULL,
+           && strstr(storage, "if (!GameMode_IsTcg())\n    {\n        struct Pokemon mon = {0};") != NULL,
               "card transparency tracks owned/deck copies in TCG while vanilla/HnS Move Items and Nuzlocke transparency stay untouched");
-        Check(strstr(storage, "sStorage->summaryMaxPos = (Tcg_IsModeEnabled() ? DECK_SIZE : IN_BOX_COUNT) - 1;") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n    {\n        sCursorArea = CURSOR_AREA_IN_BOX;\n        if (sIsMonBeingMoved)\n            LoadSavedMovingMon();\n        else if (gLastViewedMonIndex < DECK_SIZE)\n            sCursorPosition = gLastViewedMonIndex;") != NULL
-           && strstr(storage, "if (!Tcg_IsModeEnabled() && sStorage->boxOption == OPTION_DEPOSIT)") == NULL
+        Check(strstr(storage, "sStorage->summaryMaxPos = (GameMode_IsTcg() ? DECK_SIZE : IN_BOX_COUNT) - 1;") != NULL
+           && strstr(storage, "if (GameMode_IsTcg())\n    {\n        sCursorArea = CURSOR_AREA_IN_BOX;\n        if (sIsMonBeingMoved)\n            LoadSavedMovingMon();\n        else if (gLastViewedMonIndex < DECK_SIZE)\n            sCursorPosition = gLastViewedMonIndex;") != NULL
+           && strstr(storage, "if (!GameMode_IsTcg() && sStorage->boxOption == OPTION_DEPOSIT)") == NULL
            && strstr(storage, "sStorage->cursorMoveSteps = 0;") != NULL,
               "deck summaries clamp to DECK_SIZE/20 and restore a valid box cursor");
         Check(strstr(storage, "if (itemId == ITEM_NONE || gTcgBattleState.pcStorageMode != TCG_PC_MODE_CUSTOM_DECKS)\n        {\n            gSpecialVar_Result = FALSE;\n            return;\n        }\n        if (TryAddCardToCustomDeckBox(StorageGetCurrentBox(), itemId))\n        {\n            SaveBoxesToCustomDecks();\n            gSpecialVar_Result = TRUE;") != NULL
-           && strstr(storage, "if (Tcg_IsModeEnabled())\n        {\n            sMovingItemId = ITEM_NONE;\n            FreePokeStorageData();\n            SetMainCallback2(CB2_ExitPokeStorage);\n            break;\n        }") != NULL,
+           && strstr(storage, "if (GameMode_IsTcg())\n        {\n            sMovingItemId = ITEM_NONE;\n            FreePokeStorageData();\n            SetMainCallback2(CB2_ExitPokeStorage);\n            break;\n        }") != NULL,
               "bag-return card adds and deck PC exit return to the storage menu instead of the field script");
     }
 
@@ -4434,15 +4434,15 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
     {
         Check(strstr(startMenu, "#include \"pokemon_storage_system.h\"") != NULL
            && strstr(startMenu, "#include \"tcg.h\"") != NULL
-           && strstr(startMenu, "if (Tcg_IsModeEnabled())\n            ShowDeckStorageSystem(CB2_ReturnToFieldWithOpenMenu);\n        else\n            SetMainCallback2(CB2_PartyMenuFromStartMenu);") != NULL,
+           && strstr(startMenu, "if (GameMode_IsTcg())\n            ShowDeckStorageSystem(CB2_ReturnToFieldWithOpenMenu);\n        else\n            SetMainCallback2(CB2_PartyMenuFromStartMenu);") != NULL,
               "start menu opens the deck PC only when TCG mode is enabled and returns like the bag with the menu reopened");
         Check(strstr(startMenu, "static const u8 sText_MenuDeck[] = _(\"DECK\");") != NULL
-           && strstr(startMenu, "if (action == MENU_ACTION_POKEMON && Tcg_IsModeEnabled())\n                text = sText_MenuDeck;") != NULL
+           && strstr(startMenu, "if (action == MENU_ACTION_POKEMON && GameMode_IsTcg())\n                text = sText_MenuDeck;") != NULL
            && strstr(startMenu, "StringExpandPlaceholders(gStringVar4, text);") != NULL,
               "start menu relabels Pokemon as DECK only in TCG mode without changing gText_MenuPokemon");
     }
 
-    Check(strstr(storage, "void ShowDeckStorageSystem(MainCallback exitCallback)\n{\n    if (!Tcg_IsModeEnabled())\n    {\n        if (exitCallback != NULL)\n            SetMainCallback2(exitCallback);\n        return;\n    }\n    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;") != NULL,
+    Check(strstr(storage, "void ShowDeckStorageSystem(MainCallback exitCallback)\n{\n    if (!GameMode_IsTcg())\n    {\n        if (exitCallback != NULL)\n            SetMainCallback2(exitCallback);\n        return;\n    }\n    gTcgBattleState.pcStorageMode = TCG_PC_MODE_VIEW_ONLY;") != NULL,
           "real deck PC implementation replaces the Phase 4B transition stub");
 
     free(storage);
@@ -4629,7 +4629,7 @@ static void TestTcgPhase4CMusicInHost(void)
     {
         Check(strstr(m4a, "const struct Song *GetSong(int songID, bool32 gbsEnabled)") != NULL
            && strstr(m4a, "if (gbsEnabled)") != NULL
-           && strstr(m4a, "const struct GBSSongItem *table = Tcg_IsModeEnabled() ? gTcgGBSSongTable : gGBSSongTable;") != NULL
+           && strstr(m4a, "const struct GBSSongItem *table = GameMode_IsTcg() ? gTcgGBSSongTable : gGBSSongTable;") != NULL
            && strstr(m4a, "table[i].songID == songID") != NULL
            && strstr(m4a, "return &table[i].song;") != NULL
            && strstr(m4a, "return &gSongTable[songID];") != NULL,
@@ -5728,11 +5728,11 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(sharedSrc, "TcgHns_EventScript_OfferStarterDeck_No::\n\tcallnative TcgHns_Script_DeclineAdventure\n\treturn") != NULL
        && strstr(tcgSaveSrc, "#if IS_HNS\n    // The HnS intro locks the player's yes/no choice once per save.\n    if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)\n        return;\n#endif") != NULL,
           "HnS mode choice is locked once yes or no is selected and cannot be flipped later in the save");
-    Check(strstr(storySrc, "// Unique TCG-mode selector path (via TcgHns_EventScript_OfferStarterDeck):\n// do not gate this on Tcg_IsModeEnabled(), because this function is what turns\n// TCG mode on.") != NULL
+    Check(strstr(storySrc, "// Unique TCG-mode selector path (via TcgHns_EventScript_OfferStarterDeck):\n// do not gate this on GameMode_IsTcg(), because this function is what turns\n// TCG mode on.") != NULL
        && strstr(sharedSrc, "@ Unique TCG-mode selector: the lab starter flow calls this once in both modes.\n@ YES enables TCG mode through TcgHns_Script_StartAdventure; NO records the choice\n@ and leaves vanilla/HnS mode off. Keep this reachable so TCG mode can be entered.\nTcgHns_EventScript_OfferStarterDeck::") != NULL
        && strstr(labSrc, "@ Unique TCG mode selector: keep reachable in both modes; YES enters TCG, NO keeps vanilla/HnS.\n\tcall TcgHns_EventScript_OfferStarterDeck") != NULL,
            "the HnS starter deck offer is documented as the unique TCG-mode selector and stays reachable in both modes");
-    Check(strstr(tcgSrc, "if (!Tcg_IsModeEnabled())\n    {\n        gBattleTypeFlags &= ~BATTLE_TYPE_TCG;\n        return;\n    }") != NULL,
+    Check(strstr(tcgSrc, "if (!GameMode_IsTcg())\n    {\n        gBattleTypeFlags &= ~BATTLE_TYPE_TCG;\n        return;\n    }") != NULL,
           "vanilla battles clear any stale TCG battle flag when the TCG mode is disabled");
 
     // Shops and packs: every tier/pool is non-empty and within base Gen 1 IDs.
@@ -5890,7 +5890,7 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && strstr(worldSrc, "FlagSet") == NULL && strstr(worldSrc, "FlagClear") == NULL,
           "TCG progress remains isolated in SaveBlock3->tcg.progressFlags");
     Check(strstr(shopSrc, "#if IS_HNS\n#include \"constants/flags.h\"") != NULL
-       && strstr(shopSrc, "if (Tcg_IsModeEnabled())\n    {\n        CreateShopMenu(MART_TYPE_TCG);") != NULL
+       && strstr(shopSrc, "if (GameMode_IsTcg())\n    {\n        CreateShopMenu(MART_TYPE_TCG);") != NULL
        && strstr(shopSrc, "SetTcgCardShopInventory(itemsForSale);") != NULL
        && strstr(shopSrc, "static void SetTcgCardShopInventory(const u16 *items)") != NULL
        && strstr(shopSrc, "TcgSource_GetBPShopItem(") != NULL
@@ -5976,7 +5976,7 @@ static void TestVanillaModeDataIsolationInHost(void)
     {
         Check(strstr(moveSrc, "#include \"data/vanilla_moves_info.h\"") != NULL
            && strstr(moveSrc, "const struct MoveInfo *GetMoveInfo(enum Move moveId)") != NULL
-           && strstr(moveSrc, "if (!Tcg_IsModeEnabled() && gVanillaMovesInfo[moveId].name != NULL)") != NULL
+           && strstr(moveSrc, "if (!GameMode_IsTcg() && gVanillaMovesInfo[moveId].name != NULL)") != NULL
            && strstr(moveSrc, "return &gVanillaMovesInfo[moveId];") != NULL
            && strstr(moveSrc, "return &gMovesInfo[moveId];") != NULL,
               "GetMoveInfo serves vanilla move metadata only while TCG mode is off");
@@ -6004,7 +6004,7 @@ static void TestVanillaModeDataIsolationInHost(void)
     {
         Check(strstr(itemSrc, "#include \"data/vanilla_items.h\"") != NULL
            && strstr(itemSrc, "const struct ItemInfo *GetItemInfo(enum Item itemId)") != NULL
-           && strstr(itemSrc, "if (!Tcg_IsModeEnabled() && gVanillaItemsInfo[itemId].name != NULL)") != NULL
+           && strstr(itemSrc, "if (!GameMode_IsTcg() && gVanillaItemsInfo[itemId].name != NULL)") != NULL
            && strstr(itemSrc, "return &gVanillaItemsInfo[itemId];") != NULL
            && strstr(itemSrc, "return &gItemsInfo[itemId];") != NULL
            && strstr(itemHeader, "const struct ItemInfo *GetItemInfo(enum Item itemId);") != NULL,
@@ -6129,9 +6129,9 @@ static void TestTcgBattleIntegrationParityInHost(void)
 
     if (mainSrc != NULL)
     {
-        Check(strstr(mainSrc, "if (Tcg_IsModeEnabled())\n    {\n        if (!(gBattleTypeFlags & BATTLE_TYPE_RECORDED))\n        {\n            // H3.78") != NULL
+        Check(strstr(mainSrc, "if (GameMode_IsTcg())\n    {\n        if (!(gBattleTypeFlags & BATTLE_TYPE_RECORDED))\n        {\n            // H3.78") != NULL
            && strstr(mainSrc, "FreeMonSpritesGfx();\n            FreeBattleSpritesData();\n            FreeBattleResources();") != NULL
-           && strstr(mainSrc, "if (Tcg_IsModeEnabled())\n        TcgBattle_ResetAllRuntimeState();") != NULL,
+           && strstr(mainSrc, "if (GameMode_IsTcg())\n        TcgBattle_ResetAllRuntimeState();") != NULL,
               "CB2_InitBattle releases stale battle allocations and resets TCG runtime state before sprites");
 
         Check(strstr(mainSrc, "if (tableId == B_WIN_PP)\n            return 8 * TILE_WIDTH;") != NULL
@@ -6176,23 +6176,23 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(tcgMessage, "if (TcgMessage_IsPrinting(sTcgCurrentMessage.windowId))") != NULL,
               "TcgMessage_Print shares the persistent battle-text buffers and never aliases caller text, with A-press prompts only for manual messages while rival turns and automatic categories advance on their own; queue messages clear the textbox on finish while persistent prompts stay until TcgMessage_Reset clears them");
 
-        Check(strstr(battleMessage, "if (windowId == B_WIN_ACTION_MENU\n     && (tcgBattleUi\n      || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))))\n        printerTemplate.fontId = FONT_NARROW;") != NULL,
+        Check(strstr(battleMessage, "if (windowId == B_WIN_ACTION_MENU\n     && (tcgBattleUi\n      || (GameMode_IsTcg() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))))\n        printerTemplate.fontId = FONT_NARROW;") != NULL,
               "TCG action menu uses FONT_NARROW without changing vanilla or Safari window fonts");
     }
 
     if (battleInterface != NULL)
     {
-        Check(strstr(battleInterface, "void TcgBattle_ResetAllRuntimeState(void)\n{\n    bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0 || Tcg_IsModeEnabled();") != NULL,
+        Check(strstr(battleInterface, "void TcgBattle_ResetAllRuntimeState(void)\n{\n    bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0 || GameMode_IsTcg();") != NULL,
               "TCG runtime reset also clears stale sprite ids before the TCG battle flag is set");
 
-        Check(strstr(battleInterface, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n        return BATTLE_COORDS_SINGLES;") != NULL
+        Check(strstr(battleInterface, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg())\n        return BATTLE_COORDS_SINGLES;") != NULL
            && strstr(battleInterface, "if (TcgBattleUi_IsShiftedBattle())\n        *y += TCG_BATTLE_UI_SHIFT_Y;") != NULL,
                "TCG active healthboxes use the singles layout shifted down 18 px while vanilla doubles stay untouched");
     }
 
     if (textSrc != NULL)
     {
-        Check(strstr(textSrc, "if (Tcg_IsModeEnabled())\n        GenerateFontHalfRowLookupTable(textPrinter->printerTemplate.color);") != NULL,
+        Check(strstr(textSrc, "if (GameMode_IsTcg())\n        GenerateFontHalfRowLookupTable(textPrinter->printerTemplate.color);") != NULL,
               "TCG RenderFont refreshes the font lookup table per active printer");
     }
 
@@ -6227,7 +6227,7 @@ static void TestTcgBattleIntegrationParityInHost(void)
 
     if (gfxSfx != NULL)
     {
-        Check(CountSubstring(gfxSfx, "bool32 tcgBattle = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0\n        || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI));") == 2
+        Check(CountSubstring(gfxSfx, "bool32 tcgBattle = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0\n        || (GameMode_IsTcg() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI));") == 2
            && strstr(gfxSfx, "else if (!IsDoubleBattle()\n              && !tcgBattle)") != NULL
            && strstr(gfxSfx, "if (!IsDoubleBattle()\n     && !tcgBattle)") != NULL
            && strstr(gfxSfx, "else if (!IsDoubleBattle()\n              && tcgBattle)") != NULL
@@ -6295,31 +6295,31 @@ static void TestTcgBattleIntegrationParityInHost(void)
            && strstr(commandsSrc, "[TCG-MSG] resultMessage suppressed superEffective") != NULL
            && strstr(commandsSrc, "[TCG-MSG] resultMessage suppressed notVeryEffective") != NULL,
                "TCG suppresses vanilla effectiveness result messages like the reference");
-        Check(fieldEffectSrc != NULL && CountSubstring(fieldEffectSrc, "if (Tcg_IsModeEnabled() && nPokemon == 0)") == 2,
+        Check(fieldEffectSrc != NULL && CountSubstring(fieldEffectSrc, "if (GameMode_IsTcg() && nPokemon == 0)") == 2,
               "TCG heal and Hall of Fame effects keep six ball slots when the RPG party is empty");
         Check(avatarSrc != NULL
-           && strstr(avatarSrc, "if (Tcg_IsModeEnabled() && CheckBagHasItem(ITEM_HM03, 1))\n            return TRUE;") != NULL,
+           && strstr(avatarSrc, "if (GameMode_IsTcg() && CheckBagHasItem(ITEM_HM03, 1))\n            return TRUE;") != NULL,
               "TCG Surf field movement works from HM03 ownership without an RPG party");
         Check(itemUseSrc != NULL
-           && strstr(itemUseSrc, "if (Tcg_IsModeEnabled()\n     && Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType)") != NULL
+           && strstr(itemUseSrc, "if (GameMode_IsTcg()\n     && Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType)") != NULL
            && strstr(itemUseSrc, "gBagMenu->newScreenCallback = CB2_OpenFlyMap;") != NULL,
               "TCG Town Map uses Fly from badge/HM ownership while vanilla keeps its original behavior");
         Check(scriptMonSrc != NULL
-           && strstr(scriptMonSrc, "if (Tcg_IsModeEnabled())\n    {\n#if RANDOMIZER_AVAILABLE") != NULL
+           && strstr(scriptMonSrc, "if (GameMode_IsTcg())\n    {\n#if RANDOMIZER_AVAILABLE") != NULL
            && strstr(scriptMonSrc, "u16 cardId = GetRandomCardIdFromSpecies(species);") != NULL
            && strstr(scriptMonSrc, "if (item != ITEM_NONE)\n            AddBagItem(item, 1);") != NULL,
               "TCG script-given mons randomize species first, then convert to collection cards instead of corrupting the empty RPG party");
         Check(scriptCmdSrc != NULL
-           && CountSubstring(scriptCmdSrc, "if (Tcg_IsModeEnabled() && CalculatePlayerPartyCount() == 0)") == 2
-           && strstr(scriptCmdSrc, "else if (Tcg_IsModeEnabled())\n    {\n        u16 species = GetTcgFollowerSpecies();") != NULL
+           && CountSubstring(scriptCmdSrc, "if (GameMode_IsTcg() && CalculatePlayerPartyCount() == 0)") == 2
+           && strstr(scriptCmdSrc, "else if (GameMode_IsTcg())\n    {\n        u16 species = GetTcgFollowerSpecies();") != NULL
            && strstr(scriptCmdSrc, "if (reqHmItem != ITEM_NONE && CheckBagHasItem(reqHmItem, 1))") != NULL
            && strstr(scriptCmdSrc, "u16 leadSpeciesCard = 0;") != NULL
            && strstr(scriptCmdSrc, "TcgCustomDeck_GetCard(&tcg->customDecks[deckIndex], 0)") != NULL
-           && strstr(scriptCmdSrc, "else if (Tcg_IsModeEnabled())\n        species = GetTcgFollowerSpecies();") != NULL,
+           && strstr(scriptCmdSrc, "else if (GameMode_IsTcg())\n        species = GetTcgFollowerSpecies();") != NULL,
               "TCG script name/cry buffers and HM field moves use the saved follower or current deck");
         Check(overworldSrc != NULL
            && strstr(overworldSrc, "SyncTcgPokedexFlags();") != NULL
-           && strstr(overworldSrc, "|| (Tcg_IsModeEnabled() && FlagGet(FLAG_BADGE01_GET) && CheckBagHasItem(ITEM_HM05, 1)))") != NULL,
+           && strstr(overworldSrc, "|| (GameMode_IsTcg() && FlagGet(FLAG_BADGE01_GET) && CheckBagHasItem(ITEM_HM05, 1)))") != NULL,
               "saved TCG games resync Pokedex ownership and Flash works from HM05 ownership");
         Check(iconSrc != NULL
            && strstr(iconSrc, "sMonIconSpriteTemplates") == NULL
@@ -6690,7 +6690,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
         Check(reshow != NULL
            && CountSubstring(reshow, "TcgBattle_ResetSpriteRuntimeState();") == 2
            && CountSubstring(reshow,
-            "        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n"
+            "        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg())\n"
             "            TcgBattle_ResetSpriteRuntimeState();") == 2
            && strstr(battleInterface, "void TcgBattle_ResetSpriteRuntimeState(void)") != NULL
            && strstr(battleInterface,
@@ -6700,7 +6700,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
             "    TcgHealthboxEnergy_Reset();\n"
             "    TcgHpAnim_Reset();") != NULL
            && strstr(battleInterface,
-            "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n"
+            "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg())\n"
             "    {\n"
             "        TcgHealthboxNickCache_Reset();\n"
             "        TcgHealthboxCardCache_Reset();\n"
@@ -7117,7 +7117,7 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
            && strstr(itemMenu, "bool8 allSelected = (selectedCount >= itemSlot.quantity);\n                const u8 *badgeGfx;\n\n                if (allSelected)\n                    badgeGfx = (selectedCount >= 2) ? sTcgCardBadgeAll2_Gfx : sTcgCardBadgeAll1_Gfx;\n                else\n                    badgeGfx = (selectedCount >= 2) ? sTcgCardBadgeSome2_Gfx : sTcgCardBadgeSome1_Gfx;\n                BlitBitmapToWindow(windowId, badgeGfx, 96, y - 1, 24, 16);") != NULL
            && strstr(itemMenu, "TCG_BADGE_SHADOW_RED = 7,\n    TCG_BADGE_SHADOW_GREEN = 8,\n    TCG_BADGE_SHADOW_GRAY = 9,") != NULL
            && strstr(itemMenu, "static const u16 sTcgBadgeShadowPalette[] =\n{\n    RGB(20, 0, 0),\n    RGB(0, 20, 0),\n    RGB(12, 12, 12),\n};") != NULL
-           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n            LoadPalette(sTcgBadgeShadowPalette, BG_PLTT_ID(1) + TCG_BADGE_SHADOW_RED,\n                sizeof(sTcgBadgeShadowPalette));") != NULL
+           && strstr(itemMenu, "if (GameMode_IsTcg())\n            LoadPalette(sTcgBadgeShadowPalette, BG_PLTT_ID(1) + TCG_BADGE_SHADOW_RED,\n                sizeof(sTcgBadgeShadowPalette));") != NULL
            && strstr(itemMenu, "sText_TcgBadgeQuantity") == NULL
            && strstr(itemMenu, "FONT_TCG_BADGE") == NULL
            && strstr(itemMenu, "selectedCount = Tcg_CountCardInCustomDeckBox(gTcgBattleState.pcCustomBox, itemSlot.itemId);") != NULL,
@@ -7136,7 +7136,7 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
            && strstr(itemMenu, "case TCG_ADD_CARD_ALREADY_ADDED:\n        return sText_AlreadyAddedThisCard;") != NULL
            && strstr(itemMenu, "sText_MaxTwoCopiesOrDeckFull[] = _(\"Max 2 copies or\\n20 cards!\");") != NULL
            && strstr(itemMenu, "sText_DeckHas20Cards[] = _(\"This DECK has\\n20 cards!\");") != NULL
-           && strstr(itemMenu, "if (Tcg_IsModeEnabled() && gBagPosition.location == ITEMMENULOCATION_PCBOX)\n            gSpecialVar_ItemId = ITEM_NONE;") != NULL,
+           && strstr(itemMenu, "if (GameMode_IsTcg() && gBagPosition.location == ITEMMENULOCATION_PCBOX)\n            gSpecialVar_ItemId = ITEM_NONE;") != NULL,
               "SELECT reports already-added/copy-limit/deck-full separately and PC bag exit skips legacy add");
     }
 
@@ -7147,7 +7147,7 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
            && strstr(storage, "PrintMessage(failure == TCG_ADD_CARD_ALREADY_ADDED\n                            ? MSG_CARD_ALREADY_ADDED : MSG_CARD_LIMIT);") != NULL,
               "storage fallback prints already-added instead of the 20-card limit for exhausted owned copies");
         Check(strstr(storage, "gTcgBattleState.pcCustomBox = StorageGetCurrentBox();\n            SaveBoxesToCustomDecks();") != NULL
-           && strstr(storage, "GoToBagMenu(ITEMMENULOCATION_PCBOX,\n            Tcg_IsModeEnabled() ? POCKET_BINDER_GRASS : POCKET_ITEMS,\n            CB2_ReturnToPokeStorage);") != NULL,
+           && strstr(storage, "GoToBagMenu(ITEMMENULOCATION_PCBOX,\n            GameMode_IsTcg() ? POCKET_BINDER_GRASS : POCKET_ITEMS,\n            CB2_ReturnToPokeStorage);") != NULL,
               "ADD CARDS syncs the target custom box and opens the binder pocket in TCG");
         Check(strstr(storage, "#define TAG_TCG_DISCARD_TINT_PAL 55270") != NULL
            && strstr(storage, "#define TAG_TCG_DISCARD_ITEM_TINT_PAL 55271") != NULL
@@ -7158,7 +7158,7 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
            && strstr(storage, "sprite->oam.paletteNum = palNum;") != NULL
            && strstr(storage, "sprite->oam.objMode = ST_OAM_OBJ_NORMAL;") != NULL
            && strstr(storage, "static bool32 ShouldBoxmonSpriteBeDiscarded(u32 boxId, u32 boxPosition)") != NULL
-           && strstr(storage, "if (!Tcg_IsModeEnabled() || !gMain.inBattle)\n        return FALSE;") != NULL
+           && strstr(storage, "if (!GameMode_IsTcg() || !gMain.inBattle)\n        return FALSE;") != NULL
            && strstr(storage, "return (copyIdx <= remainingInDeck + discardCount);") != NULL
            && strstr(storage, "ApplyTcgDiscardTint(sStorage->boxMonsSprites[count], isItemIcon,") != NULL
            && strstr(storage, "ApplyTcgDiscardTint(sStorage->boxMonsSprites[boxPosition], isItemIcon,") != NULL
@@ -7186,7 +7186,7 @@ static void TestTcgDeckPcSelectQuantityInHost(void)
     {
         Check(strstr(namingScreen, "static const struct NamingScreenTemplate sDeckNamingScreenTemplate =") != NULL
            && strstr(namingScreen, ".title = COMPOUND_STRING(\"DECK NAME?\"),") != NULL
-           && strstr(namingScreen, "if (Tcg_IsModeEnabled() && sNamingScreen->templateNum == NAMING_SCREEN_BOX)\n        sNamingScreen->template = &sDeckNamingScreenTemplate;") != NULL,
+           && strstr(namingScreen, "if (GameMode_IsTcg() && sNamingScreen->templateNum == NAMING_SCREEN_BOX)\n        sNamingScreen->template = &sDeckNamingScreenTemplate;") != NULL,
               "TCG storage naming screen shows DECK NAME? while vanilla keeps BOX NAME?");
     }
 }
@@ -7206,7 +7206,7 @@ static void TestTcgBinderSortAndMoveInHost(void)
            && strstr(itemSrc, "static EWRAM_DATA u8 sTcgBinderOrder[TCG_BINDER_ORDER_BYTES];") != NULL
            && strstr(itemSrc, "static void TcgBinderOrder_Init(void)") != NULL
            && strstr(itemSrc, "u16 cardId = TcgBinderOrder_Get(i);") != NULL
-           && strstr(itemSrc, "if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)") != NULL,
+           && strstr(itemSrc, "if (!GameMode_IsTcg() || save == NULL || save->magic != TCG_SAVE_MAGIC)") != NULL,
               "binder cards render from a packed 10-bit persistent order");
         Check(strstr(itemSrc, "static s32 TcgBinder_CompareByName(u16 a, u16 b)\n{\n    s32 cmp = StringCompare(TcgBinder_GetCardName(a), TcgBinder_GetCardName(b));") != NULL
            && strstr(itemSrc, "static s32 TcgBinder_CompareByAmount(u16 a, u16 b)\n{\n    u16 countA = TcgSave_GetCardCount(a);\n    u16 countB = TcgSave_GetCardCount(b);") != NULL
@@ -7286,7 +7286,7 @@ static void TestNonTcgIsolationRegressionsInHost(void)
             "\n"
             "    if (gBagMenu->pocketSwitchDisabled)\n"
             "        return SWITCH_POCKET_NONE;\n"
-            "    if (!Tcg_IsModeEnabled())\n"
+            "    if (!GameMode_IsTcg())\n"
             "        LRKeys = GetLRKeysPressed();\n"
             "    if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)\n"
             "    {\n"
@@ -7301,7 +7301,7 @@ static void TestNonTcgIsolationRegressionsInHost(void)
             "    return SWITCH_POCKET_NONE;\n"
             "}");
         Check(bagFunction != NULL
-           && strstr(itemMenu, "if (!Tcg_IsModeEnabled())\n        LRKeys = GetLRKeysPressed();") != NULL,
+           && strstr(itemMenu, "if (!GameMode_IsTcg())\n        LRKeys = GetLRKeysPressed();") != NULL,
               "non-TCG bag pocket switching still reads GetLRKeysPressed while TCG binder menus leave LRKeys untouched");
         Check(bagFunction != NULL
            && strstr(bagFunction, "if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)") != NULL
@@ -7313,10 +7313,10 @@ static void TestNonTcgIsolationRegressionsInHost(void)
 
     if (m4a != NULL)
     {
-        Check(strstr(m4a, "const struct Song *GetSong(int songID, bool32 gbsEnabled)\n{\n    if (gbsEnabled)\n    {\n        const struct GBSSongItem *table = Tcg_IsModeEnabled() ? gTcgGBSSongTable : gGBSSongTable;") != NULL
+        Check(strstr(m4a, "const struct Song *GetSong(int songID, bool32 gbsEnabled)\n{\n    if (gbsEnabled)\n    {\n        const struct GBSSongItem *table = GameMode_IsTcg() ? gTcgGBSSongTable : gGBSSongTable;") != NULL
            && strstr(m4a, "return &table[i].song;") != NULL
            && strstr(m4a, "return &gSongTable[songID];") != NULL,
-              "GetSong returns non-TCG gGBSSongTable mappings when Tcg_IsModeEnabled() is false and falls back to gSongTable when GB Sounds is off");
+              "GetSong returns non-TCG gGBSSongTable mappings when GameMode_IsTcg() is false and falls back to gSongTable when GB Sounds is off");
     }
 
     if (reshow != NULL)
@@ -7406,7 +7406,7 @@ static void TestTcgSafariAndWildFleeInHost(void)
            && strstr(tcgSrc,
             "void TcgWild_PrepareEnemyForBattle(void)\n"
             "{\n"
-            "    if (!Tcg_IsModeEnabled())\n"
+            "    if (!GameMode_IsTcg())\n"
             "        return;\n"
             "    if ((gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n"
             "     || ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
@@ -7434,13 +7434,13 @@ static void TestTcgSafariAndWildFleeInHost(void)
     if (mainSrc != NULL)
     {
         Check(strstr(mainSrc,
-            "    if (Tcg_IsModeEnabled()\n"
+            "    if (GameMode_IsTcg()\n"
             "     && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n"
             "     && !Tcg_CurrentDeckIsValid())") != NULL,
               "an invalid TCG deck never blocks entering a vanilla Safari battle");
         Check(strstr(mainSrc,
             "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
-            "     || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)))\n"
+            "     || (GameMode_IsTcg() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI)))\n"
             "    {\n"
             "        if (tableId == B_WIN_PP)") != NULL,
               "Safari keeps vanilla battle window widths in TCG mode");
@@ -7454,7 +7454,7 @@ static void TestTcgSafariAndWildFleeInHost(void)
               "a wild mon fleeing does not record a used TCG battle or a loss");
         Check(strstr(mainSrc,
             "    gBattleStruct->safariEscapeFactor = 3;\n"
-            "    if (Tcg_IsModeEnabled() && (gBattleTypeFlags & BATTLE_TYPE_SAFARI))\n"
+            "    if (GameMode_IsTcg() && (gBattleTypeFlags & BATTLE_TYPE_SAFARI))\n"
             "    {\n"
             "        // Safari keeps the vanilla controller/menu/AI, but the wild mon was\n"
             "        // already converted to the same TCG card a regular wild encounter\n"
@@ -7470,7 +7470,7 @@ static void TestTcgSafariAndWildFleeInHost(void)
     {
         Check(CountSubstring(gfxSfx,
             "bool32 tcgBattle = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0\n"
-            "        || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI));") == 2,
+            "        || (GameMode_IsTcg() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI));") == 2,
               "Safari uses the vanilla Safari healthbox sheets even when TCG mode is enabled");
     }
 
@@ -7479,7 +7479,7 @@ static void TestTcgSafariAndWildFleeInHost(void)
         Check(strstr(battleMessage,
             "    if (windowId == B_WIN_ACTION_MENU\n"
             "     && (tcgBattleUi\n"
-            "      || (Tcg_IsModeEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))))\n"
+            "      || (GameMode_IsTcg() && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))))\n"
             "        printerTemplate.fontId = FONT_NARROW;") != NULL,
               "Safari keeps the non-TCG battle font while TCG mode is enabled");
         Check(strstr(battleMessage,
@@ -7510,7 +7510,7 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "{\n"
             "    CMD_ARGS(const u8 *passInstr);\n"
             "\n"
-            "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n"
+            "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg())\n"
             "    {\n"
             "        // TCG Pocket stores captured cards in the collection, never in\n"
             "        // gPlayerParty or the RPG PC boxes. Handle the capture before the\n"
@@ -7542,7 +7542,7 @@ static void TestTcgSafariAndWildFleeInHost(void)
            && strstr(itemSrc, "enum Pocket GetTcgCardBagPocket(u16 cardId)\n{") != NULL,
               "TCG/Safari captures are handled before the vanilla party/PC state machine, use the bag's pocket mapping and never touch gPlayerParty, GiveCapturedMonToPlayer or CopyMonToPC");
         Check(strstr(commandsSrc,
-            "    bool8 tcgCapture = ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled());") != NULL
+            "    bool8 tcgCapture = ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg());") != NULL
            && strstr(commandsSrc,
             "        gBattlescriptCurrInstr = tcgCapture\n"
             "            ? BattleScript_TryGiveCaughtMonTcg\n"
@@ -7552,7 +7552,7 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "            ? BattleScript_TryCatchMonTcgDexInfo\n"
             "            : cmd->nextInstr;") != NULL
            && strstr(commandsSrc,
-            "            if (Tcg_IsModeEnabled())\n"
+            "            if (GameMode_IsTcg())\n"
             "                TcgMessage_SuspendForFullScreenView();\n"
             "            // The capture Pokedex page and the short post-Pokedex capture\n"
             "            // message use the classic presentation: stop the TCG VBlank\n"
@@ -7562,7 +7562,7 @@ static void TestTcgSafariAndWildFleeInHost(void)
             "            FreeAllWindowBuffers();\n"
             "            gBattleCommunication[TASK_ID] = DisplayCaughtMonDexPage(species,") != NULL
            && strstr(commandsSrc,
-            "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n"
+            "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg())\n"
             "    {\n"
             "        // TCG cards never gain RPG experience") != NULL,
               "TCG/Safari captures keep the Pokedex new-entry page, skip nickname/RPG exp and free the TCG message heap before the page");
@@ -7630,7 +7630,7 @@ static void TestTcgSafariAndWildFleeInHost(void)
     {
         Check(strstr(battleInterface,
             "    bool32 tcgCardLabels = (gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
-            "        || (Tcg_IsModeEnabled()\n"
+            "        || (GameMode_IsTcg()\n"
             "         && (gBattleTypeFlags & BATTLE_TYPE_SAFARI)\n"
             "         && !IsOnPlayerSide(battler));") != NULL
            && strstr(battleInterface,
@@ -7645,9 +7645,9 @@ static void TestTcgSafariAndWildFleeInHost(void)
 
     if (itemMenu != NULL && itemIcons != NULL)
     {
-        Check(strstr(itemIcons, "CreateSprite(&sBagSpriteTemplate, Tcg_IsModeEnabled() ? 72 : 68, Tcg_IsModeEnabled() ? 68 : 66, 0);") != NULL
+        Check(strstr(itemIcons, "CreateSprite(&sBagSpriteTemplate, GameMode_IsTcg() ? 72 : 68, GameMode_IsTcg() ? 68 : 66, 0);") != NULL
            && strstr(itemMenu, "IsSafariBattleBagMenu") == NULL
-           && strstr(itemMenu, "if (Tcg_IsModeEnabled())\n        SyncTcgPokedexFlags();") != NULL,
+           && strstr(itemMenu, "if (GameMode_IsTcg())\n        SyncTcgPokedexFlags();") != NULL,
               "the Safari Ball bag keeps the TCG bag presentation while TCG mode is enabled");
     }
 
@@ -7829,7 +7829,7 @@ static void TestTcgChallengeRulesInHost(void)
     InitTcgSaveData();
     TcgMode_SetEnabled(TRUE);
     bulbasaur = GetTcgCardInfo(CARD_BULBASAUR_LV12);
-    Check(Tcg_IsModeEnabled() && bulbasaur != NULL,
+    Check(GameMode_IsTcg() && bulbasaur != NULL,
           "challenge rule test enables TCG mode with a real card lookup");
 
     cs->tx_Random_Type = 1;
@@ -8255,7 +8255,7 @@ static void TestTcgDeterministicShinySystemInHost(void)
                            "    cs->tx_Nuzlocke_Nicknaming = 0;\n"
                            "    cs->tx_Nuzlocke_RareCandy = 0;") != NULL
            && nuzlocke != NULL
-           && strstr(nuzlocke, "if (Tcg_IsModeEnabled())\n        TcgWild_PrepareEnemyForNuzlocke();") != NULL
+           && strstr(nuzlocke, "if (GameMode_IsTcg())\n        TcgWild_PrepareEnemyForNuzlocke();") != NULL
            && strstr(nuzlocke, "if ((IsMonShiny(&gEnemyParty[0]) && gSaveBlock3Ptr->challengeSettings.tx_Nuzlocke_ShinyClause)") != NULL
            && tcg != NULL
            && strstr(tcg, "void TcgWild_PrepareEnemyForNuzlocke(void)") != NULL
@@ -9186,13 +9186,13 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
               "            return TRUE;") != NULL,
               "post-battle win milestone notification shows one queued message, waits for it, and plays the level-up fanfare only when triggered");
         Check(strstr(tcgSrc,
-            "    if (Tcg_IsModeEnabled()\n"
+            "    if (GameMode_IsTcg()\n"
             "     && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)\n"
             "     && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror)\n"
             "    {\n"
             "        // MIRROR MODE: fight trainer battles with the rival's deck recipe") != NULL,
               "Mirror Mode uses the rival deck only for TCG trainer battles");
-        Check(strstr(tcgSrc, "if (Tcg_IsModeEnabled()\n     && (gSaveBlock3Ptr->challengeSettings.tx_Random_Starter\n      || IsOneTypeChallengeActive()))") != NULL,
+        Check(strstr(tcgSrc, "if (GameMode_IsTcg()\n     && (gSaveBlock3Ptr->challengeSettings.tx_Random_Starter\n      || IsOneTypeChallengeActive()))") != NULL,
               "randomized starter deck selection also guarantees a legal One Type starter");
     }
 
@@ -9203,15 +9203,15 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
             "            TcgChallenge_ApplyMirrorThief();\n"
             "            TcgMessage_ResetForBattleEnd();") != NULL,
               "Nuzlocke losses and Mirror Thief run only inside the TCG end-of-battle block");
-        Check(strstr(mainSrc, "if (!Tcg_IsModeEnabled()\n             && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror") != NULL
-           && strstr(mainSrc, "if (!Tcg_IsModeEnabled()\n         && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror") != NULL,
+        Check(strstr(mainSrc, "if (!GameMode_IsTcg()\n             && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror") != NULL
+           && strstr(mainSrc, "if (!GameMode_IsTcg()\n         && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror") != NULL,
               "the legacy RPG Mirror party swap is disabled in TCG mode at both battle start and end");
     }
 
     if (commandsSrc != NULL)
     {
         Check(strstr(commandsSrc,
-            "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n"
+            "    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg())\n"
             "    {\n"
             "        // TCG Pocket stores captured cards in the collection, never in\n"
             "        // gPlayerParty or the RPG PC boxes. Handle the capture before the\n"
@@ -9223,7 +9223,7 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
 
     if (menuSrc != NULL)
     {
-        Check(strstr(menuSrc, "static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)\n{\n    if (!Tcg_IsModeEnabled())\n        return FALSE;") != NULL
+        Check(strstr(menuSrc, "static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)\n{\n    if (!GameMode_IsTcg())\n        return FALSE;") != NULL
            && strstr(menuSrc, "case ITEM_MODE_GEN_ONE_RECHARGE:\n            return TRUE;") != NULL
            && strstr(menuSrc, "case ITEM_MODE_SURVIVE_POISON:\n        case ITEM_MODE_GEN_ONE_RECHARGE:\n            return TRUE;") != NULL
            && strstr(menuSrc, "case ITEM_DIFFICULTY_LESS_ESCAPES:\n            return TRUE;") == NULL
@@ -9238,7 +9238,7 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
         Check(strstr(menuSrc,
                "static bool8 IsChallengeTabHiddenInTcg(u8 tab)\n"
                "{\n"
-               "    return Tcg_IsModeEnabled() && tab == TAB_MODE;\n"
+               "    return GameMode_IsTcg() && tab == TAB_MODE;\n"
                "}\n") != NULL
            && strstr(menuSrc,
                "static s8 GetNextVisibleTab(s8 tab, s8 direction)\n"
@@ -9247,7 +9247,7 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
                "        tab += direction;\n"
                "    return tab;\n"
                "}") != NULL
-           && strstr(menuSrc, "sMenu->currentTab = Tcg_IsModeEnabled() ? TAB_FEATURES : TAB_MODE;") != NULL
+           && strstr(menuSrc, "sMenu->currentTab = GameMode_IsTcg() ? TAB_FEATURES : TAB_MODE;") != NULL
            && strstr(menuSrc, "s8 newTab = GetNextVisibleTab(sMenu->currentTab + direction, direction);") != NULL,
               "TCG mode removes the MODE tab, starts on FEATURES and skips hidden tabs while navigating");
         Check(strstr(menuSrc, ".tcgName      = COMPOUND_STRING(\"PRIZE LIMIT\"),") != NULL
@@ -9268,7 +9268,7 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
            && strstr(menuSrc, "sDescTcg_EvoLimit[] = {\n    COMPOUND_STRING(\"Cards evolve as expected.\"),\n    COMPOUND_STRING(\"Cards can only evolve into their\\nfirst evolution.\"),\n    COMPOUND_STRING(\"Cards can NOT evolve at all!\"),") != NULL,
               "TCG challenge wording mirrors the non-TCG text (battle items, base-game phrasing, evolutions and shiny clause) while ABILITIES explains that only Ability cards are randomized");
         Check(strstr(menuSrc, "void ChallengeMenu_SanitizeForTcg(void)") != NULL
-           && strstr(menuSrc, "if (Tcg_IsModeEnabled())\n        ChallengeMenu_SanitizeForTcg();") != NULL
+           && strstr(menuSrc, "if (GameMode_IsTcg())\n        ChallengeMenu_SanitizeForTcg();") != NULL
            && strstr(menuSrc, "    // SURVIVE POISON is an RPG-only rule and must never affect TCG poison KO.\n    cs->tx_Mode_PoisonSurvive = 0;") != NULL,
               "hidden RPG-only options, including SURVIVE POISON, are sanitized at TCG activation and after a TCG menu save");
         Check(battleEndTurnSrc != NULL
@@ -9276,7 +9276,7 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
            && strstr(fieldPoisonSrc,
                "static bool32 IsSurvivePoisonActive(void)\n"
                "{\n"
-               "    return !Tcg_IsModeEnabled()\n"
+               "    return !GameMode_IsTcg()\n"
                "        && gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive != 0;\n"
                "}") != NULL,
               "SURVIVE POISON is ignored in TCG battle and overworld poison handling");
@@ -9286,7 +9286,7 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
     {
         Check(strstr(storySrc, "    TcgMode_SetEnabled(TRUE);\n    ChallengeMenu_SanitizeForTcg();\n    GiveStarterDeck(VarGet(VAR_STARTER_MON));") != NULL
            && strstr(storySrc, "void TcgHns_Script_IsPokecenterBlocked(struct ScriptContext *ctx)") != NULL
-           && strstr(storySrc, "if (!Tcg_IsModeEnabled() || IsPokecenterChallengeActivated())") != NULL,
+           && strstr(storySrc, "if (!GameMode_IsTcg() || IsPokecenterChallengeActivated())") != NULL,
               "HnS TCG activation sanitizes challenge settings and blocks the nurse under POKeMON CENTER");
     }
 
@@ -9395,7 +9395,7 @@ static void TestTcgBattleUiV2InHost(void)
     Check(strstr(battleInterface, "if (TcgBattleUi_IsShiftedBattle())\n        *y += TCG_BATTLE_UI_SHIFT_Y;") != NULL
        && strstr(battleAnimMons, "retVal += TCG_BATTLE_UI_SHIFT_Y;") != NULL
        && strstr(battleAnimMons, "y += TCG_BATTLE_UI_SHIFT_Y;") != NULL
-       && strstr(battleInterface, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())\n        return BATTLE_COORDS_SINGLES;") != NULL,
+       && strstr(battleInterface, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg())\n        return BATTLE_COORDS_SINGLES;") != NULL,
           "TCG active healthboxes, battlers and coordinates use singles shifted by 18 px");
 
     Check(strstr(battleInterface, "if (IsDoubleBattle() || (gBattleTypeFlags & BATTLE_TYPE_SAFARI))\n        return;") != NULL

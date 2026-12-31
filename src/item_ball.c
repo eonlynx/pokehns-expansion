@@ -31,7 +31,7 @@ void GetItemBallIdAndAmountFromTemplate(void)
     u32 itemBallId = (gSpecialVar_LastTalked - 1);
     gSpecialVar_Result = GetItemBallIdFromTemplate(itemBallId);
 #if IS_HNS
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         u16 mappedItem = TcgSource_GetMappedItemForFlag(gMapHeader.events->objectEvents[itemBallId].flagId);
         if (mappedItem != ITEM_NONE)

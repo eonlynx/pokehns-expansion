@@ -144,7 +144,7 @@ bool8 JudgeBugContestMon(void)
             break;
         }
 #if IS_HNS
-        if (reward != ITEM_NONE && Tcg_IsModeEnabled())
+        if (reward != ITEM_NONE && GameMode_IsTcg())
         {
             u16 mappedItem = TcgSource_GetBugContestPrizeItem(rewardPlacement, rewardIndex);
             if (mappedItem != ITEM_NONE)

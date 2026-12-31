@@ -24,7 +24,7 @@
 
 static bool32 IsSurvivePoisonActive(void)
 {
-    return !Tcg_IsModeEnabled()
+    return !GameMode_IsTcg()
         && gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive != 0;
 }
 

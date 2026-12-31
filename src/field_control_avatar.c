@@ -493,7 +493,7 @@ static const u8 *GetInteractedBackgroundEventScript(struct MapPosition *position
         gSpecialVar_0x8004 = bgEvent->bgUnion.hiddenItem.hiddenItemId + FLAG_HIDDEN_ITEMS_START;
         gSpecialVar_0x8005 = bgEvent->bgUnion.hiddenItem.item;
 #if IS_HNS
-        if (Tcg_IsModeEnabled())
+        if (GameMode_IsTcg())
         {
             u16 mappedItem = TcgSource_GetMappedItemForFlag(gSpecialVar_0x8004);
             if (mappedItem != ITEM_NONE)

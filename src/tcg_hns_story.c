@@ -74,7 +74,7 @@ static u8 TcgHns_AddOpenedPackToCollection(u8 packId, u16 *outCards, u8 outCapac
 void TcgHns_Script_IsModeActive(struct ScriptContext *ctx)
 {
     (void)ctx;
-    gSpecialVar_Result = Tcg_IsModeEnabled() ? TRUE : FALSE;
+    gSpecialVar_Result = GameMode_IsTcg() ? TRUE : FALSE;
 }
 
 void TcgHns_Script_ResolveTcgItemVar(struct ScriptContext *ctx)
@@ -82,7 +82,7 @@ void TcgHns_Script_ResolveTcgItemVar(struct ScriptContext *ctx)
     u16 varId = ScriptReadHalfword(ctx);
     u16 tcgItem = ScriptReadHalfword(ctx);
 
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
         VarSet(varId, tcgItem);
 }
 
@@ -92,7 +92,7 @@ void TcgHns_Script_SetTcgShopSource(struct ScriptContext *ctx)
 }
 
 // Unique TCG-mode selector path (via TcgHns_EventScript_OfferStarterDeck):
-// do not gate this on Tcg_IsModeEnabled(), because this function is what turns
+// do not gate this on GameMode_IsTcg(), because this function is what turns
 // TCG mode on. Called by the NewBarkTown lab starter choice. Keep VAR_STARTER_MON
 // intact: the HnS translation maps 0/1/2 to the Bulbasaur/Charmander/Squirtle decks.
 void TcgHns_Script_StartAdventure(struct ScriptContext *ctx)
@@ -141,7 +141,7 @@ void TcgHns_Script_DeclineAdventure(struct ScriptContext *ctx)
 void TcgHns_Script_OpenDeckPc(struct ScriptContext *ctx)
 {
     (void)ctx;
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return;
 
     ScriptContext_Stop();
@@ -153,7 +153,7 @@ void TcgHns_Script_DescribePack(struct ScriptContext *ctx)
     u8 packId = gSpecialVar_0x8004;
 
     (void)ctx;
-    if (!Tcg_IsModeEnabled() || packId >= TcgWorld_GetPackCount())
+    if (!GameMode_IsTcg() || packId >= TcgWorld_GetPackCount())
     {
         StringCopy(gStringVar1, COMPOUND_STRING("Booster Pack"));
         StringCopy(gStringVar2, COMPOUND_STRING("---"));
@@ -174,7 +174,7 @@ void TcgHns_Script_BuyPack(struct ScriptContext *ctx)
 
     (void)ctx;
     gSpecialVar_Result = FALSE;
-    if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
+    if (!GameMode_IsTcg() || save == NULL || save->magic != TCG_SAVE_MAGIC)
         return;
     if (packId >= TcgWorld_GetPackCount()
      || !TcgWorld_IsPackUnlocked(packId, save->progressFlags))
@@ -203,7 +203,7 @@ void TcgHns_Script_ClaimStarterPack(struct ScriptContext *ctx)
 
     (void)ctx;
     gSpecialVar_Result = FALSE;
-    if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
+    if (!GameMode_IsTcg() || save == NULL || save->magic != TCG_SAVE_MAGIC)
         return;
     if (save->progressFlags & TCG_PROGRESS_STARTER_PACK)
         return;
@@ -228,7 +228,7 @@ void TcgHns_Script_OnRivalEncounter(struct ScriptContext *ctx)
 
     (void)ctx;
     gSpecialVar_Result = FALSE;
-    if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
+    if (!GameMode_IsTcg() || save == NULL || save->magic != TCG_SAVE_MAGIC)
         return;
     if (save->progressFlags & TCG_PROGRESS_RIVAL_REWARD)
         return;
@@ -328,12 +328,12 @@ static bool8 TcgHns_StartNurseQuickSwapMenu(void)
 void TcgHns_Script_IsPokecenterBlocked(struct ScriptContext *ctx)
 {
     (void)ctx;
-    gSpecialVar_Result = (Tcg_IsModeEnabled() && IsPokecenterChallengeActivated()) ? TRUE : FALSE;
+    gSpecialVar_Result = (GameMode_IsTcg() && IsPokecenterChallengeActivated()) ? TRUE : FALSE;
 }
 
 void TcgHns_Script_OpenNurseQuickSwapMenu(struct ScriptContext *ctx)
 {
-    if (!Tcg_IsModeEnabled() || IsPokecenterChallengeActivated())
+    if (!GameMode_IsTcg() || IsPokecenterChallengeActivated())
     {
         gSpecialVar_Result = MULTI_B_PRESSED;
         return;
@@ -356,7 +356,7 @@ void TcgHns_Script_SetQuickSwapCurrent(struct ScriptContext *ctx)
 
     (void)ctx;
     gSpecialVar_Result = FALSE;
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return;
     if (!TcgQuickSwap_SetCurrentSlot(slot))
         return;
@@ -388,7 +388,7 @@ void TcgHns_Script_OnGymVictory(struct ScriptContext *ctx)
 
     (void)ctx;
     gSpecialVar_Result = FALSE;
-    if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
+    if (!GameMode_IsTcg() || save == NULL || save->magic != TCG_SAVE_MAGIC)
         return;
     if (gymBit == 0 || (save->progressFlags & gymBit))
         return;

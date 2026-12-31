@@ -210,7 +210,7 @@ static EWRAM_DATA struct PokemonSummaryScreenData
 
 static const struct TcgCardInfo *GetSummaryCardInfo(struct Pokemon *mon)
 {
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return NULL;
     return GetTcgCardInfo(GetMonCardId(mon));
 }
@@ -1776,7 +1776,7 @@ static bool8 DecompressGraphics(void)
         break;
     case 5:
         DecompressDataWithHeaderWram(gSummaryPage_ContestMoves_Tilemap, sMonSummaryScreen->bgTilemapBuffers[PSS_PAGE_CONTEST_MOVES][1]);
-        if (Tcg_IsModeEnabled())
+        if (GameMode_IsTcg())
             TcgPatchSummaryTilemaps();
         sMonSummaryScreen->switchCounter++;
         break;
@@ -1808,7 +1808,7 @@ static bool8 DecompressGraphics(void)
         break;
     case 12:
         LoadPalette(gMoveTypes_Pal, OBJ_PLTT_ID(13), 3 * PLTT_SIZE_4BPP);
-        if (Tcg_IsModeEnabled())
+        if (GameMode_IsTcg())
             LoadTcgTypeBadgePalettes();
         LoadCompressedSpriteSheet(&gSpriteSheet_CategoryIcons);
         LoadSpritePalette(&gSpritePal_CategoryIcons);
@@ -1839,7 +1839,7 @@ static void CopyMonToSummaryStruct(struct Pokemon *mon)
         struct BoxPokemon *boxMon = sMonSummaryScreen->monList.boxMons;
         u16 cardId = (u16)(GetBoxMonData(&boxMon[sMonSummaryScreen->curMonIndex], MON_DATA_EXP) & 0xFFFF);
 
-        if (Tcg_IsModeEnabled())
+        if (GameMode_IsTcg())
         {
             struct TcgSaveData *tcg = TcgSave_Get();
 
@@ -1884,7 +1884,7 @@ static void CopyMonToSummaryStruct(struct Pokemon *mon)
             }
         }
 
-        if (Tcg_IsModeEnabled() && cardId != 0 && GetTcgCardInfo(cardId) != NULL)
+        if (GameMode_IsTcg() && cardId != 0 && GetTcgCardInfo(cardId) != NULL)
         {
             CreateTempMonFromCardId(mon, cardId);
             // While a duel is active, keep the deck viewer's Summary in sync
@@ -2025,7 +2025,7 @@ static bool8 CanShowPokedexForCurrentMon(void)
 {
     if (sMonSummaryScreen->mode == SUMMARY_MODE_LOCK_MOVES)
         return FALSE;
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         const struct TcgCardInfo *cardInfo = GetSummaryCardInfo(&sMonSummaryScreen->currentMon);
 
@@ -2649,7 +2649,7 @@ static s8 AdvanceMonIndex(s8 delta)
 {
     struct Pokemon *mon = sMonSummaryScreen->monList.mons;
 
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         s8 index = sMonSummaryScreen->curMonIndex + delta;
 
@@ -3447,7 +3447,7 @@ static void CopyNColumnsToTilemap(const struct SlidingWindow *slidingWindow, u16
     if (slidingWindow == &sPowerAccSlidingWindow
      && isOpeningToTheLeft
      && visibleColumns == 0
-     && Tcg_IsModeEnabled())
+     && GameMode_IsTcg())
     {
         // The move-details backdrop comes from this sliding window overlay,
         // not the baked page tilemap, so widen its white value area one tile
@@ -3937,7 +3937,7 @@ static void PrintEggInfo(void)
 
 static void PrintGenderSymbol(struct Pokemon *mon, u16 species)
 {
-    if (Tcg_IsModeEnabled() && GetSummaryCardInfo(mon) != NULL)
+    if (GameMode_IsTcg() && GetSummaryCardInfo(mon) != NULL)
         return; // TCG cards have no gender symbols
 
     if (species != SPECIES_NIDORAN_M && species != SPECIES_NIDORAN_F)

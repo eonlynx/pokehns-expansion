@@ -1209,7 +1209,7 @@ bool32 HnsUpdateRouteStepCounter(void)
                         u8 itemIdx = Random() % sHnsMatchCallTrainers[j].numGiftItems;
                         u16 giftItem = sHnsMatchCallTrainers[j].giftItems[itemIdx];
 #if IS_HNS
-                        if (Tcg_IsModeEnabled())
+                        if (GameMode_IsTcg())
                         {
                             u16 mappedItem = TcgSource_GetMatchCallGiftItem(j, itemIdx);
                             if (mappedItem != ITEM_NONE)

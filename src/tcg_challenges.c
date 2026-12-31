@@ -27,7 +27,7 @@ u8 TcgChallenges_GetCardEnergyType(const struct TcgCardInfo *info)
 {
     if (info == NULL)
         return NUM_ENERGY_TYPES;
-    if (!Tcg_IsModeEnabled()
+    if (!GameMode_IsTcg()
      || !TcgChallengeSettings()->tx_Random_Type
      || info->cardType > CARD_TYPE_POKEMON_STAGE2)
         return info->energyType;
@@ -41,7 +41,7 @@ u8 TcgChallenges_GetCardWeaknessType(const struct TcgCardInfo *info)
 {
     if (info == NULL)
         return NUM_ENERGY_TYPES;
-    if (!Tcg_IsModeEnabled()
+    if (!GameMode_IsTcg()
      || !TcgChallengeSettings()->tx_Random_TypeEffectiveness
      || info->cardType > CARD_TYPE_POKEMON_STAGE2)
         return info->weaknessType;
@@ -59,7 +59,7 @@ static const struct TcgCardInfo *TcgChallengeRandomPowerSource(
     // Randomizing ABILITIES swaps the Ability of cards that already have one;
     // it must never grant an Ability to a card that was printed without one,
     // so the card pool keeps the same proportion of Ability cards.
-    if (info == NULL || !Tcg_IsModeEnabled()
+    if (info == NULL || !GameMode_IsTcg()
      || !TcgChallengeSettings()->tx_Random_Abilities
      || info->cardType > CARD_TYPE_POKEMON_STAGE2
      || info->pokemonPowerId == 0)
@@ -143,7 +143,7 @@ u16 TcgChallenges_GetEffectivePreEvoSpecies(const struct TcgCardInfo *evoInfo)
         return SPECIES_NONE;
     originalCardId = evoInfo->cardId;
     printedPreEvo = evoInfo->preEvoSpecies;
-    if (!Tcg_IsModeEnabled()
+    if (!GameMode_IsTcg()
      || !cs->tx_Random_Evolutions
      || cs->tx_Random_EvolutionMethods
      || evoInfo->cardType < CARD_TYPE_POKEMON_STAGE1
@@ -185,7 +185,7 @@ bool8 TcgChallenges_IsEvolutionMatch(const struct TcgCardInfo *currentInfo,
     evoInfo = &evoCopy;
     if (!TcgIsEvolutionPreviousStage(currentInfo, evoInfo))
         return FALSE;
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return currentInfo->species == evoInfo->preEvoSpecies;
     if (cs->tx_Random_EvolutionMethods)
         return TRUE;
@@ -219,7 +219,7 @@ bool8 TcgChallenges_CanBreederEvolve(const struct TcgCardInfo *basicInfo,
      || stage2Info->cardType != CARD_TYPE_POKEMON_STAGE2
      || basicInfo->species == SPECIES_NONE)
         return FALSE;
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
     {
         for (u16 c = 1; c <= gTcgCardCount; c++)
         {
@@ -274,7 +274,7 @@ bool8 TcgChallenges_GetAttackSource(const struct TcgCardInfo *info, u8 slot,
             *sourceSlot = slot;
         return FALSE;
     }
-    if (Tcg_IsModeEnabled()
+    if (GameMode_IsTcg()
      && TcgChallengeSettings()->tx_Random_Moves
      && info->cardType <= CARD_TYPE_POKEMON_STAGE2)
     {
@@ -440,7 +440,7 @@ void TcgChallenges_GetAttackCostValue(const struct TcgCardInfo *info, u8 slot,
         return;
     }
     targetType = TcgChallenges_GetCardEnergyType(info);
-    randomMoves = Tcg_IsModeEnabled() && TcgChallengeSettings()->tx_Random_Moves;
+    randomMoves = GameMode_IsTcg() && TcgChallengeSettings()->tx_Random_Moves;
     source = TcgChallengeAttackInfo(info, slot, &sourceSlot);
     raw = (source != NULL)
         ? ((sourceSlot == 0) ? &source->move1Cost : &source->move2Cost)
@@ -451,7 +451,7 @@ void TcgChallenges_GetAttackCostValue(const struct TcgCardInfo *info, u8 slot,
         return;
     }
     swapped = randomMoves && source != NULL && source->cardId != info->cardId;
-    adjust = Tcg_IsModeEnabled()
+    adjust = GameMode_IsTcg()
           && (swapped || targetType != info->energyType);
     if (!adjust)
     {
@@ -482,13 +482,13 @@ const struct TcgAttackCost *TcgChallenges_GetAttackCost(const struct TcgCardInfo
     if (info == NULL)
         return NULL;
     targetType = TcgChallenges_GetCardEnergyType(info);
-    randomMoves = Tcg_IsModeEnabled() && TcgChallengeSettings()->tx_Random_Moves;
+    randomMoves = GameMode_IsTcg() && TcgChallengeSettings()->tx_Random_Moves;
     source = TcgChallengeAttackInfo(info, slot, &sourceSlot);
     if (source == NULL)
         return NULL;
     raw = (sourceSlot == 0) ? &source->move1Cost : &source->move2Cost;
     swapped = randomMoves && source->cardId != info->cardId;
-    needsAdjust = Tcg_IsModeEnabled()
+    needsAdjust = GameMode_IsTcg()
         && (swapped || targetType != info->energyType);
     // Without a randomizer adjustment, return the card's own persistent cost.
     // Never return a pointer into a stack copy: callers keep this pointer
@@ -536,7 +536,7 @@ bool8 TcgChallenges_CanEvolveCard(const struct TcgCardInfo *evoInfo)
     if (evoInfo->cardType != CARD_TYPE_POKEMON_STAGE1
      && evoInfo->cardType != CARD_TYPE_POKEMON_STAGE2)
         return FALSE;
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return TRUE;
     limit = TcgChallengeSettings()->tx_Challenges_EvoLimit;
     if (limit == 2)
@@ -548,7 +548,7 @@ bool8 TcgChallenges_CanEvolveCard(const struct TcgCardInfo *evoInfo)
 
 bool8 TcgChallenges_CanUsePokemonBreeder(void)
 {
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return TRUE;
     return TcgChallengeSettings()->tx_Challenges_EvoLimit == 0;
 }
@@ -561,7 +561,7 @@ bool8 TcgChallenges_CanUseTrainerItem(u8 side, const struct TcgCardInfo *info)
 
     if (info == NULL || info->cardType != CARD_TYPE_TRAINER_ITEM)
         return TRUE;
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return TRUE;
     if (side == B_SIDE_PLAYER && cs->tx_Challenges_NoItemPlayer)
         return FALSE;
@@ -575,7 +575,7 @@ u8 TcgChallenges_GetPrizeTargetCap(void)
 {
     u8 limit;
 
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return PARTY_SIZE;
     limit = TcgChallengeSettings()->tx_Challenges_PartyLimit;
     return (limit >= PARTY_SIZE) ? 1 : (PARTY_SIZE - limit);
@@ -586,7 +586,7 @@ u32 TcgChallenges_GetShopPriceMultiplier(void)
     static const u8 sMultipliers[] = { 1, 5, 10, 50 };
     u8 setting;
 
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return 1;
     setting = TcgChallengeSettings()->tx_Challenges_Expensive;
     if (setting >= ARRAY_COUNT(sMultipliers))

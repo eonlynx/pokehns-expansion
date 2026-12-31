@@ -2866,7 +2866,7 @@ bool8 ScrCmd_bufferleadmonspeciesname(struct ScriptContext *ctx)
     Script_RequestEffects(SCREFF_V1);
 
     u8 *dest = sScriptStringVars[stringVarIndex];
-    if (Tcg_IsModeEnabled() && CalculatePlayerPartyCount() == 0)
+    if (GameMode_IsTcg() && CalculatePlayerPartyCount() == 0)
     {
         species = GetTcgFollowerSpecies();
     }
@@ -2896,7 +2896,7 @@ void BufferFirstLiveMonNickname(struct ScriptContext *ctx)
         GetMonData(mon, MON_DATA_NICKNAME, dest);
         StringGet_Nickname(dest);
     }
-    else if (Tcg_IsModeEnabled())
+    else if (GameMode_IsTcg())
     {
         u16 species = GetTcgFollowerSpecies();
         if (species != SPECIES_NONE)
@@ -2918,7 +2918,7 @@ bool8 ScrCmd_bufferpartymonnick(struct ScriptContext *ctx)
 
     Script_RequestEffects(SCREFF_V1);
 
-    if (Tcg_IsModeEnabled() && CalculatePlayerPartyCount() == 0)
+    if (GameMode_IsTcg() && CalculatePlayerPartyCount() == 0)
     {
         u16 species = GetTcgFollowerSpecies();
         if (species != SPECIES_NONE)
@@ -3092,7 +3092,7 @@ bool8 ScrCmd_checkfieldmove(struct ScriptContext *ctx)
     if (doUnlockedCheck && !IsFieldMoveUnlocked(fieldMove))
         return FALSE;
 
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         u16 reqHmItem = ITEM_NONE;
 
@@ -3700,7 +3700,7 @@ void PlayFirstMonCry(struct ScriptContext *ctx)
     mon = GetFirstLiveMon();
     if (mon != NULL)
         species = GetMonData(mon, MON_DATA_SPECIES);
-    else if (Tcg_IsModeEnabled())
+    else if (GameMode_IsTcg())
         species = GetTcgFollowerSpecies();
     else
         species = SPECIES_NONE;

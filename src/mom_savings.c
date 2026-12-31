@@ -190,7 +190,7 @@ bool8 Mom_CheckForGiftPurchase(u32 newBalance, u32 oldBalance, bool8 isAutomatic
                 purchasedItem = RandomizeFoundItem(purchasedItem, 0, 0, 0);
 #endif
 #if IS_HNS
-            if (Tcg_IsModeEnabled() && !isDecoration && giftIndex >= 0)
+            if (GameMode_IsTcg() && !isDecoration && giftIndex >= 0)
             {
                 u16 mappedItem = TcgSource_GetMomGiftItem(giftIndex);
                 if (mappedItem != ITEM_NONE)

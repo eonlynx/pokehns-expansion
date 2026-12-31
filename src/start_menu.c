@@ -573,7 +573,7 @@ static bool32 PrintStartMenuActions(s8 *pIndex, u32 count)
             u8 action = sCurrentStartMenuActions[index];
             const u8 *text = sStartMenuItems[action].text;
 
-            if (action == MENU_ACTION_POKEMON && Tcg_IsModeEnabled())
+            if (action == MENU_ACTION_POKEMON && GameMode_IsTcg())
                 text = sText_MenuDeck;
             StringExpandPlaceholders(gStringVar4, text);
             AddTextPrinterParameterized(GetStartMenuWindowId(), FONT_NORMAL, gStringVar4, 8, (index << 4) + 9, TEXT_SKIP_DRAW, NULL);
@@ -792,7 +792,7 @@ static bool8 StartMenuPokemonCallback(void)
         PlayRainStoppingSoundEffect();
         RemoveExtraStartMenuWindows();
         CleanupOverworldWindowsAndTilemaps();
-        if (Tcg_IsModeEnabled())
+        if (GameMode_IsTcg())
             ShowDeckStorageSystem(CB2_ReturnToFieldWithOpenMenu);
         else
             SetMainCallback2(CB2_PartyMenuFromStartMenu);

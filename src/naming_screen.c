@@ -502,7 +502,7 @@ static void NamingScreen_Init(void)
     sNamingScreen->bgToReveal = 0;
     sNamingScreen->bgToHide = 1;
     sNamingScreen->template = sNamingScreenTemplates[sNamingScreen->templateNum];
-    if (Tcg_IsModeEnabled() && sNamingScreen->templateNum == NAMING_SCREEN_BOX)
+    if (GameMode_IsTcg() && sNamingScreen->templateNum == NAMING_SCREEN_BOX)
         sNamingScreen->template = &sDeckNamingScreenTemplate;
     sNamingScreen->currentPage = sNamingScreen->template->initialPage;
     sNamingScreen->inputCharBaseXPos = (DISPLAY_WIDTH - sNamingScreen->template->maxChars * 8) / 2 + 6;

@@ -82,7 +82,7 @@ static bool8 TcgPocketStoresRealItems(enum Pocket pocket)
 // keep their vanilla name/pocket/description behavior.
 u16 Tcg_GetCardIdForItemDisplay(enum Item itemId)
 {
-    if (!Tcg_IsModeEnabled() || itemId == ITEM_NONE || (u32)itemId >= ITEMS_COUNT)
+    if (!GameMode_IsTcg() || itemId == ITEM_NONE || (u32)itemId >= ITEMS_COUNT)
         return 0;
     if (TcgPocketStoresRealItems(GetItemPocket(itemId)))
         return 0;
@@ -197,7 +197,7 @@ static struct ItemSlot BagPocket_GetTcgSlotData(enum Pocket pocketId, u32 pocket
     u32 i;
     u16 limit;
 
-    if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
+    if (!GameMode_IsTcg() || save == NULL || save->magic != TCG_SAVE_MAGIC)
         return (struct ItemSlot){ ITEM_NONE, 0 };
 
     TcgBinderOrder_Init();
@@ -724,7 +724,7 @@ bool32 CheckBagHasItem(enum Item itemId, u16 count)
     if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || FlagGet(FLAG_STORING_ITEMS_IN_PYRAMID_BAG) == TRUE)
         return CheckPyramidBagHasItem(itemId, count);
 
-    if (Tcg_IsModeEnabled() && !TcgPocketStoresRealItems(GetItemPocket(itemId)))
+    if (GameMode_IsTcg() && !TcgPocketStoresRealItems(GetItemPocket(itemId)))
     {
         u16 cardId = GetCardIdFromItemId(itemId);
         if (cardId != 0)
@@ -786,7 +786,7 @@ u32 GetFreeSpaceForItemInBag(enum Item itemId)
     if (GetItemPocket(itemId) >= POCKETS_COUNT)
         return 0;
 
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         u16 cardId = Tcg_GetCardIdForItemDisplay(itemId);
 
@@ -870,7 +870,7 @@ bool32 AddBagItem(enum Item itemId, u16 count)
     if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || FlagGet(FLAG_STORING_ITEMS_IN_PYRAMID_BAG) == TRUE)
         return AddPyramidBagItem(itemId, count);
 
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         enum Pocket itemPocket = GetItemPocket(itemId);
         const struct TcgCardInfo *cardInfo;
@@ -953,7 +953,7 @@ bool32 RemoveBagItem(enum Item itemId, u16 count)
     if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || FlagGet(FLAG_STORING_ITEMS_IN_PYRAMID_BAG) == TRUE)
         return RemovePyramidBagItem(itemId, count);
 
-    if (Tcg_IsModeEnabled() && !TcgPocketStoresRealItems(GetItemPocket(itemId)))
+    if (GameMode_IsTcg() && !TcgPocketStoresRealItems(GetItemPocket(itemId)))
     {
         u16 cardId = GetCardIdFromItemId(itemId);
         if (cardId != 0)
@@ -1126,7 +1126,7 @@ void MoveItemSlotInPC(struct ItemSlot *itemSlots, u32 from, u32 to)
 void ClearBag(void)
 {
     CpuFastFill(0, &gSaveBlock1Ptr->bag, sizeof(struct Bag));
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         struct TcgSaveData *save = TcgSave_Get();
         if (save != NULL && save->magic == TCG_SAVE_MAGIC)
@@ -1151,7 +1151,7 @@ static inline u16 NONNULL BagPocket_CountTotalItemQuantity(struct BagPocket *poc
 
 u16 CountTotalItemQuantityInBag(enum Item itemId)
 {
-    if (Tcg_IsModeEnabled() && !TcgPocketStoresRealItems(GetItemPocket(itemId)))
+    if (GameMode_IsTcg() && !TcgPocketStoresRealItems(GetItemPocket(itemId)))
     {
         u16 cardId = GetCardIdFromItemId(itemId);
         if (cardId != 0)
@@ -1376,7 +1376,7 @@ static u16 SanitizeItemId(enum Item itemId)
 const struct ItemInfo *GetItemInfo(enum Item itemId)
 {
     itemId = SanitizeItemId(itemId);
-    if (!Tcg_IsModeEnabled() && gVanillaItemsInfo[itemId].name != NULL)
+    if (!GameMode_IsTcg() && gVanillaItemsInfo[itemId].name != NULL)
         return &gVanillaItemsInfo[itemId];
     return &gItemsInfo[itemId];
 }

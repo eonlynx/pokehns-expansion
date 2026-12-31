@@ -275,7 +275,7 @@ u16 FavorLadyGetPrize(void)
     sFavorLadyPtr = &gSaveBlock1Ptr->lilycoveLady.favor;
     prize = sFavorLady[sFavorLadyPtr->favorId].prize;
 #if IS_HNS
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         u16 mappedItem = TcgSource_GetFavorPrizeItem(sFavorLadyPtr->favorId);
         if (mappedItem != ITEM_NONE)
@@ -310,7 +310,7 @@ static void QuizLadyPickQuestion(void)
     sQuizLadyPtr->correctAnswer = sQuizLadyQuestions[questionId].answer;
     sQuizLadyPtr->prize = sQuizLadyQuestions[questionId].prize;
 #if IS_HNS
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         u16 mappedItem = TcgSource_GetQuizPrizeItem(questionId);
         if (mappedItem != ITEM_NONE)
@@ -386,7 +386,7 @@ u8 GetQuizAuthor(void)
         quiz->correctAnswer = sQuizLadyQuestions[i].answer;
         quiz->prize = sQuizLadyQuestions[i].prize;
 #if IS_HNS
-        if (Tcg_IsModeEnabled())
+        if (GameMode_IsTcg())
         {
             u16 mappedItem = TcgSource_GetQuizPrizeItem(i);
             if (mappedItem != ITEM_NONE)

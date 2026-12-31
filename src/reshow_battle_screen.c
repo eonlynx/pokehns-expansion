@@ -152,7 +152,7 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
         break;
     case 3:
         ResetSpriteData();
-        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg())
             TcgBattle_ResetSpriteRuntimeState();
         // Returning from a menu rebuilds the TCG sprites while preserving the
         // backdrop fade and board focus; re-arm the window/blend registers.
@@ -345,7 +345,7 @@ static void CB2_ReshowBlankBattleScreenAfterMenu(void)
         break;
     case 3:
         ResetSpriteData();
-        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
+        if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg())
             TcgBattle_ResetSpriteRuntimeState();
         // Returning from a menu rebuilds the TCG sprites while preserving the
         // backdrop fade and board focus; re-arm the window/blend registers.

@@ -448,7 +448,7 @@ void SetNuzlockeChecks(void)
 {
     // In TCG mode the wild enemy must already be the actual card before the
     // One Type / Species / Shiny clauses inspect its species and shiny state.
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
         TcgWild_PrepareEnemyForNuzlocke();
 
     OneTypeChallengeCaptureBlocked = !DoesSpeciesPassOneTypeChallenge(

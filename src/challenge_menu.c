@@ -432,7 +432,7 @@ static const u8 *const sDesc_Next[] = {
 
 // -----------------------------------------------------------------------------
 // TCG-mode wording. These replace only the displayed labels/descriptions when
-// Tcg_IsModeEnabled() is true; the original no-TCG strings stay untouched.
+// GameMode_IsTcg() is true; the original no-TCG strings stay untouched.
 // -----------------------------------------------------------------------------
 static const u8 *const sDescTcg_ShinyChance[] = {
     COMPOUND_STRING("Very low chance of SHINY cards.\nAbout 1.4% of the pool. Default."),
@@ -1376,7 +1376,7 @@ static u8 *GetSelectionPtr(u8 tab, u8 itemIndex)
 
 static bool8 IsChallengeTabHiddenInTcg(u8 tab)
 {
-    return Tcg_IsModeEnabled() && tab == TAB_MODE;
+    return GameMode_IsTcg() && tab == TAB_MODE;
 }
 
 static s8 GetNextVisibleTab(s8 tab, s8 direction)
@@ -1388,7 +1388,7 @@ static s8 GetNextVisibleTab(s8 tab, s8 direction)
 
 static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)
 {
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return FALSE;
     switch (tab)
     {
@@ -1446,21 +1446,21 @@ static const struct ChallengeMenuItem *GetCurrentTabItems(void)
 
 static const u8 *GetChallengeItemName(const struct ChallengeMenuItem *item)
 {
-    if (Tcg_IsModeEnabled() && item->tcgName != NULL)
+    if (GameMode_IsTcg() && item->tcgName != NULL)
         return item->tcgName;
     return item->name;
 }
 
 static const u8 *const *GetChallengeItemDescriptions(const struct ChallengeMenuItem *item)
 {
-    if (Tcg_IsModeEnabled() && item->tcgDescriptions != NULL)
+    if (GameMode_IsTcg() && item->tcgDescriptions != NULL)
         return item->tcgDescriptions;
     return item->descriptions;
 }
 
 static const u8 *const *GetChallengeItemChoiceNames(const struct ChallengeMenuItem *item)
 {
-    if (Tcg_IsModeEnabled() && item->tcgChoiceNames != NULL)
+    if (GameMode_IsTcg() && item->tcgChoiceNames != NULL)
         return item->tcgChoiceNames;
     return item->choiceNames;
 }
@@ -2338,7 +2338,7 @@ static void Task_ConfirmSaveYes(u8 taskId)
     if (!cs->tx_Mode_Fairy_Types)    
         cs->tx_Mode_Fairy_Types = cs->tx_Challenges_OneTypeChallenge == TYPE_FAIRY;
 
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
         ChallengeMenu_SanitizeForTcg();
 
     BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
@@ -2423,7 +2423,7 @@ void CB2_InitChallengeMenu(void)
     case 6:
         sMenu = AllocZeroed(sizeof(struct ChallengeMenuState));
         // TCG has no MODE tab; start the menu on FEATURES instead.
-        sMenu->currentTab = Tcg_IsModeEnabled() ? TAB_FEATURES : TAB_MODE;
+        sMenu->currentTab = GameMode_IsTcg() ? TAB_FEATURES : TAB_MODE;
         sMenu->arrowTaskId = TASK_NONE;
 
         {

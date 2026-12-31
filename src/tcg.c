@@ -465,7 +465,7 @@ void TcgChallenge_ApplyNuzlockeLosses(void)
 {
     struct ChallengeSettings *cs;
 
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return;
     cs = &gSaveBlock3Ptr->challengeSettings;
     if (!cs->tx_Challenges_Nuzlocke && !cs->tx_Nuzlocke_EasyMode)
@@ -495,7 +495,7 @@ void TcgChallenge_ApplyMirrorThief(void)
     struct TcgDeck deck;
     u8 freeSlot = 0xFF;
 
-    if (!Tcg_IsModeEnabled()
+    if (!GameMode_IsTcg()
      || !(gBattleTypeFlags & BATTLE_TYPE_TRAINER)
      || gBattleOutcome != B_OUTCOME_WON)
         return;
@@ -580,7 +580,7 @@ bool8 TcgDebug_SetCurrentDeckWins(u16 wins)
     u8 deckIndex;
     u8 i;
 
-    if (!Tcg_IsModeEnabled() || save == NULL || save->magic != TCG_SAVE_MAGIC)
+    if (!GameMode_IsTcg() || save == NULL || save->magic != TCG_SAVE_MAGIC)
         return FALSE;
     deckIndex = save->currentDeckIndex;
     if (save->isCurrentDeckDefault)
@@ -855,7 +855,7 @@ void TcgPokedex_MarkOwnedCard(u16 cardId)
 // false caught flags left by older sync paths, while preserving SEEN.
 void SyncTcgPokedexFlags(void)
 {
-    if (!Tcg_IsModeEnabled() || gSaveBlock1Ptr == NULL)
+    if (!GameMode_IsTcg() || gSaveBlock1Ptr == NULL)
         return;
 
     for (u32 i = 0; i < ARRAY_COUNT(gSaveBlock1Ptr->dexCaught); i++)
@@ -886,7 +886,7 @@ static bool8 TcgChallengeCardAllowedInDeck(const struct TcgCardInfo *info)
 {
     struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
 
-    if (!Tcg_IsModeEnabled() || info == NULL || info->species == SPECIES_NONE)
+    if (!GameMode_IsTcg() || info == NULL || info->species == SPECIES_NONE)
         return TRUE;
 
     // FRONTIER BANS (BAN is stored as 0, matching the non-TCG option polarity).
@@ -1126,7 +1126,7 @@ static EWRAM_DATA u16 sTcgPreparedEnemyCardId;
 
 void TcgWild_PrepareEnemyForNuzlocke(void)
 {
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return;
     sTcgPreparedEnemyCardId = TcgWild_ConvertEnemyToCard(&gEnemyParty[0]);
 }
@@ -1137,7 +1137,7 @@ void TcgWild_PrepareEnemyForNuzlocke(void)
 // battles) and treated the unconverted Safari mon as a gendered vanilla mon.
 void TcgWild_PrepareEnemyForBattle(void)
 {
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
         return;
     if ((gBattleTypeFlags & BATTLE_TYPE_SAFARI)
      || ((gBattleTypeFlags & BATTLE_TYPE_TCG)
@@ -1317,7 +1317,7 @@ void GiveStarterDeck(u8 starterNum)
         deckIndex = DEFAULT_DECK_CHARMANDER;
 #endif
 
-    if (Tcg_IsModeEnabled()
+    if (GameMode_IsTcg()
      && (gSaveBlock3Ptr->challengeSettings.tx_Random_Starter
       || IsOneTypeChallengeActive()))
     {
@@ -2115,7 +2115,7 @@ void TcgBattle_NormalizeFormat(void)
     // Leave vanilla Emerald/FRLG/HnS battles completely untouched unless the
     // runtime TCG mode is explicitly enabled in the save. Also strip any stale
     // TCG flag so vanilla battles can never enter TCG controllers or menus.
-    if (!Tcg_IsModeEnabled())
+    if (!GameMode_IsTcg())
     {
         gBattleTypeFlags &= ~BATTLE_TYPE_TCG;
         return;
@@ -2189,7 +2189,7 @@ void InitTcgBattleState(void)
     struct TcgDeck mirrorDeck;
     bool8 useMirrorDeck = FALSE;
 
-    if (Tcg_IsModeEnabled()
+    if (GameMode_IsTcg()
      && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
      && gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror)
     {
@@ -2586,7 +2586,7 @@ void InitTcgBattleState(void)
         gTcgBattleState.opponentPrizeTarget = 3;
     }
 
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         // PARTY LIMIT maps to the TCG win condition: both sides need at most
         // the configured number of prize points.
@@ -7330,7 +7330,7 @@ void BuildTemporaryTrainerDeck(u16 trainerId, struct TcgDeck *destDeck)
     if (!destDeck)
         return;
 
-    if (Tcg_IsModeEnabled()
+    if (GameMode_IsTcg()
      && gSaveBlock3Ptr->challengeSettings.tx_Random_Trainer
      && TcgBuildRandomPoolDeck((u32)trainerId + 1, destDeck, TRUE))
         return;

@@ -632,7 +632,7 @@ enum BattleCoordTypes GetBattlerCoordsIndex(enum BattlerId battler)
 {
     // TCG uses the singles Active layout for its 1v1 battles; the 30 px Bench
     // bands live outside the active scene. Doubles stay untouched for non-TCG.
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg())
         return BATTLE_COORDS_SINGLES;
 
     if (GetBattlerPosition(battler) == B_POSITION_PLAYER_LEFT && gPlayerPartyCount == 1 && !(gBattleTypeFlags & BATTLE_TYPE_MULTI))
@@ -1301,7 +1301,7 @@ void TcgBench_InvalidateVisualCaches(void)
 // battler sprite that reused the old id.
 void TcgBattle_ResetSpriteRuntimeState(void)
 {
-    if (!((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled()))
+    if (!((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg()))
         return;
 
     TcgHealthboxNickCache_Reset();
@@ -1360,7 +1360,7 @@ void TcgBattle_ResetSpriteRuntimeState(void)
 // Active healthboxes) and at battle exit.
 void TcgBattle_ResetAllRuntimeState(void)
 {
-    bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0 || Tcg_IsModeEnabled();
+    bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0 || GameMode_IsTcg();
 
     TCG_LOG("[TCG-HPBOX] resetRuntime tcg=%d flags=%08X boxes=%d/%d/%d/%d",
             tcg, gBattleTypeFlags, gHealthboxSpriteIds[0], gHealthboxSpriteIds[1],
@@ -2130,7 +2130,7 @@ u8 CreateBattlerHealthboxSprites(enum BattlerId battler)
     u8 healthbarSpriteId;
     struct Sprite *healthBarSpritePtr;
 
-    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || Tcg_IsModeEnabled())
+    if ((gBattleTypeFlags & BATTLE_TYPE_TCG) || GameMode_IsTcg())
     {
         TcgHealthboxNickCache_Reset();
         TcgHealthboxCardCache_Reset();
@@ -2576,7 +2576,7 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
     u32 spriteId = gSprites[healthboxSpriteId].oam.affineParam;
     bool8 tcgCardText = FALSE;
     bool32 tcgCardLabels = (gBattleTypeFlags & BATTLE_TYPE_TCG)
-        || (Tcg_IsModeEnabled()
+        || (GameMode_IsTcg()
          && (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
          && !IsOnPlayerSide(battler));
 
@@ -3599,7 +3599,7 @@ void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon)
     StringGet_Nickname(nickname);
 
     tcgCardHealthbox = (gBattleTypeFlags & BATTLE_TYPE_TCG)
-        || (Tcg_IsModeEnabled()
+        || (GameMode_IsTcg()
          && (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
          && !IsOnPlayerSide(gSprites[healthboxSpriteId].hMain_Battler));
     if (tcgCardHealthbox)

@@ -527,7 +527,7 @@ void RemoveBagSprite(u8 id)
 void AddBagVisualSprite(u8 bagPocketId)
 {
     u8 *spriteId = &gBagMenu->spriteIds[ITEMMENUSPRITE_BAG];
-    *spriteId = CreateSprite(&sBagSpriteTemplate, Tcg_IsModeEnabled() ? 72 : 68, Tcg_IsModeEnabled() ? 68 : 66, 0);
+    *spriteId = CreateSprite(&sBagSpriteTemplate, GameMode_IsTcg() ? 72 : 68, GameMode_IsTcg() ? 68 : 66, 0);
     SetBagVisualPocketId(bagPocketId, FALSE);
 }
 
@@ -635,7 +635,7 @@ void AddBagItemIconSprite(enum Item itemId, u8 id)
         FreeSpriteTilesByTag(id + TAG_ITEM_ICON);
         FreeSpritePaletteByTag(id + TAG_ITEM_ICON);
 
-        if (Tcg_IsModeEnabled() && itemId != ITEM_LIST_END
+        if (GameMode_IsTcg() && itemId != ITEM_LIST_END
          && IsBinderBagPocket(gBagPosition.pocket)
          && gBagPosition.pocket != POCKET_BINDER_TRAINER)
         {
@@ -688,7 +688,7 @@ void AddBagItemIconSprite(enum Item itemId, u8 id)
                 iconSpriteId = AddItemIconSprite(id + TAG_ITEM_ICON, id + TAG_ITEM_ICON, ITEM_POKE_BALL);
             }
         }
-        else if (Tcg_IsModeEnabled()
+        else if (GameMode_IsTcg()
               && itemId != ITEM_LIST_END
               && IsBinderBagPocket(gBagPosition.pocket))
         {

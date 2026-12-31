@@ -1062,7 +1062,7 @@ static void SetShopItemsForSale(const u16 *items)
     u16 i = 0;
 
 #if IS_HNS
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         SetTcgCardShopInventory(sMartInfo.martType == MART_TYPE_TCG ? items : NULL);
         return;
@@ -2547,7 +2547,7 @@ static void RecordItemPurchase(u8 taskId)
 void CreatePokemartMenu(const u16 *itemsForSale)
 {
 #if IS_HNS
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
     {
         CreateShopMenu(MART_TYPE_TCG);
         SetTcgCardShopInventory(itemsForSale);
@@ -2607,7 +2607,7 @@ static void SetBPShopItems(const struct BPShopEntry *entries)
     {
         u16 item = entries[i].item;
 #if IS_HNS
-        if (Tcg_IsModeEnabled() && tcgShopKind != 0xFF)
+        if (GameMode_IsTcg() && tcgShopKind != 0xFF)
         {
             u16 mappedItem = TcgSource_GetBPShopItem(gSaveBlock1Ptr->location.mapGroup,
                 gSaveBlock1Ptr->location.mapNum, tcgShopKind, i);
@@ -2629,7 +2629,7 @@ static void CreateBPShopCommon(u8 martType, const struct BPShopEntry *entries)
 
     LockPlayerFieldControls();
 #if IS_HNS
-    if (Tcg_IsModeEnabled())
+    if (GameMode_IsTcg())
         martType = MART_TYPE_TCG;
 #endif
     sMartInfo.martType = martType;
