@@ -954,12 +954,14 @@ void DecompressAndCopyToBgTilemapBuffer(u32 bg, const u32 *src, u32 mode, u32 de
     Free(buffer);
 }
 
-void CopyBgTilemapBufferToVram(u32 bg)
+s16 CopyBgTilemapBufferToVramTracked(u32 bg)
 {
     u16 sizeToLoad;
 
     if (!IsInvalidBg(bg) && !IsTileMapOutsideWram(bg))
     {
+        u8 cursor;
+
         switch (GetBgType(bg))
         {
         case BG_TYPE_NORMAL:
@@ -972,8 +974,15 @@ void CopyBgTilemapBufferToVram(u32 bg)
             sizeToLoad = 0;
             break;
         }
-        LoadBgVram(bg, sGpuBgConfigs2[bg].tilemap, sizeToLoad, 0, 2);
+        cursor = LoadBgVram(bg, sGpuBgConfigs2[bg].tilemap, sizeToLoad, 0, 2);
+        return (cursor == 0xFF) ? -1 : cursor;
     }
+    return -1;
+}
+
+void CopyBgTilemapBufferToVram(u32 bg)
+{
+    (void)CopyBgTilemapBufferToVramTracked(bg);
 }
 
 void CopyToBgTilemapBufferRect(u32 bg, const void *src, u8 destX, u8 destY, u8 width, u8 height)

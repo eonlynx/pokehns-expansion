@@ -92,17 +92,11 @@ enum TcgOpponentAiTier
     TCG_OPPONENT_AI_PREDICTIVE,
 };
 
-// Mirror the trainer's classic AI category in TCG so trainers that are weak in
-// the vanilla battle system are also weak in the card duel, while smart and
+// Mirror the classic AI category in TCG so trainers/wilds that are weak in the
+// vanilla battle system are also weak in the card duel, while smart and
 // prediction-capable trainers use the full TCG heuristics.
-static enum TcgOpponentAiTier TcgOpponent_GetAiTier(void)
+static enum TcgOpponentAiTier TcgOpponent_AiTierFromFlags(u64 flags)
 {
-    u64 flags;
-
-    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
-        return TCG_OPPONENT_AI_SMART;
-
-    flags = GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA);
     if ((flags & AI_FLAG_SMART_TRAINER) == AI_FLAG_SMART_TRAINER)
     {
         if (flags & AI_FLAG_PREDICTION)
@@ -111,7 +105,27 @@ static enum TcgOpponentAiTier TcgOpponent_GetAiTier(void)
     }
     if ((flags & AI_FLAG_BASIC_TRAINER) == AI_FLAG_BASIC_TRAINER)
         return TCG_OPPONENT_AI_STANDARD;
+    if ((flags & (AI_FLAG_TRY_TO_2HKO | AI_FLAG_HP_AWARE)) != 0)
+        return TCG_OPPONENT_AI_SMART;
+    if ((flags & AI_FLAG_CHECK_VIABILITY) != 0)
+        return TCG_OPPONENT_AI_STANDARD;
     return TCG_OPPONENT_AI_BASIC;
+}
+
+static enum TcgOpponentAiTier TcgOpponent_GetAiTier(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
+    {
+        // Normal classic wilds pick a random move without running BattleAI;
+        // only smart wild encounters (FLAG_SMART_WILD_AI bosses/totems) use
+        // GetWildAiFlags(), which scales by level (CHECK_BAD_MOVE, then
+        // CHECK_VIABILITY at 20+, TRY_TO_2HKO at 60+, HP_AWARE at 80+).
+        if (!IsWildMonSmart())
+            return TCG_OPPONENT_AI_BASIC;
+        return TcgOpponent_AiTierFromFlags(GetWildAiFlags());
+    }
+    return TcgOpponent_AiTierFromFlags(
+        GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA));
 }
 
 static EWRAM_DATA u8 sTcgOpponentTurnTaskId;

@@ -36,6 +36,7 @@ struct TcgCardRaiseState
     bool8 commitPending;
     bool8 tilemapPending;
     s16 committedAnim;
+    s16 tilemapDmaCursor;
 };
 
 void TcgCardRaise_Reset(struct TcgCardRaiseState *state);
@@ -44,6 +45,7 @@ bool8 TcgCardRaise_Tick(struct TcgCardRaiseState *state);
 s16 TcgCardRaise_ResolveVOFS(struct TcgCardRaiseState *state, s16 baseVofs);
 void TcgCardRaise_QueueTilemapCommit(struct TcgCardRaiseState *state);
 bool8 TcgCardRaise_FlushTilemap(struct TcgCardRaiseState *state);
+bool8 TcgCardRaise_IsTilemapDmaPending(struct TcgCardRaiseState *state);
 
 // Wild battle quick-ball menu sits flush at the far left of the top band,
 // aligned vertically with the rival's BAG/RUN slots. Its 64x32 sprite is

@@ -9504,7 +9504,8 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "sTcgUi.cardSlideAnim = CreateComfyAnim_Easing(&config);") != NULL
        && strstr(ui, "static void TcgUi_TickCardSlide(void)") != NULL
        && strstr(ui, "sTcgUi.cardSlideVOFS = ReadComfyAnimValueSmooth(&gComfyAnims[sTcgUi.cardSlideAnim]);") != NULL
-       && strstr(ui, "s16 TcgBattleUi_GetCardSlideVOFS(void)\n{\n    return TcgCardRaise_ResolveVOFS(&sTcgUi.cardRaise, sTcgUi.cardSlideVOFS);\n}") != NULL
+       && strstr(ui, "s16 TcgBattleUi_GetCardSlideVOFS(void)") != NULL
+       && strstr(ui, "return TcgCardRaise_ResolveVOFS(&sTcgUi.cardRaise, sTcgUi.cardSlideVOFS);") != NULL
        && strstr(ui, "gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();") != NULL
        && strstr(ui, "if (sTcgUi.cardOpen)\n        sprite->y -= sTcgUi.cardSlideVOFS;") == NULL
        && strstr(ui, "sprite->y = y - ((sTcgUi.cardOpen) ? sTcgUi.cardSlideVOFS : 0);") == NULL
@@ -9866,7 +9867,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(cardTransition, "bool8 TcgCardRaise_Tick(struct TcgCardRaiseState *state)") != NULL
        && strstr(cardTransition, "s16 TcgCardRaise_ResolveVOFS(struct TcgCardRaiseState *state, s16 baseVofs)") != NULL
        && strstr(cardTransition, "void TcgCardRaise_QueueTilemapCommit(struct TcgCardRaiseState *state)\n{\n    u16 ime = REG_IME;") != NULL
-       && strstr(cardTransition, "REG_IME = 0;\n    CopyBgTilemapBufferToVram(0);\n    state->commitPending = TRUE;\n    REG_IME = ime;") != NULL
+       && strstr(cardTransition, "REG_IME = 0;\n    state->tilemapDmaCursor = CopyBgTilemapBufferToVramTracked(0);\n    state->commitPending = TRUE;\n    REG_IME = ime;") != NULL
        && strstr(uiHeader, "struct TcgCardRaiseState") != NULL
        && strstr(uiHeader, "void TcgCardRaise_QueueTilemapCommit(struct TcgCardRaiseState *state);") != NULL
        && strstr(ui, "void TcgBattleUi_FlushCardTilemap(void)\n{\n    TcgCardRaise_FlushTilemap(&sTcgUi.cardRaise);\n}") != NULL
@@ -9964,8 +9965,8 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "leftId = CreateSprite(&tpl, 200, 64 + 16 * i, 1);") != NULL
        && strstr(ui, "rightId = CreateSprite(&tpl, 224, 64 + 16 * i, 1);") != NULL
        && strstr(ui, "gSprites[rightId].oam.tileNum += 8;") != NULL
-       && strstr(ui, "static void TcgUi_TickCardRaise(void)\n{\n    if (!sTcgUi.cardRaise.animating)\n    {\n        if (sTcgUi.cardSnapshotDestroyPending)\n            TcgUi_DestroyActionSnapshots();\n        return;\n    }") != NULL
-       && strstr(ui, "if (sTcgUi.cardSnapshotCount != 0 || sTcgUi.cardSnapshotSheets != 0)\n        sTcgUi.cardSnapshotDestroyPending = TRUE;") != NULL
+       && strstr(ui, "static void TcgUi_TickCardRaise(void)\n{\n    if (!sTcgUi.cardRaise.animating)\n    {\n        if (sTcgUi.cardSnapshotDestroyPending)\n        {\n            if (!sTcgUi.cardRaise.tilemapPending\n             && !TcgCardRaise_IsTilemapDmaPending(&sTcgUi.cardRaise))\n                TcgUi_DestroyActionSnapshots();\n        }\n        return;\n    }") != NULL
+       && strstr(ui, "if (!up && (sTcgUi.cardSnapshotCount != 0 || sTcgUi.cardSnapshotSheets != 0))\n        sTcgUi.cardSnapshotDestroyPending = TRUE;") != NULL
        && strstr(ui, "static void TcgUi_FinishCardRaiseLayout(bool8 up)") != NULL
        && strstr(ui, "// Opening: the raised layout was already drawn when the slide began;\n        // just re-seat the fixed BG0 action buttons and draw the Move Info\n        // description. Redrawing the whole card here overran VBlank and made\n        // the last rise step stutter.") != NULL
        && strstr(ui, "// Closing: the card tile graphics are still valid; only move the\n        // windows back down one tile and re-seat the BG0 action buttons.") != NULL
@@ -10161,27 +10162,32 @@ static void TestTcgHandCardViewFixesInHost(void)
     Check(strstr(tcgText, "const u8 TCG_TEXT_HAND_MOVES[] = _(\"You can't use moves\\nfrom your hand!\");") != NULL
        && strstr(tcgMessageHeader, "extern const u8 TCG_TEXT_HAND_MOVES[];") != NULL
        && strstr(party,
-            "        if (sTcgNewCardFocusKind == 1)\n"
-            "        {\n"
-            "            // Moves are read-only in the hand viewer: only Send Out plays a\n"
-            "            // card from here, so move rows use the same refusal pattern as\n"
-            "            // the opposing side's moves in the battle card viewer.\n"
             "            PlaySE(SE_FAILURE);\n"
             "            if (sTcgNewCardMoveInfo)\n"
-            "                TcgNewHand_CloseMoveInfoImmediate();\n"
-            "            TcgNewHand_ShowCardMessage(TCG_TEXT_HAND_MOVES);\n"
+            "            {\n"
+            "                sTcgNewCardPendingMoveRefusal = TRUE;\n"
+            "                TcgNewHand_CloseMoveInfo();\n"
+            "                if (!sTcgNewCardRaise.animating)\n"
+            "                {\n"
+            "                    sTcgNewCardPendingMoveRefusal = FALSE;\n"
+            "                    TcgNewHand_ShowCardMessage(TCG_TEXT_HAND_MOVES);\n"
+            "                }\n"
+            "            }\n"
+            "            else\n"
+            "                TcgNewHand_ShowCardMessage(TCG_TEXT_HAND_MOVES);\n"
             "            return;\n"
             "        }") != NULL
+       && strstr(party, "TcgNewHand_CloseMoveInfoImmediate") == NULL
        && strstr(party,
-            "static void TcgNewHand_CloseMoveInfoImmediate(void)\n"
-            "{\n"
-            "    if (!sTcgNewCardMoveInfo)\n"
-            "        return;") != NULL
-       && strstr(party,
-            "    // Snap to the lowered layout without scrolling BG0 so an error message\n"
-            "    // printed immediately afterward stays in the bottom strip instead of\n"
-            "    // sliding down off-screen with the closing card.") != NULL,
-          "Pressing A on a hand-view move closes Move Info immediately and shows the hand-specific refusal message without scrolling it off-screen");
+            "    // Match the battle card viewer: the notice is only printed once the\n"
+            "    // lowering animation has landed, so the BG0 scroll never drags the message\n"
+            "    // off the bottom strip.\n"
+            "    if (!up && sTcgNewCardPendingMoveRefusal)\n"
+            "    {\n"
+            "        sTcgNewCardPendingMoveRefusal = FALSE;\n"
+            "        TcgNewHand_ShowCardMessage(TCG_TEXT_HAND_MOVES);\n"
+            "    }") != NULL,
+          "Pressing A on a hand-view move lowers the card with the same animation as battle view and defers the refusal message until the card lands, keeping it fixed on screen");
 }
 
 static void TestTcgOpponentAiTiersInHost(void)
@@ -10193,14 +10199,8 @@ static void TestTcgOpponentAiTiersInHost(void)
         return;
 
     Check(strstr(opponent,
-            "static enum TcgOpponentAiTier TcgOpponent_GetAiTier(void)\n"
+            "static enum TcgOpponentAiTier TcgOpponent_AiTierFromFlags(u64 flags)\n"
             "{\n"
-            "    u64 flags;\n"
-            "\n"
-            "    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))\n"
-            "        return TCG_OPPONENT_AI_SMART;\n"
-            "\n"
-            "    flags = GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA);\n"
             "    if ((flags & AI_FLAG_SMART_TRAINER) == AI_FLAG_SMART_TRAINER)\n"
             "    {\n"
             "        if (flags & AI_FLAG_PREDICTION)\n"
@@ -10209,9 +10209,29 @@ static void TestTcgOpponentAiTiersInHost(void)
             "    }\n"
             "    if ((flags & AI_FLAG_BASIC_TRAINER) == AI_FLAG_BASIC_TRAINER)\n"
             "        return TCG_OPPONENT_AI_STANDARD;\n"
+            "    if ((flags & (AI_FLAG_TRY_TO_2HKO | AI_FLAG_HP_AWARE)) != 0)\n"
+            "        return TCG_OPPONENT_AI_SMART;\n"
+            "    if ((flags & AI_FLAG_CHECK_VIABILITY) != 0)\n"
+            "        return TCG_OPPONENT_AI_STANDARD;\n"
             "    return TCG_OPPONENT_AI_BASIC;\n"
+            "}") != NULL
+       && strstr(opponent,
+            "static enum TcgOpponentAiTier TcgOpponent_GetAiTier(void)\n"
+            "{\n"
+            "    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))\n"
+            "    {\n"
+            "        // Normal classic wilds pick a random move without running BattleAI;\n"
+            "        // only smart wild encounters (FLAG_SMART_WILD_AI bosses/totems) use\n"
+            "        // GetWildAiFlags(), which scales by level (CHECK_BAD_MOVE, then\n"
+            "        // CHECK_VIABILITY at 20+, TRY_TO_2HKO at 60+, HP_AWARE at 80+).\n"
+            "        if (!IsWildMonSmart())\n"
+            "            return TCG_OPPONENT_AI_BASIC;\n"
+            "        return TcgOpponent_AiTierFromFlags(GetWildAiFlags());\n"
+            "    }\n"
+            "    return TcgOpponent_AiTierFromFlags(\n"
+            "        GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA));\n"
             "}") != NULL,
-          "TCG opponent AI tier derives from the trainer's classic AI flags");
+          "TCG opponent AI tier derives from the trainer/wild classic AI flags");
 
     Check(strstr(opponent,
             "static u8 TcgOpponent_ChooseRandomAffordableAttack(void)") != NULL

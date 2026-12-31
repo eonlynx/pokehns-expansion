@@ -189,7 +189,7 @@ void BattleAI_SetupItems(void)
     }
 }
 
-static u64 GetWildAiFlags(void)
+u64 GetWildAiFlags(void)
 {
     u32 avgLevel = GetMonData(&gEnemyParty[0], MON_DATA_LEVEL);
     u64 flags = 0;

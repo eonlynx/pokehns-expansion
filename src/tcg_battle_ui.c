@@ -2704,10 +2704,13 @@ static void TcgUi_FinishCardRaiseAnimation(void)
 {
     bool8 up = (sTcgUi.cardRaise.to > 0);
 
-    // Keep the action snapshots alive for one more frame: the fixed BG0
-    // buttons only return with the deferred tilemap upload, so removing the
-    // OBJ copies before that upload lands would leave one empty frame.
-    if (sTcgUi.cardSnapshotCount != 0 || sTcgUi.cardSnapshotSheets != 0)
+    // Keep the action snapshots alive while Move Info stays open so the BG0
+    // buttons can be hidden again for lowering without any layer swap: the
+    // snapshots are already in OAM and cover the buttons from the first
+    // lowering frame. Only a finished lowering schedules their removal, once
+    // the normal-layout tilemap (with the fixed BG0 buttons) has really landed
+    // in VRAM. Removing the OBJ copies before that upload leaves a blank frame.
+    if (!up && (sTcgUi.cardSnapshotCount != 0 || sTcgUi.cardSnapshotSheets != 0))
         sTcgUi.cardSnapshotDestroyPending = TRUE;
     sTcgUi.cardRaise.animating = FALSE;
     sTcgUi.cardRaise.anim = up ? TCG_UI_CARD_RAISE_PX : 0;
@@ -2725,7 +2728,11 @@ static void TcgUi_TickCardRaise(void)
     if (!sTcgUi.cardRaise.animating)
     {
         if (sTcgUi.cardSnapshotDestroyPending)
-            TcgUi_DestroyActionSnapshots();
+        {
+            if (!sTcgUi.cardRaise.tilemapPending
+             && !TcgCardRaise_IsTilemapDmaPending(&sTcgUi.cardRaise))
+                TcgUi_DestroyActionSnapshots();
+        }
         return;
     }
     if (TcgCardRaise_Tick(&sTcgUi.cardRaise))
@@ -2755,6 +2762,7 @@ static u32 TcgUi_CardDimMask(void)
 {
     u32 mask = 0xFFFF;
     u8 fingerSlot = IndexOfSpritePaletteTag(TAG_TCG_UI_FINGER_PAL);
+    u8 snapSlot = IndexOfSpritePaletteTag(TAG_TCG_UI_ACTION_SNAP_PAL);
     u8 artSlot = 0xFF;
     u8 i;
 
@@ -2768,7 +2776,9 @@ static u32 TcgUi_CardDimMask(void)
         artSlot = gSprites[sTcgUi.artSprite].oam.paletteNum;
     for (i = 0; i < 16; i++)
     {
-        if (i != fingerSlot && i != artSlot)
+        // The action-button OBJ snapshots must stay pixel-identical to the
+        // un-dimmed BG0 action buttons they cover while the card slides.
+        if (i != fingerSlot && i != artSlot && i != snapSlot)
             mask |= 1u << (16 + i);
     }
     return mask;
@@ -3953,7 +3963,8 @@ void TcgBattleUi_CloseCardMoveInfo(void)
         TcgBattleUi_FlushCardDraw();
         return;
     }
-    if (!sTcgUi.cardRaise.animating)
+    if (!sTcgUi.cardRaise.animating
+     && sTcgUi.cardSnapshotCount == 0 && sTcgUi.cardSnapshotSheets == 0)
     {
         if (!TcgUi_CreateActionSnapshots())
         {

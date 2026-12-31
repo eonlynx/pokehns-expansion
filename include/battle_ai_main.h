@@ -126,6 +126,7 @@ enum MoveComparisonResult
 
 void BattleAI_SetupItems(void);
 void BattleAI_SetupFlags(void);
+u64 GetWildAiFlags(void);
 void BattleAI_SetupAIData(u8 defaultScoreMoves, enum BattlerId battler);
 void ComputeBattlerDecisions(enum BattlerId battler);
 u32 BattleAI_ChooseMoveIndex(enum BattlerId battler);

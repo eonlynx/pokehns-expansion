@@ -2,6 +2,7 @@
 #include "tcg_battle_ui.h"
 #include "bg.h"
 #include "gpu_regs.h"
+#include "dma3.h"
 #include "gba/io_reg.h"
 
 void TcgCardRaise_Reset(struct TcgCardRaiseState *state)
@@ -16,6 +17,7 @@ void TcgCardRaise_Reset(struct TcgCardRaiseState *state)
     state->commitPending = FALSE;
     state->tilemapPending = FALSE;
     state->committedAnim = 0;
+    state->tilemapDmaCursor = -1;
 }
 
 void TcgCardRaise_Begin(struct TcgCardRaiseState *state, bool8 up)
@@ -71,7 +73,7 @@ void TcgCardRaise_QueueTilemapCommit(struct TcgCardRaiseState *state)
     // atomic step so a VBlank cannot observe the new scroll offset with the
     // old map (or the new map with the old offset) while DrawCard is running.
     REG_IME = 0;
-    CopyBgTilemapBufferToVram(0);
+    state->tilemapDmaCursor = CopyBgTilemapBufferToVramTracked(0);
     state->commitPending = TRUE;
     REG_IME = ime;
 }
@@ -82,5 +84,17 @@ bool8 TcgCardRaise_FlushTilemap(struct TcgCardRaiseState *state)
         return FALSE;
     state->tilemapPending = FALSE;
     TcgCardRaise_QueueTilemapCommit(state);
+    return TRUE;
+}
+
+bool8 TcgCardRaise_IsTilemapDmaPending(struct TcgCardRaiseState *state)
+{
+    if (state->tilemapDmaCursor < 0)
+        return FALSE;
+    if (CheckForSpaceForDma3Request(state->tilemapDmaCursor) != -1)
+    {
+        state->tilemapDmaCursor = -1;
+        return FALSE;
+    }
     return TRUE;
 }

@@ -413,6 +413,7 @@ static EWRAM_DATA u8 sTcgNewCardAction = 0;
 static EWRAM_DATA u8 sTcgNewCardMove = 0;
 static EWRAM_DATA bool8 sTcgNewCardMoveMode = FALSE;
 static EWRAM_DATA bool8 sTcgNewCardMoveInfo = FALSE;
+static EWRAM_DATA bool8 sTcgNewCardPendingMoveRefusal = FALSE;
 static EWRAM_DATA u8 sTcgNewCardArtSprite;
 static EWRAM_DATA u16 sTcgNewCardArtId = 0;
 static EWRAM_DATA bool8 sTcgNewCardArtFront = FALSE;
@@ -445,7 +446,6 @@ static void TcgNewHand_DrawCard(void);
 static void TcgNewHand_SetCardFingerTarget(bool8 snap);
 static void TcgNewHand_ShowMoveInfo(void);
 static void TcgNewHand_CloseMoveInfo(void);
-static void TcgNewHand_CloseMoveInfoImmediate(void);
 static void TcgNewHand_StartCardRaise(bool8 up);
 static void TcgNewHand_TickCardRaise(void);
 static void TcgNewHand_VBlankUpdate(void);
@@ -9809,6 +9809,14 @@ static void TcgNewHand_FinishCardRaiseAnimation(void)
     TcgNewHand_ApplyRaiseFrame();
     TcgNewHand_FinishCardRaiseLayout(up);
     TcgNewHand_MarkCardTilemapPending();
+    // Match the battle card viewer: the notice is only printed once the
+    // lowering animation has landed, so the BG0 scroll never drags the message
+    // off the bottom strip.
+    if (!up && sTcgNewCardPendingMoveRefusal)
+    {
+        sTcgNewCardPendingMoveRefusal = FALSE;
+        TcgNewHand_ShowCardMessage(TCG_TEXT_HAND_MOVES);
+    }
 }
 
 static void TcgNewHand_TickCardRaise(void)
@@ -9847,31 +9855,6 @@ static void TcgNewHand_CloseMoveInfo(void)
         return;
     }
     TcgNewHand_StartCardRaise(FALSE);
-}
-
-static void TcgNewHand_CloseMoveInfoImmediate(void)
-{
-    if (!sTcgNewCardMoveInfo)
-        return;
-    sTcgNewCardMoveInfo = FALSE;
-    TcgNewHand_ClearCardMessage();
-    if (sTcgNewCardRaise.anim <= 0 && !sTcgNewCardRaise.animating)
-    {
-        sTcgNewCardRaise.up = FALSE;
-        TcgNewHand_ApplyRaiseFrame();
-        return;
-    }
-    // Snap to the lowered layout without scrolling BG0 so an error message
-    // printed immediately afterward stays in the bottom strip instead of
-    // sliding down off-screen with the closing card.
-    sTcgNewCardRaise.animating = FALSE;
-    sTcgNewCardRaise.frame = 0;
-    sTcgNewCardRaise.to = 0;
-    sTcgNewCardRaise.anim = 0;
-    sTcgNewCardRaise.up = FALSE;
-    TcgNewHand_ApplyRaiseFrame();
-    TcgNewHand_ReseatCardNormalLayout();
-    TcgNewHand_MarkCardTilemapPending();
 }
 
 static void TcgNewHand_DrawCard(void)
@@ -10145,6 +10128,7 @@ static void TcgNewHand_OpenCard(u8 handIndex)
     sTcgNewCardMove = 0;
     sTcgNewCardMoveMode = FALSE;
     sTcgNewCardMoveInfo = FALSE;
+    sTcgNewCardPendingMoveRefusal = FALSE;
     TcgCardRaise_Reset(&sTcgNewCardRaise);
     gPartyMenu.slotId = handIndex;
 
@@ -10165,6 +10149,7 @@ static void TcgNewHand_CloseCard(bool8 restoreHand)
         return;
     sTcgNewCardOpen = FALSE;
     sTcgNewCardMoveInfo = FALSE;
+    sTcgNewCardPendingMoveRefusal = FALSE;
     TcgCardRaise_Reset(&sTcgNewCardRaise);
     TcgNewHand_RestoreCardDim();
     DeactivateTextPrinterOnWindow(TCG_NEW_HAND_WIN_MSG);
@@ -10402,8 +10387,17 @@ static void TcgNewHand_HandleCardInput(u8 taskId)
             // the opposing side's moves in the battle card viewer.
             PlaySE(SE_FAILURE);
             if (sTcgNewCardMoveInfo)
-                TcgNewHand_CloseMoveInfoImmediate();
-            TcgNewHand_ShowCardMessage(TCG_TEXT_HAND_MOVES);
+            {
+                sTcgNewCardPendingMoveRefusal = TRUE;
+                TcgNewHand_CloseMoveInfo();
+                if (!sTcgNewCardRaise.animating)
+                {
+                    sTcgNewCardPendingMoveRefusal = FALSE;
+                    TcgNewHand_ShowCardMessage(TCG_TEXT_HAND_MOVES);
+                }
+            }
+            else
+                TcgNewHand_ShowCardMessage(TCG_TEXT_HAND_MOVES);
             return;
         }
         if (sTcgNewCardAction == 0)

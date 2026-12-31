@@ -15,8 +15,22 @@ Categorías presentes en los datos HnS:
 ## Modo TCG
 
 `src/battle_controller_opponent.c` deriva un nivel TCG de esos mismos flags
-(`TcgOpponent_GetAiTier()`). Las batallas salvajes usan el nivel SMART para
-conservar la IA TCG existente.
+(`TcgOpponent_GetAiTier()`).
+
+### Salvajes
+
+En clásico, los salvajes normales eligen un movimiento al azar sin ejecutar
+`BattleAI`; solo los salvajes especiales con `FLAG_SMART_WILD_AI` (jefes,
+tótems) ejecutan IA con `GetWildAiFlags()`, que escala por nivel:
+`CHECK_BAD_MOVE` siempre, `CHECK_VIABILITY` desde nivel 20,
+`TRY_TO_2HKO` desde 60 y `HP_AWARE` desde 80.
+
+En TCG se replica esa categoría:
+
+- Salvaje normal sin `FLAG_SMART_WILD_AI` → `BASIC`.
+- Salvaje con `FLAG_SMART_WILD_AI` → según `GetWildAiFlags()`: `BASIC` con
+  solo `CHECK_BAD_MOVE`, `STANDARD` con `CHECK_VIABILITY`, `SMART` con
+  `TRY_TO_2HKO`/`HP_AWARE` (nivel 60+).
 
 | Flags clásicos | Nivel TCG | Comportamiento TCG |
 |---|---|---|
