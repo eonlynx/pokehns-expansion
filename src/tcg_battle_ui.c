@@ -70,9 +70,9 @@
 // The Play/Attach/Retreat action buttons stay at their fixed right-side rows.
 #define TCG_UI_CARD_RAISE_PX     8
 #define TCG_UI_CARD_RAISE_FRAMES 8
-#define TCG_UI_CARD_HINT_TOP     15
+#define TCG_UI_CARD_HINT_TOP     13
 #define TCG_UI_CARD_HINT_WIDTH   8
-#define TCG_UI_CARD_HINT_HEIGHT  3
+#define TCG_UI_CARD_HINT_HEIGHT  5
 #define TCG_UI_CARD_HINT_RIGHT_X 62
 
 // Wild quick-ball card (64x32 sprite anchored at x=32,y=15; card occupies
@@ -360,6 +360,16 @@ static EWRAM_DATA struct
     bool8 yesNoActive;
     bool8 resumeBoardFocus;
     bool8 restoreCardFocusPending;
+    bool8 resumeCardPending;
+    bool8 resumeCardMoveMode;
+    bool8 resumeCardMoveInfoOpen;
+    u8 resumeCardSide;
+    u8 resumeCardSlot;
+    u8 resumeCardActionCount;
+    u8 resumeCardActionEnabledMask;
+    u8 resumeCardFocusKind;
+    u8 resumeCardAction;
+    u8 resumeCardMove;
 } sTcgUi;
 
 static EWRAM_DATA bool8 sTcgUiStateReady;
@@ -1021,6 +1031,9 @@ void TcgBattleUi_Reset(void)
     sTcgUi.backdropActive = FALSE;
     sTcgUi.backdropFade = 0;
     sTcgUi.restoreCardFocusPending = FALSE;
+    sTcgUi.resumeCardPending = FALSE;
+    sTcgUi.resumeCardMoveMode = FALSE;
+    sTcgUi.resumeCardMoveInfoOpen = FALSE;
     sTcgUi.energyRevealMask = 0;
     sTcgUi.energySlideFrame[0] = TCG_UI_ENERGY_SLIDE_FRAMES;
     sTcgUi.energySlideFrame[1] = TCG_UI_ENERGY_SLIDE_FRAMES;
@@ -1802,6 +1815,7 @@ static const u8 sText_ActionRetreat[] = _("Retreat");
 static const u8 sText_ActionView[] = _("View");
 static const u8 sText_CardHintInfoA[] = _("USE {A_BUTTON}");
 static const u8 sText_CardHintMoveInfoStart[] = _("INFO {START_BUTTON}");
+static const u8 sText_CardHintExpandSelect[] = _("EXPAND {SELECT_BUTTON}");
 // Palette 0 keeps the TCG battle textbox colors (white glyph, dark shadow)
 // and the keypad icon indices 1/2 loaded for {A_BUTTON}/{START_BUTTON}.
 static const u8 sTcgMoveInfoTextColors[3] = {0, 1, 6};
@@ -2409,25 +2423,34 @@ static void TcgUi_DrawCardMoveInfoWindow(void)
 
 static void TcgUi_DrawCardHints(void)
 {
-    s32 infoX, moveInfoX;
+    s32 infoX, moveInfoX, expandX;
 
     if (!sTcgUi.cardOpen || sTcgUi.cardClosing)
-        return;
-    if (sTcgUi.cardFocusKind != 1 || TcgBattleUi_GetCardMoveCount() == 0)
         return;
     gWindows[TCG_WIN_CARD_HINT].window.tilemapTop =
         TCG_UI_CARD_HINT_TOP - TcgUi_CardRaiseTiles();
     FillWindowPixelBuffer(TCG_WIN_CARD_HINT, PIXEL_FILL(0));
-    infoX = TCG_UI_CARD_HINT_RIGHT_X - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintInfoA, 0);
-    moveInfoX = TCG_UI_CARD_HINT_RIGHT_X - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintMoveInfoStart, 0);
-    if (infoX < 0)
-        infoX = 0;
-    if (moveInfoX < 0)
-        moveInfoX = 0;
+    expandX = TCG_UI_CARD_HINT_RIGHT_X - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintExpandSelect, 0);
+    if (expandX < 0)
+        expandX = 0;
+    // EXPAND SELECT is always available while the card viewer is open, so it
+    // is drawn with the card from the opening slide onward. USE A / INFO START
+    // only appear when a move row is selected.
     AddTextPrinterParameterized4(TCG_WIN_CARD_HINT, FONT_SMALL_NARROW,
-        infoX, 0, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintInfoA);
-    AddTextPrinterParameterized4(TCG_WIN_CARD_HINT, FONT_SMALL_NARROW,
-        moveInfoX, 12, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintMoveInfoStart);
+        expandX, 28, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintExpandSelect);
+    if (sTcgUi.cardFocusKind == 1 && TcgBattleUi_GetCardMoveCount() > 0)
+    {
+        infoX = TCG_UI_CARD_HINT_RIGHT_X - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintInfoA, 0);
+        moveInfoX = TCG_UI_CARD_HINT_RIGHT_X - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintMoveInfoStart, 0);
+        if (infoX < 0)
+            infoX = 0;
+        if (moveInfoX < 0)
+            moveInfoX = 0;
+        AddTextPrinterParameterized4(TCG_WIN_CARD_HINT, FONT_SMALL_NARROW,
+            infoX, 4, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintInfoA);
+        AddTextPrinterParameterized4(TCG_WIN_CARD_HINT, FONT_SMALL_NARROW,
+            moveInfoX, 16, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintMoveInfoStart);
+    }
     PutWindowTilemap(TCG_WIN_CARD_HINT);
     CopyWindowToVram(TCG_WIN_CARD_HINT, COPYWIN_GFX);
 }
@@ -3579,7 +3602,7 @@ static void TcgUi_FinishCardRaiseLayout(bool8 up)
             PutWindowTilemap(TCG_WIN_CARD_WEAK);
         if (info != NULL && !TcgCard_IsTrainerLike(info) && info->retreatCost > 0)
             PutWindowTilemap(TCG_WIN_CARD_RETREAT);
-        if (sTcgUi.cardFocusKind == 1 && TcgBattleUi_GetCardMoveCount() > 0)
+        if (sTcgUi.cardOpen)
             PutWindowTilemap(TCG_WIN_CARD_HINT);
         // Focus can move to the action column (for example Right closes Move
         // Info), so refresh the small action-button tile data for the current
@@ -3680,6 +3703,62 @@ void TcgBattleUi_OpenCard(u8 side, u8 slot)
 void TcgBattleUi_OpenCardImmediate(u8 side, u8 slot)
 {
     TcgUi_OpenCardInternal(side, slot, FALSE);
+}
+
+void TcgBattleUi_PrepareCardViewAfterMenu(void)
+{
+    if (!sTcgUi.cardOpen)
+        return;
+    sTcgUi.resumeCardPending = TRUE;
+    sTcgUi.resumeCardSide = sTcgUi.cardSide;
+    sTcgUi.resumeCardSlot = sTcgUi.cardSlot;
+    sTcgUi.resumeCardActionCount = sTcgUi.cardActionCount;
+    sTcgUi.resumeCardActionEnabledMask = sTcgUi.cardActionEnabledMask;
+    sTcgUi.resumeCardFocusKind = sTcgUi.cardFocusKind;
+    sTcgUi.resumeCardAction = sTcgUi.cardAction;
+    sTcgUi.resumeCardMove = sTcgUi.cardMove;
+    sTcgUi.resumeCardMoveMode = sTcgUi.cardMoveMode;
+    sTcgUi.resumeCardMoveInfoOpen = sTcgUi.cardMoveInfoOpen
+        && sTcgUi.cardRaiseUp && !sTcgUi.cardRaiseAnimating;
+}
+
+bool32 TcgBattleUi_ResumeCardView(void)
+{
+    bool8 moveInfo;
+
+    if (!sTcgUi.resumeCardPending)
+        return FALSE;
+    sTcgUi.resumeCardPending = FALSE;
+    moveInfo = sTcgUi.resumeCardMoveInfoOpen;
+    sTcgUi.resumeCardMoveInfoOpen = FALSE;
+
+    TcgUi_EnsureSprites();
+    TcgUi_OpenCardInternal(sTcgUi.resumeCardSide, sTcgUi.resumeCardSlot, FALSE);
+    sTcgUi.cardActionCount = sTcgUi.resumeCardActionCount;
+    sTcgUi.cardActionEnabledMask = sTcgUi.resumeCardActionEnabledMask;
+    sTcgUi.cardFocusKind = sTcgUi.resumeCardFocusKind;
+    sTcgUi.cardAction = sTcgUi.resumeCardAction;
+    sTcgUi.cardMove = sTcgUi.resumeCardMove;
+    sTcgUi.cardMoveMode = sTcgUi.resumeCardMoveMode;
+    sTcgUi.cardMoveInfoOpen = FALSE;
+    if (moveInfo && sTcgUi.cardFocusKind == 1)
+    {
+        TcgUi_PrepareMoveInfoWindow();
+        sTcgUi.cardMoveInfoOpen = TRUE;
+        sTcgUi.cardRaiseUp = TRUE;
+        sTcgUi.cardRaiseAnimating = FALSE;
+        sTcgUi.cardRaiseAnim = TCG_UI_CARD_RAISE_PX;
+        sTcgUi.cardRaiseFrom = 0;
+        sTcgUi.cardRaiseTo = TCG_UI_CARD_RAISE_PX;
+        sTcgUi.cardRaiseFrame = 0;
+        sTcgUi.cardScrollRaised = TRUE;
+        sTcgUi.cardScrollAnim = TCG_UI_CARD_RAISE_PX;
+        sTcgUi.cardScrollCommit = FALSE;
+    }
+    TcgUi_MarkCardDirty();
+    TcgBattleUi_FlushCardDraw();
+    TcgUi_UpdateCardFinger(TRUE);
+    return TRUE;
 }
 
 void TcgBattleUi_CloseCard(void)

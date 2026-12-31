@@ -104,6 +104,7 @@ static void TcgPlayer_EmitSelectedMove(enum BattlerId battler);
 static void TcgPlayer_AttachEnergyToActive(enum BattlerId battler);
 static void Tcg_StartTrainerCardFlow(enum BattlerId battler);
 static void Task_TcgTrainerActivate(u8 taskId);
+static void Task_HandlePokemonActionSubMenu(enum BattlerId battler);
 static void TcgFlow_ReturnToMainMenu(enum BattlerId battler);
 static EWRAM_DATA bool8 sPlayerInitialFieldSelectionActive = FALSE;
 static void TcgFieldSelection_StartPending(enum BattlerId battler);
@@ -1435,6 +1436,67 @@ static void OpenSummaryFromBattle(enum BattlerId battler)
     TcgPlayerFlow_BeginWatch(TCG_FLOW_WAIT_SUMMARY, battler, TCG_FLOW_STAGE_FADE);
 }
 
+// Card-viewer summary: remember which controller owned the card so returning
+// from the summary reopens the exact same card view instead of dropping back
+// to the main action menu.
+static EWRAM_DATA u8 sTcgCardSummaryReturnKind = 0;
+
+static void CompleteWhenViewedCardSummary(enum BattlerId battler)
+{
+    if (gMain.callback2 == BattleMainCB2 && !gPaletteFade.active)
+    {
+        u8 kind = sTcgCardSummaryReturnKind;
+
+        sTcgCardSummaryReturnKind = 0;
+        TcgPlayerFlow_EndWatch();
+        if (kind == 1)
+            gBattlerControllerFuncs[battler] = Task_HandlePokemonActionSubMenu;
+        else if (kind == 2)
+            gBattlerControllerFuncs[battler] = HandleInputChooseMove;
+        else
+            gBattlerControllerFuncs[battler] = PlayerBufferRunCommand;
+    }
+}
+
+static void Task_OpenCardSummaryAfterFade(enum BattlerId battler)
+{
+    if (!gPaletteFade.active)
+    {
+        u8 side = TcgBattleUi_GetCardViewSide();
+        u8 slot = TcgBattleUi_GetCardViewSlot();
+        enum BattleTrainer trainer = (side == B_SIDE_PLAYER) ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A;
+        u8 maxSlot = MAX_FIELD_POKEMON - 1;
+
+        gBattlerControllerFuncs[battler] = CompleteWhenViewedCardSummary;
+        ReshowBattleScreenDummy();
+        CloseMainBattleScreen();
+        FreeMonSpritesGfx();
+        if (slot > maxSlot)
+            slot = maxSlot;
+        ShowPokemonSummaryScreen(SUMMARY_MODE_LOCK_MOVES, gParties[trainer], slot, maxSlot, CB2_SetUpReshowBattleScreenAfterMenu2);
+        TcgPlayerFlow_SetStage(TCG_FLOW_STAGE_UI_OPEN);
+    }
+}
+
+static bool8 TcgPlayer_OpenCardSummary(enum BattlerId battler)
+{
+    if (!TcgBattleUi_IsCardOpen() || TcgBattleUi_IsCardClosing())
+        return FALSE;
+    if (gBattlerControllerFuncs[battler] == Task_HandlePokemonActionSubMenu)
+        sTcgCardSummaryReturnKind = 1;
+    else if (gBattlerControllerFuncs[battler] == HandleInputChooseMove)
+        sTcgCardSummaryReturnKind = 2;
+    else
+        return FALSE;
+
+    PlaySE(SE_SELECT);
+    TcgBattleUi_PrepareCardViewAfterMenu();
+    BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
+    gBattlerControllerFuncs[battler] = Task_OpenCardSummaryAfterFade;
+    TcgPlayerFlow_BeginWatch(TCG_FLOW_WAIT_SUMMARY, battler, TCG_FLOW_STAGE_FADE);
+    return TRUE;
+}
+
 static bool8 TcgPowerSlotAllowed(u16 powerId, u8 slot)
 {
     if (slot == 0 && (powerId == 52 || powerId == 59))
@@ -1957,6 +2019,9 @@ static void Task_HandlePokemonActionSubMenu(enum BattlerId battler)
 
     side = TcgBattleUi_GetCardViewSide();
     slot = TcgBattleUi_GetCardViewSlot();
+
+    if (JOY_NEW(SELECT_BUTTON) && TcgPlayer_OpenCardSummary(battler))
+        return;
 
     if (JOY_NEW(DPAD_ANY))
     {
@@ -5084,6 +5149,8 @@ void TcgHandleInputChooseMove(enum BattlerId battler)
     if (TcgUi_IsSuspended() || TcgMessage_IsBusy())
         return;
     if (TcgBattleUi_IsCardRaiseAnimating())
+        return;
+    if (JOY_NEW(SELECT_BUTTON) && TcgPlayer_OpenCardSummary(battler))
         return;
 
     // The action-menu A press can still be held/repeated on the first frame

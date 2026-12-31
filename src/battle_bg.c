@@ -1305,14 +1305,15 @@ void BattleInitBgsAndWindows(void)
         tcgTemplates[B_WIN_VS_MULTI_PLAYER_3].paletteNum = 10;
         tcgTemplates[B_WIN_VS_MULTI_PLAYER_3].baseBlock = 0x02d0;
 
-        // Bottom-left key hints outside the card (USE {A} / INFO {START}),
-        // drawn with the card palette so keypad icon indices 1/2 resolve to
-        // white/dark like the naming-screen button icons.
+        // Bottom-left key hints outside the card (USE {A} / INFO {START} /
+        // EXPAND {SELECT}), drawn with the card palette so keypad icon indices
+        // resolve like the naming-screen button icons. Five tile rows high so
+        // the three 12 px hint lines also move with the card's raise.
         tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].bg = 0;
         tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].tilemapLeft = 0;
-        tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].tilemapTop = 15;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].tilemapTop = 13;
         tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].width = 8;
-        tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].height = 3;
+        tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].height = 5;
         tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].paletteNum = 10;
         tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].baseBlock = 0x03b0;
 

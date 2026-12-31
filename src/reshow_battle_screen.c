@@ -262,7 +262,10 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
             // An item picked from the Bag or a Trainer card being played keeps
             // the board/finger hidden while it resolves; cancelling restores it.
             UpdateTcgBenchHealthboxes();
-            if (TcgBattleUi_ShouldShowBoardAfterMenu())
+            // Returning from the card viewer's summary screen restores the
+            // same card view directly (the card was already prepared for this
+            // reshow); otherwise fall back to the normal board restore.
+            if (!TcgBattleUi_ResumeCardView() && TcgBattleUi_ShouldShowBoardAfterMenu())
                 TcgBattleUi_OpenBoard();
         }
         SetVBlankCallback(VBlankCB_Battle);

@@ -9761,7 +9761,7 @@ static void TestTcgBattleUiV2InHost(void)
            && strstr(ui, "if (gTcgBattleState.pendingTrainerCard != 0)\n        return FALSE;\n    if (!sTcgBagMenuPending)\n        return TRUE;\n    sTcgBagMenuPending = FALSE;\n    // Any battle item selected from the Bag hides the finger while it is used\n    // (balls, potions, etc.). Cancelling the Bag leaves ItemId as ITEM_NONE and\n    // restores the board normally.\n    if (gSpecialVar_ItemId != ITEM_NONE\n     && GetItemBattleUsage(gSpecialVar_ItemId) != 0)\n        return FALSE;\n    return TRUE;") != NULL
            && strstr(ui, "sTcgClassicCaptureEpilogue = FALSE;\n    sTcgBagMenuPending = FALSE;") != NULL
            && strstr(player, "TcgBattleUi_MarkBagMenuOpened();\n            CloseMainBattleScreen();") != NULL
-           && strstr(reshow, "if (TcgBattleUi_ShouldShowBoardAfterMenu())\n                TcgBattleUi_OpenBoard();") != NULL
+           && strstr(reshow, "if (!TcgBattleUi_ResumeCardView() && TcgBattleUi_ShouldShowBoardAfterMenu())\n                TcgBattleUi_OpenBoard();") != NULL
        && strstr(reshow, "TcgMessage_SuspendForFullScreenView();\n        // The hand/party menu frees these to make room for item-icon sprites.\n        if (!AllocateMonSpritesGfx())") != NULL
        && strstr(reshow, "ReshowBattleScreen_ResetBattlerSpriteMarks();\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        TcgMessage_SuspendForFullScreenView();") != NULL
            && battleUtil != NULL
@@ -9804,7 +9804,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "TcgUi_UpdateFocusFinger(TRUE);") != NULL
        && strstr(ui, "sTcgUi.backdropActive = FALSE;\n    sTcgUi.backdropFade = 0;") != NULL
        && strstr(ui, "// Keep backdropActive/backdropFade, focus and the finger anchors across") != NULL
-       && strstr(reshow, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n         && gTcgBattleState.phase == TCG_PHASE_BATTLE)\n        {\n            // Return from Hand/Deck/Bag/Summary: rebuild the bench and board\n            // UI before fading in so the cursor and slot cards are already on\n            // screen during the transition instead of popping after ~0.5 s.\n            // An item picked from the Bag or a Trainer card being played keeps\n            // the board/finger hidden while it resolves; cancelling restores it.\n            UpdateTcgBenchHealthboxes();\n            if (TcgBattleUi_ShouldShowBoardAfterMenu())\n                TcgBattleUi_OpenBoard();\n        }") != NULL
+       && strstr(reshow, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG)\n         && gTcgBattleState.phase == TCG_PHASE_BATTLE)\n        {\n            // Return from Hand/Deck/Bag/Summary: rebuild the bench and board\n            // UI before fading in so the cursor and slot cards are already on\n            // screen during the transition instead of popping after ~0.5 s.\n            // An item picked from the Bag or a Trainer card being played keeps\n            // the board/finger hidden while it resolves; cancelling restores it.\n            UpdateTcgBenchHealthboxes();\n            // Returning from the card viewer's summary screen restores the\n            // same card view directly (the card was already prepared for this\n            // reshow); otherwise fall back to the normal board restore.\n            if (!TcgBattleUi_ResumeCardView() && TcgBattleUi_ShouldShowBoardAfterMenu())\n                TcgBattleUi_OpenBoard();\n        }") != NULL
        && strstr(reshow, "BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);") != NULL
        && strstr(reshow, "PaletteFade_SetSynchronizedHalves(TRUE);\n            BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);") != NULL
        && strstr(reshow, "AnimateSprites();\n            BuildOamBuffer();\n            LoadOam();") != NULL
@@ -9887,20 +9887,23 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(uiHeader, "#define TCG_WIN_CARD_HINT     B_WIN_VS_MULTI_PLAYER_4") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].bg = 0;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].tilemapLeft = 0;") != NULL
-       && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].tilemapTop = 15;") != NULL
+       && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].tilemapTop = 13;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].width = 8;") != NULL
-       && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].height = 3;") != NULL
+       && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].height = 5;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].paletteNum = 10;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_VS_MULTI_PLAYER_4].baseBlock = 0x03b0;") != NULL
        && strstr(ui, "static const u8 sText_CardHintInfoA[] = _(\"USE {A_BUTTON}\");") != NULL
        && strstr(ui, "static const u8 sText_CardHintMoveInfoStart[] = _(\"INFO {START_BUTTON}\");") != NULL
+       && strstr(ui, "static const u8 sText_CardHintExpandSelect[] = _(\"EXPAND {SELECT_BUTTON}\");") != NULL
        && strstr(ui, "#define TCG_UI_CARD_HINT_RIGHT_X 62") != NULL
-       && strstr(ui, "if (sTcgUi.cardFocusKind != 1 || TcgBattleUi_GetCardMoveCount() == 0)\n        return;") != NULL
+       && strstr(ui, "if (sTcgUi.cardFocusKind == 1 && TcgBattleUi_GetCardMoveCount() > 0)") != NULL
        && strstr(ui, "gWindows[TCG_WIN_CARD_HINT].window.tilemapTop =\n        TCG_UI_CARD_HINT_TOP - TcgUi_CardRaiseTiles();") != NULL
+       && strstr(ui, "expandX = TCG_UI_CARD_HINT_RIGHT_X - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintExpandSelect, 0);") != NULL
+       && strstr(ui, "AddTextPrinterParameterized4(TCG_WIN_CARD_HINT, FONT_SMALL_NARROW,\n        expandX, 28, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintExpandSelect);") != NULL
        && strstr(ui, "infoX = TCG_UI_CARD_HINT_RIGHT_X - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintInfoA, 0);") != NULL
        && strstr(ui, "moveInfoX = TCG_UI_CARD_HINT_RIGHT_X - GetStringWidth(FONT_SMALL_NARROW, sText_CardHintMoveInfoStart, 0);") != NULL
-       && strstr(ui, "AddTextPrinterParameterized4(TCG_WIN_CARD_HINT, FONT_SMALL_NARROW,\n        infoX, 0, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintInfoA);") != NULL
-       && strstr(ui, "AddTextPrinterParameterized4(TCG_WIN_CARD_HINT, FONT_SMALL_NARROW,\n        moveInfoX, 12, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintMoveInfoStart);") != NULL
+       && strstr(ui, "AddTextPrinterParameterized4(TCG_WIN_CARD_HINT, FONT_SMALL_NARROW,\n            infoX, 4, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintInfoA);") != NULL
+       && strstr(ui, "AddTextPrinterParameterized4(TCG_WIN_CARD_HINT, FONT_SMALL_NARROW,\n            moveInfoX, 16, 0, 0, sTcgCardTextColors, TEXT_SKIP_DRAW, sText_CardHintMoveInfoStart);") != NULL
        && strstr(ui, "static void TcgUi_DrawCardHints(void)") != NULL
        && strstr(ui, "PutWindowTilemap(TCG_WIN_CARD_HINT);\n    CopyWindowToVram(TCG_WIN_CARD_HINT, COPYWIN_GFX);") != NULL
        && strstr(ui, "TcgUi_DrawCardHints();\n    if (sTcgUi.cardMoveInfoOpen && !sTcgUi.cardRaiseAnimating)\n        TcgUi_DrawCardMoveInfoWindow();") != NULL
