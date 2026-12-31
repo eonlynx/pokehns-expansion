@@ -9921,6 +9921,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "static void TcgUi_ResetMessageWindowBottomGeometry(void)") != NULL
        && strstr(ui, "TcgUi_ResetMessageWindowBottomGeometry();\n    sTcgUi.msgUnderlayMoveInfo = FALSE;") != NULL
        && strstr(tcgMessage, "if (TcgBattleUi_IsCardMoveInfoOpen())\n        TcgBattleUi_CloseCardMoveInfoImmediate();") != NULL
+       && strstr(tcgMessage, "if (TcgBattleUi_IsCardMoveInfoOpen())\n        {\n            TcgBattleUi_CloseCardMoveInfo();\n            TcgMessage_TouchProgress();\n            return;\n        }\n        if (TcgBattleUi_IsCardRaiseAnimating())\n        {\n            TcgMessage_TouchProgress();\n            return;\n        }") != NULL
        && strstr(player, "if (JOY_NEW(START_BUTTON) && TcgBattleUi_GetCardFocusKind() == 1)\n    {\n        PlaySE(SE_SELECT);\n        TcgBattleUi_ToggleCardMoveInfo();\n        return;\n    }") != NULL
        && strstr(player, "if (JOY_NEW(START_BUTTON))\n        {\n            PlaySE(SE_SELECT);\n            TcgBattleUi_ToggleCardMoveInfo();\n            return;\n        }") != NULL
        && strstr(player, "if (TcgBattleUi_IsCardMoveInfoOpen())\n        {\n            TcgBattleUi_CloseCardMoveInfo();\n            return;\n        }") != NULL

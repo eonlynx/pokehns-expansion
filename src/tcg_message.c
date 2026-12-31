@@ -1015,6 +1015,21 @@ static void Task_TcgMessage(u8 taskId)
             return;
         }
 
+        // A notice printed while Move Info is raised must not snap the card
+        // down. Start the regular lowering animation and wait for it to land
+        // before touching the bottom message strip.
+        if (TcgBattleUi_IsCardMoveInfoOpen())
+        {
+            TcgBattleUi_CloseCardMoveInfo();
+            TcgMessage_TouchProgress();
+            return;
+        }
+        if (TcgBattleUi_IsCardRaiseAnimating())
+        {
+            TcgMessage_TouchProgress();
+            return;
+        }
+
         sTcgCurrentMessage = sTcgMessageQueue[sTcgMessageHead];
         sTcgMessageHead = (sTcgMessageHead + 1) % TCG_MSG_QUEUE_SIZE;
         sTcgMessageCount--;
