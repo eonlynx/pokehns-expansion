@@ -4866,6 +4866,17 @@ static void TcgHandleInputChooseAction(enum BattlerId battler)
             }
         }
 
+        if (JOY_NEW(B_BUTTON)
+         && Tcg_IsWildBattle()
+         && gSaveblock3.challengeSettings.runType == 2
+         && !TcgBattleUi_IsCardOpen())
+        {
+            // Quick Run "B -> RUN cursor": move the board finger onto the
+            // wild battle's RUN shortcut card instead of attacking.
+            TcgBattleUi_SetFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 2);
+            PlaySE(SE_SELECT);
+            return;
+        }
         if (JOY_NEW(START_BUTTON))
         {
             if (TcgBattleUi_MoveFocusToEndTurn())

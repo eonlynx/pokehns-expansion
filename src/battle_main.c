@@ -4088,9 +4088,17 @@ static void DoBattleIntro(void)
             if (gBattleTypeFlags & BATTLE_TYPE_TCG)
             {
                 // The wild confirmation states sit between this state and the
-                // TCG draw intro. Trainer battles jump over both.
+                // TCG draw intro. Trainer battles jump over both. Wild battles
+                // still honour QUICK RUN L+R+A / B before the confirmation prompt.
                 if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
-                    gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_TCG_WILD_CONFIRM;
+                {
+                    u8 runType = gSaveblock3.challengeSettings.runType;
+
+                    if (runType == 1 || runType == 3)
+                        gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_QUICK_RUN;
+                    else
+                        gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_TCG_WILD_CONFIRM;
+                }
                 else
                     gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_TCG_DREW_CARDS_TEXT;
             }
@@ -4111,6 +4119,9 @@ static void DoBattleIntro(void)
         }
         break;
     case BATTLE_INTRO_STATE_TCG_WILD_CONFIRM:
+        if (IsBattlerMarkedForControllerExec(GetBattlerAtPosition(B_POSITION_PLAYER_LEFT))
+         || TcgMessage_IsBusy())
+            break;
         if (!Tcg_IsWildBattle())
         {
             // Defensive guard: a trainer or non-wild TCG battle never shows the
@@ -4160,21 +4171,23 @@ static void DoBattleIntro(void)
             gMultiUsePlayerCursor = 1;
             BattleCreateYesNoCursorAt(1);
         }
-        if (JOY_NEW(A_BUTTON) || JOY_NEW(B_BUTTON))
         {
             u8 choice = JOY_NEW(B_BUTTON) ? 1 : gMultiUsePlayerCursor;
 
-            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
-            PlaySE(SE_SELECT);
-            TcgMessage_Reset();
-            if (choice == 0)
+            if (JOY_NEW(A_BUTTON) || JOY_NEW(B_BUTTON))
             {
-                gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_TCG_DREW_CARDS_TEXT;
-            }
-            else
-            {
-                gBattleOutcome = B_OUTCOME_RAN;
-                gBattleMainFunc = HandleEndTurn_RanFromBattle;
+                HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+                PlaySE(SE_SELECT);
+                TcgMessage_Reset();
+                if (choice == 0)
+                {
+                    gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_TCG_DREW_CARDS_TEXT;
+                }
+                else
+                {
+                    gBattleOutcome = B_OUTCOME_RAN;
+                    gBattleMainFunc = HandleEndTurn_RanFromBattle;
+                }
             }
         }
         break;
@@ -4274,7 +4287,9 @@ static void DoBattleIntro(void)
                 }
                 PrepareStringBattle(STRINGID_CANTESCAPE, battler);
             }
-            if (B_FAST_INTRO_PKMN_TEXT == TRUE)
+            if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+                gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_TCG_WILD_CONFIRM;
+            else if (B_FAST_INTRO_PKMN_TEXT == TRUE)
                 gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_WAIT_FOR_WILD_BATTLE_TEXT;
             else
                 gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_WAIT_FOR_TRAINER_2_SEND_OUT_ANIM;

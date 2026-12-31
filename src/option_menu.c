@@ -1,4 +1,5 @@
 #include "global.h"
+#include "game_mode.h"
 #include "option_menu.h"
 #include "bg.h"
 #include "gpu_regs.h"
@@ -586,6 +587,16 @@ static const struct OptionMenuItem *GetCurrentTabItems(void)
 
 static bool8 CheckConditions(u8 tab, u8 itemIndex)
 {
+    if (GameMode_IsTcg())
+    {
+        // Classic-only battle options that have no meaning in the TCG card
+        // battle UI. The stored values are kept untouched so a classic save
+        // (MODE_BOTH) is unaffected when switching menus back.
+        if (tab == TAB_MAIN && itemIndex == ITEM_MAIN_BATTLESTYLE)
+            return FALSE;
+        if (tab == TAB_BATTLE && itemIndex == ITEM_BATTLE_NEW_BATTLEUI)
+            return FALSE;
+    }
     if (tab == TAB_BATTLE && itemIndex == ITEM_BATTLE_LR_RUN)
     {
         u8 runType = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_RUN_TYPE);

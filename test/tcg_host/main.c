@@ -9997,6 +9997,116 @@ static void TestTcgBattleUiV2InHost(void)
           "Move Info slides the card, art, bottom-left USE A / INFO START hints and pointer by 8 px with fixed action-button snapshots, shows a two-line description in the bottom strip, commits the raise offset atomically with the BG0 tilemap upload so a VBlank-during-draw cannot dip the card/buttons, and restores the card on B/Start/selection changes");
 }
 
+static void TestTcgOptionsIntegrationInHost(void)
+{
+    char *optionMenu = ReadSourceFile("src/option_menu.c");
+    char *gfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
+    char *battleInterface = ReadSourceFile("src/battle_interface.c");
+    char *tcgMessage = ReadSourceFile("src/tcg_message.c");
+    char *battleMessage = ReadSourceFile("src/battle_message.c");
+    char *battleMain = ReadSourceFile("src/battle_main.c");
+    char *player = ReadSourceFile("src/battle_controller_player.c");
+
+    Check(optionMenu != NULL && gfxSfx != NULL && battleInterface != NULL
+       && tcgMessage != NULL && battleMessage != NULL && battleMain != NULL && player != NULL,
+          "TCG options integration sources are readable by the host harness");
+
+    if (optionMenu == NULL || gfxSfx == NULL || battleInterface == NULL
+     || tcgMessage == NULL || battleMessage == NULL || battleMain == NULL || player == NULL)
+        return;
+
+    Check(strstr(optionMenu, "#include \"game_mode.h\"") != NULL
+       && strstr(optionMenu,
+            "if (GameMode_IsTcg())\n"
+            "    {\n"
+            "        // Classic-only battle options that have no meaning in the TCG card\n"
+            "        // battle UI. The stored values are kept untouched so a classic save\n"
+            "        // (MODE_BOTH) is unaffected when switching menus back.\n"
+            "        if (tab == TAB_MAIN && itemIndex == ITEM_MAIN_BATTLESTYLE)\n"
+            "            return FALSE;\n"
+            "        if (tab == TAB_BATTLE && itemIndex == ITEM_BATTLE_NEW_BATTLEUI)\n"
+            "            return FALSE;\n"
+            "    }") != NULL,
+          "Option menu disables classic-only Battle Style and Battle UI rows in TCG mode");
+
+    Check(strstr(gfxSfx,
+            "bool8 UseGen4BattleUI(void)\n"
+            "{\n"
+            "    // TCG battles use their own card battle UI; the classic Gen3/Gen4 battle\n"
+            "    // skin does not apply there even if an old save has the flag set.\n"
+            "    if (GameMode_IsTcg())\n"
+            "        return FALSE;\n"
+            "    return gSaveblock3.challengeSettings.newBattleUI;\n"
+            "}") != NULL
+       && strstr(gfxSfx,
+            "if ((gHitMarker & HITMARKER_NO_ANIMATIONS) && tableId != B_ANIM_RESTORE_BG)\n"
+            "        return TRUE;") != NULL,
+          "Battle UI option is ignored in TCG while Battle Scene OFF skips TCG table animations");
+
+    Check(CountSubstring(battleInterface,
+            "if (gSaveblock3.challengeSettings.ballPrompt && !(gBattleTypeFlags & BATTLE_TYPE_TCG))") == 0
+       && CountSubstring(battleInterface, "if (gSaveblock3.challengeSettings.ballPrompt)\n") == 3,
+          "Ball Prompt option also controls TCG quick-ball availability instead of being ignored");
+
+    Check(strstr(tcgMessage, "#define TCG_MSG_FAST_AUTO_HOLD_FRAMES 1") != NULL
+       && strstr(tcgMessage,
+            "static u16 TcgMessage_AutoHoldFrames(void)\n"
+            "{\n"
+            "    // fastBattle stores ON as 0 (the options menu uses inverted On/Off indices).\n"
+            "    if (!gSaveBlock3Ptr->challengeSettings.fastBattle)\n"
+            "        return TCG_MSG_FAST_AUTO_HOLD_FRAMES;\n"
+            "    return TCG_MSG_MIN_AUTO_HOLD_FRAMES;\n"
+            "}") != NULL
+       && strstr(tcgMessage,
+            "if (!waitForInput && autoDelay != 0)\n"
+            "    {\n"
+            "        if (!gSaveBlock3Ptr->challengeSettings.fastBattle)\n"
+            "            autoDelay = TCG_MSG_FAST_AUTO_HOLD_FRAMES;\n"
+            "        else if (autoDelay < TCG_MSG_MIN_AUTO_HOLD_FRAMES)\n"
+            "            autoDelay = TCG_MSG_MIN_AUTO_HOLD_FRAMES;\n"
+            "    }") != NULL,
+          "Fast Battles option shortens TCG automatic message holds and auto delays");
+
+    Check(strstr(battleMain,
+            "if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))\n"
+            "                {\n"
+            "                    u8 runType = gSaveblock3.challengeSettings.runType;\n"
+            "\n"
+            "                    if (runType == 1 || runType == 3)\n"
+            "                        gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_QUICK_RUN;\n"
+            "                    else\n"
+            "                        gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_TCG_WILD_CONFIRM;\n"
+            "                }") != NULL
+       && strstr(battleMain,
+            "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n"
+            "                gBattleStruct->eventState.battleIntro = BATTLE_INTRO_STATE_TCG_WILD_CONFIRM;") != NULL
+       && strstr(battleMain,
+            "case BATTLE_INTRO_STATE_TCG_WILD_CONFIRM:\n"
+            "        if (IsBattlerMarkedForControllerExec(GetBattlerAtPosition(B_POSITION_PLAYER_LEFT))\n"
+            "         || TcgMessage_IsBusy())\n"
+            "            break;") != NULL
+       && strstr(battleMain,
+            "u8 *ptr = StringCopy(sTcgWildConfirmText, TCG_TEXT_WILD_CONFIRM_PREFIX);") != NULL
+       && strstr(battleMessage,
+            "else if (!gSaveblock3.challengeSettings.lrToRun && gSaveblock3.challengeSettings.runType == 1)\n"
+            "                stringPtr = sText_WildPkmnAppearedLR;\n"
+            "            else if (!gSaveblock3.challengeSettings.lrToRun && gSaveblock3.challengeSettings.runType == 3)\n"
+            "                stringPtr = sText_WildPkmnAppearedB;") != NULL
+       && strstr(player,
+            "if (JOY_NEW(B_BUTTON)\n"
+            "         && Tcg_IsWildBattle()\n"
+            "         && gSaveblock3.challengeSettings.runType == 2\n"
+            "         && !TcgBattleUi_IsCardOpen())\n"
+            "        {\n"
+            "            // Quick Run \"B -> RUN cursor\": move the board finger onto the\n"
+            "            // wild battle's RUN shortcut card instead of attacking.\n"
+            "            TcgBattleUi_SetFocus(TCG_UI_TARGET_FIELD, B_SIDE_OPPONENT, 2);\n"
+            "            PlaySE(SE_SELECT);\n"
+            "            return;\n"
+            "        }") != NULL,
+          "Quick Run runs before the TCG wild confirmation prompt (L+R+A/B), B->RUN focuses the RUN card in battle, and Run Prompt reuses the intro message hint before the always-asked wild confirmation");
+}
+
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));
@@ -10051,6 +10161,7 @@ int main(void)
     RUN_TEST(TestTcgEvolutionRewardsInHost);
     RUN_TEST(TestTcgChallengeIntegrationIsolationInHost);
     RUN_TEST(TestTcgBattleUiV2InHost);
+    RUN_TEST(TestTcgOptionsIntegrationInHost);
     printf("\nNative baseline: %d checks, %d failures\n", sChecks, sFailures);
     return sFailures == 0 ? 0 : 1;
 }

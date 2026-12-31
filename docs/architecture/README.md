@@ -28,6 +28,8 @@ código actual.
   arquitectura/reglas.
 - [`tcg/maintainability.md`](tcg/maintainability.md): reglas de dependencias,
   validadores, convenciones y evolución recomendada.
+- [`tcg/options_integration.md`](tcg/options_integration.md): efecto de cada
+  opción del menú en modo TCG y modo clásico.
 
 ## Capas
 

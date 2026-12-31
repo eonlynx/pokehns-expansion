@@ -4981,7 +4981,7 @@ bool32 CanThrowLastUsedBall(void)
 {
     if (B_LAST_USED_BALL == FALSE)
         return FALSE;
-    if (gSaveblock3.challengeSettings.ballPrompt && !(gBattleTypeFlags & BATTLE_TYPE_TCG))
+    if (gSaveblock3.challengeSettings.ballPrompt)
         return FALSE;
     if (!CanThrowBall())
         return FALSE;
@@ -5025,7 +5025,7 @@ void TryAddLastUsedBallItemSprites(void)
         return;
     if (gBattleStruct == NULL)
         return;
-    if (gSaveblock3.challengeSettings.ballPrompt && !(gBattleTypeFlags & BATTLE_TYPE_TCG))
+    if (gSaveblock3.challengeSettings.ballPrompt)
         return;
     if (gLastThrownBall == 0
       || (gLastThrownBall != 0 && !CheckBagHasItem(gLastThrownBall, 1)))
@@ -5221,7 +5221,7 @@ static void TryHideOrRestoreLastUsedBall(u8 caseId)
 {
     if (B_LAST_USED_BALL == FALSE)
         return;
-    if (gSaveblock3.challengeSettings.ballPrompt && !(gBattleTypeFlags & BATTLE_TYPE_TCG))
+    if (gSaveblock3.challengeSettings.ballPrompt)
         return;
     if (gBattleStruct->ballSpriteIds[0] == MAX_SPRITES)
         return;

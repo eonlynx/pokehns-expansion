@@ -283,6 +283,8 @@ static volatile u8 sClassicStub96;
 void TcgBattleUi_MoveFocusToEndTurn(void) { sClassicStub96 = 0; }
 static volatile u8 sClassicStub97;
 void TcgBattleUi_OpenBoard(void) { sClassicStub97 = 0; }
+static volatile u8 sClassicStub1004;
+void TcgBattleUi_SetFocus(void) { sClassicStub1004 = 0; }
 static volatile u8 sClassicStub98;
 void TcgBattleUi_OpenCard(void) { sClassicStub98 = 0; }
 static volatile u8 sClassicStub99;

@@ -36,6 +36,10 @@
 
 bool8 UseGen4BattleUI(void)
 {
+    // TCG battles use their own card battle UI; the classic Gen3/Gen4 battle
+    // skin does not apply there even if an old save has the flag set.
+    if (GameMode_IsTcg())
+        return FALSE;
     return gSaveblock3.challengeSettings.newBattleUI;
 }
 
@@ -555,6 +559,12 @@ void InitAndLaunchChosenStatusAnimation(enum BattlerId battler, bool32 isVolatil
 bool8 TryHandleLaunchBattleTableAnimation(u8 activeBattler, u8 atkBattler, u8 defBattler, u8 tableId, u16 argument)
 {
     u8 taskId;
+
+    // TCG table animations (stats changes, Trainer/Power effects, energy
+    // visuals) run outside the battle-script playanimation gate, so honour
+    // Battle Scene OFF here as well. Restore-bg remains structural.
+    if ((gHitMarker & HITMARKER_NO_ANIMATIONS) && tableId != B_ANIM_RESTORE_BG)
+        return TRUE;
 
     if (gBattleSpritesDataPtr->battlerData[activeBattler].behindSubstitute
         && !ShouldAnimBeDoneRegardlessOfSubstitute(tableId))

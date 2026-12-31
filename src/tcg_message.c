@@ -31,6 +31,7 @@
 #define TCG_MSG_LENGTH          192
 #define TCG_MSG_MAX_WAIT        180
 #define TCG_MSG_MIN_AUTO_HOLD_FRAMES 30
+#define TCG_MSG_FAST_AUTO_HOLD_FRAMES 1
 #define TCG_MSG_WATCHDOG_FRAMES 300
 #define TCG_MSG_HANG_FRAMES 120
 #define TCG_EFFECT_MSG_SIZE     24
@@ -133,6 +134,14 @@ u32 TcgMessage_GetProgressAge(void)
     return gMain.vblankCounter1 - sTcgMessageLastProgressFrame;
 }
 
+static u16 TcgMessage_AutoHoldFrames(void)
+{
+    // fastBattle stores ON as 0 (the options menu uses inverted On/Off indices).
+    if (!gSaveBlock3Ptr->challengeSettings.fastBattle)
+        return TCG_MSG_FAST_AUTO_HOLD_FRAMES;
+    return TCG_MSG_MIN_AUTO_HOLD_FRAMES;
+}
+
 static bool32 TcgMessage_IsFallbackPrinting(void)
 {
     u32 now = gMain.vblankCounter1;
@@ -153,7 +162,7 @@ static bool32 TcgMessage_IsFallbackPrinting(void)
         if (sTcgFallbackWasPrinting)
         {
             sTcgFallbackWasPrinting = FALSE;
-            sTcgFallbackHoldEndFrame = now + TCG_MSG_MIN_AUTO_HOLD_FRAMES;
+            sTcgFallbackHoldEndFrame = now + TcgMessage_AutoHoldFrames();
         }
         if (now < sTcgFallbackHoldEndFrame)
         {
@@ -179,7 +188,7 @@ bool32 TcgMessage_AutoPrintStillHolding(void)
         return TRUE;
     if (sTcgAutoPrintHoldEndFrame == 0)
     {
-        sTcgAutoPrintHoldEndFrame = now + TCG_MSG_MIN_AUTO_HOLD_FRAMES;
+        sTcgAutoPrintHoldEndFrame = now + TcgMessage_AutoHoldFrames();
         return TRUE;
     }
     if (JOY_NEW(A_BUTTON) || JOY_NEW(B_BUTTON))
@@ -773,10 +782,13 @@ static bool32 TcgMessage_QueueInternal(u8 windowId, const u8 *text, u16 autoDela
 
     if (!forceManual && TcgMessage_ForceAutoAdvance())
         waitForInput = FALSE;
-    if (!waitForInput
-     && autoDelay != 0
-     && autoDelay < TCG_MSG_MIN_AUTO_HOLD_FRAMES)
-        autoDelay = TCG_MSG_MIN_AUTO_HOLD_FRAMES;
+    if (!waitForInput && autoDelay != 0)
+    {
+        if (!gSaveBlock3Ptr->challengeSettings.fastBattle)
+            autoDelay = TCG_MSG_FAST_AUTO_HOLD_FRAMES;
+        else if (autoDelay < TCG_MSG_MIN_AUTO_HOLD_FRAMES)
+            autoDelay = TCG_MSG_MIN_AUTO_HOLD_FRAMES;
+    }
 
     TCG_LOG("[TCG-MSG] queue win=%d auto=%d wait=%d ending=%d count=%d",
             windowId, autoDelay, waitForInput, sTcgBattleEnding, sTcgMessageCount);
