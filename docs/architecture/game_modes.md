@@ -13,7 +13,7 @@ modo activo es constante de compilación.
 
 ## Macros
 
-Cabecera prevista/implementada en `include/config/game_mode.h`:
+Cabecera implementada en `include/config/game_mode.h`:
 
 ```c
 #define MODE_CLASSIC_ONLY 1

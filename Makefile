@@ -51,6 +51,8 @@ DEPRECATED_ERROR ?= 0
 DEBUG        ?= 0
 # Set to 1 to compile in TCG_LOG diagnostics shown in mGBA's Error log tab
 TCG_DEBUG_LOGS ?= 0
+# Game mode support: MODE_BOTH (default), MODE_TCG_ONLY or MODE_CLASSIC_ONLY
+GAME_MODE_SUPPORT ?= MODE_BOTH
 # Adds -flto flag, which increases link time but results in a more efficient binary (especially in audio processing)
 LTO          ?= 0
 # Makes an optimized build for release, also enabling NDEBUG macro and disabling other debugging features
@@ -106,11 +108,15 @@ ifeq ($(RELEASE),1)
 	FILE_NAME := $(FILE_NAME)-release
 endif
 
+GAME_MODE_OBJ_SUFFIX :=
+ifneq ($(GAME_MODE_SUPPORT),MODE_BOTH)
+GAME_MODE_OBJ_SUFFIX := -$(GAME_MODE_SUPPORT)
+endif
 ROM_NAME := $(FILE_NAME).gba
-OBJ_DIR_NAME := $(BUILD_DIR)/$(BUILD_NAME)
-OBJ_DIR_NAME_TEST := $(BUILD_DIR)/$(BUILD_NAME)-test
-OBJ_DIR_NAME_DEBUG := $(BUILD_DIR)/$(BUILD_NAME)-debug
-OBJ_DIR_NAME_RELEASE := $(BUILD_DIR)/$(BUILD_NAME)-release
+OBJ_DIR_NAME := $(BUILD_DIR)/$(BUILD_NAME)$(GAME_MODE_OBJ_SUFFIX)
+OBJ_DIR_NAME_TEST := $(BUILD_DIR)/$(BUILD_NAME)$(GAME_MODE_OBJ_SUFFIX)-test
+OBJ_DIR_NAME_DEBUG := $(BUILD_DIR)/$(BUILD_NAME)$(GAME_MODE_OBJ_SUFFIX)-debug
+OBJ_DIR_NAME_RELEASE := $(BUILD_DIR)/$(BUILD_NAME)$(GAME_MODE_OBJ_SUFFIX)-release
 
 ELF_NAME := $(ROM_NAME:.gba=.elf)
 MAP_NAME := $(ROM_NAME:.gba=.map)
@@ -169,7 +175,7 @@ O_LEVEL ?= g
 else
 O_LEVEL ?= 2
 endif
-CPPFLAGS := $(INCLUDE_CPP_ARGS) -Wno-trigraphs -DMODERN=1 -DTESTING=$(TEST) -D$(GAME_VERSION) -DTCG_DEBUG_LOGS=$(TCG_DEBUG_LOGS) -std=gnu17
+CPPFLAGS := $(INCLUDE_CPP_ARGS) -Wno-trigraphs -DMODERN=1 -DTESTING=$(TEST) -D$(GAME_VERSION) -DTCG_DEBUG_LOGS=$(TCG_DEBUG_LOGS) -DGAME_MODE_SUPPORT=$(GAME_MODE_SUPPORT) -std=gnu17
 ifeq ($(RELEASE),1)
 	override CPPFLAGS += -DRELEASE
 	ifeq ($(USE_LTO_ON_RELEASE),1)
