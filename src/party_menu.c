@@ -257,102 +257,22 @@ static EWRAM_DATA u8 sTcgFieldPartyBackupCount = 0;
 #define TCG_HAND_WINDOW_COUNT (TCG_HAND_MAX + 1)
 static EWRAM_DATA u8 sTcgTrainerIconSpriteIds[TCG_HAND_WINDOW_COUNT];
 
-// TCG HAND intro: the real battle background (BG3) stays live behind the hand
-// while only the hand-view background panel slides up from the bottom, clipped
-// by a moving window and with the same easing as the card viewer. The rest of
-// the hand UI is revealed once the panel has settled.
+// TCG HAND intro: only the hand-view background panel slides up from the
+// bottom, clipped by a moving window, with the same easing as the card viewer.
+// The rest of the hand UI is revealed once the background has settled.
 static EWRAM_DATA bool8 sTcgHandBgSlideRequested = FALSE;
 static EWRAM_DATA bool8 sTcgHandBgSlideActive = FALSE;
-static EWRAM_DATA bool8 sTcgHandBgSlideMessageDeferred = FALSE;
 static EWRAM_DATA s16 sTcgHandBgSlideOffset = 0;
 static EWRAM_DATA u8 sTcgHandBgSlideAnim;
-static EWRAM_DATA u16 sTcgHandBattleBgPal[2][16];
-static EWRAM_DATA u16 sTcgHandHandPal14[16];
-static EWRAM_DATA u16 sTcgHandHandPal15[16];
-static EWRAM_DATA u16 sTcgHandBattleBg3Cnt;
-static EWRAM_DATA u16 sTcgHandBattleBg3Hofs;
-static EWRAM_DATA u16 sTcgHandBattleBg3Vofs;
 #define TCG_HAND_BG_SLIDE_FRAMES 60
-#define TCG_HAND_BG3_MAP_ENTRIES (2 * 1024)
-#define TCG_HAND_BG3_PAL_BANK_A 14
-#define TCG_HAND_BG3_PAL_BANK_B 15
+// Matches the dark grey frame around the hand/party-menu background panel.
+#define TCG_HAND_BG_SLIDE_BACKDROP RGB(13, 13, 13)
 
-static void TcgHandBgSlide_WritePalette(u8 bank, const u16 *pal)
+static void TcgHandBgSlide_SetBackdropColor(void)
 {
-    CpuCopy16(pal, &gPlttBufferUnfaded[BG_PLTT_ID(bank)], PLTT_SIZE_4BPP);
-    CpuCopy16(pal, &gPlttBufferFaded[BG_PLTT_ID(bank)], PLTT_SIZE_4BPP);
-    CpuCopy16(pal, &((u16 *)PLTT)[BG_PLTT_ID(bank)], PLTT_SIZE_4BPP);
-}
-
-static void TcgHandBgSlide_CaptureBattleBg(void)
-{
-    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(2)], sTcgHandBattleBgPal[0], PLTT_SIZE_4BPP);
-    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(3)], sTcgHandBattleBgPal[1], PLTT_SIZE_4BPP);
-    sTcgHandBattleBg3Cnt = GetGpuReg(REG_OFFSET_BG3CNT);
-    sTcgHandBattleBg3Hofs = GetGpuReg(REG_OFFSET_BG3HOFS);
-    sTcgHandBattleBg3Vofs = GetGpuReg(REG_OFFSET_BG3VOFS);
-}
-
-static void TcgHandBgSlide_SaveHandWindowPalettes(void)
-{
-    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(14)], sTcgHandHandPal14, PLTT_SIZE_4BPP);
-    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(15)], sTcgHandHandPal15, PLTT_SIZE_4BPP);
-}
-
-static void TcgHandBgSlide_BeginLoad(void)
-{
-    // Keep the battle's BG3 tiles (char block 2) and tilemap (map blocks 26-27)
-    // intact while wiping the regions the hand party menu will reuse. The
-    // hardware palette is left untouched so BG3 keeps rendering correctly.
-    CpuFill16(0, (u8 *)VRAM + 0x0000, 0x8000);
-    CpuFill16(0, (u8 *)VRAM + 0xC000, 0x1000);
-    CpuFill16(0, (u8 *)VRAM + 0xE000, 0x2000);
-    CpuFill16(0, (u8 *)VRAM + 0x10000, 0x8000);
-    CpuFill32(0, (void *)OAM, OAM_SIZE);
-    CpuFill32(0, gMain.oamBuffer, sizeof(gMain.oamBuffer));
-
-    sTcgHandBgSlideMessageDeferred = FALSE;
-    SetGpuReg(REG_OFFSET_BLDCNT, 0);
-    SetGpuReg(REG_OFFSET_BLDALPHA, 0);
-    SetGpuReg(REG_OFFSET_BLDY, 0);
-    SetGpuReg(REG_OFFSET_BG3CNT, sTcgHandBattleBg3Cnt);
-    SetGpuReg(REG_OFFSET_BG3HOFS, sTcgHandBattleBg3Hofs);
-    SetGpuReg(REG_OFFSET_BG3VOFS, sTcgHandBattleBg3Vofs);
-    SetGpuReg(REG_OFFSET_WIN0H, 0);
-    SetGpuReg(REG_OFFSET_WIN0V, 0);
-    SetGpuReg(REG_OFFSET_WIN1H, 0);
-    SetGpuReg(REG_OFFSET_WIN1V, 0);
-    SetGpuReg(REG_OFFSET_WININ, 0);
-    SetGpuReg(REG_OFFSET_WINOUT, 0);
-    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_BG3_ON | DISPCNT_OBJ_1D_MAP);
-}
-
-static void TcgHandBgSlide_PrepareBattleBackdrop(void)
-{
-    u16 *map = (u16 *)BG_SCREEN_ADDR(26);
-    u32 i;
-
-    // Free BG palette banks 14/15 for the battle background while the hand
-    // message box/submenu are deferred until the slide finishes.
-    TcgHandBgSlide_WritePalette(TCG_HAND_BG3_PAL_BANK_A, sTcgHandBattleBgPal[0]);
-    TcgHandBgSlide_WritePalette(TCG_HAND_BG3_PAL_BANK_B, sTcgHandBattleBgPal[1]);
-
-    for (i = 0; i < TCG_HAND_BG3_MAP_ENTRIES; i++)
-    {
-        u16 cell = map[i];
-        u16 bank;
-
-        if ((cell & 0x3FF) == 0)
-            continue;
-        bank = (cell >> 12) & 0xF;
-        if (bank == 2 || bank == 11)
-            cell = (cell & 0x0FFF) | (TCG_HAND_BG3_PAL_BANK_A << 12);
-        else if (bank == 3 || bank == 4 || bank == 12)
-            cell = (cell & 0x0FFF) | (TCG_HAND_BG3_PAL_BANK_B << 12);
-        else
-            continue;
-        map[i] = cell;
-    }
+    gPlttBufferUnfaded[0] = TCG_HAND_BG_SLIDE_BACKDROP;
+    gPlttBufferFaded[0] = TCG_HAND_BG_SLIDE_BACKDROP;
+    ((u16 *)PLTT)[0] = TCG_HAND_BG_SLIDE_BACKDROP;
 }
 
 static void TcgHandBgSlide_ApplyRegs(void)
@@ -365,12 +285,10 @@ static void TcgHandBgSlide_ApplyRegs(void)
     SetGpuReg(REG_OFFSET_BG1VOFS, vofs);
     SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(0, DISPLAY_WIDTH));
     SetGpuReg(REG_OFFSET_WIN0V, (u16)WIN_RANGE(sTcgHandBgSlideOffset, DISPLAY_HEIGHT));
-    // Inside the moving window show only the rising hand background panel;
-    // outside it keep showing the live battle background.
     SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG1);
-    SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG3);
+    SetGpuReg(REG_OFFSET_WINOUT, 0);
     SetGpuReg(REG_OFFSET_DISPCNT,
-        DISPCNT_BG1_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_1D_MAP | DISPCNT_WIN0_ON);
+        DISPCNT_BG1_ON | DISPCNT_OBJ_1D_MAP | DISPCNT_WIN0_ON);
 }
 
 static void TcgHandBgSlide_ApplyVBlank(void)
@@ -383,28 +301,15 @@ static void TcgHandBgSlide_Finish(void)
 {
     sTcgHandBgSlideActive = FALSE;
     sTcgHandBgSlideOffset = 0;
-    SetGpuReg(REG_OFFSET_BG0HOFS, 0);
     SetGpuReg(REG_OFFSET_BG1HOFS, 0);
-    SetGpuReg(REG_OFFSET_BG2HOFS, 0);
-    SetGpuReg(REG_OFFSET_BG0VOFS, 0);
-    SetGpuReg(REG_OFFSET_BG2VOFS, 0);
     SetGpuReg(REG_OFFSET_BG1VOFS, 0);
     SetGpuReg(REG_OFFSET_WIN0H, 0);
     SetGpuReg(REG_OFFSET_WIN0V, 0);
     SetGpuReg(REG_OFFSET_WININ, 0);
     SetGpuReg(REG_OFFSET_WINOUT, 0);
-    // BG3 was only the temporary battle backdrop for the intro.
     SetGpuReg(REG_OFFSET_DISPCNT,
         DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON
         | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
-    TcgHandBgSlide_WritePalette(TCG_HAND_BG3_PAL_BANK_A, sTcgHandHandPal14);
-    TcgHandBgSlide_WritePalette(TCG_HAND_BG3_PAL_BANK_B, sTcgHandHandPal15);
-    if (sTcgHandBgSlideMessageDeferred)
-    {
-        sTcgHandBgSlideMessageDeferred = FALSE;
-        if (sPartyMenuInternal != NULL)
-            DisplayPartyMenuStdMessage(sPartyMenuInternal->messageId);
-    }
 }
 
 static void TcgHandBgSlide_Start(void)
@@ -918,10 +823,9 @@ static bool8 ShowPartyMenu(void)
     {
     case 0:
         SetVBlankHBlankCallbacksToNull();
+        ResetVramOamAndBgCntRegs();
         if (sViewingTcgHand && sTcgHandBgSlideRequested)
-            TcgHandBgSlide_BeginLoad();
-        else
-            ResetVramOamAndBgCntRegs();
+            TcgHandBgSlide_SetBackdropColor();
         ClearScheduledBgCopiesToVram();
         gMain.state++;
         break;
@@ -971,8 +875,6 @@ static bool8 ShowPartyMenu(void)
         break;
     case 9:
         InitPartyMenuWindows(gPartyMenu.layout);
-        if (sViewingTcgHand && sTcgHandBgSlideRequested)
-            TcgHandBgSlide_SaveHandWindowPalettes();
         gMain.state++;
         break;
     case 10:
@@ -1026,18 +928,16 @@ static bool8 ShowPartyMenu(void)
         break;
     case 20:
         CreateTask(sPartyMenuInternal->task, 0);
-        if (sViewingTcgHand && sTcgHandBgSlideRequested)
-            sTcgHandBgSlideMessageDeferred = TRUE;
-        else
-            DisplayPartyMenuStdMessage(sPartyMenuInternal->messageId);
+        DisplayPartyMenuStdMessage(sPartyMenuInternal->messageId);
         gMain.state++;
         break;
     case 21:
         if (sViewingTcgHand && sTcgHandBgSlideRequested)
         {
-            // Put the battle BG3 palette/tilemap on the temporary free palette
-            // banks while all hand layers are still hidden behind it.
-            TcgHandBgSlide_PrepareBattleBackdrop();
+            // Hand background intro: keep only the dark frame backdrop while
+            // the background panel slides up; the rest of the hand is revealed
+            // once the panel has settled.
+            TcgHandBgSlide_SetBackdropColor();
             CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);
             gPaletteFade.bufferTransferDisabled = FALSE;
         }
@@ -1342,41 +1242,27 @@ static void ClearTcgHandBgArtifacts(void)
 
 static bool8 AllocPartyMenuBg(void)
 {
-    u16 savedDispcnt;
-    bool32 keepBattleBackdrop = sViewingTcgHand && sTcgHandBgSlideRequested;
-
     sPartyBgTilemapBuffer = Alloc(0x800);
     if (sPartyBgTilemapBuffer == NULL)
         return FALSE;
 
     memset(sPartyBgTilemapBuffer, 0, 0x800);
-    savedDispcnt = GetGpuReg(REG_OFFSET_DISPCNT);
     ResetBgsAndClearDma3BusyFlags(0);
-    if (keepBattleBackdrop)
-        SetGpuReg(REG_OFFSET_DISPCNT, savedDispcnt);
     InitBgsFromTemplates(0, sPartyMenuBgTemplates, ARRAY_COUNT(sPartyMenuBgTemplates));
     SetBgTilemapBuffer(1, sPartyBgTilemapBuffer);
     ResetAllBgsCoordinates();
     ScheduleBgCopyTilemapToVram(1);
-    if (keepBattleBackdrop)
-    {
-        // Keep the battle BG3 visible above the loading hand layers until the
-        // background slide starts. ShowBg resyncs DISPCNT without tracking BG3.
-        ShowBg(0);
-        SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT) | DISPCNT_BG3_ON);
-        ShowBg(1);
-        SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT) | DISPCNT_BG3_ON);
-        ShowBg(2);
-        SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT) | DISPCNT_BG3_ON);
-        SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_BG3_ON | DISPCNT_OBJ_1D_MAP);
-        SetGpuReg(REG_OFFSET_BLDCNT, 0);
-        return TRUE;
-    }
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
     ShowBg(0);
     ShowBg(1);
     ShowBg(2);
+    if (sViewingTcgHand && sTcgHandBgSlideRequested)
+    {
+        // Keep every hand layer hidden while loading; only the dark backdrop
+        // is visible until the background panel starts sliding in.
+        SetGpuReg(REG_OFFSET_DISPCNT, 0);
+    }
     return TRUE;
 }
 
@@ -8782,10 +8668,7 @@ void OpenHandPartyMenuInBattle(void)
 void OpenHandPartyMenuInBattleAnimated(void)
 {
     if (Tcg_IsModeEnabled())
-    {
-        TcgHandBgSlide_CaptureBattleBg();
         sTcgHandBgSlideRequested = TRUE;
-    }
     OpenHandPartyMenuInBattle();
 }
 
