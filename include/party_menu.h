@@ -89,6 +89,7 @@ void ChooseMonForMoveTutor(void);
 void ChooseMonForWirelessMinigame(void);
 void OpenPartyMenuInBattle(u8 partyAction);
 void OpenHandPartyMenuInBattle(void);
+void OpenHandPartyMenuInBattleAnimated(void);
 void ResetTcgPartyMenuState(void);
 void ChooseMonForInBattleItem(void);
 void BufferBattlePartyCurrentOrder(void);
