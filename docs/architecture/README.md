@@ -26,6 +26,8 @@ código actual.
   en nueva partida y compatibilidad.
 - [`testing/tcg_harness.md`](testing/tcg_harness.md): harness nativo y checks de
   arquitectura/reglas.
+- [`tcg/maintainability.md`](tcg/maintainability.md): reglas de dependencias,
+  validadores, convenciones y evolución recomendada.
 
 ## Capas
 
