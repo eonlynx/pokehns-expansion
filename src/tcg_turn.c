@@ -112,8 +112,9 @@ void TcgTurn_End(void)
     gTcgBattleState.currentTurnSide ^= 1;
     gTcgBattleState.turnStarted = FALSE;
     gTcgBattleState.energyAttachedSide = 0xFF;
-    gTcgBattleState.energyAvailable[B_SIDE_PLAYER] = FALSE;
-    gTcgBattleState.energyAvailable[B_SIDE_OPPONENT] = FALSE;
+    // Unattached Energy stays in the Energy Zone across turns: it is only
+    // consumed by AttachTurnEnergyToSlot(), and GenerateTurnEnergy() only
+    // fills an empty zone on the owner's next turn.
     sTcgTurnBusy = FALSE;
     gTcgBattleState.busyOwner = TCG_BUSY_NONE;
     // No AI task may survive the side boundary. A late opponent attachment

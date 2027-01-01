@@ -34,7 +34,7 @@
 
 3. **Turno**
    - `BeginTcgTurn(side)` inicializa contadores/fases.
-   - `GenerateTurnEnergy(side)` añade energía y encola la animación de energía
+   - `GenerateTurnEnergy(side)` rellena la Energy Zone solo si está vacía; una energía sin usar persiste con el mismo tipo hasta que se adjunta (`AttachTurnEnergyToSlot`).
      (`TcgBattleUi_RevealGeneratedEnergy`).
    - El controlador del jugador/rival procesa acciones:
      - jugar carta / evolucionar / unir energía / retirar / atacar / pasar.

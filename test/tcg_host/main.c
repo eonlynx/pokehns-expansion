@@ -9855,7 +9855,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(tcgMessage, "void TcgMessage_BuildEnergyGenerated(u8 side, u8 energyType, u8 *line)") != NULL
        && strstr(player, "TcgBattleUi_RevealGeneratedEnergy(B_SIDE_PLAYER);") != NULL
        && strstr(battleOpponent, "TcgBattleUi_RevealGeneratedEnergy(B_SIDE_OPPONENT);") != NULL
-       && strstr(battleOpponent, "case STEP_DRAW:\n            data[2]++;\n            // Announce the rival's Energy Zone roll after the draw line, with") != NULL,
+       && strstr(battleOpponent, "case STEP_DRAW:\n            data[2]++;\n            // Announce the rival's Energy Zone roll after the draw line only\n            // when a new Energy was actually generated this turn; an unattached\n            // charge persists silently until it is used.") != NULL,
           "generated Energy icons stay hidden during the draw line, appear when the generated-Energy message starts and slide in from the right (player) / left (rival) edge");
 
     Check(strstr(ui, "static void TcgUi_HideCardWindow(u32 windowId)\n{\n    // Only mark the window pixels as absent") != NULL

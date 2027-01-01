@@ -2351,6 +2351,12 @@ void GenerateTurnEnergy(u8 side)
     if (side >= NUM_BATTLE_SIDES)
         return;
 
+    gTcgBattleState.energyGeneratedThisTurn[side] = FALSE;
+    // The Energy Zone holds at most one charge: if last turn's Energy was not
+    // attached, keep it (same type) and do not generate another one.
+    if (gTcgBattleState.energyAvailable[side])
+        return;
+
     // Only the player going first misses the Energy Zone on the first turn.
     // The player going second has a normal first turn.
     if (gBattleTurnCounter == 0
@@ -2371,6 +2377,7 @@ void GenerateTurnEnergy(u8 side)
         gTcgBattleState.nextGeneratedEnergyType[B_SIDE_PLAYER] =
             gTcgBattleState.playerDeckEnergyTypes[Random() % gTcgBattleState.numPlayerDeckEnergyTypes];
         gTcgBattleState.energyAvailable[B_SIDE_PLAYER] = TRUE;
+        gTcgBattleState.energyGeneratedThisTurn[B_SIDE_PLAYER] = TRUE;
     }
     else
     {
@@ -2385,6 +2392,7 @@ void GenerateTurnEnergy(u8 side)
         gTcgBattleState.nextGeneratedEnergyType[B_SIDE_OPPONENT] =
             gTcgBattleState.opponentDeckEnergyTypes[Random() % gTcgBattleState.numOpponentDeckEnergyTypes];
         gTcgBattleState.energyAvailable[B_SIDE_OPPONENT] = TRUE;
+        gTcgBattleState.energyGeneratedThisTurn[B_SIDE_OPPONENT] = TRUE;
     }
 }
 

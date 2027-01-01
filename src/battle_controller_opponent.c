@@ -2413,9 +2413,10 @@ static void Task_TcgOpponentTurn(u8 taskId)
         {
         case STEP_DRAW:
             data[2]++;
-            // Announce the rival's Energy Zone roll after the draw line, with
-            // the same generated-Energy message/reveal timing as the player.
-            if (gTcgBattleState.energyAvailable[B_SIDE_OPPONENT]
+            // Announce the rival's Energy Zone roll after the draw line only
+            // when a new Energy was actually generated this turn; an unattached
+            // charge persists silently until it is used.
+            if (gTcgBattleState.energyGeneratedThisTurn[B_SIDE_OPPONENT]
              && gTcgBattleState.lastGeneratedEnergyType[B_SIDE_OPPONENT] < NUM_ENERGY_TYPES)
             {
                 u8 line[64];

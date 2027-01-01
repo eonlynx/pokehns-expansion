@@ -236,6 +236,7 @@ struct TcgBattleState {
     u8 busyOwner;                   // enum TcgBusyOwner
     u8 energyAttachedSide;          // Side that attached its turn energy, 0xFF if none
     u8 energyAvailable[NUM_BATTLE_SIDES]; // Generated but not attached yet
+    u8 energyGeneratedThisTurn[NUM_BATTLE_SIDES]; // Newly filled this turn (for its message/animation)
     u8 supporterUsedBySide[NUM_BATTLE_SIDES];
     u8 lastAttachedEnergyType[NUM_BATTLE_SIDES];
     u8 opponentBasicsPlayedThisTurn;

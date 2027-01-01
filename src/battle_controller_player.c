@@ -4583,7 +4583,8 @@ static void Task_TcgTurnStartMessage(u8 taskId)
         {
             StringCopy(line, TCG_TEXT_TURN1_NO_ENERGY_MSG);
         }
-        else if (gTcgBattleState.lastGeneratedEnergyType[B_SIDE_PLAYER] < NUM_ENERGY_TYPES)
+        else if (gTcgBattleState.energyGeneratedThisTurn[B_SIDE_PLAYER]
+              && gTcgBattleState.lastGeneratedEnergyType[B_SIDE_PLAYER] < NUM_ENERGY_TYPES)
         {
             TcgMessage_BuildEnergyGenerated(B_SIDE_PLAYER,
                 gTcgBattleState.lastGeneratedEnergyType[B_SIDE_PLAYER], line);
