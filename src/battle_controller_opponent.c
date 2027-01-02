@@ -15,6 +15,7 @@
 #include "battle_tv.h"
 #include "battle_z_move.h"
 #include "bg.h"
+#include "challenge_menu.h"
 #include "data.h"
 #include "frontier_util.h"
 #include "item.h"
@@ -112,6 +113,22 @@ static enum TcgOpponentAiTier TcgOpponent_AiTierFromFlags(u64 flags)
     return TCG_OPPONENT_AI_BASIC;
 }
 
+// TCG has no Pokémon stats, so the classic TRAINER EVs row is repurposed as a
+// Trainer AI floor: Off keeps each trainer's own tier, Scale raises the floor
+// with badges, Hard enforces Smart, and Extreme forces Predictive.
+static enum TcgOpponentAiTier TcgOpponent_ApplyTrainerEvsAiTier(enum TcgOpponentAiTier tier)
+{
+    u8 evs = GetCurrentTrainerEVs();
+
+    if (evs >= 252)
+        return TCG_OPPONENT_AI_PREDICTIVE;
+    if (evs >= 128)
+        return (tier < TCG_OPPONENT_AI_SMART) ? TCG_OPPONENT_AI_SMART : tier;
+    if (evs >= 48)
+        return (tier < TCG_OPPONENT_AI_STANDARD) ? TCG_OPPONENT_AI_STANDARD : tier;
+    return tier;
+}
+
 static enum TcgOpponentAiTier TcgOpponent_GetAiTier(void)
 {
     if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
@@ -124,8 +141,8 @@ static enum TcgOpponentAiTier TcgOpponent_GetAiTier(void)
             return TCG_OPPONENT_AI_BASIC;
         return TcgOpponent_AiTierFromFlags(GetWildAiFlags());
     }
-    return TcgOpponent_AiTierFromFlags(
-        GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA));
+    return TcgOpponent_ApplyTrainerEvsAiTier(
+        TcgOpponent_AiTierFromFlags(GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA)));
 }
 
 static EWRAM_DATA u8 sTcgOpponentTurnTaskId;

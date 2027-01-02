@@ -434,6 +434,12 @@ static const u8 *const sDesc_Next[] = {
 // TCG-mode wording. These replace only the displayed labels/descriptions when
 // GameMode_IsTcg() is true; the original no-TCG strings stay untouched.
 // -----------------------------------------------------------------------------
+static const u8 *const sDescTcg_TrainerAI[] = {
+    COMPOUND_STRING("Trainers use their normal AI."),
+    COMPOUND_STRING("Trainer AI improves as you\nearn badges."),
+    COMPOUND_STRING("Trainers use at least the\nSmart AI."),
+    COMPOUND_STRING("All Trainers use the\nPredictive AI!"),
+};
 static const u8 *const sDescTcg_ShinyChance[] = {
     COMPOUND_STRING("Very low chance of SHINY cards.\nAbout 1.4% of the pool. Default."),
     COMPOUND_STRING("Low chance of SHINY cards.\nAbout 2.6% of the pool."),
@@ -695,6 +701,13 @@ static const u8 *const sChoices_TrainerEVs[] = {
     COMPOUND_STRING("SCALE"),
     COMPOUND_STRING("HARD"),
     COMPOUND_STRING("EXTREM"),
+};
+
+static const u8 *const sChoicesTcg_TrainerAI[] = {
+    COMPOUND_STRING("OFF"),
+    COMPOUND_STRING("SCALE"),
+    COMPOUND_STRING("HARD"),
+    COMPOUND_STRING("EXTREME"),
 };
 
 static const u8 *const sChoices_PlayerIVs[] = {
@@ -1197,6 +1210,9 @@ static const struct ChallengeMenuItem sTabItems_Difficulty[] = {
         .descriptions = sDesc_ScalingEVs,
         .numChoices   = 4,
         .choiceNames  = sChoices_TrainerEVs,
+        .tcgName      = COMPOUND_STRING("TRAINER AI"),
+        .tcgDescriptions = sDescTcg_TrainerAI,
+        .tcgChoiceNames  = sChoicesTcg_TrainerAI,
     },
     [ITEM_DIFFICULTY_LESS_ESCAPES] = {
         .name         = COMPOUND_STRING("LESS ESCAPES"),
@@ -1427,7 +1443,6 @@ static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)
         case ITEM_DIFFICULTY_MAX_PARTY_IVS:
         case ITEM_DIFFICULTY_SCALING_IVS:
         case ITEM_DIFFICULTY_NO_EVS:
-        case ITEM_DIFFICULTY_SCALING_EVS:
             return TRUE;
         default:
             return FALSE;
@@ -2611,7 +2626,7 @@ void ChallengeMenu_SanitizeForTcg(void)
     cs->tx_Challenges_MaxPartyIVs = 0;
     cs->tx_Challenges_TrainerScalingIVs = 0;
     cs->tx_Challenges_NoEVs = 0;
-    cs->tx_Challenges_TrainerScalingEVs = 0;
+    // TRAINER EVs is repurposed in TCG as the Trainer AI tier setting.
     cs->tx_Challenges_LessEscapes = 0;
 
     // CHALLENGES

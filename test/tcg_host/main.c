@@ -9276,6 +9276,10 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
            && strstr(menuSrc, "return itemIndex == ITEM_CHALLENGES_BST_EQUALIZER;") != NULL
            && strstr(menuSrc, "return itemIndex == ITEM_FEATURES_SHINY_CHANCE;") == NULL
            && strstr(menuSrc, ".tcgDescriptions = sDescTcg_ShinyChance,") != NULL
+           && strstr(menuSrc, ".tcgName      = COMPOUND_STRING(\"TRAINER AI\"),") != NULL
+           && strstr(menuSrc, "sDescTcg_TrainerAI[]") != NULL
+           && strstr(menuSrc, ".tcgDescriptions = sDescTcg_TrainerAI,") != NULL
+           && strstr(menuSrc, ".tcgChoiceNames  = sChoicesTcg_TrainerAI,") != NULL
            && strstr(menuSrc, ".tcgDescriptions = sDescTcg_LessEscapes,") == NULL
            && strstr(menuSrc, ".tcgDescriptions = sDescTcg_Expensive,") == NULL
            && strstr(menuSrc, "sDescTcg_SurvivePoison") == NULL
@@ -10259,6 +10263,19 @@ static void TestTcgOpponentAiTiersInHost(void)
             "    return TCG_OPPONENT_AI_BASIC;\n"
             "}") != NULL
        && strstr(opponent,
+            "static enum TcgOpponentAiTier TcgOpponent_ApplyTrainerEvsAiTier(enum TcgOpponentAiTier tier)\n"
+            "{\n"
+            "    u8 evs = GetCurrentTrainerEVs();\n"
+            "\n"
+            "    if (evs >= 252)\n"
+            "        return TCG_OPPONENT_AI_PREDICTIVE;\n"
+            "    if (evs >= 128)\n"
+            "        return (tier < TCG_OPPONENT_AI_SMART) ? TCG_OPPONENT_AI_SMART : tier;\n"
+            "    if (evs >= 48)\n"
+            "        return (tier < TCG_OPPONENT_AI_STANDARD) ? TCG_OPPONENT_AI_STANDARD : tier;\n"
+            "    return tier;\n"
+            "}\n"
+            "\n"
             "static enum TcgOpponentAiTier TcgOpponent_GetAiTier(void)\n"
             "{\n"
             "    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))\n"
@@ -10271,10 +10288,10 @@ static void TestTcgOpponentAiTiersInHost(void)
             "            return TCG_OPPONENT_AI_BASIC;\n"
             "        return TcgOpponent_AiTierFromFlags(GetWildAiFlags());\n"
             "    }\n"
-            "    return TcgOpponent_AiTierFromFlags(\n"
-            "        GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA));\n"
+            "    return TcgOpponent_ApplyTrainerEvsAiTier(\n"
+            "        TcgOpponent_AiTierFromFlags(GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA)));\n"
             "}") != NULL,
-          "TCG opponent AI tier derives from the trainer/wild classic AI flags");
+          "TCG opponent AI tier derives from the trainer/wild classic AI flags and the TRAINER EVs/AI floor");
 
     Check(strstr(opponent,
             "static u8 TcgOpponent_ChooseRandomAffordableAttack(void)") != NULL

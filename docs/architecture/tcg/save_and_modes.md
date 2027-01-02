@@ -50,3 +50,7 @@
   `TcgSave_RecordBattleStats`.
 - Progreso/recompensas: flags en `progressFlags`, win milestones, evolución.
 - Quick swap de decks en slots de fiesta: `TcgQuickSwap_*`.
+- Ajustes de desafío TCG: `TRAINER EVs` se reutiliza como `TRAINER AI` y sube
+  el suelo de la IA enemiga (OFF = tier propio, SCALE = suelo por medallas,
+  HARD = mínimo Smart, EXTREME = Predictive); el resto de ajustes de IVs/EVs
+  clásicos permanecen ocultos porque las cartas no tienen esas estadísticas.
