@@ -932,6 +932,7 @@ bool8 SetUpCopyrightScreenHns(void)
     {
     case 0:
         SetVBlankCallback(NULL);
+        ResetBgsAndClearDma3BusyFlags(0);
         SetGpuReg(REG_OFFSET_BLDCNT, 0);
         SetGpuReg(REG_OFFSET_BLDALPHA, 0);
         SetGpuReg(REG_OFFSET_BLDY, 0);
