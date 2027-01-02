@@ -12,6 +12,7 @@
 #include "sound.h"
 #include "sprite.h"
 #include "task.h"
+#include "tcg.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
 
@@ -117,6 +118,14 @@ static void ModeSelect_HandleInput(void);
 bool8 ModeSelect_HasPendingMode(void)
 {
     return sPendingGameModeValid;
+}
+
+void ModeSelect_ApplyPendingPreview(void)
+{
+    if (!sPendingGameModeValid || gSaveBlock3Ptr == NULL)
+        return;
+    gSaveBlock3Ptr->tcg.magic = TCG_SAVE_MAGIC;
+    gSaveBlock3Ptr->tcg.modeEnabled = (sPendingGameMode == MODE_SELECT_TCG) ? TRUE : FALSE;
 }
 
 bool8 ModeSelect_TakePendingMode(u8 *mode)
@@ -303,6 +312,10 @@ static void VBlankCB_ModeSelect(void)
 bool8 ModeSelect_HasPendingMode(void)
 {
     return FALSE;
+}
+
+void ModeSelect_ApplyPendingPreview(void)
+{
 }
 
 bool8 ModeSelect_TakePendingMode(u8 *mode)

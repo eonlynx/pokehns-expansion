@@ -15,6 +15,9 @@ void ModeSelect_Start(MainCallback onConfirm, MainCallback onCancel, bool8 fadeF
 // True when the boot selector already stored a mode choice for the next new game.
 bool8 ModeSelect_HasPendingMode(void);
 
+// Makes save-mode queries reflect the pending choice during the new-game intro.
+void ModeSelect_ApplyPendingPreview(void);
+
 // Reads and clears the mode chosen by the selector so NewGameInitData can apply
 // it once the new save blocks exist.
 bool8 ModeSelect_TakePendingMode(u8 *mode);

@@ -25,6 +25,8 @@
 - La elección queda pendiente hasta `NewGameInitData()`, que la aplica tras
   `InitTcgSaveData()`: fija `modeEnabled`, marca `TCG_PROGRESS_MODE_CHOSEN` y
   sanitiza los ajustes de desafío en TCG con `ChallengeMenu_SanitizeForTcg()`.
+  Durante la intro, `ModeSelect_ApplyPendingPreview()` hace que las consultas
+  de modo (como el menú de challenges del discurso) ya vean la elección nueva.
 - El laboratorio de New Bark ya no pregunta el modo: si el save es TCG, el
   starter elegido entrega el mazo temático en vez del Pokémon.
 - Una vez marcado el flag, `TcgMode_SetEnabled` ignora cambios.

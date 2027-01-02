@@ -13,6 +13,7 @@
 #include "international_string_util.h"
 #include "main.h"
 #include "main_menu.h"
+#include "mode_select.h"
 #include "menu.h"
 #include "list_menu.h"
 #include "naming_screen.h"
@@ -254,6 +255,7 @@ void StartNewGameSceneHns(void)
     // the PSG master volume in case it was left attenuated on the way in.
     FlagClear(FLAG_SYS_GBS_ENABLED);
     RestorePSGMasterVolume();
+    ModeSelect_ApplyPendingPreview();
 
     SetVBlankCallback(NULL);
     ResetTasks();
