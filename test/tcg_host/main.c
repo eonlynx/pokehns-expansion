@@ -5747,7 +5747,7 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
                && strstr(modeSelectSrc, "JOY_NEW(A_BUTTON | START_BUTTON | SELECT_BUTTON)") != NULL
                && CountSubstring(modeSelectSrc, "PlaySE(SE_SELECT);") >= 2
                && strstr(modeSelectSrc, "sPendingGameMode = (sSelection == 0) ? MODE_SELECT_TCG : MODE_SELECT_CLASSIC;") != NULL
-               && strstr(modeSelectSrc, "ANIMCMD_FRAME(28, 8),") != NULL
+               && strstr(modeSelectSrc, "ANIMCMD_FRAME(28, 4),") != NULL
                && strstr(modeSelectSrc, "BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_WHITEALPHA);") != NULL
                && strstr(modeSelectSrc, "graphics/mode_select/ball.4bpp") != NULL
                && strstr(modeSelectSrc, "graphics/mode_select/bg.8bpp") != NULL,
