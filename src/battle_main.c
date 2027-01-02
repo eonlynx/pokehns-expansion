@@ -1934,6 +1934,144 @@ static void CB2_HandleStartMultiBattle(void)
     }
 }
 
+#if TCG_DEBUG_LOGS
+static EWRAM_DATA u32 sTcgStallSig;
+static EWRAM_DATA u16 sTcgStallFrames;
+static EWRAM_DATA u16 sTcgStallDumps;
+
+static u32 TcgDebugStallMix(u32 hash, u32 value)
+{
+    hash ^= value;
+    hash *= 16777619u;
+    return hash;
+}
+
+static void TcgDebug_LogStall(void)
+{
+    u8 b;
+
+    DebugPrintfLevel(MGBA_LOG_ERROR,
+        "[TCG-STALL] dump=%u frames=%u main=%08X script=%08X exec=%08X ctrl0=%08X ctrl1=%08X act=%u msgdisp=%u pause=%u outcome=%u\n",
+        sTcgStallDumps, sTcgStallFrames, (u32)gBattleMainFunc,
+        (u32)gBattlescriptCurrInstr, gBattleControllerExecFlags,
+        (u32)gBattlerControllerFuncs[0], (u32)gBattlerControllerFuncs[1],
+        gCurrentActionFuncId, gBattleCommunication[MSG_DISPLAY],
+        gPauseCounterBattle, gBattleOutcome);
+    DebugPrintfLevel(MGBA_LOG_ERROR,
+        "[TCG-STALL] event endTurn=%u block=%u battler=%u fainted=%u switchIn=%u battleTurn=%u\n",
+        gBattleStruct->eventState.endTurn, gBattleStruct->eventState.moveEndBlock,
+        gBattleStruct->eventState.endTurnBattler,
+        gBattleStruct->eventState.faintedAction,
+        gBattleStruct->eventState.beforeFirstTurn, gBattleTurnCounter);
+    DebugPrintfLevel(MGBA_LOG_ERROR,
+        "[TCG-STALL] tcg phase=%u turnSide=%u started=%u pendingPromo=%u faintMask=%02X trainerCard=%u trainerTarget=%u ownsWin=%u currentSide=%u attached=%u\n",
+        gTcgBattleState.phase, gTcgBattleState.currentTurnSide,
+        gTcgBattleState.turnStarted, gTcgBattleState.pendingPromotionSide,
+        gTcgBattleState.pendingFaintAnimMask, gTcgBattleState.pendingTrainerCard,
+        gTcgBattleState.pendingTrainerTarget, gTcgScriptOwnsWindows,
+        gTcgBattleState.currentTurnSide, gTcgBattleState.energyAttachedSide);
+    DebugPrintfLevel(MGBA_LOG_ERROR,
+        "[TCG-STALL] msg busy=%u raw=%u wait=%u input=%u hold=%u printerActive=%u printerInput=%u autoScroll=%u fallback=%u\n",
+        TcgMessage_IsBusy(), TcgMessage_IsBusyRaw(),
+        TcgMessage_IsWaitingForInput(), IsTextPrinterWaitingForInputOnWindow(B_WIN_MSG),
+        TcgMessage_AutoPrintStillHolding(), IsTextPrinterActiveOnWindow(B_WIN_MSG),
+        IsTextPrinterWaitingForInputOnWindow(B_WIN_MSG), gTextFlags.autoScroll,
+        ChallengeMenu_IsAutoBattleActive());
+    DebugPrintfLevel(MGBA_LOG_ERROR,
+        "[TCG-STALL] anim active=%u vis=%u snd=%u objwin=%u fade=%u bldcnt=%04X bldalpha=%04X winin=%04X winout=%04X\n",
+        gAnimScriptActive, gAnimVisualTaskCount, gAnimSoundTaskCount,
+        (GetGpuReg(REG_OFFSET_DISPCNT) & DISPCNT_OBJWIN_ON) != 0,
+        gPaletteFade.active, GetGpuReg(REG_OFFSET_BLDCNT),
+        GetGpuReg(REG_OFFSET_BLDALPHA), GetGpuReg(REG_OFFSET_WININ),
+        GetGpuReg(REG_OFFSET_WINOUT));
+    for (b = 0; b < 2 && b < gBattlersCount; b++)
+    {
+        DebugPrintfLevel(MGBA_LOG_ERROR,
+            "[TCG-STALL] b%u hp=%u/%u status=%04X species=%u atk=%u def=%u hit=%08X doing=%u multihit=%u animState=%u statusAnim=%u tableAnim=%u specialAnim=%u monBounce=%u hpBounce=%u\n",
+            b, gBattleMons[b].hp, gBattleMons[b].maxHP, gBattleMons[b].status1,
+            gBattleMons[b].species, gBattlerAttacker, gBattlerTarget, gHitMarker,
+            gDoingBattleAnim, gMultiHitCounter,
+            gBattleSpritesDataPtr->healthBoxesData[b].animationState,
+            gBattleSpritesDataPtr->healthBoxesData[b].statusAnimActive,
+            gBattleSpritesDataPtr->healthBoxesData[b].animFromTableActive,
+            gBattleSpritesDataPtr->healthBoxesData[b].specialAnimActive,
+            gBattleSpritesDataPtr->healthBoxesData[b].battlerIsBouncing,
+            gBattleSpritesDataPtr->healthBoxesData[b].healthboxIsBouncing);
+    }
+    for (u32 t = 0; t < NUM_TASKS; t++)
+    {
+        if (!gTasks[t].isActive)
+            continue;
+        DebugPrintfLevel(MGBA_LOG_ERROR,
+            "[TCG-STALL] task=%u func=%08X d0=%d d1=%d d2=%d d3=%d d4=%d d5=%d\n",
+            t, (u32)gTasks[t].func, gTasks[t].data[0], gTasks[t].data[1],
+            gTasks[t].data[2], gTasks[t].data[3], gTasks[t].data[4],
+            gTasks[t].data[5]);
+    }
+}
+
+static void TcgDebug_CheckStall(void)
+{
+    u32 h = 2166136261u;
+    u8 b;
+
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || gBattleSpritesDataPtr == NULL)
+    {
+        sTcgStallSig = 0;
+        sTcgStallFrames = 0;
+        return;
+    }
+    h = TcgDebugStallMix(h, (u32)gBattleMainFunc);
+    h = TcgDebugStallMix(h, (u32)gBattlescriptCurrInstr);
+    h = TcgDebugStallMix(h, gBattleControllerExecFlags);
+    h = TcgDebugStallMix(h, (u32)gBattlerControllerFuncs[0]);
+    h = TcgDebugStallMix(h, (u32)gBattlerControllerFuncs[1]);
+    h = TcgDebugStallMix(h, gCurrentActionFuncId);
+    h = TcgDebugStallMix(h, gBattleCommunication[MSG_DISPLAY]);
+    h = TcgDebugStallMix(h, gPauseCounterBattle);
+    h = TcgDebugStallMix(h, gBattleOutcome);
+    h = TcgDebugStallMix(h, (u32)gBattleStruct->eventState.faintedAction);
+    h = TcgDebugStallMix(h, (u32)gBattleStruct->eventState.endTurn);
+    h = TcgDebugStallMix(h, gAnimScriptActive);
+    h = TcgDebugStallMix(h, gAnimVisualTaskCount);
+    h = TcgDebugStallMix(h, gAnimSoundTaskCount);
+    h = TcgDebugStallMix(h, gPaletteFade.active);
+    h = TcgDebugStallMix(h, TcgMessage_IsBusyRaw());
+    h = TcgDebugStallMix(h, IsTextPrinterActiveOnWindow(B_WIN_MSG));
+    h = TcgDebugStallMix(h, IsTextPrinterWaitingForInputOnWindow(B_WIN_MSG));
+    h = TcgDebugStallMix(h, gTcgScriptOwnsWindows);
+    h = TcgDebugStallMix(h, gTcgBattleState.pendingPromotionSide);
+    h = TcgDebugStallMix(h, gTcgBattleState.pendingFaintAnimMask);
+    h = TcgDebugStallMix(h, gTcgBattleState.currentTurnSide);
+    h = TcgDebugStallMix(h, gTcgBattleState.turnStarted);
+    h = TcgDebugStallMix(h, gBattleTurnCounter);
+    h = TcgDebugStallMix(h, gBattlerAttacker);
+    h = TcgDebugStallMix(h, gBattlerTarget);
+    h = TcgDebugStallMix(h, gHitMarker);
+    h = TcgDebugStallMix(h, gDoingBattleAnim);
+    for (b = 0; b < 2 && b < gBattlersCount; b++)
+    {
+        h = TcgDebugStallMix(h, gBattleMons[b].hp);
+        h = TcgDebugStallMix(h, gBattleMons[b].status1);
+        h = TcgDebugStallMix(h, gBattleSpritesDataPtr->healthBoxesData[b].animationState);
+        h = TcgDebugStallMix(h, gBattleSpritesDataPtr->healthBoxesData[b].statusAnimActive);
+        h = TcgDebugStallMix(h, gBattleSpritesDataPtr->healthBoxesData[b].animFromTableActive);
+        h = TcgDebugStallMix(h, gBattleSpritesDataPtr->healthBoxesData[b].specialAnimActive);
+    }
+    if (h != sTcgStallSig)
+    {
+        sTcgStallSig = h;
+        sTcgStallFrames = 0;
+        return;
+    }
+    if (++sTcgStallFrames >= 300 && (sTcgStallFrames == 300 || (sTcgStallFrames % 600) == 0))
+    {
+        sTcgStallDumps++;
+        TcgDebug_LogStall();
+    }
+}
+#endif
+
 void BattleMainCB2(void)
 {
     AnimateSprites();
@@ -1943,6 +2081,9 @@ void BattleMainCB2(void)
     RunTextPrinters();
     UpdatePaletteFade();
     RunTasks();
+#if TCG_DEBUG_LOGS
+    TcgDebug_CheckStall();
+#endif
 
     if (JOY_HELD(B_BUTTON) && gBattleTypeFlags & BATTLE_TYPE_RECORDED && RecordedBattle_CanStopPlayback())
     {
