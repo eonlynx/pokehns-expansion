@@ -67,13 +67,12 @@ enum {
 };
 
 enum {
+    ITEM_FEATURES_RULE_EDITING,
     ITEM_FEATURES_RTC_TYPE,
     ITEM_FEATURES_SHINY_CHANCE,
     ITEM_FEATURES_SHINY_COLOR,
     ITEM_FEATURES_ITEM_DROP,
     ITEM_FEATURES_FRONTIER_BANS,
-    ITEM_FEATURES_RULE_EDITING,
-    ITEM_FEATURES_AUTO_BATTLES,
     ITEM_FEATURES_NEXT,
     ITEM_FEATURES_COUNT,
 };
@@ -786,15 +785,18 @@ static const u8 *const sChoices_RuleEditing[] = {
     COMPOUND_STRING("RECOMMENDED"),
     COMPOUND_STRING("UNLOCKED"),
 };
-static const u8 *const sDesc_AutoBattles[] = {
-    COMPOUND_STRING("You choose the actions in\nTrainer battles."),
-    COMPOUND_STRING("An AI plays your side in\nTrainer battles."),
-};
 static const u8 *const sDesc_FeaturesNext[] = {
     COMPOUND_STRING("Continue to Randomizer options."),
 };
 
 static const struct ChallengeMenuItem sTabItems_Features[] = {
+    [ITEM_FEATURES_RULE_EDITING] = {
+        .name          = COMPOUND_STRING("RULE EDITING"),
+        .descriptions  = sDesc_RuleEditing,
+        .numChoices    = 2,
+        .choiceNames   = sChoices_RuleEditing,
+        .singleChoice  = TRUE,
+    },
     [ITEM_FEATURES_RTC_TYPE] = {
         .name         = COMPOUND_STRING("CLOCK TYPE"),
         .descriptions = sDesc_RtcType,
@@ -827,19 +829,6 @@ static const struct ChallengeMenuItem sTabItems_Features[] = {
         .numChoices   = 2,
         .choiceNames  = sChoices_BanUnban,
         .tcgDescriptions = sDescTcg_FrontierBans,
-    },
-    [ITEM_FEATURES_RULE_EDITING] = {
-        .name          = COMPOUND_STRING("RULE EDITING"),
-        .descriptions  = sDesc_RuleEditing,
-        .numChoices    = 2,
-        .choiceNames   = sChoices_RuleEditing,
-        .singleChoice  = TRUE,
-    },
-    [ITEM_FEATURES_AUTO_BATTLES] = {
-        .name         = COMPOUND_STRING("AUTO BATTLES"),
-        .descriptions = sDesc_AutoBattles,
-        .numChoices   = 2,
-        .choiceNames  = sChoices_OffOn,
     },
     [ITEM_FEATURES_NEXT] = {
         .name         = COMPOUND_STRING("NEXT"),
@@ -2285,7 +2274,6 @@ static void Task_ConfirmSaveYes(u8 taskId)
     cs->tx_Features_WildMonDropItems = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_ITEM_DROP);
     cs->tx_Features_FrontierBans   = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_FRONTIER_BANS);
     cs->tx_Features_RuleEditing    = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_RULE_EDITING);
-    cs->tx_Features_AutoBattles    = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_AUTO_BATTLES);
     cs->tx_Features_ShinyColors    = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_SHINY_COLOR);
 
     // Randomizer tab — if master toggle is OFF, clear all sub-fields
@@ -2530,7 +2518,6 @@ void CB2_InitChallengeMenu(void)
             *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_ITEM_DROP)    = cs->tx_Features_WildMonDropItems;
             *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_FRONTIER_BANS)= cs->tx_Features_FrontierBans;
             *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_RULE_EDITING) = cs->tx_Features_RuleEditing;
-            *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_AUTO_BATTLES) = cs->tx_Features_AutoBattles;
             *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_SHINY_COLOR)  = cs->tx_Features_ShinyColors;
 
             // Randomizer tab — derive master toggle from whether any sub-field is active
@@ -2646,7 +2633,7 @@ void ChallengeMenu_SetInitialSetup(bool8 isInitial)
 // can never leak into card battles or the overworld card-mode systems.
 bool32 ChallengeMenu_IsAutoBattleActive(void)
 {
-    if (gSaveBlock3Ptr == NULL || !gSaveBlock3Ptr->challengeSettings.tx_Features_AutoBattles)
+    if (gSaveBlock3Ptr == NULL || !gSaveBlock3Ptr->challengeSettings.autoBattles)
         return FALSE;
     if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
         return FALSE;

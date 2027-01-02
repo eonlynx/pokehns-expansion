@@ -59,6 +59,7 @@ enum {
 enum {
     ITEM_BATTLE_FAST_INTRO,
     ITEM_BATTLE_FAST_BATTLES,
+    ITEM_BATTLE_AUTO_BATTLES,
     ITEM_BATTLE_NEW_BACKGROUNDS,
     ITEM_BATTLE_NEW_BATTLEUI,
     ITEM_BATTLE_BALL_PROMPT,
@@ -205,6 +206,11 @@ static const u8 *const sChoices_OnOff[] = {
     COMPOUND_STRING("OFF"),
 };
 
+static const u8 *const sChoices_OffOn[] = {
+    COMPOUND_STRING("OFF"),
+    COMPOUND_STRING("ON"),
+};
+
 static const u8 *const sChoices_ShiftSet[] = {
     COMPOUND_STRING("SHIFT"),
     COMPOUND_STRING("SET"),
@@ -326,6 +332,10 @@ static const u8 *const sDesc_FastIntro[] = {
 static const u8 *const sDesc_FastBattles[] = {
     COMPOUND_STRING("Skips all delays in battles, which\nmakes them faster."),
     COMPOUND_STRING("Manual delay skipping. You can\npress A or B to skip delays."),
+};
+static const u8 *const sDesc_AutoBattles[] = {
+    COMPOUND_STRING("You choose the actions in\nTrainer battles."),
+    COMPOUND_STRING("An AI plays your side in\nTrainer battles."),
 };
 static const u8 *const sDesc_NewBackgrounds[] = {
     COMPOUND_STRING("Original battle terrain backgrounds."),
@@ -463,6 +473,12 @@ static const struct OptionMenuItem sTabItems_Battle[] = {
         .descriptions = sDesc_FastBattles,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
+    },
+    [ITEM_BATTLE_AUTO_BATTLES] = {
+        .name         = COMPOUND_STRING("AUTO BATTLES"),
+        .descriptions = sDesc_AutoBattles,
+        .numChoices   = 2,
+        .choiceNames  = sChoices_OffOn,
     },
     [ITEM_BATTLE_NEW_BACKGROUNDS] = {
         .name         = COMPOUND_STRING("BATTLE TERRAIN"),
@@ -1133,6 +1149,7 @@ static void Task_Save(u8 taskId)
 
     cs->fastIntro          = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_INTRO);
     cs->fastBattle         = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_BATTLES);
+    cs->autoBattles        = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_AUTO_BATTLES);
     cs->newBackgrounds     = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_NEW_BACKGROUNDS);
     cs->newBattleUI        = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_NEW_BATTLEUI);
     cs->ballPrompt         = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_BALL_PROMPT);
@@ -1241,6 +1258,7 @@ void CB2_InitOptionMenu(void)
 
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_INTRO)      = cs->fastIntro;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_BATTLES)    = cs->fastBattle;
+        *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_AUTO_BATTLES)    = cs->autoBattles;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_NEW_BACKGROUNDS) = cs->newBackgrounds;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_NEW_BATTLEUI)    = cs->newBattleUI;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_BALL_PROMPT)     = cs->ballPrompt;

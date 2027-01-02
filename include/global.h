@@ -264,6 +264,7 @@ struct ChallengeSettings
     u8 unitSystem:1;
     u8 fastIntro:1;
     u8 fastBattle:1;
+    u8 autoBattles:1; // 0 = OFF, 1 = ON
     u8 optionStyle:1;
     u8 lrToRun:1;
     u8 ballPrompt:1;
@@ -341,7 +342,6 @@ struct ChallengeSettings
     u8 tx_Difficulty_EscapeRopeDig:1;
     u8 tx_Features_ShinyChance:4;
     u8 tx_Features_RuleEditing:1; // 0 = RECOMMENDED, 1 = UNLOCKED
-    u8 tx_Features_AutoBattles:1; // 0 = OFF, 1 = ON
 };
 
 // TCG Portable save state. Kept in SaveBlock3 alongside the HnS fields.
