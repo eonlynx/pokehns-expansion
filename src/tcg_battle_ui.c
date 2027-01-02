@@ -404,6 +404,19 @@ static s16 TcgUi_CardRaisePx(void)
     return sTcgUi.cardRaise.anim;
 }
 
+static s16 TcgUi_CardArtX(void)
+{
+    // Trainer item art is 24x24 in the top-left of its 32x32 sprite; nudge it
+    // right/down so the visible art is centered in the 32x32 slot like the
+    // 64x64 Pokemon portrait.
+    return 120 + (sTcgUi.artFrontPic ? 0 : TCG_ITEM_ICON_OFFSET_X);
+}
+
+static s16 TcgUi_CardArtY(void)
+{
+    return 56 + (sTcgUi.artFrontPic ? 0 : TCG_ITEM_ICON_OFFSET_Y);
+}
+
 static u8 TcgUi_CardRaiseTiles(void)
 {
     return sTcgUi.cardRaise.up ? (TCG_UI_CARD_RAISE_PX / 8) : 0;
@@ -1785,7 +1798,6 @@ static const u8 sTcgCardTextSelected[3] = {0, 10, 2};
 static const u8 sTcgCardButtonText[3] = {7, 6, 5};
 static const u8 sTcgCardButtonSelected[3] = {7, 6, 5};
 static const u8 sTcgCardButtonDisabled[3] = {5, 9, 5};
-static const u8 sTcgCardCostTextColors[3] = {1, 3, 4};
 
 static const u8 sText_ActionPlay[] = _("Play");
 static const u8 sText_ActionAttach[] = _("Attach");
@@ -1929,7 +1941,7 @@ static void TcgUi_FinishCardSlide(void)
     sTcgUi.cardSlideVOFS = 0;
     sTcgUi.cardClosing = FALSE;
     if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
-        gSprites[sTcgUi.artSprite].y = 56 - TcgUi_CardRaisePx();
+        gSprites[sTcgUi.artSprite].y = TcgUi_CardArtY() - TcgUi_CardRaisePx();
 }
 
 static void TcgUi_TickCardSlide(void)
@@ -1948,7 +1960,7 @@ static void TcgUi_TickCardSlide(void)
 
     if (sTcgUi.cardSlideAnim < NUM_COMFY_ANIMS
      && sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
-        gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
+        gSprites[sTcgUi.artSprite].y = TcgUi_CardArtY() - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
 }
 
 static void TcgUi_BenchPatternFillMessageRect(u8 left, u8 top, u8 right, u8 bottom, u16 value)
@@ -2768,7 +2780,7 @@ static void TcgUi_TickCardRaise(void)
         return;
     }
     if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
-        gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
+        gSprites[sTcgUi.artSprite].y = TcgUi_CardArtY() - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
     TcgUi_UpdateCardFinger(TRUE);
 }
 
@@ -3280,18 +3292,9 @@ static void TcgUi_DrawCard(void)
         AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW, 5, 7, 0, 0,
             sTcgCardTextColors, TEXT_SKIP_DRAW, nameBuf);
     }
-    {
-        u8 hpBuf[20];
-        u8 *ptr = StringCopy(hpBuf, COMPOUND_STRING("HP "));
-        if (info != NULL)
-            ptr = ConvertIntToDecimalStringN(ptr, info->maxHp, STR_CONV_MODE_LEFT_ALIGN, 3);
-        else
-            ptr = StringCopy(ptr, COMPOUND_STRING("--"));
-        *ptr = EOS;
-        AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW,
-            106 - GetStringWidth(FONT_SMALL_NARROW, hpBuf, 0), 7, 0, 0,
-            sTcgCardTextColors, TEXT_SKIP_DRAW, hpBuf);
-    }
+    TcgCardView_DrawHeaderInfo(panel, info, sTcgCardTextColors);
+    if (TcgCard_IsTrainerLike(info))
+        TcgCardView_DrawTrainerDescription(panel, info, sTcgCardTextColors);
 
     // Move / Ability rows: a single move sits in the middle (reference) row;
     // two moves use the top two rows (0..1) so they stay vertically centered,
@@ -3385,8 +3388,10 @@ static void TcgUi_DrawCard(void)
         }
     }
 
-    // With no move rows the reference-style bottom strip is empty; weakness
-    // and retreat are drawn by their palette-8 windows below.
+    // Card code and Trainer kind share the bottom strip with weakness/retreat.
+    // Trainer cards have no weakness window, so their ITEM/SUPPORTER label is
+    // drawn directly on the panel there.
+    TcgCardView_DrawBottomInfo(panel, info, info != NULL ? info->cardId : 0, sTcgCardTextColors);
 
     // Place the card panel before the overlapping cost/button windows so their
     // tilemap entries are written on top of the panel tiles.
@@ -3409,11 +3414,10 @@ static void TcgUi_DrawCard(void)
     if (TcgCardView_GetRetreatCost(info) > 0)
     {
         u8 retreat = TcgCardView_GetRetreatCost(info);
-        // Right-align the retreat cost against the card's right border: a
-        // single icon sits in the right slot (x=12) so its edge matches the
-        // right icon of a two-cost row (x=4 and x=12).
+        // Left-align the retreat icons in their window so the card code sits
+        // one space to their left in both the one- and two-icon layouts.
         TcgCardView_DrawSmallCostWindow(TCG_WIN_CARD_RETREAT, ENERGY_COLORLESS, retreat,
-            (retreat >= 2) ? 4 : 12, FALSE, TRUE);
+            4, FALSE, TRUE);
     }
 
     // Action buttons on the right of the card. During the Move Info slide
@@ -3462,7 +3466,8 @@ static void TcgUi_DrawCard(void)
 
             TcgUi_DestroyArtSprite();
             sTcgUi.artFrontPic = isFront;
-            sTcgUi.artSprite = TcgCardIcon_CreateCardArtSprite(info->cardId, 120, 56, 0);
+            sTcgUi.artSprite = TcgCardIcon_CreateCardArtSprite(info->cardId,
+                TcgUi_CardArtX(), TcgUi_CardArtY(), 0);
             sTcgUi.artCardId = info->cardId;
             if (sTcgUi.artSprite < MAX_SPRITES)
             {
@@ -3472,12 +3477,12 @@ static void TcgUi_DrawCard(void)
                 // deformed, so keep the native size: 64x64 front pic for
                 // Pokémon, centered 32x32 item icon for Trainer cards.
                 gSprites[sTcgUi.artSprite].oam.priority = 0;
-                gSprites[sTcgUi.artSprite].x = 120;
-                gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
+                gSprites[sTcgUi.artSprite].x = TcgUi_CardArtX();
+                gSprites[sTcgUi.artSprite].y = TcgUi_CardArtY() - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
             }
         }
         if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
-            gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
+            gSprites[sTcgUi.artSprite].y = TcgUi_CardArtY() - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
     }
     else
     {
@@ -3585,7 +3590,7 @@ static void TcgUi_FinishCardRaiseLayout(bool8 up)
         }
     }
     if (sTcgUi.artSprite < MAX_SPRITES && gSprites[sTcgUi.artSprite].inUse)
-        gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
+        gSprites[sTcgUi.artSprite].y = TcgUi_CardArtY() - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();
     sTcgUi.cardRaise.tilemapPending = TRUE;
 }
 

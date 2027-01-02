@@ -9373,6 +9373,18 @@ static void TcgNewHand_DestroyCardArt(void)
     sTcgNewCardArtFront = FALSE;
 }
 
+static s16 TcgNewHand_CardArtX(void)
+{
+    // Item/Trainer art is 24x24 in the top-left of a 32x32 sprite. Shift the
+    // sprite so the visible art is centered in the art frame.
+    return 120 + (sTcgNewCardArtFront ? 0 : TCG_ITEM_ICON_OFFSET_X);
+}
+
+static s16 TcgNewHand_CardArtY(void)
+{
+    return 56 + (sTcgNewCardArtFront ? 0 : TCG_ITEM_ICON_OFFSET_Y);
+}
+
 static void TcgNewHand_TickFinger(void)
 {
     u8 id = sTcgHandNewFingerSprite;
@@ -9794,7 +9806,7 @@ static void TcgNewHand_VBlankUpdate(void)
 static void TcgNewHand_ApplyRaiseFrame(void)
 {
     if (sTcgNewCardArtSprite < MAX_SPRITES && gSprites[sTcgNewCardArtSprite].inUse)
-        gSprites[sTcgNewCardArtSprite].y = 56 - sTcgNewCardRaise.anim;
+        gSprites[sTcgNewCardArtSprite].y = TcgNewHand_CardArtY() - sTcgNewCardRaise.anim;
     TcgNewHand_SetCardFingerTarget(TRUE);
 }
 
@@ -9914,18 +9926,9 @@ static void TcgNewHand_DrawCard(void)
         AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW, 5, 7, 0, 0,
             textColors, TEXT_SKIP_DRAW, nameBuf);
     }
-    {
-        u8 hpBuf[20];
-        u8 *ptr = StringCopy(hpBuf, COMPOUND_STRING("HP "));
-        if (info != NULL)
-            ptr = ConvertIntToDecimalStringN(ptr, info->maxHp, STR_CONV_MODE_LEFT_ALIGN, 3);
-        else
-            ptr = StringCopy(ptr, COMPOUND_STRING("--"));
-        *ptr = EOS;
-        AddTextPrinterParameterized4(panel, FONT_SMALL_NARROW,
-            106 - GetStringWidth(FONT_SMALL_NARROW, hpBuf, 0), 7, 0, 0,
-            textColors, TEXT_SKIP_DRAW, hpBuf);
-    }
+    TcgCardView_DrawHeaderInfo(panel, info, textColors);
+    if (TcgCard_IsTrainerLike(info))
+        TcgCardView_DrawTrainerDescription(panel, info, textColors);
 
     for (i = 0; i < rowCount && i < 3; i++)
     {
@@ -10008,6 +10011,7 @@ static void TcgNewHand_DrawCard(void)
                 106 - damageWidth, textY, 0, 0, rowColors, TEXT_SKIP_DRAW, damageBuf);
     }
 
+    TcgCardView_DrawBottomInfo(panel, info, cardId, textColors);
     PutWindowTilemap(panel);
     CopyWindowToVram(panel, COPYWIN_GFX);
 
@@ -10025,7 +10029,7 @@ static void TcgNewHand_DrawCard(void)
         u8 retreat = TcgCardView_GetRetreatCost(info);
 
         TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_RETREAT,
-            ENERGY_COLORLESS, retreat, (retreat >= 2) ? 4 : 12, FALSE, TRUE);
+            ENERGY_COLORLESS, retreat, 4, FALSE, TRUE);
     }
 
     for (i = 0; i < sTcgNewCardActionCount && i < 3; i++)
@@ -10073,16 +10077,17 @@ static void TcgNewHand_DrawCard(void)
         {
             TcgNewHand_DestroyCardArt();
             sTcgNewCardArtFront = !TcgCard_IsTrainerLike(info);
-            sTcgNewCardArtSprite = TcgCardIcon_CreateCardArtSprite(cardId, 120, 56, 0);
+            sTcgNewCardArtSprite = TcgCardIcon_CreateCardArtSprite(cardId,
+                TcgNewHand_CardArtX(), TcgNewHand_CardArtY(), 0);
             sTcgNewCardArtId = cardId;
             if (sTcgNewCardArtSprite < MAX_SPRITES)
             {
                 gSprites[sTcgNewCardArtSprite].oam.priority = 0;
-                gSprites[sTcgNewCardArtSprite].x = 120;
+                gSprites[sTcgNewCardArtSprite].x = TcgNewHand_CardArtX();
             }
         }
         if (sTcgNewCardArtSprite < MAX_SPRITES && gSprites[sTcgNewCardArtSprite].inUse)
-            gSprites[sTcgNewCardArtSprite].y = 56 - sTcgNewCardRaise.anim;
+            gSprites[sTcgNewCardArtSprite].y = TcgNewHand_CardArtY() - sTcgNewCardRaise.anim;
     }
 }
 

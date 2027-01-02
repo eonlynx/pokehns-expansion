@@ -45,6 +45,9 @@ static const u16 sTcgCardBodyColors[NUM_ENERGY_TYPES] =
 static const u8 sTcgCardCostTextColors[3] = {1, 3, 4};
 static const u8 sTextWeakPlus20[] = _("+20");
 static const u8 sEmptyDesc[] = _("");
+static const u8 sTextCardTrainer[] = _("TRAINER");
+static const u8 sTextCardSupporter[] = _("SUPPORTER");
+static const u8 sTextCardItem[] = _("ITEM");
 
 void TcgCardView_Init(struct TcgCardView *view, u16 cardId, u8 variant)
 {
@@ -218,6 +221,82 @@ void TcgCardView_LoadPalettesForInfo(const struct TcgCardInfo *info)
 void TcgCardView_LoadPalette(u16 cardId)
 {
     TcgCardView_LoadPalettesForInfo(GetTcgCardInfo(cardId));
+}
+
+void TcgCardView_DrawHeaderInfo(u32 winId, const struct TcgCardInfo *info, const u8 *colors)
+{
+    u8 buf[20];
+    u8 *ptr;
+
+    if (TcgCard_IsTrainerLike(info))
+    {
+        StringCopy(buf, sTextCardTrainer);
+    }
+    else
+    {
+        ptr = StringCopy(buf, COMPOUND_STRING("HP "));
+        if (info != NULL)
+            ptr = ConvertIntToDecimalStringN(ptr, info->maxHp, STR_CONV_MODE_LEFT_ALIGN, 3);
+        else
+            ptr = StringCopy(ptr, COMPOUND_STRING("--"));
+        *ptr = EOS;
+    }
+    AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW,
+        106 - GetStringWidth(FONT_SMALL_NARROW, buf, 0), 7, 0, 0,
+        colors, TEXT_SKIP_DRAW, buf);
+}
+
+void TcgCardView_DrawTrainerDescription(u32 winId, const struct TcgCardInfo *info, const u8 *colors)
+{
+    u8 desc[TCG_CARD_DESC_BUFFER_SIZE];
+    u8 lines = 1;
+    u32 i;
+    s16 y;
+
+    if (!TcgCard_IsTrainerLike(info))
+        return;
+    if (TcgCard_GetDescriptionText(info, desc, sizeof(desc), FONT_SMALL_NARROW, 100) == NULL)
+        return;
+    for (i = 0; desc[i] != EOS; i++)
+    {
+        if (desc[i] == CHAR_NEWLINE)
+            lines++;
+    }
+    if (lines > 3)
+        lines = 3;
+    // Center the 8 px-tall description lines in the attack area between the
+    // art frame and the bottom weakness/retreat strip.
+    y = 81 + (36 - lines * 8) / 2;
+    AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 6, y, 0, 0,
+        colors, TEXT_SKIP_DRAW, desc);
+}
+
+void TcgCardView_DrawBottomInfo(u32 winId, const struct TcgCardInfo *info, u16 cardId, const u8 *colors)
+{
+    u8 code[16];
+    s16 rightX = 106;
+    // Small energy icons sit 4 px into the bottom window (screen y 132..139),
+    // which is panel-local y 124; align the 8 px label with them.
+    const s16 y = 124;
+
+    TcgFormatCardCode(cardId, code);
+    if (TcgCard_IsTrainerLike(info))
+    {
+        const u8 *kind = (info != NULL && info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
+            ? sTextCardSupporter : sTextCardItem;
+
+        AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 6, y, 0, 0,
+            colors, TEXT_SKIP_DRAW, kind);
+    }
+    else if (TcgCardView_GetRetreatCost(info) > 0)
+    {
+        // Leave the retreat window's body and left padding clear: the code
+        // ends at x=88 and the icons start 4 px into the window.
+        rightX = 88;
+    }
+    AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW,
+        rightX - GetStringWidth(FONT_SMALL_NARROW, code, 0), y, 0, 0,
+        colors, TEXT_SKIP_DRAW, code);
 }
 
 static void TcgCardView_CopyNameRange(u8 *dst, const u8 *src, u32 start, u32 end)

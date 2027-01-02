@@ -3359,7 +3359,9 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "static EWRAM_DATA struct TcgCardRaiseState sTcgNewCardRaise;") != NULL
            && strstr(party, "TcgNewHand_ShowMoveInfo();\n        }\n        gMain.state++;") != NULL
            && strstr(party, "if (sTcgNewCardMoveInfo)\n            TcgNewHand_CloseMoveInfo();\n        else\n            TcgNewHand_StartCardRaise(TRUE);") != NULL
-           && strstr(party, "gSprites[sTcgNewCardArtSprite].y = 56 - sTcgNewCardRaise.anim;") != NULL
+           && strstr(party, "gSprites[sTcgNewCardArtSprite].y = TcgNewHand_CardArtY() - sTcgNewCardRaise.anim;") != NULL
+           && strstr(party, "return 120 + (sTcgNewCardArtFront ? 0 : TCG_ITEM_ICON_OFFSET_X);") != NULL
+           && strstr(party, "return 56 + (sTcgNewCardArtFront ? 0 : TCG_ITEM_ICON_OFFSET_Y);") != NULL
            && strstr(party, "gWindows[winId].window.tilemapTop = 7 + 2 * i - raiseTiles;") != NULL
            && strstr(party, "TcgCardRaise_Begin(&sTcgNewCardRaise, up);\n    // Rising from the normal card layout needs the raised tilemap; lowering\n    // already has the raised card tiles in place and only scrolls them back.\n    if (up)\n        TcgNewHand_DrawCard();") != NULL
            && strstr(party, "if (TcgCardRaise_Tick(&sTcgNewCardRaise))") != NULL
@@ -9648,7 +9650,9 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "sTcgUi.cardSlideVOFS = ReadComfyAnimValueSmooth(&gComfyAnims[sTcgUi.cardSlideAnim]);") != NULL
        && strstr(ui, "s16 TcgBattleUi_GetCardSlideVOFS(void)") != NULL
        && strstr(ui, "return TcgCardRaise_ResolveVOFS(&sTcgUi.cardRaise, sTcgUi.cardSlideVOFS);") != NULL
-       && strstr(ui, "gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();") != NULL
+       && strstr(ui, "gSprites[sTcgUi.artSprite].y = TcgUi_CardArtY() - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();") != NULL
+       && strstr(ui, "return 120 + (sTcgUi.artFrontPic ? 0 : TCG_ITEM_ICON_OFFSET_X);") != NULL
+       && strstr(ui, "return 56 + (sTcgUi.artFrontPic ? 0 : TCG_ITEM_ICON_OFFSET_Y);") != NULL
        && strstr(ui, "if (sTcgUi.cardOpen)\n        sprite->y -= sTcgUi.cardSlideVOFS;") == NULL
        && strstr(ui, "sprite->y = y - ((sTcgUi.cardOpen) ? sTcgUi.cardSlideVOFS : 0);") == NULL
        && strstr(ui, "if (side != B_SIDE_PLAYER)\n        TcgUi_UpdateCardFinger(TRUE);") != NULL
@@ -9738,19 +9742,29 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(cardView, "void TcgCardView_DrawCostWindow") != NULL
        && strstr(cardView, "void TcgCardView_DrawSmallCostWindow") != NULL
        && strstr(ui, "TcgUi_ScaleArtSprite") == NULL
-       && strstr(ui, "gSprites[sTcgUi.artSprite].x = 120;\n                gSprites[sTcgUi.artSprite].y = 56 - sTcgUi.cardSlideVOFS - TcgUi_CardRaisePx();") != NULL
+       && strstr(ui, "gSprites[sTcgUi.artSprite].x = TcgUi_CardArtX();") != NULL
        && strstr(ui, "static void TcgUi_DrawCardArtWindow(u32 panel)") != NULL
-       && strstr(ui, "TcgCardIcon_CreateCardArtSprite(info->cardId, 120, 56, 0)") != NULL
+       && strstr(ui, "TcgCardIcon_CreateCardArtSprite(info->cardId,\n                TcgUi_CardArtX(), TcgUi_CardArtY(), 0)") != NULL
        && strstr(tcgCardIcons, "u8 TcgCardIcon_CreateCardArtSprite(u16 cardId, s16 x, s16 y, u8 priority)") != NULL
        && strstr(tcgCardIcons, "picBuffer = Alloc(0x1000);") != NULL
        && strstr(tcgCardIcons, "// Card view shows a single large icon, so use the item's exact palette") != NULL
        && strstr(tcgCardIcons, "pal.data = itemPal;\n            pal.tag = TAG_TCG_CARD_ART_PAL;") != NULL
        && strstr(tcgCardIcons, "if (tag == TAG_TCG_CARD_ART_PAL)\n            FreeSpritePaletteByTag(TAG_TCG_CARD_ART_PAL);") != NULL
        && strstr(ui, "TcgCardView_DrawCostWindow") != NULL
-       && strstr(ui, "106 - GetStringWidth(FONT_SMALL_NARROW, hpBuf, 0), 7, 0, 0,") != NULL
+       && strstr(ui, "TcgCardView_DrawHeaderInfo(panel, info, sTcgCardTextColors);") != NULL
+       && strstr(ui, "TcgCardView_DrawTrainerDescription(panel, info, sTcgCardTextColors);") != NULL
+       && strstr(ui, "TcgCardView_DrawBottomInfo(panel, info, info != NULL ? info->cardId : 0, sTcgCardTextColors);") != NULL
+       && strstr(cardView, "TcgCardView_DrawHeaderInfo(u32 winId, const struct TcgCardInfo *info, const u8 *colors)") != NULL
+       && strstr(cardView, "static const u8 sTextCardTrainer[] = _(\"TRAINER\");") != NULL
+       && strstr(cardView, "static const u8 sTextCardSupporter[] = _(\"SUPPORTER\");") != NULL
+       && strstr(cardView, "static const u8 sTextCardItem[] = _(\"ITEM\");") != NULL
+       && strstr(cardView, "void TcgCardView_DrawTrainerDescription(u32 winId, const struct TcgCardInfo *info, const u8 *colors)") != NULL
+       && strstr(cardView, "TcgCard_GetDescriptionText(info, desc, sizeof(desc), FONT_SMALL_NARROW, 100)") != NULL
+       && strstr(cardView, "rightX = 88;") != NULL
+       && strstr(cardView, "TcgFormatCardCode(cardId, code);") != NULL
        && strstr(ui, "s16 textY = TcgCardView_GetRowTextY(rowCount, i);") != NULL
        && strstr(cardView, "AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 15, 0, 0, 0,\n            sTcgCardCostTextColors, TEXT_SKIP_DRAW, sTextWeakPlus20);") != NULL
-       && strstr(ui, "(retreat >= 2) ? 4 : 12, FALSE, TRUE);") != NULL
+       && strstr(ui, "TcgCardView_DrawSmallCostWindow(TCG_WIN_CARD_RETREAT, ENERGY_COLORLESS, retreat,\n            4, FALSE, TRUE);") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapLeft = 8;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].width = 14;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].height = 17;") != NULL
