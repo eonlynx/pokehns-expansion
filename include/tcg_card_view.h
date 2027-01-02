@@ -104,5 +104,6 @@ void TcgCardView_DrawSmallCostWindow(u32 winId, u8 energyType, u8 count, s16 x,
 void TcgCardView_DrawHeaderInfo(u32 winId, const struct TcgCardInfo *info, const u8 *colors);
 void TcgCardView_DrawTrainerDescription(u32 winId, const struct TcgCardInfo *info, const u8 *colors);
 void TcgCardView_DrawBottomInfo(u32 winId, const struct TcgCardInfo *info, u16 cardId, const u8 *colors);
+void TcgCardView_DrawRetreatWindow(u32 winId, u8 retreat, u16 cardId);
 
 #endif // GUARD_TCG_CARD_VIEW_H

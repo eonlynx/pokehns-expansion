@@ -254,22 +254,20 @@ void TcgCardView_DrawTrainerDescription(u32 winId, const struct TcgCardInfo *inf
         return;
     if (TcgCard_GetDescriptionText(info, desc, sizeof(desc), FONT_SMALL_NARROW, 100) == NULL)
         return;
-    // Start at the same top row as the first attack slot instead of centering
-    // shorter descriptions lower in the attack area.
-    AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 6, 81, 0, 0,
+    // Match the first attack row's screen top (panel starts at y=8; the small
+    // narrow glyphs add 4 px, so local y=80 lands on screen y=92).
+    AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 6, 80, 0, 0,
         colors, TEXT_SKIP_DRAW, desc);
 }
 
 void TcgCardView_DrawBottomInfo(u32 winId, const struct TcgCardInfo *info, u16 cardId, const u8 *colors)
 {
     u8 code[16];
-    s16 rightX = 106;
     // Small energy icons/weakness +20 render at screen y 132..139. The small
     // narrow glyphs have a 4 px top offset inside the panel (which starts at
     // screen y 8), so panel-local y 120 lands their pixels on the same row.
     const s16 y = 120;
 
-    TcgFormatCardCode(cardId, code);
     if (TcgCard_IsTrainerLike(info))
     {
         const u8 *kind = (info != NULL && info->cardType == CARD_TYPE_TRAINER_SUPPORTER)
@@ -280,14 +278,57 @@ void TcgCardView_DrawBottomInfo(u32 winId, const struct TcgCardInfo *info, u16 c
     }
     else if (TcgCardView_GetRetreatCost(info) > 0)
     {
-        // Leave the retreat window's body and left padding clear: the code
-        // ends at x=88, before either the two-icon layout (x=4) or the
-        // right-aligned single icon (x=12) inside the window.
-        rightX = 88;
+        // The wider retreat window owns the card code too so it can sit right
+        // next to the one- or two-icon cost layout.
+        return;
     }
+    TcgFormatCardCode(cardId, code);
     AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW,
-        rightX - GetStringWidth(FONT_SMALL_NARROW, code, 0), y, 0, 0,
+        106 - GetStringWidth(FONT_SMALL_NARROW, code, 0), y, 0, 0,
         colors, TEXT_SKIP_DRAW, code);
+}
+
+void TcgCardView_DrawRetreatWindow(u32 winId, u8 retreat, u16 cardId)
+{
+    struct TcgAttackCost cost;
+    struct TcgEnergyCostLayout layout;
+    const u8 colors[3] = {1, 3, 4};
+    u8 code[16];
+    s16 codeRight = (retreat >= 2) ? 24 : 32;
+
+    FillWindowPixelBuffer(winId, PIXEL_FILL(1));
+    // 48 px-wide window covering the bottom-right corner of the card: normal
+    // right border rows 0..12, then the rounded bottom-right corner rows 13..15.
+    FillWindowPixelRect(winId, PIXEL_FILL(3), 47, 0, 1, 13);
+    FillWindowPixelRect(winId, PIXEL_FILL(4), 46, 0, 1, 13);
+    FillWindowPixelRect(winId, PIXEL_FILL(4), 45, 13, 2, 1);
+    FillWindowPixelRect(winId, PIXEL_FILL(3), 47, 13, 1, 1);
+    FillWindowPixelRect(winId, PIXEL_FILL(4), 0, 14, 46, 1);
+    FillWindowPixelRect(winId, PIXEL_FILL(3), 46, 14, 2, 1);
+    FillWindowPixelRect(winId, PIXEL_FILL(3), 0, 15, 47, 1);
+    FillWindowPixelRect(winId, PIXEL_FILL(0), 47, 15, 1, 1);
+
+    memset(&cost, 0, sizeof(cost));
+    cost.energyCount[ENERGY_COLORLESS] = 1;
+    if (TcgEnergyCost_BuildLayoutWithSize(&cost, FONT_SMALL, 32, TRUE, &layout))
+    {
+        if (retreat >= 2)
+        {
+            TcgEnergyCost_DrawToWindow(winId, &layout, 28, 0, colors);
+            TcgEnergyCost_DrawToWindow(winId, &layout, 36, 0, colors);
+        }
+        else
+        {
+            TcgEnergyCost_DrawToWindow(winId, &layout, 36, 0, colors);
+        }
+    }
+
+    TcgFormatCardCode(cardId, code);
+    AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW,
+        codeRight - GetStringWidth(FONT_SMALL_NARROW, code, 0), 0, 0, 0,
+        colors, TEXT_SKIP_DRAW, code);
+    PutWindowTilemap(winId);
+    CopyWindowToVram(winId, COPYWIN_GFX);
 }
 
 static void TcgCardView_CopyNameRange(u8 *dst, const u8 *src, u32 start, u32 end)

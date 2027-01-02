@@ -3314,7 +3314,7 @@ static void TestTcgPhase4BPartyHandInHost(void)
     {
         Check(strstr(partyData, "static const struct WindowTemplate sTcgNewHandWindowTemplates[] =") != NULL
            && strstr(partyData, "static const struct WindowTemplate sTcgHandCancelButtonWindowTemplate =") != NULL
-           && strstr(partyData, ".baseBlock = 0x378") != NULL
+           && strstr(partyData, ".baseBlock = 0x37e") != NULL
            && strstr(partyData, "sTcgHandPartyMenuWindowTemplate") == NULL
            && strstr(partyData, "sTcgHandConfirmButtonWindowTemplate") == NULL
            && strstr(partyData, "sTcgHandDefaultMsgWindowTemplate") == NULL
@@ -3340,7 +3340,7 @@ static void TestTcgPhase4BPartyHandInHost(void)
         Check(strstr(party, "[5] = RGB(28, 27, 31),") != NULL
            && strstr(party, "[3] = RGB(27, 26, 27),") != NULL
            && strstr(party, "TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_WEAK,") != NULL
-           && strstr(party, "TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_RETREAT,") != NULL
+           && strstr(party, "TcgCardView_DrawRetreatWindow(TCG_NEW_HAND_WIN_RETREAT,") != NULL
            && strstr(cardView, "static const u8 sTextWeakPlus20[] = _(\"+20\");") != NULL
            && strstr(cardView, "void TcgCardView_DrawSmallCostWindow(u32 winId, u8 energyType, u8 count, s16 x,") != NULL
            && strstr(cardView, "TcgCardView_DrawCostWindow(TCG_NEW_HAND_WIN_COST1 + slot, &rows[i]);") == NULL
@@ -3398,7 +3398,7 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "TcgNewHand_SetFingerTarget(sTcgHandNewFingerTX, sTcgHandNewFingerTY, TRUE);") != NULL
            && strstr(party, "if (*y < 20)") == NULL
            && strstr(party, "#define TCG_NEW_HAND_OBJ_FRAME_PRIO 2") != NULL
-           && strstr(partyData, ".width = 30, .height = 3, .paletteNum = 4, .baseBlock = 0x378,") != NULL
+           && strstr(partyData, ".width = 30, .height = 3, .paletteNum = 4, .baseBlock = 0x37e,") != NULL
            && strstr(party, "gWindows[win].window.height = 3;") != NULL,
               "HAND clears every card window on close, dims the hand view behind the card, glides the finger into the card and snaps it to the first slot initially");
         Check(strstr(party, "sTcgHandNewView") == NULL
@@ -9763,12 +9763,14 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(cardView, "static const u8 sTextCardItem[] = _(\"ITEM\");") != NULL
        && strstr(cardView, "void TcgCardView_DrawTrainerDescription(u32 winId, const struct TcgCardInfo *info, const u8 *colors)") != NULL
        && strstr(cardView, "TcgCard_GetDescriptionText(info, desc, sizeof(desc), FONT_SMALL_NARROW, 100)") != NULL
-       && strstr(cardView, "rightX = 88;") != NULL
+       && strstr(cardView, "// The wider retreat window owns the card code too so it can sit right") != NULL
        && strstr(cardView, "TcgFormatCardCode(cardId, code);") != NULL
        && strstr(ui, "s16 textY = TcgCardView_GetRowTextY(rowCount, i);") != NULL
        && strstr(cardView, "AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 15, 0, 0, 0,\n            sTcgCardCostTextColors, TEXT_SKIP_DRAW, sTextWeakPlus20);") != NULL
-       && strstr(ui, "TcgCardView_DrawSmallCostWindow(TCG_WIN_CARD_RETREAT, ENERGY_COLORLESS, retreat,\n            (retreat >= 2) ? 4 : 12, FALSE, TRUE);") != NULL
-       && strstr(party, "TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_RETREAT,\n            ENERGY_COLORLESS, retreat, (retreat >= 2) ? 4 : 12, FALSE, TRUE);") != NULL
+       && strstr(ui, "TcgCardView_DrawRetreatWindow(TCG_WIN_CARD_RETREAT,\n            TcgCardView_GetRetreatCost(info), info->cardId);") != NULL
+       && strstr(party, "TcgCardView_DrawRetreatWindow(TCG_NEW_HAND_WIN_RETREAT,\n            TcgCardView_GetRetreatCost(info), cardId);") != NULL
+       && strstr(cardView, "void TcgCardView_DrawRetreatWindow(u32 winId, u8 retreat, u16 cardId)") != NULL
+       && strstr(cardView, "s16 codeRight = (retreat >= 2) ? 24 : 32;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapLeft = 8;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].width = 14;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].height = 17;") != NULL

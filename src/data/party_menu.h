@@ -213,29 +213,29 @@ static const struct WindowTemplate sTcgNewHandWindowTemplates[] =
         .bg = 0, .tilemapLeft = 8, .tilemapTop = 16,
         .width = 4, .height = 2, .paletteNum = 8, .baseBlock = 0x31e,
     },
-    { // Retreat
-        .bg = 0, .tilemapLeft = 19, .tilemapTop = 16,
-        .width = 3, .height = 2, .paletteNum = 8, .baseBlock = 0x326,
+    { // Retreat cost + card code (48x16 px at screen x=128)
+        .bg = 0, .tilemapLeft = 16, .tilemapTop = 16,
+        .width = 6, .height = 2, .paletteNum = 8, .baseBlock = 0x326,
     },
     { // Action button 1
         .bg = 0, .tilemapLeft = 23, .tilemapTop = 7,
-        .width = 6, .height = 2, .paletteNum = 10, .baseBlock = 0x32c,
+        .width = 6, .height = 2, .paletteNum = 10, .baseBlock = 0x332,
     },
     { // Action button 2
         .bg = 0, .tilemapLeft = 23, .tilemapTop = 9,
-        .width = 6, .height = 2, .paletteNum = 10, .baseBlock = 0x338,
+        .width = 6, .height = 2, .paletteNum = 10, .baseBlock = 0x33e,
     },
     { // Action button 3
         .bg = 0, .tilemapLeft = 23, .tilemapTop = 11,
-        .width = 6, .height = 2, .paletteNum = 10, .baseBlock = 0x344,
+        .width = 6, .height = 2, .paletteNum = 10, .baseBlock = 0x34a,
     },
     { // Key hints
         .bg = 0, .tilemapLeft = 0, .tilemapTop = 13,
-        .width = 8, .height = 5, .paletteNum = 10, .baseBlock = 0x350,
+        .width = 8, .height = 5, .paletteNum = 10, .baseBlock = 0x356,
     },
     { // Bottom message / Move Info strip (3 rows allocated for Move Info)
         .bg = 0, .tilemapLeft = 0, .tilemapTop = 18,
-        .width = 30, .height = 3, .paletteNum = 4, .baseBlock = 0x378,
+        .width = 30, .height = 3, .paletteNum = 4, .baseBlock = 0x37e,
     },
     DUMMY_WIN_TEMPLATE
 };

@@ -10025,12 +10025,8 @@ static void TcgNewHand_DrawCard(void)
         TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_WEAK,
             info->weaknessType, 1, 6, TRUE, FALSE);
     if (TcgCardView_GetRetreatCost(info) > 0)
-    {
-        u8 retreat = TcgCardView_GetRetreatCost(info);
-
-        TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_RETREAT,
-            ENERGY_COLORLESS, retreat, (retreat >= 2) ? 4 : 12, FALSE, TRUE);
-    }
+        TcgCardView_DrawRetreatWindow(TCG_NEW_HAND_WIN_RETREAT,
+            TcgCardView_GetRetreatCost(info), cardId);
 
     for (i = 0; i < sTcgNewCardActionCount && i < 3; i++)
     {

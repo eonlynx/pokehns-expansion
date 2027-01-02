@@ -1283,9 +1283,9 @@ void BattleInitBgsAndWindows(void)
         tcgTemplates[B_WIN_MOVE_TYPE].baseBlock = 0x0290;
 
         tcgTemplates[B_WIN_VS_OPPONENT].bg = 0;
-        tcgTemplates[B_WIN_VS_OPPONENT].tilemapLeft = 19;
+        tcgTemplates[B_WIN_VS_OPPONENT].tilemapLeft = 16;
         tcgTemplates[B_WIN_VS_OPPONENT].tilemapTop = 16;
-        tcgTemplates[B_WIN_VS_OPPONENT].width = 3;
+        tcgTemplates[B_WIN_VS_OPPONENT].width = 6;
         tcgTemplates[B_WIN_VS_OPPONENT].height = 2;
         tcgTemplates[B_WIN_VS_OPPONENT].paletteNum = TCG_ENERGY_ICON_PALETTE_BATTLE;
         tcgTemplates[B_WIN_VS_OPPONENT].baseBlock = 0x02a0;

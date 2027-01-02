@@ -3412,14 +3412,8 @@ static void TcgUi_DrawCard(void)
     if (TcgCardView_HasWeakness(info))
         TcgCardView_DrawSmallCostWindow(TCG_WIN_CARD_WEAK, info->weaknessType, 1, 6, TRUE, FALSE);
     if (TcgCardView_GetRetreatCost(info) > 0)
-    {
-        u8 retreat = TcgCardView_GetRetreatCost(info);
-        // Two icons fill the retreat window; a single icon stays right-aligned
-        // against the card border even though it leaves extra space after the
-        // card code.
-        TcgCardView_DrawSmallCostWindow(TCG_WIN_CARD_RETREAT, ENERGY_COLORLESS, retreat,
-            (retreat >= 2) ? 4 : 12, FALSE, TRUE);
-    }
+        TcgCardView_DrawRetreatWindow(TCG_WIN_CARD_RETREAT,
+            TcgCardView_GetRetreatCost(info), info->cardId);
 
     // Action buttons on the right of the card. During the Move Info slide
     // they are hidden from BG0 and shown as fixed-position snapshots instead
