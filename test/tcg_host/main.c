@@ -9332,6 +9332,8 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
                && strstr(playerSrc, "TcgAutoBattle_ChooseMove(battler);") != NULL
                && strstr(playerSrc, "TcgAI_FindEvolution(B_SIDE_PLAYER") != NULL
                && strstr(playerSrc, "TcgAI_FindTrainerCard(B_SIDE_PLAYER)") != NULL
+               && strstr(playerSrc, "u8 autoSlot = TcgAutoBattle_PickPromotionSlot();") != NULL
+               && strstr(playerSrc, "if (TcgAnim_IsBusy() || TcgTableAnimationActive(0) || !IsBattleAnimScriptIdle())\n            return;") != NULL
                && aiMainSrc != NULL
                && strstr(aiMainSrc, "bool32 autoClassic = ChallengeMenu_IsAutoBattleActive() && !(gBattleTypeFlags & BATTLE_TYPE_TCG);") != NULL
                && strstr(aiMainSrc, "else if (autoClassic)") != NULL

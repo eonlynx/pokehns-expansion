@@ -71,8 +71,11 @@
     sus propias APIs sin abrir mano ni selectores. Los mensajes de batalla
     avanzan automáticamente sin pulsar A, igual que en recorded battles: en
     clásico mediante `gTextFlags.autoScroll` y en TCG forzando auto-avance en
-    los mensajes (incluidos los manuales). Las batallas salvajes siguen siendo
-    manuales.
+    los mensajes (incluidos los manuales). En TCG la promoción tras un KO
+    también es automática (también desde `TcgPlayer_StartFaintPromotionSelection`)
+    y el driver espera a que terminen animaciones/mensajes antes de continuar
+    para no solapar animaciones sobre el sprite del Activo. Las batallas
+    salvajes siguen siendo manuales.
   - `RULE EDITING` (`tx_Features_RuleEditing`, por defecto `RECOMMENDED`)
     aparece en la pestaña `FEATURES` de ambos modos: en `RECOMMENDED` se
     mantienen los bloqueos de mitad de partida y la fila se oculta dentro de

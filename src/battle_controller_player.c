@@ -155,6 +155,7 @@ static const u8 sTcgEnergyNames[NUM_ENERGY_TYPES][12] = {
 static void Task_HandleFieldSelection(enum BattlerId battler);
 static void Task_TcgPlayerRetreatPresentation(u8 taskId);
 static bool8 TcgPlayer_TryUsePower(enum BattlerId battler, u8 slot);
+static u8 TcgAutoBattle_PickPromotionSlot(void);
 #define TCG_POWER_PICKER_MAX 20
 static EWRAM_DATA u16 sTcgPowerPickerCards[TCG_POWER_PICKER_MAX];
 static const u8 sText_Free[] = _("FREE");
@@ -2668,6 +2669,20 @@ bool8 TcgPlayer_StartFaintPromotionSelection(void)
 
     if (sTcgFieldSelectAction == TCG_FIELD_ACTION_PROMOTE_ACTIVE)
         return TRUE;
+
+    if (ChallengeMenu_IsAutoBattleActive())
+    {
+        u8 autoSlot = TcgAutoBattle_PickPromotionSlot();
+
+        if (autoSlot != 0xFF)
+        {
+            gTcgBattleState.selectedFieldSide = B_SIDE_PLAYER;
+            gTcgBattleState.selectedFieldSlot = autoSlot;
+            sTcgFieldSelectAction = TCG_FIELD_ACTION_PROMOTE_ACTIVE;
+            TcgPlayer_CommitPromotion(battler);
+            return TRUE;
+        }
+    }
 
     slot = TcgPlayer_FindFirstLivingBench();
     TCG_LOG("[TCG-PROMO] open pending=%d action=%d slot=%d outcome=%d",
@@ -6350,6 +6365,8 @@ static void TcgPlayerHandleChooseAction(enum BattlerId battler)
     if (ChallengeMenu_IsAutoBattleActive())
     {
         gBattlerControllerFuncs[battler] = PlayerHandleChooseAction;
+        if (TcgAnim_IsBusy() || TcgTableAnimationActive(0) || !IsBattleAnimScriptIdle())
+            return;
         TcgAutoBattle_RunTurnStep(battler);
         return;
     }
