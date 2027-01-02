@@ -8,6 +8,7 @@
 #include "battle_ai_switch.h"
 #include "battle_ai_main.h"
 #include "battle_controllers.h"
+#include "challenge_menu.h"
 #include "battle_factory.h"
 #include "battle_setup.h"
 #include "battle_z_move.h"
@@ -262,8 +263,17 @@ static u64 GetAiFlags(u16 trainerId, enum BattlerId battler)
 
 void BattleAI_SetupFlags(void)
 {
+    bool32 autoClassic = ChallengeMenu_IsAutoBattleActive() && !(gBattleTypeFlags & BATTLE_TYPE_TCG);
+    u64 autoPlayerFlags = AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_TRY_TO_FAINT | AI_FLAG_CHECK_VIABILITY
+                        | AI_FLAG_TRY_TO_2HKO | AI_FLAG_HP_AWARE | AI_FLAG_POWERFUL_STATUS;
+
+    if (IsDoubleBattle())
+        autoPlayerFlags |= AI_FLAG_DOUBLE_BATTLE;
+
     if (IsAiVsAiBattle())
         gAiThinkingStruct->aiFlags[B_BATTLER_0] = GetAiFlags(gPartnerTrainerId, B_BATTLER_0);
+    else if (autoClassic)
+        gAiThinkingStruct->aiFlags[B_BATTLER_0] = autoPlayerFlags;
     else
         gAiThinkingStruct->aiFlags[B_BATTLER_0] = 0; // player has no AI
 
@@ -307,6 +317,14 @@ void BattleAI_SetupFlags(void)
     else if (IsDoubleBattle() && IsAiVsAiBattle())
     {
         gAiThinkingStruct->aiFlags[B_BATTLER_2] = gAiThinkingStruct->aiFlags[B_BATTLER_0];
+    }
+    else if (autoClassic)
+    {
+        if (IsDoubleBattle())
+            gAiThinkingStruct->aiFlags[B_BATTLER_2] = gAiThinkingStruct->aiFlags[B_BATTLER_0];
+        else
+            gAiThinkingStruct->aiFlags[B_BATTLER_2] = GetAiFlags(TRAINER_BATTLE_PARAM.opponentA, B_BATTLER_1)
+                                                     | GetAiFlags(TRAINER_BATTLE_PARAM.opponentB, B_BATTLER_3);
     }
     else // Assign ai flags for player for prediction
     {

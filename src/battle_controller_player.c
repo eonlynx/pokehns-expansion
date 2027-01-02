@@ -1,5 +1,7 @@
 #include "global.h"
 #include "battle.h"
+#include "battle_ai_switch.h"
+#include "battle_ai_util.h"
 #include "battle_anim.h"
 #include "battle_arena.h"
 #include "battle_controllers.h"
@@ -61,6 +63,7 @@
 #include "tcg_battle_ui.h"
 #include "tcg_visual.h"
 #include "tcg_trainer_rules.h"
+#include "tcg_ai.h"
 #include "tcg_attack_rules.h"
 #include "tcg_energy_icons.h"
 #include "tcg_flow.h"
@@ -68,6 +71,7 @@
 #include "battle_bg.h"
 #include "battle_gfx_sfx_util.h"
 #include "battle_util2.h"
+#include "challenge_menu.h"
 
 /* ---- TCG battle player state/constants ---- */
 static bool8 TcgPlayer_HasUsefulActions(enum BattlerId battler);
@@ -112,6 +116,7 @@ static void TcgFieldSelection_RefreshCursor(u8 side, u8 slot);
 static EWRAM_DATA bool8 sPlayerInitialHandOpening = FALSE;
 void CB2_SetUpReshowBattleScreenAfterMenu2(void);
 static EWRAM_DATA bool8 sTcgMainActionMenu = FALSE;
+static EWRAM_DATA u8 sTcgAutoStep = TCG_AI_STEP_DRAW;
 static EWRAM_DATA u8 sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
 static EWRAM_DATA u16 sTcgFieldSelectCard;
 static EWRAM_DATA u8 sTcgFieldBlinkTimer;
@@ -553,8 +558,75 @@ static void Task_OpenInitialHandAfterFade(enum BattlerId battler)
     }
 }
 
+static u16 TcgAutoBattle_FindOpeningBasic(u8 *outIndex)
+{
+    u8 count = TcgHand_GetCount();
+    u8 i;
+
+    for (i = 0; i < count; i++)
+    {
+        u16 cardId = TcgHand_GetCard(i);
+        const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+
+        if (info != NULL
+         && info->cardType == CARD_TYPE_POKEMON_BASIC
+         && info->species != SPECIES_NONE
+         && cardId != CARD_MYSTERIOUS_FOSSIL
+         && cardId != CARD_CLEFAIRY_DOLL)
+        {
+            *outIndex = i;
+            return cardId;
+        }
+    }
+    for (i = 0; i < count; i++)
+    {
+        u16 cardId = TcgHand_GetCard(i);
+        const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+
+        if (info != NULL && info->cardType == CARD_TYPE_POKEMON_BASIC)
+        {
+            *outIndex = i;
+            return cardId;
+        }
+    }
+    return 0;
+}
+
+static bool8 TcgAutoBattle_OpenInitialActive(enum BattlerId battler)
+{
+    u16 cardId;
+    u8 handIndex = 0xFF;
+
+    if (gTcgBattleState.activeMonPlaced)
+        return TRUE;
+    if (!gTcgBattleState.openingTurnDrawDone)
+    {
+        gTcgBattleState.openingTurnDrawDone = TRUE;
+        DrawCardForPlayer();
+        TcgEffect_ShowDrawAuto(B_SIDE_PLAYER, 1, FALSE);
+    }
+    if (TcgMessage_IsBusy())
+        return TRUE;
+    cardId = TcgAutoBattle_FindOpeningBasic(&handIndex);
+    if (cardId == 0)
+        return FALSE;
+
+    TcgHand_RemoveAt(handIndex);
+    gTcgBattleState.pendingHandCardIndex = 0xFF;
+    gTcgBattleState.pendingFieldCard = 0;
+    gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
+    gTcgBattleState.phase = TCG_PHASE_CHOOSE_ACTIVE;
+    TcgField_PlayBasic(B_SIDE_PLAYER, cardId, 0);
+    gBattlerControllerFuncs[battler] = PlayerBufferRunCommand;
+    return TRUE;
+}
+
 void PlayerOpenInitialActiveHand(enum BattlerId battler)
 {
+    if (ChallengeMenu_IsAutoBattleActive()
+     && TcgAutoBattle_OpenInitialActive(battler))
+        return;
+
 #if defined(TCG_DEBUG_ASSERTS)
     assertf((gTcgBattleState.phase == TCG_PHASE_INTRO
           || gTcgBattleState.phase == TCG_PHASE_CHOOSE_ACTIVE)
@@ -1195,7 +1267,8 @@ static void Task_TcgTrainerActivate(u8 taskId)
             TcgBattlerVisual_Settle(B_SIDE_PLAYER);
             TcgBattlerVisual_Settle(B_SIDE_OPPONENT);
             TcgMessage_PrepareWindow(B_WIN_MSG);
-            if (TcgTrainerCards_SelectionRequired(cardId))
+            if (TcgTrainerCards_SelectionRequired(cardId)
+             && !ChallengeMenu_IsAutoBattleActive())
             {
                 data[4] = 0; // selector stage
                 data[5] = 0; // cursor
@@ -1380,15 +1453,24 @@ static void Tcg_StartTrainerCardFlow(enum BattlerId battler)
             Tcg_TrainerCannotBeUsed(battler);
             return;
         }
-
-        gTcgBattleState.pendingFieldCard = cardId;
-        gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_TRAINER_TARGET;
-        TcgFieldSelection_StartPending(battler);
+        if (!ChallengeMenu_IsAutoBattleActive())
+        {
+            gTcgBattleState.pendingFieldCard = cardId;
+            gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_TRAINER_TARGET;
+            TcgFieldSelection_StartPending(battler);
+            return;
+        }
+        gTcgBattleState.pendingFieldCard = 0;
+        gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
+        gTcgBattleState.pendingTrainerTarget = firstTarget;
     }
     else
     {
         gTcgBattleState.pendingTrainerTarget = 0;
-        gBattlerControllerFuncs[battler] = BattleControllerDummy;
+    }
+
+    gBattlerControllerFuncs[battler] = BattleControllerDummy;
+    {
         u8 task = CreateTask(Task_TcgTrainerActivate, 1);
         if (task >= NUM_TASKS || !gTasks[task].isActive || gTasks[task].func != Task_TcgTrainerActivate)
         {
@@ -1609,7 +1691,8 @@ static void Task_TcgPlayerPowerAnimation(u8 taskId)
         if (data[10] != 0)
             TcgAnim_RestoreBattleLayerForAnimation(data[4]);
         TcgField_RefreshVisuals();
-        if (TcgPower_SelectionRequired(TcgPlayer_TaskPowerId(taskId)))
+        if (TcgPower_SelectionRequired(TcgPlayer_TaskPowerId(taskId))
+         && !ChallengeMenu_IsAutoBattleActive())
         {
             data[6] = 0; // stage
             data[7] = 0; // cursor
@@ -1768,7 +1851,25 @@ static bool8 TcgPlayer_TryUsePower(enum BattlerId battler, u8 slot)
     // the slot and calls TcgPlayer_StartPowerResolution().
     if (TcgPower_NeedsFieldTarget(TcgChallenges_GetCardPowerId(info))
      && gTcgBattleState.pendingPowerTargetSlot == 0xFF)
-        return TcgPlayer_StartPowerTargetSelection(battler, slot, TcgChallenges_GetCardPowerId(info));
+    {
+        if (ChallengeMenu_IsAutoBattleActive())
+        {
+            u16 powerId = TcgChallenges_GetCardPowerId(info);
+
+            for (u8 s = 0; s < MAX_FIELD_POKEMON; s++)
+            {
+                if (TcgPower_IsValidTarget(B_SIDE_PLAYER, s, powerId))
+                {
+                    gTcgBattleState.pendingPowerTargetSlot = s;
+                    break;
+                }
+            }
+        }
+        else
+        {
+            return TcgPlayer_StartPowerTargetSelection(battler, slot, TcgChallenges_GetCardPowerId(info));
+        }
+    }
 
     return TcgPlayer_StartPowerResolution(battler, slot);
 }
@@ -4562,6 +4663,381 @@ static void Tcg_ClearPrizeCounters(void)
     gTcgBattleState.pendingOpponentAllPrizes = FALSE;
 }
 
+static u8 TcgAutoBattle_PickPromotionSlot(void)
+{
+    u8 bestSlot = 0xFF;
+    s32 bestScore = -1;
+
+    for (u8 slot = 1; slot < MAX_FIELD_POKEMON; slot++)
+    {
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][slot];
+
+        if (GetMonData(mon, MON_DATA_SPECIES) == SPECIES_NONE
+         || GetMonData(mon, MON_DATA_HP) == 0)
+            continue;
+        {
+            u16 damage = 0;
+            u8 moveSlot = GetTcgBestAffordableMove(B_SIDE_PLAYER, slot, &damage);
+            s32 score = (moveSlot != 0xFF)
+                ? 1000 + (s32)damage
+                : (s32)GetMonData(mon, MON_DATA_HP);
+
+            if (score > bestScore)
+            {
+                bestScore = score;
+                bestSlot = slot;
+            }
+        }
+    }
+    return bestSlot;
+}
+
+static void TcgAutoBattle_CloseTurnUi(enum BattlerId battler)
+{
+    TcgBattleUi_CloseCard();
+    TcgBattleUi_CloseBoard();
+    TcgBenchUi_HideActionCursor();
+    TcgBenchUi_HideSelection();
+    ActionSelectionDestroyCursorAt(gActionSelectionCursor[battler]);
+}
+
+static bool8 TcgAutoBattle_FindHandIndex(u16 cardId, u8 *outIndex)
+{
+    for (u8 i = 0; i < TcgHand_GetCount(); i++)
+    {
+        if (TcgHand_GetCard(i) == cardId)
+        {
+            *outIndex = i;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static bool8 TcgAutoBattle_TryEvolutionStep(enum BattlerId battler)
+{
+    u16 cardId;
+    u8 slot;
+    u8 handIndex;
+
+    if (!TcgAI_FindEvolution(B_SIDE_PLAYER, &cardId, &slot)
+     || !TcgAutoBattle_FindHandIndex(cardId, &handIndex))
+        return FALSE;
+
+    TcgHand_RemoveAt(handIndex);
+    if (!TcgField_Evolve(B_SIDE_PLAYER, slot, cardId))
+    {
+        TcgHand_InsertCard(cardId, handIndex);
+        return FALSE;
+    }
+    gBattlerControllerFuncs[battler] = PlayerHandleChooseAction;
+    return TRUE;
+}
+
+static bool8 TcgAutoBattle_TryBenchStep(enum BattlerId battler)
+{
+    u16 cardId;
+    u8 slot;
+    u8 handIndex;
+
+    if (!TcgAI_FindBasic(B_SIDE_PLAYER, &cardId, &slot)
+     || !TcgAutoBattle_FindHandIndex(cardId, &handIndex))
+        return FALSE;
+
+    TcgHand_RemoveAt(handIndex);
+    if (!TcgField_PlayBasic(B_SIDE_PLAYER, cardId, slot))
+    {
+        TcgHand_InsertCard(cardId, handIndex);
+        return FALSE;
+    }
+    if (slot > 0)
+        PlaySE(SE_BALL_THROW);
+    gTcgBattleState.pendingPlacedCard = cardId;
+    gTcgBattleState.pendingPlacedSlot = slot;
+    gTcgBattleState.pendingFieldCard = 0;
+    gTcgBattleState.pendingHandCardIndex = 0xFF;
+    gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
+    Tcg_ShowPendingPlacementMessage();
+    gBattlerControllerFuncs[battler] = PlayerHandleChooseAction;
+    return TRUE;
+}
+
+static bool8 TcgAutoBattle_TryPowerStep(enum BattlerId battler)
+{
+    u8 slot;
+    u16 cardId;
+
+    if (!TcgAI_TryPower(B_SIDE_PLAYER, &slot, &cardId))
+        return FALSE;
+
+    memset(gTcgBattleState.pendingPowerSelections, 0,
+           sizeof(gTcgBattleState.pendingPowerSelections));
+    gTcgBattleState.pendingPowerSelectionCount = 0;
+    gTcgBattleState.pendingPowerSourceSlot = slot;
+    gTcgBattleState.pendingPowerId = TcgChallenges_GetCardPowerId(GetTcgCardInfo(cardId));
+    gTcgBattleState.pendingPowerTargetSlot = 0xFF;
+    TcgPlayer_TryUsePower(battler, slot);
+    if (gBattlerControllerFuncs[battler] != BattleControllerDummy)
+        gBattlerControllerFuncs[battler] = PlayerHandleChooseAction;
+    return TRUE;
+}
+
+static bool8 TcgAutoBattle_TryTrainerStep(enum BattlerId battler)
+{
+    s8 trainerIndex = TcgAI_FindTrainerCard(B_SIDE_PLAYER);
+    u16 cardId;
+
+    if (trainerIndex < 0)
+        return FALSE;
+
+    cardId = TcgHand_GetCard(trainerIndex);
+    TcgHand_RemoveAt(trainerIndex);
+    gTcgBattleState.pendingTrainerCard = cardId;
+    gTcgBattleState.pendingHandCardIndex = trainerIndex;
+    gTcgBattleState.pendingTrainerTarget = 0;
+    memset(gTcgBattleState.pendingTrainerSelections, 0,
+           sizeof(gTcgBattleState.pendingTrainerSelections));
+    gTcgBattleState.pendingTrainerSelectionCount = 0;
+    gTcgBattleState.pendingFieldCard = 0;
+    gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
+
+    if (!TcgTrainerRules_CanUse(cardId, B_SIDE_PLAYER))
+    {
+        Tcg_ReturnPendingCardToHand();
+        TcgTurn_SetBusy(FALSE);
+        return FALSE;
+    }
+    Tcg_StartTrainerCardFlow(battler);
+    return TRUE;
+}
+
+static bool8 TcgAutoBattle_TryEnergyStep(enum BattlerId battler)
+{
+    u8 slot;
+
+    if (!TcgPlayer_CanAttachEnergyNow()
+     || !gTcgBattleState.energyAvailable[B_SIDE_PLAYER]
+     || (gBattleTurnCounter == 0 && gTcgBattleState.firstTurnFirstPlayer))
+        return FALSE;
+
+    slot = TcgAI_ChooseEnergySlot(B_SIDE_PLAYER);
+    TcgPlayer_AttachEnergyAction(battler, slot);
+    return TRUE;
+}
+
+static void TcgAutoBattle_StartRetreat(enum BattlerId battler, u8 slot)
+{
+    u8 cost = GetTcgPlayerRetreatCost();
+    u8 comeBack[64];
+    u8 go[64];
+    u8 taskId;
+
+    if (!TcgPlayer_BenchSlotAlive(slot)
+     || !CanPlayerRetreatThisTurn()
+     || gTcgBattleState.slotEnergyCount[B_SIDE_PLAYER][0] < cost
+     || (gBattleMons[B_BATTLER_0].status1 & (STATUS1_SLEEP | STATUS1_PARALYSIS)))
+    {
+        gBattlerControllerFuncs[battler] = PlayerHandleChooseAction;
+        return;
+    }
+
+    if (cost > 0)
+        DiscardEnergyFromSlot(B_SIDE_PLAYER, 0, cost);
+
+    TcgMessage_BuildPlayerRetreat(slot, comeBack, go);
+    StringCopy(sTcgRetreatSentOutText, go);
+    TcgBattlerVisual_HoldSwitchAfterReturn(B_SIDE_PLAYER);
+    if (!TcgForceSwitchSide(B_SIDE_PLAYER, slot))
+    {
+        TcgBattlerVisual_ReleaseSwitch(B_SIDE_PLAYER);
+        gBattlerControllerFuncs[battler] = PlayerHandleChooseAction;
+        return;
+    }
+    TcgUi_ShowMessageEx(B_WIN_MSG, comeBack, 60);
+    gTcgBattleState.retreatedThisTurn = TRUE;
+    PlaySE(SE_SELECT);
+    TcgBattleUi_HideSelectionCursor();
+    TcgBenchUi_HideSelection();
+    TcgBenchUi_HideActionCursor();
+    UpdateTcgBenchHealthboxes();
+    sTcgFieldSelectAction = TCG_FIELD_ACTION_NONE;
+    sTcgFieldSelectCard = 0;
+    sPlayerInitialFieldSelectionActive = FALSE;
+    gTcgBattleState.pendingFieldCard = 0;
+    gTcgBattleState.pendingFieldAction = TCG_FIELD_ACTION_NONE;
+    gTcgBattleState.fieldTargetBlinkState = 0;
+
+    taskId = CreateTask(Task_TcgPlayerRetreatPresentation, 1);
+    if (taskId >= NUM_TASKS
+     || !gTasks[taskId].isActive
+     || gTasks[taskId].func != Task_TcgPlayerRetreatPresentation)
+    {
+        TcgBattlerVisual_ReleaseSwitch(B_SIDE_PLAYER);
+        TcgHandleManualRetreatTriggers(B_SIDE_PLAYER, slot);
+        TcgFlow_ReturnToMainMenu(battler);
+        return;
+    }
+    gTasks[taskId].data[0] = battler;
+    gTasks[taskId].data[1] = slot;
+    gTasks[taskId].data[2] = 0;
+    gBattlerControllerFuncs[battler] = BattleControllerDummy;
+    TcgPlayerFlow_BeginWatch(TCG_FLOW_WAIT_RETREAT, battler, TCG_FLOW_STAGE_MESSAGE);
+}
+
+static bool8 TcgAutoBattle_TryRetreatStep(enum BattlerId battler)
+{
+    s8 slot = TcgAI_ChooseRetreatSlot(B_SIDE_PLAYER);
+
+    if (slot < 0)
+        return FALSE;
+    TcgAutoBattle_StartRetreat(battler, (u8)slot);
+    return TRUE;
+}
+
+static void TcgAutoBattle_RunTurnStep(enum BattlerId battler)
+{
+    TcgPlayerFlow_EndWatch();
+    while (sTcgAutoStep < TCG_AI_STEP_COUNT)
+    {
+        u8 step = sTcgAutoStep;
+
+        sTcgAutoStep++;
+        switch (step)
+        {
+        case TCG_AI_STEP_DRAW:
+            break;
+        case TCG_AI_STEP_EVOLVE:
+            if (TcgAutoBattle_TryEvolutionStep(battler))
+                return;
+            break;
+        case TCG_AI_STEP_BENCH:
+            if (TcgAutoBattle_TryBenchStep(battler))
+                return;
+            break;
+        case TCG_AI_STEP_POWER:
+            if (TcgAutoBattle_TryPowerStep(battler))
+                return;
+            break;
+        case TCG_AI_STEP_TRAINERS_PRE:
+            if (TcgAutoBattle_TryTrainerStep(battler))
+                return;
+            break;
+        case TCG_AI_STEP_ENERGY:
+            if (TcgAutoBattle_TryEnergyStep(battler))
+                return;
+            break;
+        case TCG_AI_STEP_RETREAT:
+            if (TcgAutoBattle_TryRetreatStep(battler))
+                return;
+            break;
+        case TCG_AI_STEP_TRAINERS_POST:
+            if (TcgAutoBattle_TryTrainerStep(battler))
+                return;
+            break;
+        case TCG_AI_STEP_ATTACK_OR_END:
+            TcgAutoBattle_CloseTurnUi(battler);
+            if (TcgAI_FindAttackSlot(B_SIDE_PLAYER, NULL) != 0xFF)
+            {
+                BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_USE_MOVE, 0);
+                BtlController_Complete(battler);
+            }
+            else
+            {
+                TcgPlayer_EndTurn(battler);
+            }
+            return;
+        default:
+            break;
+        }
+    }
+}
+
+static void TcgAutoBattle_ChooseMove(enum BattlerId battler)
+{
+    struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
+    u16 damage = 0;
+    u8 moveSlot = TcgAI_FindAttackSlot(B_SIDE_PLAYER, &damage);
+    enum Move selectedMove;
+    u16 activeCardId;
+    const struct TcgCardInfo *activeCardInfo;
+    const struct TcgCardInfo *cardInfo;
+    u16 tcgEffect = 0;
+    u16 tcgDamage = 0;
+
+    if (moveSlot >= MAX_MON_MOVES || moveInfo->moves[moveSlot] == MOVE_NONE)
+    {
+        moveSlot = 0;
+        for (u8 i = 0; i < MAX_MON_MOVES; i++)
+        {
+            if (moveInfo->moves[i] != MOVE_NONE)
+            {
+                moveSlot = i;
+                break;
+            }
+        }
+    }
+    gMoveSelectionCursor[battler] = moveSlot;
+    selectedMove = moveInfo->moves[moveSlot];
+
+    activeCardId = GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_EXP);
+    activeCardInfo = GetTcgCardInfo(activeCardId);
+    cardInfo = activeCardInfo;
+    if (activeCardInfo != NULL && activeCardInfo->cardId == CARD_CLEFAIRY_DOLL)
+    {
+        s8 hypnoSlot = GetTcgPuppetMasterHypnoSlot(B_SIDE_PLAYER);
+
+        if (hypnoSlot >= 0)
+        {
+            const struct TcgCardInfo *hypno = GetTcgCardInfo(GetMonCardId(&gParties[B_TRAINER_PLAYER][hypnoSlot]));
+
+            if (hypno != NULL)
+                cardInfo = hypno;
+        }
+    }
+
+    if (cardInfo != NULL
+     && !TcgBenchSniper_IsConfirmed()
+     && TcgMove_GetCardEffect(battler, selectedMove, &tcgEffect, &tcgDamage))
+    {
+        bool8 wantsBenchTarget = FALSE;
+        u8 benchDamage = 10;
+
+        if (tcgEffect == EFFECT_TCG_BENCH_SNIPER)
+        {
+            wantsBenchTarget = TRUE;
+            benchDamage = 10;
+        }
+        else if (activeCardInfo != NULL)
+        {
+            u8 ruleSlot = TcgMove_GetCardMoveSlot(battler, selectedMove);
+
+            if (ruleSlot != 0xFF)
+            {
+                const struct TcgAttackRule *benchRule = TcgChallenges_GetAttackRule(activeCardInfo, ruleSlot);
+
+                if (benchRule != NULL && benchRule->postKind == TCG_POST_BENCH_CHOOSE)
+                {
+                    wantsBenchTarget = TRUE;
+                    benchDamage = benchRule->pp[0];
+                }
+            }
+        }
+        if (wantsBenchTarget)
+        {
+            u8 targetSlot = TcgBenchSniper_FindFirstTarget(B_SIDE_OPPONENT);
+
+            if (targetSlot != 0xFF)
+            {
+                TcgBenchSniper_Begin(B_SIDE_PLAYER, benchDamage);
+                TcgBenchSniper_SetTarget(targetSlot);
+            }
+        }
+    }
+
+    TcgAutoBattle_CloseTurnUi(battler);
+    TcgPlayer_EmitSelectedMove(battler);
+}
+
 static void Task_TcgTurnStartMessage(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
@@ -5778,6 +6254,19 @@ static void TcgPlayerHandleChooseAction(enum BattlerId battler)
 
     if (TcgPromotion_IsPending())
     {
+        if (ChallengeMenu_IsAutoBattleActive())
+        {
+            u8 slot = TcgAutoBattle_PickPromotionSlot();
+
+            if (slot != 0xFF)
+            {
+                gTcgBattleState.selectedFieldSide = B_SIDE_PLAYER;
+                gTcgBattleState.selectedFieldSlot = slot;
+                sTcgFieldSelectAction = TCG_FIELD_ACTION_PROMOTE_ACTIVE;
+                TcgPlayer_CommitPromotion(battler);
+                return;
+            }
+        }
         // A pending KO promotion owns the player input. Build the Bench
         // selector instead of the normal action menu.
         if (TcgPlayer_StartFaintPromotionSelection())
@@ -5834,7 +6323,10 @@ static void TcgPlayerHandleChooseAction(enum BattlerId battler)
     bool8 turnJustStarted;
 
     if (turnWillStart)
+    {
+        sTcgAutoStep = TCG_AI_STEP_DRAW;
         TcgTurn_ShowBanner(B_SIDE_PLAYER);
+    }
     turnJustStarted = TcgTurn_Begin(B_SIDE_PLAYER);
     if (turnJustStarted)
     {
@@ -5853,6 +6345,13 @@ static void TcgPlayerHandleChooseAction(enum BattlerId battler)
         // Task table exhausted: drop the optional banner/messages so the duel
         // cannot softlock, then continue to the action menu.
         TcgMessage_Reset();
+    }
+
+    if (ChallengeMenu_IsAutoBattleActive())
+    {
+        gBattlerControllerFuncs[battler] = PlayerHandleChooseAction;
+        TcgAutoBattle_RunTurnStep(battler);
+        return;
     }
 
     gBattlerControllerFuncs[battler] = HandleChooseActionAfterDma3;
@@ -8065,9 +8564,122 @@ static void HandleChooseActionAfterDma3(enum BattlerId battler)
     }
 }
 
+static void AutoBattle_PlayerChooseAction(enum BattlerId battler)
+{
+    BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_USE_MOVE, 0);
+    BtlController_Complete(battler);
+}
+
+static void AutoBattle_PlayerChooseMove(enum BattlerId battler)
+{
+    struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
+    u32 chosenMoveIndex = gAiBattleData->chosenMoveIndex[battler];
+    u32 i;
+
+    if (chosenMoveIndex >= MAX_MON_MOVES
+     || moveInfo->moves[chosenMoveIndex] == MOVE_NONE
+     || moveInfo->currentPp[chosenMoveIndex] == 0)
+    {
+        chosenMoveIndex = 0;
+        for (i = 0; i < MAX_MON_MOVES; i++)
+        {
+            if (moveInfo->moves[i] != MOVE_NONE && moveInfo->currentPp[i] != 0)
+            {
+                chosenMoveIndex = i;
+                break;
+            }
+        }
+    }
+
+    gBattlerTarget = gAiBattleData->chosenTarget[battler];
+    enum MoveTarget target = GetBattlerMoveTargetType(battler, moveInfo->moves[chosenMoveIndex]);
+
+    if (target == TARGET_USER)
+        gBattlerTarget = battler;
+    else if (target == TARGET_ALLY)
+        gBattlerTarget = BATTLE_PARTNER(battler);
+    else if (target == TARGET_BOTH)
+    {
+        gBattlerTarget = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
+        if (gAbsentBattlerFlags & (1u << gBattlerTarget))
+            gBattlerTarget = GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT);
+    }
+
+    {
+        enum Gimmick usableGimmick = gBattleStruct->gimmick.usableGimmick[battler];
+
+        if (usableGimmick != GIMMICK_NONE && IsAIUsingGimmick(battler) && !HasTrainerUsedGimmick(battler, usableGimmick))
+        {
+            gBattleStruct->gimmick.toActivate |= 1u << battler;
+            BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT,
+                chosenMoveIndex | RET_GIMMICK | (gBattlerTarget << 8));
+        }
+        else
+        {
+            SetAIUsingGimmick(battler, NO_GIMMICK);
+            BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT,
+                chosenMoveIndex | (gBattlerTarget << 8));
+        }
+    }
+    BtlController_Complete(battler);
+}
+
+static void AutoBattle_PlayerChoosePokemon(enum BattlerId battler)
+{
+    s32 chosenMonId = PARTY_SIZE;
+
+    if (gBattleResources->bufferA[battler][1] == PARTY_ACTION_CHOOSE_FAINTED_MON)
+    {
+        chosenMonId = AI_SelectRevivalBlessingMon(battler);
+        if (chosenMonId == PARTY_SIZE)
+            chosenMonId = GetFirstFaintedPartyIndex(battler);
+        gSelectedMonPartyId = chosenMonId;
+    }
+    else if (gBattleResources->bufferA[battler][1] == PARTY_ACTION_CANT_SWITCH
+          || gBattleResources->bufferA[battler][1] == PARTY_ACTION_ABILITY_PREVENTS)
+    {
+        chosenMonId = PARTY_SIZE;
+    }
+    else
+    {
+        s32 firstId, lastId;
+        enum BattlerId battler1 = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+        enum BattlerId battler2 = IsDoubleBattle()
+            ? GetBattlerAtPosition(B_POSITION_PLAYER_RIGHT) : battler1;
+
+        gBattleStruct->monToSwitchIntoId[battler] = PARTY_SIZE;
+        chosenMonId = GetMostSuitableMonToSwitchInto(battler, SWITCH_AFTER_KO);
+        if (chosenMonId >= PARTY_SIZE)
+        {
+            GetAIPartyIndexes(battler, &firstId, &lastId);
+            for (chosenMonId = firstId; chosenMonId < lastId; chosenMonId++)
+            {
+                if (IsValidForBattle(&gPlayerParty[chosenMonId])
+                 && chosenMonId != gBattlerPartyIndexes[battler1]
+                 && chosenMonId != gBattlerPartyIndexes[battler2])
+                    break;
+            }
+            if (chosenMonId >= lastId)
+                chosenMonId = PARTY_SIZE;
+        }
+        gBattleStruct->monToSwitchIntoId[battler] = chosenMonId;
+    }
+    #if TESTING
+    TestRunner_Battle_CheckSwitch(battler, chosenMonId);
+    #endif
+    BtlController_EmitChosenMonReturnValue(battler, B_COMM_TO_ENGINE, chosenMonId, NULL);
+    BtlController_Complete(battler);
+}
+
 static void VanillaPlayerHandleChooseAction(enum BattlerId battler)
 {
     s32 i;
+
+    if (ChallengeMenu_IsAutoBattleActive())
+    {
+        AutoBattle_PlayerChooseAction(battler);
+        return;
+    }
 
     gBattlerControllerFuncs[battler] = HandleChooseActionAfterDma3;
     BattleTv_ClearExplosionFaintCause();
@@ -8172,6 +8784,20 @@ static void PlayerChooseMoveInBattlePalace(enum BattlerId battler)
 
 void PlayerHandleChooseMove(enum BattlerId battler)
 {
+    if (ChallengeMenu_IsAutoBattleActive())
+    {
+        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        {
+            TcgAutoBattle_ChooseMove(battler);
+            return;
+        }
+        if (!(gBattleTypeFlags & BATTLE_TYPE_PALACE))
+        {
+            AutoBattle_PlayerChooseMove(battler);
+            return;
+        }
+    }
+
     if (gBattleTypeFlags & BATTLE_TYPE_PALACE)
     {
         gBattleStruct->arenaMindPoints[battler] = 8;
@@ -8249,6 +8875,12 @@ static void PlayerHandleChooseItem(enum BattlerId battler)
 static void PlayerHandleChoosePokemon(enum BattlerId battler)
 {
     s32 i;
+
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) && ChallengeMenu_IsAutoBattleActive())
+    {
+        AutoBattle_PlayerChoosePokemon(battler);
+        return;
+    }
 
     for (i = 0; i < ARRAY_COUNT(gBattlePartyCurrentOrder); i++)
         gBattlePartyCurrentOrder[i] = gBattleResources->bufferA[battler][4 + i];

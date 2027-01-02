@@ -812,3 +812,25 @@ static volatile u8 sClassicStub1002;
 void TcgCardView_GetRowTextY(void) { sClassicStub1002 = 0; }
 static volatile u8 sClassicStub1003;
 void TcgCardView_HasWeakness(void) { sClassicStub1003 = 0; }
+static volatile u8 sClassicStub1004;
+void TcgAI_GetTier(void) { sClassicStub1004 = 0; }
+static volatile u8 sClassicStub1005;
+void TcgAI_HandCount(void) { sClassicStub1005 = 0; }
+static volatile u8 sClassicStub1006;
+void TcgAI_HandCard(void) { sClassicStub1006 = 0; }
+static volatile u8 sClassicStub1007;
+void TcgAI_RemoveHandAt(void) { sClassicStub1007 = 0; }
+static volatile u8 sClassicStub1008;
+void TcgAI_FindAttackSlot(void) { sClassicStub1008 = 0; }
+static volatile u8 sClassicStub1009;
+void TcgAI_FindEvolution(void) { sClassicStub1009 = 0; }
+static volatile u8 sClassicStub1010;
+void TcgAI_FindBasic(void) { sClassicStub1010 = 0; }
+static volatile u8 sClassicStub1011;
+void TcgAI_ChooseEnergySlot(void) { sClassicStub1011 = 0; }
+static volatile u8 sClassicStub1012;
+void TcgAI_ChooseRetreatSlot(void) { sClassicStub1012 = 0; }
+static volatile u8 sClassicStub1013;
+void TcgAI_TryPower(void) { sClassicStub1013 = 0; }
+static volatile u8 sClassicStub1014;
+void TcgAI_FindTrainerCard(void) { sClassicStub1014 = 0; }

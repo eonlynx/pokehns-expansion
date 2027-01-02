@@ -157,6 +157,7 @@ void SetDefaultChallengeSettings(void)
     // TCG Shiny mode defaults to the classic 1/8192 label (ratio mode 0).
     gSaveblock3.challengeSettings.tx_Features_ShinyChance     = 0;
     gSaveblock3.challengeSettings.tx_Features_RuleEditing     = 0;
+    gSaveblock3.challengeSettings.tx_Features_AutoBattles     = 0;
 
     // Randomizer defaults (shown when Randomizer is ON)
     gSaveblock3.challengeSettings.tx_Random_Similar          = 1;

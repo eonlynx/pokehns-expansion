@@ -6,6 +6,7 @@
 #include "battle_anim.h"
 #include "battle_arena.h"
 #include "battle_controllers.h"
+#include "challenge_menu.h"
 #include "battle_gfx_sfx_util.h"
 #include "battle_interface.h"
 #include "battle_message.h"
@@ -126,6 +127,11 @@ bool32 BattlerHasAi(enum BattlerId battlerId)
     }
 
     if (IsAiVsAiBattle())
+        return TRUE;
+
+    if (ChallengeMenu_IsAutoBattleActive()
+     && !(gBattleTypeFlags & BATTLE_TYPE_TCG)
+     && BattlerIsPlayer(battlerId))
         return TRUE;
 
     return FALSE;

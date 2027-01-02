@@ -2250,7 +2250,7 @@ static void TestTcgOpponentControllersInHost(void)
         Check(strstr(opponent, "OpponentSkipTcgTurn(battler);") != NULL
            && strstr(opponent, "task = CreateTask(Task_TcgOpponentTurn, 1);") != NULL
            && strstr(opponent, "TcgOpponent_ArmMonitor(battler);") != NULL
-           && strstr(opponent, "if (TcgOpponent_GetAiTier() == TCG_OPPONENT_AI_BASIC)\n        moveSlot = TcgOpponent_ChooseRandomAffordableAttack();\n    else\n        moveSlot = GetTcgBestAffordableMove(B_SIDE_OPPONENT, 0, NULL);") != NULL,
+           && strstr(opponent, "if (TcgOpponent_GetAiTier() == TCG_AI_BASIC)\n        moveSlot = TcgOpponent_ChooseRandomAffordableAttack();\n    else\n        moveSlot = TcgAI_FindAttackSlot(B_SIDE_OPPONENT, NULL);") != NULL,
               "opponent TCG choose-action/choose-move bodies drive turn tasks and submit valid moves");
         Check(strstr(opponent, "static void OpponentHandleChooseAction(enum BattlerId battler)\n{\n    if (gBattleTypeFlags & BATTLE_TYPE_TCG)") != NULL,
               "OpponentHandleChooseAction enters TCG only behind the battle flag");
@@ -2269,9 +2269,9 @@ static void TestTcgOpponentControllersInHost(void)
         Check(strstr(opponent, "void TcgOpponent_StartOpeningTurn(enum BattlerId battler)") != NULL
            && strstr(opponent, "bool32 TcgOpponent_OpeningTurnDone(void)") != NULL,
               "rival-first opening turn hooks are present");
-        Check(strstr(opponent, "static bool8 TcgOpponent_FindEvolution(") != NULL
-           && strstr(opponent, "static bool8 TcgOpponent_FindBasic(") != NULL
-           && strstr(opponent, "static bool8 TcgOpponent_TryPower(") != NULL
+        Check(strstr(opponent, "TcgAI_FindEvolution(B_SIDE_OPPONENT") != NULL
+           && strstr(opponent, "TcgAI_FindBasic(B_SIDE_OPPONENT") != NULL
+           && strstr(opponent, "TcgAI_TryPower(B_SIDE_OPPONENT") != NULL
            && strstr(opponent, "static bool8 TcgOpponent_StartTrainerTask(") != NULL,
               "rival evolution, Bench, Power and Trainer AI actions are present");
         Check(strstr(opponent, "bool32 tcg = (gBattleTypeFlags & BATTLE_TYPE_TCG) != 0;\n    enum BattlerId partner = tcg ? GetPartnerBattler(battler) : BATTLE_PARTNER(battler);") != NULL
@@ -2279,8 +2279,8 @@ static void TestTcgOpponentControllersInHost(void)
            && strstr(opponent, "else if (gSprites[gHealthboxSpriteIds[battler]].callback == SpriteCallbackDummy\n              && gSprites[gHealthboxSpriteIds[BATTLE_PARTNER(battler)]].callback == SpriteCallbackDummy)") != NULL
            && strstr(opponent, "if (tcg && sTcgOpponentRevealActive)\n        {\n            sTcgOpponentRevealActive = FALSE;\n            gBattlerControllerFuncs[battler] = TcgOpponent_RevealDelayAndEnd;") != NULL,
               "opponent intro keeps master partner selection, doubles healthbox waits and end-delay outside TCG while preserving the TCG-only reveal path");
-        Check(strstr(opponent, "static s8 TcgOpponent_ChooseRetreatSlot(void)") != NULL
-           && strstr(opponent, "static u8 TcgOpponent_ChooseEnergySlot(void)") != NULL,
+        Check(strstr(opponent, "TcgAI_ChooseRetreatSlot(B_SIDE_OPPONENT)") != NULL
+           && strstr(opponent, "TcgAI_ChooseEnergySlot(B_SIDE_OPPONENT)") != NULL,
               "rival retreat and Energy attachment selectors are present");
     }
 
@@ -2456,7 +2456,7 @@ static void TestTcgPlayerController3DInHost(void)
            && strstr(player, "TcgPower_BuildSelectionList(powerId, B_SIDE_PLAYER, stage,") != NULL
            && strstr(player, "TcgPower_CancelPendingUse(B_SIDE_PLAYER);") != NULL,
               "Power selector, field target mode and B-cancel path are present");
-        Check(strstr(player, "if (TcgTrainerCards_SelectionRequired(cardId))") != NULL
+        Check(strstr(player, "if (TcgTrainerCards_SelectionRequired(cardId)\n             && !ChallengeMenu_IsAutoBattleActive())") != NULL
            && strstr(player, "TcgTrainerCards_BuildSelectionList(cardId, B_SIDE_PLAYER, stage,") != NULL
            && strstr(player, "TcgPlayer_CancelTrainerPicker(taskId, battler);") != NULL
            && strstr(player, "TcgTrainerCards_CancelPendingUse(B_SIDE_PLAYER);") != NULL
@@ -9311,6 +9311,34 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
             free(oakSpeech);
             free(debugSrc);
         }
+        {
+            char *aiMainSrc = ReadSourceFile("src/battle_ai_main.c");
+            char *controllersSrc = ReadSourceFile("src/battle_controllers.c");
+
+            Check(strstr(menuSrc, "[ITEM_FEATURES_AUTO_BATTLES] = {\n        .name         = COMPOUND_STRING(\"AUTO BATTLES\"),") != NULL
+               && strstr(menuSrc, "COMPOUND_STRING(\"An AI plays your side in\\nTrainer battles.\"),") != NULL
+               && strstr(menuSrc, "cs->tx_Features_AutoBattles    = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_AUTO_BATTLES);") != NULL
+               && strstr(menuSrc, "*GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_AUTO_BATTLES) = cs->tx_Features_AutoBattles;") != NULL
+               && strstr(menuSrc, "bool32 ChallengeMenu_IsAutoBattleActive(void)") != NULL
+               && strstr(menuSrc, "if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))") != NULL
+               && playerSrc != NULL
+               && strstr(playerSrc, "AutoBattle_PlayerChooseAction(battler);") != NULL
+               && strstr(playerSrc, "AutoBattle_PlayerChooseMove(battler);") != NULL
+               && strstr(playerSrc, "AutoBattle_PlayerChoosePokemon(battler);") != NULL
+               && strstr(playerSrc, "TcgAutoBattle_OpenInitialActive(battler)") != NULL
+               && strstr(playerSrc, "TcgAutoBattle_RunTurnStep(battler);") != NULL
+               && strstr(playerSrc, "TcgAutoBattle_ChooseMove(battler);") != NULL
+               && strstr(playerSrc, "TcgAI_FindEvolution(B_SIDE_PLAYER") != NULL
+               && strstr(playerSrc, "TcgAI_FindTrainerCard(B_SIDE_PLAYER)") != NULL
+               && aiMainSrc != NULL
+               && strstr(aiMainSrc, "bool32 autoClassic = ChallengeMenu_IsAutoBattleActive() && !(gBattleTypeFlags & BATTLE_TYPE_TCG);") != NULL
+               && strstr(aiMainSrc, "else if (autoClassic)") != NULL
+               && controllersSrc != NULL
+               && strstr(controllersSrc, "if (ChallengeMenu_IsAutoBattleActive()\n     && !(gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && BattlerIsPlayer(battlerId))") != NULL,
+                  "AUTO BATTLES is a FEATURES toggle that hands Trainer battles to the rival AI for classic battles and auto-plays TCG turns without opening menus");
+            free(aiMainSrc);
+            free(controllersSrc);
+        }
         Check(strstr(menuSrc, "static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)\n{\n    if (!GameMode_IsTcg())\n        return FALSE;") != NULL
            && strstr(menuSrc, "case ITEM_MODE_GEN_ONE_RECHARGE:\n            return TRUE;") != NULL
            && strstr(menuSrc, "case ITEM_MODE_SURVIVE_POISON:\n        case ITEM_MODE_GEN_ONE_RECHARGE:\n            return TRUE;") != NULL
@@ -10285,85 +10313,94 @@ static void TestTcgHandCardViewFixesInHost(void)
 static void TestTcgOpponentAiTiersInHost(void)
 {
     char *opponent = ReadSourceFile("src/battle_controller_opponent.c");
+    char *ai = ReadSourceFile("src/tcg_ai.c");
 
     Check(opponent != NULL, "TCG opponent AI source is readable by the host harness");
-    if (opponent == NULL)
+    Check(ai != NULL, "shared TCG AI source is readable by the host harness");
+    if (opponent == NULL || ai == NULL)
+    {
+        free(opponent);
+        free(ai);
         return;
+    }
 
-    Check(strstr(opponent,
-            "static enum TcgOpponentAiTier TcgOpponent_AiTierFromFlags(u64 flags)\n"
+    Check(strstr(ai,
+            "static enum TcgAiTier TcgAiTierFromFlags(u64 flags)\n"
             "{\n"
             "    if ((flags & AI_FLAG_SMART_TRAINER) == AI_FLAG_SMART_TRAINER)\n"
             "    {\n"
             "        if (flags & AI_FLAG_PREDICTION)\n"
-            "            return TCG_OPPONENT_AI_PREDICTIVE;\n"
-            "        return TCG_OPPONENT_AI_SMART;\n"
+            "            return TCG_AI_PREDICTIVE;\n"
+            "        return TCG_AI_SMART;\n"
             "    }\n"
             "    if ((flags & AI_FLAG_BASIC_TRAINER) == AI_FLAG_BASIC_TRAINER)\n"
-            "        return TCG_OPPONENT_AI_STANDARD;\n"
+            "        return TCG_AI_STANDARD;\n"
             "    if ((flags & (AI_FLAG_TRY_TO_2HKO | AI_FLAG_HP_AWARE)) != 0)\n"
-            "        return TCG_OPPONENT_AI_SMART;\n"
+            "        return TCG_AI_SMART;\n"
             "    if ((flags & AI_FLAG_CHECK_VIABILITY) != 0)\n"
-            "        return TCG_OPPONENT_AI_STANDARD;\n"
-            "    return TCG_OPPONENT_AI_BASIC;\n"
+            "        return TCG_AI_STANDARD;\n"
+            "    return TCG_AI_BASIC;\n"
             "}") != NULL
-       && strstr(opponent,
-            "static enum TcgOpponentAiTier TcgOpponent_ApplyTrainerEvsAiTier(enum TcgOpponentAiTier tier)\n"
+       && strstr(ai,
+            "static enum TcgAiTier TcgAiApplyTrainerEvsTier(enum TcgAiTier tier)\n"
             "{\n"
             "    u8 evs = GetCurrentTrainerEVs();\n"
             "\n"
             "    if (evs >= 252)\n"
-            "        return TCG_OPPONENT_AI_PREDICTIVE;\n"
+            "        return TCG_AI_PREDICTIVE;\n"
             "    if (evs >= 128)\n"
-            "        return (tier < TCG_OPPONENT_AI_SMART) ? TCG_OPPONENT_AI_SMART : tier;\n"
+            "        return (tier < TCG_AI_SMART) ? TCG_AI_SMART : tier;\n"
             "    if (evs >= 48)\n"
-            "        return (tier < TCG_OPPONENT_AI_STANDARD) ? TCG_OPPONENT_AI_STANDARD : tier;\n"
+            "        return (tier < TCG_AI_STANDARD) ? TCG_AI_STANDARD : tier;\n"
             "    return tier;\n"
             "}\n"
             "\n"
-            "static enum TcgOpponentAiTier TcgOpponent_GetAiTier(void)\n"
+            "enum TcgAiTier TcgAI_GetTier(u8 side)\n"
             "{\n"
+            "    // The player's auto-battle uses the same heuristics as the strongest\n"
+            "    // rival tier so it never falls back to the deliberately weak Basic tier.\n"
+            "    if (side == B_SIDE_PLAYER)\n"
+            "        return TCG_AI_PREDICTIVE;\n"
+            "\n"
             "    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))\n"
             "    {\n"
-            "        // Normal classic wilds pick a random move without running BattleAI;\n"
-            "        // only smart wild encounters (FLAG_SMART_WILD_AI bosses/totems) use\n"
-            "        // GetWildAiFlags(), which scales by level (CHECK_BAD_MOVE, then\n"
-            "        // CHECK_VIABILITY at 20+, TRY_TO_2HKO at 60+, HP_AWARE at 80+).\n"
             "        if (!IsWildMonSmart())\n"
-            "            return TCG_OPPONENT_AI_BASIC;\n"
-            "        return TcgOpponent_AiTierFromFlags(GetWildAiFlags());\n"
+            "            return TCG_AI_BASIC;\n"
+            "        return TcgAiTierFromFlags(GetWildAiFlags());\n"
             "    }\n"
-            "    return TcgOpponent_ApplyTrainerEvsAiTier(\n"
-            "        TcgOpponent_AiTierFromFlags(GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA)));\n"
-            "}") != NULL,
-          "TCG opponent AI tier derives from the trainer/wild classic AI flags and the TRAINER EVs/AI floor");
+            "    return TcgAiApplyTrainerEvsTier(\n"
+            "        TcgAiTierFromFlags(GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA)));\n"
+            "}") != NULL
+       && strstr(opponent, "return TcgAI_GetTier(B_SIDE_OPPONENT);") != NULL
+       && strstr(opponent, "TcgAI_FindTrainerCard(B_SIDE_OPPONENT)") != NULL,
+          "TCG opponent AI tier derives from the trainer/wild classic AI flags and the TRAINER EVs/AI floor, shared with the player");
 
     Check(strstr(opponent,
             "static u8 TcgOpponent_ChooseRandomAffordableAttack(void)") != NULL
        && strstr(opponent, "return candidates[Random() % count];") != NULL
-       && strstr(opponent,
-            "if (tier == TCG_OPPONENT_AI_BASIC)\n"
+       && strstr(ai,
+            "    if (tier == TCG_AI_BASIC)\n"
             "    {\n"
             "        if (playableCount == 0 || (Random() % 100) >= 40)\n"
             "            return -1;\n"
             "        return (s8)playable[Random() % playableCount];\n"
             "    }\n"
-            "    if (tier == TCG_OPPONENT_AI_STANDARD)\n"
+            "    if (tier == TCG_AI_STANDARD)\n"
             "        return (bestScore >= 35) ? bestIndex : -1;\n"
-            "    if (tier == TCG_OPPONENT_AI_SMART)\n"
+            "    if (tier == TCG_AI_SMART)\n"
             "        return (bestScore >= 25) ? bestIndex : -1;\n"
             "    return (bestScore >= 20) ? bestIndex : -1;") != NULL
-       && strstr(opponent,
-            "if (tier == TCG_OPPONENT_AI_PREDICTIVE && TcgOpponent_HasLethalAttack())\n"
+       && strstr(ai,
+            "    if (tier == TCG_AI_PREDICTIVE && TcgAiHasLethalAttack(side))\n"
             "        return -1;") != NULL,
           "Basic-tier trainers pick attacks/Trainer cards sloppily while Standard/Smart/Predictive use tighter scoring");
 
-    Check(strstr(opponent,
+    Check(strstr(ai,
             "    // Only smart trainers (SMART_TRAINER) plan voluntary mid-battle retreats.\n"
-            "    if (TcgOpponent_GetAiTier() < TCG_OPPONENT_AI_SMART)\n"
+            "    if (TcgAI_GetTier(side) < TCG_AI_SMART)\n"
             "        return -1;") != NULL
-       && strstr(opponent,
-            "    if (tier == TCG_OPPONENT_AI_BASIC)\n"
+       && strstr(ai,
+            "    if (tier == TCG_AI_BASIC)\n"
             "    {\n"
             "        for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)\n"
             "        {\n"
@@ -10373,16 +10410,16 @@ static void TestTcgOpponentAiTiersInHost(void)
             "        }\n"
             "        return 0;\n"
             "    }") != NULL
-       && strstr(opponent,
-            "        if (tier == TCG_OPPONENT_AI_PREDICTIVE\n"
-            "         && TcgOpponent_EnergyUnlocksAttack(slot, type))\n"
+       && strstr(ai,
+            "        if (tier == TCG_AI_PREDICTIVE\n"
+            "         && TcgAiEnergyUnlocksAttack(side, slot, type))\n"
             "            score += 35;") != NULL
-       && strstr(opponent,
-            "    if (TcgOpponent_GetAiTier() == TCG_OPPONENT_AI_BASIC\n"
+       && strstr(ai,
+            "    if (TcgAI_GetTier(side) == TCG_AI_BASIC\n"
             "     && (Random() % 100) < 50)\n"
             "        return FALSE;") != NULL
-       && strstr(opponent,
-            "    if (tier == TCG_OPPONENT_AI_BASIC)\n"
+       && strstr(ai,
+            "    if (tier == TCG_AI_BASIC)\n"
             "    {\n"
             "        u16 playable[10];\n"
             "        u8 count = 0;\n"
@@ -10391,16 +10428,24 @@ static void TestTcgOpponentAiTiersInHost(void)
             "            return FALSE;") != NULL,
           "TCG AI tiers differ in retreat planning, energy placement, evolution/power usage and board development");
 
-    Check(strstr(opponent,
-            "static bool8 TcgOpponent_EnergyUnlocksAttack(u8 slot, u8 type)") != NULL
-       && strstr(opponent,
+    Check(strstr(ai,
+            "static bool8 TcgAiEnergyUnlocksAttack(u8 side, u8 slot, u8 type)") != NULL
+       && strstr(ai,
             "        if (canPay)\n"
             "            return TRUE;") != NULL
-       && strstr(opponent,
-            "static bool8 TcgOpponent_HasLethalAttack(void)") != NULL,
-          "Predictive TCG AI adds lethal-attack and energy-unlock lookahead");
+       && strstr(ai,
+            "static bool8 TcgAiHasLethalAttack(u8 side)") != NULL
+       && strstr(ai, "TcgAI_FindEvolution(u8 side, u16 *outCardId, u8 *outSlot)") != NULL
+       && strstr(ai, "TcgAI_FindBasic(u8 side, u16 *outCardId, u8 *outSlot)") != NULL
+       && strstr(ai, "TcgAI_ChooseEnergySlot(u8 side)") != NULL
+       && strstr(ai, "TcgAI_ChooseRetreatSlot(u8 side)") != NULL
+       && strstr(ai, "TcgAI_TryPower(u8 side, u8 *outSlot, u16 *outCard)") != NULL
+       && strstr(ai, "TcgAI_FindTrainerCard(u8 side)") != NULL
+       && strstr(ai, "TcgAI_FindAttackSlot(u8 side, u16 *outDamage)") != NULL,
+          "Predictive TCG AI adds lethal-attack and energy-unlock lookahead, and every TCG AI decision is parameterized by side for rival and player");
+    free(opponent);
+    free(ai);
 }
-
 int main(void)
 {
     memset(&sStateStorage, 0, sizeof(sStateStorage));

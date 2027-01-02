@@ -21,6 +21,7 @@
 #include "window.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
+#include "battle.h"
 #include "battle_main.h"
 #include "random.h"
 #include "config/randomizer.h"
@@ -72,6 +73,7 @@ enum {
     ITEM_FEATURES_ITEM_DROP,
     ITEM_FEATURES_FRONTIER_BANS,
     ITEM_FEATURES_RULE_EDITING,
+    ITEM_FEATURES_AUTO_BATTLES,
     ITEM_FEATURES_NEXT,
     ITEM_FEATURES_COUNT,
 };
@@ -784,6 +786,10 @@ static const u8 *const sChoices_RuleEditing[] = {
     COMPOUND_STRING("RECOMMENDED"),
     COMPOUND_STRING("UNLOCKED"),
 };
+static const u8 *const sDesc_AutoBattles[] = {
+    COMPOUND_STRING("You choose the actions in\nTrainer battles."),
+    COMPOUND_STRING("An AI plays your side in\nTrainer battles."),
+};
 static const u8 *const sDesc_FeaturesNext[] = {
     COMPOUND_STRING("Continue to Randomizer options."),
 };
@@ -828,6 +834,12 @@ static const struct ChallengeMenuItem sTabItems_Features[] = {
         .numChoices    = 2,
         .choiceNames   = sChoices_RuleEditing,
         .singleChoice  = TRUE,
+    },
+    [ITEM_FEATURES_AUTO_BATTLES] = {
+        .name         = COMPOUND_STRING("AUTO BATTLES"),
+        .descriptions = sDesc_AutoBattles,
+        .numChoices   = 2,
+        .choiceNames  = sChoices_OffOn,
     },
     [ITEM_FEATURES_NEXT] = {
         .name         = COMPOUND_STRING("NEXT"),
@@ -2273,6 +2285,7 @@ static void Task_ConfirmSaveYes(u8 taskId)
     cs->tx_Features_WildMonDropItems = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_ITEM_DROP);
     cs->tx_Features_FrontierBans   = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_FRONTIER_BANS);
     cs->tx_Features_RuleEditing    = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_RULE_EDITING);
+    cs->tx_Features_AutoBattles    = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_AUTO_BATTLES);
     cs->tx_Features_ShinyColors    = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_SHINY_COLOR);
 
     // Randomizer tab — if master toggle is OFF, clear all sub-fields
@@ -2517,6 +2530,7 @@ void CB2_InitChallengeMenu(void)
             *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_ITEM_DROP)    = cs->tx_Features_WildMonDropItems;
             *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_FRONTIER_BANS)= cs->tx_Features_FrontierBans;
             *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_RULE_EDITING) = cs->tx_Features_RuleEditing;
+            *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_AUTO_BATTLES) = cs->tx_Features_AutoBattles;
             *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_SHINY_COLOR)  = cs->tx_Features_ShinyColors;
 
             // Randomizer tab — derive master toggle from whether any sub-field is active
@@ -2630,6 +2644,21 @@ void ChallengeMenu_SetInitialSetup(bool8 isInitial)
 // The initial Challenge Menu opens before the TCG/vanilla choice. Once TCG is
 // selected, clear every option that has no TCG equivalent so stale RPG rules
 // can never leak into card battles or the overworld card-mode systems.
+bool32 ChallengeMenu_IsAutoBattleActive(void)
+{
+    if (gSaveBlock3Ptr == NULL || !gSaveBlock3Ptr->challengeSettings.tx_Features_AutoBattles)
+        return FALSE;
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
+        return FALSE;
+    if (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED | BATTLE_TYPE_RECORDED_LINK
+        | BATTLE_TYPE_FIRST_BATTLE | BATTLE_TYPE_SAFARI | BATTLE_TYPE_CATCH_TUTORIAL
+        | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_TRAINER_HILL | BATTLE_TYPE_EREADER_TRAINER
+        | BATTLE_TYPE_MULTI | BATTLE_TYPE_INGAME_PARTNER | BATTLE_TYPE_POKEDUDE
+        | BATTLE_TYPE_RAID | BATTLE_TYPE_LEGENDARY | BATTLE_TYPE_GHOST))
+        return FALSE;
+    return TRUE;
+}
+
 void ChallengeMenu_SanitizeForTcg(void)
 {
     struct ChallengeSettings *cs;

@@ -47,6 +47,7 @@
 #include "test/test_runner_battle.h"
 #include "tcg.h"
 #include "tcg_challenges.h"
+#include "tcg_ai.h"
 #include "tcg_field.h"
 #include "tcg_hand.h"
 #include "tcg_turn.h"
@@ -85,64 +86,12 @@ enum TcgOpponentStep
     STEP_COUNT,
 };
 
-enum TcgOpponentAiTier
-{
-    TCG_OPPONENT_AI_BASIC,
-    TCG_OPPONENT_AI_STANDARD,
-    TCG_OPPONENT_AI_SMART,
-    TCG_OPPONENT_AI_PREDICTIVE,
-};
-
 // Mirror the classic AI category in TCG so trainers/wilds that are weak in the
 // vanilla battle system are also weak in the card duel, while smart and
 // prediction-capable trainers use the full TCG heuristics.
-static enum TcgOpponentAiTier TcgOpponent_AiTierFromFlags(u64 flags)
+static enum TcgAiTier TcgOpponent_GetAiTier(void)
 {
-    if ((flags & AI_FLAG_SMART_TRAINER) == AI_FLAG_SMART_TRAINER)
-    {
-        if (flags & AI_FLAG_PREDICTION)
-            return TCG_OPPONENT_AI_PREDICTIVE;
-        return TCG_OPPONENT_AI_SMART;
-    }
-    if ((flags & AI_FLAG_BASIC_TRAINER) == AI_FLAG_BASIC_TRAINER)
-        return TCG_OPPONENT_AI_STANDARD;
-    if ((flags & (AI_FLAG_TRY_TO_2HKO | AI_FLAG_HP_AWARE)) != 0)
-        return TCG_OPPONENT_AI_SMART;
-    if ((flags & AI_FLAG_CHECK_VIABILITY) != 0)
-        return TCG_OPPONENT_AI_STANDARD;
-    return TCG_OPPONENT_AI_BASIC;
-}
-
-// TCG has no Pokémon stats, so the classic TRAINER EVs row is repurposed as a
-// Trainer AI floor: Off keeps each trainer's own tier, Scale raises the floor
-// with badges, Hard enforces Smart, and Extreme forces Predictive.
-static enum TcgOpponentAiTier TcgOpponent_ApplyTrainerEvsAiTier(enum TcgOpponentAiTier tier)
-{
-    u8 evs = GetCurrentTrainerEVs();
-
-    if (evs >= 252)
-        return TCG_OPPONENT_AI_PREDICTIVE;
-    if (evs >= 128)
-        return (tier < TCG_OPPONENT_AI_SMART) ? TCG_OPPONENT_AI_SMART : tier;
-    if (evs >= 48)
-        return (tier < TCG_OPPONENT_AI_STANDARD) ? TCG_OPPONENT_AI_STANDARD : tier;
-    return tier;
-}
-
-static enum TcgOpponentAiTier TcgOpponent_GetAiTier(void)
-{
-    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
-    {
-        // Normal classic wilds pick a random move without running BattleAI;
-        // only smart wild encounters (FLAG_SMART_WILD_AI bosses/totems) use
-        // GetWildAiFlags(), which scales by level (CHECK_BAD_MOVE, then
-        // CHECK_VIABILITY at 20+, TRY_TO_2HKO at 60+, HP_AWARE at 80+).
-        if (!IsWildMonSmart())
-            return TCG_OPPONENT_AI_BASIC;
-        return TcgOpponent_AiTierFromFlags(GetWildAiFlags());
-    }
-    return TcgOpponent_ApplyTrainerEvsAiTier(
-        TcgOpponent_AiTierFromFlags(GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA)));
+    return TcgAI_GetTier(B_SIDE_OPPONENT);
 }
 
 static EWRAM_DATA u8 sTcgOpponentTurnTaskId;
@@ -823,14 +772,6 @@ static void OpponentSkipTcgTurn(enum BattlerId battler)
     BtlController_Complete(battler);
 }
 
-static bool8 IsSupportedOpponentTrainer(u16 cardId)
-{
-    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-    if (info == NULL)
-        return FALSE;
-    return info->cardType == CARD_TYPE_TRAINER_ITEM || info->cardType == CARD_TYPE_TRAINER_SUPPORTER;
-}
-
 static struct Pokemon *OpponentParty(void)
 {
     return gParties[B_TRAINER_OPPONENT_A];
@@ -858,324 +799,6 @@ static u8 TcgOpponent_ChooseRandomAffordableAttack(void)
     if (count == 0)
         return 0xFF;
     return candidates[Random() % count];
-}
-
-static bool8 TcgOpponent_HasLethalAttack(void)
-{
-    enum BattlerId foe = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
-    u16 hp = GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP);
-    u16 damage = 0;
-    u8 moveSlot = GetTcgBestAffordableMove(B_SIDE_OPPONENT, 0, &damage);
-
-    if (moveSlot == 0xFF || gTcgBattleState.attackShield[foe] != 0)
-        return FALSE;
-    return damage >= hp;
-}
-
-static bool8 TcgOpponent_EnergyUnlocksAttack(u8 slot, u8 type)
-{
-    struct Pokemon *party = OpponentParty();
-    const struct TcgCardInfo *info;
-
-    if (slot >= MAX_FIELD_POKEMON
-     || GetMonData(&party[slot], MON_DATA_SPECIES) == SPECIES_NONE
-     || GetMonData(&party[slot], MON_DATA_HP) == 0)
-        return FALSE;
-    info = GetTcgCardInfo(GetMonCardId(&party[slot]));
-    if (info == NULL)
-        return FALSE;
-
-    for (u8 moveSlot = 0; moveSlot < MAX_MON_MOVES; moveSlot++)
-    {
-        const struct TcgAttackCost *cost = GetTcgMoveCost(info, moveSlot);
-        bool8 canPay = TRUE;
-
-        if (cost == NULL
-         || !TcgMove_CanUse(B_SIDE_OPPONENT, info, moveSlot)
-         || HasEnoughEnergyForAttack(B_SIDE_OPPONENT, slot, cost))
-            continue;
-
-        for (u8 energy = 0; energy < NUM_ENERGY_TYPES; energy++)
-        {
-            u8 have = TcgSlotEnergyCountOfType(B_SIDE_OPPONENT, slot, energy);
-
-            if (energy == type)
-                have++;
-            if (have < cost->energyCount[energy])
-            {
-                canPay = FALSE;
-                break;
-            }
-        }
-        if (canPay)
-            return TRUE;
-    }
-    return FALSE;
-}
-
-static u8 OpponentCountFieldPokemon(void)
-{
-    struct Pokemon *party = OpponentParty();
-    u8 count = 0;
-
-    for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)
-    {
-        if (GetMonData(&party[slot], MON_DATA_SPECIES) != SPECIES_NONE
-         && GetMonData(&party[slot], MON_DATA_HP) > 0)
-            count++;
-    }
-    return count;
-}
-
-static u8 OpponentCountBenchPokemon(void)
-{
-    struct Pokemon *party = OpponentParty();
-    u8 count = 0;
-
-    for (u8 slot = 1; slot < MAX_FIELD_POKEMON; slot++)
-    {
-        if (GetMonData(&party[slot], MON_DATA_SPECIES) != SPECIES_NONE
-         && GetMonData(&party[slot], MON_DATA_HP) > 0)
-            count++;
-    }
-    return count;
-}
-
-static bool8 OpponentHandHasEvolutionFor(u16 species)
-{
-    const struct TcgCardInfo *current = GetTcgCardInfo(GetCardIdFromSpecies(species));
-
-    if (current == NULL)
-        return FALSE;
-    for (u8 i = 0; i < gTcgBattleState.opponentHandCount; i++)
-    {
-        const struct TcgCardInfo *info = GetTcgCardInfo(gTcgBattleState.opponentHand[i]);
-        if (info != NULL
-         && TcgChallenges_IsEvolutionMatch(current, info)
-         && TcgChallenges_CanEvolveCard(info))
-            return TRUE;
-    }
-    return FALSE;
-}
-
-static bool8 OpponentDeckHasEvolutionFor(u16 species)
-{
-    const struct TcgCardInfo *current = GetTcgCardInfo(GetCardIdFromSpecies(species));
-
-    if (current == NULL)
-        return FALSE;
-    for (u8 i = 0; i < gTcgBattleState.opponentDeckRemainingCount; i++)
-    {
-        const struct TcgCardInfo *info = GetTcgCardInfo(gTcgBattleState.opponentDeckRemaining[i]);
-        if (info != NULL
-         && TcgChallenges_IsEvolutionMatch(current, info)
-         && TcgChallenges_CanEvolveCard(info))
-            return TRUE;
-    }
-    return FALSE;
-}
-
-static bool8 OpponentHasPowerToBlock(void)
-{
-    struct Pokemon *party = gParties[B_TRAINER_PLAYER];
-
-    for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)
-    {
-        const struct TcgCardInfo *info;
-        if (GetMonData(&party[slot], MON_DATA_SPECIES) == SPECIES_NONE
-         || GetMonData(&party[slot], MON_DATA_HP) == 0)
-            continue;
-        info = GetTcgCardInfo(GetMonCardId(&party[slot]));
-        if (info != NULL && TcgChallenges_GetCardPowerId(info) != 0)
-            return TRUE;
-    }
-    return FALSE;
-}
-
-// Score a Trainer card in the current board state. Zero means "do not use";
-// anything above the AI threshold is worth spending. Inspired by the phase
-// tables and card priorities in poketcg2-en's engine/bank05/bank12 AI.
-static u16 TcgOpponent_ScoreTrainer(u16 cardId)
-{
-    struct Pokemon *party = OpponentParty();
-    struct Pokemon *foe = gParties[B_TRAINER_PLAYER];
-    u16 hp = GetMonData(&party[0], MON_DATA_HP);
-    u16 maxHp = GetMonData(&party[0], MON_DATA_MAX_HP);
-    u16 missing = (maxHp > hp) ? maxHp - hp : 0;
-    u16 foeHp = GetMonData(&foe[0], MON_DATA_HP);
-    u16 damage = 0;
-    u8 move = GetTcgBestAffordableMove(B_SIDE_OPPONENT, 0, &damage);
-    bool8 canAttack = (move != 0xFF);
-    u8 hand = gTcgBattleState.opponentHandCount;
-    u8 foeHand = TcgHand_GetCount();
-    u8 bench = OpponentCountBenchPokemon();
-    u8 field = OpponentCountFieldPokemon();
-    u16 totalDamage = 0;
-
-    for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)
-    {
-        u16 monHp = GetMonData(&party[slot], MON_DATA_HP);
-        u16 monMax = GetMonData(&party[slot], MON_DATA_MAX_HP);
-        if (GetMonData(&party[slot], MON_DATA_SPECIES) != SPECIES_NONE && monMax > monHp)
-            totalDamage += monMax - monHp;
-    }
-
-    switch (cardId)
-    {
-    case CARD_PROFESSOR_OAK:
-        return (hand <= 3) ? 95 : ((hand <= 5) ? 65 : 20);
-    case CARD_BILL:
-    case CARD_BILLS_TELEPORTER:
-        return (hand <= 4) ? 85 : 50;
-    case CARD_HERE_COMES_TEAM_ROCKET:
-        return 35;
-    case CARD_CHALLENGE:
-        return 45;
-    case CARD_POTION:
-        return (missing >= 20) ? 65 : 0;
-    case CARD_SUPER_POTION:
-        return (missing >= 30) ? 70 : 0;
-    case CARD_FULL_HEAL:
-        return (gBattleMons[GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)].status1 != 0
-             || gBattleMons[GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)].volatiles.confusionTurns > 0) ? 80 : 0;
-    case CARD_POKEMON_CENTER:
-        return (totalDamage >= 40) ? 80 : 0;
-    case CARD_SWITCH:
-        return (bench > 0 && maxHp > 0 && hp * 100 / maxHp <= 45) ? 75 : 0;
-    case CARD_GUST_OF_WIND:
-        if (bench == 0 || !canAttack)
-            return 0;
-        for (u8 slot = 1; slot < MAX_FIELD_POKEMON; slot++)
-        {
-            u16 benchHp = GetMonData(&foe[slot], MON_DATA_HP);
-            if (GetMonData(&foe[slot], MON_DATA_SPECIES) != SPECIES_NONE && benchHp > 0 && damage >= benchHp)
-                return 95;
-        }
-        return 25;
-    case CARD_PLUS_POWER:
-        if (!canAttack)
-            return 0;
-        return (damage < foeHp && damage + 10 >= foeHp) ? 95 : 30;
-    case CARD_DEFENDER:
-        return (maxHp > 0 && hp * 100 / maxHp <= 60) ? 65 : 20;
-    case CARD_ENERGY_REMOVAL:
-        return (gTcgBattleState.slotEnergyCount[B_SIDE_PLAYER][0] > 0) ? 60 : 0;
-    case CARD_SUPER_ENERGY_REMOVAL:
-        return (gTcgBattleState.slotEnergyCount[B_SIDE_PLAYER][0] >= 2) ? 75 : 0;
-    case CARD_SLEEP:
-        return 55;
-    case CARD_IMAKUNI_CARD:
-        return 45;
-    case CARD_GOOP_GAS_ATTACK:
-        return OpponentHasPowerToBlock() ? 85 : 0;
-    case CARD_COMPUTER_ERROR:
-        return (foeHand >= 6) ? 55 : 0;
-    case CARD_LASS:
-        return 60;
-    case CARD_ROCKETS_SNEAK_ATTACK:
-        return 60;
-    case CARD_THE_ROCKETS_TRAP:
-        return (foeHand >= 3) ? 55 : 20;
-    case CARD_IMPOSTER_PROFESSOR_OAK:
-        return (foeHand <= 3) ? 60 : 15;
-    case CARD_IMPOSTER_OAKS_REVENGE:
-        return (foeHand >= 5) ? 55 : 20;
-    case CARD_MASTER_BALL:
-        return 85;
-    case CARD_COMPUTER_SEARCH:
-        return 70;
-    case CARD_POKE_RECEIVER:
-        return 65;
-    case CARD_BILLS_COMPUTER:
-    case CARD_THE_BOSSS_WAY:
-    case CARD_MOON_STONE:
-        return 60;
-    case CARD_POKEMON_BREEDER:
-        return TcgTrainerRules_CanUseBreeder(B_SIDE_OPPONENT) ? 75 : 0;
-    case CARD_REVIVE:
-    case CARD_MAX_REVIVE:
-        return (field < MAX_FIELD_POKEMON) ? 85 : 0;
-    case CARD_MR_FUJI:
-        return (bench > 0 && totalDamage >= 20) ? 60 : 0;
-    case CARD_SCOOP_UP:
-    case CARD_SUPER_SCOOP_UP:
-        return (bench > 0 && hp * 100 / maxHp <= 50) ? 30 : 0;
-    case CARD_POKEMON_FLUTE:
-        return 55;
-    case CARD_ITEM_FINDER:
-        return 45;
-    case CARD_POKEMON_TRADER:
-        return 50;
-    case CARD_DEVOLUTION_SPRAY:
-        return 25;
-    case CARD_POKEMON_RECALL:
-        return 35;
-    case CARD_NIGHTLY_GARBAGE_RUN:
-        return 35;
-    case CARD_RECYCLE:
-        return 20;
-    case CARD_FOSSIL_EXCAVATION:
-        return 50;
-    case CARD_MAINTENANCE:
-        return 20;
-    case CARD_GAMBLER:
-        return (hand <= 2) ? 35 : 0;
-    case CARD_POKEDEX:
-        return 25;
-    case CARD_DIGGER:
-        return 20;
-    default:
-        return 15;
-    }
-}
-
-static s8 FindOpponentTrainerCard(void)
-{
-    enum TcgOpponentAiTier tier = TcgOpponent_GetAiTier();
-    s8 bestIndex = -1;
-    u16 bestScore = 0;
-    u8 playable[10];
-    u8 playableCount = 0;
-
-    if (tier == TCG_OPPONENT_AI_PREDICTIVE && TcgOpponent_HasLethalAttack())
-        return -1;
-
-    for (u8 i = 0; i < gTcgBattleState.opponentHandCount; i++)
-    {
-        u16 cardId = gTcgBattleState.opponentHand[i];
-        u16 score;
-
-        if (!IsSupportedOpponentTrainer(cardId))
-            continue;
-        if (!TcgTrainerRules_CanUse(cardId, B_SIDE_OPPONENT))
-            continue;
-
-        if (tier == TCG_OPPONENT_AI_BASIC)
-        {
-            if (playableCount < ARRAY_COUNT(playable))
-                playable[playableCount++] = i;
-            continue;
-        }
-
-        score = TcgOpponent_ScoreTrainer(cardId);
-        if (score > bestScore)
-        {
-            bestScore = score;
-            bestIndex = i;
-        }
-    }
-
-    if (tier == TCG_OPPONENT_AI_BASIC)
-    {
-        if (playableCount == 0 || (Random() % 100) >= 40)
-            return -1;
-        return (s8)playable[Random() % playableCount];
-    }
-    if (tier == TCG_OPPONENT_AI_STANDARD)
-        return (bestScore >= 35) ? bestIndex : -1;
-    if (tier == TCG_OPPONENT_AI_SMART)
-        return (bestScore >= 25) ? bestIndex : -1;
-    return (bestScore >= 20) ? bestIndex : -1;
 }
 
 static void Task_OpponentTrainerCard(u8 taskId)
@@ -1462,343 +1085,6 @@ static void OpponentRemoveHandCard(u16 cardId)
             return;
         }
     }
-}
-
-static bool8 TcgOpponent_FindEvolution(u16 *outCardId, u8 *outSlot)
-{
-    s16 bestScore = -1;
-    u16 bestCard = 0;
-    u8 bestSlot = 0xFF;
-
-    if (TcgOpponent_GetAiTier() == TCG_OPPONENT_AI_BASIC
-     && (Random() % 100) < 50)
-        return FALSE;
-
-    for (u8 i = 0; i < gTcgBattleState.opponentHandCount; i++)
-    {
-        u16 cardId = gTcgBattleState.opponentHand[i];
-        const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-        u8 slot;
-        s16 score;
-
-        if (info == NULL
-         || (info->cardType != CARD_TYPE_POKEMON_STAGE1 && info->cardType != CARD_TYPE_POKEMON_STAGE2))
-            continue;
-
-        slot = TcgField_FindEvolveSlot(B_SIDE_OPPONENT, info);
-        if (slot == 0xFF)
-            continue;
-
-        score = info->maxHp + TcgChallenges_GetAttackDamage(info, 0)
-              + TcgChallenges_GetAttackDamage(info, 1) * 2;
-        if (info->cardType == CARD_TYPE_POKEMON_STAGE2)
-            score += 40;
-        if (slot == 0)
-            score += 25;
-
-        if (score > bestScore)
-        {
-            bestScore = score;
-            bestCard = cardId;
-            bestSlot = slot;
-        }
-    }
-
-    if (bestSlot == 0xFF)
-        return FALSE;
-    *outCardId = bestCard;
-    *outSlot = bestSlot;
-    return TRUE;
-}
-
-static bool8 TcgOpponent_FindBasic(u16 *outCardId, u8 *outSlot)
-{
-    struct Pokemon *party = OpponentParty();
-    enum TcgOpponentAiTier tier = TcgOpponent_GetAiTier();
-    s16 bestScore = -1;
-    u16 bestCard = 0;
-    u8 bestSlot = 0xFF;
-    u8 bench = OpponentCountBenchPokemon();
-    u8 field = OpponentCountFieldPokemon();
-
-    if (gTcgBattleState.opponentBasicsPlayedThisTurn >= 2 && field > 0)
-        return FALSE;
-
-    if (GetMonData(&party[0], MON_DATA_SPECIES) == SPECIES_NONE)
-        bestSlot = 0;
-    else
-        bestSlot = TcgField_FindBenchSlot(B_SIDE_OPPONENT);
-    if (bestSlot == 0xFF)
-        return FALSE;
-
-    if (tier == TCG_OPPONENT_AI_BASIC)
-    {
-        u16 playable[10];
-        u8 count = 0;
-
-        if (bestSlot != 0 && bench >= 1)
-            return FALSE;
-        for (u8 i = 0; i < gTcgBattleState.opponentHandCount; i++)
-        {
-            u16 cardId = gTcgBattleState.opponentHand[i];
-            const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-
-            if (info != NULL && info->cardType == CARD_TYPE_POKEMON_BASIC
-             && info->species != SPECIES_NONE)
-                playable[count++] = cardId;
-        }
-        if (count == 0)
-            return FALSE;
-        *outCardId = playable[Random() % count];
-        *outSlot = bestSlot;
-        return TRUE;
-    }
-
-    for (u8 i = 0; i < gTcgBattleState.opponentHandCount; i++)
-    {
-        u16 cardId = gTcgBattleState.opponentHand[i];
-        const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
-        bool8 evolves;
-        s16 score;
-
-        if (info == NULL || info->cardType != CARD_TYPE_POKEMON_BASIC || info->species == SPECIES_NONE)
-            continue;
-
-        evolves = OpponentHandHasEvolutionFor(info->species) || OpponentDeckHasEvolutionFor(info->species);
-        // Do not blindly dump every Basic. With a developed Bench only keep
-        // playing Basics that are part of an evolution line or rebuild a
-        // depleted board.
-        if (bench >= 2 && !evolves && field >= 2)
-            continue;
-
-        score = info->maxHp + TcgChallenges_GetAttackDamage(info, 0)
-              + TcgChallenges_GetAttackDamage(info, 1) + (evolves ? 80 : 0);
-        if (score > bestScore)
-        {
-            bestScore = score;
-            bestCard = cardId;
-        }
-    }
-
-    if (bestCard == 0)
-        return FALSE;
-    *outCardId = bestCard;
-    *outSlot = bestSlot;
-    return TRUE;
-}
-
-static bool8 OpponentCardUsesEnergyType(const struct TcgCardInfo *info, u8 type)
-{
-    const struct TcgAttackCost *move1 = TcgChallenges_GetAttackCost(info, 0);
-    const struct TcgAttackCost *move2 = TcgChallenges_GetAttackCost(info, 1);
-
-    return (move1 != NULL && move1->energyCount[type] > 0)
-        || (move2 != NULL && move2->energyCount[type] > 0);
-}
-
-static u8 TcgOpponent_ChooseEnergySlot(void)
-{
-    struct Pokemon *party = OpponentParty();
-    enum TcgOpponentAiTier tier = TcgOpponent_GetAiTier();
-    u8 type = gTcgBattleState.lastGeneratedEnergyType[B_SIDE_OPPONENT];
-    s16 bestScore = -1000;
-    u8 bestSlot = 0;
-
-    if (type >= NUM_ENERGY_TYPES)
-        type = ENERGY_COLORLESS;
-
-    if (tier == TCG_OPPONENT_AI_BASIC)
-    {
-        for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)
-        {
-            if (GetMonData(&party[slot], MON_DATA_SPECIES) != SPECIES_NONE
-             && GetMonData(&party[slot], MON_DATA_HP) > 0)
-                return slot;
-        }
-        return 0;
-    }
-
-    for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)
-    {
-        const struct TcgCardInfo *info;
-        s16 score = 0;
-        u8 energy;
-
-        if (GetMonData(&party[slot], MON_DATA_SPECIES) == SPECIES_NONE
-         || GetMonData(&party[slot], MON_DATA_HP) == 0)
-            continue;
-
-        info = GetTcgCardInfo(GetMonCardId(&party[slot]));
-        if (info == NULL)
-            continue;
-        energy = gTcgBattleState.slotEnergyCount[B_SIDE_OPPONENT][slot];
-
-        if (slot == 0)
-            score += (tier >= TCG_OPPONENT_AI_SMART) ? 55 : 35;
-        if (tier >= TCG_OPPONENT_AI_SMART && OpponentHandHasEvolutionFor(info->species))
-            score += 45;
-        if (OpponentCardUsesEnergyType(info, type))
-            score += (tier >= TCG_OPPONENT_AI_SMART) ? 30 : 15;
-        if (tier >= TCG_OPPONENT_AI_SMART
-         && TcgChallenges_GetCardEnergyType(info) == type)
-            score += 10;
-        if (tier >= TCG_OPPONENT_AI_STANDARD)
-        {
-            score += TcgChallenges_GetAttackDamage(info, 0) / 10
-                   + TcgChallenges_GetAttackDamage(info, 1) / 10;
-        }
-        if (energy >= 4)
-            score -= (tier >= TCG_OPPONENT_AI_SMART) ? 50 : 25;
-
-        if (tier >= TCG_OPPONENT_AI_STANDARD
-         && GetTcgBestAffordableMove(B_SIDE_OPPONENT, slot, NULL) != 0xFF)
-            score += 20;
-        if (tier == TCG_OPPONENT_AI_PREDICTIVE
-         && TcgOpponent_EnergyUnlocksAttack(slot, type))
-            score += 35;
-
-        if (score > bestScore)
-        {
-            bestScore = score;
-            bestSlot = slot;
-        }
-    }
-
-    return bestSlot;
-}
-
-static s8 TcgOpponent_ChooseRetreatSlot(void)
-{
-    struct Pokemon *party = OpponentParty();
-    u16 hp = GetMonData(&party[0], MON_DATA_HP);
-    u16 maxHp = GetMonData(&party[0], MON_DATA_MAX_HP);
-    u8 cost = GetTcgRetreatCost(B_SIDE_OPPONENT);
-    s16 activeScore;
-    s16 bestScore = -1000;
-    s8 bestSlot = -1;
-
-    // Only smart trainers (SMART_TRAINER) plan voluntary mid-battle retreats.
-    if (TcgOpponent_GetAiTier() < TCG_OPPONENT_AI_SMART)
-        return -1;
-    if (!CanSideRetreatThisTurn(B_SIDE_OPPONENT))
-        return -1;
-    if ((gBattleMons[GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)].status1
-       | GetMonData(&party[0], MON_DATA_STATUS)) & (STATUS1_SLEEP | STATUS1_PARALYSIS))
-        return -1;
-    if (gTcgBattleState.slotEnergyCount[B_SIDE_OPPONENT][0] < cost)
-        return -1;
-
-    activeScore = (GetTcgBestAffordableMove(B_SIDE_OPPONENT, 0, NULL) != 0xFF) ? 60 : 0;
-    activeScore += (maxHp > 0) ? (hp * 100 / maxHp) : 0;
-
-    // Keep a healthy attacker in front unless it cannot attack at all.
-    if (GetTcgBestAffordableMove(B_SIDE_OPPONENT, 0, NULL) != 0xFF
-     && maxHp > 0 && hp * 100 / maxHp > 45)
-        return -1;
-
-    for (u8 slot = 1; slot < MAX_FIELD_POKEMON; slot++)
-    {
-        const struct TcgCardInfo *info;
-        s16 score = 0;
-
-        if (GetMonData(&party[slot], MON_DATA_SPECIES) == SPECIES_NONE
-         || GetMonData(&party[slot], MON_DATA_HP) == 0)
-            continue;
-
-        info = GetTcgCardInfo(GetMonCardId(&party[slot]));
-        if (info == NULL)
-            continue;
-
-        score += GetMonData(&party[slot], MON_DATA_HP);
-        score += TcgChallenges_GetAttackDamage(info, 0)
-               + TcgChallenges_GetAttackDamage(info, 1);
-        if (GetTcgBestAffordableMove(B_SIDE_OPPONENT, slot, NULL) != 0xFF)
-            score += 70;
-        if (OpponentHandHasEvolutionFor(info->species))
-            score += 30;
-
-        if (score > bestScore)
-        {
-            bestScore = score;
-            bestSlot = slot;
-        }
-    }
-
-    return (bestScore > activeScore + 20) ? bestSlot : -1;
-}
-
-static bool8 TcgOpponent_ShouldUsePower(u8 slot, u16 powerId)
-{
-    struct Pokemon *own = OpponentParty();
-
-    // The effect precondition is shared with the player FIGHT menu and the
-    // execution guard. The AI only adds strategic thresholds on top of it.
-    if (!TcgPower_CanActivate(B_SIDE_OPPONENT, slot, powerId))
-        return FALSE;
-
-    switch (powerId)
-    {
-    case 18: // Cowardice: only when the Active is low enough to justify it
-        {
-            u16 hp = GetMonData(&own[0], MON_DATA_HP);
-            u16 maxHp = GetMonData(&own[0], MON_DATA_MAX_HP);
-            return maxHp > 0 && hp * 100 / maxHp <= 40;
-        }
-    default:
-        return TRUE;
-    }
-}
-
-static bool8 TcgOpponent_TryPower(enum BattlerId battler, u8 *outSlot, u16 *outCard)
-{
-    struct Pokemon *party = OpponentParty();
-    enum BattlerId active = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
-
-    if (TcgOpponent_GetAiTier() == TCG_OPPONENT_AI_BASIC
-     && (Random() % 100) < 50)
-        return FALSE;
-    if (gTcgBattleState.goopGasActive[B_SIDE_OPPONENT]
-     || gTcgBattleState.goopGasActive[B_SIDE_PLAYER])
-        return FALSE;
-
-    // Muk: Toxic Gas nullifies every other Power while either Active is Muk.
-    if (TcgToxicGasActive())
-        return FALSE;
-
-    for (u8 slot = 0; slot < MAX_FIELD_POKEMON; slot++)
-    {
-        const struct TcgCardInfo *info;
-        u16 cardId;
-
-        if (GetMonData(&party[slot], MON_DATA_SPECIES) == SPECIES_NONE
-         || GetMonData(&party[slot], MON_DATA_HP) == 0)
-            continue;
-        cardId = GetMonCardId(&party[slot]);
-        info = GetTcgCardInfo(cardId);
-        if (info == NULL || TcgChallenges_GetCardPowerId(info) == 0)
-            continue;
-        if (!TcgPowerIsManuallyActivatable(TcgChallenges_GetCardPowerId(info)))
-            continue;
-        if ((TcgChallenges_GetCardPowerId(info) == 52 || TcgChallenges_GetCardPowerId(info) == 59) && slot == 0)
-            continue; // Helping Hand / Step In are Bench-only
-        if (TcgChallenges_GetCardPowerId(info) == 18 && slot != 0)
-            continue; // Cowardice is Active-only
-        if (slot == 0
-         && ((gBattleMons[active].status1 & (STATUS1_SLEEP | STATUS1_PARALYSIS))
-          || gBattleMons[active].volatiles.confusionTurns > 0))
-            continue;
-        if (gTcgBattleState.powerUsedThisTurn[B_SIDE_OPPONENT * PARTY_SIZE + slot])
-            continue;
-        if (!TcgPower_CanActivate(B_SIDE_OPPONENT, slot, TcgChallenges_GetCardPowerId(info)))
-            continue;
-        if (!TcgOpponent_ShouldUsePower(slot, TcgChallenges_GetCardPowerId(info)))
-            continue;
-
-        *outSlot = slot;
-        *outCard = cardId;
-        return TRUE;
-    }
-    return FALSE;
 }
 
 static void Task_TcgOpponentFieldAction(u8 taskId)
@@ -2180,7 +1466,7 @@ static bool8 TcgOpponent_ScheduleFieldAction(enum BattlerId battler, u8 action, 
 static bool32 TcgOpponent_CanAttack(void)
 {
     enum BattlerId battler = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
-    bool8 canAttack = GetTcgBestAffordableMove(B_SIDE_OPPONENT, 0, NULL) != 0xFF;
+    bool8 canAttack = TcgAI_FindAttackSlot(B_SIDE_OPPONENT, NULL) != 0xFF;
 
     if (gTcgBattleState.phase != TCG_PHASE_BATTLE)
         canAttack = FALSE;
@@ -2194,17 +1480,15 @@ static bool32 TcgOpponent_CanAttack(void)
 
 static bool8 TcgOpponent_StartTrainerTask(enum BattlerId battler)
 {
-    s8 trainerIndex = FindOpponentTrainerCard();
+    s8 trainerIndex = TcgAI_FindTrainerCard(B_SIDE_OPPONENT);
     u16 cardId;
     u8 task;
 
     if (trainerIndex < 0)
         return FALSE;
 
-    cardId = gTcgBattleState.opponentHand[trainerIndex];
-    for (u8 i = trainerIndex; i + 1 < gTcgBattleState.opponentHandCount; i++)
-        gTcgBattleState.opponentHand[i] = gTcgBattleState.opponentHand[i + 1];
-    gTcgBattleState.opponentHand[--gTcgBattleState.opponentHandCount] = 0;
+    cardId = TcgAI_HandCard(B_SIDE_OPPONENT, trainerIndex);
+    TcgAI_RemoveHandAt(B_SIDE_OPPONENT, trainerIndex);
 
     gBattlerControllerFuncs[battler] = BattleControllerDummy;
     task = CreateTask(Task_OpponentTrainerCard, 1);
@@ -2446,7 +1730,7 @@ static void Task_TcgOpponentTurn(u8 taskId)
             }
             break;
         case STEP_EVOLVE:
-            if (TcgOpponent_FindEvolution(&cardId, &slot)
+            if (TcgAI_FindEvolution(B_SIDE_OPPONENT, &cardId, &slot)
              && TcgOpponent_StartFieldStep(battler, OPP_FIELD_EVOLVE, cardId, slot))
             {
                 data[6] = 0;
@@ -2456,7 +1740,7 @@ static void Task_TcgOpponentTurn(u8 taskId)
             data[2]++;
             break;
         case STEP_BENCH:
-            if (TcgOpponent_FindBasic(&cardId, &slot)
+            if (TcgAI_FindBasic(B_SIDE_OPPONENT, &cardId, &slot)
              && TcgOpponent_StartFieldStep(battler, OPP_FIELD_PLAY_BASIC, cardId, slot))
             {
                 data[6] = 0;
@@ -2466,7 +1750,7 @@ static void Task_TcgOpponentTurn(u8 taskId)
             data[2]++;
             break;
         case STEP_POWER:
-            if (TcgOpponent_TryPower(battler, &slot, &cardId)
+            if (TcgAI_TryPower(B_SIDE_OPPONENT, &slot, &cardId)
              && TcgOpponent_StartFieldStep(battler, OPP_FIELD_POWER, cardId, slot))
             {
                 data[6] = 0;
@@ -2487,7 +1771,7 @@ static void Task_TcgOpponentTurn(u8 taskId)
         case STEP_ENERGY:
             if (gTcgBattleState.energyAvailable[B_SIDE_OPPONENT])
             {
-                slot = TcgOpponent_ChooseEnergySlot();
+                slot = TcgAI_ChooseEnergySlot(B_SIDE_OPPONENT);
                 if (TcgOpponent_StartFieldStep(battler, OPP_FIELD_ATTACH_ENERGY, 0, slot))
                 {
                     data[6] = 0;
@@ -2499,7 +1783,7 @@ static void Task_TcgOpponentTurn(u8 taskId)
             break;
         case STEP_RETREAT:
             {
-                s8 retreatSlot = TcgOpponent_ChooseRetreatSlot();
+                s8 retreatSlot = TcgAI_ChooseRetreatSlot(B_SIDE_OPPONENT);
                 if (retreatSlot >= 0
                  && TcgOpponent_StartFieldStep(battler, OPP_FIELD_RETREAT, 0, retreatSlot))
                 {
@@ -2729,10 +2013,10 @@ static void TcgOpponent_HandleChooseMove(enum BattlerId battler)
 {
     u8 moveSlot;
 
-    if (TcgOpponent_GetAiTier() == TCG_OPPONENT_AI_BASIC)
+    if (TcgOpponent_GetAiTier() == TCG_AI_BASIC)
         moveSlot = TcgOpponent_ChooseRandomAffordableAttack();
     else
-        moveSlot = GetTcgBestAffordableMove(B_SIDE_OPPONENT, 0, NULL);
+        moveSlot = TcgAI_FindAttackSlot(B_SIDE_OPPONENT, NULL);
 
     // This command is only reached after FinishTurn() already committed to
     // B_ACTION_USE_MOVE. Answering with B_ACTION_NOTHING_FAINTED here would

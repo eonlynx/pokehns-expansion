@@ -7,6 +7,7 @@
 #include "battle.h"
 #include "battle_message.h"
 #include "battle_setup.h"
+#include "challenge_menu.h"
 #include "data.h"
 #include "pokemon.h"
 #include "tcg.h"
@@ -283,8 +284,11 @@ void TcgMessage_PrepareWindow(u8 windowId)
 
 static bool8 TcgMessage_ForceAutoAdvance(void)
 {
-    return gTcgBattleState.currentTurnSide == B_SIDE_OPPONENT
-        && (gTcgBattleState.turnStarted || gTcgBattleState.opponentOpeningTurnActive);
+    if (gTcgBattleState.currentTurnSide == B_SIDE_OPPONENT
+     && (gTcgBattleState.turnStarted || gTcgBattleState.opponentOpeningTurnActive))
+        return TRUE;
+    return gTcgBattleState.currentTurnSide == B_SIDE_PLAYER
+        && ChallengeMenu_IsAutoBattleActive();
 }
 
 static void TcgMessage_PrintInternal(u8 windowId, const u8 *text, bool8 appendPrompt, bool8 honorPrompts)
@@ -411,6 +415,12 @@ void TcgMessage_ArmAutoPrintHold(const u8 *text)
 
 void TcgMessage_PrintManual(u8 windowId, const u8 *text)
 {
+    if (ChallengeMenu_IsAutoBattleActive())
+    {
+        TcgMessage_Print(windowId, text);
+        TcgMessage_ArmAutoPrintHold(text);
+        return;
+    }
     // Explicit manual exception (for example "<name> fainted!") stays
     // A-press gated even while the rival turn is advancing automatically.
     TcgMessage_PrintInternal(windowId, text, TRUE, TRUE);

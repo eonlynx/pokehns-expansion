@@ -8,6 +8,7 @@ void ChallengeMenu_SetInitialSetup(bool8 isInitial);
 void ChallengeMenu_SanitizeForTcg(void);
 void Script_OpenChallengeMenu(struct ScriptContext *ctx);
 bool32 HMsOverwriteOptionActive(void);
+bool32 ChallengeMenu_IsAutoBattleActive(void);
 u8 GetMaxPartySize(void);
 bool8 IsPartyLimitChallengeActive(void);
 u8 GetCurrentTrainerIVs(void);

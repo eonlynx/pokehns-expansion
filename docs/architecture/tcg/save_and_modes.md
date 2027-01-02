@@ -59,6 +59,17 @@
     evolución; el resumen muestra el extra en azul (por ejemplo `5+5` o
     `5+2.5`).
   - `LESS ESCAPES` se conserva y aplica a las huídas de combates salvajes TCG.
+  - `AUTO BATTLES` (`tx_Features_AutoBattles`, por defecto `OFF`) aparece en
+    `FEATURES` en ambos modos y está siempre editable (no depende de
+    `RULE EDITING`). En batallas de Entrenador, una IA controla el lado del
+    jugador sin abrir menús. En clásico reutiliza la IA de los rivales
+    (elección de movimiento y cambio tras debilitarse). En TCG la IA rival y
+    el auto-battle del jugador comparten el módulo `src/tcg_ai.c`
+    (`TcgAI_*`), parametrizado por lado: evolución, básico a Banca, Poder,
+    cartas de Entrenador, energía, retirada y mejor ataque se deciden con las
+    mismas funciones para ambos lados; el jugador ejecuta esas decisiones con
+    sus propias APIs sin abrir mano ni selectores. Las batallas salvajes
+    siguen siendo manuales.
   - `RULE EDITING` (`tx_Features_RuleEditing`, por defecto `RECOMMENDED`)
     aparece en la pestaña `FEATURES` de ambos modos: en `RECOMMENDED` se
     mantienen los bloqueos de mitad de partida y la fila se oculta dentro de
