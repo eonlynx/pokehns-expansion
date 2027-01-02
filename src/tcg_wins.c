@@ -13,11 +13,11 @@ u8 TcgWins_GetMultiplierSetting(void)
 {
     if (gSaveBlock3Ptr == NULL)
         return 0;
-    return gSaveBlock3Ptr->challengeSettings.tx_Challenges_ExpMultiplier;
+    return gSaveBlock3Ptr->challengeSettings.tx_Tcg_WinMultiplier;
 }
 
-// The classic EXP MULTIPLIER row is reused in TCG as a Battles Won multiplier:
-// x1.0, x1.5, x2.0 or x0.0. Effective wins are kept whole for milestone checks.
+// TCG WIN MULTIPLIER setting: x1.0, x1.5, x2.0 or x0.0. Effective wins are
+// kept whole for milestone checks.
 u16 TcgWins_GetEffectiveWins(u16 rawWins)
 {
     switch (TcgWins_GetMultiplierSetting())

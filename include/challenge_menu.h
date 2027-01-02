@@ -13,6 +13,8 @@ u8 GetMaxPartySize(void);
 bool8 IsPartyLimitChallengeActive(void);
 u8 GetCurrentTrainerIVs(void);
 u8 GetCurrentTrainerEVs(void);
+u8 GetChallengesBadgeCount(void);
+u8 GetCurrentTcgTrainerAiTier(void);
 bool8 IsPokecenterChallengeActivated(void);
 bool8 IsOneTypeChallengeActive(void);
 bool8 DoesSpeciesPassOneTypeChallenge(u16 species);

@@ -14,8 +14,12 @@ Categorías presentes en los datos HnS:
 
 ## Modo TCG
 
-`src/battle_controller_opponent.c` deriva un nivel TCG de esos mismos flags
-(`TcgOpponent_GetAiTier()`).
+`src/tcg_ai.c` deriva un nivel TCG de esos mismos flags (`TcgAI_GetTier()`),
+expuesto para el rival mediante `TcgOpponent_GetAiTier()`. El ajuste `TRAINER
+AI` (`tx_Tcg_TrainerAiTier`) aplica un suelo a ese nivel: `OFF` respeta el
+nivel derivado de los flags, `SCALE` lo sube según las medallas (3-7 ->
+`STANDARD`, 8 -> `SMART`), `HARD` garantiza `SMART` y `EXTREME` fuerza
+`PREDICTIVE`.
 
 ### Salvajes
 

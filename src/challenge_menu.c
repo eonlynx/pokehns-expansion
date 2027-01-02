@@ -2353,15 +2353,23 @@ static void Task_ConfirmSaveYes(u8 taskId)
     // Difficulty tab
     cs->tx_Challenges_PartyLimit      = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_PARTY_LIMIT);
     cs->tx_Challenges_LevelCap        = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_LEVEL_CAP);
-    cs->tx_Challenges_ExpMultiplier   = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_EXP_MULTIPLIER);
     cs->tx_Challenges_NoItemPlayer    = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_ITEM_PLAYER);
     cs->tx_Challenges_NoItemTrainer   = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_ITEM_TRAINER);
     cs->tx_Challenges_NoEVs           = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_NO_EVS);
     cs->tx_Challenges_TrainerScalingIVs = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_SCALING_IVS);
-    cs->tx_Challenges_TrainerScalingEVs = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_SCALING_EVS);
     cs->tx_Challenges_MaxPartyIVs     = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_MAX_PARTY_IVS);
     cs->tx_Challenges_LessEscapes     = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_LESS_ESCAPES);
     cs->tx_Difficulty_EscapeRopeDig   = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_ESCAPE_ROPE_DIG);
+    if (GameMode_IsTcg())
+    {
+        cs->tx_Tcg_WinMultiplier        = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_EXP_MULTIPLIER);
+        cs->tx_Tcg_TrainerAiTier        = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_SCALING_EVS);
+    }
+    else
+    {
+        cs->tx_Challenges_ExpMultiplier   = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_EXP_MULTIPLIER);
+        cs->tx_Challenges_TrainerScalingEVs = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_SCALING_EVS);
+    }
 
     // Challenges tab
     cs->tx_Challenges_PkmnCenter      = *GetSelectionPtr(TAB_CHALLENGES, ITEM_CHALLENGES_POKECENTER);
@@ -2564,12 +2572,20 @@ void CB2_InitChallengeMenu(void)
             // Difficulty tab
             *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_PARTY_LIMIT)    = cs->tx_Challenges_PartyLimit;
             *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_LEVEL_CAP)      = cs->tx_Challenges_LevelCap;
-            *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_EXP_MULTIPLIER) = cs->tx_Challenges_ExpMultiplier;
+            if (GameMode_IsTcg())
+            {
+                *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_EXP_MULTIPLIER) = cs->tx_Tcg_WinMultiplier;
+                *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_SCALING_EVS)    = cs->tx_Tcg_TrainerAiTier;
+            }
+            else
+            {
+                *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_EXP_MULTIPLIER) = cs->tx_Challenges_ExpMultiplier;
+                *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_SCALING_EVS)    = cs->tx_Challenges_TrainerScalingEVs;
+            }
             *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_ITEM_PLAYER)    = cs->tx_Challenges_NoItemPlayer;
             *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_ITEM_TRAINER)   = cs->tx_Challenges_NoItemTrainer;
             *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_NO_EVS)         = cs->tx_Challenges_NoEVs;
             *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_SCALING_IVS)    = cs->tx_Challenges_TrainerScalingIVs;
-            *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_SCALING_EVS)    = cs->tx_Challenges_TrainerScalingEVs;
             *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_MAX_PARTY_IVS)  = cs->tx_Challenges_MaxPartyIVs;
             *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_LESS_ESCAPES)   = cs->tx_Challenges_LessEscapes;
             *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_ESCAPE_ROPE_DIG)= cs->tx_Difficulty_EscapeRopeDig;
@@ -2665,6 +2681,7 @@ void ChallengeMenu_SanitizeForTcg(void)
     cs->tx_Mode_Mints = 0;
     cs->optionStyle = 0;
     cs->genOneRecharge = 0;
+    cs->newBattleUI = 0;
     // SURVIVE POISON is an RPG-only rule and must never affect TCG poison KO.
     cs->tx_Mode_PoisonSurvive = 0;
 
@@ -2681,8 +2698,8 @@ void ChallengeMenu_SanitizeForTcg(void)
     cs->tx_Challenges_MaxPartyIVs = 0;
     cs->tx_Challenges_TrainerScalingIVs = 0;
     cs->tx_Challenges_NoEVs = 0;
-    // EXP. MULTIPLIER is repurposed in TCG as the Battles Won multiplier.
-    // TRAINER EVs is repurposed in TCG as the Trainer AI tier setting.
+    cs->tx_Challenges_ExpMultiplier = 0;
+    cs->tx_Challenges_TrainerScalingEVs = 0;
     // LESS ESCAPES also applies to TCG wild battles.
 
     // CHALLENGES
@@ -2727,7 +2744,7 @@ u32 GetBaseStatEqualizerValue(void)
     return sEqualizerValues[setting];
 }
 
-static u8 GetChallengesBadgeCount(void)
+u8 GetChallengesBadgeCount(void)
 {
     u16 i;
     u8 badgeCount = 0;
@@ -2785,6 +2802,13 @@ u8 GetCurrentTrainerEVs(void)
     case 3:     return 252;
     default:    return 0;
     }
+}
+
+u8 GetCurrentTcgTrainerAiTier(void)
+{
+    if (gSaveBlock3Ptr == NULL)
+        return 0;
+    return gSaveBlock3Ptr->challengeSettings.tx_Tcg_TrainerAiTier;
 }
 
 bool8 IsPokecenterChallengeActivated(void)

@@ -36,10 +36,6 @@
 
 bool8 UseGen4BattleUI(void)
 {
-    // TCG battles use their own card battle UI; the classic Gen3/Gen4 battle
-    // skin does not apply there even if an old save has the flag set.
-    if (GameMode_IsTcg())
-        return FALSE;
     return gSaveblock3.challengeSettings.newBattleUI;
 }
 

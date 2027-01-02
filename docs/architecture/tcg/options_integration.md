@@ -11,7 +11,7 @@ para "activada".
 |---|---|---|
 | `TEXT SPEED` | `GetPlayerTextSpeedDelay()` en impresores de texto | Igual; `TcgMessage_PrintInternal` usa `BattlePutTextOnWindow`, que aplica la velocidad del jugador |
 | `BATTLE SCENE` | `HITMARKER_NO_ANIMATIONS` omite animaciones de ataque/estado | Igual: `Cmd_attackanimation` y `Cmd_playanimation` ya lo respetan; además `TryHandleLaunchBattleTableAnimation` omite las animaciones TCG de tabla (Trainer/Power/stats) |
-| `BATTLE STYLE` | SHIFT/SET en `BattleScript_FaintedMonSendOutNew` | **Oculta del menú en TCG** (`IsItemVisible`): no existe cambio libre tras debilitar al rival; su valor guardado no se toca |
+| `BATTLE STYLE` | SHIFT/SET en `BattleScript_FaintedMonSendOutNew` | **Oculta del menú en TCG** (`IsItemVisible`): no existe cambio libre tras debilitar al rival |
 | `BUTTON MODE` | Input global (NORMAL/LR/L=A) | Igual |
 | `FOLLOWER` / `BIG FOLLOWERS` | Overworld | Igual (mismo overworld HnS) |
 | `AUTORUN` / `AUTORUN (SURF)` | Overworld | Igual |
@@ -28,7 +28,7 @@ para "activada".
 | `FAST INTRO` | Salta slide de entrada (`BattleIntroSlide*` → `BattleIntroNoSlide`) | Igual; la entrada TCG también pasa por `BattleIntroSlide*`, por lo que saltar el slide también marca `introSlideDone` y entra antes |
 | `FAST BATTLES` | `Cmd_pause`/`Cmd_waitmessage` avanzan en 1 frame | Igual en scripts compartidos + `TcgMessage` reduce las esperas automáticas (`autoDelay`, hold de banner/auto-print) a 15 frames (~0.25 s) para que los mensajes sigan siendo legibles; los prompts manuales siguen esperando A |
 | `BATTLE TERRAIN` | Elige fondos originales o modernos (`newBackgrounds`) | Igual; `TcgBattleBg_ApplyLayout` usa `GetBattleEnvironmentGfx`, que respeta `newBackgrounds` |
-| `BATTLE UI` | Gen 3 / Gen 4 (`UseGen4BattleUI`) | **Oculta del menú en TCG** (`IsItemVisible`) y `UseGen4BattleUI()` devuelve FALSE en modo TCG: las batallas de cartas usan su propia UI y no deben cargar healthboxes/estética Gen4 |
+| `BATTLE UI` | Gen 3 / Gen 4 (`UseGen4BattleUI`) | **Oculta del menú en TCG** (`IsItemVisible`) y `newBattleUI` se sanea a 0 al iniciar partida TCG (`ChallengeMenu_SanitizeForTcg`): las batallas de cartas usan su propia UI y no cargan healthboxes/estética Gen4; `UseGen4BattleUI()` lee el valor directamente |
 | `BALL PROMPT` | ON permite el menú de última Pokéball con R; OFF lo desactiva | Igual: se eliminó la excepción `!(BATTLE_TYPE_TCG)`, por lo que OFF también oculta el menú rápido de Pokéball y la tarjeta quick-ball en salvajes |
 | `QUICK RUN` | NO / L+R+A / B→RUN / B antes de la batalla | L+R+A y B se comprueban en `BATTLE_INTRO_STATE_QUICK_RUN`, después del mensaje de encuentro y **antes** de la confirmación `Do you want to battle the wild ...?`: si se pulsan, se intenta huir sin mostrar esa confirmación. Si no se pulsan (o falla la huida), se sigue a la confirmación TCG normal. NO mantiene la confirmación tal cual. B→RUN aplica ya en combate: B mueve el foco del tablero a la tarjeta RUN de salvaje |
 | `RUN PROMPT` | Muestra el aviso de huida en el texto de encuentro si QUICK RUN es L+R+A o B | Igual: TCG usa el mismo `STRINGID_INTROMSG` antes de la confirmación (`sText_WildPkmnAppearedLR/B`); ON muestra `Run? L+R+A` / `Run? Press B.`, OFF lo oculta sin desactivar el combo. Deshabilitada cuando QUICK RUN no es 1 ni 3 |

@@ -39,8 +39,10 @@
   `Tcg_IsModeEnabled()` actual).
 - En `MODE_TCG_ONLY` / `MODE_CLASSIC_ONLY`, `GameMode_IsTcg()` devuelve
   constante; la nueva partida fija el modo directamente y no muestra elección.
-- No cambiar el layout de `SaveBlock3`/`TcgSaveData` sin una migración de save
-  explícita; la ubicación de `tcg` debe permanecer estable.
+- No hay compatibilidad de saves entre versiones: el proyecto está en
+  desarrollo y el layout de `SaveBlock3`/`TcgSaveData`/`ChallengeSettings`
+  puede cambiar sin migración. Las únicas restricciones son las capacidades de
+  flash comprobadas por los `STATIC_ASSERT` de `src/save.c`.
 
 ## Otras funciones de save TCG
 
@@ -51,17 +53,19 @@
 - Progreso/recompensas: flags en `progressFlags`, win milestones, evolución.
 - Quick swap de decks en slots de fiesta: `TcgQuickSwap_*`.
 - Ajustes de desafío TCG:
-  - `TRAINER EVs` se reutiliza como `TRAINER AI` y sube el suelo de la IA
-    enemiga (OFF = tier propio, SCALE = suelo por medallas, HARD = mínimo
-    Smart, EXTREME = Predictive).
-  - `EXP. MULTIPLIER` se reutiliza como `WIN MULTIPLIER` (x1.0/x1.5/x2.0/x0.0)
-    y multiplica los `BATTLES WON` efectivos para hitos y recompensas de
-    evolución; el resumen muestra el extra en azul (por ejemplo `5+5` o
-    `5+2.5`).
-  - `LESS ESCAPES` se conserva y aplica a las huídas de combates salvajes TCG.
-  - `AUTO BATTLES` (`tx_Features_AutoBattles`, por defecto `OFF`) aparece en
-    `FEATURES` en ambos modos y está siempre editable (no depende de
-    `RULE EDITING`). En batallas de Entrenador, una IA controla el lado del
+  - `TRAINER AI` (`tx_Tcg_TrainerAiTier`, por defecto `OFF`) sube el suelo de la
+    IA enemiga (OFF = tier propio, SCALE = suelo por medallas, HARD = mínimo
+    Smart, EXTREME = Predictive). Usa su propio campo y no reutiliza
+    `TRAINER EVs` clásico.
+  - `WIN MULTIPLIER` (`tx_Tcg_WinMultiplier`, por defecto x1.0) multiplica los
+    `BATTLES WON` efectivos para hitos y recompensas de evolución; el resumen
+    muestra el extra en azul (por ejemplo `5+5` o `5+2.5`). Usa su propio campo
+    y no reutiliza `EXP. MULTIPLIER` clásico.
+  - `LESS ESCAPES` se comparte con el modo clásico y aplica a las huidas de
+    combates salvajes TCG.
+  - `AUTO BATTLES` (`challengeSettings.autoBattles`, por defecto `OFF`) aparece
+    en `OPTIONS > BATTLE OPTIONS` en ambos modos y está siempre editable (no
+    depende de `RULE EDITING`). En batallas de Entrenador, una IA controla el lado del
     jugador sin abrir menús. En clásico reutiliza la IA de los rivales
     (elección de movimiento y cambio tras debilitarse). En TCG la IA rival y
     el auto-battle del jugador comparten el módulo `src/tcg_ai.c`

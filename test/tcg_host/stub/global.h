@@ -148,6 +148,7 @@ struct ChallengeSettings
     u8 unitSystem:1;
     u8 fastIntro:1;
     u8 fastBattle:1;
+    u8 autoBattles:1;
     u8 optionStyle:1;
     u8 lrToRun:1;
     u8 ballPrompt:1;
@@ -221,7 +222,8 @@ struct ChallengeSettings
     u8 tx_Difficulty_EscapeRopeDig:1;
     u8 tx_Features_ShinyChance:4;
     u8 tx_Features_RuleEditing:1;
-    u8 tx_Features_AutoBattles:1;
+    u8 tx_Tcg_TrainerAiTier:2;
+    u8 tx_Tcg_WinMultiplier:2;
 };
 
 struct SaveBlock3

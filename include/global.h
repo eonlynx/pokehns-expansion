@@ -342,6 +342,9 @@ struct ChallengeSettings
     u8 tx_Difficulty_EscapeRopeDig:1;
     u8 tx_Features_ShinyChance:4;
     u8 tx_Features_RuleEditing:1; // 0 = RECOMMENDED, 1 = UNLOCKED
+    // TCG
+    u8 tx_Tcg_TrainerAiTier:2; // 0 = OFF, 1 = SCALE, 2 = HARD, 3 = EXTREME
+    u8 tx_Tcg_WinMultiplier:2; // 0 = x1.0, 1 = x1.5, 2 = x2.0, 3 = x0.0
 };
 
 // TCG Portable save state. Kept in SaveBlock3 alongside the HnS fields.

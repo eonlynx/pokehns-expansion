@@ -8406,18 +8406,18 @@ static void TestTcgWinMilestonesInHost(void)
               "non-milestone win totals never trigger a notification");
 
     {
-        u8 oldMult = sSaveBlock3.challengeSettings.tx_Challenges_ExpMultiplier;
+        u8 oldMult = sSaveBlock3.challengeSettings.tx_Tcg_WinMultiplier;
         bool8 multipliersOk = TRUE;
 
-        sSaveBlock3.challengeSettings.tx_Challenges_ExpMultiplier = 0;
+        sSaveBlock3.challengeSettings.tx_Tcg_WinMultiplier = 0;
         multipliersOk &= (TcgWins_GetEffectiveWins(5) == 5 && TcgWins_GetBonusHalfWins(5) == 0);
-        sSaveBlock3.challengeSettings.tx_Challenges_ExpMultiplier = 1;
+        sSaveBlock3.challengeSettings.tx_Tcg_WinMultiplier = 1;
         multipliersOk &= (TcgWins_GetEffectiveWins(5) == 7 && TcgWins_GetBonusHalfWins(5) == 5);
-        sSaveBlock3.challengeSettings.tx_Challenges_ExpMultiplier = 2;
+        sSaveBlock3.challengeSettings.tx_Tcg_WinMultiplier = 2;
         multipliersOk &= (TcgWins_GetEffectiveWins(5) == 10 && TcgWins_GetBonusHalfWins(5) == 10);
-        sSaveBlock3.challengeSettings.tx_Challenges_ExpMultiplier = 3;
+        sSaveBlock3.challengeSettings.tx_Tcg_WinMultiplier = 3;
         multipliersOk &= (TcgWins_GetEffectiveWins(5) == 0 && TcgWins_GetBonusHalfWins(5) == 0);
-        sSaveBlock3.challengeSettings.tx_Challenges_ExpMultiplier = oldMult;
+        sSaveBlock3.challengeSettings.tx_Tcg_WinMultiplier = oldMult;
         Check(multipliersOk,
               "Battles Won multiplier maps x1.0/x1.5/x2.0/x0.0 to effective rewards and half-win display bonuses");
     }
@@ -9447,8 +9447,16 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
               "TCG challenge wording mirrors the non-TCG text (battle items, base-game phrasing, evolutions and shiny clause) while ABILITIES explains that only Ability cards are randomized");
         Check(strstr(menuSrc, "void ChallengeMenu_SanitizeForTcg(void)") != NULL
            && strstr(menuSrc, "if (GameMode_IsTcg())\n        ChallengeMenu_SanitizeForTcg();") != NULL
-           && strstr(menuSrc, "    // SURVIVE POISON is an RPG-only rule and must never affect TCG poison KO.\n    cs->tx_Mode_PoisonSurvive = 0;") != NULL,
-              "hidden RPG-only options, including SURVIVE POISON, are sanitized at TCG activation and after a TCG menu save");
+           && strstr(menuSrc, "    // SURVIVE POISON is an RPG-only rule and must never affect TCG poison KO.\n    cs->tx_Mode_PoisonSurvive = 0;") != NULL
+           && strstr(menuSrc, "    cs->newBattleUI = 0;\n") != NULL
+           && strstr(menuSrc, "    cs->tx_Challenges_ExpMultiplier = 0;\n    cs->tx_Challenges_TrainerScalingEVs = 0;\n") != NULL,
+              "hidden RPG-only options, including SURVIVE POISON and classic battle UI, are sanitized at TCG activation and after a TCG menu save");
+        Check(strstr(menuSrc, "cs->tx_Tcg_WinMultiplier        = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_EXP_MULTIPLIER);") != NULL
+           && strstr(menuSrc, "cs->tx_Tcg_TrainerAiTier        = *GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_SCALING_EVS);") != NULL
+           && strstr(menuSrc, "*GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_EXP_MULTIPLIER) = cs->tx_Tcg_WinMultiplier;") != NULL
+           && strstr(menuSrc, "*GetSelectionPtr(TAB_DIFFICULTY, ITEM_DIFFICULTY_SCALING_EVS)    = cs->tx_Tcg_TrainerAiTier;") != NULL
+           && strstr(menuSrc, "u8 GetCurrentTcgTrainerAiTier(void)\n{\n    if (gSaveBlock3Ptr == NULL)\n        return 0;\n    return gSaveBlock3Ptr->challengeSettings.tx_Tcg_TrainerAiTier;\n}") != NULL,
+              "TCG WIN MULTIPLIER and TRAINER AI save to and load from their own TCG fields instead of classic EXP/EV fields");
         Check(battleEndTurnSrc != NULL
            && strstr(battleEndTurnSrc, "tx_Mode_PoisonSurvive") == NULL
            && strstr(fieldPoisonSrc,
@@ -10243,16 +10251,12 @@ static void TestTcgOptionsIntegrationInHost(void)
     Check(strstr(gfxSfx,
             "bool8 UseGen4BattleUI(void)\n"
             "{\n"
-            "    // TCG battles use their own card battle UI; the classic Gen3/Gen4 battle\n"
-            "    // skin does not apply there even if an old save has the flag set.\n"
-            "    if (GameMode_IsTcg())\n"
-            "        return FALSE;\n"
             "    return gSaveblock3.challengeSettings.newBattleUI;\n"
             "}") != NULL
        && strstr(gfxSfx,
             "if ((gHitMarker & HITMARKER_NO_ANIMATIONS) && tableId != B_ANIM_RESTORE_BG)\n"
             "        return TRUE;") != NULL,
-          "Battle UI option is ignored in TCG while Battle Scene OFF skips TCG table animations");
+          "UseGen4BattleUI reads the option directly while Battle Scene OFF skips TCG table animations");
 
     Check(CountSubstring(battleInterface,
             "if (gSaveblock3.challengeSettings.ballPrompt && !(gBattleTypeFlags & BATTLE_TYPE_TCG))") == 0
@@ -10417,16 +10421,23 @@ static void TestTcgOpponentAiTiersInHost(void)
             "    return TCG_AI_BASIC;\n"
             "}") != NULL
        && strstr(ai,
-            "static enum TcgAiTier TcgAiApplyTrainerEvsTier(enum TcgAiTier tier)\n"
+            "static enum TcgAiTier TcgAiApplyConfiguredTier(enum TcgAiTier tier)\n"
             "{\n"
-            "    u8 evs = GetCurrentTrainerEVs();\n"
+            "    u8 setting = GetCurrentTcgTrainerAiTier();\n"
             "\n"
-            "    if (evs >= 252)\n"
+            "    if (setting == 3)\n"
             "        return TCG_AI_PREDICTIVE;\n"
-            "    if (evs >= 128)\n"
+            "    if (setting == 2)\n"
             "        return (tier < TCG_AI_SMART) ? TCG_AI_SMART : tier;\n"
-            "    if (evs >= 48)\n"
-            "        return (tier < TCG_AI_STANDARD) ? TCG_AI_STANDARD : tier;\n"
+            "    if (setting == 1)\n"
+            "    {\n"
+            "        u8 badges = GetChallengesBadgeCount();\n"
+            "\n"
+            "        if (badges >= 8)\n"
+            "            return (tier < TCG_AI_SMART) ? TCG_AI_SMART : tier;\n"
+            "        if (badges >= 3)\n"
+            "            return (tier < TCG_AI_STANDARD) ? TCG_AI_STANDARD : tier;\n"
+            "    }\n"
             "    return tier;\n"
             "}\n"
             "\n"
@@ -10443,12 +10454,12 @@ static void TestTcgOpponentAiTiersInHost(void)
             "            return TCG_AI_BASIC;\n"
             "        return TcgAiTierFromFlags(GetWildAiFlags());\n"
             "    }\n"
-            "    return TcgAiApplyTrainerEvsTier(\n"
+            "    return TcgAiApplyConfiguredTier(\n"
             "        TcgAiTierFromFlags(GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA)));\n"
             "}") != NULL
        && strstr(opponent, "return TcgAI_GetTier(B_SIDE_OPPONENT);") != NULL
        && strstr(opponent, "TcgAI_FindTrainerCard(B_SIDE_OPPONENT)") != NULL,
-          "TCG opponent AI tier derives from the trainer/wild classic AI flags and the TRAINER EVs/AI floor, shared with the player");
+          "TCG opponent AI tier derives from the trainer/wild classic AI flags and the dedicated TRAINER AI tier floor, shared with the player");
 
     Check(strstr(opponent,
             "static u8 TcgOpponent_ChooseRandomAffordableAttack(void)") != NULL

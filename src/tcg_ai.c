@@ -41,16 +41,23 @@ static enum TcgAiTier TcgAiTierFromFlags(u64 flags)
     return TCG_AI_BASIC;
 }
 
-static enum TcgAiTier TcgAiApplyTrainerEvsTier(enum TcgAiTier tier)
+static enum TcgAiTier TcgAiApplyConfiguredTier(enum TcgAiTier tier)
 {
-    u8 evs = GetCurrentTrainerEVs();
+    u8 setting = GetCurrentTcgTrainerAiTier();
 
-    if (evs >= 252)
+    if (setting == 3)
         return TCG_AI_PREDICTIVE;
-    if (evs >= 128)
+    if (setting == 2)
         return (tier < TCG_AI_SMART) ? TCG_AI_SMART : tier;
-    if (evs >= 48)
-        return (tier < TCG_AI_STANDARD) ? TCG_AI_STANDARD : tier;
+    if (setting == 1)
+    {
+        u8 badges = GetChallengesBadgeCount();
+
+        if (badges >= 8)
+            return (tier < TCG_AI_SMART) ? TCG_AI_SMART : tier;
+        if (badges >= 3)
+            return (tier < TCG_AI_STANDARD) ? TCG_AI_STANDARD : tier;
+    }
     return tier;
 }
 
@@ -67,7 +74,7 @@ enum TcgAiTier TcgAI_GetTier(u8 side)
             return TCG_AI_BASIC;
         return TcgAiTierFromFlags(GetWildAiFlags());
     }
-    return TcgAiApplyTrainerEvsTier(
+    return TcgAiApplyConfiguredTier(
         TcgAiTierFromFlags(GetTrainerAIFlagsFromId(TRAINER_BATTLE_PARAM.opponentA)));
 }
 
