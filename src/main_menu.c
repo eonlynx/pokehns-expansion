@@ -1101,7 +1101,7 @@ static void Task_HandleMainMenuAPressed(u8 taskId)
                 if (ModeSelect_HasPendingMode())
                     StartNewGameSceneHns();
                 else
-                    ModeSelect_Start(StartNewGameSceneHns, CB2_ReinitMainMenu);
+                    ModeSelect_Start(StartNewGameSceneHns, CB2_ReinitMainMenu, TRUE);
 #else
                 StartNewGameSceneHns();
 #endif

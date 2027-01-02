@@ -17,7 +17,8 @@
   se muestra antes del copyright solo si no hay partida guardada, o al pulsar
   **New Game** si ya existe una (antes del discurso de nueva partida). Si ya se
   eligió al arrancar sin save, **New Game** reutiliza esa elección sin volver a
-  mostrar el selector.
+  mostrar el selector. El selector entra desde blanco al arrancar y desde negro
+  cuando se abre desde **New Game**.
 - El selector reutiliza el fondo de isla y los Pokéball giratorios laterales;
   Arriba/Abajo mueven la selección, A confirma con `SE_SELECT` y B cancela
   cuando se abrió desde el menú principal.

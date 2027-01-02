@@ -101,6 +101,7 @@ static const u8 sOptionRightBallX[MODE_SELECT_OPTION_COUNT] = {148, 156};
 
 static EWRAM_DATA u8 sPendingGameMode = MODE_SELECT_CLASSIC;
 static EWRAM_DATA bool8 sPendingGameModeValid = FALSE;
+static EWRAM_DATA bool8 sFadeFromBlack = FALSE;
 static EWRAM_DATA u8 sSelection = 0;
 static EWRAM_DATA MainCallback sConfirmCallback = NULL;
 static EWRAM_DATA MainCallback sCancelCallback = NULL;
@@ -127,10 +128,11 @@ bool8 ModeSelect_TakePendingMode(u8 *mode)
     return TRUE;
 }
 
-void ModeSelect_Start(MainCallback onConfirm, MainCallback onCancel)
+void ModeSelect_Start(MainCallback onConfirm, MainCallback onCancel, bool8 fadeFromBlack)
 {
     sConfirmCallback = onConfirm;
     sCancelCallback = onCancel;
+    sFadeFromBlack = fadeFromBlack;
     sSelection = 0;
     sPendingGameModeValid = FALSE;
     sLeftBallSpriteId = MAX_SPRITES;
@@ -160,7 +162,7 @@ static void ModeSelect_InitGraphics(void)
 
     DmaFill16(3, 0, VRAM, VRAM_SIZE);
     DmaFill32(3, 0, OAM, OAM_SIZE);
-    DmaFill16(3, RGB_WHITE, PLTT, PLTT_SIZE);
+    DmaFill16(3, sFadeFromBlack ? RGB_BLACK : RGB_WHITE, PLTT, PLTT_SIZE);
     ResetPaletteFade();
     ScanlineEffect_Stop();
 
@@ -246,7 +248,10 @@ static void CB2_ModeSelect(void)
     {
     case MODE_SELECT_STATE_INIT:
         ModeSelect_InitGraphics();
-        BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_WHITEALPHA);
+        if (sFadeFromBlack)
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
+        else
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_WHITEALPHA);
         ShowBg(0);
         SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT) | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
         gMain.state = MODE_SELECT_STATE_FADE_IN;
@@ -307,9 +312,10 @@ bool8 ModeSelect_TakePendingMode(u8 *mode)
     return FALSE;
 }
 
-void ModeSelect_Start(MainCallback onConfirm, MainCallback onCancel)
+void ModeSelect_Start(MainCallback onConfirm, MainCallback onCancel, bool8 fadeFromBlack)
 {
     (void)onCancel;
+    (void)fadeFromBlack;
     if (onConfirm != NULL)
         SetMainCallback2(onConfirm);
 }

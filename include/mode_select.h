@@ -9,7 +9,8 @@
 
 // Shows the startup TCG/Classic selector in MODE_BOTH builds. `onConfirm` runs
 // after the player confirms a mode; `onCancel` (optional) runs when B is pressed.
-void ModeSelect_Start(MainCallback onConfirm, MainCallback onCancel);
+// `fadeFromBlack` selects the transition used when entering the selector.
+void ModeSelect_Start(MainCallback onConfirm, MainCallback onCancel, bool8 fadeFromBlack);
 
 // True when the boot selector already stored a mode choice for the next new game.
 bool8 ModeSelect_HasPendingMode(void);

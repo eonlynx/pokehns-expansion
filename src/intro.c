@@ -1173,7 +1173,7 @@ void CB2_InitCopyrightScreenAfterBootup(void)
         Sav2_ClearSetDefault();
         ClearSav3();
         SetDefaultChallengeSettings();
-        ModeSelect_Start(CB2_InitCopyrightScreenAfterSaveReady, NULL);
+        ModeSelect_Start(CB2_InitCopyrightScreenAfterSaveReady, NULL, FALSE);
         return;
     }
     // Hand off to a callback that only drives the copyright screen; otherwise

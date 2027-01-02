@@ -5741,22 +5741,23 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
          && newGameSrc != NULL && modeSelectHeader != NULL)
         {
             Check(strstr(modeSelectSrc, "#if GAME_MODE_BOTH_ACTIVE") != NULL
-               && strstr(modeSelectSrc, "ModeSelect_Start(MainCallback onConfirm, MainCallback onCancel)") != NULL
+               && strstr(modeSelectSrc, "ModeSelect_Start(MainCallback onConfirm, MainCallback onCancel, bool8 fadeFromBlack)") != NULL
                && strstr(modeSelectSrc, "JOY_NEW(DPAD_UP)") != NULL
                && strstr(modeSelectSrc, "JOY_NEW(DPAD_DOWN)") != NULL
                && strstr(modeSelectSrc, "JOY_NEW(A_BUTTON | START_BUTTON | SELECT_BUTTON)") != NULL
                && CountSubstring(modeSelectSrc, "PlaySE(SE_SELECT);") >= 2
                && strstr(modeSelectSrc, "sPendingGameMode = (sSelection == 0) ? MODE_SELECT_TCG : MODE_SELECT_CLASSIC;") != NULL
                && strstr(modeSelectSrc, "ANIMCMD_FRAME(28, 4),") != NULL
+               && strstr(modeSelectSrc, "BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);") != NULL
                && strstr(modeSelectSrc, "BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_WHITEALPHA);") != NULL
                && strstr(modeSelectSrc, "graphics/mode_select/ball.4bpp") != NULL
                && strstr(modeSelectSrc, "graphics/mode_select/bg.8bpp") != NULL,
                   "MODE_BOTH mode selector implements the island screen, rotating Pokeballs, input and confirm sound");
-            Check(strstr(introSrc, "if (gSaveFileStatus == SAVE_STATUS_EMPTY || gSaveFileStatus == SAVE_STATUS_CORRUPT)\n    {\n        Sav2_ClearSetDefault();\n        ClearSav3();\n        SetDefaultChallengeSettings();\n        ModeSelect_Start(CB2_InitCopyrightScreenAfterSaveReady, NULL);\n        return;\n    }") != NULL
+            Check(strstr(introSrc, "if (gSaveFileStatus == SAVE_STATUS_EMPTY || gSaveFileStatus == SAVE_STATUS_CORRUPT)\n    {\n        Sav2_ClearSetDefault();\n        ClearSav3();\n        SetDefaultChallengeSettings();\n        ModeSelect_Start(CB2_InitCopyrightScreenAfterSaveReady, NULL, FALSE);\n        return;\n    }") != NULL
                && strstr(introSrc, "SetMainCallback2(CB2_InitCopyrightScreenAfterSaveReady);") != NULL
                && strstr(introSrc, "InitCopyrightScreenWithSaveReady();") != NULL,
                   "the boot selector runs before copyright only when no saved game exists");
-            Check(strstr(menuSrc, "#if GAME_MODE_BOTH_ACTIVE\n                if (ModeSelect_HasPendingMode())\n                    StartNewGameSceneHns();\n                else\n                    ModeSelect_Start(StartNewGameSceneHns, CB2_ReinitMainMenu);\n#else\n                StartNewGameSceneHns();\n#endif") != NULL,
+            Check(strstr(menuSrc, "#if GAME_MODE_BOTH_ACTIVE\n                if (ModeSelect_HasPendingMode())\n                    StartNewGameSceneHns();\n                else\n                    ModeSelect_Start(StartNewGameSceneHns, CB2_ReinitMainMenu, TRUE);\n#else\n                StartNewGameSceneHns();\n#endif") != NULL,
                   "New Game from the main menu reuses the boot mode choice or opens the selector when a save exists");
             Check(strstr(newGameSrc, "InitTcgSaveData();\n#if GAME_MODE_BOTH_ACTIVE\n    {\n        u8 selectedMode;\n\n        if (ModeSelect_TakePendingMode(&selectedMode))") != NULL
                && strstr(newGameSrc, "TcgMode_SetEnabled(TRUE);\n                ChallengeMenu_SanitizeForTcg();") != NULL
