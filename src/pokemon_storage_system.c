@@ -183,7 +183,6 @@ enum {
     MSG_COPY_DECK_CONFIRM,
     MSG_COPY_DECK_NOT_EMPTY,
     MSG_DECK_COPIED,
-    MSG_PKMN_FOLLOWER_SET,
 };
 
 // IDs for how to resolve variables in the above messages
@@ -711,6 +710,7 @@ static void InitMenu(void);
 static void SetMenuText(u8);
 static s8 GetMenuItemTextId(u8);
 static void AddMenu(void);
+static void RedrawMenuItem(u32 index);
 static bool8 IsMenuLoading(void);
 static s16 HandleMenuInput(void);
 static void RemoveMenu(void);
@@ -1113,7 +1113,6 @@ static const u16 sPartySlotEmpty_Tilemap[]   = INCBIN_U16("graphics/pokemon_stor
 static const u16 sWaveform_Pal[]             = INCBIN_U16("graphics/pokemon_storage/waveform.gbapal");
 static const u32 sWaveform_Gfx[]             = INCBIN_U32("graphics/pokemon_storage/waveform.4bpp");
 static const u16 sUnused_Pal[]               = INCBIN_U16("graphics/pokemon_storage/unused.gbapal");
-static const u16 sTextWindows_Pal[]          = INCBIN_U16("graphics/pokemon_storage/text_windows.gbapal");
 
 static const ALIGNED(4) u8 sTcgTypeIcon_Grass[]    = INCBIN_U8("graphics/types/tcg_grass.4bpp");
 static const ALIGNED(4) u8 sTcgTypeIcon_Fire[]     = INCBIN_U8("graphics/types/tcg_fire.4bpp");
@@ -1283,7 +1282,6 @@ static const struct StorageMessage sMessages[] =
     [MSG_COPY_DECK_CONFIRM]    = {COMPOUND_STRING("Copy to {DYNAMIC 0}?"),       MSG_VAR_CUSTOM_DECK_NAME},
     [MSG_COPY_DECK_NOT_EMPTY]  = {COMPOUND_STRING("Can't copy to decks that\naren't empty!"), MSG_VAR_NONE},
     [MSG_DECK_COPIED]          = {COMPOUND_STRING("DECK copied successfully!"),  MSG_VAR_NONE},
-    [MSG_PKMN_FOLLOWER_SET]    = {COMPOUND_STRING("Your FOLLOWER is\nnow {DYNAMIC 0}!"), MSG_VAR_MON_NAME_1},
 };
 
 static bool8 IsBoxMonNuzlockeDead(u8 boxId, u8 position)
@@ -3594,11 +3592,21 @@ static void Task_OnSelectedMon(u8 taskId)
             if (TcgCursorCardCanBeFollower())
             {
                 const struct TcgCardInfo *info = GetTcgCursorCardInfo();
+                u32 i;
 
                 PlaySE(SE_SELECT);
-                SetTcgFollowerSpecies(info->species);
-                PrintMessage(MSG_PKMN_FOLLOWER_SET);
-                sStorage->state = 6;
+                if (GetTcgFollowerSpecies() == info->species)
+                    SetTcgFollowerSpecies(SPECIES_NONE);
+                else
+                    SetTcgFollowerSpecies(info->species);
+                for (i = 0; i < sStorage->menuItemsCount; i++)
+                {
+                    if (sStorage->menuItems[i].textId == MENU_PKMN_FOLLOWER)
+                    {
+                        RedrawMenuItem(i);
+                        break;
+                    }
+                }
             }
             break;
         case MENU_MARK:
@@ -5327,7 +5335,7 @@ static void InitPalettesAndSprites(void)
 {
     LoadPalette(sInterface_Pal, BG_PLTT_ID(0), sizeof(sInterface_Pal));
     LoadPalette(sPkmnDataGray_Pal, BG_PLTT_ID(2), sizeof(sPkmnDataGray_Pal));
-    LoadPalette(sTextWindows_Pal, BG_PLTT_ID(15), sizeof(sTextWindows_Pal));
+    LoadPalette(gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
     if (sStorage->boxOption != OPTION_MOVE_ITEMS)
         LoadPalette(sScrollingBg_Pal, BG_PLTT_ID(3), sizeof(sScrollingBg_Pal));
     else
@@ -10619,7 +10627,12 @@ static const u8 *const sMenuTexts[] =
 
 static const u8 sFollowerActiveTextColors[3] =
 {
-    TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY,
+    TEXT_COLOR_WHITE, TEXT_COLOR_BLUE, TEXT_COLOR_LIGHT_BLUE,
+};
+
+static const u8 sFollowerInactiveTextColors[3] =
+{
+    TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_GRAY, TEXT_COLOR_DARK_GRAY,
 };
 
 static void SetMenuText(u8 textId)
@@ -10647,14 +10660,53 @@ static s8 GetMenuItemTextId(u8 menuIdx)
         return sStorage->menuItems[menuIdx].textId;
 }
 
+static const u8 *GetMenuItemTextColors(u32 index)
+{
+    const struct TcgCardInfo *cursorInfo;
+
+    if (sStorage->menuItems[index].textId != MENU_PKMN_FOLLOWER)
+        return NULL;
+    cursorInfo = GetTcgCursorCardInfo();
+    if (cursorInfo != NULL && cursorInfo->species == GetTcgFollowerSpecies())
+        return sFollowerActiveTextColors;
+    return sFollowerInactiveTextColors;
+}
+
+static void PrintMenuItem(u32 index, u16 x, u16 y)
+{
+    const u8 *colors = GetMenuItemTextColors(index);
+
+    if (colors != NULL)
+    {
+        AddTextPrinterParameterized4(sStorage->menuWindowId, FONT_NORMAL,
+            x, y, GetFontAttribute(FONT_NORMAL, FONTATTR_LETTER_SPACING),
+            GetFontAttribute(FONT_NORMAL, FONTATTR_LINE_SPACING),
+            colors, TEXT_SKIP_DRAW, sStorage->menuItems[index].text);
+    }
+    else
+    {
+        AddTextPrinterParameterized(sStorage->menuWindowId, FONT_NORMAL,
+            sStorage->menuItems[index].text, x, y, TEXT_SKIP_DRAW, NULL);
+    }
+}
+
+static void RedrawMenuItem(u32 index)
+{
+    u16 x = 8;
+    u16 y = (index * 16) + 1;
+
+    FillWindowPixelRect(sStorage->menuWindowId, PIXEL_FILL(1), x, y,
+        (sStorage->menuWindow.width * 8) - 8, 16);
+    PrintMenuItem(index, x, y);
+    CopyWindowToVram(sStorage->menuWindowId, COPYWIN_GFX);
+}
+
 static void AddMenu(void)
 {
-    const struct TcgCardInfo *cursorInfo = GetTcgCursorCardInfo();
-    u8 letterSpacing = GetFontAttribute(FONT_NORMAL, FONTATTR_LETTER_SPACING);
-    u8 lineSpacing = GetFontAttribute(FONT_NORMAL, FONTATTR_LINE_SPACING);
     u32 i;
 
-    sStorage->menuWindow.width = sStorage->menuWidth + 2;
+    // Same 10-tile width as the party menu action window.
+    sStorage->menuWindow.width = 10;
     sStorage->menuWindow.height = 2 * sStorage->menuItemsCount;
     sStorage->menuWindow.tilemapLeft = 29 - sStorage->menuWindow.width;
     sStorage->menuWindow.tilemapTop = 15 - sStorage->menuWindow.height;
@@ -10662,21 +10714,7 @@ static void AddMenu(void)
     ClearWindowTilemap(sStorage->menuWindowId);
     DrawStdFrameWithCustomTileAndPalette(sStorage->menuWindowId, FALSE, 11, 14);
     for (i = 0; i < sStorage->menuItemsCount; i++)
-    {
-        if (sStorage->menuItems[i].textId == MENU_PKMN_FOLLOWER
-         && cursorInfo != NULL
-         && cursorInfo->species == GetTcgFollowerSpecies())
-        {
-            AddTextPrinterParameterized4(sStorage->menuWindowId, FONT_NORMAL,
-                8, (i * 16) + 1, letterSpacing, lineSpacing,
-                sFollowerActiveTextColors, TEXT_SKIP_DRAW, sStorage->menuItems[i].text);
-        }
-        else
-        {
-            AddTextPrinterParameterized(sStorage->menuWindowId, FONT_NORMAL,
-                sStorage->menuItems[i].text, 8, (i * 16) + 1, TEXT_SKIP_DRAW, NULL);
-        }
-    }
+        PrintMenuItem(i, 8, (i * 16) + 1);
     CopyWindowToVram(sStorage->menuWindowId, COPYWIN_GFX);
     InitMenuInUpperLeftCornerNormal(sStorage->menuWindowId, sStorage->menuItemsCount, 0);
     ScheduleBgCopyTilemapToVram(0);
@@ -10719,7 +10757,8 @@ static s16 HandleMenuInput(void)
         }
     } while (0);
 
-    if (input != MENU_NOTHING_CHOSEN)
+    if (input != MENU_NOTHING_CHOSEN
+     && !(input >= 0 && sStorage->menuItems[input].textId == MENU_PKMN_FOLLOWER))
         RemoveMenu();
 
     if (input >= 0)
