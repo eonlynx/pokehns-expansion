@@ -11,6 +11,9 @@
 // after the player confirms a mode; `onCancel` (optional) runs when B is pressed.
 void ModeSelect_Start(MainCallback onConfirm, MainCallback onCancel);
 
+// True when the boot selector already stored a mode choice for the next new game.
+bool8 ModeSelect_HasPendingMode(void);
+
 // Reads and clears the mode chosen by the selector so NewGameInitData can apply
 // it once the new save blocks exist.
 bool8 ModeSelect_TakePendingMode(u8 *mode);

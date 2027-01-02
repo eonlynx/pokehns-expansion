@@ -108,7 +108,7 @@ Resultados del build `make hns -j12` tras la Fase 7 (simplificación):
 
 | Modo | Resultado | EWRAM | IWRAM | ROM |
 |---|---|---|---|---|
-| `MODE_BOTH` | OK + harness `2711 checks, 0 failures` | 259884 B (99.14%) | 28556 B (87.15%) | 32386852 B (96.52%) |
+| `MODE_BOTH` | OK + harness `2711 checks, 0 failures` | 259884 B (99.14%) | 28556 B (87.15%) | 32386884 B (96.52%) |
 | `MODE_TCG_ONLY` | OK | 259868 B (99.13%) | 28556 B (87.15%) | 32324932 B (96.34%) |
 | `MODE_CLASSIC_ONLY` | OK (con `mode_classic_tcg_compat.c`) | 257972 B (98.41%) | 28236 B (86.17%) | 32004932 B (95.38%) |
 

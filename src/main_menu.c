@@ -1098,7 +1098,10 @@ static void Task_HandleMainMenuAPressed(u8 taskId)
                 else
                     sCurrItemAndOptionMenuCheck |= OPTION_MENU_FLAG;
 #if GAME_MODE_BOTH_ACTIVE
-                ModeSelect_Start(StartNewGameSceneHns, CB2_ReinitMainMenu);
+                if (ModeSelect_HasPendingMode())
+                    StartNewGameSceneHns();
+                else
+                    ModeSelect_Start(StartNewGameSceneHns, CB2_ReinitMainMenu);
 #else
                 StartNewGameSceneHns();
 #endif

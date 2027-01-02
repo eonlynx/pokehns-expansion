@@ -5756,8 +5756,8 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
                && strstr(introSrc, "SetMainCallback2(CB2_InitCopyrightScreenAfterSaveReady);") != NULL
                && strstr(introSrc, "InitCopyrightScreenWithSaveReady();") != NULL,
                   "the boot selector runs before copyright only when no saved game exists");
-            Check(strstr(menuSrc, "#if GAME_MODE_BOTH_ACTIVE\n                ModeSelect_Start(StartNewGameSceneHns, CB2_ReinitMainMenu);\n#else\n                StartNewGameSceneHns();\n#endif") != NULL,
-                  "New Game from the main menu opens the mode selector before the new-game speech when a save exists");
+            Check(strstr(menuSrc, "#if GAME_MODE_BOTH_ACTIVE\n                if (ModeSelect_HasPendingMode())\n                    StartNewGameSceneHns();\n                else\n                    ModeSelect_Start(StartNewGameSceneHns, CB2_ReinitMainMenu);\n#else\n                StartNewGameSceneHns();\n#endif") != NULL,
+                  "New Game from the main menu reuses the boot mode choice or opens the selector when a save exists");
             Check(strstr(newGameSrc, "InitTcgSaveData();\n#if GAME_MODE_BOTH_ACTIVE\n    {\n        u8 selectedMode;\n\n        if (ModeSelect_TakePendingMode(&selectedMode))") != NULL
                && strstr(newGameSrc, "TcgMode_SetEnabled(TRUE);\n                ChallengeMenu_SanitizeForTcg();") != NULL
                && strstr(newGameSrc, "TcgMode_SetEnabled(FALSE);") != NULL

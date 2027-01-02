@@ -113,6 +113,11 @@ static void ModeSelect_InitGraphics(void);
 static void ModeSelect_UpdateBallPositions(void);
 static void ModeSelect_HandleInput(void);
 
+bool8 ModeSelect_HasPendingMode(void)
+{
+    return sPendingGameModeValid;
+}
+
 bool8 ModeSelect_TakePendingMode(u8 *mode)
 {
     if (!sPendingGameModeValid || mode == NULL)
@@ -289,6 +294,11 @@ static void VBlankCB_ModeSelect(void)
 }
 
 #else
+
+bool8 ModeSelect_HasPendingMode(void)
+{
+    return FALSE;
+}
 
 bool8 ModeSelect_TakePendingMode(u8 *mode)
 {
