@@ -264,9 +264,11 @@ static void DebugAction_OpenSubMenuFlagsVars(u8 taskId, const struct DebugMenuOp
 static void DebugAction_OpenSubMenuFakeRTC(u8 taskId, const struct DebugMenuOption *items);
 static void DebugAction_OpenSubMenuCreateFollowerNPC(u8 taskId, const struct DebugMenuOption *items);
 static void DebugAction_OpenSubMenuTcg(u8 taskId, const struct DebugMenuOption *items);
+static void DebugAction_OpenSubMenuRuleEditing(u8 taskId, const struct DebugMenuOption *items);
 static void DebugAction_Tcg_SetDeckWins19(u8 taskId);
 static void DebugAction_Tcg_SetDeckWins149(u8 taskId);
 static void DebugAction_Tcg_ToggleAllowAnyRewards(u8 taskId);
+static void DebugAction_ToggleRuleEditing(u8 taskId);
 static void DebugAction_ExecuteScript(u8 taskId, const u8 *script);
 static void DebugAction_ToggleFlag(u8 taskId);
 
@@ -577,6 +579,12 @@ static const struct DebugMenuOption sDebugMenu_Actions_FollowerNPCMenu[] =
     { NULL }
 };
 
+static const struct DebugMenuOption sDebugMenu_Actions_RuleEditing[] =
+{
+    { COMPOUND_STRING("{STR_VAR_1}Rule Editing"), DebugAction_ToggleFlag, DebugAction_ToggleRuleEditing },
+    { NULL }
+};
+
 static const struct DebugMenuOption sDebugMenu_Actions_Utilities[] =
 {
     { COMPOUND_STRING("Fly to map…"),       DebugAction_Util_Fly },
@@ -589,6 +597,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_Utilities[] =
     { COMPOUND_STRING("Berry Functions…"),  DebugAction_OpenSubMenu, sDebugMenu_Actions_BerryFunctions },
     { COMPOUND_STRING("EWRAM Counters…"),   DebugAction_ExecuteScript, Debug_EventScript_EWRAMCounters },
     { COMPOUND_STRING("Follower NPC…"),     DebugAction_OpenSubMenu, sDebugMenu_Actions_FollowerNPCMenu },
+    { COMPOUND_STRING("Rule Editing…"),     DebugAction_OpenSubMenuRuleEditing, sDebugMenu_Actions_RuleEditing },
     { COMPOUND_STRING("Wally Tutorial"),    DebugAction_ExecuteScript, Debug_EventScript_WallyTutorial },
     { COMPOUND_STRING("Steven Multi"),      DebugAction_ExecuteScript, Debug_EventScript_Steven_Multi },
     { COMPOUND_STRING("Lance Multi"),       DebugAction_ExecuteScript, Debug_EventScript_Lance_Multi },
@@ -878,6 +887,7 @@ static bool32 IsSubMenuAction(const void *action)
         || action == DebugAction_OpenSubMenuFakeRTC
         || action == DebugAction_OpenSubMenuCreateFollowerNPC
         || action == DebugAction_OpenSubMenuTcg
+        || action == DebugAction_OpenSubMenuRuleEditing
         || action == DebugAction_OpenSubMenuTrainers;
 }
 
@@ -905,7 +915,7 @@ static void Debug_ShowMenu(DebugFunc HandleInput, const struct DebugMenuOption *
     {
         totalItems = Debug_GenerateListTrainerMenu();
     }
-    else if (sDebugMenuListData->listId == 1 || sDebugMenuListData->listId == 3)
+    else if (sDebugMenuListData->listId == 1 || sDebugMenuListData->listId == 3 || sDebugMenuListData->listId == 4)
     {
         totalItems = Debug_GenerateListMenuNames();
     }
@@ -1312,6 +1322,8 @@ static u8 Debug_GenerateListMenuNames(void)
         totalItems = min(ARRAY_COUNT(sDebugMenu_Actions_Flags) - 1, DEBUG_MAX_MENU_ITEMS);
     else if (sDebugMenuListData->listId == 3)
         totalItems = min(ARRAY_COUNT(sDebugMenu_Actions_Tcg) - 1, DEBUG_MAX_MENU_ITEMS);
+    else if (sDebugMenuListData->listId == 4)
+        totalItems = min(ARRAY_COUNT(sDebugMenu_Actions_RuleEditing) - 1, DEBUG_MAX_MENU_ITEMS);
 
     // Copy item names for all entries but the last (which is Cancel)
     for (i = 0; i < totalItems; i++)
@@ -1330,6 +1342,11 @@ static u8 Debug_GenerateListMenuNames(void)
             name = sDebugMenu_Actions_Tcg[i].text;
             if (i == DEBUG_TCG_MENU_ITEM_ALLOW_ANY_REWARDS)
                 flagResult = TcgEvoRewards_GetDebugAllowAnyRewards() ? TRUE : FALSE;
+        }
+        else if (sDebugMenuListData->listId == 4)
+        {
+            name = sDebugMenu_Actions_RuleEditing[i].text;
+            flagResult = (gSaveBlock3Ptr != NULL && gSaveBlock3Ptr->challengeSettings.tx_Features_RuleEditing) ? TRUE : FALSE;
         }
 
         if (i == DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_BAG_USE && flagResult == NO_BAG_INVALID_VALUE)
@@ -1459,6 +1476,13 @@ static void DebugAction_OpenSubMenuTcg(u8 taskId, const struct DebugMenuOption *
 {
     Debug_DestroyMenu(taskId);
     sDebugMenuListData->listId = 3;
+    Debug_ShowMenu(DebugTask_HandleMenuInput_General, items);
+}
+
+static void DebugAction_OpenSubMenuRuleEditing(u8 taskId, const struct DebugMenuOption *items)
+{
+    Debug_DestroyMenu(taskId);
+    sDebugMenuListData->listId = 4;
     Debug_ShowMenu(DebugTask_HandleMenuInput_General, items);
 }
 
@@ -1834,6 +1858,13 @@ static void DebugAction_Tcg_SetDeckWins149(u8 taskId)
 static void DebugAction_Tcg_ToggleAllowAnyRewards(u8 taskId)
 {
     TcgEvoRewards_SetDebugAllowAnyRewards(!TcgEvoRewards_GetDebugAllowAnyRewards());
+    (void)taskId;
+}
+
+static void DebugAction_ToggleRuleEditing(u8 taskId)
+{
+    if (gSaveBlock3Ptr != NULL)
+        gSaveBlock3Ptr->challengeSettings.tx_Features_RuleEditing ^= 1;
     (void)taskId;
 }
 

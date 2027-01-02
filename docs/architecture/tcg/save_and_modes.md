@@ -59,6 +59,12 @@
     evolución; el resumen muestra el extra en azul (por ejemplo `5+5` o
     `5+2.5`).
   - `LESS ESCAPES` se conserva y aplica a las huídas de combates salvajes TCG.
+  - `RULE EDITING` (`tx_Features_RuleEditing`, por defecto `RECOMMENDED`)
+    aparece en la pestaña `FEATURES` de ambos modos: en `RECOMMENDED` se
+    mantienen los bloqueos de mitad de partida y la fila se oculta dentro de
+    la partida; en `UNLOCKED` todas las filas quedan editables desde el PC
+    (las dependencias entre subopciones siguen aplicando). También se puede
+    alternar desde el menú de debug en Utilities → Rule Editing.
   - El resto de ajustes de IVs/EVs clásicos (`PLAYER IVs`, `TRAINER IVs`,
     `PLAYER EVs`) y `LEVEL CAP` permanecen ocultos porque las cartas no tienen
     esas estadísticas.

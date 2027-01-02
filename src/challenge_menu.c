@@ -71,6 +71,7 @@ enum {
     ITEM_FEATURES_SHINY_COLOR,
     ITEM_FEATURES_ITEM_DROP,
     ITEM_FEATURES_FRONTIER_BANS,
+    ITEM_FEATURES_RULE_EDITING,
     ITEM_FEATURES_NEXT,
     ITEM_FEATURES_COUNT,
 };
@@ -774,6 +775,14 @@ static const u8 *const sDesc_ShinyColor[] = {
     COMPOUND_STRING("Original shiny color palette for\nall {PKMN}. Default."),
     COMPOUND_STRING("Some shiny {PKMN} have brand new\ncolor palettes."),
 };
+static const u8 *const sDesc_RuleEditing[] = {
+    COMPOUND_STRING("Recommended locks: some rules\ncan only be changed earlier."),
+    COMPOUND_STRING("All challenge rules can be\nchanged anytime from the PC."),
+};
+static const u8 *const sChoices_RuleEditing[] = {
+    COMPOUND_STRING("RECOMMENDED"),
+    COMPOUND_STRING("UNLOCKED"),
+};
 static const u8 *const sDesc_FeaturesNext[] = {
     COMPOUND_STRING("Continue to Randomizer options."),
 };
@@ -811,6 +820,12 @@ static const struct ChallengeMenuItem sTabItems_Features[] = {
         .numChoices   = 2,
         .choiceNames  = sChoices_BanUnban,
         .tcgDescriptions = sDescTcg_FrontierBans,
+    },
+    [ITEM_FEATURES_RULE_EDITING] = {
+        .name         = COMPOUND_STRING("RULE EDITING"),
+        .descriptions = sDesc_RuleEditing,
+        .numChoices   = 2,
+        .choiceNames  = sChoices_RuleEditing,
     },
     [ITEM_FEATURES_NEXT] = {
         .name         = COMPOUND_STRING("NEXT"),
@@ -1502,11 +1517,18 @@ static u8 GetLockPolicy(u8 tab, u8 itemIndex)
 {
     if (sIsInitialSetup)
         return LOCK_FREE;
+    if (gSaveBlock3Ptr != NULL && gSaveBlock3Ptr->challengeSettings.tx_Features_RuleEditing)
+        return LOCK_FREE;
     return sMidGameLockPolicy[tab * MAX_ITEMS_PER_TAB + itemIndex];
 }
 
 static bool8 CheckConditions(u8 tab, u8 itemIndex)
 {
+    if (!sIsInitialSetup
+     && tab == TAB_FEATURES
+     && itemIndex == ITEM_FEATURES_RULE_EDITING
+     && (gSaveBlock3Ptr == NULL || !gSaveBlock3Ptr->challengeSettings.tx_Features_RuleEditing))
+        return FALSE;
     if (GetLockPolicy(tab, itemIndex) == LOCK_FULL)
         return FALSE;
 
@@ -2241,6 +2263,7 @@ static void Task_ConfirmSaveYes(u8 taskId)
     cs->tx_Features_ShinyChance    = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_SHINY_CHANCE);
     cs->tx_Features_WildMonDropItems = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_ITEM_DROP);
     cs->tx_Features_FrontierBans   = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_FRONTIER_BANS);
+    cs->tx_Features_RuleEditing    = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_RULE_EDITING);
     cs->tx_Features_ShinyColors    = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_SHINY_COLOR);
 
     // Randomizer tab — if master toggle is OFF, clear all sub-fields
@@ -2484,6 +2507,7 @@ void CB2_InitChallengeMenu(void)
             *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_SHINY_CHANCE) = cs->tx_Features_ShinyChance;
             *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_ITEM_DROP)    = cs->tx_Features_WildMonDropItems;
             *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_FRONTIER_BANS)= cs->tx_Features_FrontierBans;
+            *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_RULE_EDITING) = cs->tx_Features_RuleEditing;
             *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_SHINY_COLOR)  = cs->tx_Features_ShinyColors;
 
             // Randomizer tab — derive master toggle from whether any sub-field is active

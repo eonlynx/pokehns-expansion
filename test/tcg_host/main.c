@@ -9289,6 +9289,26 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
 
     if (menuSrc != NULL)
     {
+        {
+            char *oakSpeech = ReadSourceFile("src/oak_speech_hns.c");
+            char *debugSrc = ReadSourceFile("src/debug.c");
+
+            Check(strstr(menuSrc, "static const u8 *const sChoices_RuleEditing[] = {\n    COMPOUND_STRING(\"RECOMMENDED\"),\n    COMPOUND_STRING(\"UNLOCKED\"),\n};") != NULL
+               && strstr(menuSrc, "if (gSaveBlock3Ptr != NULL && gSaveBlock3Ptr->challengeSettings.tx_Features_RuleEditing)\n        return LOCK_FREE;") != NULL
+               && strstr(menuSrc, "&& tab == TAB_FEATURES\n     && itemIndex == ITEM_FEATURES_RULE_EDITING") != NULL
+               && strstr(menuSrc, "cs->tx_Features_RuleEditing    = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_RULE_EDITING);") != NULL
+               && debugSrc != NULL
+               && strstr(debugSrc, "static const struct DebugMenuOption sDebugMenu_Actions_RuleEditing[]") != NULL
+               && strstr(debugSrc, "DebugAction_OpenSubMenuRuleEditing") != NULL
+               && strstr(debugSrc, "DebugAction_ToggleRuleEditing") != NULL
+               && strstr(debugSrc, "gSaveBlock3Ptr->challengeSettings.tx_Features_RuleEditing ^= 1;") != NULL
+               && oakSpeech != NULL
+               && strstr(oakSpeech, "RULE EDITING is UNLOCKED in") != NULL
+               && strstr(oakSpeech, "However, after starting the game") == NULL,
+                  "RULE EDITING keeps recommended locks by default, unlocks all mid-game policies when chosen, is toggleable from the debug menu, and its Oak disclaimer no longer hardcodes one-way rules");
+            free(oakSpeech);
+            free(debugSrc);
+        }
         Check(strstr(menuSrc, "static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)\n{\n    if (!GameMode_IsTcg())\n        return FALSE;") != NULL
            && strstr(menuSrc, "case ITEM_MODE_GEN_ONE_RECHARGE:\n            return TRUE;") != NULL
            && strstr(menuSrc, "case ITEM_MODE_SURVIVE_POISON:\n        case ITEM_MODE_GEN_ONE_RECHARGE:\n            return TRUE;") != NULL
