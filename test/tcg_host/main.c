@@ -5751,7 +5751,8 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
                && strstr(modeSelectSrc, "graphics/mode_select/ball.4bpp") != NULL
                && strstr(modeSelectSrc, "graphics/mode_select/bg.8bpp") != NULL,
                   "MODE_BOTH mode selector implements the island screen, rotating Pokeballs, input and confirm sound");
-            Check(strstr(introSrc, "if (gSaveFileStatus == SAVE_STATUS_EMPTY || gSaveFileStatus == SAVE_STATUS_CORRUPT)\n    {\n        Sav2_ClearSetDefault();\n        ClearSav3();\n        SetDefaultChallengeSettings();\n        gMain.state = 0;\n        ModeSelect_Start(CB2_InitCopyrightScreenAfterModeSelect, NULL);\n        return;\n    }") != NULL
+            Check(strstr(introSrc, "if (gSaveFileStatus == SAVE_STATUS_EMPTY || gSaveFileStatus == SAVE_STATUS_CORRUPT)\n    {\n        Sav2_ClearSetDefault();\n        ClearSav3();\n        SetDefaultChallengeSettings();\n        ModeSelect_Start(CB2_InitCopyrightScreenAfterSaveReady, NULL);\n        return;\n    }") != NULL
+               && strstr(introSrc, "SetMainCallback2(CB2_InitCopyrightScreenAfterSaveReady);") != NULL
                && strstr(introSrc, "InitCopyrightScreenWithSaveReady();") != NULL,
                   "the boot selector runs before copyright only when no saved game exists");
             Check(strstr(menuSrc, "#if GAME_MODE_BOTH_ACTIVE\n                ModeSelect_Start(StartNewGameSceneHns, CB2_ReinitMainMenu);\n#else\n                StartNewGameSceneHns();\n#endif") != NULL,

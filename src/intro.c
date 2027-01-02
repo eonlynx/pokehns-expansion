@@ -1142,7 +1142,7 @@ static u8 SetUpCopyrightScreen(void)
 }
 
 #if GAME_MODE_BOTH_ACTIVE
-static void CB2_InitCopyrightScreenAfterModeSelect(void);
+static void CB2_InitCopyrightScreenAfterSaveReady(void);
 
 static void InitCopyrightScreenWithSaveReady(void)
 {
@@ -1153,7 +1153,7 @@ static void InitCopyrightScreenWithSaveReady(void)
     }
 }
 
-static void CB2_InitCopyrightScreenAfterModeSelect(void)
+static void CB2_InitCopyrightScreenAfterSaveReady(void)
 {
     InitCopyrightScreenWithSaveReady();
 }
@@ -1173,11 +1173,12 @@ void CB2_InitCopyrightScreenAfterBootup(void)
         Sav2_ClearSetDefault();
         ClearSav3();
         SetDefaultChallengeSettings();
-        gMain.state = 0;
-        ModeSelect_Start(CB2_InitCopyrightScreenAfterModeSelect, NULL);
+        ModeSelect_Start(CB2_InitCopyrightScreenAfterSaveReady, NULL);
         return;
     }
-    InitCopyrightScreenWithSaveReady();
+    // Hand off to a callback that only drives the copyright screen; otherwise
+    // this boot callback would reload the save on every frame while it runs.
+    SetMainCallback2(CB2_InitCopyrightScreenAfterSaveReady);
 #else
     if (!SetUpCopyrightScreen())
     {
