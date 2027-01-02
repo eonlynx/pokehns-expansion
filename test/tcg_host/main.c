@@ -4241,13 +4241,28 @@ static void TestTcgPhase4BStorageDeckPcInHost(void)
            && strstr(storage, "0xE5, // {EMOJI_TRIANGLE}") == NULL
            && strstr(storage, "else if (isDefault)\n    {\n        if (deckIdx >= MAX_DEFAULT_DECKS)\n            deckIdx = 0;\n        StringCopy(ptr, gDefaultDecks[deckIdx].name);\n    }") != NULL,
               "quick-swap titles use the upward triangle glyph and omit the 1/ default-deck prefix");
-        Check(strstr(storage, "if (GameMode_IsTcg())\n    {\n        if (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
+        Check(strstr(storage, "if (GameMode_IsTcg())\n    {\n        if (gMain.inBattle || gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            if (!gMain.inBattle\n             && gTcgBattleState.pcStorageMode == TCG_PC_MODE_VIEW_ONLY\n             && TcgCursorCardCanBeFollower())\n                SetMenuText(MENU_PKMN_FOLLOWER);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
            && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_DEFAULT_DECKS\n              || gTcgBattleState.pcStorageMode == TCG_PC_MODE_QUICK_SWAP)\n        {\n            if (species == SPECIES_NONE)\n                return FALSE;\n            SetMenuText(MENU_SUMMARY);\n            SetMenuText(MENU_CANCEL);\n            return TRUE;\n        }") != NULL
            && strstr(storage, "else if (gTcgBattleState.pcStorageMode == TCG_PC_MODE_CUSTOM_DECKS)\n        {\n            if (sIsMonBeingMoved)") != NULL
            && strstr(storage, "SetMenuText(MENU_WITHDRAW);\n                SetMenuText(MENU_CANCEL);\n                return TRUE;") != NULL
            && strstr(storage, "if (species == SPECIES_NONE)\n                    return FALSE;\n                SetMenuText(MENU_MOVE);\n                SetMenuText(MENU_SUMMARY);\n                SetMenuText(MENU_WITHDRAW);\n                SetMenuText(MENU_CANCEL);") != NULL
            && strstr(storage, "SetMenuText(MENU_MOVE);\n                    SetMenuText(MENU_SUMMARY);\n                    SetMenuText(MENU_QUICK_SWAP);\n                    SetMenuText(MENU_RELEASE);") == NULL,
               "empty card slots do nothing; custom card menu is Move, Summary, Withdraw, Cancel and QUICK SWAP is title-only");
+        Check(strstr(storage, "MENU_PKMN_FOLLOWER,") != NULL
+           && strstr(storage, "[MENU_PKMN_FOLLOWER] = COMPOUND_STRING(\"{PKMN} FOLLOWER\"),") != NULL
+           && strstr(storage, "static bool8 TcgCursorCardCanBeFollower(void)\n{\n    const struct TcgCardInfo *info = GetTcgCursorCardInfo();\n\n    return info != NULL\n        && info->species != SPECIES_NONE\n        && !TcgCard_IsTrainerLike(info);\n}") != NULL
+           && strstr(storage, "case MENU_PKMN_FOLLOWER:\n            if (TcgCursorCardCanBeFollower())\n            {\n                const struct TcgCardInfo *info = GetTcgCursorCardInfo();\n\n                PlaySE(SE_SELECT);\n                SetTcgFollowerSpecies(info->species);\n                PrintMessage(MSG_PKMN_FOLLOWER_SET);\n                sStorage->state = 6;\n            }\n            break;") != NULL
+           && strstr(storage, "[MSG_PKMN_FOLLOWER_SET]    = {COMPOUND_STRING(\"Your FOLLOWER is\\nnow {DYNAMIC 0}!\"), MSG_VAR_MON_NAME_1},") != NULL
+           && strstr(storage, "if (sStorage->menuItems[i].textId == MENU_PKMN_FOLLOWER\n         && cursorInfo != NULL\n         && cursorInfo->species == GetTcgFollowerSpecies())") != NULL,
+              "active deck view offers PKMN FOLLOWER only for non-Trainer cards, sets the single saved TCG follower species, and highlights the active one");
+        Check(strstr(tcgSrc, "static void TcgSyncFollowerToActiveDeck(void)") != NULL
+           && strstr(tcgSrc, "if (info != NULL\n     && info->species != SPECIES_NONE\n     && !TcgCard_IsTrainerLike(info))\n        return info->species;\n    return SPECIES_NONE;") != NULL
+           && strstr(tcgSrc, "save->isCurrentDeckDefault = isDefault ? TRUE : FALSE;\n    save->currentDeckIndex = deckIndex;\n    TcgSyncFollowerToActiveDeck();") != NULL
+           && strstr(tcgSrc, "save->currentDeckIndex = freeSlot;\n        TcgSyncFollowerToActiveDeck();") != NULL
+           && CountSubstring(tcgSrc, "TcgSyncFollowerToActiveDeck();") >= 4
+           && strstr(tcgSrc, "GetStarterSpeciesForDeck") == NULL
+           && strstr(tcgSrc, "TcgDeckLeadSpecies") == NULL,
+              "deck switches reset the follower to the first Pokemon card in deck order while start-menu DECK choices last until the next switch");
         Check(strstr(storage, "[MSG_DECK_LOCKED]          = {COMPOUND_STRING(\"You need to unlock\\nthis DECK first.\"), MSG_VAR_NONE},") != NULL
            && strstr(storage, "static u8 GetDeckQuickSwapFailureMessage(u8 boxId)") != NULL
            && strstr(storage, "if (deckIdx < MAX_DEFAULT_DECKS\n         && !(tcg->unlockedDefaultDecksMask & (1u << deckIdx)))\n            return MSG_DECK_LOCKED;") != NULL

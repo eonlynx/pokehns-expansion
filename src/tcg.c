@@ -75,7 +75,7 @@ static EWRAM_DATA u8 sTcgDefeatedWildName[POKEMON_NAME_LENGTH + 1];
 static EWRAM_DATA bool8 sTcgWildVictoryShown;
 static bool8 TcgBuildRandomPoolDeck(u32 salt, struct TcgDeck *dest, bool8 applyRandomizerFilters);
 static u16 GetFallbackWildCardId(u16 species);
-static u16 TcgDeckLeadSpecies(const struct TcgDeck *deck);
+static void TcgSyncFollowerToActiveDeck(void);
 static struct Pokemon *TcgPowerParty(u8 side);
 static bool8 TcgPowerBenchAlive(u8 side);
 static u8 TcgPowerHandCount(u8 side);
@@ -549,6 +549,7 @@ void TcgChallenge_ApplyMirrorThief(void)
     {
         save->isCurrentDeckDefault = FALSE;
         save->currentDeckIndex = freeSlot;
+        TcgSyncFollowerToActiveDeck();
     }
 }
 
@@ -922,21 +923,6 @@ static u16 ResolveVanillaBasicSpecies(u16 species)
     return SPECIES_NONE;
 }
 
-static u16 GetStarterSpeciesForDeck(u8 deckIndex)
-{
-    switch (deckIndex)
-    {
-    case DEFAULT_DECK_BULBASAUR:
-        return SPECIES_BULBASAUR;
-    case DEFAULT_DECK_SQUIRTLE:
-        return SPECIES_SQUIRTLE;
-    case DEFAULT_DECK_CHARMANDER:
-        return SPECIES_CHARMANDER;
-    default:
-        return SPECIES_NONE;
-    }
-}
-
 // Return the persistent TCG follower species. TCG mode does not keep an RPG
 // party, so the overworld follower reads this saved value instead.
 u16 GetTcgFollowerSpecies(void)
@@ -962,6 +948,55 @@ void SetTcgFollowerSpecies(u16 species)
     if (species >= NUM_SPECIES)
         species = SPECIES_NONE;
     save->tcgFollowerSpecies = species;
+}
+
+static u16 TcgCardFollowerSpecies(u16 cardId)
+{
+    const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
+
+    if (info != NULL
+     && info->species != SPECIES_NONE
+     && !TcgCard_IsTrainerLike(info))
+        return info->species;
+    return SPECIES_NONE;
+}
+
+// Switching decks resets the follower to the first Pokémon card in deck order.
+// The start-menu DECK view can override it until the next deck switch; no
+// per-deck selection is stored.
+static void TcgSyncFollowerToActiveDeck(void)
+{
+    struct TcgSaveData *save = TcgSave_Get();
+    u16 species = SPECIES_NONE;
+    u32 i;
+
+    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
+        return;
+
+    if (save->isCurrentDeckDefault)
+    {
+        if (save->currentDeckIndex >= MAX_DEFAULT_DECKS)
+            return;
+        for (i = 0; i < DECK_SIZE; i++)
+        {
+            species = TcgCardFollowerSpecies(gDefaultDecks[save->currentDeckIndex].cards[i]);
+            if (species != SPECIES_NONE)
+                break;
+        }
+    }
+    else
+    {
+        if (save->currentDeckIndex >= MAX_CUSTOM_DECKS)
+            return;
+        for (i = 0; i < DECK_SIZE; i++)
+        {
+            species = TcgCardFollowerSpecies(
+                TcgCustomDeck_GetCard(&save->customDecks[save->currentDeckIndex], i));
+            if (species != SPECIES_NONE)
+                break;
+        }
+    }
+    SetTcgFollowerSpecies(species);
 }
 
 // Build a valid temporary party mon for the persistent TCG follower. TCG mode
@@ -1036,7 +1071,7 @@ void GiveStarterDeck(u8 starterNum)
                     AddCardToBag(cid, 1);
             }
 
-            SetTcgFollowerSpecies(TcgDeckLeadSpecies(&randomDeck));
+            TcgSyncFollowerToActiveDeck();
             for (u32 i = 0; i < PARTY_SIZE; i++)
             {
                 ZeroMonData(&gParties[B_TRAINER_PLAYER][i]);
@@ -1055,9 +1090,9 @@ void GiveStarterDeck(u8 starterNum)
         TcgSave_Get()->quickSwapDecks[i] = 0;
     TcgSave_Get()->quickSwapDecks[0] = TcgQuickSwap_EncodeDeck(TRUE, deckIndex);
     TcgSave_Get()->unlockedDefaultDecksMask |= (1 << deckIndex);
-    // Register the chosen starter as the persistent overworld follower for
-    // the rest of the save.
-    SetTcgFollowerSpecies(GetStarterSpeciesForDeck(deckIndex));
+    // Register the first Pokémon of the chosen deck as the persistent
+    // overworld follower for the rest of the save.
+    TcgSyncFollowerToActiveDeck();
 
     const struct TcgDefaultDeck *deck = &gDefaultDecks[deckIndex];
     for (u32 i = 0; i < DECK_SIZE; i++)
@@ -1473,6 +1508,7 @@ bool8 TcgQuickSwap_SetCurrentSlot(u8 slot)
         return FALSE;
     save->isCurrentDeckDefault = isDefault ? TRUE : FALSE;
     save->currentDeckIndex = deckIndex;
+    TcgSyncFollowerToActiveDeck();
     return TRUE;
 }
 
@@ -6949,25 +6985,6 @@ static bool8 TcgBuildRandomPoolDeck(u32 salt, struct TcgDeck *dest, bool8 applyR
         }
     }
     return FALSE;
-}
-
-static u16 TcgDeckLeadSpecies(const struct TcgDeck *deck)
-{
-    for (u32 i = 0; i < DECK_SIZE; i++)
-    {
-        const struct TcgCardInfo *info = GetTcgCardInfo(deck->cards[i]);
-        if (info != NULL
-         && info->species != SPECIES_NONE
-         && info->cardType == CARD_TYPE_POKEMON_BASIC)
-            return info->species;
-    }
-    for (u32 i = 0; i < DECK_SIZE; i++)
-    {
-        const struct TcgCardInfo *info = GetTcgCardInfo(deck->cards[i]);
-        if (info != NULL && info->species != SPECIES_NONE)
-            return info->species;
-    }
-    return SPECIES_NONE;
 }
 
 void BuildTemporaryTrainerDeck(u16 trainerId, struct TcgDeck *destDeck)
