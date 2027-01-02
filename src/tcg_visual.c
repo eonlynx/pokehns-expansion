@@ -79,7 +79,7 @@ static void TcgDebugLogActivePos(const char *stage, enum BattlerId battler)
     spriteId = gBattlerSpriteIds[battler];
     if (spriteId >= MAX_SPRITES)
         return;
-    TCG_LOG("[TCG-VIS] activePos %s b=%u sp=%u auto=%u x=%d y=%d exp=%d/%d x2=%d y2=%d inv=%u obj=%u aff=%u mat=%u cb=%08X",
+    TCG_LOG("[TCG-VIS] activePos %s b=%u sp=%u auto=%u x=%d y=%d exp=%d/%d x2=%d y2=%d inv=%u obj=%u aff=%u mat=%u [%04X %04X %04X %04X] cb=%08X",
             stage, battler, spriteId, ChallengeMenu_IsAutoBattleActive(),
             gSprites[spriteId].x, gSprites[spriteId].y,
             GetBattlerSpriteCoord(battler, BATTLER_COORD_X_2),
@@ -87,6 +87,10 @@ static void TcgDebugLogActivePos(const char *stage, enum BattlerId battler)
             gSprites[spriteId].x2, gSprites[spriteId].y2,
             gSprites[spriteId].invisible, gSprites[spriteId].oam.objMode,
             gSprites[spriteId].oam.affineMode, gSprites[spriteId].oam.matrixNum,
+            gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].a,
+            gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].b,
+            gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].c,
+            gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].d,
             (u32)gSprites[spriteId].callback);
 }
 #endif
@@ -483,6 +487,15 @@ void TcgAnim_AbortAndReset(void)
 // H3.84: universal idle-state restore for one Active sprite. Vanilla move
 // animations such as Whirlwind can leave x2/y2 displaced, the OAM hidden or a
 // rotated/scaled affine matrix behind. Every animation exit runs this.
+static bool32 TcgSpriteMatrixIsIdentity(u8 matrixNum)
+{
+    matrixNum &= 0x1F;
+    return gOamMatrices[matrixNum].a == 0x100
+        && gOamMatrices[matrixNum].b == 0
+        && gOamMatrices[matrixNum].c == 0
+        && gOamMatrices[matrixNum].d == 0x100;
+}
+
 static void TcgRestoreActiveSprite(enum BattlerId battler)
 {
     u8 spriteId;
@@ -532,7 +545,8 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
          || posMismatch
          || gSprites[spriteId].oam.affineMode != ST_OAM_AFFINE_NORMAL
          || gSprites[spriteId].oam.objMode != ST_OAM_OBJ_NORMAL
-         || gSprites[spriteId].affineAnimPaused)
+         || gSprites[spriteId].affineAnimPaused
+         || !TcgSpriteMatrixIsIdentity(gSprites[spriteId].oam.matrixNum))
         {
             u8 matrixNum = gSprites[spriteId].oam.matrixNum & 0x1F;
 
@@ -926,6 +940,18 @@ static void TcgSettleBattlerVisual(u8 side)
         gSprites[spriteId].invisible = FALSE;
         gSprites[spriteId].x2 = 0;
         gSprites[spriteId].y2 = 0;
+        // Move/table animations use matrix 0 as scratch. The rival Active often
+        // owns matrix 0, so a leftover affine matrix makes the sprite render at
+        // the wrong position/scale. Restore identity whenever the sprite is at
+        // rest (Task_TcgVisualSettle only runs after all animations are idle).
+        if (gBattleSpritesDataPtr != NULL
+         && gSprites[spriteId].oam.affineMode == ST_OAM_AFFINE_OFF)
+            gSprites[spriteId].oam.matrixNum = gBattleSpritesDataPtr->healthBoxesData[battler].matrixNum;
+        if (gSprites[spriteId].oam.affineMode != ST_OAM_AFFINE_NORMAL
+         || gSprites[spriteId].oam.objMode != ST_OAM_OBJ_NORMAL
+         || gSprites[spriteId].affineAnimPaused
+         || !TcgSpriteMatrixIsIdentity(gSprites[spriteId].oam.matrixNum))
+            ResetSpriteRotScale(spriteId);
     }
 
     if (gHealthboxSpriteIds[battler] < MAX_SPRITES
