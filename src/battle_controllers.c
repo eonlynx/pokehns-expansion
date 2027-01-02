@@ -2682,6 +2682,12 @@ void BtlController_HandleTrainerSlideBack(enum BattlerId battler, s16 data0, boo
 
 void BtlController_HandleFaintAnimation(enum BattlerId battler)
 {
+    // A lingering idle/feedback bounce overwrites the battler's y2 every frame,
+    // so the player's faint slide (Controller_FaintPlayerMon waits for y + y2 to
+    // pass the screen bottom) can never finish. Drop any bounce before the KO
+    // animation starts.
+    EndBounceEffect(battler, BOUNCE_HEALTHBOX);
+    EndBounceEffect(battler, BOUNCE_MON);
     SetHealthboxSpriteInvisible(gHealthboxSpriteIds[battler]);
     if (gBattleSpritesDataPtr->healthBoxesData[battler].animationState == 0)
     {

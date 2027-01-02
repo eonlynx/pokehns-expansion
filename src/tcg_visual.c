@@ -9,6 +9,7 @@
 #include "battle_gfx_sfx_util.h"
 #include "battle_bg.h"
 #include "battle_interface.h"
+#include "challenge_menu.h"
 #include "main.h"
 #include "palette.h"
 #include "pokemon.h"
@@ -1557,7 +1558,12 @@ static void Task_TcgSwitchSmoke(u8 taskId)
             TcgBattlerVisual_SwitchChange(side);
             TcgBattlerVisual_ForceVisible(side);
 
-            if (battler < gBattlersCount)
+            // AUTO BATTLES must not leave an idle bounce behind: if this battler
+            // is KO'd during the opponent's turn, the bounce task keeps resetting
+            // y2 and freezes the faint slide.
+            if (battler < gBattlersCount
+             && !ChallengeMenu_IsAutoBattleActive()
+             && IsBattlerAlive(battler))
                 DoBounceEffect(battler, BOUNCE_MON, 7, 1);
         }
         sTcgSwitchSmokeTaskId = TASK_NONE;

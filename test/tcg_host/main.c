@@ -6482,6 +6482,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     char *reshow = ReadSourceFile("src/reshow_battle_screen.c");
     char *battleAnimSrc = ReadSourceFile("src/battle_anim.c");
     char *battleAnimUtil = ReadSourceFile("src/battle_anim_utility_funcs.c");
+    char *battleControllers = ReadSourceFile("src/battle_controllers.c");
     char *battleGfxSfx = ReadSourceFile("src/battle_gfx_sfx_util.c");
     char *tcgTrainerCards = ReadSourceFile("src/tcg_trainer_cards.c");
     char *spriteSrc = ReadSourceFile("src/sprite.c");
@@ -6496,6 +6497,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
        && battleMain != NULL && playerController != NULL
        && opponentController != NULL && reshow != NULL
        && battleAnimSrc != NULL && battleAnimUtil != NULL
+       && battleControllers != NULL
        && battleGfxSfx != NULL && tcgTrainerCards != NULL && spriteSrc != NULL
        && energyIcons != NULL && energyIconsHeader != NULL && energyIconPal != NULL,
           "battle text/presentation fix sources are readable");
@@ -6906,6 +6908,13 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
               "palette-less helper sprites (SimplePaletteBlend/ComplexPaletteBlend) still spawn so attack background tints play");
     }
 
+    if (battleControllers != NULL && tcgVisual != NULL)
+    {
+        Check(strstr(battleControllers, "void BtlController_HandleFaintAnimation(enum BattlerId battler)\n{\n    // A lingering idle/feedback bounce overwrites the battler's y2 every frame,\n    // so the player's faint slide (Controller_FaintPlayerMon waits for y + y2 to\n    // pass the screen bottom) can never finish. Drop any bounce before the KO\n    // animation starts.\n    EndBounceEffect(battler, BOUNCE_HEALTHBOX);\n    EndBounceEffect(battler, BOUNCE_MON);\n    SetHealthboxSpriteInvisible(gHealthboxSpriteIds[battler]);") != NULL
+           && strstr(tcgVisual, "if (battler < gBattlersCount\n             && !ChallengeMenu_IsAutoBattleActive()\n             && IsBattlerAlive(battler))\n                DoBounceEffect(battler, BOUNCE_MON, 7, 1);") != NULL,
+               "faint animations clear lingering bounces and AUTO BATTLES does not start new switch-smoke bounces");
+    }
+
     if (battleGfxSfx != NULL)
     {
         Check(strstr(battleGfxSfx, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n    {\n        // TCG table animations run outside a battle script") != NULL
@@ -6965,6 +6974,7 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     free(reshow);
     free(battleAnimSrc);
     free(battleAnimUtil);
+    free(battleControllers);
     free(battleGfxSfx);
     free(tcgTrainerCards);
     free(spriteSrc);

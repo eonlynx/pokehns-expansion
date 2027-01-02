@@ -14,7 +14,7 @@ o compilando manualmente con `gcc` los módulos puros (`tcg_hand`, `tcg_turn`,
 `tcg_attack_rules`, `tcg_save`, `tcg_shiny`, `tcg_world`, `tcg_challenges`,
 `tcg_wins`, `tcg_evolution_rewards`, `tcg_text`) y `main.c`.
 
-Estado actual esperado: **2,715 checks, 0 failures** (hasta que se añadan
+Estado actual esperado: **2,716 checks, 0 failures** (hasta que se añadan
 nuevos tests en fases posteriores).
 
 ## Qué cubre
