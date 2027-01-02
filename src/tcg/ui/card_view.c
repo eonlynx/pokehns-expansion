@@ -249,25 +249,14 @@ void TcgCardView_DrawHeaderInfo(u32 winId, const struct TcgCardInfo *info, const
 void TcgCardView_DrawTrainerDescription(u32 winId, const struct TcgCardInfo *info, const u8 *colors)
 {
     u8 desc[TCG_CARD_DESC_BUFFER_SIZE];
-    u8 lines = 1;
-    u32 i;
-    s16 y;
 
     if (!TcgCard_IsTrainerLike(info))
         return;
     if (TcgCard_GetDescriptionText(info, desc, sizeof(desc), FONT_SMALL_NARROW, 100) == NULL)
         return;
-    for (i = 0; desc[i] != EOS; i++)
-    {
-        if (desc[i] == CHAR_NEWLINE)
-            lines++;
-    }
-    if (lines > 3)
-        lines = 3;
-    // Center the 8 px-tall description lines in the attack area between the
-    // art frame and the bottom weakness/retreat strip.
-    y = 81 + (36 - lines * 8) / 2;
-    AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 6, y, 0, 0,
+    // Start at the same top row as the first attack slot instead of centering
+    // shorter descriptions lower in the attack area.
+    AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 6, 81, 0, 0,
         colors, TEXT_SKIP_DRAW, desc);
 }
 
@@ -292,7 +281,8 @@ void TcgCardView_DrawBottomInfo(u32 winId, const struct TcgCardInfo *info, u16 c
     else if (TcgCardView_GetRetreatCost(info) > 0)
     {
         // Leave the retreat window's body and left padding clear: the code
-        // ends at x=88 and the icons start 4 px into the window.
+        // ends at x=88, before either the two-icon layout (x=4) or the
+        // right-aligned single icon (x=12) inside the window.
         rightX = 88;
     }
     AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW,

@@ -3414,10 +3414,11 @@ static void TcgUi_DrawCard(void)
     if (TcgCardView_GetRetreatCost(info) > 0)
     {
         u8 retreat = TcgCardView_GetRetreatCost(info);
-        // Left-align the retreat icons in their window so the card code sits
-        // one space to their left in both the one- and two-icon layouts.
+        // Two icons fill the retreat window; a single icon stays right-aligned
+        // against the card border even though it leaves extra space after the
+        // card code.
         TcgCardView_DrawSmallCostWindow(TCG_WIN_CARD_RETREAT, ENERGY_COLORLESS, retreat,
-            4, FALSE, TRUE);
+            (retreat >= 2) ? 4 : 12, FALSE, TRUE);
     }
 
     // Action buttons on the right of the card. During the Move Info slide

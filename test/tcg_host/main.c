@@ -9767,7 +9767,8 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(cardView, "TcgFormatCardCode(cardId, code);") != NULL
        && strstr(ui, "s16 textY = TcgCardView_GetRowTextY(rowCount, i);") != NULL
        && strstr(cardView, "AddTextPrinterParameterized4(winId, FONT_SMALL_NARROW, 15, 0, 0, 0,\n            sTcgCardCostTextColors, TEXT_SKIP_DRAW, sTextWeakPlus20);") != NULL
-       && strstr(ui, "TcgCardView_DrawSmallCostWindow(TCG_WIN_CARD_RETREAT, ENERGY_COLORLESS, retreat,\n            4, FALSE, TRUE);") != NULL
+       && strstr(ui, "TcgCardView_DrawSmallCostWindow(TCG_WIN_CARD_RETREAT, ENERGY_COLORLESS, retreat,\n            (retreat >= 2) ? 4 : 12, FALSE, TRUE);") != NULL
+       && strstr(party, "TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_RETREAT,\n            ENERGY_COLORLESS, retreat, (retreat >= 2) ? 4 : 12, FALSE, TRUE);") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].tilemapLeft = 8;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].width = 14;") != NULL
        && strstr(battleBg, "tcgTemplates[B_WIN_LEVEL_UP_BOX].height = 17;") != NULL

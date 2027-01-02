@@ -10029,7 +10029,7 @@ static void TcgNewHand_DrawCard(void)
         u8 retreat = TcgCardView_GetRetreatCost(info);
 
         TcgCardView_DrawSmallCostWindow(TCG_NEW_HAND_WIN_RETREAT,
-            ENERGY_COLORLESS, retreat, 4, FALSE, TRUE);
+            ENERGY_COLORLESS, retreat, (retreat >= 2) ? 4 : 12, FALSE, TRUE);
     }
 
     for (i = 0; i < sTcgNewCardActionCount && i < 3; i++)
