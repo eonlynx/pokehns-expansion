@@ -15,6 +15,7 @@
 #include "main.h"
 #include "main_menu.h"
 #include "menu.h"
+#include "mode_select.h"
 #include "list_menu.h"
 #include "mystery_event_menu.h"
 #include "naming_screen.h"
@@ -1096,7 +1097,11 @@ static void Task_HandleMainMenuAPressed(u8 taskId)
                     sCurrItemAndOptionMenuCheck = 0;
                 else
                     sCurrItemAndOptionMenuCheck |= OPTION_MENU_FLAG;
+#if GAME_MODE_BOTH_ACTIVE
+                ModeSelect_Start(StartNewGameSceneHns, CB2_ReinitMainMenu);
+#else
                 StartNewGameSceneHns();
+#endif
                 return;
             }
 

@@ -5709,30 +5709,68 @@ static void TestTcgPhase6HnsStarterAndWorldInHost(void)
        && CountSubstring(labSrc, "setvar VAR_STARTER_MON, 2") == 1
        && strstr(labSrc, "givemon PLAYER_STARTER_SPECIES") != NULL,
           "HnS lab keeps VAR_STARTER_MON 0/1/2 assignment and the vanilla givemon path");
-    Check(strstr(labSrc, "call TcgHns_EventScript_OfferStarterDeck") != NULL
-       && strstr(labSrc, "goto_if_eq VAR_RESULT, TRUE, NewBarkTown_Lab_EventScript_ChoseStarter_Tcg") != NULL
+    Check(strstr(labSrc, "call TcgHns_EventScript_OfferStarterDeck") == NULL
        && strstr(labSrc, "callnative TcgHns_Script_IsModeActive") != NULL
+       && strstr(labSrc, "goto_if_eq VAR_RESULT, TRUE, NewBarkTown_Lab_EventScript_ChoseStarter_Tcg") != NULL
+       && strstr(labSrc, "NewBarkTown_Lab_EventScript_ChoseStarter_Tcg::\n\tcallnative TcgHns_Script_StartAdventure\n\tplayfanfare MUS_OBTAIN_ITEM") != NULL
        && strstr(labSrc, "TcgHns_EventScript_LabAidePack") != NULL,
-          "HnS lab hooks the TCG starter offer, mode gate and starter pack aide");
+          "HnS lab uses the startup mode directly, grants the TCG starter deck and keeps the starter pack aide");
     Check(strstr(storySrc, "void TcgHns_Script_StartAdventure") != NULL
-       && strstr(storySrc, "TcgMode_SetEnabled(TRUE);") != NULL
+       && strstr(storySrc, "if (!GameMode_IsTcg())") != NULL
+       && strstr(storySrc, "ChallengeMenu_SanitizeForTcg();") != NULL
        && strstr(storySrc, "GiveStarterDeck(VarGet(VAR_STARTER_MON));") != NULL
        && strstr(storySrc, "TCG_PROGRESS_INTRO_DONE | TCG_PROGRESS_MODE_CHOSEN") != NULL,
-          "StartAdventure enables TCG mode and translates VAR_STARTER_MON into the starter deck");
+          "StartAdventure grants the starter deck after the startup mode selector already enabled TCG");
     Check(strstr(worldSrc, "VarGet") == NULL && strstr(worldSrc, "VarSet") == NULL
-       && strstr(sharedSrc, "TcgHns_Text_StarterDeckOffer") != NULL
+       && strstr(sharedSrc, "TcgHns_EventScript_OfferStarterDeck") == NULL
+       && strstr(sharedSrc, "TcgHns_Text_StarterDeckOffer") == NULL
        && strstr(sharedSrc, "TcgHns_Text_ReceivedStarterDeck") != NULL,
-          "TCG starter translation leaves VAR_STARTER_MON storage untouched");
-    Check(strstr(storySrc, "void TcgHns_Script_DeclineAdventure(struct ScriptContext *ctx)") != NULL
-       && strstr(storySrc, "save->modeEnabled = FALSE;\n    save->progressFlags |= TCG_PROGRESS_MODE_CHOSEN;") != NULL
-       && strstr(storySrc, "if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)\n        return;") != NULL
-       && strstr(sharedSrc, "TcgHns_EventScript_OfferStarterDeck_No::\n\tcallnative TcgHns_Script_DeclineAdventure\n\treturn") != NULL
-       && strstr(tcgSaveSrc, "#if IS_HNS\n    // The HnS intro locks the player's yes/no choice once per save.\n    if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)\n        return;\n#endif") != NULL,
-          "HnS mode choice is locked once yes or no is selected and cannot be flipped later in the save");
-    Check(strstr(storySrc, "// Unique TCG-mode selector path (via TcgHns_EventScript_OfferStarterDeck):\n// do not gate this on GameMode_IsTcg(), because this function is what turns\n// TCG mode on.") != NULL
-       && strstr(sharedSrc, "@ Unique TCG-mode selector: the lab starter flow calls this once in both modes.\n@ YES enables TCG mode through TcgHns_Script_StartAdventure; NO records the choice\n@ and leaves vanilla/HnS mode off. Keep this reachable so TCG mode can be entered.\nTcgHns_EventScript_OfferStarterDeck::") != NULL
-       && strstr(labSrc, "@ Unique TCG mode selector: keep reachable in both modes; YES enters TCG, NO keeps vanilla/HnS.\n\tcall TcgHns_EventScript_OfferStarterDeck") != NULL,
-           "the HnS starter deck offer is documented as the unique TCG-mode selector and stays reachable in both modes");
+          "TCG starter translation leaves VAR_STARTER_MON storage untouched and the lab offer dialog is removed");
+    Check(strstr(storySrc, "TcgHns_Script_DeclineAdventure") == NULL
+       && strstr(storySrc, "TcgMode_SetEnabled(TRUE);") == NULL
+       && strstr(tcgSaveSrc, "#if IS_HNS\n    // The new-game mode selector locks the chosen mode once per save.\n    if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)\n        return;\n#endif") != NULL,
+          "HnS mode choice is locked once selected at new game and cannot be flipped later in the save");
+    {
+        char *modeSelectSrc = ReadSourceFile("src/mode_select.c");
+        char *introSrc = ReadSourceFile("src/intro.c");
+        char *menuSrc = ReadSourceFile("src/main_menu.c");
+        char *newGameSrc = ReadSourceFile("src/new_game.c");
+        char *modeSelectHeader = ReadSourceFile("include/mode_select.h");
+
+        if (modeSelectSrc != NULL && introSrc != NULL && menuSrc != NULL
+         && newGameSrc != NULL && modeSelectHeader != NULL)
+        {
+            Check(strstr(modeSelectSrc, "#if GAME_MODE_BOTH_ACTIVE") != NULL
+               && strstr(modeSelectSrc, "ModeSelect_Start(MainCallback onConfirm, MainCallback onCancel)") != NULL
+               && strstr(modeSelectSrc, "JOY_NEW(DPAD_UP)") != NULL
+               && strstr(modeSelectSrc, "JOY_NEW(DPAD_DOWN)") != NULL
+               && strstr(modeSelectSrc, "PlaySE(SE_SELECT);") != NULL
+               && strstr(modeSelectSrc, "sPendingGameMode = (sSelection == 0) ? MODE_SELECT_TCG : MODE_SELECT_CLASSIC;") != NULL
+               && strstr(modeSelectSrc, "ANIMCMD_FRAME(28, 4),") != NULL
+               && strstr(modeSelectSrc, "graphics/mode_select/ball.4bpp") != NULL
+               && strstr(modeSelectSrc, "graphics/mode_select/bg.8bpp") != NULL,
+                  "MODE_BOTH mode selector implements the island screen, rotating Pokeballs, input and confirm sound");
+            Check(strstr(introSrc, "if (gSaveFileStatus == SAVE_STATUS_EMPTY || gSaveFileStatus == SAVE_STATUS_CORRUPT)\n    {\n        Sav2_ClearSetDefault();\n        ClearSav3();\n        SetDefaultChallengeSettings();\n        gMain.state = 0;\n        ModeSelect_Start(CB2_InitCopyrightScreenAfterModeSelect, NULL);\n        return;\n    }") != NULL
+               && strstr(introSrc, "InitCopyrightScreenWithSaveReady();") != NULL,
+                  "the boot selector runs before copyright only when no saved game exists");
+            Check(strstr(menuSrc, "#if GAME_MODE_BOTH_ACTIVE\n                ModeSelect_Start(StartNewGameSceneHns, CB2_ReinitMainMenu);\n#else\n                StartNewGameSceneHns();\n#endif") != NULL,
+                  "New Game from the main menu opens the mode selector before the new-game speech when a save exists");
+            Check(strstr(newGameSrc, "InitTcgSaveData();\n#if GAME_MODE_BOTH_ACTIVE\n    {\n        u8 selectedMode;\n\n        if (ModeSelect_TakePendingMode(&selectedMode))") != NULL
+               && strstr(newGameSrc, "TcgMode_SetEnabled(TRUE);\n                ChallengeMenu_SanitizeForTcg();") != NULL
+               && strstr(newGameSrc, "TcgMode_SetEnabled(FALSE);") != NULL
+               && strstr(newGameSrc, "gSaveBlock3Ptr->tcg.progressFlags |= TCG_PROGRESS_MODE_CHOSEN;") != NULL,
+                  "new-game initialization applies the pending TCG/Classic choice and sanitizes TCG challenge settings");
+        }
+        else
+        {
+            Check(FALSE, "mode select sources could be read by the host harness");
+        }
+        free(modeSelectSrc);
+        free(introSrc);
+        free(menuSrc);
+        free(newGameSrc);
+        free(modeSelectHeader);
+    }
     Check(strstr(tcgSrc, "if (!GameMode_IsTcg())\n    {\n        gBattleTypeFlags &= ~BATTLE_TYPE_TCG;\n        return;\n    }") != NULL,
           "vanilla battles clear any stale TCG battle flag when the TCG mode is disabled");
 
@@ -9287,7 +9325,7 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
 
     if (storySrc != NULL)
     {
-        Check(strstr(storySrc, "    TcgMode_SetEnabled(TRUE);\n    ChallengeMenu_SanitizeForTcg();\n    GiveStarterDeck(VarGet(VAR_STARTER_MON));") != NULL
+        Check(strstr(storySrc, "    ChallengeMenu_SanitizeForTcg();\n    GiveStarterDeck(VarGet(VAR_STARTER_MON));") != NULL
            && strstr(storySrc, "void TcgHns_Script_IsPokecenterBlocked(struct ScriptContext *ctx)") != NULL
            && strstr(storySrc, "if (!GameMode_IsTcg() || IsPokecenterChallengeActivated())") != NULL,
               "HnS TCG activation sanitizes challenge settings and blocks the nurse under POKeMON CENTER");

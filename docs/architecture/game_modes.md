@@ -11,6 +11,12 @@ En `MODE_BOTH` ambos modos están presentes en el binario y se eligen al iniciar
 una nueva partida. En modo single (`MODE_CLASSIC_ONLY` o `MODE_TCG_ONLY`) el
 modo activo es constante de compilación.
 
+En `MODE_BOTH`, el selector de modo se muestra al arrancar antes del copyright
+si no existe partida guardada, o después de pulsar **New Game** si ya existe una
+(antes del discurso de nueva partida). En builds single-mode el selector no se
+muestra y se conserva el flujo de modo fijo. El laboratorio de New Bark ya no
+ofrece la pregunta TCG/clásico: solo entrega el mazo TCG si el save ya es TCG.
+
 ## Macros
 
 Cabecera implementada en `include/config/game_mode.h`:
@@ -67,7 +73,7 @@ con macros diferentes.
 - `MODE_CLASSIC_ONLY` usa stubs para referencias TCG inalcanzables; si se
   añade un símbolo TCG nuevo llamado desde código clásico compartido hay que
   regenerar `src/mode_classic_tcg_compat.c`.
-- El harness nativo se valida en `MODE_BOTH` (`2708 checks, 0 failures`); los
+- El harness nativo se valida en `MODE_BOTH` (`2711 checks, 0 failures`); los
   builds single-mode se validan por compilación/enlazado completo.
 - Los tres builds escriben el mismo `pokehns.gba`/`pokehns.elf`, por lo que
   deben ejecutarse en secuencia y reconstruir `MODE_BOTH` al final si se quiere
@@ -102,7 +108,7 @@ Resultados del build `make hns -j12` tras la Fase 7 (simplificación):
 
 | Modo | Resultado | EWRAM | IWRAM | ROM |
 |---|---|---|---|---|
-| `MODE_BOTH` | OK + harness `2708 checks, 0 failures` | 259872 B (99.13%) | 28556 B (87.15%) | 32344260 B (96.39%) |
+| `MODE_BOTH` | OK + harness `2711 checks, 0 failures` | 259884 B (99.14%) | 28556 B (87.15%) | 32386884 B (96.52%) |
 | `MODE_TCG_ONLY` | OK | 259868 B (99.13%) | 28556 B (87.15%) | 32324932 B (96.34%) |
 | `MODE_CLASSIC_ONLY` | OK (con `mode_classic_tcg_compat.c`) | 257972 B (98.41%) | 28236 B (86.17%) | 32004932 B (95.38%) |
 

@@ -30,6 +30,9 @@
 #include "battle_records.h"
 #include "tcg.h"
 #include "tcg_shiny.h"
+#include "tcg_world.h"
+#include "challenge_menu.h"
+#include "mode_select.h"
 #include "item.h"
 #include "pokedex.h"
 #include "apprentice.h"
@@ -243,6 +246,25 @@ void NewGameInitData(void)
     SetDefaultChallengeSettings();
     gSaveBlock3Ptr->challengeSettings = savedChallenge;
     InitTcgSaveData();
+#if GAME_MODE_BOTH_ACTIVE
+    {
+        u8 selectedMode;
+
+        if (ModeSelect_TakePendingMode(&selectedMode))
+        {
+            if (selectedMode == MODE_SELECT_TCG)
+            {
+                TcgMode_SetEnabled(TRUE);
+                ChallengeMenu_SanitizeForTcg();
+            }
+            else
+            {
+                TcgMode_SetEnabled(FALSE);
+            }
+            gSaveBlock3Ptr->tcg.progressFlags |= TCG_PROGRESS_MODE_CHOSEN;
+        }
+    }
+#endif
     TcgShiny_InitForNewGame(gSaveBlock3Ptr->challengeSettings.tx_Features_ShinyChance);
     ClearAllMail();
     gSaveBlock2Ptr->specialSaveWarpFlags = 0;

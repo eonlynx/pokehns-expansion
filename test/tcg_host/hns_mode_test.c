@@ -41,7 +41,7 @@ int main(void)
     Check(sSaveBlock3.tcg.magic == TCG_SAVE_MAGIC
        && sSaveBlock3.tcg.isCurrentDeckDefault == TRUE,
           "fresh TCG save data has a magic marker and default deck selection");
-    Check(!Tcg_IsModeEnabled(), "a fresh HnS save with TCG data stays vanilla until the starter offer");
+    Check(!Tcg_IsModeEnabled(), "a fresh HnS save with TCG data stays vanilla until new-game mode selection");
     TcgMode_SetEnabled(TRUE);
     Check(Tcg_IsModeEnabled(), "an unlocked save can enable TCG mode");
     TcgMode_SetEnabled(FALSE);

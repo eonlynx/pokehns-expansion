@@ -91,10 +91,9 @@ void TcgHns_Script_SetTcgShopSource(struct ScriptContext *ctx)
     gTcgShopSourceId = ScriptReadHalfword(ctx);
 }
 
-// Unique TCG-mode selector path (via TcgHns_EventScript_OfferStarterDeck):
-// do not gate this on GameMode_IsTcg(), because this function is what turns
-// TCG mode on. Called by the NewBarkTown lab starter choice. Keep VAR_STARTER_MON
-// intact: the HnS translation maps 0/1/2 to the Bulbasaur/Charmander/Squirtle decks.
+// Called by the NewBarkTown lab starter flow when TCG mode was selected at
+// startup. The mode choice itself is applied by NewGameInitData; this only
+// grants the thematic starter deck for VAR_STARTER_MON and unlocks the TCG intro.
 void TcgHns_Script_StartAdventure(struct ScriptContext *ctx)
 {
     struct TcgSaveData *save;
@@ -104,10 +103,11 @@ void TcgHns_Script_StartAdventure(struct ScriptContext *ctx)
     save = TcgSave_Get();
     if (save == NULL || save->magic != TCG_SAVE_MAGIC)
         return;
-    if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)
+    if (!GameMode_IsTcg())
+        return;
+    if (save->progressFlags & TCG_PROGRESS_INTRO_DONE)
         return;
 
-    TcgMode_SetEnabled(TRUE);
     ChallengeMenu_SanitizeForTcg();
     GiveStarterDeck(VarGet(VAR_STARTER_MON));
     save = TcgSave_Get();
@@ -118,24 +118,6 @@ void TcgHns_Script_StartAdventure(struct ScriptContext *ctx)
     save->progressFlags = TcgWorld_UpdateDerivedProgress(save->progressFlags);
     TcgHns_SetStringToDeckName(gStringVar1, save->currentDeckIndex);
     gSpecialVar_Result = TRUE;
-}
-
-// Called when the player declines the TCG offer. Persist the choice bit while
-// keeping the vanilla/HnS mode off so it can never be flipped later in the save.
-void TcgHns_Script_DeclineAdventure(struct ScriptContext *ctx)
-{
-    struct TcgSaveData *save;
-
-    (void)ctx;
-    gSpecialVar_Result = FALSE;
-    save = TcgSave_Get();
-    if (save == NULL || save->magic != TCG_SAVE_MAGIC)
-        return;
-    if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)
-        return;
-
-    save->modeEnabled = FALSE;
-    save->progressFlags |= TCG_PROGRESS_MODE_CHOSEN;
 }
 
 void TcgHns_Script_OpenDeckPc(struct ScriptContext *ctx)

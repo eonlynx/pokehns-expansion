@@ -28,6 +28,7 @@
 #include "battle_anim.h"
 #include "intro_frlg.h"
 #include "intro_hns.h"
+#include "mode_select.h"
 #include "constants/rgb.h"
 #include "constants/battle_anim.h"
 
@@ -1140,8 +1141,44 @@ static u8 SetUpCopyrightScreen(void)
     return 1;
 }
 
+#if GAME_MODE_BOTH_ACTIVE
+static void CB2_InitCopyrightScreenAfterModeSelect(void);
+
+static void InitCopyrightScreenWithSaveReady(void)
+{
+    if (!SetUpCopyrightScreen())
+    {
+        SetPokemonCryStereo(gSaveBlock2Ptr->optionsSound);
+        InitHeap(gHeap, HEAP_SIZE);
+    }
+}
+
+static void CB2_InitCopyrightScreenAfterModeSelect(void)
+{
+    InitCopyrightScreenWithSaveReady();
+}
+#endif
+
 void CB2_InitCopyrightScreenAfterBootup(void)
 {
+#if GAME_MODE_BOTH_ACTIVE
+    // The mode selector runs before the copyright screen only when no save
+    // exists, so the save blocks must already be loaded to know that.
+    SetSaveBlocksPointers(GetSaveBlocksPointersBaseOffset());
+    ResetMenuAndMonGlobals();
+    Save_ResetSaveCounters();
+    LoadGameSave(SAVE_NORMAL);
+    if (gSaveFileStatus == SAVE_STATUS_EMPTY || gSaveFileStatus == SAVE_STATUS_CORRUPT)
+    {
+        Sav2_ClearSetDefault();
+        ClearSav3();
+        SetDefaultChallengeSettings();
+        gMain.state = 0;
+        ModeSelect_Start(CB2_InitCopyrightScreenAfterModeSelect, NULL);
+        return;
+    }
+    InitCopyrightScreenWithSaveReady();
+#else
     if (!SetUpCopyrightScreen())
     {
         SetSaveBlocksPointers(GetSaveBlocksPointersBaseOffset());
@@ -1157,6 +1194,7 @@ void CB2_InitCopyrightScreenAfterBootup(void)
         SetPokemonCryStereo(gSaveBlock2Ptr->optionsSound);
         InitHeap(gHeap, HEAP_SIZE);
     }
+#endif
 }
 
 void CB2_InitCopyrightScreenAfterTitleScreen(void)

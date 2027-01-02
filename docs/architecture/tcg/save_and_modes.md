@@ -13,8 +13,17 @@
 
 ## Selección de modo
 
-- En HnS, la introducción pregunta TCG vs clásico y llama a
-  `TcgMode_SetEnabled`/marca `TCG_PROGRESS_MODE_CHOSEN`.
+- En HnS con `MODE_BOTH`, la pantalla de selección de modo (`src/mode_select.c`)
+  se muestra antes del copyright solo si no hay partida guardada, o al pulsar
+  **New Game** si ya existe una (antes del discurso de nueva partida).
+- El selector reutiliza el fondo de isla y los Pokéball giratorios laterales;
+  Arriba/Abajo mueven la selección, A confirma con `SE_SELECT` y B cancela
+  cuando se abrió desde el menú principal.
+- La elección queda pendiente hasta `NewGameInitData()`, que la aplica tras
+  `InitTcgSaveData()`: fija `modeEnabled`, marca `TCG_PROGRESS_MODE_CHOSEN` y
+  sanitiza los ajustes de desafío en TCG con `ChallengeMenu_SanitizeForTcg()`.
+- El laboratorio de New Bark ya no pregunta el modo: si el save es TCG, el
+  starter elegido entrega el mazo temático en vez del Pokémon.
 - Una vez marcado el flag, `TcgMode_SetEnabled` ignora cambios.
 - Cambiar de modo requiere **New Game**; no se debe intentar convertir un save
   clásico en TCG ni viceversa.

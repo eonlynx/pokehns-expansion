@@ -58,7 +58,7 @@ void TcgMode_SetEnabled(bool8 enabled)
     if (save == NULL || save->magic != TCG_SAVE_MAGIC)
         return;
 #if IS_HNS
-    // The HnS intro locks the player's yes/no choice once per save.
+    // The new-game mode selector locks the chosen mode once per save.
     if (save->progressFlags & TCG_PROGRESS_MODE_CHOSEN)
         return;
 #endif

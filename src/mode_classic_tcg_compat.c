@@ -564,8 +564,6 @@ static volatile u8 sClassicStub235;
 void TcgHns_Script_BuyPack(void) { sClassicStub235 = 0; }
 static volatile u8 sClassicStub236;
 void TcgHns_Script_ClaimStarterPack(void) { sClassicStub236 = 0; }
-static volatile u8 sClassicStub237;
-void TcgHns_Script_DeclineAdventure(void) { sClassicStub237 = 0; }
 static volatile u8 sClassicStub238;
 void TcgHns_Script_DescribePack(void) { sClassicStub238 = 0; }
 static volatile u8 sClassicStub239;

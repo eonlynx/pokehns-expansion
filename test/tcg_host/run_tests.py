@@ -899,7 +899,7 @@ def verify_tcg_item_sources_manifest():
     story = (ROOT / "src/tcg_hns_story.c").read_text(encoding="utf-8", errors="replace")
     sample_map = (ROOT / "data/maps/Akala_Forest_hns/scripts.inc").read_text(encoding="utf-8", errors="replace")
     if ("TcgHns_Script_ResolveTcgItemVar" not in macros
-            or "if (Tcg_IsModeEnabled())\n        VarSet(varId, tcgItem);" not in story
+            or "if (GameMode_IsTcg())\n        VarSet(varId, tcgItem);" not in story
             or "tcg_finditem ITEM_PP_UP, ITEM_REVIVAL_HERB, 1" not in sample_map
             or "\tfinditem ITEM_PP_UP, 1" not in sample_map
             or "\tfinditem ITEM_FULL_RESTORE, 1" not in sample_map):

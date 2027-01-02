@@ -240,8 +240,8 @@ NewBarkTown_Lab_EventScript_ChoseStarter::
 	hidemonpic
 	removeobject VAR_LAST_TALKED
 	msgbox NewBarkTown_Lab_Text_ChoseStarter, MSGBOX_DEFAULT
-	@ Unique TCG mode selector: keep reachable in both modes; YES enters TCG, NO keeps vanilla/HnS.
-	call TcgHns_EventScript_OfferStarterDeck
+	@ The mode is chosen at startup; in TCG mode give the starter deck instead of a mon.
+	callnative TcgHns_Script_IsModeActive
 	goto_if_eq VAR_RESULT, TRUE, NewBarkTown_Lab_EventScript_ChoseStarter_Tcg
 	call_if_eq VAR_STARTER_MON, 0, NewBarkTown_Lab_EventScript_GiveStarter_Chikorita
 	call_if_eq VAR_STARTER_MON, 1, NewBarkTown_Lab_EventScript_GiveStarter_Cyndaquil
@@ -260,6 +260,7 @@ NewBarkTown_Lab_EventScript_ChoseStarter::
 	end
 
 NewBarkTown_Lab_EventScript_ChoseStarter_Tcg::
+	callnative TcgHns_Script_StartAdventure
 	playfanfare MUS_OBTAIN_ITEM
 	message TcgHns_Text_ReceivedStarterDeck
 	waitfanfare

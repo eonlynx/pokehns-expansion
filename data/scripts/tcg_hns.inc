@@ -1,24 +1,6 @@
 @ Phase 6 HnS-only TCG story, shop, pack and deck helpers.
 @ Included from data/event_scripts.s only under #if IS_HNS.
 
-@ Unique TCG-mode selector: the lab starter flow calls this once in both modes.
-@ YES enables TCG mode through TcgHns_Script_StartAdventure; NO records the choice
-@ and leaves vanilla/HnS mode off. Keep this reachable so TCG mode can be entered.
-TcgHns_EventScript_OfferStarterDeck::
-	msgbox TcgHns_Text_StarterDeckOffer, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, NO, TcgHns_EventScript_OfferStarterDeck_No
-	callnative TcgHns_Script_StartAdventure
-	goto_if_eq VAR_RESULT, TRUE, TcgHns_EventScript_OfferStarterDeck_Yes
-	return
-
-TcgHns_EventScript_OfferStarterDeck_No::
-	callnative TcgHns_Script_DeclineAdventure
-	return
-
-TcgHns_EventScript_OfferStarterDeck_Yes::
-	setvar VAR_RESULT, TRUE
-	return
-
 TcgHns_EventScript_OpenDeckPc::
 	lock
 	faceplayer
@@ -156,12 +138,6 @@ TcgHns_EventScript_PkmnCenterNurse_Goodbye::
 	message gText_WeHopeToSeeYouAgain
 	goto EventScript_PkmnCenterNurse_PlayerTurn
 	end
-
-TcgHns_Text_StarterDeckOffer:
-	.string "A new way to battle is spreading:\n"
-	.string "the POKéMON TRADING CARD GAME!\p"
-	.string "Would you like to start your\n"
-	.string "adventure as a TCG duelist?$"
 
 TcgHns_Text_ReceivedStarterDeck:
 	.string "{PLAYER} received the {STR_VAR_1}\n"
