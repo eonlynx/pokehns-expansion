@@ -152,6 +152,7 @@ struct ChallengeMenuItem
     const u8 *const *descriptions;
     u8 numChoices;
     const u8 *const *choiceNames;
+    bool8 singleChoice; // Show only the selected value like ONE TYPE ONLY.
     // Optional TCG-mode wording. NULL keeps the original no-TCG text.
     const u8 *tcgName;
     const u8 *const *tcgDescriptions;
@@ -822,10 +823,11 @@ static const struct ChallengeMenuItem sTabItems_Features[] = {
         .tcgDescriptions = sDescTcg_FrontierBans,
     },
     [ITEM_FEATURES_RULE_EDITING] = {
-        .name         = COMPOUND_STRING("RULE EDITING"),
-        .descriptions = sDesc_RuleEditing,
-        .numChoices   = 2,
-        .choiceNames  = sChoices_RuleEditing,
+        .name          = COMPOUND_STRING("RULE EDITING"),
+        .descriptions  = sDesc_RuleEditing,
+        .numChoices    = 2,
+        .choiceNames   = sChoices_RuleEditing,
+        .singleChoice  = TRUE,
     },
     [ITEM_FEATURES_NEXT] = {
         .name         = COMPOUND_STRING("NEXT"),
@@ -1790,6 +1792,13 @@ static void ChallengeMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
 
         if (sel >= item->numChoices)
             sel = 0;
+
+        if (item->singleChoice)
+        {
+            const u8 *choiceStr = choiceNames[sel];
+            DrawRightSideChoiceText(choiceStr, GetStringRightAlignXOffset(FONT_NORMAL, choiceStr, 198), y + 1, TRUE, active);
+            return;
+        }
 
         switch (item->numChoices)
         {

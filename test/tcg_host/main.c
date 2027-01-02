@@ -9297,6 +9297,8 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
                && strstr(menuSrc, "if (gSaveBlock3Ptr != NULL && gSaveBlock3Ptr->challengeSettings.tx_Features_RuleEditing)\n        return LOCK_FREE;") != NULL
                && strstr(menuSrc, "&& tab == TAB_FEATURES\n     && itemIndex == ITEM_FEATURES_RULE_EDITING") != NULL
                && strstr(menuSrc, "cs->tx_Features_RuleEditing    = *GetSelectionPtr(TAB_FEATURES, ITEM_FEATURES_RULE_EDITING);") != NULL
+               && strstr(menuSrc, ".singleChoice  = TRUE,") != NULL
+               && strstr(menuSrc, "if (item->singleChoice)") != NULL
                && debugSrc != NULL
                && strstr(debugSrc, "static const struct DebugMenuOption sDebugMenu_Actions_RuleEditing[]") != NULL
                && strstr(debugSrc, "DebugAction_OpenSubMenuRuleEditing") != NULL
