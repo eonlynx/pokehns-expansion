@@ -69,31 +69,7 @@ static EWRAM_DATA u8 sTcgSwitchSmokeTaskId;
 static EWRAM_DATA u16 sTcgSwitchSmokeFrames;
 static EWRAM_DATA u8 sTcgSwitchSmokePhase;
 
-#if TCG_DEBUG_LOGS
-static void TcgDebugLogActivePos(const char *stage, enum BattlerId battler)
-{
-    u8 spriteId;
 
-    if (battler >= gBattlersCount)
-        return;
-    spriteId = gBattlerSpriteIds[battler];
-    if (spriteId >= MAX_SPRITES)
-        return;
-    TCG_LOG("[TCG-VIS] activePos %s b=%u sp=%u auto=%u x=%d y=%d exp=%d/%d x2=%d y2=%d inv=%u obj=%u aff=%u mat=%u [%04X %04X %04X %04X] cb=%08X",
-            stage, battler, spriteId, ChallengeMenu_IsAutoBattleActive(),
-            gSprites[spriteId].x, gSprites[spriteId].y,
-            GetBattlerSpriteCoord(battler, BATTLER_COORD_X_2),
-            GetBattlerSpriteDefault_Y(battler),
-            gSprites[spriteId].x2, gSprites[spriteId].y2,
-            gSprites[spriteId].invisible, gSprites[spriteId].oam.objMode,
-            gSprites[spriteId].oam.affineMode, gSprites[spriteId].oam.matrixNum,
-            gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].a,
-            gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].b,
-            gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].c,
-            gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].d,
-            (u32)gSprites[spriteId].callback);
-}
-#endif
 // H3.69: a retreat starts the vanilla return-to-ball half of the switch, then
 // holds the send-out half until the "Go! <name>!" message. The hold mask is
 // set by the caller before TcgField_CompleteSwitch() and released when the
@@ -576,6 +552,14 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
                     gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].c,
                     gOamMatrices[gSprites[spriteId].oam.matrixNum & 0x1F].d);
         }
+        else
+        {
+            // If an animation already flipped affineMode back to NORMAL without
+            // recalculating the corner offset (e.g. after DOUBLE), the OAM
+            // position is still shifted by the stale centerToCornerVec.
+            CalcCenterToCornerVec(&gSprites[spriteId], gSprites[spriteId].oam.shape,
+                                  gSprites[spriteId].oam.size, gSprites[spriteId].oam.affineMode);
+        }
 
         gSprites[spriteId].invisible = FALSE;
         gSprites[spriteId].x2 = 0;
@@ -583,9 +567,6 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
         gSprites[spriteId].oam.priority = 1;
         gSprites[spriteId].subpriority = GetBattlerSpriteSubpriority(battler);
     }
-#if TCG_DEBUG_LOGS
-    TcgDebugLogActivePos("restored", battler);
-#endif
 
     healthboxId = gHealthboxSpriteIds[battler];
     if (healthboxId < MAX_SPRITES && gSprites[healthboxId].inUse)
@@ -952,6 +933,9 @@ static void TcgSettleBattlerVisual(u8 side)
          || gSprites[spriteId].affineAnimPaused
          || !TcgSpriteMatrixIsIdentity(gSprites[spriteId].oam.matrixNum))
             ResetSpriteRotScale(spriteId);
+        else
+            CalcCenterToCornerVec(&gSprites[spriteId], gSprites[spriteId].oam.shape,
+                                  gSprites[spriteId].oam.size, gSprites[spriteId].oam.affineMode);
     }
 
     if (gHealthboxSpriteIds[battler] < MAX_SPRITES
@@ -986,16 +970,8 @@ static void Task_TcgVisualSettle(u8 taskId)
         return;
 
     for (side = 0; side < NUM_BATTLE_SIDES; side++)
-    {
         if (sTcgVisualSettleMask & (1u << side))
-        {
             TcgSettleBattlerVisual(side);
-#if TCG_DEBUG_LOGS
-            TcgDebugLogActivePos("settle", GetBattlerAtPosition(side == B_SIDE_PLAYER
-                ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT));
-#endif
-        }
-    }
 
     TcgBench_InvalidateVisualCaches();
     UpdateTcgBenchHealthboxes();
@@ -1349,9 +1325,6 @@ void TcgBattlerVisual_SwitchChange(u8 side)
     // B_ANIM_SMOKEBALL_ESCAPE ends with `invisible ANIM_ATTACKER`. Any path
     // that commits the switch must leave the incoming Pokémon visible.
     TcgBattlerVisual_ForceVisible(side);
-#if TCG_DEBUG_LOGS
-    TcgDebugLogActivePos("switch-change", battler);
-#endif
 }
 
 // H3.69: split a switch into its two presentation halves. Holding after the

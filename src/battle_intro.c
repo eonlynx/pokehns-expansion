@@ -42,12 +42,6 @@ void SetAnimBgAttribute(u8 bgId, u8 attributeId, u8 value)
             ((vBgCnt *)&bgCnt)->mosaic = value;
             break;
         case BG_ANIM_CHAR_BASE_BLOCK:
-            // TCG keeps BG1/BG2 in char block 0 for the battle UI tile data.
-            // LoadBgTiles writes relative to the runtime BG attributes, so
-            // letting a move animation force char block 1 would make the
-            // hardware read a different tile region than the one just loaded.
-            if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && (bgId == 1 || bgId == 2))
-                break;
             ((vBgCnt *)&bgCnt)->charBaseBlock = value;
             break;
         case BG_ANIM_PRIORITY:
