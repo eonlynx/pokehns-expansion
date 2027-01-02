@@ -68,8 +68,6 @@ static EWRAM_DATA u8 sTcgSwitchSmokeMask;
 static EWRAM_DATA u8 sTcgSwitchSmokeTaskId;
 static EWRAM_DATA u16 sTcgSwitchSmokeFrames;
 static EWRAM_DATA u8 sTcgSwitchSmokePhase;
-
-
 // H3.69: a retreat starts the vanilla return-to-ball half of the switch, then
 // holds the send-out half until the "Go! <name>!" message. The hold mask is
 // set by the caller before TcgField_CompleteSwitch() and released when the
@@ -500,12 +498,6 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
         return; // never reshape the Trainer portrait during the intro
     if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse)
     {
-        bool8 posMismatch = FALSE;
-#if TCG_DEBUG_LOGS
-        posMismatch = gSprites[spriteId].x != GetBattlerSpriteCoord(battler, BATTLER_COORD_X_2)
-                   || gSprites[spriteId].y != GetBattlerSpriteDefault_Y(battler);
-#endif
-
         // A move temporarily binds battlers to matrix 0 with affine OFF. If a
         // reset/abort restores the Active mid-move, recover the saved matrix
         // binding before ResetSpriteRotScale writes the identity matrix so
@@ -518,7 +510,6 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
         if (gSprites[spriteId].invisible
          || gSprites[spriteId].x2 != 0
          || gSprites[spriteId].y2 != 0
-         || posMismatch
          || gSprites[spriteId].oam.affineMode != ST_OAM_AFFINE_NORMAL
          || gSprites[spriteId].oam.objMode != ST_OAM_OBJ_NORMAL
          || gSprites[spriteId].affineAnimPaused
@@ -527,11 +518,8 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
             u8 matrixNum = gSprites[spriteId].oam.matrixNum & 0x1F;
 
             (void)matrixNum;
-            TCG_LOG("[TCG-VIS] restoreReset battler=%d sprite=%d inv=%d x=%d y=%d exp=%d/%d x2=%d y2=%d aff=%d obj=%d paused=%d mat=%d [%04X %04X %04X %04X]",
+            TCG_LOG("[TCG-VIS] restoreReset battler=%d sprite=%d inv=%d x2=%d y2=%d aff=%d obj=%d paused=%d mat=%d [%04X %04X %04X %04X]",
                     battler, spriteId, gSprites[spriteId].invisible,
-                    gSprites[spriteId].x, gSprites[spriteId].y,
-                    GetBattlerSpriteCoord(battler, BATTLER_COORD_X_2),
-                    GetBattlerSpriteDefault_Y(battler),
                     gSprites[spriteId].x2, gSprites[spriteId].y2,
                     gSprites[spriteId].oam.affineMode,
                     gSprites[spriteId].oam.objMode,
@@ -539,11 +527,8 @@ static void TcgRestoreActiveSprite(enum BattlerId battler)
                     gOamMatrices[matrixNum].a, gOamMatrices[matrixNum].b,
                     gOamMatrices[matrixNum].c, gOamMatrices[matrixNum].d);
             ResetSpriteRotScale(spriteId);
-            TCG_LOG("[TCG-VIS] restoreAfter battler=%d x=%d y=%d exp=%d/%d aff=%d obj=%d paused=%d mat=%d [%04X %04X %04X %04X]",
-                    battler, gSprites[spriteId].x, gSprites[spriteId].y,
-                    GetBattlerSpriteCoord(battler, BATTLER_COORD_X_2),
-                    GetBattlerSpriteDefault_Y(battler),
-                    gSprites[spriteId].oam.affineMode,
+            TCG_LOG("[TCG-VIS] restoreAfter battler=%d aff=%d obj=%d paused=%d mat=%d [%04X %04X %04X %04X]",
+                    battler, gSprites[spriteId].oam.affineMode,
                     gSprites[spriteId].oam.objMode,
                     gSprites[spriteId].affineAnimPaused,
                     gSprites[spriteId].oam.matrixNum & 0x1F,

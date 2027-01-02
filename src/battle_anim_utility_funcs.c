@@ -1,8 +1,6 @@
 #include "global.h"
 #include "battle_anim.h"
 #include "battle_environment.h"
-#include "challenge_menu.h"
-#include "tcg.h"
 #include "contest.h"
 #include "gpu_regs.h"
 #include "graphics.h"
@@ -25,40 +23,6 @@ struct AnimStatsChangeData
 };
 
 static EWRAM_DATA struct AnimStatsChangeData *sAnimStatsChangeData = {0};
-
-#if TCG_DEBUG_LOGS
-static void TcgDebugLogStatsChange(const char *stage, u8 battler)
-{
-    u32 objWindowCount = 0;
-    u8 spriteId = (battler < MAX_BATTLERS_COUNT) ? gBattlerSpriteIds[battler] : MAX_SPRITES;
-
-    for (u32 i = 0; i < MAX_SPRITES; i++)
-    {
-        if (gSprites[i].inUse && gSprites[i].oam.objMode == ST_OAM_OBJ_WINDOW)
-            objWindowCount++;
-    }
-
-    TCG_LOG("[TCG-PLUS] %s b=%u auto=%u owns=%u regs bldcnt=%04X bldalpha=%04X bldy=%04X disp=%04X winin=%04X winout=%04X bg0=%04X bg1=%04X bg2=%04X bg3=%04X pal8=%04X/%04X/%04X/%04X/%04X faded8=%04X/%04X/%04X/%04X/%04X objwin=%u spr=%d x=%d y=%d x2=%d y2=%d obj=%u aff=%u",
-            stage, battler, ChallengeMenu_IsAutoBattleActive(), gTcgScriptOwnsWindows,
-            GetGpuReg(REG_OFFSET_BLDCNT), GetGpuReg(REG_OFFSET_BLDALPHA),
-            GetGpuReg(REG_OFFSET_BLDY), GetGpuReg(REG_OFFSET_DISPCNT),
-            GetGpuReg(REG_OFFSET_WININ), GetGpuReg(REG_OFFSET_WINOUT),
-            GetGpuReg(REG_OFFSET_BG0CNT), GetGpuReg(REG_OFFSET_BG1CNT),
-            GetGpuReg(REG_OFFSET_BG2CNT), GetGpuReg(REG_OFFSET_BG3CNT),
-            gPlttBufferUnfaded[BG_PLTT_ID(8) + 1], gPlttBufferUnfaded[BG_PLTT_ID(8) + 2],
-            gPlttBufferUnfaded[BG_PLTT_ID(8) + 3], gPlttBufferUnfaded[BG_PLTT_ID(8) + 4],
-            gPlttBufferUnfaded[BG_PLTT_ID(8) + 5],
-            gPlttBufferFaded[BG_PLTT_ID(8) + 1], gPlttBufferFaded[BG_PLTT_ID(8) + 2],
-            gPlttBufferFaded[BG_PLTT_ID(8) + 3], gPlttBufferFaded[BG_PLTT_ID(8) + 4],
-            gPlttBufferFaded[BG_PLTT_ID(8) + 5], objWindowCount, spriteId,
-            spriteId < MAX_SPRITES ? gSprites[spriteId].x : -1,
-            spriteId < MAX_SPRITES ? gSprites[spriteId].y : -1,
-            spriteId < MAX_SPRITES ? gSprites[spriteId].x2 : -1,
-            spriteId < MAX_SPRITES ? gSprites[spriteId].y2 : -1,
-            spriteId < MAX_SPRITES ? gSprites[spriteId].oam.objMode : 0,
-            spriteId < MAX_SPRITES ? gSprites[spriteId].oam.affineMode : 0);
-}
-#endif
 
 static void StartBlendAnimSpriteColor(u8, u32);
 static void AnimTask_BlendSpriteColor_Step2(u8);
@@ -480,10 +444,6 @@ static void StatsChangeAnimation_Step1(u8 taskId)
     else
         sAnimStatsChangeData->species = GetMonData(GetBattlerMon(sAnimStatsChangeData->battler1), MON_DATA_SPECIES);
 
-#if TCG_DEBUG_LOGS
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
-        TcgDebugLogStatsChange("step1", sAnimStatsChangeData->battler1);
-#endif
     gTasks[taskId].func = StatsChangeAnimation_Step2;
 }
 
@@ -567,10 +527,6 @@ static void StatsChangeAnimation_Step2(u8 taskId)
     gTasks[taskId].tAnimSpriteId2 = spriteId2;
     gTasks[taskId].tHidBattler2 = sAnimStatsChangeData->hidBattler2;
     gTasks[taskId].tBattler2SpriteId = gBattlerSpriteIds[sAnimStatsChangeData->battler2];
-#if TCG_DEBUG_LOGS
-    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
-        TcgDebugLogStatsChange("step2", sAnimStatsChangeData->battler1);
-#endif
     gTasks[taskId].func = StatsChangeAnimation_Step3;
 
     if (!sAnimStatsChangeData->aDecrease)
@@ -592,13 +548,6 @@ static void StatsChangeAnimation_Step3(u8 taskId)
             gTasks[taskId].tFadeTimer = 0;
             gTasks[taskId].tBlend++;
             SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(gTasks[taskId].tBlend, 16 - gTasks[taskId].tBlend));
-#if TCG_DEBUG_LOGS
-            if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
-             && (gTasks[taskId].tBlend == 1
-              || gTasks[taskId].tBlend == gTasks[taskId].tTargetBlend))
-                TcgDebugLogStatsChange(gTasks[taskId].tBlend == 1 ? "fadein-start" : "fadein-done",
-                                       sAnimStatsChangeData->battler1);
-#endif
             if (gTasks[taskId].tBlend == gTasks[taskId].tTargetBlend)
                 gTasks[taskId].tState++;
         }
@@ -606,13 +555,7 @@ static void StatsChangeAnimation_Step3(u8 taskId)
     case 1:
         // Wait
         if (++gTasks[taskId].tWaitTimer == gTasks[taskId].tWaitTime)
-        {
-#if TCG_DEBUG_LOGS
-            if (gBattleTypeFlags & BATTLE_TYPE_TCG)
-                TcgDebugLogStatsChange("wait-done", sAnimStatsChangeData->battler1);
-#endif
             gTasks[taskId].tState++;
-        }
         break;
     case 2:
         // Fade out
@@ -623,10 +566,6 @@ static void StatsChangeAnimation_Step3(u8 taskId)
             SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(gTasks[taskId].tBlend, 16 - gTasks[taskId].tBlend));
             if (gTasks[taskId].tBlend == 0)
             {
-#if TCG_DEBUG_LOGS
-                if (gBattleTypeFlags & BATTLE_TYPE_TCG)
-                    TcgDebugLogStatsChange("fadeout-done", sAnimStatsChangeData->battler1);
-#endif
                 ResetBattleAnimBg(FALSE);
                 gTasks[taskId].tState++;
             }
@@ -645,10 +584,6 @@ static void StatsChangeAnimation_Step3(u8 taskId)
         SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT) ^ DISPCNT_OBJWIN_ON);
         SetGpuReg(REG_OFFSET_BLDCNT, 0);
         SetGpuReg(REG_OFFSET_BLDALPHA, 0);
-#if TCG_DEBUG_LOGS
-        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
-            TcgDebugLogStatsChange("reset", sAnimStatsChangeData->battler1);
-#endif
         gTcgScriptOwnsWindows = FALSE;
 
         DestroySprite(&gSprites[gTasks[taskId].tAnimSpriteId1]);
