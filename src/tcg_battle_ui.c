@@ -394,7 +394,6 @@ static EWRAM_DATA struct
     u8 msgShadowBottom;
     u16 scrollX;
     u16 scrollY;
-    u16 savedBg2Cnt;
     u16 savedPal[16];
 } sTcgBenchPattern;
 
@@ -494,7 +493,6 @@ static void TcgUi_EnsureState(void)
     sTcgBenchPattern.msgShadowActive = FALSE;
     sTcgBenchPattern.scrollX = 0;
     sTcgBenchPattern.scrollY = 0;
-    sTcgBenchPattern.savedBg2Cnt = 0;
     sTcgUiStateReady = TRUE;
 }
 
@@ -2074,6 +2072,22 @@ static void TcgUi_BenchPatternUpdateMessageShadow(void)
     }
 }
 
+// Rebuild a BG control register from the live runtime attributes. The
+// opening-slide tasks and the reshow path move BG1/BG2 to char block 0;
+// restoring a stale cached BG2CNT (captured before the slide, char block 1)
+// makes monbg target animations write tiles to the configured char block but
+// read them from char block 1, showing background tile data as the Active.
+static u16 TcgUi_BgCntFromRuntime(u8 bg)
+{
+    return (GetBgAttribute(bg, BG_ATTR_PRIORITY) & 3)
+         | ((GetBgAttribute(bg, BG_ATTR_CHARBASEINDEX) & 3) << 2)
+         | ((GetBgAttribute(bg, BG_ATTR_MOSAIC) & 1) << 6)
+         | ((GetBgAttribute(bg, BG_ATTR_PALETTEMODE) & 1) << 7)
+         | ((GetBgAttribute(bg, BG_ATTR_MAPBASEINDEX) & 0x1F) << 8)
+         | ((GetBgAttribute(bg, BG_ATTR_WRAPAROUND) & 1) << 13)
+         | ((GetBgAttribute(bg, BG_ATTR_SCREENSIZE) & 3) << 14);
+}
+
 static void TcgUi_BenchPatternStart(void)
 {
     u8 *tiles = (u8 *)BG_CHAR_ADDR(0) + TCG_BENCH_PATTERN_TILE_BASE * 32;
@@ -2081,7 +2095,6 @@ static void TcgUi_BenchPatternStart(void)
 
     CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(TCG_BENCH_PATTERN_PAL_BANK)],
         sTcgBenchPattern.savedPal, PLTT_SIZE_4BPP);
-    sTcgBenchPattern.savedBg2Cnt = GetGpuReg(REG_OFFSET_BG2CNT);
     sTcgBenchPattern.savedBg2Enabled =
         (GetGpuReg(REG_OFFSET_DISPCNT) & DISPCNT_BG2_ON) != 0;
     ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG2_ON);
@@ -2130,7 +2143,7 @@ static void TcgUi_BenchPatternStop(void)
         0x1000);
     CpuFill16(0, (u8 *)BG_CHAR_ADDR(0) + TCG_BENCH_PATTERN_TILE_BASE * 32,
         sizeof(sTcgBenchPatternGfx));
-    SetGpuReg(REG_OFFSET_BG2CNT, sTcgBenchPattern.savedBg2Cnt);
+    SetGpuReg(REG_OFFSET_BG2CNT, TcgUi_BgCntFromRuntime(2));
     LoadPalette(sTcgBenchPattern.savedPal,
         BG_PLTT_ID(TCG_BENCH_PATTERN_PAL_BANK), PLTT_SIZE_4BPP);
     CpuCopy16(sTcgBenchPattern.savedPal,
