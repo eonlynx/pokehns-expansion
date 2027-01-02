@@ -46,6 +46,14 @@ make hns GAME_MODE_SUPPORT=MODE_CLASSIC_ONLY
 directorio de objetos distinto por modo para evitar mezclar objetos compilados
 con macros diferentes.
 
+El build normal usa `build/hns` y produce `pokehns.gba`. El build de
+diagnóstico (`make hns -j12 TCG_DEBUG_LOGS=1`) usa `build/hns-tcgdebug` y
+produce `pokehns-tcgdebug.gba`, de modo que alternar entre ambos no borra ni
+recompila los objetos del otro. La compilación C pasa por
+`tools/ccache/cc1-wrapper.sh` (ccache si está disponible; `CCACHE=0` fuerza el
+`cc1` original). Los datos de mapa/JSON no reescriben salidas sin cambios para
+evitar recompilaciones en cascada.
+
 ## Estado de migración
 
 - Creada la infraestructura `GAME_MODE_SUPPORT` y `GameMode_Is*`.

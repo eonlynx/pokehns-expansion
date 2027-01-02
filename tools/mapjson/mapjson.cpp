@@ -38,7 +38,7 @@ string version;
 string sep;
 
 string read_text_file(string filepath) {
-    ifstream in_file(filepath);
+    ifstream in_file(filepath, std::ifstream::binary);
 
     if (!in_file.is_open())
         FATAL_ERROR("Cannot open file %s for reading.\n", filepath.c_str());
@@ -56,7 +56,22 @@ string read_text_file(string filepath) {
     return text;
 }
 
-void write_text_file(string filepath, string text) {
+void write_text_file(string filepath, string text, bool refresh_if_unchanged = false) {
+    ifstream in_file(filepath, std::ifstream::binary);
+
+    if (in_file.is_open()) {
+        ostringstream existing;
+        existing << in_file.rdbuf();
+        in_file.close();
+        if (existing.str() == text) {
+            if (refresh_if_unchanged) {
+                std::error_code ec;
+                std::filesystem::last_write_time(filepath, std::filesystem::file_time_type::clock::now(), ec);
+            }
+            return;
+        }
+    }
+
     ofstream out_file(filepath, std::ofstream::binary);
 
     if (!out_file.is_open())
@@ -412,9 +427,9 @@ void process_map(string map_filepath, string layouts_filepath, string output_dir
     string connections_text = generate_map_connections_text(map_data);
 
     string out_dir = strip_trailing_separator(output_dir).append(sep);
-    write_text_file(out_dir + "header.inc", header_text);
-    write_text_file(out_dir + "events.inc", events_text);
-    write_text_file(out_dir + "connections.inc", connections_text);
+    write_text_file(out_dir + "header.inc", header_text, true);
+    write_text_file(out_dir + "events.inc", events_text, true);
+    write_text_file(out_dir + "connections.inc", connections_text, true);
 }
 
 void process_event_constants(const vector<string> &map_filepaths, string output_ids_file) {

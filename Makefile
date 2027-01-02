@@ -107,6 +107,9 @@ CPP := $(PREFIX)cpp
 ifeq ($(RELEASE),1)
 	FILE_NAME := $(FILE_NAME)-release
 endif
+ifeq ($(TCG_DEBUG_LOGS),1)
+	FILE_NAME := $(FILE_NAME)-tcgdebug
+endif
 
 GAME_MODE_OBJ_SUFFIX :=
 ifneq ($(GAME_MODE_SUPPORT),MODE_BOTH)
@@ -138,6 +141,9 @@ ifeq ($(DEBUG),1)
 endif
 ifeq ($(RELEASE),1)
   OBJ_DIR := $(OBJ_DIR_NAME_RELEASE)
+endif
+ifeq ($(TCG_DEBUG_LOGS),1)
+  OBJ_DIR := $(OBJ_DIR)-tcgdebug
 endif
 ELF := $(ROM:.gba=.elf)
 MAP := $(ROM:.gba=.map)
@@ -184,7 +190,14 @@ ifeq ($(RELEASE),1)
 endif
 ARMCC := $(PREFIX)gcc
 PATH_ARMCC := PATH="$(PATH)" $(ARMCC)
-CC1 := $(shell $(PATH_ARMCC) --print-prog-name=cc1) -quiet
+# Use ccache for C compilation. Set CCACHE=0 to return to the raw cc1 pipeline.
+CCACHE ?= 1
+CC1_REAL := $(shell $(PATH_ARMCC) --print-prog-name=cc1)
+ifeq ($(CCACHE),1)
+CC1 := bash tools/ccache/cc1-wrapper.sh $(ARMCC)
+else
+CC1 := $(CC1_REAL) -quiet
+endif
 
 override CFLAGS += -mthumb -mthumb-interwork -O$(O_LEVEL) -mabi=apcs-gnu -mtune=arm7tdmi -march=armv4t -Wno-pointer-to-int-cast -std=gnu17 -Werror -Wall -Wno-strict-aliasing -Wno-attribute-alias -Woverride-init -Wnonnull -Wenum-conversion
 
@@ -600,7 +613,7 @@ $(LEARNSET_HELPERS_BUILD_DIR):
 $(ALL_LEARNABLES_JSON):  | $(wildcard $(LEARNSET_HELPERS_DATA_DIR)/*.json)
 	python3 $(LEARNSET_HELPERS_DIR)/make_learnables.py $(LEARNSET_HELPERS_DATA_DIR) $@
 
-$(ALL_TUTORS_JSON): $(shell find data/ -type f -name '*.inc')  $(LEARNSET_HELPERS_DIR)/make_tutors.py | $(LEARNSET_HELPERS_BUILD_DIR)
+$(ALL_TUTORS_JSON): $(wildcard data/scripts/*.inc data/maps/*/scripts.inc) $(LEARNSET_HELPERS_DIR)/make_tutors.py | $(LEARNSET_HELPERS_BUILD_DIR)
 	python3 $(LEARNSET_HELPERS_DIR)/make_tutors.py $@
 
 $(ALL_TEACHING_TYPES_JSON): $(wildcard $(DATA_SRC_SUBDIR)/pokemon/species_info/*_families.h)  $(LEARNSET_HELPERS_DIR)/make_teaching_types.py | $(LEARNSET_HELPERS_BUILD_DIR)
@@ -617,21 +630,24 @@ LD_SCRIPT := ld_script_modern.ld
 
 # Final rules
 
-libagbsyscall:
+LIBAGB_SYSCALL := libagbsyscall/libagbsyscall.a
+$(LIBAGB_SYSCALL): libagbsyscall/libagbsyscall.s libagbsyscall/Makefile
 	@$(MAKE) -C libagbsyscall TOOLCHAIN=$(TOOLCHAIN) MODERN=1
+
+libagbsyscall: $(LIBAGB_SYSCALL)
 
 # Enable LTO LDFLAGS if set
 ifneq ($(LTO),0)
 LDFLAGS := -march=armv4t -mabi=apcs-gnu -mcpu=arm7tdmi -Xlinker -Map=../../$(MAP) -Xlinker --print-memory-usage -Xassembler -meabi=5 -Xassembler -march=armv4t -Xassembler -mcpu=arm7tdmi -Xlinker --gc-sections
 LDFLAGS += -Xlinker -flto=auto
-$(ELF): $(LD_SCRIPT) $(OBJS) $(OBJS_RSP) libagbsyscall
+$(ELF): $(LD_SCRIPT) $(OBJS) $(OBJS_RSP) $(LIBAGB_SYSCALL)
 	@echo "cd $(OBJ_DIR) && $(ARMCC) $(LDFLAGS) -T ../../$< -o ../../$@ @objects.rsp $(LIB)"
 	+@cd $(OBJ_DIR) && $(ARMCC) $(LDFLAGS) -T ../../$< -o ../../$@ @objects.rsp $(LIB)
 	$(FIX) $@ -t"$(TITLE)" -c$(GAME_CODE) -m$(MAKER_CODE) -r$(REVISION) --silent
 else
 # Output .map file, memory usage readout and gc sections to clean-up unused data
 LDFLAGS = -Map ../../$(MAP) --print-memory-usage --gc-sections
-$(ELF): $(LD_SCRIPT) $(OBJS) $(OBJS_RSP) libagbsyscall
+$(ELF): $(LD_SCRIPT) $(OBJS) $(OBJS_RSP) $(LIBAGB_SYSCALL)
 	@cd $(OBJ_DIR) && $(LD) $(LDFLAGS) -T ../../$<  -o ../../$@ @objects.rsp $(LIB) | cat
 	@echo "cd $(OBJ_DIR) && $(LD) $(LDFLAGS) -T ../../$< -o ../../$@ @objects.rsp <libs> | cat"
 	$(FIX) $@ -t"$(TITLE)" -c$(GAME_CODE) -m$(MAKER_CODE) -r$(REVISION) --silent
