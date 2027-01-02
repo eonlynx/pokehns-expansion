@@ -1025,14 +1025,73 @@ u8 TcgCardIcon_CreateCardArtSprite(u16 cardId, s16 x, s16 y, u8 priority)
 {
     const struct TcgCardInfo *info = GetTcgCardInfo(cardId);
     u16 species;
-    u8 spriteId, palNum;
+    u8 spriteId, palNum = 0xFF;
     struct SpritePalette pal;
     u8 *picBuffer;
 
     if (info == NULL)
         return MAX_SPRITES;
     if (TcgCard_IsTrainerLike(info))
-        return TcgCardIcon_CreateSprite(cardId, x, y, priority);
+    {
+        ALIGNED(4) u8 decompBuffer[0x120];
+        ALIGNED(4) u8 iconBuffer[0x200];
+        enum Item itemId = (info->iconItemId != ITEM_NONE) ? info->iconItemId : ITEM_POKE_BALL;
+        const u16 *itemPal = GetItemIconPalette(itemId);
+        u16 handTag = TAG_NONE;
+        bool8 loadedCardArtPal = FALSE;
+
+        // Card view shows a single large icon, so use the item's exact palette
+        // instead of the shared/quantized palette used by small grid icons.
+        if (itemPal == NULL)
+            return MAX_SPRITES;
+        if (cardId >= TCG_ITEM_ATLAS_CARD_BASE
+         && cardId < TCG_ITEM_ATLAS_CARD_BASE + TCG_ITEM_ATLAS_CARD_COUNT)
+            handTag = TAG_TCG_HAND_ITEM_PAL_BASE + (cardId - TCG_ITEM_ATLAS_CARD_BASE);
+        if (handTag != TAG_NONE)
+            palNum = IndexOfSpritePaletteTag(handTag);
+        if (palNum == 0xFF)
+        {
+            FreeSpritePaletteByTag(TAG_TCG_CARD_ART_PAL);
+            pal.data = itemPal;
+            pal.tag = TAG_TCG_CARD_ART_PAL;
+            if (LoadSpritePalette(&pal) != 0xFF)
+            {
+                palNum = IndexOfSpritePaletteTag(TAG_TCG_CARD_ART_PAL);
+                if (palNum != 0xFF)
+                    loadedCardArtPal = TRUE;
+            }
+        }
+
+        spriteId = CreateSpriteUnchecked(&sTcgItemIconSpriteTemplate, x, y, priority);
+        if (spriteId >= MAX_SPRITES)
+        {
+            if (loadedCardArtPal)
+                FreeSpritePaletteByTag(TAG_TCG_CARD_ART_PAL);
+            return MAX_SPRITES;
+        }
+
+        DecompressDataWithHeaderWram(GetItemIconPic(itemId), decompBuffer);
+        memset(iconBuffer, 0, sizeof(iconBuffer));
+        CopyItemIconPicTo4x4Buffer(decompBuffer, iconBuffer);
+
+        if (palNum == 0xFF)
+        {
+            palNum = TcgCardIcon_GetSharedItemPalette();
+            if (palNum == 0xFF)
+            {
+                DestroySprite(&gSprites[spriteId]);
+                if (loadedCardArtPal)
+                    FreeSpritePaletteByTag(TAG_TCG_CARD_ART_PAL);
+                return MAX_SPRITES;
+            }
+            TcgCardIcon_RemapItemIconToSharedPalette(itemId, iconBuffer);
+        }
+
+        CpuCopy32(iconBuffer, (void *)OBJ_VRAM0 + gSprites[spriteId].oam.tileNum * TILE_SIZE_4BPP, 0x200);
+        gSprites[spriteId].oam.paletteNum = palNum;
+        gSprites[spriteId].oam.priority = priority;
+        return spriteId;
+    }
 
     species = SanitizeSpeciesId(info->species);
     FreeSpritePaletteByTag(TAG_TCG_CARD_ART_PAL);
@@ -1078,7 +1137,13 @@ void TcgCardIcon_DestroyCardArtSprite(u8 spriteId, bool8 isFrontPic)
     }
     else
     {
+        u16 tag = TAG_NONE;
+
+        if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse)
+            tag = GetSpritePaletteTagByPaletteNum(gSprites[spriteId].oam.paletteNum);
         TcgCardIcon_DestroySprite(spriteId);
+        if (tag == TAG_TCG_CARD_ART_PAL)
+            FreeSpritePaletteByTag(TAG_TCG_CARD_ART_PAL);
     }
 }
 

@@ -2752,7 +2752,8 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
            && strstr(battleInterface, "gTcgBattleState.opponentPrizeTarget") != NULL,
               "party status summary displays TCG prize targets only behind the TCG flag");
         Check(strstr(battleInterface, "taskId = CreateTask(TaskDummy, 5);\n    if (taskId >= NUM_TASKS || gTasks[taskId].func != TaskDummy)") != NULL
-           && strstr(battleInterface, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !PartyStatusSummary_IsActive())\n            UpdateTcgBenchHealthboxes();") != NULL
+           && strstr(battleInterface, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !PartyStatusSummary_IsActive())\n        {\n            if (gTcgBattleState.firstTurnAnnounced)\n                TcgBench_StartEntranceAnimation();\n            UpdateTcgBenchHealthboxes();\n        }") != NULL
+           && strstr(battleInterface, "if (PartyStatusSummary_IsActive())\n        return FALSE;\n    return gTcgBattleState.firstTurnAnnounced;") != NULL
            && strstr(battleInterface, "static void Task_HidePartyStatusSummary_BattleStart_2(u8 taskId)") != NULL
            && strstr(battleInterface, "static void Task_HidePartyStatusSummary_DuringBattle(u8 taskId)") != NULL,
               "task creation fails closed and TCG bench reveals only after the party tray fully exits");
@@ -9742,6 +9743,9 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(ui, "TcgCardIcon_CreateCardArtSprite(info->cardId, 120, 56, 0)") != NULL
        && strstr(tcgCardIcons, "u8 TcgCardIcon_CreateCardArtSprite(u16 cardId, s16 x, s16 y, u8 priority)") != NULL
        && strstr(tcgCardIcons, "picBuffer = Alloc(0x1000);") != NULL
+       && strstr(tcgCardIcons, "// Card view shows a single large icon, so use the item's exact palette") != NULL
+       && strstr(tcgCardIcons, "pal.data = itemPal;\n            pal.tag = TAG_TCG_CARD_ART_PAL;") != NULL
+       && strstr(tcgCardIcons, "if (tag == TAG_TCG_CARD_ART_PAL)\n            FreeSpritePaletteByTag(TAG_TCG_CARD_ART_PAL);") != NULL
        && strstr(ui, "TcgCardView_DrawCostWindow") != NULL
        && strstr(ui, "106 - GetStringWidth(FONT_SMALL_NARROW, hpBuf, 0), 7, 0, 0,") != NULL
        && strstr(ui, "s16 textY = TcgCardView_GetRowTextY(rowCount, i);") != NULL
@@ -9839,7 +9843,9 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(tcgMessage, "TcgUi_EndInternal(TRUE);") != NULL
        && strstr(tcgMessage, "TcgBattleUi_HoldMessageWindow();") != NULL
        && strstr(battleMain, "TcgBattleUi_TickMessageWindow();\n        TcgBench_TickEntranceAnimation();\n        AdvanceComfyAnimations();") != NULL
-       && strstr(battleMain, "gTcgBattleState.firstTurnAnnounced = TRUE;\n                TcgBench_StartEntranceAnimation();\n                UpdateTcgBenchHealthboxes();") != NULL
+       && strstr(battleMain, "gTcgBattleState.firstTurnAnnounced = TRUE;\n                if ((gBattleTypeFlags & BATTLE_TYPE_TRAINER) && PartyStatusSummary_IsActive())\n                    BtlController_HideAllPartyStatusSummaries();\n                else\n                    TcgBench_StartEntranceAnimation();\n                UpdateTcgBenchHealthboxes();") != NULL
+       && strstr(battleControllers, "TCG also shows the vanilla party-ball tray during the intro") != NULL
+       && strstr(battleControllers, "// TCG replaces the vanilla party-ball tray") == NULL
        && strstr(battleInterface, "#define TCG_BENCH_ENTRANCE_FRAMES   16") != NULL
        && strstr(battleInterface, "return (side == B_SIDE_OPPONENT) ? -dist : dist;") != NULL
        && strstr(ui, "+ TcgBench_GetEntranceOffset(side);") != NULL

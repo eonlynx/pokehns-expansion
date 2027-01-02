@@ -1781,7 +1781,11 @@ bool32 TcgBench_IsVisible(u8 side)
     // Both wild and trainer TCG battles reveal the top/bottom Bench slots
     // only after the "takes the first turn!" intro line has finished, keeping
     // the intro screen clean and the timing identical for both battle types.
+    // Trainer battles first show the vanilla party-ball prize tray, so the
+    // Bench waits until that tray has fully slid out.
     if (!(gBattleTypeFlags & BATTLE_TYPE_TCG))
+        return FALSE;
+    if (PartyStatusSummary_IsActive())
         return FALSE;
     return gTcgBattleState.firstTurnAnnounced;
 }
@@ -3442,9 +3446,15 @@ static void Task_HidePartyStatusSummary_BattleStart_2(u8 taskId)
         SetGpuReg(REG_OFFSET_BLDALPHA, 0);
         DestroyTask(taskId);
         // H3.74: reveal the TCG Bench on the exact frame the last vanilla
-        // party-ball tray has finished leaving.
+        // party-ball tray has finished leaving. When the intro handed off
+        // from the tray to the Bench, start the slide-in only now so it is
+        // visible instead of completing behind the exiting tray.
         if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !PartyStatusSummary_IsActive())
+        {
+            if (gTcgBattleState.firstTurnAnnounced)
+                TcgBench_StartEntranceAnimation();
             UpdateTcgBenchHealthboxes();
+        }
     }
 }
 

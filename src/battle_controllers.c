@@ -3184,19 +3184,10 @@ void BtlController_HandleDrawPartyStatusSummary(enum BattlerId battler, enum Bat
     }
     else
     {
-        if (gBattleTypeFlags & BATTLE_TYPE_TCG)
-        {
-            // TCG replaces the vanilla party-ball tray with its own bench
-            // cards, which are visible from the first frame. Keep the same
-            // controller timing but do not spawn the tray sprites.
-            gBattleSpritesDataPtr->healthBoxesData[battler].partyStatusSummaryShown = FALSE;
-            gBattleSpritesDataPtr->healthBoxesData[battler].partyStatusDelayTimer = 0;
-            if (considerDelay && gBattleResources->bufferA[battler][2] != 0)
-                gBattleSpritesDataPtr->healthBoxesData[battler].partyStatusDelayTimer = 93;
-            gBattlerControllerFuncs[battler] = Controller_WaitForPartyStatusSummary;
-            return;
-        }
-
+        // TCG also shows the vanilla party-ball tray during the intro; its
+        // balls are filled from the prize targets/points in
+        // CreatePartyStatusSummarySprites(). Hiding the tray at the end of
+        // the intro lets the TCG Bench reveal take over.
         gBattleSpritesDataPtr->healthBoxesData[battler].partyStatusSummaryShown = 1;
 
         if (side == B_SIDE_OPPONENT && gBattleResources->bufferA[battler][2] != 0)

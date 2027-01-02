@@ -4386,8 +4386,13 @@ static void DoBattleIntro(void)
                 // Reveal both Bench rows right after "takes the first turn!"
                 // in wild and trainer battles alike, sliding the top row down
                 // from the top edge and the bottom row up from the bottom.
+                // Trainer battles first retire the vanilla party-ball prize
+                // tray; the Bench entrance starts when its exit task finishes.
                 gTcgBattleState.firstTurnAnnounced = TRUE;
-                TcgBench_StartEntranceAnimation();
+                if ((gBattleTypeFlags & BATTLE_TYPE_TRAINER) && PartyStatusSummary_IsActive())
+                    BtlController_HideAllPartyStatusSummaries();
+                else
+                    TcgBench_StartEntranceAnimation();
                 UpdateTcgBenchHealthboxes();
             }
             if ((gBattleTypeFlags & BATTLE_TYPE_TCG)
