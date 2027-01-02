@@ -284,11 +284,10 @@ void TcgMessage_PrepareWindow(u8 windowId)
 
 static bool8 TcgMessage_ForceAutoAdvance(void)
 {
-    if (gTcgBattleState.currentTurnSide == B_SIDE_OPPONENT
-     && (gTcgBattleState.turnStarted || gTcgBattleState.opponentOpeningTurnActive))
+    if (ChallengeMenu_IsAutoBattleActive())
         return TRUE;
-    return gTcgBattleState.currentTurnSide == B_SIDE_PLAYER
-        && ChallengeMenu_IsAutoBattleActive();
+    return gTcgBattleState.currentTurnSide == B_SIDE_OPPONENT
+        && (gTcgBattleState.turnStarted || gTcgBattleState.opponentOpeningTurnActive);
 }
 
 static void TcgMessage_PrintInternal(u8 windowId, const u8 *text, bool8 appendPrompt, bool8 honorPrompts)
@@ -907,6 +906,12 @@ void TcgUi_ShowMessageManualEx(u8 windowId, const u8 *text, u16 autoDelay)
 {
     if (text == NULL)
         return;
+
+    if (ChallengeMenu_IsAutoBattleActive())
+    {
+        TcgUi_ShowMessageEx(windowId, text, autoDelay);
+        return;
+    }
 
     TCG_LOG("[TCG-MSG] uiShowManual win=%d auto=%d ending=%d text=%s",
             windowId, autoDelay, sTcgBattleEnding, text);

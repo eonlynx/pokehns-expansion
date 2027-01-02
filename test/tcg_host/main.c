@@ -9314,6 +9314,8 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
         {
             char *aiMainSrc = ReadSourceFile("src/battle_ai_main.c");
             char *controllersSrc = ReadSourceFile("src/battle_controllers.c");
+            char *battleMessageSrc = ReadSourceFile("src/battle_message.c");
+            char *tcgMessageSrc = ReadSourceFile("src/tcg_message.c");
 
             Check(strstr(menuSrc, "[ITEM_FEATURES_AUTO_BATTLES] = {\n        .name         = COMPOUND_STRING(\"AUTO BATTLES\"),") != NULL
                && strstr(menuSrc, "COMPOUND_STRING(\"An AI plays your side in\\nTrainer battles.\"),") != NULL
@@ -9334,10 +9336,17 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
                && strstr(aiMainSrc, "bool32 autoClassic = ChallengeMenu_IsAutoBattleActive() && !(gBattleTypeFlags & BATTLE_TYPE_TCG);") != NULL
                && strstr(aiMainSrc, "else if (autoClassic)") != NULL
                && controllersSrc != NULL
-               && strstr(controllersSrc, "if (ChallengeMenu_IsAutoBattleActive()\n     && !(gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && BattlerIsPlayer(battlerId))") != NULL,
-                  "AUTO BATTLES is a FEATURES toggle that hands Trainer battles to the rival AI for classic battles and auto-plays TCG turns without opening menus");
+               && strstr(controllersSrc, "if (ChallengeMenu_IsAutoBattleActive()\n     && !(gBattleTypeFlags & BATTLE_TYPE_TCG)\n     && BattlerIsPlayer(battlerId))") != NULL
+               && battleMessageSrc != NULL
+               && strstr(battleMessageSrc, "if ((gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED)) || gTestRunnerEnabled\n     || ((gBattleTypeFlags & BATTLE_TYPE_POKEDUDE) && windowId != B_WIN_OAK_OLD_MAN)\n     || ChallengeMenu_IsAutoBattleActive())\n        gTextFlags.autoScroll = TRUE;") != NULL
+               && tcgMessageSrc != NULL
+               && strstr(tcgMessageSrc, "if (ChallengeMenu_IsAutoBattleActive())\n        return TRUE;") != NULL
+               && strstr(tcgMessageSrc, "if (ChallengeMenu_IsAutoBattleActive())\n    {\n        TcgUi_ShowMessageEx(windowId, text, autoDelay);\n        return;\n    }") != NULL,
+                  "AUTO BATTLES is a FEATURES toggle that hands Trainer battles to the rival AI for classic battles, auto-plays TCG turns without opening menus, and auto-advances battle messages like recorded battles");
             free(aiMainSrc);
             free(controllersSrc);
+            free(battleMessageSrc);
+            free(tcgMessageSrc);
         }
         Check(strstr(menuSrc, "static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)\n{\n    if (!GameMode_IsTcg())\n        return FALSE;") != NULL
            && strstr(menuSrc, "case ITEM_MODE_GEN_ONE_RECHARGE:\n            return TRUE;") != NULL
