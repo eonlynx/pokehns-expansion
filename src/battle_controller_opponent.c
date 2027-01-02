@@ -931,9 +931,15 @@ static void Task_OpponentTrainerCard(u8 taskId)
             TcgField_RefreshVisuals();
 
             if (data[5] == B_BATTLER_1)
-                DoBounceEffect(B_BATTLER_1, BOUNCE_MON, 7, 1);
+            {
+                if (!ChallengeMenu_IsAutoBattleActive())
+                    DoBounceEffect(B_BATTLER_1, BOUNCE_MON, 7, 1);
+            }
             else if (data[5] == B_BATTLER_0)
-                DoBounceEffect(B_BATTLER_0, BOUNCE_MON, 7, 1);
+            {
+                if (!ChallengeMenu_IsAutoBattleActive())
+                    DoBounceEffect(B_BATTLER_0, BOUNCE_MON, 7, 1);
+            }
             else
             {
                 u8 targetType = TcgTrainerRules_TargetType(cardId);

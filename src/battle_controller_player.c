@@ -1352,7 +1352,8 @@ static void Task_TcgTrainerActivate(u8 taskId)
 
             if (targetBattler == B_BATTLER_0 || targetBattler == B_BATTLER_1)
             {
-                if (gBattlerSpriteIds[targetBattler] < MAX_SPRITES && gSprites[gBattlerSpriteIds[targetBattler]].inUse)
+                if (!ChallengeMenu_IsAutoBattleActive()
+                 && gBattlerSpriteIds[targetBattler] < MAX_SPRITES && gSprites[gBattlerSpriteIds[targetBattler]].inUse)
                     DoBounceEffect(targetBattler, BOUNCE_MON, 7, 1);
             }
             else
@@ -2025,7 +2026,7 @@ static void TcgPlayer_AttachEnergyAction(enum BattlerId battler, u8 slot)
     TcgEnergy_PlayAttachAnimation(B_SIDE_PLAYER, slot,
         gTcgBattleState.lastAttachedEnergyType[B_SIDE_PLAYER]);
     PlaySE(SE_M_STAT_INCREASE);
-    if (slot == 0)
+    if (slot == 0 && !ChallengeMenu_IsAutoBattleActive())
         DoBounceEffect(0, BOUNCE_MON, 7, 1);
     UpdateTcgBenchHealthboxes();
     {
@@ -3973,7 +3974,8 @@ static void TcgPlayer_AttachEnergyToActive(enum BattlerId battler)
     TcgEnergy_PlayAttachAnimation(B_SIDE_PLAYER, 0,
         gTcgBattleState.lastAttachedEnergyType[B_SIDE_PLAYER]);
     PlaySE(SE_M_STAT_INCREASE);
-    DoBounceEffect(0, BOUNCE_MON, 7, 1);
+    if (!ChallengeMenu_IsAutoBattleActive())
+        DoBounceEffect(0, BOUNCE_MON, 7, 1);
     UpdateTcgBenchHealthboxes();
 
     energyType = gTcgBattleState.lastGeneratedEnergyType[B_SIDE_PLAYER];
@@ -4707,8 +4709,18 @@ static u8 TcgAutoBattle_PickPromotionSlot(void)
     return bestSlot;
 }
 
+static void TcgAutoBattle_ClearBounces(void)
+{
+    for (u8 b = 0; b < gBattlersCount; b++)
+    {
+        EndBounceEffect(b, BOUNCE_HEALTHBOX);
+        EndBounceEffect(b, BOUNCE_MON);
+    }
+}
+
 static void TcgAutoBattle_CloseTurnUi(enum BattlerId battler)
 {
+    TcgAutoBattle_ClearBounces();
     TcgBattleUi_CloseCard();
     TcgBattleUi_CloseBoard();
     TcgBenchUi_HideActionCursor();
@@ -4912,6 +4924,10 @@ static bool8 TcgAutoBattle_TryRetreatStep(enum BattlerId battler)
 static void TcgAutoBattle_RunTurnStep(enum BattlerId battler)
 {
     TcgPlayerFlow_EndWatch();
+    // AUTO BATTLES has no interactive prompt: EndBounceEffect was only
+    // reached from the manual menu path, so one-shot Trainer/Energy bounces
+    // stayed active forever on the rival (and its Trainer portrait).
+    TcgAutoBattle_ClearBounces();
     while (sTcgAutoStep < TCG_AI_STEP_COUNT)
     {
         u8 step = sTcgAutoStep;
