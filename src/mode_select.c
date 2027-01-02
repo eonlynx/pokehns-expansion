@@ -95,9 +95,9 @@ static const struct SpriteTemplate sModeSelectBallTemplate = {
 };
 
 // Positions match the labels baked into bg.png.
-static const u8 sOptionLabelTopY[MODE_SELECT_OPTION_COUNT] = {64, 88};
-static const u8 sOptionLeftBallX[MODE_SELECT_OPTION_COUNT] = {79, 67};
-static const u8 sOptionRightBallX[MODE_SELECT_OPTION_COUNT] = {144, 156};
+static const u8 sOptionBallCenterY[MODE_SELECT_OPTION_COUNT] = {67, 91};
+static const u8 sOptionLeftBallX[MODE_SELECT_OPTION_COUNT] = {75, 67};
+static const u8 sOptionRightBallX[MODE_SELECT_OPTION_COUNT] = {148, 156};
 
 static EWRAM_DATA u8 sPendingGameMode = MODE_SELECT_CLASSIC;
 static EWRAM_DATA bool8 sPendingGameModeValid = FALSE;
@@ -186,7 +186,7 @@ static void ModeSelect_InitGraphics(void)
 
 static void ModeSelect_UpdateBallPositions(void)
 {
-    s16 centerY = sOptionLabelTopY[sSelection] + 7;
+    s16 centerY = sOptionBallCenterY[sSelection];
 
     if (sLeftBallSpriteId < MAX_SPRITES)
     {
@@ -208,6 +208,7 @@ static void ModeSelect_HandleInput(void)
         {
             sSelection--;
             ModeSelect_UpdateBallPositions();
+            PlaySE(SE_SELECT);
         }
     }
     else if (JOY_NEW(DPAD_DOWN))
@@ -216,10 +217,11 @@ static void ModeSelect_HandleInput(void)
         {
             sSelection++;
             ModeSelect_UpdateBallPositions();
+            PlaySE(SE_SELECT);
         }
     }
 
-    if (JOY_NEW(A_BUTTON))
+    if (JOY_NEW(A_BUTTON | START_BUTTON | SELECT_BUTTON))
     {
         sPendingGameMode = (sSelection == 0) ? MODE_SELECT_TCG : MODE_SELECT_CLASSIC;
         sPendingGameModeValid = TRUE;
