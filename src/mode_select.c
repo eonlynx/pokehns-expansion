@@ -155,7 +155,7 @@ static void ModeSelect_InitGraphics(void)
 
     DmaFill16(3, 0, VRAM, VRAM_SIZE);
     DmaFill32(3, 0, OAM, OAM_SIZE);
-    DmaFill16(3, 0, PLTT, PLTT_SIZE);
+    DmaFill16(3, RGB_WHITE, PLTT, PLTT_SIZE);
     ResetPaletteFade();
     ScanlineEffect_Stop();
 
@@ -164,7 +164,6 @@ static void ModeSelect_InitGraphics(void)
     LoadPalette(sModeSelectBgPal, BG_PLTT_ID(0), 16 * PLTT_SIZE_4BPP);
     LoadBgTiles(0, sModeSelectBgTiles, sizeof(sModeSelectBgTiles), 0);
     LoadBgTilemap(0, sModeSelectBgMap, sizeof(sModeSelectBgMap), 0);
-    ShowBg(0);
 
     ResetTasks();
     ResetSpriteData();
@@ -180,7 +179,6 @@ static void ModeSelect_InitGraphics(void)
     StartSpriteAnim(sprite, 0);
     ModeSelect_UpdateBallPositions();
 
-    SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT) | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
     SetVBlankCallback(VBlankCB_ModeSelect);
 }
 
@@ -244,6 +242,8 @@ static void CB2_ModeSelect(void)
     case MODE_SELECT_STATE_INIT:
         ModeSelect_InitGraphics();
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_WHITEALPHA);
+        ShowBg(0);
+        SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT) | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
         gMain.state = MODE_SELECT_STATE_FADE_IN;
         break;
     case MODE_SELECT_STATE_FADE_IN:
