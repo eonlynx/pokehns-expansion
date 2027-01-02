@@ -3681,6 +3681,8 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "values[1] = TcgSave_GetCardUsedCount(info->cardId);") != NULL
            && strstr(summary, "values[2] = TcgSave_GetCardWonCount(info->cardId);") != NULL
            && strstr(summary, "sText_TcgBagOwnLabel, sText_TcgBattlesUsedLabel, sText_TcgBattlesWonLabel") != NULL
+           && strstr(summary, "TcgWins_GetBonusHalfWins((u16)values[2])") != NULL
+           && strstr(summary, "PSS_TEXT_COLOR_TCG_BLUE") != NULL
            && strstr(summary, "if (sMonSummaryScreen->currPageIndex == PSS_PAGE_SKILLS\n     && GetSummaryCardInfo(&sMonSummaryScreen->currentMon) == NULL)\n        DrawExperienceProgressBar") != NULL,
               "card EXP section prints owned/used/won rows and skips the XP bar in TCG");
         Check(strstr(summary, "static void FormatSummaryAttackCost") == NULL
@@ -3712,7 +3714,7 @@ static void TestTcgPhase4BSummaryInHost(void)
            && strstr(summary, "TcgAbilityIcon_DrawToWindow(windowId, x, y + 2);") != NULL
            && strstr(summary, "PrintTcgAbilityIcon(costWindowId, y);") != NULL
            && strstr(summary, "#define PSS_TEXT_COLOR_TCG_ABILITY 13") != NULL
-           && strstr(summary, "{0, 11, 4} // PSS_TEXT_COLOR_TCG_ABILITY: pale cyan with normal dark shadow") != NULL
+           && strstr(summary, "{0, 11, 4}, // PSS_TEXT_COLOR_TCG_ABILITY: pale cyan with normal dark shadow\n    {0, 8, 2} // PSS_TEXT_COLOR_TCG_BLUE: same blue as the EV page bonus color") != NULL
            && strstr(summary, "PrintTextOnWindowToFit(moveNameWindowId, pName, 0, y, 0, PSS_TEXT_COLOR_TCG_ABILITY);") != NULL
            && strstr(summary, "static const u8 sTcgSummaryCostTextColors[3] = {0, 1, 15};") != NULL
            && strstr(summary, "const int areaLeft = 4;") != NULL
@@ -6702,8 +6704,9 @@ static void TestTcgBattleTextAndPresentationFixesInHost(void)
     {
         Check(strstr(tcgProgress, "void TcgSave_RecordBattleStats(bool8 won)") != NULL
            && strstr(tcgProgress, "TcgCollectDeckCard(gDefaultDecks[deckIndex].cards[i], seen, &seenCount);") != NULL
-           && strstr(tcgProgress, "progress[i].previousWins = won ? TcgSave_GetCardWonCount(seen[i]) : 0;") != NULL
+           && strstr(tcgProgress, "progress[i].previousWins = won ? TcgWins_GetEffectiveWins(TcgSave_GetCardWonCount(seen[i])) : 0;") != NULL
            && strstr(tcgProgress, "TcgSave_AddBattleStat(seen[i], won);") != NULL
+           && strstr(tcgProgress, "progress[i].newWins = won ? TcgWins_GetEffectiveWins(TcgSave_GetCardWonCount(seen[i])) : 0;") != NULL
            && strstr(tcgProgress, "TcgWins_Evaluate(progress, seenCount, &result)") != NULL
            && strstr(tcgProgress, "PlayFanfare(MUS_LEVEL_UP);") != NULL
            && strstr(tcgProgress, "SE_EXP") == NULL
@@ -8367,6 +8370,23 @@ static void TestTcgWinMilestonesInHost(void)
         Check(!TcgWins_IsWinMilestone(nonMilestones[i]),
               "non-milestone win totals never trigger a notification");
 
+    {
+        u8 oldMult = sSaveBlock3.challengeSettings.tx_Challenges_ExpMultiplier;
+        bool8 multipliersOk = TRUE;
+
+        sSaveBlock3.challengeSettings.tx_Challenges_ExpMultiplier = 0;
+        multipliersOk &= (TcgWins_GetEffectiveWins(5) == 5 && TcgWins_GetBonusHalfWins(5) == 0);
+        sSaveBlock3.challengeSettings.tx_Challenges_ExpMultiplier = 1;
+        multipliersOk &= (TcgWins_GetEffectiveWins(5) == 7 && TcgWins_GetBonusHalfWins(5) == 5);
+        sSaveBlock3.challengeSettings.tx_Challenges_ExpMultiplier = 2;
+        multipliersOk &= (TcgWins_GetEffectiveWins(5) == 10 && TcgWins_GetBonusHalfWins(5) == 10);
+        sSaveBlock3.challengeSettings.tx_Challenges_ExpMultiplier = 3;
+        multipliersOk &= (TcgWins_GetEffectiveWins(5) == 0 && TcgWins_GetBonusHalfWins(5) == 0);
+        sSaveBlock3.challengeSettings.tx_Challenges_ExpMultiplier = oldMult;
+        Check(multipliersOk,
+              "Battles Won multiplier maps x1.0/x1.5/x2.0/x0.0 to effective rewards and half-win display bonuses");
+    }
+
     Check(TcgWins_GetCrossedMilestone(0, 1) == 1
        && TcgWins_GetCrossedMilestone(1, 2) == 0
        && TcgWins_GetCrossedMilestone(2, 3) == 3
@@ -9280,6 +9300,9 @@ static void TestTcgChallengeIntegrationIsolationInHost(void)
            && strstr(menuSrc, "sDescTcg_TrainerAI[]") != NULL
            && strstr(menuSrc, ".tcgDescriptions = sDescTcg_TrainerAI,") != NULL
            && strstr(menuSrc, ".tcgChoiceNames  = sChoicesTcg_TrainerAI,") != NULL
+           && strstr(menuSrc, ".tcgName      = COMPOUND_STRING(\"WIN MULTIPLIER\"),") != NULL
+           && strstr(menuSrc, "sDescTcg_WinMultiplier[]") != NULL
+           && strstr(menuSrc, ".tcgDescriptions = sDescTcg_WinMultiplier,") != NULL
            && strstr(menuSrc, ".tcgDescriptions = sDescTcg_LessEscapes,") == NULL
            && strstr(menuSrc, ".tcgDescriptions = sDescTcg_Expensive,") == NULL
            && strstr(menuSrc, "sDescTcg_SurvivePoison") == NULL

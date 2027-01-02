@@ -9,6 +9,45 @@ static const u16 sWinMilestones[TCG_WIN_MILESTONE_COUNT] = {
     100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000
 };
 
+u8 TcgWins_GetMultiplierSetting(void)
+{
+    if (gSaveBlock3Ptr == NULL)
+        return 0;
+    return gSaveBlock3Ptr->challengeSettings.tx_Challenges_ExpMultiplier;
+}
+
+// The classic EXP MULTIPLIER row is reused in TCG as a Battles Won multiplier:
+// x1.0, x1.5, x2.0 or x0.0. Effective wins are kept whole for milestone checks.
+u16 TcgWins_GetEffectiveWins(u16 rawWins)
+{
+    switch (TcgWins_GetMultiplierSetting())
+    {
+    case 1:
+        return (u16)((rawWins * 3u) / 2u);
+    case 2:
+        return (u16)(rawWins * 2u);
+    case 3:
+        return 0;
+    default:
+        return rawWins;
+    }
+}
+
+// Extra wins shown next to the base count, measured in half-wins so x1.5 can
+// display values like 5+2.5.
+u16 TcgWins_GetBonusHalfWins(u16 rawWins)
+{
+    switch (TcgWins_GetMultiplierSetting())
+    {
+    case 1:
+        return rawWins;
+    case 2:
+        return (u16)(rawWins * 2u);
+    default:
+        return 0;
+    }
+}
+
 bool8 TcgWins_IsWinMilestone(u16 wins)
 {
     u32 i;

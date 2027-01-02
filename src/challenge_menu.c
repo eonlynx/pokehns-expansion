@@ -440,6 +440,12 @@ static const u8 *const sDescTcg_TrainerAI[] = {
     COMPOUND_STRING("Trainers use at least the\nSmart AI."),
     COMPOUND_STRING("All Trainers use the\nPredictive AI!"),
 };
+static const u8 *const sDescTcg_WinMultiplier[] = {
+    COMPOUND_STRING("Battles won give normal\nreward progress."),
+    COMPOUND_STRING("Battles won give 50 percent\nmore reward progress."),
+    COMPOUND_STRING("Battles won give double\nreward progress!"),
+    COMPOUND_STRING("Battles won give NO\nreward progress!"),
+};
 static const u8 *const sDescTcg_ShinyChance[] = {
     COMPOUND_STRING("Very low chance of SHINY cards.\nAbout 1.4% of the pool. Default."),
     COMPOUND_STRING("Low chance of SHINY cards.\nAbout 2.6% of the pool."),
@@ -1172,6 +1178,8 @@ static const struct ChallengeMenuItem sTabItems_Difficulty[] = {
         .descriptions = sDesc_ExpMult,
         .numChoices   = 4,
         .choiceNames  = sChoices_ExpMult,
+        .tcgName      = COMPOUND_STRING("WIN MULTIPLIER"),
+        .tcgDescriptions = sDescTcg_WinMultiplier,
     },
     [ITEM_DIFFICULTY_ITEM_PLAYER] = {
         .name         = COMPOUND_STRING("PLAYER ITEMS"),
@@ -1439,7 +1447,6 @@ static bool8 IsChallengeItemHiddenInTcg(u8 tab, u8 itemIndex)
         switch (itemIndex)
         {
         case ITEM_DIFFICULTY_LEVEL_CAP:
-        case ITEM_DIFFICULTY_EXP_MULTIPLIER:
         case ITEM_DIFFICULTY_MAX_PARTY_IVS:
         case ITEM_DIFFICULTY_SCALING_IVS:
         case ITEM_DIFFICULTY_NO_EVS:
@@ -2622,12 +2629,12 @@ void ChallengeMenu_SanitizeForTcg(void)
 
     // DIFFICULTY
     cs->tx_Challenges_LevelCap = 0;
-    cs->tx_Challenges_ExpMultiplier = 0;
     cs->tx_Challenges_MaxPartyIVs = 0;
     cs->tx_Challenges_TrainerScalingIVs = 0;
     cs->tx_Challenges_NoEVs = 0;
+    // EXP. MULTIPLIER is repurposed in TCG as the Battles Won multiplier.
     // TRAINER EVs is repurposed in TCG as the Trainer AI tier setting.
-    cs->tx_Challenges_LessEscapes = 0;
+    // LESS ESCAPES also applies to TCG wild battles.
 
     // CHALLENGES
     cs->tx_Challenges_BaseStatEqualizer = 0;

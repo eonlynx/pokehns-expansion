@@ -37,6 +37,7 @@
 #include "tcg.h"
 #include "tcg_challenges.h"
 #include "tcg_message.h"
+#include "tcg_wins.h"
 #include "tcg_energy_icons.h"
 #include "tcg_card_icons.h"
 #include "pokedex_plus_hgss.h"
@@ -119,6 +120,8 @@
 // Summary normal names are white, so the Ability name uses the pale-cyan tone
 // (bank-6 index 11) rather than battle's dark active-cyan tone.
 #define PSS_TEXT_COLOR_TCG_ABILITY 13
+// Same blue used by the non-TCG EV page ({COLOR}{08}: bank-6 index 8).
+#define PSS_TEXT_COLOR_TCG_BLUE 14
 
 #define MOVE_SELECTOR_SPRITES_COUNT 10
 #define TYPE_ICON_SPRITE_COUNT (MAX_MON_MOVES + 1)
@@ -838,7 +841,8 @@ static const u8 sTextColors[][3] =
     {0, 3, 4},
     {0, 5, 6},
     {0, 7, 8},
-    {0, 11, 4} // PSS_TEXT_COLOR_TCG_ABILITY: pale cyan with normal dark shadow
+    {0, 11, 4}, // PSS_TEXT_COLOR_TCG_ABILITY: pale cyan with normal dark shadow
+    {0, 8, 2} // PSS_TEXT_COLOR_TCG_BLUE: same blue as the EV page bonus color
 };
 // Palette bank 9 also holds the energy/ability icons, where index 2 is the
 // Ability badge fill. Keep TCG cost/damage text on index 15 for its shadow.
@@ -4347,6 +4351,17 @@ static void PrintTcgSkillsStats(const struct TcgCardInfo *info)
     PutWindowTilemap(valueWin);
 }
 
+static void FormatTcgWinBonus(u8 *dst, u16 bonusHalfWins)
+{
+    u8 digits[8];
+
+    StringCopy(dst, COMPOUND_STRING("+"));
+    ConvertIntToDecimalStringN(digits, bonusHalfWins / 2, STR_CONV_MODE_LEFT_ALIGN, 6);
+    StringAppend(dst, digits);
+    if (bonusHalfWins & 1)
+        StringAppend(dst, COMPOUND_STRING(".5"));
+}
+
 static void PrintTcgSkillsExp(const struct TcgCardInfo *info)
 {
     static const u8 *const labels[3] =
@@ -4368,11 +4383,35 @@ static void PrintTcgSkillsExp(const struct TcgCardInfo *info)
     {
         int y = 1 + i * 16;
         int x;
+        u32 displayValue = values[i];
+        u16 bonusHalfWins = 0;
+
+        if (i == 2)
+        {
+            if (TcgWins_GetMultiplierSetting() == 3)
+                displayValue = 0;
+            else
+                bonusHalfWins = TcgWins_GetBonusHalfWins((u16)values[2]);
+        }
 
         PrintTextOnWindow(windowId, labels[i], 6, y, 0, 1);
-        ConvertIntToDecimalStringN(gStringVar1, values[i], STR_CONV_MODE_RIGHT_ALIGN, 6);
-        x = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar1, 152);
-        PrintTextOnWindow(windowId, gStringVar1, x, y, 0, 0);
+        ConvertIntToDecimalStringN(gStringVar1, displayValue, STR_CONV_MODE_RIGHT_ALIGN, 6);
+        if (bonusHalfWins != 0)
+        {
+            FormatTcgWinBonus(gStringVar2, bonusHalfWins);
+            StringCopy(gStringVar3, gStringVar1);
+            StringAppend(gStringVar3, gStringVar2);
+            x = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar3, 152);
+            PrintTextOnWindow(windowId, gStringVar1, x, y, 0, 0);
+            PrintTextOnWindow(windowId, gStringVar2,
+                              x + GetStringWidth(FONT_NORMAL, gStringVar1, 0),
+                              y, 0, PSS_TEXT_COLOR_TCG_BLUE);
+        }
+        else
+        {
+            x = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar1, 152);
+            PrintTextOnWindow(windowId, gStringVar1, x, y, 0, 0);
+        }
     }
     PutWindowTilemap(windowId);
 }

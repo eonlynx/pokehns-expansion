@@ -111,9 +111,9 @@ void TcgSave_RecordBattleStats(bool8 won)
     for (i = 0; i < seenCount; i++)
     {
         progress[i].cardId = seen[i];
-        progress[i].previousWins = won ? TcgSave_GetCardWonCount(seen[i]) : 0;
+        progress[i].previousWins = won ? TcgWins_GetEffectiveWins(TcgSave_GetCardWonCount(seen[i])) : 0;
         TcgSave_AddBattleStat(seen[i], won);
-        progress[i].newWins = won ? TcgSave_GetCardWonCount(seen[i]) : 0;
+        progress[i].newWins = won ? TcgWins_GetEffectiveWins(TcgSave_GetCardWonCount(seen[i])) : 0;
     }
     if (!won || seenCount == 0)
         return;

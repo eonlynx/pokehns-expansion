@@ -29,6 +29,9 @@ struct TcgWinMilestoneResult
     u16 cardId;
 };
 
+u8 TcgWins_GetMultiplierSetting(void);
+u16 TcgWins_GetEffectiveWins(u16 rawWins);
+u16 TcgWins_GetBonusHalfWins(u16 rawWins);
 bool8 TcgWins_IsWinMilestone(u16 wins);
 u16 TcgWins_GetCrossedMilestone(u16 previousWins, u16 newWins);
 bool8 TcgWins_Evaluate(const struct TcgWinMilestoneCard *cards, u8 cardCount,
