@@ -9934,7 +9934,7 @@ static void TestTcgBattleUiV2InHost(void)
        && strstr(battleIntro, "TcgBattleUi_ActivateBattleBackdrop();\n        TcgBattleUi_UpdateBlend();") != NULL
        && strstr(battleIntro, "gBattle_WIN0H = 0;\n        gBattle_WIN0V = 0;\n        gBattle_WIN1H = 0;\n        gBattle_WIN1V = 0;\n        gTcgBattleState.introSlideActive = FALSE;\n        // Re-arm the arena/bench brightness split") != NULL
        && strstr(battleIntro, "TcgBattleUi_UpdateBlend();") != NULL
-       && strstr(battleMain, "if (tcgBattleUi && TcgBattleUi_IsBattleBackdropActive())\n    {\n        s16 boxLeft, boxTop, boxRight, boxBottom;") != NULL
+       && strstr(battleMain, "if (tcgBattleUi && TcgBattleUi_IsBattleBackdropActive()\n     && !(gAnimScriptActive && (GetGpuReg(REG_OFFSET_DISPCNT) & DISPCNT_OBJWIN_ON)))\n    {\n        s16 boxLeft, boxTop, boxRight, boxBottom;") != NULL
        && strstr(ui, "if (!sTcgUi.backdropActive)\n        return;") != NULL
        && strstr(ui, "TcgBattleUi_ActivateBattleBackdrop();\n    // A new message replaces the held one directly; never let the deferred\n    // clear erase it afterwards.") != NULL
        && strstr(battleIntro, "TcgBattleUi_ActivateBattleBackdrop();\n        TcgBattleUi_UpdateBlend();") != NULL

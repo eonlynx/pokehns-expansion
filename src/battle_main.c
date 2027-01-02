@@ -2324,7 +2324,11 @@ void VBlankCB_Battle(void)
     // blend registers, so the bench shadows and the translucent message box
     // never disappear mid-animation. Vanilla battles keep their own window and
     // blend handling untouched.
-    if (tcgBattleUi && TcgBattleUi_IsBattleBackdropActive())
+    // OBJ-window animations (StatsChange/PlusPower, MetallicShine, Curse...)
+    // own WININ/WINOUT/BLDCNT/BLDALPHA while their script is active so the
+    // localized silhouette mask is not replaced by the full-screen TCG mask.
+    if (tcgBattleUi && TcgBattleUi_IsBattleBackdropActive()
+     && !(gAnimScriptActive && (GetGpuReg(REG_OFFSET_DISPCNT) & DISPCNT_OBJWIN_ON)))
     {
         s16 boxLeft, boxTop, boxRight, boxBottom;
 

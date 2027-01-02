@@ -139,6 +139,7 @@ void TcgBattleUi_ActivateBattleBackdropForIntro(void);
 void TcgBattleUi_RevealGeneratedEnergy(u8 side);
 void TcgBattleUi_ResetGeneratedEnergyIcon(u8 side);
 void TcgBattleUi_UpdateBlend(void);
+void TcgBattleUi_RestoreBgControl(void);
 void TcgBattleUi_ActivateBattleBackdrop(void);
 bool32 TcgBattleUi_IsBattleBackdropActive(void);
 bool32 TcgBattleUi_IsClassicCaptureEpilogue(void);

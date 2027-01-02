@@ -588,6 +588,7 @@ void TcgAnim_RestoreBattleVisuals(void)
     TcgBench_InvalidateVisualCaches();
     UpdateTcgBenchHealthboxes();
     TcgBattle_EnsureHealthboxPriority();
+    TcgBattleUi_RestoreBgControl();
     TcgUi_RestoreBattlePalettes();
     TcgBattleUi_UpdateBlend();
 }
@@ -608,6 +609,7 @@ void TcgAnim_EnsureActiveVisible(void)
     TcgBench_InvalidateVisualCaches();
     UpdateTcgBenchHealthboxes();
     TcgBattle_EnsureHealthboxPriority();
+    TcgBattleUi_RestoreBgControl();
     TcgUi_RestoreBattlePalettes();
     TcgBattleUi_UpdateBlend();
 }

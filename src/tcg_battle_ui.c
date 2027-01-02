@@ -2156,6 +2156,20 @@ static void TcgUi_BenchPatternStop(void)
         TcgBattleUi_UpdateBlend();
 }
 
+// Animations such as StatsChange temporarily change BG1/BG2 priorities,
+// screen size and tilemaps. Once they finish, restore the hardware control
+// registers from the live runtime config so TCG message shadows and the next
+// effects start from the intended TCG layout.
+void TcgBattleUi_RestoreBgControl(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TCG) || sTcgClassicCaptureEpilogue)
+        return;
+    if (gTcgBattleState.introSlideActive || TcgBattleUi_IsBenchPatternActive())
+        return;
+    SetGpuReg(REG_OFFSET_BG1CNT, TcgUi_BgCntFromRuntime(1));
+    SetGpuReg(REG_OFFSET_BG2CNT, TcgUi_BgCntFromRuntime(2));
+}
+
 static void TcgUi_TickBenchPattern(void)
 {
     bool32 show = (gBattleTypeFlags & BATTLE_TYPE_TCG)
