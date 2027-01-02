@@ -3431,6 +3431,8 @@ static void TestTcgPhase4BPartyHandInHost(void)
            && strstr(party, "TcgNewHand_ShowMoveInfo();") != NULL
            && strstr(party, "sPartyMenuInternal->exitCallback = CB2_ShowPokemonSummaryScreen;") != NULL,
               "HAND card view exposes Send Out/View, START Move Info and SELECT summary");
+        Check(strstr(party, "sTcgNewCardActionCount = (info != NULL && TcgCard_IsTrainerLike(info)) ? 1 : 2;") != NULL,
+              "HAND card view hides the no-op View action for Trainer cards");
         Check(strstr(party, "sTcgNewCardSavedFocusKind = sTcgNewCardFocusKind;") != NULL
            && strstr(party, "sTcgNewCardSavedAction = sTcgNewCardAction;") != NULL
            && strstr(party, "sTcgNewCardSavedMove = sTcgNewCardMove;") != NULL

@@ -10122,12 +10122,17 @@ static void TcgNewHand_SetCardFingerTarget(bool8 snap)
 
 static void TcgNewHand_OpenCard(u8 handIndex)
 {
+    const struct TcgCardInfo *info;
+
     if (!sTcgHandNewSpritesCreated || handIndex >= TCG_HAND_MAX
      || !TcgNewHand_SlotHasCard(handIndex))
         return;
+    info = GetTcgCardInfo(TcgHand_GetCard(handIndex));
     sTcgNewCardOpen = TRUE;
     sTcgNewCardIndex = handIndex;
-    sTcgNewCardActionCount = 2;
+    // Trainer cards have no attack rows, so their View action would be a
+    // no-op; keep only Send Out in the action column.
+    sTcgNewCardActionCount = (info != NULL && TcgCard_IsTrainerLike(info)) ? 1 : 2;
     sTcgNewCardFocusKind = 0;
     sTcgNewCardAction = 0;
     sTcgNewCardMove = 0;

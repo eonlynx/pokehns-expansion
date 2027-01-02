@@ -275,9 +275,10 @@ void TcgCardView_DrawBottomInfo(u32 winId, const struct TcgCardInfo *info, u16 c
 {
     u8 code[16];
     s16 rightX = 106;
-    // Small energy icons sit 4 px into the bottom window (screen y 132..139),
-    // which is panel-local y 124; align the 8 px label with them.
-    const s16 y = 124;
+    // Small energy icons/weakness +20 render at screen y 132..139. The small
+    // narrow glyphs have a 4 px top offset inside the panel (which starts at
+    // screen y 8), so panel-local y 120 lands their pixels on the same row.
+    const s16 y = 120;
 
     TcgFormatCardCode(cardId, code);
     if (TcgCard_IsTrainerLike(info))
