@@ -2748,9 +2748,10 @@ static void TestTcgPhase4AUiInvariantsInHost(void)
               "UpdateNickInHealthbox caches nicknames and omits gender symbols for TCG cards, including Safari enemy cards, and the healthbox rejects RPG EXP as a card ID");
         Check(strstr(battleInterface, "static void SetTcgPartyStatusBalls(struct HpAndStatus *partyInfo, bool8 isOpponent)") != NULL
            && strstr(battleInterface, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        SetTcgPartyStatusBalls(partyInfo, isOpponent);") != NULL
+           && strstr(battleInterface, "if (gBattleTypeFlags & BATTLE_TYPE_TCG)\n        bar_Y += TCG_BATTLE_UI_SHIFT_Y;") != NULL
            && strstr(battleInterface, "gTcgBattleState.playerPrizeTarget") != NULL
            && strstr(battleInterface, "gTcgBattleState.opponentPrizeTarget") != NULL,
-              "party status summary displays TCG prize targets only behind the TCG flag");
+              "party status summary displays TCG prize targets only behind the TCG flag and follows the shifted TCG scene");
         Check(strstr(battleInterface, "taskId = CreateTask(TaskDummy, 5);\n    if (taskId >= NUM_TASKS || gTasks[taskId].func != TaskDummy)") != NULL
            && strstr(battleInterface, "if ((gBattleTypeFlags & BATTLE_TYPE_TCG) && !PartyStatusSummary_IsActive())\n        {\n            if (gTcgBattleState.firstTurnAnnounced)\n                TcgBench_StartEntranceAnimation();\n            UpdateTcgBenchHealthboxes();\n        }") != NULL
            && strstr(battleInterface, "if (PartyStatusSummary_IsActive())\n        return FALSE;\n    return gTcgBattleState.firstTurnAnnounced;") != NULL

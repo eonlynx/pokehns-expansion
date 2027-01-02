@@ -3149,6 +3149,11 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
 
     if (gBattleTypeFlags & BATTLE_TYPE_TCG)
         SetTcgPartyStatusBalls(partyInfo, isOpponent);
+    // TCG shifts the battle scene down with the Bench bands; lower the prize
+    // tray by the same amount so it keeps the classic alignment with the
+    // background.
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        bar_Y += TCG_BATTLE_UI_SHIFT_Y;
 
     {
         struct CompressedSpriteSheet barSheet = GetStatusSummaryBarSpriteSheet();
