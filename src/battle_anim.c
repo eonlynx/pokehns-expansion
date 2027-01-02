@@ -483,6 +483,7 @@ void LaunchBattleAnimation(u32 animType, u32 animId)
         break;
     }
     gAnimScriptActive = TRUE;
+    gTcgScriptOwnsWindows = FALSE;
     sAnimFramesToWait = 0;
     gAnimScriptCallback = RunAnimScriptCommand;
 
@@ -689,6 +690,7 @@ void BattleAnim_ResetAll(void)
         sBattleAnimScriptRetAddr[i] = NULL;
 
     gAnimScriptActive = FALSE;
+    gTcgScriptOwnsWindows = FALSE;
     sAnimFramesToWait = 0;
     sSoundAnimFramesToWait = 0;
     gAnimCustomPanning = 0;

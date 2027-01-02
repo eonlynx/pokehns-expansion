@@ -154,6 +154,7 @@ EWRAM_DATA u16 gBattle_BG0_X = 0;
 EWRAM_DATA u16 gBattle_BG0_Y = 0;
 EWRAM_DATA u16 gBattle_BG1_X = 0;
 EWRAM_DATA u16 gBattle_BG1_Y = 0;
+EWRAM_DATA bool8 gTcgScriptOwnsWindows = FALSE;
 EWRAM_DATA u16 gBattle_BG2_X = 0;
 EWRAM_DATA u16 gBattle_BG2_Y = 0;
 EWRAM_DATA u16 gBattle_BG3_X = 0;
@@ -2287,6 +2288,18 @@ void CreateTrainerPartyForPlayer(void)
     CreateNPCTrainerPartyFromTrainer(gPlayerParty, GetTrainerStructFromId(gSpecialVar_0x8004), TRUE, BATTLE_TYPE_TRAINER);
 }
 
+static bool32 TcgBattleAnimOwnsObjWindow(void)
+{
+    if (!gAnimScriptActive)
+        return FALSE;
+    for (u32 i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse && gSprites[i].oam.objMode == ST_OAM_OBJ_WINDOW)
+            return TRUE;
+    }
+    return FALSE;
+}
+
 void VBlankCB_Battle(void)
 {
     bool32 tcgBattleUi = (gBattleTypeFlags & BATTLE_TYPE_TCG)
@@ -2328,7 +2341,7 @@ void VBlankCB_Battle(void)
     // own WININ/WINOUT/BLDCNT/BLDALPHA while their script is active so the
     // localized silhouette mask is not replaced by the full-screen TCG mask.
     if (tcgBattleUi && TcgBattleUi_IsBattleBackdropActive()
-     && !(gAnimScriptActive && (GetGpuReg(REG_OFFSET_DISPCNT) & DISPCNT_OBJWIN_ON)))
+     && !gTcgScriptOwnsWindows && !TcgBattleAnimOwnsObjWindow())
     {
         s16 boxLeft, boxTop, boxRight, boxBottom;
 

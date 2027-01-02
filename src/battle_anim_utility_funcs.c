@@ -281,7 +281,7 @@ void AnimTask_DrawFallingWhiteLinesOnAttacker(u8 taskId)
     ((struct BgCnt *)&bg1Cnt)->screenSize = 0;
     SetGpuReg(REG_OFFSET_BG1CNT, bg1Cnt);
 
-    if (!IsContest())
+    if (!IsContest() && !(gBattleTypeFlags & BATTLE_TYPE_TCG))
     {
         ((struct BgCnt *)&bg1Cnt)->charBaseBlock = 1;
         SetGpuReg(REG_OFFSET_BG1CNT, bg1Cnt);
@@ -421,6 +421,8 @@ static void StatsChangeAnimation_Step1(u8 taskId)
     SetAnimBgAttribute(1, BG_ANIM_SCREEN_SIZE, 0);
     if (!IsContest())
         SetAnimBgAttribute(1, BG_ANIM_CHAR_BASE_BLOCK, 1);
+    if (gBattleTypeFlags & BATTLE_TYPE_TCG)
+        gTcgScriptOwnsWindows = TRUE;
 
     if (IsDoubleBattle() && !sAnimStatsChangeData->aMultipleBattlers)
     {
@@ -582,6 +584,7 @@ static void StatsChangeAnimation_Step3(u8 taskId)
         SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT) ^ DISPCNT_OBJWIN_ON);
         SetGpuReg(REG_OFFSET_BLDCNT, 0);
         SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+        gTcgScriptOwnsWindows = FALSE;
 
         DestroySprite(&gSprites[gTasks[taskId].tAnimSpriteId1]);
         if (gTasks[taskId].tMultipleBattlers)
@@ -807,7 +810,7 @@ void StartMonScrollingBgMask(u8 taskId, int UNUSED unused, u16 scrollSpeed, enum
     ((vBgCnt *)&bg1Cnt)->priority = 0;
     ((vBgCnt *)&bg1Cnt)->screenSize = 0;
     ((vBgCnt *)&bg1Cnt)->areaOverflowMode = 1;
-    if (!IsContest())
+    if (!IsContest() && !(gBattleTypeFlags & BATTLE_TYPE_TCG))
     {
         ((vBgCnt *)&bg1Cnt)->charBaseBlock = 1;
     }
