@@ -60,14 +60,14 @@ static const struct OamData sModeSelectBallOam = {
 };
 
 static const union AnimCmd sAnim_ModeBallSpin[] = {
-    ANIMCMD_FRAME(0, 4),
-    ANIMCMD_FRAME(4, 4),
-    ANIMCMD_FRAME(8, 4),
-    ANIMCMD_FRAME(12, 4),
-    ANIMCMD_FRAME(16, 4),
-    ANIMCMD_FRAME(20, 4),
-    ANIMCMD_FRAME(24, 4),
-    ANIMCMD_FRAME(28, 4),
+    ANIMCMD_FRAME(0, 8),
+    ANIMCMD_FRAME(4, 8),
+    ANIMCMD_FRAME(8, 8),
+    ANIMCMD_FRAME(12, 8),
+    ANIMCMD_FRAME(16, 8),
+    ANIMCMD_FRAME(20, 8),
+    ANIMCMD_FRAME(24, 8),
+    ANIMCMD_FRAME(28, 8),
     ANIMCMD_JUMP(0),
 };
 
@@ -243,7 +243,7 @@ static void CB2_ModeSelect(void)
     {
     case MODE_SELECT_STATE_INIT:
         ModeSelect_InitGraphics();
-        BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
+        BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_WHITEALPHA);
         gMain.state = MODE_SELECT_STATE_FADE_IN;
         break;
     case MODE_SELECT_STATE_FADE_IN:
